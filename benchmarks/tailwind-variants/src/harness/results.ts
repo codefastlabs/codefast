@@ -15,7 +15,7 @@ const packageRootDirectory = join(dirname(fileURLToPath(import.meta.url)), "..",
 
 const TV_RESULTS_SUITE: ResultsSuite<TvCompetitorName> = {
   directory: "benchmarks/tailwind-variants",
-  benchGuide: "../di/BENCH_GUIDE.md",
+  benchGuide: "../../internal/benchmark-harness/GUIDE.md",
   subject: CODEFAST_TV,
   competitors: COMPETITORS,
   notes: TV_RESULTS_NOTES,

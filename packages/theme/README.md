@@ -6,25 +6,8 @@ and a FOUC-free server render.
 [![npm version](https://img.shields.io/npm/v/@codefast/theme)](https://www.npmjs.com/package/@codefast/theme)
 [![license](https://img.shields.io/npm/l/@codefast/theme)](./LICENSE)
 
-## Overview
-
-`@codefast/theme` manages a light / dark / automatic appearance preference for React 19 apps. You wrap your app in a
-provider, then read and set the preference from any component. The resolved color scheme lands on `<html>` — with
-optimistic updates, cross-tab sync, and no flash on first paint.
-
-The preference lives in `localStorage`, so it works on statically prerendered, CDN-served pages — no cookies, loaders,
-or server functions.
-
-- **Two words, kept apart.** The vocabulary follows Apple's Human Interface Guidelines: the _appearance_ is what the
-  user chose, the _color scheme_ is what the page shows.
-- **Client-only persistence.** The preference lives in `localStorage` — no cookies, loaders, or server functions — so it
-  works on statically prerendered, CDN-served pages.
-- **No flash on first paint.** `<AppearanceScript>` applies the stored preference from `<head>` before the browser
-  paints.
-- **React 19 primitives.** Built on `useOptimistic`, `useSyncExternalStore`, and `useEffectEvent`; the setter is
-  optimistic, and every tab follows along.
-- **Tailwind-ready.** The resolved color scheme lands on `<html>` as a `light` / `dark` class, plus the CSS
-  `color-scheme` property, so `dark:` variants and native controls both follow.
+The preference lives in `localStorage` and an inline script applies it before first paint, so the right colors show on
+statically prerendered, CDN-served pages with no cookies, loaders or server functions ([why](./DECISIONS.md#charter)).
 
 ## Installation
 
@@ -34,10 +17,9 @@ pnpm add @codefast/theme
 # yarn add @codefast/theme
 ```
 
-`react` and `react-dom` 19 or later are peer dependencies, and `@codefast/theme` requires Node.js 24.15 or later, Chrome
-and Edge 136, Firefox 136, or Safari 18.4 or later in the browser ([support policy](../../SUPPORT.md#browsers)), and
-TypeScript 7 or later for its types. The package is published on 0.x and versioned on its own track: breaking changes
-ship as minor versions, so pin the minor version when you need stability.
+The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
+`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). While the package is
+on `0.x`, breaking changes ship as minor versions, so pin the minor version when you need stability.
 
 ## Quick start
 
@@ -70,7 +52,8 @@ function Page() {
 
 ## Appearance and color scheme
 
-Two words, two meanings, kept apart throughout the API:
+Two words, two meanings, kept apart throughout the API, following Apple's Human Interface Guidelines
+([why](./DECISIONS.md#appearance-is-the-preference-color-scheme-is-what-the-page-shows)):
 
 | Term          | Type                               | Meaning                                                                   |
 | ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
@@ -171,6 +154,9 @@ The same prop exists on `<AppearanceProvider>` for the temporary inline style us
 | `storageKey` | `"ui-appearance"` | `localStorage` key the script reads — must match the one passed to the provider. |
 | `nonce`      | —                 | CSP nonce applied to the inline script element.                                  |
 
+The resolved color scheme lands on `<html>` as a `light` / `dark` class plus the CSS `color-scheme` property, so
+Tailwind's `dark:` variants and native controls both follow.
+
 ## Cross-tab sync
 
 An appearance change propagates to every open tab. The provider posts the new value over a `BroadcastChannel` and also
@@ -230,8 +216,8 @@ Everything below ships from the root entry unless a subpath is noted.
 | `applyColorScheme()`, `suppressTransitions()` (`@codefast/theme/dom`)        | functions | DOM helpers for custom integrations.                                                          |
 | `AppearanceContext` (`@codefast/theme/appearance-context`)                   | context   | Raw context for custom providers.                                                             |
 
-Granular subpaths mirror the source modules for bundler-aware imports: `./appearance`, `./appearance-context`,
-`./appearance-provider`, `./appearance-script`, `./color-scheme`, `./constants`, `./dom`, and `./use-appearance`.
+Every source module is also a subpath export, for bundler-aware imports; [`package.json#exports`](./package.json) lists
+them.
 
 ### AppearanceProvider props
 
@@ -246,13 +232,14 @@ Granular subpaths mirror the source modules for bundler-aware imports: `./appear
 
 ## Documentation
 
-- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/theme)
-- [CHANGELOG.md](./CHANGELOG.md) — release history
+- [codefastlabs.com/docs/theme](https://codefastlabs.com/docs/theme) — these docs, rendered.
+- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
+- [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with the repository's [contributing guide](../../CONTRIBUTING.md); it covers
-the toolchain, the test layout, and the release flow.
+The package is developed in the [codefast monorepo](https://github.com/codefastlabs/codefast); the repo-wide
+[contributing guide](../../CONTRIBUTING.md) covers setup, the test taxonomy, and the release flow.
 
 ## License
 

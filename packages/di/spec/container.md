@@ -1,8 +1,7 @@
 # Container API
 
 **Mental model.** A container holds bindings, resolves tokens into values, owns the instances it caches, and can spawn
-child containers that see its bindings. Everything a container does falls into nine groups, listed in
-[The Container interface](#the-container-interface).
+child containers that see its bindings. Its members are grouped in [The Container interface](#the-container-interface).
 
 ## Creating a container
 
@@ -39,19 +38,10 @@ throws. A `Promise` that is itself the bound value — `toConstantValue(someProm
 | `resolveAllAsync`      | `Promise<Value[]>`            | `[]`                     | Resolves                  |
 
 ```ts
-// Sync resolve — throws AsyncResolutionError if the binding has an async factory
 const logger = container.resolve(Logger); // ^? LoggerService
-
-// Async resolve — safe for both sync and async bindings
 const db = await container.resolveAsync(Database); // ^? DatabaseService
-
-// Optional — undefined if there is no binding, no TokenNotBoundError
-const logger = container.resolveOptional(Logger); // ^? LoggerService | undefined
-const db = await container.resolveOptionalAsync(Database); // ^? DatabaseService | undefined
-
-// Multi — resolve every binding of a token, [] when there are none
+const analytics = container.resolveOptional(Analytics); // ^? AnalyticsService | undefined
 const plugins = container.resolveAll(Plugin); // ^? Plugin[]
-const plugins = await container.resolveAllAsync(Plugin); // ^? Plugin[]
 
 // Named / tagged hint
 const fileLogger = container.resolve(Logger, { name: "file" });
@@ -109,15 +99,13 @@ in its dependency chain has an async factory. Use container.resolveAsync(app:Api
 
 **Mental model.** Two callers racing for the same async singleton wait on the same creation, so the factory runs once.
 
-> **Normative.** Concurrent `resolveAsync(Token)` calls for the same singleton token **share one in-flight Promise**.
-> The implementation must guarantee:
+> **Normative.** Concurrent `resolveAsync(Token)` calls for the same singleton token **share one in-flight creation**:
 >
-> 1. When the factory starts running and has not completed synchronously, the Promise is stored in the in-flight map.
-> 2. The next concurrent call awaits that same Promise — no new instance is created. What it is handed back is a
->    `Promise` of its own that settles with the shared result, not the stored object itself.
-> 3. When the Promise settles (resolved or rejected), the in-flight map entry is cleared.
-> 4. If the factory rejected, the next resolve creates a new Promise (retry).
-> 5. A materialization that completes without awaiting — a synchronous factory, a class whose dependencies and hooks all
+> 1. A call made while the creation is pending creates no new instance. It receives a `Promise` of its own that settles
+>    with the shared result.
+> 2. Once the creation settles, the next call either reads the cached instance or, if the creation rejected, starts a
+>    new one (retry).
+> 3. A materialization that completes without awaiting — a synchronous factory, a class whose dependencies and hooks all
 >    settle synchronously — is cached before `resolveAsync` returns, so a synchronous `resolve` issued in the same tick
 >    reads the instance instead of throwing `AsyncResolutionError`; only a materialization still pending refuses it.
 
@@ -129,13 +117,12 @@ const [a, b] = await Promise.all([container.resolveAsync(Database), container.re
 
 ### Code generation and Content Security Policy
 
-A transient class, `toResolved` or `toResolvedAsync` binding a container has resolved many times, through `resolve` or
-`resolveAsync`, has its compiled plan generated as a function of its own through the `Function` constructor; a runtime
-that refuses the constructor (a Content Security Policy without `unsafe-eval`) leaves every plan a closure.
+A container may generate code through the `Function` constructor for a binding it resolves repeatedly. A runtime that
+refuses the constructor (a Content Security Policy without `unsafe-eval`) is supported: the container then does without.
 
 > **Normative.** The two paths are indistinguishable to a caller — the same instances, the same errors, the same cycle
-> detection — and only the throughput of a hot plan differs. A container reports how many plans it has generated as
-> `generatedPlanCount`, through the `RESOLUTION_DIAGNOSTICS` symbol ([Public API](README.md#public-api)).
+> detection. A container reports how many plans it has generated as `generatedPlanCount`, through the
+> `RESOLUTION_DIAGNOSTICS` symbol ([Public API](README.md#public-api)).
 
 ## Managing bindings
 
@@ -154,7 +141,7 @@ await container.unbindAsync(dbBindingId);
 // Unbind every binding in the container (the parent is untouched)
 container.unbindAll();
 await container.unbindAllAsync();
-// unbindAll also clears module bookkeeping, so a previously-loaded module can be load()ed again
+// unbindAll also clears module bookkeeping, so a module loaded before it can be load()ed again
 
 // Rebind — remove every own binding of the token, then bind again
 // If the token has no own binding yet → throws RebindUnboundTokenError
@@ -211,18 +198,14 @@ unbind-then-bind, never a way to override a parent.
 >   every deactivation stage of their instances has run (its promise unawaited); no replacement is committed, whatever
 >   shape the token had, so the token is left unbound.
 
-There is no `rebindAsync()` (see [Not adopted from v8](../DECISIONS.md#not-adopted-from-v8)), so the required workaround
-is:
+There is no `rebindAsync()` ([why](../DECISIONS.md#async-is-in-the-name-and-the-compiler-enforces-it)), so the required
+workaround is:
 
 ```ts
 // When the old binding has an async onDeactivation:
 await container.unbindAsync(Logger); // deactivate the old singleton
 container.bind(Logger).to(FileLogger).singleton(); // create the new binding
 ```
-
-> **Rationale — why there is no `rebindAsync()`.** `rebind` is a test/reconfiguration utility — it always happens when
-> there is no traffic. If the binding has async deactivation, splitting it into two explicit steps (`unbindAsync` +
-> `bind`) states the intent more clearly.
 
 ## Module management
 
@@ -320,17 +303,8 @@ container.onDeactivation(Database, async (db) => {
 own bindings belong to the child; parent singletons stay with the parent.
 
 ```ts
-// A child inherits every parent binding (resolution walks up when the child has none)
-// Parent singletons are not re-created at the child
-const requestContainer = container.createChild();
-requestContainer.bind(RequestId).toConstantValue(crypto.randomUUID());
-
-const handler = requestContainer.resolve(RequestHandler);
-
-// Dispose: deactivate the child's scoped instances, then every singleton DEFINED at it (the parent is untouched)
-await requestContainer.disposeAsync();
-
-// `await using` — TC39 Explicit Resource Management
+// A child inherits every parent binding; parent singletons are not re-created at the child.
+// Disposing it deactivates its scoped instances, then every singleton DEFINED at it (the parent is untouched).
 {
   await using scoped = container.createChild();
   scoped.bind(RequestId).toConstantValue(crypto.randomUUID());
@@ -339,8 +313,9 @@ await requestContainer.disposeAsync();
 }
 ```
 
-> **Normative — asynchronous disposal only.** The container implements `Symbol.asyncDispose` and not `Symbol.dispose`,
-> because `onDeactivation` may be async: `await using` disposes it, and a synchronous `using` is a compile error.
+> **Normative — asynchronous disposal only.** The container implements `Symbol.asyncDispose` and not `Symbol.dispose`:
+> `await using` disposes it, and a synchronous `using` is a compile error
+> ([why](../DECISIONS.md#a-container-disposes-asynchronously-only)).
 
 **Scoped bindings — the request scope pattern.** A `scoped` binding is a singleton within one child container, and is
 deactivated with it: disposing the child runs the `onDeactivation` hooks and `@preDestroy()` of every scoped instance it
@@ -366,16 +341,12 @@ middleware that calls `next()` without awaiting it — or returns `next()` un-aw
 still running. [Example 22](../examples/22-per-request-scope/README.md) is the full guide, with TanStack Start server
 functions and server routes.
 
-> **The cost of `createChild()`.** `createChild()` creates one new container object holding a parent reference — O(1),
-> with no binding copies. `disposeAsync()` only clears the child's singleton cache. The pattern is safe for
-> high-throughput request handling.
+`createChild()` copies no bindings: a child holds a reference to its parent and reads through it.
 
 > **Normative — disposing a container reaches its descendants.** A container whose parent (or any ancestor) has been
 > disposed is itself disposed: `isDisposed` reads `true`, and every resolve, `has` and mutation is refused with
 > `DisposedContainerError`, including the child's own bindings — a child never keeps building instances from a torn-down
-> chain. `createChild()` stays O(1), and the resolve path stays cheap: a root reads only its own disposed flag, and a
-> child adds one call-free dispose-epoch compare, walking the ancestors only after some container in the process is
-> disposed. A child of a disposed ancestor cannot be revived — open a fresh `Container.create()` for an independent one.
+> chain. A child of a disposed ancestor cannot be revived — open a fresh `Container.create()` for an independent one.
 >
 > Disposing an ancestor refuses the child's operations but does **not** tear the child down: the child's own singletons
 > are deactivated only by the child's own `disposeAsync()`, which stays callable after its ancestor is gone. Dispose
@@ -485,8 +456,8 @@ Call `validate(container)` after loading every module, before serving the first 
 ## Introspection
 
 > **Normative — a method is what running code calls; a diagnostic is a function.** What application code calls while it
-> runs (`has`, `hasOwn`, `resolve*`) is a method; a heavy diagnostic an app can drop is a free function, so a bundle
-> that never calls it leaves it out.
+> runs (`has`, `hasOwn`, `resolve*`) is a method; a diagnostic is a free function that takes the container
+> ([why](../DECISIONS.md#diagnostics-are-functions-not-container-methods)).
 
 `has` and `hasOwn` are methods of the container. Everything else that checks or describes a container without resolving
 from it — `validate`, `lookupBindings`, `inspect`, `explain` and `generateDependencyGraph` — is a function that takes
@@ -532,11 +503,6 @@ container.has(Logger, { name: "console" }); // false — no binding matches the 
 container.resolve(Logger); // throws NoMatchingBindingError — there is no default slot
 container.resolve(Logger, { name: "file" }); // FileLogger
 ```
-
-> **`has(token)` returns `true` but `resolve(token)` throws — this is the correct behaviour.** `has` checks that any
-> binding exists; `resolve` with no hint asks for the default slot. When you only need to know "is this token bound at
-> all" without resolving, use `has(token)`. When you need to know "will a hintless resolve succeed", `has(token)`
-> returning `true` is not enough — with no default slot it will still throw at resolve.
 
 > **`has` vs `hasOwn`.** `has(token)` checks the whole parent chain. `hasOwn(token)` checks the current container only —
 > useful when you need to know whether a binding is defined at the child or inherited from the parent.
@@ -639,7 +605,7 @@ slot the edge points at, if the binding declares one). The `label` field is **fo
 `"name:file"` for a named dep; `"tag:fuel=petrol"` for a tagged dep; `"alias"` for an alias edge; and the suffix
 `" optional"` when the dep is optional.
 
-`GraphOptions` currently has one field: `includeParent`, defaulting to `false`.
+`GraphOptions` has one field: `includeParent`, defaulting to `false`.
 
 > **Exact shape:** `src/introspection/dependency-graph.ts` — `ContainerGraphJson`, `GraphNode`, `GraphEdge`,
 > `GraphOptions`.
@@ -664,7 +630,7 @@ slot the edge points at, if the binding declares one). The `label` field is **fo
 
 ## The Container interface
 
-Put together, a container exposes nine groups of members:
+Put together, a container exposes these groups of members:
 
 | Group                 | Members                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -678,10 +644,9 @@ Put together, a container exposes nine groups of members:
 | Initialisation        | `initializeAsync`                                                                                     |
 | Introspection         | `has`, `hasOwn`                                                                                       |
 
-Five functions take a container instead: `validate`, `lookupBindings`, `inspect`, `explain` and
-`generateDependencyGraph`. At the static level there are three: `create(options?)`, `fromModules(...)`,
-`fromModulesAsync(...)`. `ContainerOptions` currently has only `metadataReader` — defaulting to the decorator reader,
-and inherited by children.
+The functions that take a container instead are `validate`, `lookupBindings`, `inspect`, `explain` and
+`generateDependencyGraph`. The static factories are `create(options?)`, `fromModules(...)`, `fromModulesAsync(...)`.
+`ContainerOptions` has one field, `metadataReader` — defaulting to the decorator reader, and inherited by children.
 
 > **Exact shape:** `src/container/container.ts` — `Container`, `ContainerOptions`, `ContainerStatic`;
 > `src/container/introspect.ts` — the functions that take a container.

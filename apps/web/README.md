@@ -6,22 +6,22 @@ package ships as Markdown, and the `@codefast/ui` showcase — live previews and
 
 ## What it serves
 
-| Route                       | Page                                                                                                        |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `/`                         | Landing page listing every published package, read from `packages/*/package.json`                           |
-| `/docs`                     | Package index                                                                                               |
-| `/docs/<pkg>`               | A package's `README.md`, rendered                                                                           |
-| `/docs/<pkg>/<kind>`        | The package's other documents: `spec`, `architecture`, `decisions`, `learning`, `contributing`, `changelog` |
-| `/docs/<pkg>/<kind>/<page>` | A page beneath a directory kind, e.g. `/docs/tracking/spec/spec-consent`                                    |
-| `/docs/<pkg>.md`, `….md`    | Raw Markdown twin of each docs page, served as `text/markdown`                                              |
-| `/ui`                       | The `@codefast/ui` landing page                                                                             |
-| `/ui/components`            | Component gallery                                                                                           |
-| `/ui/components/<slug>`     | One component: live examples, source, and docs                                                              |
-| `/ui/components/<slug>.md`  | Markdown twin of a component page (production only — the dev server does not dispatch `.md` routes)         |
-| `/ui/about`                 | Getting started with `@codefast/ui`                                                                         |
-| `/privacy`                  | Privacy policy                                                                                              |
-| `/brand`                    | Brand assets: the mark, lockups, colours, type, and downloads; a right-click on the site logo lands here    |
-| `/llms.txt`                 | Machine-readable index of every package, document, and component, with links to the `.md` twins             |
+| Route                       | Page                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                         | Landing page listing every published package, read from `packages/*/package.json`                        |
+| `/docs`                     | Package index                                                                                            |
+| `/docs/<pkg>`               | A package's `README.md`, rendered                                                                        |
+| `/docs/<pkg>/<kind>`        | The package's other documents, one per kind declared in `doc-kinds.ts` (`spec`, `architecture`, …)       |
+| `/docs/<pkg>/<kind>/<page>` | A page beneath a directory kind, e.g. `/docs/tracking/spec/spec-consent`                                 |
+| `/docs/<pkg>.md`, `….md`    | Raw Markdown twin of each docs page, served as `text/markdown`                                           |
+| `/ui`                       | The `@codefast/ui` landing page                                                                          |
+| `/ui/components`            | Component gallery                                                                                        |
+| `/ui/components/<slug>`     | One component: live examples, source, and docs                                                           |
+| `/ui/components/<slug>.md`  | Markdown twin of a component page (production only — the dev server does not dispatch `.md` routes)      |
+| `/ui/about`                 | Getting started with `@codefast/ui`                                                                      |
+| `/privacy`                  | Privacy policy                                                                                           |
+| `/brand`                    | Brand assets: the mark, lockups, colours, type, and downloads; a right-click on the site logo lands here |
+| `/llms.txt`                 | Machine-readable index of every package, document, and component, with links to the `.md` twins          |
 
 `@codefast/ui` is the one package without a `/docs/<pkg>` page: its documentation is the `/ui` section, and a link to it
 inside another package's Markdown is rewritten there. Route files live under `src/routes/`; the document kinds and their
@@ -49,17 +49,9 @@ subdirectory's `README.md`, is a page beneath it — `spec/spec-consent.md` rend
 and `spec/vectors/README.md` at `/docs/tracking/spec/vectors`. `docRefFor` in `doc-kinds.ts` stops there: Markdown two
 levels down (`spec/vectors/notes.md`) is not a document, and a link to it points at GitHub like any other repo file.
 
-The cap is a decision, taken on 2026-09-03 against the packages as they stood, not a limitation waiting for a fix. Only
-`packages/tracking/spec/` is a directory kind, and its deepest Markdown is `spec/vectors/README.md` beside a set of JSON
-vectors; no other package has a kind directory at all, and the READMEs under `packages/di/examples/**` are not documents
-because `examples` is not a kind. Depth also has a routing cost. `@tanstack/router-core` ranks candidate routes by
-static segments, then dynamic, then optional, then depth, so a splat route `/docs/$pkg/$kind/$` matching an empty splat
-outranked `/docs/$pkg/$kind` and `/docs/$pkg/{$kind}.md`, and `/docs/di/spec` answered 404; a single `$page` param
-cannot shadow its siblings. Should a package ever need a second level, evaluate the route shape against the installed
-router-core (`new-process-route-tree.js`: `isFrameMoreSpecific`, `sortDynamic`, `validateParseParams`). A splat whose
-`params.parse` returns `false` on an empty splat makes the matcher drop that candidate and keep searching, and optional
-segments (`{-$sub}`) are the other option; either way `docRefFor`, `PackageDoc.pages`, the sidebar, `readingOrder`, the
-prerender list in `vite.config.ts`, and the `.md` twin routes must grow together.
+Deeper nesting is out of scope: it would need a route shape that cannot outrank `/docs/$pkg/$kind` or its `.md` twin,
+and `docRefFor`, `PackageDoc.pages`, the sidebar, `readingOrder`, the prerender list in `vite.config.ts` and the twin
+routes would have to grow together.
 
 Raster brand assets are generated, not drawn by hand: `pnpm --filter @apps/web generate:brand` runs
 `scripts/generate-brand-assets.ts`, which renders the favicon, the app icons, the lockups and README banner under
@@ -140,7 +132,7 @@ prerendered file and a server function are mutually exclusive on Vercel:
   (`Cache-Control` + `CDN-Cache-Control`, from `src/lib/cache.ts`).
 
 Static files bypass the server, so their cache headers come from Nitro `routeRules`, which Vercel bakes into its static
-routing. The same block carries the permanent redirects for the `@codefast/ui` section's former URLs:
+routing. The same block carries the permanent redirects into the `@codefast/ui` section:
 
 | From             | To                  | Status |
 | ---------------- | ------------------- | ------ |

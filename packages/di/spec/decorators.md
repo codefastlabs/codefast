@@ -4,14 +4,13 @@
 container reads that metadata through a swappable port and does the actual work. Decorators are syntactic sugar; the
 core container does not depend on them.
 
-They use **standard decorators** — the TC39 decorators proposal, at Stage 2.7 — and `Symbol.metadata`. Neither
-`experimentalDecorators: true` nor `reflect-metadata` is needed.
+They use **standard decorators** and `Symbol.metadata`. Neither `experimentalDecorators: true` nor `reflect-metadata` is
+needed ([why](../DECISIONS.md#dependencies-are-declared-on-standard-decorators-never-reflected)).
 
 ## Usage
 
-Standard decorators **do not support parameter decorators** (TS1206). `@inject` on a constructor parameter is only
-available with `experimentalDecorators: true` (legacy). The solution: `@injectable()` takes a **deps array** that
-declares the constructor order explicitly — the same pattern as Angular Ivy.
+Standard decorators **do not support parameter decorators** (TS1206), so `@injectable()` takes a **deps array** that
+declares the constructor's dependencies in parameter order.
 
 > **Normative — the deps array is checked against the constructor at compile time, in both directions.**
 >
@@ -193,7 +192,7 @@ injection throws `MissingContainerContextError` unless the caller opens one with
 > **Normative.** The resolver is **handed** its reader when it is constructed, which happens inside the container's
 > constructor. The only source resolution is guaranteed to read is therefore `ContainerOptions.metadataReader`
 > ([Creating a container](container.md#creating-a-container)). This reader outranks any `MetadataReaderToken` binding,
-> and children inherit it (a child calls the parent's `#getMetadataReader()` again when building its own resolver).
+> and children inherit it.
 
 ```ts
 import { Container } from "@codefast/di";
@@ -227,16 +226,13 @@ parameters throws `MissingMetadataError`.
 
 ### `SymbolMetadataReader` — reading metadata
 
-The default implementation reads straight from `Symbol.metadata` — there is no WeakMap mirror. Because `Symbol.metadata`
-is not yet defined natively on every runtime (current Node.js returns `undefined`), the codebase normalizes it once at
-module load: `METADATA_SYMBOL = Symbol.metadata ?? Symbol.for("Symbol.metadata")`. Babel and esbuild use the same
-fallback when transforming decorators, which keeps the symbol consistent. TypeScript does not: it creates no metadata
-object at all when `Symbol.metadata` is missing, which is why such a runtime installs the symbol first
-([tsconfig setup](#tsconfig-setup)). Once a runtime has a native `Symbol.metadata`, `??` picks the native symbol.
+The default reader reads the decorators' records from the class's `Symbol.metadata` object, keyed by the native
+`Symbol.metadata` when the runtime defines one and by `Symbol.for("Symbol.metadata")` otherwise — the key Babel and
+esbuild use when they lower decorators. TypeScript creates no metadata object at all on a runtime without the symbol,
+which is why such a runtime installs it first ([tsconfig setup](#tsconfig-setup)).
 
-The list of `@inject accessor` fields is obtained through `getAccessorMetadata(target)`.
-`getConstructorMetadata(target)` only describes the constructor's dependencies; it does not stand in for accessor
-fields.
+`getConstructorMetadata(target)` only describes the constructor's dependencies; the `@inject accessor` fields come from
+`getAccessorMetadata(target)`.
 
 > **Normative — no leaking of parent metadata.** If a child extends a parent but has no `@injectable()`,
 > `getConstructorMetadata` returns `undefined` for it — the parent class's metadata is never silently leaked. What the
@@ -245,10 +241,8 @@ fields.
 
 ## Property injection through the `accessor` field decorator
 
-**Mental model.** `@inject(Token) accessor field` fills a field from the container _during_ `new`, in the same call
-frame, as the class's fields initialize — so the constructor body already sees the field, and nothing outside the class
-has seen the instance yet. It works because the resolver opens a "current container" context around the `new` and the
-field's initializer reads it.
+**Mental model.** `@inject(Token) accessor field` fills a field from the container _during_ `new`, as the class's fields
+initialize — so the constructor body already sees the field, and nothing outside the class has seen the instance yet.
 
 Standard decorators support `accessor`. `@inject(token)` is a **field decorator** on an **instance `accessor`**.
 
@@ -265,28 +259,11 @@ class Dashboard {
 > decorator only accepts a context with `static: false`; untyped code gets `StaticMemberDecoratorError` when the
 > decorator runs. On toolchains that do not invoke decorators for static fields, that error only surfaces if it runs.
 
-### The mechanism — initialization order
-
-`@inject(token)` on an `accessor` writes the token into `Symbol.metadata` through `context.metadata`, and returns an
-`init` that supplies the accessor's initial value on each instance. The order:
-
-```
-1. accessor initializers run as the fields initialize — the property-injected fields are set
-2. the constructor body runs — it can already read the injected fields
-3. @postConstruct() runs — so can it
-```
-
-```ts
-// The container handles property injection for you
-const dash = container.resolve(Dashboard);
-// dash.logger → LoggerService from the same container
-// dash.db → DatabaseService from the same container
-```
-
-**Construction (TC39) and activation (container).** One resolve consists of (1) **construction** — the field and
-accessor initializers, then the constructor body, all before `new` returns (see the
-[decorators proposal](https://github.com/tc39/proposal-decorators)); and (2) **activation** — `@postConstruct()` then
-`onActivation()`, called by the resolver/lifecycle after (1) has completed.
+The container fills the accessors before the constructor body runs and calls `@postConstruct()` after `new` returns
+([the full lifecycle order](binding.md#lifecycle-hooks)). When the container builds the class, an accessor's dependency
+is resolved as a dependency of that class: a `when()` constraint sees the class as its parent, and a cycle through an
+accessor throws `CircularDependencyError`. An accessor built from `injectOptional()` resolves optionally. The decorator
+supplies only the initial value; it does not override `get` or `set`.
 
 ### Outside a container context
 
@@ -302,75 +279,26 @@ import { runWithContainer } from "@codefast/di";
 const instance = runWithContainer(container, () => new Dashboard());
 ```
 
-> **Normative.** Only accessor injection is bridged. Lifecycle belongs to the resolver, so a hand-built instance does
-> **not** run `@postConstruct`, and the container does not dispose it either.
-
-### How the container context is passed — a module-level active container
-
-> **Normative.** An accessor's `init` runs synchronously as the instance's fields initialize, in the same call frame as
-> `new`. The container exploits this with a **module-level active container variable**:
+> **Normative.**
 >
-> - `runWithContainer(container, fn)` sets the active variable to the given container, runs `fn`, then restores the
->   previous value in a `finally` block — so it is correct even when the constructor throws, and nested calls (A builds
->   B builds C) restore in the right order. It is **synchronous only**: the `finally` restores the previous value the
->   moment `fn`'s synchronous run returns, so the context does not survive an `await`. A callback returning a `Promise`
->   is rejected by the return type (it resolves to `never`).
-> - `getActiveContainer()` reads the currently active container, returning `undefined` when no context is open.
+> - `runWithContainer(container, fn)` makes `container` the active one while `fn` runs, and restores the previous one
+>   afterwards — when `fn` throws too, and in the right order when constructions nest. It is **synchronous only**: the
+>   context does not survive an `await`, and a callback returning a `Promise` is rejected by the return type (it
+>   resolves to `never`).
+> - `getActiveContainer()` returns the active container, or `undefined` when no context is open.
+> - A hand-built instance's accessor resolves through the active container's `resolve` (or `resolveOptional`, for an
+>   `injectOptional()` accessor), as any caller would. The request is top-level: a `when()` constraint sees no parent,
+>   and cycle detection does not span the hand-built class.
+> - Only accessor injection is bridged. Lifecycle belongs to the resolver, so a hand-built instance does **not** run
+>   `@postConstruct`, and the container does not dispose it either.
+> - The container opens this context itself when it constructs a class with accessor injection, so a resolve needs no
+>   `runWithContainer`.
 
-> **Exact shape:** `src/ambient-container.ts`.
+> **Exact shape:** `src/ambient-container.ts`, `src/decorators/inject.ts`.
 
-The container opens that context itself around every `new` it performs for a class with accessor injection, so a resolve
-needs no `runWithContainer` at the call site — only a hand-built instance does.
-
-**The `inject()` accessor decorator reads the active context in the initializer.** In its accessor-decorator role, the
-implementation of `inject()` does three things:
-
-1. It throws if `context.static` is `true`.
-2. It writes `{ key, descriptor }` into `Symbol.metadata` through `context.metadata` so `MetadataReader` can read it
-   back.
-3. It returns an `init` whose result is the accessor's initial value. During a container resolve, that `init` reads the
-   engine's own resolution, which the resolver opens beside the active container. When a compiled plan has already
-   resolved the accessor as a dependency of the class being built, it takes that value. Otherwise it resolves through
-   the engine's resolution path. Either way the accessor's dependency is resolved as a dependency of that class, so a
-   `when()` constraint sees the class as its parent and a cycle through an accessor raises `CircularDependencyError`.
-   Outside a resolve it falls back to `getActiveContainer()`. With no container it throws `MissingContainerContextError`
-   carrying the class name and the accessor name; with one it calls `container.resolve` as any caller would. On every
-   path the `resolveOptional` variant is used for an optional descriptor.
-
-It does not override `get`/`set`; it only supplies the initial value.
-
-> **Exact shape:** `src/decorators/inject.ts`.
-
-**The flow with `runWithContainer`:**
-
-```
-resolver.resolve(Dashboard)
-  → opens the active container and the engine's resolution path, then new Dashboard(...args)
-    → each accessor's init runs as its field initializes
-      → it takes the value the plan resolved, or resolves its token on the engine path
-      → the returned value becomes the field's initial value
-    → Dashboard constructor body runs                     // the fields are already set
-    → the context is restored                             // the previous one, in a finally
-  → @postConstruct() runs (after the context is closed)
-```
-
-A hand-built instance under `runWithContainer(container, () => new Dashboard())` takes the same steps with only the
-active container open, so its initializers go through `container.resolve`.
-
-> **Concurrency safety.** `_activeContainer` is a module-level variable. In a single-threaded environment (the Node.js
-> event loop) this is safe, because JS has no true parallelism. `runWithContainer` with `try/finally` guarantees that
-> nested construction (A injects B injects C) stacks correctly. Should the library ever need to support Worker threads,
-> each Worker has its own module scope — there is no shared state.
-
-### Design choices
-
-> **Constructor injection is still preferred** — immutable, easy to test, no container context needed. Property
-> injection through `accessor` is useful when a class extends a framework that owns the constructor, or when you need to
-> break a circular dependency.
-
-> **`@inject` on a plain field is not supported** (`@inject(Logger) logger!`). Property injection only goes through
-> `accessor` (`@inject(Logger) accessor logger`, …). A standard field decorator does have `context.access`; restricting
-> this to `accessor` is an **API choice** (a narrower surface), not a limitation of the proposal.
+Constructor injection is still the preferred form; property injection serves a class whose constructor a framework owns,
+or one closing a dependency cycle. It goes through `accessor` only — `@inject(Logger) logger!` on a plain field is not
+supported ([why](../DECISIONS.md#property-injection-goes-through-accessor-only)).
 
 ### `inject()` is dual-role
 
@@ -379,10 +307,8 @@ active container open, so its initializers go through `container.resolve`.
 TypeScript matches the first half; used as a decorator, it matches the second. One function, one import — there is no
 separate import for either role.
 
-> **Decorator toolchain.** Vitest uses its default transform (OXC). Test snippets that need standard decorators go
-> through `@rolldown/plugin-babel` with `@babel/plugin-proposal-decorators` (`version: "2023-11"`). A transform around
-> decorator metadata must keep `inject()` a callable object; use `isInjectionDescriptor(value)` before processing a deps
-> array.
+> **Normative.** A toolchain transform around decorator metadata must keep `inject()`'s result a callable object, and
+> code that processes a deps array checks each entry with `isInjectionDescriptor(value)` first.
 
 ## Method lifecycle decorators
 
@@ -470,9 +396,8 @@ under the owner's namespace like any module's (`app:Services`).
 
 > **Exact shape:** `src/decorators/injectable.ts`.
 
-> **Rationale — why not a global registry.** Global state creates an implicit side effect at module import time — hard
-> to tree-shake, hard to isolate in tests. `createAutoRegisterRegistry(name)` returns an ordinary object that can be
-> passed around, mocked, or reset independently.
+The registry is explicit rather than global
+([why](../DECISIONS.md#auto-registration-uses-an-explicit-registry-never-a-global)).
 
 ## The decorator and helper list
 
@@ -513,8 +438,8 @@ under the owner's namespace like any module's (`app:Services`).
 `experimentalDecorators: true` is not needed: standard decorators are TypeScript's default.
 
 > **Normative — the program declares explicit resource management; the package does not.** The published declarations
-> name `Symbol.asyncDispose` and `Symbol.dispose`, and `await using` checks a container against `AsyncDisposable` and
-> `Disposable`. A Node program gets all four from `@types/node` 24 or later (`types: ["node"]`), which loads
+> name `Symbol.asyncDispose`, and `await using` checks a container against `AsyncDisposable`. A Node program gets both
+> from `@types/node` (`types: ["node"]`) at the [minimum version](README.md#scope-and-requirements), which loads
 > TypeScript's `ESNext.Disposable` lib. Any other program adds `ESNext.Disposable` to its own `lib`. In a browser
 > program it goes beside `DOM`, and there it also asserts that the targeted browsers ship explicit resource management,
 > which Safari does not yet — so the `@codefast/typescript-config` presets leave it out, and a browser program on them
@@ -522,9 +447,8 @@ under the owner's namespace like any module's (`app:Services`).
 > nothing more. Without the types, `container.d.ts` fails with TS2550 under `skipLibCheck: false`, and the program's own
 > `await using` fails with TS2318 even under `skipLibCheck: true`.
 >
-> At runtime, `await using` needs `Symbol.asyncDispose` when `@codefast/di` is evaluated, because the container's
-> methods are keyed by it then. Every supported Node line ships it. On a browser that does not, `disposeAsync()` still
-> works.
+> At runtime, `await using` needs `Symbol.asyncDispose` when `@codefast/di` is evaluated. Every supported Node line
+> ships it. On a browser that does not, `disposeAsync()` still works.
 
 > **Normative — `Symbol.metadata` must exist before a decorated class is defined.** TypeScript emits `context.metadata`
 > as `undefined` on a runtime without `Symbol.metadata`, and every decorator here then throws

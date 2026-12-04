@@ -28,25 +28,17 @@ and `./constants` subpaths) provide:
 `BenchServerOptions` names the results directory (`benchResultsDir`), the libraries to track (`libraries`, one of them
 `isPrimary` for ratio calculations), an optional page `title`, a `maxRuns` cap on the runs embedded in the initial page
 (older runs load on demand), and optional `scenarioFacets` — feature labels a suite resolves from its own scenario
-declarations and the viewer renders as filter chips. `StartBenchServerOptions` adds `preferredPort`.
+declarations and the viewer renders as filter chips. `viewDefaults` sets the initial view, `scenarioBaselines` maps a
+row to its `comparesWithin` baseline, and `deriveReport` lets the server offer a run's `report.md` and `report.json` as
+downloads. `StartBenchServerOptions` adds `preferredPort`.
 
 ## The browser app
 
-`src/app/` is a Vite-bundled React app that the server renders on the first request and hydrates in the browser. It
-shows a KPI grid and a comparison chart (Chart.js with zoom) for the selected scenario, a metrics panel and a per-run
-snapshot table, controls for the run range and libraries plotted, and a command palette for jumping between scenarios.
-The current view is mirrored into the URL hash, so a chart state can be shared as a link. An **Overlay group** toggle
-draws every row of the selected scenario's group on one chart — each library in its own colour as everywhere else, with
-a dash pattern and a marker shape per row, every line at one width and full colour, the selected row in front with
-filled markers and the others hollow — so the configurations of one workload read against each other. Under the chart a
-legend table lists each row with its newest value per library and its ratio to the selected row; clicking a row selects
-it, its checkbox hides it, and hovering it lifts its lines. Tooltips list lines fastest first with each line's ratio to
-the selected row. A **Relative to first run** toggle plots every line as a percentage of its own first plotted run, so
-lines of any scale share one axis, and dashed rules mark the runs where a row's definition or the primary library's
-version changed. Older runs are rescaled to the newest run's `batch`, so a suite changing how many operations one timed
-iteration performs does not read as a jump in throughput. **Primary ratios** plots the primary library ÷ each compared
-one in its own chart under the throughput chart, on its own axis with parity marked and following the same zoom and pan.
-A suite can open with the overlay and the log axis on through the server's `viewDefaults` option.
+`src/app/` is a Vite-bundled React app that the server renders on the first request and hydrates in the browser: a chart
+and KPIs for the selected scenario across runs, filters for environment, run configuration, libraries and facets, and an
+overlay of every row in a scenario's group. The view is mirrored into the URL hash, so a chart state can be shared as a
+link. Runs where a row's `batch`, `revision` or description changed are marked on the chart, and older runs are rescaled
+to the newest `batch`.
 
 The package builds in two lanes: plain `tsc` for the Node server, and `vite build` for the browser entry
 (`src/app/entry.tsx`) into `dist/app/`.

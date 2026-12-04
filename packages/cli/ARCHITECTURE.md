@@ -1,15 +1,16 @@
 # CLI package architecture
 
-The `@codefast/cli` package is a **small Node CLI**. Its commands are named `namespace:action`, as Laravel's Artisan
-names them — `audit` and `audit:<name>`, `exports:generate`, `publish:prepare`, `since:stamp` — and every one of them
-runs through **one command model**. Behaviour is wired with **plain functions**, **Commander** parses argv, and
-**`Result<T, AppError>`** carries recoverable failures.
+The `@codefast/cli` package is a **small Node CLI** whose commands — `audit` and `audit:<name>`, `exports:generate`,
+`publish:prepare`, `since:stamp` — all run through **one command model**. Behaviour is wired with **plain functions**,
+**Commander** parses argv, and **`Result<T, AppError>`** carries recoverable failures; [`DECISIONS.md`](DECISIONS.md)
+says why.
 
 ## One command model
 
 A command is a [`CommandSpec`](src/core/command.ts): its name and description, the help for its one `[target]`, the
-boolean flags it takes, a `run`, a `verdict` over its report and the flags it ran with, and a `present` for a human.
-Everything else is written once, in [`core/command.ts`](src/core/command.ts), and no command repeats any of it:
+boolean flags and valued options it takes, a `run`, a `verdict` over its report and the flags it ran with, and a
+`present` for a human. Everything else is written once, in [`core/command.ts`](src/core/command.ts), and no command
+repeats any of it:
 
 1. **The workspace.** [`loadWorkspace`](src/core/workspace/workspace.ts) resolves the project root from the working
    directory, loads the root's one `codefast.config.*`, and reads every package manifest once. A command never resolves
@@ -17,7 +18,8 @@ Everything else is written once, in [`core/command.ts`](src/core/command.ts), an
 2. **The target.** [`resolveTarget`](src/core/target.ts) turns the `[target]` argument into a path inside the root: the
    given path against the working directory, else the target the config names for the command, else the root. A command
    that acts on packages reaches them through `packagesInTarget`; one that reads files walks the target.
-3. **The run.** `run(context)` receives the workspace, the target and the flags, and returns a report or an `AppError`.
+3. **The run.** `run(context)` receives the workspace, the target, the flags and the options, and returns a report or an
+   `AppError`.
 4. **The afterWrite hook.** When the run wrote files and `writtenFiles` lists them, the config's `afterWrite` hook
    receives them; a hook that throws fails the run.
 5. **The output.** `--json` prints one document on stdout, shaped the same for every command —
@@ -76,11 +78,6 @@ Tests live under [`tests/`](tests/) only, in the workspace's four categories. A 
 [`createMemoryFilesystem`](tests/unit/support/memory-filesystem.ts) through the same `loadWorkspace` and `resolveTarget`
 the pipeline uses ([`createCommandContext`](tests/unit/support/command-context.ts)); what needs a real disk — a JS
 config, the type server, the built binary — is an integration or e2e test over a temporary directory.
-
-## Further reading
-
-- Product behaviour and commands: [`README.md`](README.md).
-- Design decisions and their reasons: [`DECISIONS.md`](DECISIONS.md).
 
 ## License
 

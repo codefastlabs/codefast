@@ -2,7 +2,7 @@
 
 ## Creating a token
 
-`token()` is a factory function — consistent with how modern TypeScript reads (much like `signal()`, `ref()`).
+`token()` is a factory function that mints a branded `Token<Value>`.
 
 ```ts
 import { token } from "@codefast/di";
@@ -72,7 +72,7 @@ container.resolve(Logger, { name: "file" }); // { name: "fiel" } is a compile er
 type Names = SlotNamesOf<typeof Logger>; // "console" | "file"; `string` for a class or an undeclared token
 ```
 
-`Names` is covariant and defaults to `string`, so a token declaring none behaves as before, and a declaring token is
+`Names` is covariant and defaults to `string`, so a token declaring none accepts any name, and a declaring token is
 still a `Token<unknown>` wherever the engine erases the value type. Only the token infers `Names`: the `options` bag of
 `resolve*`, `has`, `hasOwn`, `inject`, `injectOptional` and `injectAll` is `NoInfer`, so a request cannot widen the set.
 

@@ -76,6 +76,12 @@ const config = {
         },
       },
     },
+    // Growth past the budget against `--base` passes in CI only on a PR labelled `docs-growth`.
+    docs: {
+      rootClaudeMdMaxLines: 150,
+      nestedClaudeMdMaxLines: 40,
+      growthBudgetLines: 40,
+    },
     tailwindRtl: {
       target: "packages/ui/src",
       // Sheet: slides live in tv() side (left/right) buckets — the side is physical,

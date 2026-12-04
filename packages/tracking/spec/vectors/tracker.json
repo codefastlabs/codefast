@@ -1,7 +1,6 @@
 {
   "area": "tracker",
-  "spec": "spec-tracker.md",
-  "specVersion": "2.0.0",
+  "spec": "../spec-tracker.md",
   "vectors": [
     {
       "id": "tracker.consent-granted.all-receive",

@@ -23,25 +23,18 @@ import-protection and prerendering only surface there:
 
 ## Performance — delete unless a hot path changed
 
-Numbers and the command that produced them. Include the IQR column; a ratio without it cannot be judged.
+Figures, their IQR, and the command that produced them, measured by the
+[benchmark guide](../internal/benchmark-harness/GUIDE.md); say which part of its method you could not follow. If an
+earlier claim in this PR turned out wrong, retract it here rather than editing it out.
 
 ```bash
 pnpm --filter @benchmark/di bench
 ```
 
-Confirm the method: process isolation, at least 3 trials per side, baseline stashed and rebuilt on this machine, best-of
-rather than one median, each library in its own process. Say which of those you could not do.
-
-If a claim in an earlier revision of this PR turned out to be wrong, retract it here rather than editing it out — how it
-happened is usually the reusable part.
-
 ## Checklist
 
-- [ ] Changeset added (`pnpm exec changeset`) if a published package changed — `minor` for a breaking change while the
+- [ ] Changeset added (`pnpm release`) if a consumer can observe the change — `minor` for a breaking change while the
       package is on 0.x; a `major` is a deliberate 1.0 for that one package, so ask first
 - [ ] Tests live under exactly one of `tests/{unit,integration,e2e,types}/**`, mirroring the `src/` path
-- [ ] Comments state the _why_ in three lines or fewer, with no numbers and no history
-- [ ] `pnpm cli:audit` and `pnpm cli:exports:generate --check` pass — CI runs both, so a hand-written `@since` and stale
-      `package.json#exports` fail there too
-- [ ] New or changed public API audited against the naming rubric in
-      [CLAUDE.md](../CLAUDE.md#api-naming-swift-api-design-guidelines-adapted-to-ts)
+- [ ] `pnpm cli:audit` and `pnpm cli:exports:generate --check` pass
+- [ ] New or changed public API follows the [naming rules](../CLAUDE.md#api-naming)

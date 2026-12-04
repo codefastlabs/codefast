@@ -109,6 +109,27 @@ describe("the command pipeline", () => {
     expect((await run(spec, ["--dry-run"])).exitCode).toBe(1);
   });
 
+  it("hands the run the value options the command line gave, and leaves out the ones it did not", async () => {
+    const seen: Array<Readonly<Partial<Record<"base", string>>>> = [];
+    const spec: CommandSpec<Echo, never, "base"> = {
+      name: "echo:base",
+      description: "Echo the base",
+      targetHelp: "anything",
+      options: { base: "A git ref" },
+      run: async (context) => {
+        seen.push(context.options);
+        return ok({ target: context.target.relativePath, dryRun: false, passed: true });
+      },
+      verdict: () => "pass",
+      present: () => undefined,
+    };
+
+    await createCommand(spec, project().fs).parseAsync(["--base", "main"], { from: "user" });
+    await createCommand(spec, project().fs).parseAsync([], { from: "user" });
+
+    expect(seen).toStrictEqual([{ base: "main" }, {}]);
+  });
+
   it("reports an error the run returns as exit 2, as JSON under --json", async () => {
     const failing = echoSpec({ run: async () => err(new AppError("VALIDATION_ERROR", "bad input")) });
 
@@ -165,7 +186,11 @@ describe("deriveContext", () => {
     const kept = deriveContext(named, () => "src", { fix: true });
     const configured = deriveContext(defaulted, () => "src", { fix: false });
 
-    expect(kept.ok && kept.value).toMatchObject({ target: { relativePath: "src/a.ts" }, flags: { fix: true } });
+    expect(kept.ok && kept.value).toMatchObject({
+      target: { relativePath: "src/a.ts" },
+      flags: { fix: true },
+      options: {},
+    });
     expect(configured.ok && configured.value.target.relativePath).toBe("src");
   });
 });

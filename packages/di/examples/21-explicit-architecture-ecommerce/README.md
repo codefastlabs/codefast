@@ -9,7 +9,7 @@ framework-free; unlike 20 it spreads the pattern across a full application.
 | -------------- | ----------------------------- | --------------------------------------------------------- |
 | Scope          | one bounded context (banking) | catalog + order + payment                                 |
 | Transports     | a single controller           | HTTP routes **and** a CLI, one use case                   |
-| Adapter choice | fixed                         | selected at runtime from `AppConfig`                      |
+| Adapter choice | fixed                         | selected from config when the modules are composed        |
 | Multi-binding  | event handlers                | payment providers + notification channels                 |
 | Wiring         | `@injectable` + `.to()`       | same, plus factories where a runtime decision is involved |
 
@@ -53,7 +53,7 @@ grep -rl "@codefast/di" domain   # → no matches
 │   ├── modules/                #   one module per layer + a root app module
 │   ├── container.ts            #   fromModules + validate
 │   └── bootstrap.ts            #   the runnable scenario
-└── 21-explicit-architecture-ecommerce.ts   # thin entry the runner invokes → bootstrap()
+└── main.ts                     # thin entry the runner invokes → bootstrap()
 ```
 
 Each port co-locates its token with its interface (`application/ports/*`), so a decorated class can ask for what it
@@ -90,8 +90,8 @@ export class PlaceOrder {
 }
 ```
 
-The **smart part**: config is a compose-time value, so the module reads it once and lets the container construct and
-wire the chosen adapter with `.to()` — no manual `new` in a runtime factory, and `validate` still traces the graph:
+Config is a compose-time value, so the module reads it once and lets the container construct and wire the chosen adapter
+with `.to()` — no manual `new` in a runtime factory, and `validate` still traces the graph:
 
 ```ts
 const config = loadEnvConfig();
@@ -137,7 +137,7 @@ gateway in through the same port — a charge the acquirer rejects (`PaymentDecl
 
 Yes — deliberately. This is the scale at which Explicit Architecture earns its keep: several bounded contexts, multiple
 adapters per port, and two transports over one use case. For a smaller service the ceremony would cost more than it
-returns — see [`packages/cli/DECISIONS.md`](../../../cli/DECISIONS.md) for a worked account of that mistake. Reach for
+returns — see [`packages/cli/DECISIONS.md`](../../../cli/DECISIONS.md) for the forces behind that mistake. Reach for
 this shape when the domain earns it.
 
 ## License

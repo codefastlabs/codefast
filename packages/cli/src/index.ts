@@ -9,6 +9,7 @@ export type {
   AuditConfig,
   AuditSection,
   CodefastConfig,
+  DocsAuditSection,
   ExportsConfig,
   ImportRule,
   SinceConfig,

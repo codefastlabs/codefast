@@ -1,14 +1,6 @@
 /**
- * Example 07 — Real-world Web App
- *
- * A complete scenario combining all features:
- * - AsyncModule for infrastructure (DB)
- * - Modules for domain layers (repositories, services, controllers)
- * - Scoped child containers per HTTP request
- * - Lifecycle hooks (connect / disconnect)
- * - resolveAll for middleware pipeline
- * - Container validation before serving traffic
- * - Graceful shutdown with await using
+ * Wires a web application end to end: async infrastructure modules, a scoped container per request, a middleware
+ * pipeline, validation and shutdown.
  */
 
 import {

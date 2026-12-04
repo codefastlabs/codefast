@@ -1,7 +1,6 @@
 {
   "area": "event-model",
-  "spec": "spec-event-model.md",
-  "specVersion": "1.0.0",
+  "spec": "../spec-event-model.md",
   "vectors": [
     {
       "id": "event-model.validate.strips-unknown-keys",

@@ -69,9 +69,8 @@ export const InfraModule = Module.fromBindings("app:Infra", [
 const container = Container.fromModules(InfraModule);
 ```
 
-`binding(key, definition)` returns a `BindingDeclaration`; `Module.fromBindings(name, declarations)` — also reachable as
-`Module.fromBindings` — returns a `SyncModule`. A `BindingDefinition` spells a binding with the fluent chain's own
-vocabulary, one key per step:
+`binding(key, definition)` returns a `BindingDeclaration`; `Module.fromBindings(name, declarations)` returns a
+`SyncModule`. A `BindingDefinition` spells a binding with the fluent chain's own vocabulary, one key per step:
 
 | Key                                               | The fluent step it stands for                                                   |
 | ------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -126,10 +125,6 @@ vocabulary, one key per step:
 module loads, or on an `await`, belongs in `Module.create` or `Module.createAsync`. The two compose without a third API:
 a fluent module mixes in a declared one with `builder.import(InfraModule)`.
 
-> **Non-normative — why it exists.** A declared module's list is checked and normalised once, when the module is
-> defined, and a load registers each binding already in its final shape, where a fluent setup pays every chain step — a
-> slot, a scope change, a hook — each time the module loads. It changes nothing a resolve reads.
-
 ## Using modules
 
 ```ts
@@ -177,23 +172,19 @@ export const AppModule = Module.createAsync("app:Root", async (builder) => {
 
 ## Module interface
 
-| Type                 | What it offers                                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ModuleBuilder`      | Exists only inside a `Module.create()` callback. Exactly two things: `bind(token)` and `import(...modules)` accepting **only** `SyncModule`            |
-| `AsyncModuleBuilder` | The same two things, but its `import` accepts both `SyncModule` and `AsyncModule`                                                                      |
-| `SyncModule`         | Carries a `name` and a **branded field**; built by `Module.create(name, setup)` with a sync `setup`, or by `Module.fromBindings(name, declarations)`   |
-| `AsyncModule`        | Carries a `name` and a **branded field**; built by `Module.createAsync(name, setup)` with an async `setup`                                             |
-| `Module`             | `Module.create` / `Module.createAsync` / `Module.fromBindings` only forward to the factories above, for call sites that prefer importing a single name |
-| `binding`            | Builds one `BindingDeclaration` from a key and a `BindingDefinition` ([Declared module](#declared-module))                                             |
-| `isSyncModule`       | Type guard for telling the two apart at runtime when all you hold is the union                                                                         |
+| Type                 | What it offers                                                                                                                                       |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ModuleBuilder`      | Exists only inside a `Module.create()` callback. Exactly two things: `bind(token)` and `import(...modules)` accepting **only** `SyncModule`          |
+| `AsyncModuleBuilder` | The same two things, but its `import` accepts both `SyncModule` and `AsyncModule`                                                                    |
+| `SyncModule`         | Carries a `name` and a **branded field**; built by `Module.create(name, setup)` with a sync `setup`, or by `Module.fromBindings(name, declarations)` |
+| `AsyncModule`        | Carries a `name` and a **branded field**; built by `Module.createAsync(name, setup)` with an async `setup`                                           |
+| `Module`             | The factory object: `create`, `createAsync` and `fromBindings`                                                                                       |
+| `binding`            | Builds one `BindingDeclaration` from a key and a `BindingDefinition` ([Declared module](#declared-module))                                           |
+| `isSyncModule`       | Type guard for telling the two apart at runtime when all you hold is the union                                                                       |
 
 > **Exact shape:** `src/core/module.ts` — `ModuleBuilder`, `AsyncModuleBuilder`, `SyncModule`, `AsyncModule`, `Module`,
 > `isSyncModule`.
 
-> **Rationale — why a branded field.** TypeScript uses structural typing — if the two interfaces only had
-> `name: string`, `container.load(asyncModule)` would compile without complaint. The branded field makes
-> `load(asyncModule)` a TypeScript error at compile time.
-
-> **Rationale — `ModuleBuilder` has no `unbind` / `rebind`.** A module is _additive_ — it only declares, it never
-> removes another module's bindings. Overriding in a test uses `container.bind()` or `container.rebind()` after loading.
-> This avoids hidden coupling between modules.
+The brand is what makes `load(asyncModule)` a compile error, and a `ModuleBuilder` has no `unbind` / `rebind`: a module
+only adds bindings, and a test overrides after loading
+([why](../DECISIONS.md#modules-only-add-bindings-and-their-type-says-whether-they-are-async)).

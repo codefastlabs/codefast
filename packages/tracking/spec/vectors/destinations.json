@@ -1,7 +1,6 @@
 {
   "area": "destinations",
-  "spec": "spec-destinations.md",
-  "specVersion": "2.0.0",
+  "spec": "../spec-destinations.md",
   "vectors": [
     {
       "id": "destinations.flatten.null-disallowed",

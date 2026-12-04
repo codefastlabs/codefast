@@ -1,0 +1,88 @@
+# Decisions — `@codefast/ui`
+
+## Charter
+
+**Problem.** Teams building React apps need accessible, typed components they can theme in plain CSS and import one
+piece at a time.
+
+**Goals.**
+
+- Take keyboard navigation, focus management and ARIA semantics from Radix UI primitives.
+- Export every component, with its prop types, as its own subpath, so a bundle carries only what it imports.
+- Theme the whole set with CSS custom properties, light and dark switched without JavaScript.
+- Export the hooks, variants and primitives the components are built from.
+
+**Non-goals.**
+
+- Compiling the styles: the stylesheets ship as Tailwind CSS 4 source, and the consumer's Tailwind pipeline compiles
+  them.
+
+## A props type takes one of three forms
+
+**Status:** Accepted
+
+**Context.** `interface P extends A, B` checks its members against every base where it is declared — a conflict is
+TS2430, or TS2320 between two bases — while `A & B & { … }` intersects them silently: with
+`ComponentProps<"select"> & { size?: "default" | "sm" }`, `size` is assignable only from `undefined`, and nothing says
+so until a call site fails. TypeScript's performance guide prefers interfaces too, because their type relationships are
+cached while an intersection has each constituent checked. But an interface cannot extend a union or a type parameter
+(TS2312).
+
+**Decision.** A props type with own members, or with a second base such as a variants type, is an interface extending
+its bases; a real conflict is resolved with `Omit` on the losing base. A props type that renames a base and adds nothing
+is a type alias, never an interface with one base and an empty body. A props type whose base is a union or a type
+parameter is a `type` joined with `&`, with a one-line `//` naming which: `&` is what distributes over a union's members
+(DayPicker's props split by `mode`, Radix's single and multiple `ToggleGroup` root) and defers over a type parameter
+(the `ScopedProps<P>` helpers).
+
+**Consequences.** A conflicting prop fails where the type is declared. `pnpm cli:audit:props` holds the rule, asking the
+type server what each part of an `&` resolves to, so the third form needs no allowlist.
+
+## Tailwind classes stay inline in `className`
+
+**Status:** Accepted
+
+**Context.** A class list held in a variable (`const FOO = "flex gap-3"`) loses editor IntelliSense and class
+auto-sorting.
+
+**Decision.** Classes are written inline in `className`. A class set that repeats becomes a reusable component, not a
+string constant, and a conditional class goes through `cn()` inline. A CSS effect — a gradient, a mask, a background
+size — is a Tailwind arbitrary value (`bg-[radial-gradient(...)]`), not a `style` object.
+
+**Consequences.** Every class is visible to the tooling that sorts and completes it. Reuse happens at the component
+level.
+
+## `data-slot` names the component that styles the element
+
+**Status:** Accepted
+
+**Context.** Components select each other by `data-slot` — `AvatarGroup` rings its children through `[data-slot=avatar]`
+— so a slot has to survive composition: a wrapper that renames a slot, and a behavior-only part composed onto a child
+with `asChild`, must both leave the right name on the element.
+
+**Decision.** Every element a component renders carries a `data-slot` naming the component that styles it, written
+before `{...props}` so a slot a wrapper passes wins. A part that adds behavior but no styling — an unstyled Radix
+`Trigger`, `Close` or `Anchor` — stamps its slot through `behaviorSlot(slot, props.asChild)`, which omits the key under
+`asChild`, so the child keeps its own slot. Upstream shadcn writes a literal `data-slot` on those parts, so a sync
+converts it.
+
+**Consequences.** A selector on a slot reaches the element whatever wraps it. `behaviorSlot` is exported from
+`@codefast/ui/lib/slot`, so a consumer's own behavior wrapper follows the same rule.
+
+## Physical classes under a side variant stay physical
+
+**Status:** Accepted
+
+**Context.** The package is hardened for right-to-left layouts with logical utilities and `rtl:` overrides, but Radix
+resolves a floating element's `side` per reading direction already.
+
+**Decision.** Direction-dependent classes use logical utilities or carry an `rtl:` companion, except physical
+`left-`/`right-`/`border-l`/`border-r`/`slide-in-from-*` classes gated behind a `data-[side=…]`, `data-side-left` or
+`data-side-right` variant, which stay physical.
+
+**Consequences.** Converting a side-gated class to its logical form would flip it twice in a right-to-left layout.
+`pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
+
+## License
+
+Released under the [MIT License](./LICENSE).

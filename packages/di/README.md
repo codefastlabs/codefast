@@ -35,25 +35,24 @@ its keep as the dependency graph grows.
 pnpm add @codefast/di
 ```
 
-`@codefast/di` runs on Node.js 24.15 or later and in Chrome and Edge 136, Firefox 136, or Safari 18.4 or later
-([support policy](../../SUPPORT.md#browsers)). It requires TypeScript 7 or later, with standard decorators. Leave
-`experimentalDecorators` off — it's off by default. A browser program also needs the
-[disposal types](#explicit-resource-management-types).
+`@codefast/di` runs on the Node.js and browser floors in the [support policy](../../SUPPORT.md) and requires TypeScript
+7 or later, with standard decorators. Leave `experimentalDecorators` off — it's off by default. A browser program also
+needs the [disposal types](#explicit-resource-management-types).
 
 The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
 minor version when you need stability.
 
 ### Toolchain
 
-No JavaScript engine runs decorators natively yet — the TC39 proposal went back to Stage 2.7 in May 2026 — so a
-decorated class always passes through a transform that lowers it. What that takes depends on the toolchain:
+No JavaScript engine runs decorators natively yet, so a decorated class always passes through a transform that lowers
+it. What that takes depends on the toolchain:
 
 | Toolchain                 | What it needs                                                                                               |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | tsx                       | Nothing: it lowers standard decorators for the Node it runs on.                                             |
 | Bun 1.4.3 or later        | Nothing: its transpiler lowers standard decorators, and supplies their metadata without `Symbol.metadata`.  |
 | esbuild                   | A `target` below `esnext`, such as `es2024` or `node24`: at its default, `esnext`, decorators pass through. |
-| Vite 8, and Vitest on it  | The Babel decorators plugin: their Oxc transform lowers only `experimentalDecorators`.                      |
+| Vite, and Vitest on it    | The Babel decorators plugin: their Oxc transform lowers only `experimentalDecorators`.                      |
 | SWC 1.15.21 or later      | `jsc.parser.decorators: true` and `jsc.transform.decoratorVersion: "2023-11"`.                              |
 | `tsc`, then Node directly | A `target` below `ESNext`, and `Symbol.metadata` installed before any decorated class is defined.           |
 
@@ -97,9 +96,8 @@ without `Symbol.metadata` it hands them no metadata object, which every decorato
 (Symbol as { metadata?: symbol }).metadata ??= Symbol.for("Symbol.metadata");
 ```
 
-Not every toolchain lowers them yet. Node's own type stripping rejects decorators; Next.js cannot select the `2023-11`
-version (vercel/next.js#96328 adds it); and Bun 1.4.2 and earlier inject the wrong values, silently, into a module that
-holds two decorated classes (oven-sh/bun#28316, fixed in 1.4.3).
+Not every toolchain lowers them yet: Node's own type stripping rejects decorators, and Next.js cannot select the
+`2023-11` version.
 
 [The specification → tsconfig setup](./spec/decorators.md#tsconfig-setup) covers the compiler options. And
 [decorators](#decorators) are optional: an app wired through `toResolved`, `toDynamic` and `Module.fromBindings` needs
@@ -108,9 +106,10 @@ none of this.
 ### Explicit resource management types
 
 The declarations use explicit resource management (`AsyncDisposable`, behind `await using`), which no numbered `lib`
-declares yet. `@types/node` 22 or later loads those types, so a Node program needs nothing more. Any other program adds
-`ESNext.Disposable` to `lib` once its runtime ships explicit resource management. A browser program that targets Safari,
-which has not shipped it, keeps `skipLibCheck` on and calls `disposeAsync()` instead of `await using`.
+declares yet. `@types/node` loads those types, so a Node program needs nothing more
+([support policy](../../SUPPORT.md#typescript)). Any other program adds `ESNext.Disposable` to `lib` once its runtime
+ships explicit resource management. A browser program that targets Safari, which has not shipped it, keeps
+`skipLibCheck` on and calls `disposeAsync()` instead of `await using`.
 
 ## Quick start
 
@@ -267,13 +266,10 @@ container.bind(StorageToken).whenTagged(Provider.of("s3")).to(S3Storage);
 container.resolve(StorageToken, { tag: Provider.of("s3") }); // → S3Storage
 ```
 
-**How a request selects a slot.** In one line: a request matches a slot when it carries every tag the slot declares.
-
-- Adding tags to a request makes it match more slots, not fewer — it's a superset filter.
-- When several slots match, the slot declaring more of the request's tags wins (most-specific-wins).
-- A tie between equally specific slots throws `AmbiguousBindingError`.
-- A request with no criteria selects the binding marked `.whenDefault()` — or, equivalently, the binding that declares
-  no constraint at all.
+**How a request selects a slot.** A request matches a slot when it carries every criterion the slot declares, so adding
+criteria matches more slots, not fewer. When several match, the slot declaring more of them wins, and a tie throws
+`AmbiguousBindingError`. A request with no criteria selects the default slot — a binding with no constraint, or one
+marked `.whenDefault()`.
 
 > **Note.** `key.of(value)` interns each value: the same value always yields the same criterion object, which lets
 > lookup compare by identity. A criterion built by hand — not through `.of()` — matches nothing.
@@ -296,21 +292,13 @@ container.resolveAll(PluginToken); // → an AuditPlugin and a MetricsPlugin, in
 A member keeps the default slot and is never what a single `resolve` selects.
 
 **Predicate constraints — graph-aware selection.** When a slot isn't enough — when you need to choose based on _who_ is
-resolving — pass a predicate to `.when(ctx => boolean)`. It runs at resolve time, after slot matching. These ready-made
-predicates ship from the root entry:
+resolving — pass a predicate to `.when(ctx => boolean)`. It runs at resolve time, after slot matching. Ready-made
+predicates such as `whenParentIs(token)` and `whenAnyAncestorTagged(criterion)` ship from the root entry; the full set
+is in [the specification → Advanced Constraints](./spec/constraints.md#type-signatures).
 
-| Predicate                            | Matches when                                            |
-| ------------------------------------ | ------------------------------------------------------- |
-| `whenParentIs(token)`                | the direct parent resolves `token`                      |
-| `whenNoParentIs(token)`              | there is no parent, or it resolves a different token    |
-| `whenAnyAncestorIs(token)`           | some ancestor resolves `token`                          |
-| `whenNoAncestorIs(token)`            | no ancestor resolves `token`                            |
-| `whenParentNamed(token, name)`       | the parent resolves `token` at the slot named `name`    |
-| `whenAnyAncestorNamed(token, name)`  | some ancestor resolves `token` at the slot named `name` |
-| `whenParentTagged(criterion)`        | the parent's slot carries that criterion                |
-| `whenAnyAncestorTagged(criterion)`   | some ancestor's slot carries that criterion             |
-| `whenParentTaggedAll(criteria)`      | the parent's slot carries all criteria in the array     |
-| `whenAnyAncestorTaggedAll(criteria)` | some ancestor's slot carries all criteria in the array  |
+```ts
+container.bind(LoggerToken).when(whenParentIs(AuditService)).to(VerboseLogger);
+```
 
 For the exact matching and most-specific-wins rules, see
 [the specification → Slots and last-wins](./spec/binding.md#slots-and-last-wins--the-exact-definition).
@@ -385,7 +373,8 @@ set in one call, and `container.unload(registry)` removes it again.
 Some classes you can't decorate — a dependency's class, generated code, plain JavaScript. Wire them by supplying their
 metadata through a `MetadataReader`, passed as `Container.create({ metadataReader })`. A reader reports constructor
 parameters, lifecycle method names, and `@inject` accessors; delegate misses to `defaultMetadataReader` so decorated
-classes keep working. The reader is fixed when the container is created, and inherited by its children.
+classes keep working. The reader is fixed when the container is created, and inherited by its children — so a reader
+bound through `MetadataReaderToken` on the container you are about to use is read too late.
 
 ## Container
 
@@ -509,9 +498,8 @@ const InfrastructureModule = Module.fromBindings("app:Infra", [
 ]);
 ```
 
-It loads exactly as the equivalent `Module.create` would, and never slower: each binding registers in its final shape,
-so one with a slot, a scope or a hook skips the chain steps a fluent setup pays on every load. A declared module mixes
-into a fluent one with `api.import(...)`.
+It loads exactly as the equivalent `Module.create` would, with each binding registered in its final shape. A declared
+module mixes into a fluent one with `api.import(...)`.
 
 ## Testing
 
@@ -541,14 +529,6 @@ testContainer.bind(DbToken).toConstantValue(fakeDatabase);
 `rebind()` is for replacing a binding that already exists in the **same** container — it throws
 `RebindUnboundTokenError` when the token is only bound at a parent, so it is the wrong tool for the override above.
 
-To construct a class the container was never told about — plain JavaScript, generated code, a class you cannot decorate
-— supply the metadata yourself. Pass the reader to `Container.create`: a reader bound through `MetadataReaderToken` on
-the container you are about to use is read too late, because the resolver was built with the container.
-
-```ts
-const container = Container.create({ metadataReader: customReader });
-```
-
 For unit tests where every collaborator should be a mock, [`@codefast/di-testing`](../di-testing/README.md) builds the
 mocks from the class's own declared dependencies, through a real container.
 
@@ -573,44 +553,30 @@ code rather than the message and the compiler checks every case:
 A miss below the token you asked for names its path: `TokenNotBoundError` and `NoMatchingBindingError` carry `path`, and
 the message ends with it — `Path: UserService → UserRepository → app:Logger`.
 
-The full taxonomy — including `MissingMetadataError`, `InvalidMetadataError`, `RebindUnboundTokenError`,
-`AsyncModuleLoadError`, `InvalidBindingDeclarationError`, and the rest — is exported from the root entry and from
-`@codefast/di/errors`.
+The full taxonomy is in [the specification → Error hierarchy](./spec/errors.md), and every class is exported from the
+root entry.
 
 ## Subpath exports
 
-Prefer the root entry: it re-exports the whole public API. Reach for a subpath only to trim a bundle, or to pull in
-something the root doesn't surface.
-
-Every module is also published as a subpath that is its source path, with no exception: the model under
-`@codefast/di/core/*` (`core/token`, `core/tag`, `core/module`, …), the error taxonomy at `@codefast/di/errors`, the
-runtime under `container/*`, `injection/*`, `lifecycle/*`, and `resolution/*` (for example
-`@codefast/di/resolution/select/constraints`), decorators and metadata under `decorators/*` and `metadata/*`, and
-introspection under `introspection/*`: `@codefast/di/introspection/inspector`, `@codefast/di/introspection/explanation`,
-`@codefast/di/introspection/dependency-graph`, and
-`@codefast/di/introspection/graph-adapters/{dot,mermaid,cytoscape,reactflow}`.
+Prefer the root entry: it re-exports the whole public API. Every module is also published at its source path
+(`@codefast/di/core/token`, `@codefast/di/introspection/graph-adapters/dot`, …), which follows the source tree and is
+not frozen ([the specification → Public API](./spec/README.md#public-api)).
 
 ## Benchmarks
 
-A first-party benchmark suite lives in the monorepo, at [`benchmarks/di`](../../benchmarks/di). It runs the same
-workloads through `@codefast/di`, InversifyJS, Awilix, tsyringe, Brandi, ditox, and injection-js, and its `RESULTS.md`
-ledger records the numbers alongside the method that produced them. Run it yourself rather than taking any figure on
-faith.
+A first-party benchmark suite lives in the monorepo, at [`benchmarks/di`](../../benchmarks/di/README.md). It runs the
+same workloads through `@codefast/di` and other containers, and its generated `RESULTS.md` records the numbers alongside
+the method that produced them.
 
 ## Documentation
 
 - [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/di)
 - [`spec/`](./spec/README.md) — the behavioural contract: public API, semantics, and errors, one document per API area.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — the internal shape and the invariants the hot paths depend on.
-- [`DECISIONS.md`](./DECISIONS.md) — why the API looks like this, and what it did not take from InversifyJS v8.
+- [`DECISIONS.md`](./DECISIONS.md) — the charter, and why the API looks like this.
 - [`examples/`](./examples/README.md) — runnable examples from basic tokens to a multi-file Ports & Adapters app.
-- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — the package workflow: build, exports mirror, tests, and the perf guard.
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — what changing this package takes: invariants, exports, the perf guard.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.
-
-## Contributing
-
-See the repo-wide [contributing guide](../../CONTRIBUTING.md) for setup and conventions, and this package's
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) for the resolver perf guard and the exports mirror.
 
 ## License
 

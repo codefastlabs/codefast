@@ -1,7 +1,6 @@
 {
   "area": "consent",
-  "spec": "spec-consent.md",
-  "specVersion": "2.0.0",
+  "spec": "../spec-consent.md",
   "vectors": [
     {
       "id": "consent.region.de",

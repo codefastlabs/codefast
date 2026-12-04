@@ -9,23 +9,20 @@ Consent-gated, type-safe event tracking for TanStack Start apps that ship to a C
 
 `@codefast/tracking` is consent-gated, type-safe event tracking for TanStack Start apps deployed to a CDN cache (ISR).
 You define your events over a Standard Schema catalog, and `track()` infers each event's name and properties, validates
-them at runtime, and forwards them to your destinations — but only when consent allows.
+them at runtime, and forwards them to your destinations — but only when consent allows. It exists because cached HTML is
+shared across visitors and cannot know a visitor's region, while tracking still has to wait for a lawful basis in that
+region ([charter](./DECISIONS.md#charter)).
 
-Because ISR HTML is shared across visitors, the package bakes the strictest consent default into the cached render, then
-resolves the region-correct default per visitor over a private server-function lane.
-
-- **One catalog, typed end to end.** The app defines its events over any [Standard Schema](https://standardschema.dev)
-  library (zod, `zod/mini`, valibot, and so on). `track()` infers the event name and its properties from the catalog and
-  validates them at runtime, and the client bundle pays only for the schema library the app already ships.
-- **One consent config, every surface.** `ConsentConfig` holds the storage key, the policy version, and the requested
-  purposes. The React hooks, the tracker gate, and the pre-hydration Google tag bootstrap all take the same object, so
-  nothing drifts.
-- **ISR-safe by design.** Shared HTML bakes the strictest consent default; the region-correct default arrives per
-  visitor over a private server-function lane.
-- **Per-category decisions.** Consent is `{ ads, analytics }`, mirroring Google Consent Mode v2, with region-resolved
-  opt-in or opt-out modes, and Global Privacy Control honored as an ads opt-out.
-- **Destinations own their transport.** gtag.js and Vercel Analytics batch in-page, so `track()` is fire-and-forget, and
-  a failing destination never breaks the interaction.
+- **One catalog, typed end to end.** Events are defined over any [Standard Schema](https://standardschema.dev) library
+  (zod, `zod/mini`, valibot, …), so the client bundle pays only for the schema library the app already ships.
+- **One consent config, every surface.** The React hooks, the tracker gate and the pre-hydration Google tag bootstrap
+  all take the same `ConsentConfig`, so nothing drifts.
+- **ISR-safe.** Shared HTML bakes the strictest consent default; the region-correct default arrives per visitor over a
+  private server-function lane.
+- **Per-category, per-destination consent.** Consent is `{ ads, analytics }`; each destination is gated on its own
+  purpose, and Global Privacy Control is honored as an ads opt-out.
+- **Destinations own their transport.** `track()` is fire-and-forget, and a failing destination never breaks the
+  interaction.
 
 ## Installation
 
@@ -33,11 +30,12 @@ resolves the region-correct default per visitor over a private server-function l
 pnpm add @codefast/tracking
 ```
 
-`@codefast/tracking` requires Node.js 24.15 or later on the server, Chrome and Edge 136, Firefox 136, or Safari 18.4 or
-later in the browser ([support policy](../../SUPPORT.md#browsers)), and TypeScript 7 or later for its types. Its one
-runtime dependency is `@standard-schema/spec`. Every peer is optional, needed only by the surface that uses it: `react`
-and `react-dom` (19 or later) for the `react/*` subpaths, `@tanstack/react-start` (1.168 or later) for
-`adapters/tanstack-start`, and `@vercel/analytics` for `destinations/vercel-analytics`.
+`@codefast/tracking` requires Node.js 24.15 or later on the server, a browser within the
+[support policy](../../SUPPORT.md#browsers), and a TypeScript release
+[that policy supports](../../SUPPORT.md#typescript) for its types. Its one runtime dependency is
+`@standard-schema/spec`. Every peer is optional, needed only by the surface that uses it: `react` and `react-dom` (19 or
+later) for the `react/*` subpaths, `@tanstack/react-start` (1.168 or later) for `adapters/tanstack-start`, and
+`@vercel/analytics` for `destinations/vercel-analytics`.
 
 The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
 minor version when you need stability.
@@ -99,54 +97,44 @@ export const tracker = createClientTracker({
 tracker.track("copy_code", { name: "button" }); // typed + runtime-validated
 ```
 
-`anonymousId` is a callback, not a value: the tracker calls it per allowed event, so the id is only minted once an event
-is actually permitted to send. `getConsent` is read before every event and checked against each destination on its own:
-a measurement sink needs `analytics`, an ad destination (Meta, TikTok, Microsoft UET) needs `ads`, so an analytics grant
-never opens an ad platform. A destination its consent does not permit receives nothing, unless it is
-`consentRequirement: "exempt"`, which still receives the event stripped of identifiers. Pass `isExemptionAllowed` to
-gate even that lane per region, and `onDeliveryError` to meter a destination that throws or rejects.
+`anonymousId` is a callback the tracker calls per allowed event, so the id is minted only once an event may send.
+`getConsent` is read before every event and checked against each destination on its own, so an analytics grant never
+opens an ad platform; a destination its consent does not permit receives nothing unless it is
+`consentRequirement: "exempt"`. Pass `isExemptionAllowed` to withhold even the exempt lane per region, and
+`onDeliveryError` to meter a destination that throws or rejects. The full pipeline is in
+[spec-tracker](./spec/spec-tracker.md).
 
-An ad destination sends with `ads` denied only where Limited Data Use stands in for it — a US opt-out. Opt in per
-destination with
-`isLimitedDataUseAllowed: () => runtime.initialConsentStore.getSnapshot().initialConsent.mode === "opt-out"`; leave it
-off and the destination is withheld whenever `ads` is denied, which is the only lawful default under opt-in.
-
-## Event catalog
-
-The package ships no events and no schema library. Every app builds its own catalog with `defineEventCatalog` over the
-Standard Schema validator it already uses. `track()` infers both the event name and its properties from the catalog,
-then validates the properties at runtime and hands destinations the parsed output (unknown keys stripped, transforms
-applied). A validation failure throws at the call site. Schemas that validate asynchronously are rejected, because
-tracking sits on synchronous call paths.
+The package ships no events and no schema library. `track()` hands destinations the schema's parsed output, so unknown
+keys are stripped; a validation failure throws at the call site, and asynchronous schemas are rejected
+([event model](./spec/spec-event-model.md)).
 
 ## Subpaths
 
-The root `@codefast/tracking` is the **client entry**. It re-exports the isomorphic core (catalog types, `Destination`,
-the consent model and `ConsentConfig`) plus the whole browser-side surface: `createClientTracker`,
-`createConsentRuntime`, the `useConsent`/`ConsentBanner`/`GtagConsentBootstrap` React bindings, and the client-lane
-destinations (Google Analytics, Meta, TikTok, Microsoft UET). Server-only lanes are never re-exported from the root.
+The root `@codefast/tracking` is the **client entry**: the isomorphic core plus the browser surface — tracker, consent
+runtime, React bindings, and the Google Analytics, Meta, TikTok and Microsoft UET destinations. Server lanes are never
+re-exported from it. Every module is also its own subpath; [`package.json`](./package.json) `exports` is the full list.
 
-| Subpath                                            | Lane        | Contents                                                                                             |
-| -------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
-| `@codefast/tracking`                               | client      | Core + tracker + consent runtime + React bindings + gtag/ad-network destinations                     |
-| `@codefast/tracking/destinations/vercel-analytics` | client      | Its own subpath so the `@vercel/analytics` peer is only pulled in when used                          |
-| `@codefast/tracking/core/*`                        | isomorphic  | `consent`, `consent-config`, `consent-receipt`, `cookie`, `destination`, `event-catalog`, `event-id` |
-| `@codefast/tracking/server/*`                      | server-only | `initial-consent`, `region`, `anonymous-id-cookie`, `consent-receipt`, `consent-receipt-store`, ...  |
-| `@codefast/tracking/adapters/tanstack-start`       | server-only | Request/response glue over `@tanstack/react-start/server`                                            |
-| `@codefast/tracking/tooling/import-protection`     | build       | `SERVER_ONLY_SUBPATHS`, the deny-list for client bundles                                             |
-| `@codefast/tracking/css/consent.css`               | client      | Optional plain-CSS theme for the consent banner                                                      |
+| Subpath                                            | Lane        | Modules                                                                                                                                                                                                                                           |
+| -------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@codefast/tracking/core/*`                        | isomorphic  | `consent`, `consent-config`, `consent-receipt`, `cookie`, `destination`, `event-catalog`, `event-id`, `tracked-event`                                                                                                                             |
+| `@codefast/tracking/client/*`                      | client      | `ad-framework-consent`, `browser-cookie`, `consent-runtime`, `consent-storage`, `consent-withdrawal`, `cookie-anonymous-id`, `create-client-tracker`, `effective-consent-reader`, `gpc`, `initial-consent-store`, `server-persisted-anonymous-id` |
+| `@codefast/tracking/react/*`                       | client      | `consent-banner`, `gtag-consent-bootstrap`, `use-consent`, `use-google-consent-sync`, `use-initial-consent`                                                                                                                                       |
+| `@codefast/tracking/destinations/*`                | client      | `ad-consent`, `google-analytics`, `google-consent`, `meta`, `microsoft-uet`, `shared`, `tiktok`                                                                                                                                                   |
+| `@codefast/tracking/destinations/vercel-analytics` | client      | Off the root, so the `@vercel/analytics` peer is only pulled in when used                                                                                                                                                                         |
+| `@codefast/tracking/server/*`                      | server-only | `anonymous-id-cookie`, `consent-receipt`, `consent-receipt-store`, `initial-consent`, `measurement-protocol`, `region`, `user-deletion`                                                                                                           |
+| `@codefast/tracking/adapters/tanstack-start`       | server-only | Request/response glue over `@tanstack/react-start/server`                                                                                                                                                                                         |
+| `@codefast/tracking/tooling/import-protection`     | build       | `SERVER_ONLY_SUBPATHS`, the deny-list for client bundles                                                                                                                                                                                          |
+| `@codefast/tracking/css/consent.css`               | client      | Optional plain-CSS theme for the consent banner                                                                                                                                                                                                   |
 
-Every built module is also its own subpath (for example `@codefast/tracking/client/gpc`) for granular imports. Server
-code imports the core it needs from `@codefast/tracking/core/*`, never from the client root. There is no server-side
-tracker: destinations batch in-page, and the server half of the package is consent resolution plus cookie persistence.
+Server code imports the core it needs from `@codefast/tracking/core/*`, never from the client root. There is no
+server-side tracker; the server half is consent resolution, cookie persistence, consent receipts, and the GA4
+Measurement Protocol and user-deletion calls.
 
 ## Consent
 
-`ConsentDecision` is per purpose (`{ ads, analytics }`). The region resolves the mode: the EU (plus the UK, Iceland,
-Liechtenstein, and Norway) and Vietnam are **opt-in**; the US and unrecognized countries are **opt-out**. A Global
-Privacy Control signal forces `ads` denied and leaves first-party analytics alone — over a stored `ads` grant too, so a
-signal turned on after the visitor accepted still revokes advertising. Stored records carry a `policyVersion`; a
-malformed record, or one saved under another version, counts as no decision and re-prompts.
+Consent is `{ ads, analytics }`. The region resolves the mode — opt-in or opt-out — and a Global Privacy Control signal
+denies `ads` without touching `analytics`. A stored decision saved under another `policyVersion` re-prompts. The rules
+are in [spec-consent](./spec/spec-consent.md).
 
 ```tsx
 import { useConsent } from "@codefast/tracking/react/use-consent";
@@ -168,19 +156,19 @@ export function useAppConsent() {
 }
 ```
 
-- `useConsent({ config, mode, storage, hasGlobalPrivacyControlSignal?, onDecision? })` bridges the stored decision to
-  React through `useSyncExternalStore`. It returns `decision`, `effectiveConsent`, `isAnalyticsAllowed`,
-  `isPromptNeeded`, and the `grantAll`/`denyAll`/`saveDecision` actions. A decision saved in another tab syncs through
-  the storage subscription.
-- `ConsentBanner` is headless and composable: `ConsentBannerTitle`, `ConsentBannerDescription`, `ConsentBannerActions`,
-  `ConsentBannerAccept`, `ConsentBannerReject`, `ConsentBannerCustomize`, `ConsentBannerPreferences`,
-  `ConsentBannerCategory`, and `ConsentBannerSave`. The root takes `consent` (the `useConsent` result) and an optional
-  `open` override, renders nothing unless `consent.isPromptNeeded`, and flips `data-state` between `prompt` and
-  `preferences`. Style the `data-slot` attributes yourself or import `@codefast/tracking/css/consent.css`.
+- `useConsent` returns `decision`, `effectiveConsent`, `isAnalyticsAllowed`, `isPromptNeeded`, and the
+  `grantAll`/`denyAll`/`saveDecision` actions; a decision saved in another tab syncs. Pass `onDecision` to react to a
+  saved choice.
+- `ConsentBanner` is headless and composable (`ConsentBannerTitle`, `ConsentBannerActions`, `ConsentBannerAccept`,
+  `ConsentBannerPreferences`, `ConsentBannerCategory`, …). It takes the `useConsent` result, renders nothing unless a
+  prompt is needed, and flips `data-state` between `prompt` and `preferences`. Style its `data-slot` attributes or
+  import `@codefast/tracking/css/consent.css`.
 - `ConsentToggle` is the always-visible control opt-out regions need. By default it flips only `ads`; pass
   `toggledCategories={["analytics"]}` (or both) for a broader opt-out.
 - `createConsentWithdrawalHandler({ clearAnonymousId?, clearGoogleAnalyticsCookies? })` returns an `onDecision` handler
-  that clears first-party identifiers when analytics is denied.
+  that clears first-party identifiers when analytics is denied. Call `tracker.erase(id)` on withdrawal as well, so each
+  destination's `onErasure` clears its cookies and stops sending
+  ([data-subject rights](./spec/spec-data-subject-rights.md)).
 
 ## The ISR lane
 
@@ -209,21 +197,20 @@ export const resolveVisitorConsent = createServerFn({ method: "GET" }).handler((
 
 `resolveInitialConsentFromRequest` reads the country header (`x-vercel-ip-country` by default; override with
 `countryHeaderName`) and `sec-gpc`, stamps `cache-control: private, no-store`, and fails closed to the strictest default
-when the header is missing — an unknown visitor is never treated as a known non-EU visitor.
+when the header is missing.
 
-`createConsentRuntime` owns the client half: the strictest default until the server answers, a single in-flight request,
-a per-session cache under `initialConsentSessionStorageKey`, and a fail-closed but retryable error path. Call
-`consentRuntime.ensureInitialConsentResolved()` at router creation (window-guarded) so the round trip overlaps
-hydration, then read the result reactively with `useInitialConsent(consentRuntime.initialConsentStore)`, as in the
-Consent section: `initialConsent.mode` feeds `useConsent`, and `isResolved` gates region-dependent UI so an opt-in
-banner never flashes at an opt-out visitor. The hook also kicks resolution on mount, so the early call is an
-optimization, not a requirement.
+`createConsentRuntime` owns the client half: the strictest default until the server answers, one in-flight request, a
+per-session cache under `initialConsentSessionStorageKey`, and a fail-closed but retryable error path
+([spec-server-lane](./spec/spec-server-lane.md)). Call `consentRuntime.ensureInitialConsentResolved()` at router
+creation (window-guarded) so the round trip overlaps hydration, then read the result with
+`useInitialConsent(consentRuntime.initialConsentStore)`: `initialConsent.mode` feeds `useConsent`, and `isResolved`
+gates region-dependent UI so an opt-in banner never flashes at an opt-out visitor.
 
 ## Durable anonymous id
 
-The client mints, the server persists. `createServerPersistedAnonymousId` mints a UUID cookie lazily — only once an
-event is allowed to send — and asks the server to re-issue it via `Set-Cookie`, which is what lets the id outlive the
-cap browsers put on script-written cookies. The server half is one line per endpoint.
+The client mints, the server persists. `createServerPersistedAnonymousId` mints a UUID cookie lazily and asks the server
+to re-issue it via `Set-Cookie`, so the id outlives the cap browsers put on script-written cookies
+([spec-identity](./spec/spec-identity.md)). The server half is one line per endpoint.
 
 ```ts
 // anonymous-id.ts
@@ -262,13 +249,13 @@ export const anonymousId = createServerPersistedAnonymousId({
 
 `setAnonymousIdResponseCookie` throws unless the id is exactly UUID-shaped, so a public server function can never echo
 attacker input into a response header. Wire `anonymousId.clear` into `createConsentWithdrawalHandler` so a withdrawal
-expires the cookie on both sides.
+expires the cookie on both sides; `anonymousId.current()` reads the id without minting one.
 
 ## Google tag
 
-`GtagConsentBootstrap` renders the pre-hydration inline script for advanced Consent Mode: it applies the Consent Mode v2
-`default` signal (a stored decision wins over the baked `defaultConsent`), then always loads gtag.js so cookieless pings
-and consent modeling can run even when storage is denied.
+`GtagConsentBootstrap` renders the pre-hydration inline script for Advanced Consent Mode: it applies the Consent Mode v2
+`default` signal (a stored decision wins over the baked `defaultConsent`), then always loads gtag.js
+([why](./DECISIONS.md#the-google-tag-loads-under-advanced-consent-mode)).
 
 ```tsx
 import { STRICTEST_INITIAL_CONSENT } from "@codefast/tracking";
@@ -287,40 +274,52 @@ export function GoogleTag() {
 }
 ```
 
-Optional props: `dataLayerName`, `debugMode`, and a CSP `nonce` that is stamped on both the host script and the injected
-gtag.js tag. Page views are gtag's own job (`config` plus Enhanced Measurement); `createGoogleAnalyticsDestination` only
-forwards catalog events. Runtime decision changes go through `useGoogleConsentSync(consent, { loadGtagScript? })`, which
-emits `update` whenever a stored decision exists (including cross-tab saves), or through `updateGoogleConsent` directly.
+Optional props are `dataLayerName`, `debugMode`, and a CSP `nonce` stamped on both the host script and the injected tag.
+Page views are gtag's own job; `createGoogleAnalyticsDestination` only forwards catalog events. Runtime decision changes
+go through `useGoogleConsentSync(consent)`, or `updateGoogleConsent` directly.
+
+## Advertising
+
+The Meta, TikTok and Microsoft UET destinations (`createMetaDestination`, `createTiktokDestination`,
+`createMicrosoftUetDestination`) map the decision to each platform's consent levers and hand the payload to a
+`transport` you supply; pixel ids and credentials stay yours. They send only on an `ads` grant. Under a US opt-out,
+Limited Data Use may stand in for it: pass
+`isLimitedDataUseAllowed: () => consentRuntime.initialConsentStore.getSnapshot().initialConsent.mode === "opt-out"`.
+Leave it off and the destination is withheld whenever `ads` is denied, the only lawful default under opt-in. Sites that
+serve programmatic ads run a certified CMP; `reconcileAdFrameworkConsent` reconciles its signal with the native
+decision, and `hasTcfApi`/`hasGppApi` detect one ([spec-advertising](./spec/spec-advertising.md)).
+
+## Consent receipts
+
+`recordConsentReceiptFromRequest` (from `adapters/tanstack-start`) records a server-side receipt of each decision: it
+rejects a client-supplied IP, coarsens the connection IP, appends to a `ReceiptStore`, optionally signs the receipt, and
+answers `no-store`. `createInMemoryReceiptStore` is for development; `createDurableReceiptStore` wraps the backend you
+supply ([spec-consent-receipts](./spec/spec-consent-receipts.md)).
+
+The `server/` lane also builds GA4 calls you authorize yourself: `sendMeasurementProtocolEvents` for a server-owned
+event, and `buildGa4UserDeletionRequest` / `submitGa4UserDeletion` for a deletion request.
 
 ## Keeping server-only subpaths out of client bundles
 
-`server/*` and `adapters/*` must never enter a client bundle. `SERVER_ONLY_SUBPATHS` is the package's own deny-list as
-picomatch patterns; spread it into TanStack Start's import protection so the list versions with the package instead of
-going stale in your config.
+`server/*` and `adapters/*` must never enter a client bundle. Spread the package's own deny-list into TanStack Start's
+import protection, so the list versions with the package instead of going stale in your config.
 
 ```ts
 import { SERVER_ONLY_SUBPATHS } from "@codefast/tracking/tooling/import-protection";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
-tanstackStart({
-  importProtection: {
-    client: { specifiers: [...SERVER_ONLY_SUBPATHS] },
-  },
-});
+tanstackStart({ importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } } });
 ```
-
-## Reference consumer
-
-[`apps/web/src/features/tracking`](../../apps/web/src/features/tracking/) wires everything above on a real ISR-deployed
-TanStack Start site: the consent config and runtime, the banner and the persistent toggle, the gtag bootstrap, the
-durable anonymous id, and the private server-function consent lane.
 
 ## Documentation
 
+- [`apps/web/src/features/tracking`](../../apps/web/src/features/tracking/) — the reference consumer, wiring all of the
+  above on an ISR-deployed TanStack Start site.
 - [codefastlabs.com/docs/tracking](https://codefastlabs.com/docs/tracking) — the rendered docs.
-- [`spec/`](./spec/README.md) — the behavioural contract as language-neutral documents, one per concern (event model,
-  consent, identity, tracker, destinations, server lane, security, plus the commercial-scope extensions), each ending in
-  conformance vectors.
+- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and why it is shaped this way.
+- [`spec/`](./spec/README.md) — the behavioural contract as language-neutral documents, each ending in conformance
+  vectors.
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — layers, the client/server split, and how the contract is tested.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release notes per version.
 
 ## Contributing

@@ -20,18 +20,6 @@ TypeScript, or when invoked with a target.
 1. **The project's conventions outrank this file** — its linter, tsconfig, contributor docs, and surrounding code.
 2. **Ground every feature in the installed version.** Read the TypeScript version the project resolves and the installed
    `.d.ts` before relying on a feature or API. Platform APIs are gated by `lib` and the runtime, not the compiler.
-
-   | Feature or flag                              | Min TypeScript |
-   | -------------------------------------------- | -------------- |
-   | `in` / `out` variance annotations            | 4.7            |
-   | `satisfies`                                  | 4.9            |
-   | `const` type parameters                      | 5.0            |
-   | `using` / `await using` (explicit resources) | 5.2            |
-   | `NoInfer<T>`                                 | 5.4            |
-   | inferred type predicates                     | 5.5            |
-   | `isolatedDeclarations`                       | 5.5            |
-   | `erasableSyntaxOnly`                         | 5.8            |
-
 3. **Cascading changes are proposed, never slipped in** — a shared tsconfig flag, a new dependency, a refactor spanning
    packages or modules.
 4. **Name every breaking change.** An edit that makes an exported declaration reject code it used to accept is breaking,

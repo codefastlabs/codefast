@@ -1,7 +1,6 @@
 {
   "area": "identity",
-  "spec": "spec-identity.md",
-  "specVersion": "1.0.0",
+  "spec": "../spec-identity.md",
   "vectors": [
     {
       "id": "identity.id-shape.valid-lowercase",

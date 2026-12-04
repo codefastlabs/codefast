@@ -1,8 +1,6 @@
 # spec-consent — Categories, Regions, Records, Effective Consent
 
-The key words MUST, MUST NOT, SHOULD, and MAY are to be interpreted as described in RFC 2119.
-
-## 1. Categories and decisions
+## Categories and decisions
 
 Consent is **per category**, mirroring Google Consent Mode v2's split:
 
@@ -18,11 +16,11 @@ A **consent decision** is a map with exactly these keys, each an explicit boolea
 - `createConsentDecision(granted)` — a decision granting exactly the given categories and denying every other one.
 - **Shape guard**: a value read from untrusted storage is a valid decision only if it is a plain object (not an array,
   not null) and every category is an explicit boolean. A single granted/denied flag, a string, or a missing category
-  MUST be rejected — GDPR consent must be granular per purpose.
+  MUST be rejected.
 - **Normalization**: re-derive a clean decision from a tamperable record — extra keys dropped, every category an
   explicit boolean. Client and server MUST share this one normalization rule.
 
-## 2. Regions and modes
+## Regions and modes
 
 Region values: `eu`, `vn`, `us`, `other`.
 
@@ -36,27 +34,25 @@ Region values: `eu`, `vn`, `us`, `other`.
 | US                                                                                       | `us`    |
 | any other non-empty code                                                                 | `other` |
 
-A **missing** country code is handled one level up (spec-server-lane §2): unknown is not known-elsewhere, so it MUST
-fail closed to the strictest default — never fall through to `other`'s opt-out.
+A **missing** country code is not resolved here: the server lane fails it closed to the strictest default
+([server resolution](spec-server-lane.md#server-resolution)), never to `other`'s opt-out.
 
-**Mode resolution**: GDPR (EU) and Vietnam's PDPL (Luật 91/2025/QH15) require explicit opt-in; CCPA/CPRA (US) defaults
-to opt-out. There is no single global default satisfying both, so:
+**Mode resolution**:
 
 | Region        | Mode      |
 | ------------- | --------- |
 | `eu`, `vn`    | `opt-in`  |
 | `us`, `other` | `opt-out` |
 
-## 3. Default consent (before the visitor decides)
+## Default consent
 
-`resolveDefaultConsent(mode, requestedCategories, hasGpcSignal)`:
+`resolveDefaultConsent(mode, requestedCategories, hasGpcSignal)` is the decision before the visitor decides:
 
 1. `opt-in` mode → all categories denied.
 2. `opt-out` mode → grant exactly `requestedCategories` (the purposes the app's prompt asks about), deny the rest.
-3. If a GPC signal is present, force `ads` to denied. GPC is a "do not sell or share" opt-out (CCPA/CPRA): it MUST NOT
-   withdraw first-party `analytics` measurement, and it only bites under opt-out (opt-in is already all-denied).
+3. GPC present → `ads` denied, by the [GPC rule](#effective-consent).
 
-## 4. Consent configuration
+## Consent configuration
 
 One configuration object, defined once and passed to every surface (UI, tracker gate, tag bootstrap), so cross-surface
 constants hold by construction:
@@ -67,7 +63,7 @@ constants hold by construction:
 - `requestedCategories` — the categories the app's prompt asks about; grant-all and opt-out defaults grant exactly
   these.
 
-## 5. The consent record and storage
+## The consent record and storage
 
 The persisted record:
 
@@ -75,12 +71,12 @@ The persisted record:
 { "decision": { "ads": false, "analytics": true }, "policyVersion": "2026-07", "timestamp": 1752796800000 }
 ```
 
-- Persisted as **plain JSON with exactly this shape** — a stable contract, so a pre-hydration bootstrap script
-  (spec-destinations §4) can read the decision synchronously before any tag fires.
-- **Record guard**: valid only if `decision` passes the shape guard (§1), `policyVersion` is a string, and `timestamp`
-  is a number.
+- Persisted as **plain JSON with exactly this shape**, so a pre-hydration bootstrap script can read the decision
+  synchronously before any tag fires ([page-load bootstrap](spec-destinations.md#page-load-bootstrap)).
+- **Record guard**: valid only if `decision` passes the [shape guard](#categories-and-decisions), `policyVersion` is a
+  string, and `timestamp` is a number.
 
-**Storage contract** (implementation supplies the backend):
+**Storage contract** (the implementation supplies the backend):
 
 - `load() → record | none`, `save(record)`, `clear()`, and `subscribe(listener) → unsubscribe`.
 - `subscribe` MUST notify on any change to the stored record, **including writes from other tabs/processes** where the
@@ -90,18 +86,17 @@ The persisted record:
   persisted value reads as "no record", never as a decision.
 - After a successful persistent write, any in-memory fallback copy MUST be dropped — the persistent store is
   authoritative, and a lingering memory copy would shadow an external clear (e.g. the visitor wiping site data).
-- Implementations SHOULD cache parse+validate per raw value so per-event gate checks cost a memory read, not a parse.
 
-## 6. Reading the stored decision
+## Reading the stored decision
 
 `readStoredDecision(storage, policyVersion) → decision | none`:
 
 1. `load()` the record; none → none.
-2. `record.policyVersion` differs from the current `policyVersion` → none (superseded policy re-prompts).
+2. `record.policyVersion` differs from the current `policyVersion` → none (a superseded policy re-prompts).
 3. `record.decision` fails the shape guard → none (garbage re-prompts, never silently denies or grants).
-4. Otherwise return the **normalized** decision (§1).
+4. Otherwise return the **normalized** decision.
 
-## 7. Effective consent
+## Effective consent
 
 The consent a tracker and every tag MUST honor right now:
 
@@ -111,18 +106,19 @@ decision         = readStoredDecision(storage, policyVersion)
 effectiveConsent = hasGpcSignal ? decision with ads = false : decision
 ```
 
-- GPC applies **last**, over the stored decision as well as the default: a signal turned on after the visitor granted
-  `ads` MUST revoke it, exactly as it tightens a CMP grant (spec-ad-consent-frameworks §3). It still leaves `analytics`
-  alone, and it never rewrites the stored record — turning the signal off restores the stored grant.
-- Every surface — the tracker (spec-tracker §2, per destination), the UI, and the tag bootstrap (spec-destinations §4) —
-  MUST derive from this one rule; a tag bootstrap that reads storage directly MUST apply the GPC step too.
-- The GPC signal MUST be re-read at each evaluation (it can change mid-session).
+- **GPC rule.** GPC is a "do not sell or share" opt-out: it forces `ads` denied and MUST NOT withdraw first-party
+  `analytics`. It applies **last**, over the stored decision as well as the default, so a signal turned on after the
+  visitor granted `ads` revokes it. It never rewrites the stored record — turning the signal off restores the stored
+  grant. The signal MUST be re-read at each evaluation, because it can change mid-session.
+- Every surface — the [tracker gate](spec-tracker.md#the-track-algorithm), the UI, and the
+  [tag bootstrap](spec-destinations.md#page-load-bootstrap) — MUST derive from this one rule; a bootstrap that reads
+  storage directly MUST apply the GPC step too.
 - **Prompt rule**: a consent prompt is needed iff `mode == "opt-in"` and no stored decision exists. Opt-out regions
   never block on a prompt.
 - Saving a decision writes `{ decision, policyVersion (current), timestamp (now) }` and notifies subscribers; deny-all
   saves all-false, grant-all saves exactly `requestedCategories` granted.
 
-## 8. Initial consent (region-resolved defaults)
+## Initial consent
 
 The server lane resolves a per-visitor value handed to the client so it never re-guesses the mode:
 
@@ -137,11 +133,11 @@ The server lane resolves a per-visitor value handed to the client so it never re
   `mode == resolveConsentMode(region)` — with exactly one exception, the strictest constant's own pairing (`opt-in` +
   `other`), which is stricter than the region's usual mode, never looser.
 
-## 9. Withdrawal side effects
+## Withdrawal side effects
 
 When a decision is saved with `analytics == false` (deny or withdraw), the implementation MUST clear first-party
-tracking state: the anonymous id (spec-identity §5) and any destination identifier cookies (e.g. Google's `_ga*`,
-spec-destinations §4). Grant paths are a no-op.
+tracking state: the [anonymous id](spec-identity.md#withdrawal) and any destination identifier cookies (e.g. Google's
+`_ga*`, see [GA4 withdrawal](spec-destinations.md#withdrawal)). Grant paths are a no-op.
 
 ## Conformance vectors
 
@@ -173,7 +169,3 @@ pairing may deviate).
 **V9 — GPC over a stored grant.** Any mode, stored decision `{ads:true, analytics:true}`, GPC present → effective
 `{ads:false, analytics:true}`; GPC absent → `{ads:true, analytics:true}`. Stored `{ads:true, analytics:false}`, GPC
 present → `{ads:false, analytics:false}`.
-
-## License
-
-Released under the [MIT License](../LICENSE).

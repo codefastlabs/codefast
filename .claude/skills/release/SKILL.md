@@ -8,35 +8,64 @@ description:
 
 # Release flow (changesets + CI)
 
-## Ground rules
+## Policy
 
-- The versioning policy — independent tracks per package, when a `major` is warranted, how to read the pre-mode state —
-  is in CLAUDE.md's "Releases" section, which is always in context; this skill covers the procedures. `@apps/*` is in
-  `.changeset/config.json#ignore` and never needs a changeset.
-- **Ask before a `major`.** It takes that one package to 1.0, and no edit to the changesets can take it back once
-  versioned — only the reset recipe below can.
+- **Each package versions on its own track.** `.changeset/config.json` declares no `fixed` group, so a changeset bumps
+  only the packages it names plus their dependents (`updateInternalDependencies: "patch"`), and a version number
+  describes the package carrying it. `privatePackages.version: true` versions and changelogs the private benchmark
+  packages too; `@apps/*` is in `ignore` and never needs a changeset.
+- **While a package is on 0.x, a breaking change is a `minor`.** A `major` is that one package's own call, taking it to
+  1.0 when its API is worth committing to — none is scheduled and none ruled out. **Ask before writing one.**
+- **A bump is irreversible once versioned**: editing changesets cannot undo what is baked into `package.json` (and
+  `pre.json` in pre mode) — only the reset recipe below can.
 - **Merging the release PR publishes to npm, so it is the maintainer's decision.** Report the release state; never merge
   that PR or suggest merging it.
-- **Do not run `pnpm changeset add`** (an interactive TUI). Write the `.changeset/<kebab-case>.md` file yourself:
 
-  ```md
-  ---
-  "@codefast/ui": patch
-  ---
+## Pre-release state
 
-  One sentence summarising it for the changelog.
-  ```
+Read it, never assume it — it flips whenever someone runs `release:canary:enter` or `release:canary:exit`:
+
+```bash
+test -f .changeset/pre.json && echo "pre mode: $(python3 -c 'import json;print(json.load(open(".changeset/pre.json"))["tag"])')" || echo "normal mode"
+```
+
+`.changeset/pre.json` present means pre mode: `changeset version` produces `X.Y.Z-<tag>.N` under that dist-tag, and a
+versioned changeset's `.md` moves into `.changeset/pre/` (recorded as `pre/<name>`) rather than being deleted, so a
+near-empty `.changeset/` root is expected. Absent means normal mode, versions land on `latest`. A leftover `canary`
+dist-tag on npm proves nothing about the mode.
+
+## Writing a changeset
+
+Humans run `pnpm release` (the interactive `changeset` prompt). An agent writes `.changeset/<kebab-case>.md` itself:
+
+```md
+---
+"@codefast/ui": patch
+---
+
+One sentence a reader upgrading the package needs.
+```
+
+- **Audience: someone upgrading.** One summary sentence, then up to four one-line bullets.
+- **At most 60 words**, or 150 for a breaking change, which carries a `**Breaking:**` bullet naming old → new and the
+  migration step.
+- **Never** benchmark figures, internal files, private names or tests, rejected designs, history, another package's
+  change, or a Conventional Commit prefix.
+- **Internal-only work gets no changeset** — refactors, tests, docs and tooling a consumer cannot observe.
+- Name every package that changed and nothing else, at the right level.
+
+## Publishing through CI
 
 - Publishing is **CI's job** (`.github/workflows/release.yml`, where `changesets/action` runs
   `pnpm run publish-packages` — `codefast publish:prepare`, then `changeset publish`) when a change under
   `.changeset/**` lands on `main`. Never publish by hand from a local machine — the one exception is bootstrapping a
-  brand-new package (see below).
-- CI authenticates to npm with **OIDC trusted publishing**, not an `NPM_TOKEN` (`changesets/action` v2 dropped the
-  token-to-`.npmrc` handling). The release job has `id-token: write`, and each published package has a trusted publisher
-  on npmjs.com pinned to org `codefastlabs`, repo `codefast`, workflow `release.yml`, permission `npm publish`.
-- CI publishes in **two steps**: pushing a changeset to `main` makes `changesets/action` **not publish immediately**,
-  but open the release PR `chore: release new version` (branch `changeset-release/main`) carrying the version bump.
-  **Merging that PR** is what makes the next run `changeset publish` to npm.
+  brand-new package (below).
+- CI authenticates to npm with **OIDC trusted publishing**, not an `NPM_TOKEN`. The release job has `id-token: write`,
+  and each published package has a trusted publisher on npmjs.com pinned to org `codefastlabs`, repo `codefast`,
+  workflow `release.yml`, permission `npm publish`.
+- CI publishes in **two steps**: a changeset reaching `main` opens or updates the release PR
+  `chore: release new version` (branch `changeset-release/main`) carrying the version bump; **merging that PR** makes
+  the next run publish.
 
 ## Resetting canary back to 0.x after a wrong version jump
 
@@ -83,8 +112,7 @@ pnpm run release:canary:enter   # changeset pre enter canary — commits the .ch
 pnpm run release:canary:exit    # changeset pre exit — leave canary mode
 ```
 
-Checking the state and reading a near-empty `.changeset/` during canary are covered in CLAUDE.md's "Releases" section.
-The id each consumed changeset is recorded under in `pre.json.changesets` is `pre/<name>`.
+Checking the state is covered in [Pre-release state](#pre-release-state).
 
 Leaving canary mode does not touch npm: every package keeps its `canary` dist-tag on its last canary, so
 `pnpm add @codefast/<pkg>@canary` installs a version older than `latest`. Trusted publishing authenticates `npm publish`
@@ -100,10 +128,10 @@ done
 ## Adding a brand-new package (first publish + trusted publishing)
 
 A trusted publisher is configured **per package** on npmjs.com and can only be added **after the package exists** there,
-and npm cannot publish a package's first version over OIDC — tracked in `npm/cli#8544`, so check that issue before
-assuming it still holds. So a new `@codefast/*` package needs a one-time manual bootstrap, and it must happen **before**
-the package's first changeset reaches `main` — the release run publishes every package a changeset bumps, so an
-unconfigured new member fails it.
+and npm cannot publish a package's first version over OIDC ([`npm/cli#8544`](https://github.com/npm/cli/issues/8544) —
+check it before assuming that still holds). So a new `@codefast/*` package needs a one-time manual bootstrap, and it
+must happen **before** the package's first changeset reaches `main` — the release run publishes every package a
+changeset bumps, so an unconfigured new member fails it.
 
 1. Publish the first version from a machine logged in to npm (needs 2FA — cannot be automated):
 
@@ -120,6 +148,5 @@ new published package.
 
 ## Checklist before merging a release
 
-- `pnpm run verify` is green (build packages + lint + format + check-types + test:coverage).
-- The changeset states the right bump level (patch/minor/major) and names every package that changed — nothing else is
-  bumped for it.
+- `pnpm verify` is green.
+- Each changeset follows [Writing a changeset](#writing-a-changeset).
