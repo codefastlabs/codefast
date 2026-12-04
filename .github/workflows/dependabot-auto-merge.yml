@@ -5,9 +5,13 @@ name: Dependabot auto-merge
 # trigger merge_group CI). Majors are left for manual review.
 # A bump whose lockfile needs `pnpm dedupe` gets it from dependabot-dedupe.yml,
 # whose dispatched CI run then lets the armed auto-merge complete.
-# pull_request_target skips the approval gate bot-authored release PRs hit under
-# pull_request; safe only because no step checks out or runs PR code.
-on: pull_request_target
+# pull_request, not pull_request_target: GitHub blocks the latter on public repositories, and a run Dependabot starts
+# may raise its token through `permissions` while a fork's run stays read-only.
+on:
+  pull_request:
+    # Armed auto-merge survives later pushes; a synchronize from the dedupe bot's push would only queue a run that waits
+    # for approval under pull_request.
+    types: [opened, reopened]
 
 permissions:
   contents: write
@@ -16,7 +20,7 @@ permissions:
 jobs:
   auto-merge:
     # The PR's author and head repo, not github.actor: the actor is whoever fired the
-    # latest event, and this trigger hands fork PRs a write token.
+    # latest event, and a fork's run must never reach the merge step.
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository

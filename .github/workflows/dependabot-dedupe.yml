@@ -1,12 +1,12 @@
 name: Dependabot dedupe
 
 # Dependabot rewrites pnpm-lock.yaml without `pnpm dedupe`, so a bump can leave a duplicate that Verify rejects.
-# This commits the deduped lockfile to the bump's branch, then dispatches CI on it: a GITHUB_TOKEN push fires no
-# workflow, and a workflow_dispatch is the one event that token may start, under the same required check names.
-# pull_request_target hands this job a write token; it checks out only a Dependabot branch of this repository and
-# runs pnpm with scripts disabled.
+# This commits the deduped lockfile to the bump's branch, then dispatches CI on it: a GITHUB_TOKEN push's own runs wait
+# for approval, and a workflow_dispatch is the one event that token may start, under the same required check names.
+# pull_request, not pull_request_target: GitHub blocks the latter on public repositories, and a run Dependabot starts
+# may raise its token through `permissions`. The job still touches only a Dependabot branch and runs no scripts.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 concurrency:
