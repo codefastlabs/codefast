@@ -273,8 +273,8 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     awilix:
-      specifier: ^13.0.7
-      version: 13.0.7
+      specifier: ^14.0.1
+      version: 14.0.1
     babel-plugin-react-compiler:
       specifier: ^1.0.0
       version: 1.0.0
@@ -670,7 +670,7 @@ importers:
         version: link:../../internal/benchmark-viewer
       awilix:
         specifier: 'catalog:'
-        version: 13.0.7
+        version: 14.0.1
       brandi:
         specifier: 'catalog:'
         version: 5.1.0
@@ -4533,8 +4533,8 @@ packages:
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
 
-  awilix@13.0.7:
-    resolution: {integrity: sha512-M7B1oVIyWrkY7RmQgczsdqpCI+j0+t0UjL5h1G/qqr4fRFo+zxI5E/0QUuOc5zdPg740BpUv4V+QSXNNBQlonQ==}
+  awilix@14.0.1:
+    resolution: {integrity: sha512-aqAc8megBo21HXsvKNuho6i42k0JpmSO3I1A56Se5mv0QG8Yeu6L3FY7tSDDJnS/8q9d63nEF4U58LjIdDyekg==}
     engines: {node: '>=20.0.0'}
 
   axe-core@3.5.6:
@@ -9248,7 +9248,7 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.0
 
-  awilix@13.0.7:
+  awilix@14.0.1:
     dependencies:
       fast-glob: 3.3.3
 
