@@ -6,6 +6,8 @@ import type { Result } from "#core/result";
 
 /**
  * The value options an audit may declare, each read only by the audits that declare it.
+ *
+ * @since 0.17.0
  */
 export type AuditOption = "base";
 

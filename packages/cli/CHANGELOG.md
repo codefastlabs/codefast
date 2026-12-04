@@ -1,5 +1,14 @@
 # @codefast/cli
 
+## 0.17.0
+
+### Minor Changes
+
+- [#1279](https://github.com/codefastlabs/codefast/pull/1279) New `codefast audit:docs` checks Markdown for history narration, performance figures, `§` section numbers, spec
+  rationale callouts, decisions without a `**Status:**`, oversized `CLAUDE.md` files and changesets. `--base <ref>` fails
+  when derived docs grow past `audit.docs.growthBudgetLines`. It runs in `codefast audit`; set `audit.docs: false` to opt
+  out.
+
 ## 0.16.0
 
 ### Minor Changes

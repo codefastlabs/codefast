@@ -22,6 +22,8 @@ function git(rootDir: string, args: ReadonlyArray<string>): string {
 /**
  * Reads how much each derived doc under a path grew between a base ref and the working tree, untracked docs counted
  * whole.
+ *
+ * @since 0.17.0
  */
 export function readDerivedDocGrowth(
   fs: Filesystem,
