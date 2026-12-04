@@ -646,3 +646,24 @@ describe("useMessageScrollerController follow mode", () => {
     expect(rendered.state().following).toBe(true);
   });
 });
+
+describe("useMessageScrollerController default scroll position", () => {
+  test("re-applies the initial jump when defaultScrollPosition changes", async () => {
+    const messages = [
+      { id: "message-1", height: 80 },
+      { id: "message-2", height: 80 },
+      { id: "message-3", height: 80 },
+    ];
+    const rendered = await renderScroller({ defaultScrollPosition: "end", messages });
+
+    expect(rendered.viewport().scrollTop).toBe(140);
+
+    await rendered.rerender(messages, { defaultScrollPosition: "start" });
+
+    expect(rendered.viewport().scrollTop).toBe(0);
+
+    await rendered.rerender(messages, { defaultScrollPosition: "end" });
+
+    expect(rendered.viewport().scrollTop).toBe(140);
+  });
+});
