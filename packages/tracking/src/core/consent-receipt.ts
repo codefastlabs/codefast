@@ -82,27 +82,46 @@ const RECEIPT_METHODS: ReadonlySet<ConsentReceiptMethod> = new Set([
 
 const RECEIPT_SUBJECT_ID_TYPES: ReadonlySet<ConsentReceiptSubjectIdType> = new Set(["cookie", "email-hash", "userId"]);
 
+const RECEIPT_EVENT_TYPES: ReadonlySet<ConsentReceiptEventType> = new Set(["give", "update", "withdraw"]);
+
+/** Every key a client body may carry; anything else, server-derived fields included, is rejected. */
+const RECEIPT_INPUT_KEYS: ReadonlySet<string> = new Set<keyof ConsentReceiptInput>([
+  "decision",
+  "eventType",
+  "method",
+  "noticeLanguage",
+  "noticeVersion",
+  "policyVersion",
+  "subjectId",
+  "subjectIdType",
+  "supersedesReceiptId",
+]);
+
 /**
- * Guards a receipt input received from an untrusted client. Rejects a body carrying an
- * `ip`/`ipCoarse` field so a full address can never be persisted from caller input.
+ * Guards a receipt input received from an untrusted client.
+ *
+ * @remarks
+ * The body may carry only the input fields, each of its declared type. An unknown key, or a
+ * server-derived one (`receiptId`, `timestamp`, `ip`, `ipCoarse`, `schemaVersion`,
+ * `integrityKey`), fails the guard so a client can never forge what the server stamps.
  *
  * @since 0.5.0-canary.6
  */
 export function isConsentReceiptInput(value: unknown): value is ConsentReceiptInput {
-  if (typeof value !== "object" || value === null) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  if (Object.keys(value).some((key) => !RECEIPT_INPUT_KEYS.has(key))) {
     return false;
   }
 
   const input = value as Record<string, unknown>;
 
-  // A client MUST NOT supply IP — the server derives it. Presence is an integrity red flag.
-  if ("ip" in input || "ipCoarse" in input) {
-    return false;
-  }
-
   return (
     isConsentDecision(input.decision) &&
-    (input.eventType === "give" || input.eventType === "update" || input.eventType === "withdraw") &&
+    isString(input.eventType) &&
+    RECEIPT_EVENT_TYPES.has(input.eventType as ConsentReceiptEventType) &&
     isString(input.method) &&
     RECEIPT_METHODS.has(input.method as ConsentReceiptMethod) &&
     isString(input.noticeLanguage) &&
@@ -110,6 +129,7 @@ export function isConsentReceiptInput(value: unknown): value is ConsentReceiptIn
     isString(input.policyVersion) &&
     isString(input.subjectId) &&
     isString(input.subjectIdType) &&
-    RECEIPT_SUBJECT_ID_TYPES.has(input.subjectIdType as ConsentReceiptSubjectIdType)
+    RECEIPT_SUBJECT_ID_TYPES.has(input.subjectIdType as ConsentReceiptSubjectIdType) &&
+    (input.supersedesReceiptId === undefined || isString(input.supersedesReceiptId))
   );
 }
