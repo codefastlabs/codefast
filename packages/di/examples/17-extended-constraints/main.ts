@@ -1,25 +1,4 @@
-/**
- * Example 17 — Extended Constraint Family
- *
- * Example 06 covered whenParentIs(). This example covers the full family and
- * shows when each predicate is the right choice.
- *
- * Constraint          | What it matches
- * ──────────────────────────────────────────────────────────────────────────
- * whenParentIs(T)         | direct parent token === T
- * whenNoParentIs(T)       | direct parent token !== T  (or no parent)
- * whenAnyAncestorIs(T)    | any token in the ancestor chain === T
- * whenNoAncestorIs(T)     | no token in the ancestor chain === T
- * whenParentNamed(T, n)   | direct parent token === T at the slot named n
- * whenAnyAncestorNamed(T, n) | any ancestor token === T at the slot named n
- * whenParentTagged(c)     | direct parent slot carries criterion c
- * whenParentTaggedAll([c]) | direct parent slot carries ALL given criteria
- * whenAnyAncestorTagged(c)     | any ancestor slot carries criterion c
- * whenAnyAncestorTaggedAll([c]) | any ancestor slot carries ALL given criteria
- *
- * Each section below builds a minimal scenario that isolates one predicate so
- * the contrast with its siblings is clear.
- */
+/** Demonstrates the full family of advanced constraints, and when each predicate is the right choice. */
 
 import {
   Container,

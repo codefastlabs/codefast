@@ -6,38 +6,21 @@ collaborator mocked for you, or keep chosen collaborators real.
 [![npm version](https://img.shields.io/npm/v/@codefast/di-testing)](https://www.npmjs.com/package/@codefast/di-testing)
 [![license](https://img.shields.io/npm/l/@codefast/di-testing)](./LICENSE)
 
-## Overview
-
-`@codefast/di-testing` gives you two auto-mocking test beds for [`@codefast/di`](../di). A **solitary** bed constructs
-the class under test with every collaborator mocked for you; a **sociable** bed keeps chosen collaborators real and
-mocks the rest.
-
-The unit is built through a real container, so `@postConstruct`, accessor injection, and `@preDestroy` run exactly as in
-production — and you assert against the mocks the bed created.
-
-- **Auto-mocking.** `TestBed.solitary(Class)` reads the class's declared dependencies through di's own `MetadataReader`
-  and builds a mock for each — no per-collaborator `bind(...).toConstantValue(...)`.
-- **Real instance, real wiring.** The unit is constructed through a container, so `@postConstruct`, accessor injection,
-  and `@preDestroy` run exactly as in production.
-- **Zero test-framework dependency.** The default `TestBed` mocks with a small built-in spy. Create your suite's own
-  with `createTestBed({ mockFactory: () => vi.fn() })` — or `jest.fn`, `() => sinon.stub()` — to build every mock from
-  that backend and use its matchers instead.
-- **Backend-typed lookups.** The factory's return type flows through every bed the entry point begins: with
-  `() => vi.fn()`, `mocks.get(EmailToken).send` carries Vitest's own mock surface (`mockReturnValueOnce`, `mockClear`,
-  and so on), with no adapter package and no module augmentation. A bed can have no other backend than its entry point,
-  so a mock is never typed as one backend and built from another.
+The unit is built through a real container, so `@postConstruct`, accessor injection and `@preDestroy` run exactly as in
+production, while every mock comes from the spy backend your suite already uses ([why](./DECISIONS.md#charter)).
 
 ## Installation
 
 ```bash
 pnpm add -D @codefast/di-testing
+# npm install -D @codefast/di-testing
+# yarn add -D @codefast/di-testing
 ```
 
-`@codefast/di-testing` requires Node.js 24.15 or later, TypeScript 7 or later, and a peer install of `@codefast/di`,
-with the same TypeScript setup and [toolchain](../di/README.md#toolchain): standard decorators, `experimentalDecorators`
-off, and the explicit resource management types, from `@types/node` 22 or later or from `ESNext.Disposable` in `lib`.
-The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
-minor version when you need stability.
+The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
+`engines.node`); the TypeScript floor is in the [support policy](../../SUPPORT.md#typescript). The test code needs the
+same TypeScript setup as [`@codefast/di`](../di/README.md#toolchain). While the package is on `0.x`, breaking changes
+ship as minor versions, so pin the minor version when you need stability.
 
 ## Quick start
 
@@ -107,8 +90,9 @@ assert.deepEqual(mocks.get(PaymentGatewayToken).charge.mock.calls[0], ["u1", 42]
 
 ## Entry points
 
-A suite states its mock backend once. `createTestBed(options)` returns the entry point every bed in the suite begins
-from — typically created in one shared test-support module:
+A suite states its mock backend once ([why](./DECISIONS.md#a-suite-states-its-mock-backend-once)).
+`createTestBed(options)` returns the entry point every bed in the suite begins from — typically created in one shared
+test-support module:
 
 ```ts
 import { createTestBed } from "@codefast/di-testing";
@@ -118,7 +102,8 @@ export const TestBed = createTestBed({ mockFactory: () => vi.fn() });
 ```
 
 - `mockFactory: () => spy` — required: the spy backend each auto-mock is built from. Its return type is the entry
-  point's backend and types every bed it begins. Pass `defaultMockFactory` for the built-in spy.
+  point's backend and types every bed it begins, so with `() => vi.fn()` a mock carries Vitest's own mock surface. Pass
+  `defaultMockFactory` for the built-in spy.
 - `metadataReader?: MetadataReader` — the reader dependencies are discovered through. Defaults to di's reader.
 
 The `TestBed` export is `createTestBed({ mockFactory: defaultMockFactory })`: the built-in spy, no framework needed.
@@ -133,8 +118,8 @@ The builder records overrides, then compiles:
 - `.mock(token).stub((fn) => stub)` — bind a partial stub built from the active spy factory; unlisted members stay
   auto-mocked. `fn()` is typed as whatever the backend produces, so `fn().mockReturnValue(...)` (jest-shaped) or
   `fn().returns(...)` (Sinon) type-check against the factory you chose.
-- `.mock(token).using(value)` — bind a fixed value. The value is **sealed**: it has no mock surface, so `mocks.get`
-  refuses it rather than hand it back mistyped — the test already holds the reference it passed in.
+- `.mock(token).using(value)` — bind a fixed value. The value is **sealed**: `mocks.get` refuses it
+  ([why](./DECISIONS.md#a-value-the-test-supplies-is-sealed)).
 - `.mock(token).absent()` — leave the dependency unbound: an `injectOptional()` slot resolves `undefined`, an
   `injectAll()` slot `[]`. On a required dependency this is an `OverrideMismatchError`.
 - `.mock(token).usingAll([a, b])` — supply the elements of an unconstrained `injectAll()` slot, in order. Sealed like
@@ -199,8 +184,8 @@ it("prices through the real PricingService over a mocked tax boundary", () => {
 
 - **Exposure follows class identity.** A class-keyed dependency — of the unit or of another exposed class — stays real
   when exposed, and its own dependencies follow the same rules recursively.
-- **Tokens are the boundary.** A `Token`-keyed dependency is always mocked, in both modes: tokens mark where the logic
-  under test meets the outside world.
+- **Tokens are the boundary.** A `Token`-keyed dependency is always mocked, in both modes
+  ([why](./DECISIONS.md#tokens-are-the-boundary-classes-can-be-exposed)).
 - Exposed collaborators are singletons resolved through the container, so their `@postConstruct` runs at compile and
   `@preDestroy` on dispose. `bed.exposed(Class)` returns the instance the unit was built with; `mocks.get(Class)`
   refuses it with a `SealedDependencyError` because it carries no mock surface.
@@ -217,8 +202,8 @@ it("prices through the real PricingService over a mocked tax boundary", () => {
   to supply several elements.
 - Named or tagged parameters of one token share the token's mock unless a slot-targeted `.mock(token, { name })` gives
   that slot its own; either way `mocks.get(token, { name })` addresses the slot directly.
-- A `.mock(...)` that names a token or slot the unit does not declare is an `UndeclaredDependencyError` at compile — a
-  typo fails loudly instead of binding an unused constant.
+- A `.mock(...)` that names a token or slot the unit does not declare is an `UndeclaredDependencyError` at compile, so a
+  typo fails instead of binding an unused constant.
 - A failed compile disposes the container it was building, so no lifecycle state leaks between tests.
 
 ## Result
@@ -234,16 +219,17 @@ it("prices through the real PricingService over a mocked tax boundary", () => {
 The bed implements `AsyncDisposable`, so `await using bed = TestBed.solitary(X).compile()` disposes it at the end of the
 block.
 
-The lower-level pieces are exported too: `createAutoMock`, `createSpy`, `defaultMockFactory`, and the `Mocked`,
-`DeepPartial`, `MockFactory`, `Spy`, and `TestBedOptions` types.
+The lower-level pieces — the auto-mock and spy builders the beds use, and their types — are exported from the root entry
+too; [`src/index.ts`](./src/index.ts) lists them.
 
 ## Errors
 
 Every error extends `TestingError` and carries a stable `code`. `TestingError` mirrors di's `DiError` shape without
-extending it, so setup failures can be caught separately from resolution failures.
+extending it ([why](./DECISIONS.md#testingerror-mirrors-dierror-without-extending-it)).
 
 | Error                       | Code                    | Raised when                                                                                         |
 | --------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `MissingMockFactoryError`   | `MISSING_MOCK_FACTORY`  | `createTestBed()` was called without a `mockFactory`                                                |
 | `NotInjectableError`        | `NOT_INJECTABLE`        | A scanned class takes constructor parameters but is not `@injectable`                               |
 | `UndeclaredDependencyError` | `UNDECLARED_DEPENDENCY` | A `.mock(...)` or `mocks.get(...)` named a token or slot the unit does not use                      |
 | `SealedDependencyError`     | `SEALED_DEPENDENCY`     | `mocks.get(...)` asked for a `.using()`/`.absent()`/`.usingAll()` value or an exposed class         |
@@ -252,13 +238,15 @@ extending it, so setup failures can be caught separately from resolution failure
 
 ## Documentation
 
-- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/di-testing)
+- [codefastlabs.com/docs/di-testing](https://codefastlabs.com/docs/di-testing) — these docs, rendered.
 - [`@codefast/di`](../di/README.md) — the container this package builds on, including its specification under `spec/`.
+- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 
 ## Contributing
 
-See the repo-wide [contributing guide](../../CONTRIBUTING.md) for setup, conventions, and the test taxonomy.
+The package is developed in the [codefast monorepo](https://github.com/codefastlabs/codefast); the repo-wide
+[contributing guide](../../CONTRIBUTING.md) covers setup, the test taxonomy, and the release flow.
 
 ## License
 

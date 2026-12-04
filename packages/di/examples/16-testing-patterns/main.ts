@@ -1,19 +1,6 @@
 /**
- * Example 16 — Testing Patterns
- *
- * Shows how to write isolated, deterministic tests for code that uses the DI
- * container, without relying on a global shared container that leaks state.
- *
- * Patterns covered:
- * - Pattern A: Fresh container per test suite (zero shared state)
- * - Pattern B: rebind() to swap a real service for a stub mid-test
- * - Pattern C: Child container for test overrides (parent stays unchanged)
- * - Pattern D: Module-based setup + selective override
- * - Pattern E: validate(container) to catch wiring mistakes before runtime
- *
- * The "test framework" here is a minimal harness so the file runs with
- * plain `tsx` / `node`. In a real project replace suite()/test() with
- * describe()/it() from Vitest or Jest.
+ * Demonstrates testing patterns: a fresh container per test, `rebind()` stubs, child-container overrides, module
+ * overrides and `validate`.
  */
 
 import {

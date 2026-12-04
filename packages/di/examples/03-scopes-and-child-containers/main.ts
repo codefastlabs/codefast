@@ -1,10 +1,4 @@
-/**
- * Example 03 — Scopes & Child Containers
- *
- * Compares singleton / transient / scoped lifetimes.
- * Scoped bindings require a child container — perfect for per-request
- * or per-session isolation in a server context.
- */
+/** Compares the singleton, transient and scoped lifetimes, and the child containers a scoped binding needs. */
 
 import { Container, inject, injectable, token } from "@codefast/di";
 

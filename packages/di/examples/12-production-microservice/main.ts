@@ -1,37 +1,5 @@
 /**
- * Example 12 — Production Microservice Bootstrap
- *
- * A complete, production-grade microservice lifecycle demonstrating how DI
- * transforms a tangled startup/shutdown sequence into a clean, declarative
- * dependency graph. The service exposes:
- *
- *   GET /health     — liveness + readiness checks (all deps must be healthy)
- *   POST /jobs      — enqueue a background job
- *   GET  /jobs/:id  — poll job status
- *
- * Bootstrap sequence (all async, dependencies resolved in the right order
- * automatically by the container):
- *
- *   1. Load config from environment
- *   2. Open PostgreSQL connection pool          (async, onActivation)
- *   3. Open Redis connection                    (async, onActivation)
- *   4. Start background job worker              (async, onActivation)
- *   5. Register HTTP routes                     (reads all above via tokens)
- *   6. Start HTTP server                        (onActivation)
- *   7. Validate scope rules                     (validate(container))
- *   8. Serve traffic
- *
- * Shutdown sequence (all triggered by a single container.disposeAsync()):
- *   - Stop accepting new HTTP requests
- *   - Drain in-flight jobs
- *   - Flush job worker queue
- *   - Close Redis connection
- *   - Close PostgreSQL pool
- *
- * Without DI: a startup file of 200+ lines with explicit ordering, manual
- * null checks, and teardown spread across try/finally blocks.
- * With DI: every service declares what it needs; the container figures out
- * order, parallelises independent branches, and disposes in reverse.
+ * Bootstraps and shuts down a microservice — configuration, connection pools, health checks — through one container.
  */
 
 import { Container, inject, injectable, Module, token, validate } from "@codefast/di";

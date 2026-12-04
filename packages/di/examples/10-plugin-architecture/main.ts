@@ -1,49 +1,6 @@
 /**
- * Example 10 — Plugin Architecture
- *
- * Builds an extensible application platform where every capability (storage,
- * analytics, notifications) is a hot-swappable plugin module.
- *
- * Key architectural insight about multi-binding:
- *   - bind() is slot-aware last-wins for both container and module builders.
- *   - To keep multiple bindings under one token, register each one in a
- *     distinct slot (e.g. whenNamed("storage"), whenNamed("analytics")).
- *
- * The pattern therefore is:
- *   1. Each plugin MODULE binds its own capability token (StorageProviderToken, etc.)
- *   2. The PLATFORM registers plugin descriptors via direct container.bind()
- *      with distinct whenNamed(...) slots, enabling resolveAll(PluginDescriptorToken).
- *
- * Without DI: hand-wire every plugin's dependencies, track which plugins are
- * active, manually tear down connections on unload.
- * With DI:
- *   - Each plugin is an AsyncModule: self-contained, declares its own deps
- *   - container.load / container.unload hot-swaps a plugin at runtime, firing
- *     onDeactivation hooks so resources (connection pools, flush queues) are
- *     cleaned up correctly
- *   - Diamond-import dedup means CoreModule (Logger, Config) is wired once
- *     no matter how many plugins import it
- *   - DocumentService depends only on abstract tokens — it never imports a
- *     plugin class directly; swapping the plugin changes behaviour at runtime
- *     without touching service code
- *
- * Architecture:
- *
- *   ┌───────────────────────────────────────────────────────────┐
- *   │  Platform container (singletons)                          │
- *   │                                                           │
- *   │  Modules (last-wins per capability token):                │
- *   │  ┌──────────┐  ┌───────────────┐  ┌────────────────┐      │
- *   │  │CoreModule│  │  S3Plugin     │  │ AnalyticsPlugin│      │
- *   │  │ Config   │  │ Storage       │  │ Analytics      │      │
- *   │  │ Logger   │  └───────────────┘  └────────────────┘      │
- *   │  └──────────┘                                             │
- *   │                                                           │
- *   │  PluginDescriptorToken named slots (direct bind):         │
- *   │    whenNamed("storage")       = S3                        │
- *   │    whenNamed("analytics")     = Segment                   │
- *   │    whenNamed("notifications") = Slack                     │
- *   └───────────────────────────────────────────────────────────┘
+ * Builds a plugin platform whose capabilities are async modules loaded and unloaded at runtime, each plugin in its own
+ * named slot.
  */
 
 import { Container, inject, injectable, Module, token, validate } from "@codefast/di";

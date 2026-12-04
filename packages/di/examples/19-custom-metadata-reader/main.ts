@@ -1,17 +1,4 @@
-/**
- * Example 19 — Custom Metadata Reader
- *
- * Shows how to teach the container about classes that cannot carry decorators — third-party
- * classes, generated code, plain JavaScript — by supplying their metadata from a table.
- *
- * Covers:
- * - MetadataReader                        → the interface the resolver reads class wiring through
- * - `Container.create({ metadataReader })`  → install your own reader
- * - defaultMetadataReader                 → delegate to it so decorated classes keep working
- * - getConstructorMetadata                → constructor parameters without `@injectable`
- * - getLifecycleMetadata                  → postConstruct / preDestroy without decorators
- * - MetadataReaderToken                   → the binding path, and the one shape of it that works
- */
+/** Demonstrates a custom `MetadataReader` that wires classes which carry no decorators. */
 
 import {
   Container,

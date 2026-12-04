@@ -1,13 +1,4 @@
-/**
- * Example 08 — Advanced Bindings
- *
- * Covers the binding strategies and management patterns missing from earlier examples:
- * - toResolved: typed deps array, no context object needed
- * - toAlias: redirect one token to another
- * - BindingIdentifier + .id(): targeted unbind in multi-binding
- * - rebind(): replace a binding atomically
- * - Plain tokens directly in `@injectable` (no inject() wrapper needed)
- */
+/** Demonstrates `toResolved`, `toAlias`, unbinding by `BindingIdentifier`, and `rebind()`. */
 
 import { Container, inject, injectable, injectOptional, token } from "@codefast/di";
 

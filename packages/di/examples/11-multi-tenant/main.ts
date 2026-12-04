@@ -1,39 +1,6 @@
 /**
- * Example 11 — Multi-Tenant SaaS Application
- *
- * Each tenant gets a completely isolated child container with its own:
- * - Database connection (separate connection string per tenant)
- * - Redis cache namespace (key prefix per tenant)
- * - Logger enriched with tenant context
- * - Feature flags (plan-specific behaviour)
- * - Rate limiter (quota per plan)
- *
- * Without DI this isolation requires either:
- *   (a) Thread-locals / async-storage — fragile, not composable
- *   (b) Passing tenant context through every function call — viral coupling
- *   (c) Factories that take a tenant param — defeats abstraction
- *
- * With DI: root container holds shared infrastructure (connection pools,
- * config). For each request we call rootContainer.createChild(), bind the
- * tenant-specific context once, and every service downstream automatically
- * gets the right database, logger, and feature flags — without any param
- * threading.
- *
- * Architecture:
- *
- *   rootContainer (singleton)
- *   ├── DatabasePoolToken   → shared PgPool (all tenants share one pool)
- *   ├── AppConfigToken      → global config
- *   └── AppLoggerToken      → base logger
- *
- *   tenantContainer (child, one per request)
- *   ├── TenantContextToken  → `{ tenantId, plan, databaseSchema }`
- *   ├── TenantDatabaseToken       → TenantDatabase (wraps pool, namespaced to schema)
- *   ├── TenantCacheToken    → TenantCache (key-prefixed Redis stub)
- *   ├── TenantLoggerToken   → logger with tenantId in every line
- *   ├── FeatureFlagsToken   → plan-gated feature set
- *   ├── RateLimiterToken    → per-plan quota
- *   └── UserServiceToken    → uses all of the above
+ * Isolates each tenant of a SaaS application in its own child container, with plan-specific feature flags and rate
+ * limits.
  */
 
 import { randomBytes } from "node:crypto";

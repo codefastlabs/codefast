@@ -1,18 +1,4 @@
-/**
- * Example 09 — Error Handling
- *
- * Every error thrown by the container has a stable `.code` string and a
- * message with enough context to debug without looking at docs.
- *
- * Covered:
- * - TokenNotBoundError   — resolve() on unregistered token
- * - NoMatchingBindingError — name/tag hint matches nothing
- * - AsyncResolutionError — sync resolve() on async binding
- * - CircularDependencyError — A → B → A cycle
- * - MissingMetadataError — .to() / .toSelf() without `@injectable`
- * - ScopeViolationError  — validate(container) detects captive dependency
- * - AsyncModuleLoadError — load() called with AsyncModule
- */
+/** Demonstrates the container's errors and their `code`, and how to catch and recover from each. */
 
 import {
   AsyncModuleLoadError,

@@ -1,16 +1,6 @@
 /**
- * Example 15 — Container Inspection & Graph Visualization
- *
- * Shows how to use the introspection API to understand and visualize a running
- * container — useful for debugging, architecture audits, and developer tooling.
- *
- * Covers:
- * - inspect(container)        → ContainerSnapshot (binding list + cache counts)
- * - lookupBindings(container, token) → BindingSnapshot[] for a specific token
- * - container.has() / hasOwn() → existence checks with optional hints
- * - generateDependencyGraph(container) → ContainerGraphJson
- * - toDotGraph()               → Graphviz DOT string (paste into graphviz.online)
- * - toCytoscapeGraph()         → Cytoscape.js elements (drop into a browser app)
+ * Demonstrates introspection — `inspect`, `lookupBindings`, `has` and `hasOwn` — and rendering the dependency graph for
+ * DOT and Cytoscape.
  */
 
 import {

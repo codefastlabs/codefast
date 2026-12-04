@@ -1,12 +1,5 @@
 /**
- * Example 22 — Per-Request Scope
- *
- * Shows:
- * - One child container per request, opened with `await using` and torn down at scope exit
- * - The request itself bound into the child with `toConstantValue`
- * - `scoped` bindings declared once on the root, one instance per request, deactivated with it
- * - Teardown on the failure path, and why nothing may outlive the scope
- * - `validate()` refusing a singleton that would capture a request-scoped service
+ * Demonstrates a per-request scope: one child container per request, opened with `await using` and validated at boot.
  */
 
 import {

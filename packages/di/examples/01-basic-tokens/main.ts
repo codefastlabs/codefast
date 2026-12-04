@@ -1,8 +1,6 @@
 /**
- * Example 01 — Tokens & Basic Bindings
- *
- * Demonstrates the foundational pattern: type-safe tokens as keys,
- * the four primary binding strategies, and sync resolution.
+ * Demonstrates typed tokens, the constant and factory binding strategies, the singleton and transient scopes, and
+ * optional resolution.
  */
 
 import { Container, token } from "@codefast/di";

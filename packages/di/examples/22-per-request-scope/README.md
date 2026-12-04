@@ -33,7 +33,7 @@ Three calls, each with one job:
 
 | Call                               | What it does                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `root.createChild()`               | One container object holding a parent reference — no binding copies, O(1) per request                |
+| `root.createChild()`               | One container object holding a parent reference — no binding is copied                               |
 | `scope.bind(…).toConstantValue(…)` | Makes the request itself a dependency, visible to this request's services and to no other            |
 | `await using`                      | Calls `disposeAsync()` at block exit: every `scoped` instance the request cached is deactivated here |
 
@@ -199,9 +199,10 @@ export const Route = createFileRoute("/api/orders/$id")({
 
 ## What to read next
 
-- **Example 03** — the three lifetimes, and why `scoped` needs a child container.
-- **Example 05** — async lifecycle hooks and `await using` on the root.
-- **Example 09** — `ScopeViolationError`, `DisposedContainerError` and the rest of the error taxonomy.
+- [Example 03](../03-scopes-and-child-containers/main.ts) — the three lifetimes, and why `scoped` needs a child
+  container.
+- [Example 05](../05-async-lifecycle/main.ts) — async lifecycle hooks and `await using` on the root.
+- [Example 09](../09-error-handling/main.ts) — the error types, and how to catch and recover from each.
 - [Child containers](../../spec/container.md#child-containers) — the normative contract behind every rule above.
 
 ## License

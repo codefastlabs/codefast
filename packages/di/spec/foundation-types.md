@@ -1,7 +1,7 @@
 # Foundation types
 
-This section declares every foundation type used throughout the spec. The implementer must export all of them from
-`@codefast/di`. The table below is a map; each type is specified in its own subsection.
+Every foundation type used throughout the specification, each exported from `@codefast/di`. The table below is a map;
+each type is specified in its own subsection.
 
 | Type                                        | What it is                                             | Where you meet it                                   |
 | ------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
@@ -108,8 +108,8 @@ one spelling.
 > - `key.of(value)` returns an **interned** `BindingTag`: the same value always yields the **same object**. (_Interning_
 >   means keeping one canonical object per distinct value and returning it on every request.)
 > - `BindingTag` is branded, so it cannot be constructed by hand.
-> - `key.peek(value)` reads the intern cache without minting. The engine folds a request's `name` through it, so a name
->   no binding ever declared is never retained.
+> - `key.peek(value)` returns the criterion already minted for `value`, or `undefined`, without minting one. A request's
+>   `name` that no binding ever declared is therefore never retained.
 
 ```ts
 const Region = tag<"eu" | "us">("app:region");
@@ -119,8 +119,8 @@ container.resolve(Storage, { tag: Region.of("eu") });
 
 ### Tag value comparison
 
-> **Normative — tag values compare by `Object.is`, on the fast path too.** The intern cache must keep `-0` separate from
-> `+0` to preserve this rule. `NaN` folds to one criterion, because `Object.is(NaN, NaN)` is `true`.
+> **Normative — tag values compare by `Object.is`.** `-0` and `+0` are two criteria. `NaN` folds to one criterion,
+> because `Object.is(NaN, NaN)` is `true`.
 
 Because interning gives each value exactly one criterion, comparing criteria by **identity** answers exactly as
 `Object.is` on the value does — which is why a criterion may never be constructed any other way.
@@ -139,9 +139,8 @@ exactly the ability to resolve within the current context.
   `resolveOptionalAsync`, `resolveAll`, `resolveAllAsync`. They are the `Resolver` interface, which `Container` extends
   too, so a call through `ctx` narrows a token's slot names exactly as the same call on the container does.
 - `resolveAll` throws `AsyncResolutionError` if any matching binding is async, and returns `[]` when nothing matches.
-  Both collection reads return a `ReadonlyArray`, and it is read-only in fact as well as in type: the memoized
-  root-level read hands every caller the same list while the chain and its activation hooks are unchanged. A caller that
-  needs a list of its own copies it (`[...list]`).
+  Both collection reads return a `ReadonlyArray`, read-only in fact as well as in type: repeated reads may hand every
+  caller the same list. A caller that needs a list of its own copies it (`[...list]`).
 - `graph` holds the `ConstraintContext` — the dependency-graph context used inside a `when()` predicate. An ordinary
   resolve never needs it. Read from a factory, it describes the factory's own level: its `resolutionStack` ends with the
   frame of the binding the factory is building, so `parent` is that binding — what a dependency the factory resolves
