@@ -1,7 +1,6 @@
 {
   "area": "regions",
-  "spec": "spec-regions.md",
-  "specVersion": "1.0.0",
+  "spec": "../regions.md",
   "vectors": [
     {
       "id": "regions.us.no-subdivision-fails-closed",

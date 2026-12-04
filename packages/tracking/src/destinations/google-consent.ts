@@ -2,7 +2,7 @@ import type { ConsentCategory, ConsentDecision } from "#core/consent";
 import { CONSENT_CATEGORIES } from "#core/consent";
 
 /**
- * gtag.js/gtm.js's default queue-array name — shared so the gtag and GTM helpers cannot disagree.
+ * gtag.js's default queue-array name — shared so the bootstrap and the runtime sync cannot disagree.
  *
  * @since 0.5.0-canary.6
  */
@@ -11,8 +11,8 @@ export const DEFAULT_DATA_LAYER_NAME = "dataLayer";
 type GoogleConsentState = "denied" | "granted";
 
 /**
- * Consent Mode v2 params issued via `gtag('consent', …)` — shared by the gtag and GTM
- * bootstraps so signal mapping cannot drift between them.
+ * Consent Mode v2 params issued via `gtag('consent', …)` — shared by the bootstrap and the runtime
+ * so signal mapping cannot drift between them.
  *
  * @since 0.5.0-canary.6
  */
@@ -98,10 +98,10 @@ export interface GoogleConsentBootstrapPreambleOptions {
 }
 
 /**
- * Shared head of the gtag and GTM consent bootstraps: dataLayer init, `gtag()` stub,
+ * Shared head of the gtag consent bootstrap: dataLayer init, `gtag()` stub,
  * stored-decision read (policy-version + shape checked), the GPC tightening, and the
- * Consent Mode v2 "default" signal. The builders append only their tag-specific tail, so the consent
- * logic cannot drift between them.
+ * Consent Mode v2 "default" signal. A builder appends only its tag-specific tail, so the consent
+ * logic is written once.
  *
  * @since 0.5.0-canary.6
  */

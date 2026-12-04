@@ -1,8 +1,6 @@
 # spec-event-model — Catalog, Validation, Envelope
 
-The key words MUST, MUST NOT, SHOULD, and MAY are to be interpreted as described in RFC 2119.
-
-## 1. Event catalog
+## Event catalog
 
 An **event catalog** is an app-defined map from event name to an event definition. The tracking library MUST NOT ship
 any events of its own — every consuming app builds and passes in its own catalog.
@@ -20,17 +18,17 @@ The schema mechanism is implementation-defined (the reference implementation use
 - **Failure detail.** A validation failure MUST raise an error identifying the event name and the schema's issue
   messages.
 
-## 2. Property validation
+## Property validation
 
 Given `(schema, eventName, rawProperties)`:
 
 1. Run the schema's synchronous validation on `rawProperties`.
-2. If the schema reports it validates asynchronously → error: async schemas are unsupported by design.
+2. If the schema reports it validates asynchronously → error: async schemas are unsupported.
 3. If validation reports issues → error carrying `eventName` and the joined issue messages.
 4. Otherwise return the **parsed output** (transforms applied, unknown keys stripped). Destinations MUST receive this
    output, never the raw input.
 
-## 3. The `TrackEvent` envelope
+## The `TrackedEvent` envelope
 
 Every event handed to a destination is one JSON-representable envelope:
 
@@ -49,38 +47,26 @@ Every event handed to a destination is one JSON-representable envelope:
 | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
 | `type`        | string | Always `"track"`. A discriminant: a future event kind is an additive union member, never a change to this shape. |
 | `name`        | string | The catalog key the caller tracked.                                                                              |
-| `properties`  | object | The parsed output of schema validation (section 2).                                                              |
-| `anonymousId` | string | The visitor's anonymous id — or the empty string `""` when the consent gate is closed (see spec-tracker §3).     |
+| `properties`  | object | The parsed output of [property validation](#property-validation).                                                |
+| `anonymousId` | string | The visitor's anonymous id, or `""` in the [exempt lane](spec-tracker.md#the-exempt-lane).                       |
 | `eventId`     | string | A freshly generated random UUID (RFC 4122 v4), stamped at track time. Destinations that dedupe MAY key on it.    |
 | `timestamp`   | number | Milliseconds since the Unix epoch, stamped at track time.                                                        |
 
-- `eventId` MUST be unique per `track()` call — never reused across retries or destinations.
-- The envelope is immutable once built: every destination in a fan-out receives the same envelope value.
+- `eventId` MUST be unique per `track()` call — never reused by another call or a retry.
+- The envelope is immutable once built. Every destination in one fan-out receives the same `eventId`, `name`,
+  `properties` and `timestamp`; the permitted destinations share one envelope carrying the identifier, and the exempt
+  lane receives a separate copy with `anonymousId == ""`.
 
-## 4. Reserved: the context envelope
+## Reserved: the context envelope
 
-> **Status: reserved key, not yet populated.** Every comparable system (Segment, RudderStack, PostHog, Amplitude,
-> Mixpanel, Snowplow) auto-attaches a context envelope; this system currently omits one. Reserving the key now — without
-> populating it — avoids a breaking envelope change when the first consumer needs attribution, while honoring the
-> standing "real call site before it ships" rule.
+The key `context` is reserved and not populated. An implementation that populates it MUST use it only for ambient
+attribution data in this shape: `page` (`url`, `path`, `referrer`, `title`, `search`), `campaign` (the UTM `source`,
+`medium`, `name`, `term`, `content`), `library` (`name`, `version`), and `locale` (a BCP-47 string).
 
-An optional `context?` key MAY carry ambient attribution data. Its shape is a Segment-subset:
-
-| `context` field | Contents                                            | Why reserved                                                                             |
-| --------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `page`          | `url`, `path`, `referrer`, `title`, `search`        | referrer/URL can't be reconstructed by the tag after client-side navigation              |
-| `campaign`      | `source`, `medium`, `name`, `term`, `content` (UTM) | first-touch attribution is lost after the first navigation if not captured at track time |
-| `library`       | `name`, `version`                                   | near-free; invaluable for debugging a misbehaving destination                            |
-| `locale`        | BCP-47 string                                       | cheap, standard                                                                          |
-
-`ip`/geo MUST NOT appear in the client envelope — it is consent-sensitive and belongs to the destination's own
-server-side derivation.
-
-**Consent-first constraint (normative when populated).** `page.url`, `page.referrer`, and `campaign` can carry PII and
-tracking signal, so any `context` MUST be subject to the same consent gate as the rest of the envelope and **stripped in
-the exempt lane** — an exempt (identifier-free) envelope carries `anonymousId == ""` **and** no `context`. This is why
-the field is specified here rather than copied wholesale from an SDK that ships context unconditionally at init: the
-consent-first thesis (spec-tracker §3) applies to ambient context exactly as it applies to the identifier.
+- `ip` and geo MUST NOT appear in the client envelope; they belong to the destination's own server-side derivation.
+- `page.url`, `page.referrer` and `campaign` can carry personal data and tracking signal, so `context` MUST pass the
+  same consent gate as the rest of the envelope and MUST be stripped in the exempt lane: an exempt envelope carries
+  `anonymousId == ""` and no `context`.
 
 ## Conformance vectors
 
@@ -101,10 +87,6 @@ receives anything.
 `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` (case-insensitive), and `timestamp` is the current
 epoch-milliseconds.
 
-**V6 — context stripped in the exempt lane (when §4 is populated).** A gated event delivered to an exempt destination
-carries `anonymousId == ""` and no `context` key, even when the same event delivered under an open gate would carry
-`context`.
-
-## License
-
-Released under the [MIT License](../LICENSE).
+**V6 — context stripped in the exempt lane (when `context` is populated).** A gated event delivered to an exempt
+destination carries `anonymousId == ""` and no `context` key, even when the same event delivered under an open gate
+would carry `context`.

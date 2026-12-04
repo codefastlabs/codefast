@@ -1,7 +1,6 @@
 {
   "area": "server-lane",
-  "spec": "spec-server-lane.md",
-  "specVersion": "2.0.0",
+  "spec": "../spec-server-lane.md",
   "vectors": [
     {
       "id": "server-lane.resolve.fail-closed-missing-geo",

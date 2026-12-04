@@ -1,19 +1,20 @@
 # Conformance Vectors
 
-Machine-readable versions of the conformance vectors from each spec document, so an implementation in **any language**
-can run them as a test suite instead of transcribing prose.
+Machine-readable versions of the conformance vectors in each spec document, so an implementation in **any language** can
+run them as a test suite instead of transcribing prose.
 
-Each `<area>.json` file mirrors one spec document's Conformance section. The prose vectors remain in the spec documents
-(they are the human-readable source of truth); these JSON files are the executable projection, cross-linked by the
-`source` field.
+Each `<area>.json` file projects one document's Conformance section; its `spec` field names that document, relative to
+the directory holding the file. The prose vectors in the documents are the human-readable source of truth, and each JSON
+vector's `source` field names the prose vector it projects. [`vector.schema.json`](vector.schema.json) validates the
+file shape. Only this directory is the contract: a proposal's vectors live beside it in `proposals/vectors/`, in the
+same format.
 
 ## File format
 
 ```jsonc
 {
-  "area": "consent", // short area name
-  "spec": "spec-consent.md", // the spec document these vectors project
-  "specVersion": "1.0.0", // the spec version they were written against (see ../CHANGELOG.md)
+  "area": "consent", // short area name, matching the file basename
+  "spec": "../spec-consent.md", // the document these vectors project, relative to this file's directory
   "vectors": [/* Vector[] */],
 }
 ```
@@ -61,22 +62,14 @@ A **Vector** is one of two kinds:
 ## `operation` / `when` names
 
 These name the spec's abstract operation, not a TypeScript symbol — an implementation maps them to its own function
-names (e.g. `resolveEffectiveConsent`, `flattenEventProps`, `buildAnonymousIdSetCookie`). They are stable identifiers,
-kebab/camel per the spec's own vocabulary.
+names. They are stable identifiers in the spec's own vocabulary.
 
-## Legal vectors are not law
+## Legal premises
 
-Vectors in `regions.json`, `ad-consent-frameworks.json`, `consent-receipts.json`, and `data-subject-rights.json` encode
-the **engineering behaviour** the spec specifies. Where the underlying legal fact is flagged **UNCERTAIN** in the spec
-document, the vector carries `"uncertain": true` — it tests that the implementation behaves as the spec says, not that
-the spec's legal premise is settled. Re-verify those premises with counsel (see the parent spec documents).
+`"uncertain": true` marks a vector whose underlying legal premise needs counsel review. The vector tests that an
+implementation behaves as specified, not that the premise is settled.
 
 ## Running them
 
-There is no bundled runner — each implementation writes a thin adapter that (a) loads a file, (b) for each `pure` vector
-calls the named operation and compares to `expect`, (c) for each `scenario` vector drives its own harness. The
-`vector.schema.json` here validates the file shape itself.
-
-## License
-
-Released under the [MIT License](../../LICENSE).
+There is no bundled runner. Each implementation writes a thin adapter that loads a file, calls the named operation for
+each `pure` vector and compares the result to `expect`, and drives its own harness for each `scenario` vector.
