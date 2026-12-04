@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "ask": ["Edit(/**/DECISIONS.md)", "Edit(/**/spec/**)", "Edit(/**/proposals/**)"]
+  }
+}
