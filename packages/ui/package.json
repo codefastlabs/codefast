@@ -28,6 +28,7 @@
     "dist",
     "src",
     "CHANGELOG.md",
+    "CHANGELOG.archive.md",
     "README.md",
     "LICENSE"
   ],
