@@ -1,51 +1,29 @@
 # @codefast/ui
 
-70+ accessible React components built on [Radix UI](https://www.radix-ui.com/) primitives and styled with Tailwind CSS
-4, for teams that want a typed, themeable component library they can import one piece at a time.
+Accessible React components built on [Radix UI](https://www.radix-ui.com/) primitives and styled with Tailwind CSS 4,
+for teams that want a typed, themeable component library they can import one piece at a time.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/ui)](https://www.npmjs.com/package/@codefast/ui)
 [![license](https://img.shields.io/npm/l/@codefast/ui)](./LICENSE)
 
-## Overview
-
-`@codefast/ui` is a library of accessible React components you import one at a time. Each component is built on a Radix
-UI primitive, styled with Tailwind CSS 4, and typed down to its props. You theme the whole set in plain CSS, and switch
-light and dark without JavaScript.
-
-You bring the Tailwind pipeline; the package ships the components and their stylesheets as source.
-
-- **Accessible by construction.** Keyboard navigation, focus management, and ARIA semantics come from Radix UI
-  primitives.
-- **Fully typed.** Every component exports its prop types — `ButtonProps`, `DialogContentProps`, and so on — for
-  wrappers and composition.
-- **Tree-shakeable ESM.** Each component is its own subpath export, so your bundler includes only what you import.
-- **Themeable in plain CSS.** Palettes of `oklch` design tokens with a `.dark` variant, switchable without JavaScript.
-- **Hooks, variants, and utilities included.** The building blocks behind the components are exported too.
+Keyboard, focus and ARIA behavior come from Radix; every component, its prop types and the variants behind it are their
+own subpath export, themed in plain CSS, and you bring the Tailwind pipeline that compiles the stylesheets
+([why](./DECISIONS.md#charter)).
 
 ## Installation
 
 ```bash
 pnpm add @codefast/ui
+# npm install @codefast/ui
+# yarn add @codefast/ui
 ```
 
-Or the equivalent with your package manager: `npm install @codefast/ui`, `yarn add @codefast/ui`, or
-`bun add @codefast/ui`.
-
-`@codefast/ui` requires:
-
-- Node.js 24.15 or later.
-- TypeScript 7 or later for its types.
-- Chrome and Edge 136, Firefox 136, or Safari 18.4 or later in the browser
-  ([support policy](../../SUPPORT.md#browsers)).
-- React 19 — `react` and `react-dom` (19 or later) are peer dependencies; `@types/react` and `@types/react-dom` are
-  optional peers.
-- `@codefast/theme` 0.9 or later — a peer dependency, because `Toaster` takes its color scheme from the enclosing
-  `AppearanceProvider`.
-- Tailwind CSS 4 at build time — the stylesheets are Tailwind source, and rely on your Tailwind pipeline to compile
-  them.
-
-The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
-minor version when you need stability.
+The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
+`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). Two peers need a word:
+`react` and `react-dom` are required, and `@codefast/theme` is too, because `Toaster` takes its color scheme from the
+enclosing `AppearanceProvider`. Tailwind CSS 4 is needed at build time — the stylesheets are Tailwind source, compiled
+by your pipeline. While the package is on `0.x`, breaking changes ship as minor versions, so pin the minor version when
+you need stability.
 
 ## Quick start
 
@@ -133,17 +111,13 @@ with `asChild`, so the child keeps its own:
 </HoverCardTrigger>
 ```
 
-A behavior wrapper of your own does the same with `behaviorSlot` from `@codefast/ui/lib/slot`.
+A behavior wrapper of your own does the same with `behaviorSlot` from `@codefast/ui/lib/slot`
+([why](./DECISIONS.md#data-slot-names-the-component-that-styles-the-element)).
 
 ## Theming
 
 Theme tokens live in plain CSS files. Swap `themes/neutral.css` in the imports above for any palette under
-`@codefast/ui/css/themes/`:
-
-```
-amber · blue · cyan · emerald · fuchsia · gray · green · indigo · lime · neutral · orange
-pink · purple · red · rose · sky · slate · stone · teal · violet · yellow · zinc
-```
+`@codefast/ui/css/themes/` — one file per palette, listed in [`src/css/themes/`](./src/css/themes).
 
 Each palette defines light tokens on `:root` and dark tokens under `.dark`. Toggle the dark color scheme by adding the
 `dark` class to `<html>`, or any ancestor:
@@ -175,7 +149,8 @@ file; shape tokens such as `--radius` come from the preset — so declare your o
 - [codefastlabs.com/ui](https://codefastlabs.com/ui) — live previews and copy-ready source for every component:
   [getting started](https://codefastlabs.com/ui/about) and the
   [component gallery](https://codefastlabs.com/ui/components).
-- [`CHANGELOG.md`](./CHANGELOG.md) — release notes for every published version.
+- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the conventions its components follow.
+- [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 
 ## Contributing
 
