@@ -6,35 +6,32 @@ variants for libraries, React, and Next.js.
 [![npm version](https://img.shields.io/npm/v/@codefast/typescript-config)](https://www.npmjs.com/package/@codefast/typescript-config)
 [![license](https://img.shields.io/npm/l/@codefast/typescript-config)](./LICENSE)
 
-## Overview
+Extend the preset that fits your project, then override anything you need locally. The presets are plain JSON `tsconfig`
+files that hold one strict baseline to the runtimes the code ships to ([why](./DECISIONS.md#charter)).
 
-`@codefast/typescript-config` gives you one strict, bundler-first TypeScript baseline and a few focused variants — for
-libraries, React, and Next.js. Extend the preset that fits your project, then override anything you need locally.
-
-The presets are plain JSON `tsconfig` files. There's no runtime code, and nothing to import.
-
-- **Strict by default.** `strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, and `verbatimModuleSyntax` come
-  from the base that every preset extends.
+- **Strict by default.** Every preset inherits its strictness from `base.json` —
+  [the options](#notable-compiler-options) are below.
 - **Bundler-first.** An ESNext `module` with `moduleResolution: "bundler"`, so `exports` and `imports` maps resolve the
   way Vite, esbuild, and friends resolve them.
 - **`lib` and `target` match the runtime floors**: both are `ES2025`, the newest edition that Node 24 and the browser
   floor both ship ([support policy](../../SUPPORT.md)). A builtin newer than that, such as `Map.prototype.getOrInsert`,
   is a type error here rather than a runtime crash on the floor.
-- **Ambient types follow the runtime.** No preset loads `@types/node` or lists `ESNext.Disposable`. A program that runs
-  on Node adds `types: ["node"]`, which brings the Node globals and explicit resource management with it. A browser
-  program leaves both out: Safari has not shipped explicit resource management yet.
+- **Ambient types follow the runtime.** No preset loads `@types/node` or lists `ESNext.Disposable`; a program that runs
+  on Node adds `types: ["node"]` ([why](./DECISIONS.md#a-build-loads-only-its-runtimes-ambient-types)).
 - **Type-check only.** The presets set `noEmit`; a separate build overlay turns on emit and `.d.ts` generation.
-- **Plain JSON.** No runtime code, nothing to import.
 
 ## Installation
 
 ```bash
 pnpm add -D @codefast/typescript-config
+# npm install -D @codefast/typescript-config
+# yarn add -D @codefast/typescript-config
 ```
 
-`@codefast/typescript-config` requires Node.js 24.15 or later, and `typescript` 7 or later as a peer dependency —
-TypeScript 7 is the one compiler the presets are checked against. The package is published on 0.x and versioned on its
-own track: breaking changes ship as minor versions, so pin the minor version when you need stability.
+The `typescript` peer and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
+`engines.node`); the TypeScript floor is the compiler the presets are checked against
+([why](./DECISIONS.md#typescript-7-is-every-packages-consumer-floor)). While the package is on `0.x`, breaking changes
+ship as minor versions, so pin the minor version when you need stability.
 
 ## Quick start
 
@@ -111,8 +108,7 @@ A Next.js app:
 ```
 
 Next.js 16.3 and later type-check with TypeScript 7 through its `tsc` CLI (`experimental.useTypeScriptCli`, on by
-default). Earlier Next.js releases need TypeScript 6's compiler API, so an app on one of them stays on 0.9.x of this
-package.
+default).
 
 ### Building with `tsc`
 
@@ -146,6 +142,8 @@ Every preset inherits its strictness from `base.json`:
 - `strict` — the full strict family (`strictNullChecks`, `noImplicitAny`, and friends).
 - `noUncheckedIndexedAccess` — indexed access is typed `T | undefined`, forcing explicit handling.
 - `noImplicitOverride` — a method that overrides a base-class member must say `override`.
+- `exactOptionalPropertyTypes` — an optional property cannot be assigned `undefined` unless its type says so: a prop
+  that may receive an explicit `undefined` is typed `?: T | undefined`.
 - `verbatimModuleSyntax` — type-only imports must be written `import type`, so a transpiler can drop them without type
   information.
 - `isolatedModules` + `moduleDetection: "force"` — every file is a module and must transpile in isolation, as bundlers
@@ -159,8 +157,9 @@ Every preset inherits its strictness from `base.json`:
 
 ## Documentation
 
-- [codefastlabs.com/docs/typescript-config](https://codefastlabs.com/docs/typescript-config) — this document, rendered.
-- [`CHANGELOG.md`](./CHANGELOG.md) — release notes for every published version.
+- [codefastlabs.com/docs/typescript-config](https://codefastlabs.com/docs/typescript-config) — these docs, rendered.
+- [`DECISIONS.md`](./DECISIONS.md) — why the presets are shaped this way, including the repo-wide subpath-import rules.
+- [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 
 ## Contributing
 
