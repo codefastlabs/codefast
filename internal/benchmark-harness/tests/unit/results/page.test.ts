@@ -28,7 +28,7 @@ describe("renderResultsPage", () => {
     const page = renderResultsPage(input());
 
     expect(page).toContain("Where `@codefast/subject` actually stands against the field");
-    expect(page).toContain("[`BENCH_GUIDE.md`](../di/BENCH_GUIDE.md)");
+    expect(page).toContain("[`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md)");
     expect(page).toContain("Every library runs its default entry.");
     expect(page).toContain("pnpm bench:baseline            # from benchmarks/subject —");
     expect(page).toContain("| Scenario | Group | batch | @codefast/subject hz/op | vs Rival 1 |");

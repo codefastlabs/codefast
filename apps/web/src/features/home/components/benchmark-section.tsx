@@ -11,7 +11,7 @@ import { track } from "#features/tracking/lib/tracking";
 import { GITHUB_URL } from "#lib/nav-links";
 
 const LEDGER_URL = `${GITHUB_URL}/blob/main/benchmarks/di/RESULTS.md`;
-const GUIDE_URL = `${GITHUB_URL}/blob/main/benchmarks/di/BENCH_GUIDE.md`;
+const GUIDE_URL = `${GITHUB_URL}/blob/main/internal/benchmark-harness/GUIDE.md`;
 // A fixed locale, so the server render and the client agree on the sentence.
 const LIBRARY_LIST = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
 

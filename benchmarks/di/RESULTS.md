@@ -4,7 +4,8 @@
 
 Where `@codefast/di` actually stands against the field right now, wins and losses given equal weight — the point of this
 page is to know where the engine is slower so the next change knows what to aim at. One machine-derived snapshot, no
-accreted ledger. The method is in [`BENCH_GUIDE.md`](./BENCH_GUIDE.md); re-run it with the recipe at the bottom.
+accreted ledger. The method is in [`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md); re-run it with the recipe at
+the bottom.
 
 **This is one full-profile pass, so read the aggregates, not the rows.** GC-exposed for one collection between trials,
 one subprocess per scenario, libraries interleaved with rotating order, 3 trials each over the one closure a scenario
@@ -151,9 +152,9 @@ caught the one that decides it).
   child, which builds every scenario before it measures one, so the factory call site the transient dynamic lane inlines
   has already seen hundreds of factories and the engine stops inlining through it; injection-js's lane inlines nothing
   to begin with, so the same state costs it nothing. The harness keeps that state on purpose, as
-  [`BENCH_GUIDE.md`](./BENCH_GUIDE.md) records. The alias is structural: injection-js caches an alias's answer in the
-  injector's own slot on the first read, while codefast resolves the alias on every read and never caches a parent's
-  instance in a child.
+  [`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md) records. The alias is structural: injection-js caches an
+  alias's answer in the injector's own slot on the first read, while codefast resolves the alias on every read and never
+  caches a parent's instance in a child.
 - **The realistic root graph, against injection-js** — process mode. `realistic-graph-resolve-root` 0.89× injection-js.
   injection-js runs this row at one of two speeds per process, and codefast's own row does not move between them.
   Narrowed probes of the two libraries alone reproduce both: in the slower mode, where most processes land, codefast
@@ -407,6 +408,6 @@ that no longer loses, while a loss below the ceiling has no note, or while a not
 
 Before quoting any single loss as a factor rather than a direction, re-measure it paired and alternating on a quiet
 machine — a full pass carries no between-run variance of its own. The A/B protocol is in
-[`BENCH_GUIDE.md`](./BENCH_GUIDE.md): `pnpm bench:ab` swaps the change's `src` per side, narrowed to the target rows
-plus warm canaries, and reads the per-trial spread, not one ratio. `BENCH_TIER=contract` runs the comparison without the
-engine rows; `pnpm bench:list` prints which rows each library implements.
+[`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md): `pnpm bench:ab` swaps the change's `src` per side, narrowed to
+the target rows plus warm canaries, and reads the per-trial spread, not one ratio. `BENCH_TIER=contract` runs the
+comparison without the engine rows; `pnpm bench:list` prints which rows each library implements.

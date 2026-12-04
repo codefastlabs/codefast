@@ -4,7 +4,8 @@
 
 Where `@codefast/tv` actually stands against the field right now, wins and losses given equal weight — the point of this
 page is to know where the engine is slower so the next change knows what to aim at. One machine-derived snapshot, no
-accreted ledger. The method is in [`BENCH_GUIDE.md`](../di/BENCH_GUIDE.md); re-run it with the recipe at the bottom.
+accreted ledger. The method is in [`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md); re-run it with the recipe at
+the bottom.
 
 **This is one full-profile pass, so read the aggregates, not the rows.** GC-exposed for one collection between trials,
 one subprocess per scenario, libraries interleaved with rotating order, 3 trials each over the one closure a scenario
@@ -231,6 +232,6 @@ that no longer loses, while a loss below the ceiling has no note, or while a not
 
 Before quoting any single loss as a factor rather than a direction, re-measure it paired and alternating on a quiet
 machine — a full pass carries no between-run variance of its own. The A/B protocol is in
-[`BENCH_GUIDE.md`](../di/BENCH_GUIDE.md): `pnpm bench:ab` swaps the change's `src` per side, narrowed to the target rows
-plus warm canaries, and reads the per-trial spread, not one ratio. `pnpm bench:list` prints which rows each library
-implements.
+[`GUIDE.md`](../../internal/benchmark-harness/GUIDE.md): `pnpm bench:ab` swaps the change's `src` per side, narrowed to
+the target rows plus warm canaries, and reads the per-trial spread, not one ratio. `pnpm bench:list` prints which rows
+each library implements.
