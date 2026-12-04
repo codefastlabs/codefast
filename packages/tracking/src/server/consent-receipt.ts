@@ -1,3 +1,4 @@
+import { normalizeConsentDecision } from "#core/consent";
 import type { ConsentReceipt, ConsentReceiptInput } from "#core/consent-receipt";
 
 /**
@@ -74,8 +75,19 @@ export interface BuildConsentReceiptOptions {
  * @since 0.5.0-canary.6
  */
 export function buildConsentReceipt(options: BuildConsentReceiptOptions): ConsentReceipt {
+  const { input } = options;
+
+  // Copy only the declared input fields so no extra key on the caller's object reaches storage.
   const base: Omit<ConsentReceipt, "integrityKey"> = {
-    ...options.input,
+    decision: normalizeConsentDecision(input.decision),
+    eventType: input.eventType,
+    method: input.method,
+    noticeLanguage: input.noticeLanguage,
+    noticeVersion: input.noticeVersion,
+    policyVersion: input.policyVersion,
+    subjectId: input.subjectId,
+    subjectIdType: input.subjectIdType,
+    ...(input.supersedesReceiptId === undefined ? {} : { supersedesReceiptId: input.supersedesReceiptId }),
     ipCoarse: coarsenIp(options.rawIp),
     receiptId: crypto.randomUUID(),
     schemaVersion: RECEIPT_SCHEMA_VERSION,

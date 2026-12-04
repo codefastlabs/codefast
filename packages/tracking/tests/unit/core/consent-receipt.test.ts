@@ -24,6 +24,32 @@ describe("isConsentReceiptInput", () => {
     expect(isConsentReceiptInput({ ...validInput, ipCoarse: "203.0.0.0" })).toBe(false);
   });
 
+  it("accepts a string supersedesReceiptId", () => {
+    expect(isConsentReceiptInput({ ...validInput, eventType: "update", supersedesReceiptId: "prior-receipt" })).toBe(
+      true,
+    );
+  });
+
+  it.each([42, null, { id: "prior-receipt" }])(
+    "rejects the non-string supersedesReceiptId %s",
+    (supersedesReceiptId) => {
+      expect(isConsentReceiptInput({ ...validInput, supersedesReceiptId })).toBe(false);
+    },
+  );
+
+  it.each([
+    ["integrityKey", "FORGED"],
+    ["receiptId", "6f1c2a4e-9b0d-4c3e-8f5a-1d2e3c4b5a69"],
+    ["timestamp", 0],
+    ["schemaVersion", "9.9.9"],
+  ])("rejects a client-supplied server-derived %s", (key, forged) => {
+    expect(isConsentReceiptInput({ ...validInput, [key]: forged })).toBe(false);
+  });
+
+  it.each(["extra", "sourceUrl", "__proto__"])("rejects the unknown key %s", (key) => {
+    expect(isConsentReceiptInput(JSON.parse(JSON.stringify({ ...validInput, [key]: "x" })))).toBe(false);
+  });
+
   it("rejects a malformed decision", () => {
     expect(isConsentReceiptInput({ ...validInput, decision: { ads: true } })).toBe(false);
   });
