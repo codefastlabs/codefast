@@ -40,7 +40,7 @@ describe("package discovery", () => {
     const spec = PACKAGES.find((pkg) => pkg.slug === "tracking")?.docs.find((entry) => entry.kind === "spec");
 
     expect(spec?.pages).toEqual([...(spec?.pages ?? [])].toSorted());
-    expect(spec?.pages).toEqual(expect.arrayContaining(["changelog", "spec-consent", "spec-security", "vectors"]));
+    expect(spec?.pages).toEqual(expect.arrayContaining(["spec-advertising", "spec-consent", "vectors"]));
     expect(spec?.pages).not.toContain("readme");
   });
 
@@ -60,7 +60,7 @@ describe("package discovery", () => {
     expect(docSource("tracking", "spec", "nope")).toBeNull();
     expect(docSource("di", "spec", "spec-consent")).toBeNull();
     expect(docSource("di", "decisions")?.file).toBe("DECISIONS.md");
-    expect(docSource("theme", "decisions")).toBeNull();
+    expect(docSource("theme", "architecture")).toBeNull();
     expect(docSource("ui", "readme")).toBeNull();
     expect(docSource("nope", "readme")).toBeNull();
   });
