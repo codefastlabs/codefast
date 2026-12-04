@@ -5,8 +5,17 @@ import type { Command } from "commander";
 import { assertionsAudit } from "#audit/assertions/command";
 import { commentsAudit } from "#audit/comments/command";
 import { diDisplayNamesAudit } from "#audit/di-display-names/command";
+import { docsAudit } from "#audit/docs/command";
 import { applyAllowlist } from "#audit/domain/findings";
-import type { Audit, AuditAllReport, AuditContext, AuditReport, AuditRun, AuditScan } from "#audit/domain/types";
+import type {
+  Audit,
+  AuditAllReport,
+  AuditContext,
+  AuditOption,
+  AuditReport,
+  AuditRun,
+  AuditScan,
+} from "#audit/domain/types";
 import { enginesAudit } from "#audit/engines/command";
 import { importsAudit } from "#audit/imports/command";
 import { layersAudit } from "#audit/layers/command";
@@ -27,6 +36,7 @@ import { err, ok } from "#core/result";
 const AUDITS: ReadonlyArray<Audit> = [
   tailwindRtlAudit,
   linksAudit,
+  docsAudit,
   importsAudit,
   assertionsAudit,
   diDisplayNamesAudit,
@@ -70,12 +80,13 @@ function fixedPaths(rootDir: string, reports: ReadonlyArray<AuditReport>): Array
   return reports.flatMap((report) => report.fixedFiles.map((file) => path.join(rootDir, file)));
 }
 
-function auditSpec(audit: Audit): CommandSpec<AuditReport, "fix"> {
+function auditSpec(audit: Audit): CommandSpec<AuditReport, "fix", AuditOption> {
   return {
     name: `audit:${audit.name}`,
     description: audit.description,
     targetHelp: "A file or directory to scan (default: the target the config names, else the project root)",
     flags: { fix: FIX_HELP },
+    options: audit.options,
     configuredTarget: configuredTarget(audit),
     run: (context) => runAudit(audit, context),
     verdict: (report) => (report.findings.length === 0 ? "pass" : "fail"),

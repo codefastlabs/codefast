@@ -26,6 +26,7 @@
     "cli:audit:assertions": "pnpm run codefast audit:assertions",
     "cli:audit:comments": "pnpm run codefast audit:comments",
     "cli:audit:di-display-names": "pnpm run codefast audit:di-display-names",
+    "cli:audit:docs": "pnpm run codefast audit:docs",
     "cli:audit:engines": "pnpm run codefast audit:engines",
     "cli:audit:imports": "pnpm run codefast audit:imports",
     "cli:audit:layers": "pnpm run codefast audit:layers",

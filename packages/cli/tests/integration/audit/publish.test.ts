@@ -62,6 +62,7 @@ async function unreachableStylesheets(): Promise<unknown> {
     targetGiven: false,
     currentWorkingDirectory: rootDir,
     flags: { fix: false },
+    options: {},
     verbose: false,
   });
   if (!outcome.ok) {

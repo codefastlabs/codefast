@@ -33,7 +33,7 @@ export type Verdict = "pass" | "fail" | "error";
  *
  * @since 0.16.0
  */
-export interface CommandContext<Flag extends string = never> {
+export interface CommandContext<Flag extends string = never, Option extends string = never> {
   readonly fs: Filesystem;
   readonly workspace: Workspace;
   readonly target: Target;
@@ -41,6 +41,8 @@ export interface CommandContext<Flag extends string = never> {
   readonly targetGiven: boolean;
   readonly currentWorkingDirectory: string;
   readonly flags: Readonly<Record<Flag, boolean>>;
+  /** The value options the command line gave; one it left out is absent. */
+  readonly options: Readonly<Partial<Record<Option, string>>>;
   /** Whether `--verbose` asked for the stack trace behind an unexpected failure. */
   readonly verbose: boolean;
 }
@@ -50,7 +52,10 @@ export interface CommandContext<Flag extends string = never> {
  *
  * @since 0.16.0
  */
-export interface ReportContext<Flag extends string = never> extends CommandContext<Flag> {
+export interface ReportContext<Flag extends string = never, Option extends string = never> extends CommandContext<
+  Flag,
+  Option
+> {
   readonly elapsedSeconds: number;
 }
 
@@ -62,20 +67,24 @@ export interface ReportContext<Flag extends string = never> extends CommandConte
  *
  * @since 0.16.0
  */
-export interface CommandSpec<Report, Flag extends string = never> {
+export interface CommandSpec<Report, Flag extends string = never, Option extends string = never> {
   readonly name: string;
   readonly description: string;
   readonly targetHelp: string;
   /** Boolean flags by camelCase name, each spelled `--kebab-case` on the command line, with their help. */
   readonly flags?: Readonly<Record<Flag, string>> | undefined;
+  /** Options taking a value by camelCase name, each spelled `--kebab-case <value>` on the command line, with their help. */
+  readonly options?: Readonly<Record<Option, string>> | undefined;
   /** The target the config names for this command, used when the command line names none. */
   readonly configuredTarget?: ((config: CodefastConfig) => string | undefined) | undefined;
-  readonly run: (context: CommandContext<Flag>) => Promise<Result<Report, AppError>>;
+  readonly run: (context: CommandContext<Flag, Option>) => Promise<Result<Report, AppError>>;
   /** Judges the report, under the flags it was run with — a check fails on what a write would have fixed. */
-  readonly verdict: (report: Report, context: CommandContext<Flag>) => Verdict;
-  readonly present: (report: Report, context: ReportContext<Flag>) => void;
+  readonly verdict: (report: Report, context: CommandContext<Flag, Option>) => Verdict;
+  readonly present: (report: Report, context: ReportContext<Flag, Option>) => void;
   /** The absolute paths the run wrote, handed to the `afterWrite` hook. */
-  readonly writtenFiles?: ((report: Report, context: CommandContext<Flag>) => ReadonlyArray<string>) | undefined;
+  readonly writtenFiles?:
+    | ((report: Report, context: CommandContext<Flag, Option>) => ReadonlyArray<string>)
+    | undefined;
 }
 
 const exitCodes: Readonly<Record<Verdict, number>> = {
@@ -94,6 +103,20 @@ function readFlags<Flag extends string>(
 ): Readonly<Record<Flag, boolean>> {
   const names = Object.keys(declared ?? {}) as Array<Flag>;
   return Object.fromEntries(names.map((name) => [name, options[name] === true])) as Record<Flag, boolean>;
+}
+
+function readOptions<Option extends string>(
+  declared: Readonly<Record<Option, string>> | undefined,
+  options: Readonly<Record<string, unknown>>,
+): Readonly<Partial<Record<Option, string>>> {
+  const given: Partial<Record<Option, string>> = {};
+  for (const name of Object.keys(declared ?? {}) as Array<Option>) {
+    const value = options[name];
+    if (typeof value === "string") {
+      given[name] = value;
+    }
+  }
+  return given;
 }
 
 /**
@@ -115,7 +138,8 @@ export function deriveContext<Flag extends string>(
         given: undefined,
         configured: configuredTarget?.(parent.workspace.config),
       });
-  return target.ok ? { ok: true, value: { ...parent, target: target.value, flags } } : target;
+  // The parent's value options are its own; the derived command declares none.
+  return target.ok ? { ok: true, value: { ...parent, target: target.value, flags, options: {} } } : target;
 }
 
 // Prints an error on stderr as `[CODE] message`, with the stack behind it when `verbose` asks for it.
@@ -157,8 +181,8 @@ async function runAfterWrite(
   }
 }
 
-async function runPipeline<Report, Flag extends string>(
-  spec: CommandSpec<Report, Flag>,
+async function runPipeline<Report, Flag extends string, Option extends string>(
+  spec: CommandSpec<Report, Flag, Option>,
   fs: Filesystem,
   givenTarget: string | undefined,
   options: Readonly<Record<string, unknown>>,
@@ -183,13 +207,14 @@ async function runPipeline<Report, Flag extends string>(
     return CLI_EXIT_ERROR;
   }
 
-  const context: CommandContext<Flag> = {
+  const context: CommandContext<Flag, Option> = {
     fs,
     workspace: workspace.value,
     target: target.value,
     targetGiven: givenTarget !== undefined,
     currentWorkingDirectory,
     flags: readFlags(spec.flags, options),
+    options: readOptions(spec.options, options),
     verbose: output.verbose,
   };
   const outcome = await spec.run(context);
@@ -228,8 +253,8 @@ async function runPipeline<Report, Flag extends string>(
 }
 
 // A throw no run anticipated is reported like any error and exits `2`, rather than escaping to Node's exit `1`.
-async function execute<Report, Flag extends string>(
-  spec: CommandSpec<Report, Flag>,
+async function execute<Report, Flag extends string, Option extends string>(
+  spec: CommandSpec<Report, Flag, Option>,
   fs: Filesystem,
   givenTarget: string | undefined,
   options: Readonly<Record<string, unknown>>,
@@ -244,12 +269,12 @@ async function execute<Report, Flag extends string>(
 }
 
 /**
- * Creates the Commander command for a spec, wiring `[target]`, `--json`, `--verbose` and its own flags.
+ * Creates the Commander command for a spec, wiring `[target]`, `--json`, `--verbose` and its own flags and options.
  *
  * @since 0.16.0
  */
-export function createCommand<Report, Flag extends string>(
-  spec: CommandSpec<Report, Flag>,
+export function createCommand<Report, Flag extends string, Option extends string = never>(
+  spec: CommandSpec<Report, Flag, Option>,
   fs: Filesystem = nodeFilesystem,
 ): Command {
   const command = new Command(spec.name)
@@ -259,6 +284,9 @@ export function createCommand<Report, Flag extends string>(
     .option("-v, --verbose", "Print the stack trace behind an unexpected failure");
   for (const [flag, help] of Object.entries<string>(spec.flags ?? {})) {
     command.option(flagSpelling(flag), help);
+  }
+  for (const [option, help] of Object.entries<string>(spec.options ?? {})) {
+    command.option(`${flagSpelling(option)} <value>`, help);
   }
   command.action(async (givenTarget: string | undefined, options: Record<string, unknown>) => {
     process.exitCode = await execute(spec, fs, givenTarget, options);
