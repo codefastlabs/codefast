@@ -22,13 +22,14 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      pull-requests: read
     # No merge queue, so the PR run is the only pre-merge gate — run the full
     # test + coverage suite here (run-tests defaults to true).
     secrets: inherit
 
-  # Each package declares its own Node floor; `codefast audit:engines` lists them, and this job turns that list into
-  # one Node Matrix leg per distinct floor, so every floor a package promises is a contract CI proves. The audit's
-  # rules gate in `verify`; here a violation only stops the plan.
+  # Every published package declares the same Node floor; `codefast audit:engines` lists it, and this job turns that
+  # list into a Node Matrix leg per distinct floor, so the floor is a contract CI proves. The audit's rules gate in
+  # `verify`; here a violation only stops the plan.
   node-floors:
     name: Plan Node Floors
     runs-on: ubuntu-latest

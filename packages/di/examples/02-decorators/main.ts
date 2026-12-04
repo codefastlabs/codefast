@@ -1,8 +1,6 @@
 /**
- * Example 02 — Decorators
- *
- * Standard decorators (no reflect-metadata needed).
- * Shows `@injectable`, inject(), and injectOptional().
+ * Demonstrates class injection with `@injectable`, `inject()` and `injectOptional()`, bound through `.to()` and
+ * `.toSelf()`.
  */
 
 import { Container, inject, injectable, injectOptional, token } from "@codefast/di";

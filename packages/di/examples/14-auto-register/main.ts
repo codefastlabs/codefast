@@ -1,17 +1,6 @@
 /**
- * Example 14 — Auto-Register Registry
- *
- * Shows how to use createAutoRegisterRegistry + `@injectable` autoRegister option
- * to bulk-register decorated classes without calling container.bind() manually.
- *
- * Pattern:
- *   1. Create a registry (one per layer or one global).
- *   2. Decorate each class with `@injectable([...], { autoRegister: registry, scope })`.
- *   3. Load the registry like any module — container.load(registry) binds every
- *      registered class in the order they were decorated, and unload() removes them.
- *
- * This eliminates the verbosity of a long list of container.bind().to().singleton()
- * calls when a large number of services share the same wiring strategy.
+ * Demonstrates auto-registration: `createAutoRegisterRegistry`, the `autoRegister` option, and loading a registry as a
+ * module.
  */
 
 import { Container, createAutoRegisterRegistry, inject, injectable, token } from "@codefast/di";
@@ -224,8 +213,8 @@ class EmailNotificationService implements NotificationService {
 // bind the interface token → the concrete class explicitly, or use the class
 // constructor as the token directly.
 //
-// Strategy A (used here): load the registries + manual token alias bindings.
-// Strategy B: use the class constructor as the token everywhere (skips aliases).
+// Strategy A (used here): load the registries + bind each interface token explicitly.
+// Strategy B: use the class constructor as the token everywhere (no second binding).
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -245,7 +234,8 @@ console.log(
   `Auto-registered: ${infrastructureRegistry.entries().length} infra + ${domainRegistry.entries().length} domain + ${applicationRegistry.entries().length} app`,
 );
 
-// Alias interface tokens → concrete singletons (already bound by loading the registries).
+// Interface tokens → the concrete classes, as singletons of their own: `.to()` builds a second instance beside the
+// registry's class binding, where `.toAlias(Class)` would share the registry's one.
 container.bind(UserRepositoryToken).to(SqlUserRepository).singleton();
 container.bind(OrderRepositoryToken).to(SqlOrderRepository).singleton();
 container.bind(UserServiceToken).to(UserManager).singleton();

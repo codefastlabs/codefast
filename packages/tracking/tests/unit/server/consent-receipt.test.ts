@@ -43,6 +43,28 @@ describe("buildConsentReceipt", () => {
     expect(receipt.integrityKey).toBeUndefined();
   });
 
+  it("stores only the declared input fields, never extra keys on the caller's object", () => {
+    const tainted = {
+      ...input,
+      decision: { ...input.decision, extra: true },
+      integrityKey: "FORGED",
+      ip: "203.0.113.7",
+    };
+    const receipt = buildConsentReceipt({ input: tainted });
+
+    expect(Object.keys(receipt).sort()).toEqual(
+      [...Object.keys(input), "ipCoarse", "receiptId", "schemaVersion", "timestamp"].sort(),
+    );
+    expect(receipt.decision).toEqual({ ads: false, analytics: true });
+    expect(receipt.integrityKey).toBeUndefined();
+  });
+
+  it("carries supersedesReceiptId when the input links a prior receipt", () => {
+    const receipt = buildConsentReceipt({ input: { ...input, eventType: "update", supersedesReceiptId: "prior" } });
+
+    expect(receipt.supersedesReceiptId).toBe("prior");
+  });
+
   it("omits ipCoarse when no IP is available", () => {
     expect(buildConsentReceipt({ input }).ipCoarse).toBeUndefined();
   });

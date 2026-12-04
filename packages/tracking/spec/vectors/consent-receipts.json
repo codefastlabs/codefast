@@ -1,29 +1,30 @@
 {
   "area": "consent-receipts",
-  "spec": "spec-consent-receipts.md",
-  "specVersion": "1.0.0",
+  "spec": "../spec-consent-receipts.md",
   "vectors": [
     {
       "id": "receipts.grant.both-categories",
       "source": "V1",
-      "summary": "a grant records eventType give, method banner-accept, versioned purposes, server-derived fields, truncated IP, and a no-store response",
+      "summary": "a grant stores the input plus server-set receiptId and timestamp, an integrityKey when a signer is configured, and a coarsened ipCoarse; the response carries cache-control no-store",
       "kind": "scenario",
       "given": {
-        "decision": { "ads": true, "analytics": true },
-        "policyVersion": "2026-05",
-        "noticeVersion": "banner-v3",
-        "lang": "en"
+        "input": {
+          "decision": { "ads": true, "analytics": true },
+          "policyVersion": "2026-05",
+          "noticeVersion": "banner-v3",
+          "noticeLanguage": "en",
+          "eventType": "give",
+          "method": "banner-accept"
+        }
       },
-      "when": "POST /api/consent/receipts",
+      "when": "record receipt",
       "expect": {
-        "eventType": "give",
-        "method": "banner-accept",
-        "purposesVersionedAsOfTimestamp": true,
-        "serverDerived": ["receiptId", "timestamp", "integrityKey"],
-        "ipCoarseTruncated": true,
-        "responseHeader": { "Cache-Control": "no-store" }
-      },
-      "uncertain": true
+        "storedCarriesInput": true,
+        "serverDerived": ["receiptId", "timestamp"],
+        "integrityKeyWhenSignerConfigured": true,
+        "ipCoarseCoarsened": true,
+        "responseHeader": { "cache-control": "no-store" }
+      }
     },
     {
       "id": "receipts.granular.per-category-split",
@@ -31,7 +32,7 @@
       "summary": "a granular choice is recorded as the exact per-category split, not one boolean",
       "kind": "scenario",
       "given": { "decision": { "ads": false, "analytics": true }, "method": "granular" },
-      "when": "POST /api/consent/receipts",
+      "when": "record receipt",
       "expect": { "decision": { "ads": false, "analytics": true }, "collapsedToOneBoolean": false }
     },
     {
@@ -40,7 +41,7 @@
       "summary": "a GPC-sourced receipt records method gpc-signal, ads false, analytics unaffected",
       "kind": "scenario",
       "given": { "source": "gpc" },
-      "when": "POST /api/consent/receipts",
+      "when": "record receipt",
       "expect": { "method": "gpc-signal", "decision": { "ads": false }, "analyticsUnaffected": true }
     },
     {
@@ -49,8 +50,8 @@
       "summary": "a withdrawal is a new append-only receipt referencing the prior one; the original grant stays intact",
       "kind": "scenario",
       "given": { "priorReceiptId": "r1" },
-      "when": "POST /api/consent/receipts (withdrawal)",
-      "expect": { "eventType": "withdraw", "references": "r1", "priorReceiptIntact": true, "printableVerifiable": true }
+      "when": "record receipt (withdrawal)",
+      "expect": { "eventType": "withdraw", "references": "r1", "priorReceiptIntact": true }
     },
     {
       "id": "receipts.full-ip.rejected",
@@ -58,7 +59,7 @@
       "summary": "a body carrying a full IP is rejected; the server persists only its own truncated ipCoarse",
       "kind": "scenario",
       "given": { "bodyContainsFullIp": true },
-      "when": "POST /api/consent/receipts",
+      "when": "record receipt",
       "expect": { "bodyIpRejected": true, "persisted": "server-truncated-ipCoarse" }
     },
     {
@@ -67,27 +68,8 @@
       "summary": "an anonymous visitor's receipt uses a pseudonymous cookie id and remains valid",
       "kind": "scenario",
       "given": { "noUserId": true },
-      "when": "POST /api/consent/receipts",
+      "when": "record receipt",
       "expect": { "subjectIdType": "cookie", "subjectIdIsPseudonymousCookieId": true, "valid": true }
-    },
-    {
-      "id": "receipts.retention.expiry",
-      "source": "V7",
-      "summary": "a receipt past retentionUntil with no active processing or claim hold is purged; one under a claim hold is retained",
-      "kind": "scenario",
-      "given": { "pastRetentionUntil": true, "activeClaimHold": false },
-      "when": "retention sweep",
-      "expect": { "purged": true, "underClaimHoldWouldBeRetained": true },
-      "uncertain": true
-    },
-    {
-      "id": "receipts.notice-snapshot.integrity",
-      "source": "V8",
-      "summary": "the noticeSnapshotRef must resolve to the exact presented text; a dangling ref is a conformance failure",
-      "kind": "scenario",
-      "given": { "noticeVersion": "banner-v3" },
-      "when": "resolve noticeSnapshotRef",
-      "expect": { "resolvesToPresentedText": true, "danglingRefIsFailure": true }
     }
   ]
 }

@@ -1,62 +1,74 @@
 # spec-tracker — The Tracking Pipeline
 
-The key words MUST, MUST NOT, SHOULD, and MAY are to be interpreted as described in RFC 2119.
-
-## 1. Tracker construction
+## Tracker construction
 
 A client tracker is created from:
 
-- `catalog` — the app's event catalog (spec-event-model §1).
-- `destinations` — the fan-out list (spec-destinations).
+- `catalog` — the app's [event catalog](spec-event-model.md#event-catalog).
+- `destinations` — the fan-out list ([spec-destinations](spec-destinations.md)).
 - `anonymousId` — a **callable** returning the visitor id, not a pre-resolved value. It is invoked per allowed event, so
-  id minting stays lazy (spec-identity §1) and never happens as a construction side effect.
-- `getConsent` — an optional **callable** returning the visitor's effective consent decision (spec-consent §7). Omitted
-  means every destination is permitted.
+  id minting stays lazy ([identity principles](spec-identity.md#principles)) and never happens as a construction side
+  effect.
+- `getConsent` — an optional **callable** returning the visitor's
+  [effective consent](spec-consent.md#effective-consent). Omitted means every destination is permitted.
+- `isExemptionAllowed` — an optional **callable** consulted before an exempt destination receives an event its consent
+  does not permit; `false` withholds it too. Omitted means exemption applies everywhere.
+- `onDeliveryError` — an optional observer notified once per failed delivery with the destination, the error, and the
+  envelope. A throw from the observer is itself contained.
 
-## 2. The `track(name, properties)` algorithm
+## The track algorithm
+
+`track(name, properties)`:
 
 1. **Resolve the definition.** `catalog[name]`; unknown → raise `Unknown event: <name>`. This is a programmer error and
    MUST propagate (unlike delivery errors).
-2. **Validate.** Run schema validation per spec-event-model §2; failures propagate. The parsed output replaces the raw
-   input from here on.
+2. **Validate.** Run [property validation](spec-event-model.md#property-validation); failures propagate. The parsed
+   output replaces the raw input from here on.
 3. **Evaluate the gate — per event, per destination, at track time.** Read `getConsent` once for the event, then ask
-   each destination whether that decision permits it (spec-destinations §1, `isPermittedBy`; default: `analytics`
-   granted). Never cache either result at construction: a consent change mid-session MUST apply to the very next event.
-   Each destination is gated on its own purpose — an `analytics` grant MUST NOT open an `ads` destination, and an `ads`
-   grant MUST NOT be blocked by an `analytics` denial.
-4. **Short-circuit.** If no destination is permitted and no unpermitted destination is exempt, return — nothing is
-   built, nothing is sent, and no id is minted.
-5. **Build the envelope** (spec-event-model §3): `eventId` a fresh random UUID, `timestamp` now, `type` `"track"`,
-   `properties` the parsed output.
+   each destination whether that decision permits it (`isPermittedBy`, see
+   [the destination interface](spec-destinations.md#the-destination-interface)). Never cache either result at
+   construction: a consent change mid-session MUST apply to the very next event. Each destination is gated on its own
+   purpose — an `analytics` grant MUST NOT open an `ads` destination, and an `ads` grant MUST NOT be blocked by an
+   `analytics` denial.
+4. **Short-circuit.** If no destination is permitted and no unpermitted destination is exempt (with exemption allowed),
+   return — nothing is built, nothing is sent, and no id is minted.
+5. **Build the [envelope](spec-event-model.md#the-trackedevent-envelope)**: `eventId` a fresh random UUID, `timestamp`
+   now, `type` `"track"`, `properties` the parsed output.
    - `anonymousId` for permitted destinations: invoke the `anonymousId` callable once (this is the one place minting may
      happen). It MUST NOT be invoked when no destination is permitted, so no id is ever minted as a side effect of a
      gated event.
    - `anonymousId` for the exempt lane: the empty string.
 6. **Fan out.** Every permitted destination receives the identified envelope; every exempt destination the decision does
-   not permit receives the identifier-free one (§3). Both share one `eventId`, so a downstream join can dedupe them;
-   every other destination receives nothing. Each `send` also receives the decision read in step 3 — the one the gate
-   admitted the event under — or none when there is no `getConsent`.
+   not permit receives the identifier-free one ([the exempt lane](#the-exempt-lane)). Both share one `eventId`, so a
+   downstream join can dedupe them; every other destination receives nothing. Each `send` also receives the decision
+   read in step 3 — the one the gate admitted the event under — or none when there is no `getConsent`.
 
-## 3. The exempt lane
+## The exempt lane
 
-Destinations marked `consentRequirement: "exempt"` (spec-destinations §2) keep receiving events while their own consent
-is not met, under strict conditions:
+Destinations marked `consentRequirement: "exempt"` keep receiving events while their own consent is not met, under
+strict conditions:
 
 - Gated envelopes are **identifier-free**: `anonymousId` is `""` and no id is minted for them.
 - Nothing is persisted on the visitor's device for the exempt delivery.
-- Exemption is only for cookieless, identifier-free sinks; it is the destination author's assertion, and the default is
-  `"required"` so pre-consent delivery stays an explicit opt-in.
+- Exemption is the destination author's assertion and is only for sinks meeting the
+  [exemption conditions](spec-destinations.md#exemption-rules); `isExemptionAllowed` withholds the lane where exemption
+  is not defensible.
 
-## 4. Delivery error handling
+## Delivery error handling
 
 Tracking MUST never break the tracked interaction:
 
 - A destination's `send` is fire-and-forget at track time; the tracker does not await it.
 - Both failure shapes MUST be contained: an asynchronous rejection **and** a synchronous throw from a non-conforming
-  destination (the interface says `send` returns a deferred value, but a third-party implementation may violate that).
-  Neither may propagate to the `track()` caller, and a failing destination MUST NOT prevent the remaining destinations
-  from receiving the event.
+  destination. Neither may propagate to the `track()` caller, and a failing destination MUST NOT prevent the remaining
+  destinations from receiving the event. Each failure is reported to `onDeliveryError` when one is supplied.
 - Contrast with steps 1–2: unknown-event and validation errors are caller bugs and MUST propagate.
+
+## Erasure
+
+`erase(id)` invokes each destination's `onErasure(id)` exactly once, passing the subject id to erase. The integrator
+calls it on withdrawal. A synchronous throw or an asynchronous rejection from `onErasure` MUST be swallowed, so one
+destination can never break the withdrawal flow or skip the others.
 
 ## Conformance vectors
 
@@ -87,6 +99,4 @@ destination receives anything in either case.
 `{ads:true, analytics:false}` → `D_ads` receives the identified envelope (id callable invoked once), `D_req` nothing,
 and `D_ex` the identifier-free envelope with the same `eventId`.
 
-## License
-
-Released under the [MIT License](../LICENSE).
+The erasure vector is [DSR-V2](spec-data-subject-rights.md#conformance-vectors).

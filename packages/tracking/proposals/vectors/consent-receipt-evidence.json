@@ -1,0 +1,36 @@
+{
+  "area": "consent-receipt-evidence",
+  "spec": "../consent-receipt-evidence.md",
+  "vectors": [
+    {
+      "id": "receipts.retention.expiry",
+      "source": "V7",
+      "summary": "a receipt past retentionUntil with no active processing or claim hold is purged; one under a claim hold is retained",
+      "kind": "scenario",
+      "given": { "pastRetentionUntil": true, "activeClaimHold": false },
+      "when": "retention sweep",
+      "expect": { "purged": true, "underClaimHoldWouldBeRetained": true },
+      "uncertain": true
+    },
+    {
+      "id": "receipts.notice-snapshot.integrity",
+      "source": "V8",
+      "summary": "the noticeSnapshotRef must resolve to the exact presented text; a dangling ref is a conformance failure",
+      "kind": "scenario",
+      "given": { "noticeVersion": "banner-v3" },
+      "when": "resolve noticeSnapshotRef",
+      "expect": { "resolvesToPresentedText": true, "danglingRefIsFailure": true }
+    },
+    {
+      "id": "receipts.purposes.versioned",
+      "source": "V9",
+      "summary": "a grant records each purpose resolved to its version as of the receipt timestamp",
+      "kind": "scenario",
+      "given": {
+        "input": { "decision": { "ads": true, "analytics": true }, "eventType": "give", "method": "banner-accept" }
+      },
+      "when": "record receipt",
+      "expect": { "purposesVersionedAsOfTimestamp": true }
+    }
+  ]
+}

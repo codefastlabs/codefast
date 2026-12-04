@@ -5,11 +5,16 @@ import type { Finding } from "#core/report";
 import type { Result } from "#core/result";
 
 /**
- * What an audit runs with: the shared command context, `--fix` included.
+ * The value options an audit may declare, each read only by the audits that declare it.
+ */
+export type AuditOption = "base";
+
+/**
+ * What an audit runs with: the shared command context, `--fix` and any value option it declares included.
  *
  * @since 0.16.0
  */
-export type AuditContext = CommandContext<"fix">;
+export type AuditContext = CommandContext<"fix", AuditOption>;
 
 /**
  * Something a detector found in one file's text, before the run places it in that file.
@@ -55,6 +60,8 @@ export interface Audit<Scan extends AuditScan = AuditScan> {
   readonly name: string;
   readonly configKey: AuditConfigKey;
   readonly description: string;
+  /** The value options its `audit:<name>` command takes, with their help; a full `audit` run passes none. */
+  readonly options?: Readonly<Record<AuditOption, string>> | undefined;
   readonly scan: (context: AuditContext) => Result<Scan, AppError> | Promise<Result<Scan, AppError>>;
 }
 

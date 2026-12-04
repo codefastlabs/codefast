@@ -1,7 +1,6 @@
 {
   "area": "data-subject-rights",
-  "spec": "spec-data-subject-rights.md",
-  "specVersion": "1.0.1",
+  "spec": "../spec-data-subject-rights.md",
   "vectors": [
     {
       "id": "dsr.withdrawal.clears-id",
@@ -38,11 +37,11 @@
     {
       "id": "dsr.meta.erasure-is-cookie-clear-and-stop-send",
       "source": "DSR-V4",
-      "summary": "Meta onErasure clears Meta cookies and halts sending; it does not fabricate a non-existent per-visitor deletion API call",
+      "summary": "Meta onErasure halts sending and invokes the integrator's clearCookies hook; it makes no per-visitor deletion API call",
       "kind": "scenario",
-      "given": { "destination": "meta" },
+      "given": { "destination": "meta", "clearCookiesHook": true },
       "when": "onErasure",
-      "expect": { "clearsMetaCookies": true, "stopsSending": true, "fabricatesDeletionApiCall": false }
+      "expect": { "clearCookiesHookInvocations": 1, "stopsSending": true, "fabricatesDeletionApiCall": false }
     },
     {
       "id": "dsr.id-exposure.no-minting",
@@ -56,11 +55,15 @@
     {
       "id": "dsr.gpc.opt-out-of-share",
       "source": "DSR-V6",
-      "summary": "a GPC signal denies ads and stops ad destinations while the analytics gate stays independent",
+      "summary": "a GPC signal denies ads; an ad destination transmits only under the Limited Data Use substitution, with LDU on, while the analytics gate stays independent",
       "kind": "scenario",
       "given": { "gpc": true },
       "when": "evaluate gates",
-      "expect": { "ads": false, "adDestinationsReceive": 0, "analyticsGateIndependent": true }
+      "expect": {
+        "ads": false,
+        "adTransmission": { "ldu-substitution-on-analytics-granted": "sent-with-ldu", "otherwise": "nothing" },
+        "analyticsGateIndependent": true
+      }
     }
   ]
 }

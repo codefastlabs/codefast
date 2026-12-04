@@ -1,0 +1,11 @@
+# ── Source docs ───────────────────────────────────────────────────────────────────────────────────────────────────────
+# Charter, decisions, specs and proposals are owner-written; a change to them needs the owner's review.
+/packages/*/DECISIONS.md @thevuong
+/packages/*/spec/ @thevuong
+/packages/*/proposals/ @thevuong
+/internal/*/DECISIONS.md @thevuong
+
+# ── Agent rules ───────────────────────────────────────────────────────────────────────────────────────────────────────
+/**/CLAUDE.md @thevuong
+/.claude/ @thevuong
+/.github/CODEOWNERS @thevuong

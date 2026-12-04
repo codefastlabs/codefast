@@ -1,8 +1,8 @@
 # Example 20 — Explicit Architecture (Ports & Adapters)
 
-Every other example lives in a single file to keep one concept in view. This one is deliberately spread across a
-directory, because the lesson **is** the structure: how `@codefast/di` wires an application whose domain never imports
-the framework.
+Most examples live in a single file to keep one concept in view. This one is deliberately spread across a directory,
+because the lesson **is** the structure: how `@codefast/di` wires an application whose domain never imports the
+framework.
 
 The scenario is a private bank clearing a large transfer against a closing settlement window: a `LargeTransferAttempted`
 event fans out to four subscribers (audit, metrics, fraud, compliance), a branch withdrawal draws the balance down, and
@@ -77,7 +77,7 @@ Dependencies point **inward**. An inner ring may not name an outer one. The clas
 │   ├── infrastructure.module.ts #   binds outbound ports → adapters
 │   ├── application.module.ts    #   binds inbound ports → use cases
 │   └── build-container.ts       #   fromModules + validate
-└── 20-explicit-architecture.ts  # the runnable driver (composition root + scenario)
+└── main.ts                      # the runnable driver (composition root + scenario)
 ```
 
 ## Where the framework lives
@@ -111,10 +111,10 @@ export class OpenAccount implements OpenAccountUseCase {
 
 ## Decorators need no extra tooling here
 
-These are standard decorators (`experimentalDecorators` is off). The examples run under `tsx`, which transforms them
-directly — there is nothing to configure. The package's own unit tests transform the same decorators through
-`@babel/plugin-proposal-decorators` only because they run under Vitest; that plugin is a Vitest concern, not something
-an example (or a consumer) has to add.
+These are standard decorators (`experimentalDecorators` is off). The examples run under `tsx`, which lowers them
+directly — there is nothing to configure. Other toolchains need the setup in the package
+[README's Toolchain section](../../README.md#toolchain); Vite and Vitest, for instance, need the Babel decorators
+plugin.
 
 ## Which `@codefast/di` feature plays which architectural role
 
@@ -135,8 +135,8 @@ an example (or a consumer) has to add.
 For a service with this much domain logic, no — the layout is what keeps the overdraft rule in one place and lets the
 storage engine change without touching it. But the pattern has a real cost, and it is easy to apply where it does not
 pay. A three-command CLI wrapped in the same ceremony ends up with dozens of one-method port files for work that fits in
-a flat handful — see [`packages/cli/DECISIONS.md`](../../../cli/DECISIONS.md) for a worked account of exactly that
-mistake inside this repo. Reach for this structure when the domain earns it, not by default.
+a flat handful — see [`packages/cli/DECISIONS.md`](../../../cli/DECISIONS.md) for the forces behind exactly that mistake
+inside this repo. Reach for this structure when the domain earns it, not by default.
 
 ## License
 

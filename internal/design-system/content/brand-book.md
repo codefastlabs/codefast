@@ -147,22 +147,15 @@ them with the same scales. The components themselves read the semantic tokens, w
 
 ## Iconography
 
-- Icons are **Lucide** (`lucide-react`), stroked line icons on a 24px grid with a 2px stroke and round caps and joins.
-  The `Icons` group holds the ones the components themselves render (chevrons, check, x, search, eye, the alert glyphs,
-  the loader).
-- In components icons render at 16px (`size-4`) and inherit the text color. The copies in `Icons` are drawn in zinc-900
-  because an `<img>` cannot inherit color; in code, import from `lucide-react` instead.
+- Icons are **Lucide** (`lucide-react`); the `Icons` group's README (`assets/Icons/README.md`) covers sizes, ink and
+  which component renders each one.
 - Status icons pair with words: `CircleCheck` success, `Info` info, `TriangleAlert` warning, `OctagonX` error (the Toast
   set), `Loader2` spinning for loading.
 - No emoji, no filled or duotone icon sets beside Lucide.
 
 ## Brand marks
 
-- The mark is four rounded tiles: the lead tile in sky (`#0084d1` light, `#00bcff` dark) and three trailing tiles in ink
-  at 40%, 40% and 15%. Use `mark.svg` on light grounds, `mark-dark.svg` on dark, `mark-mono.svg` where only one ink is
-  allowed.
-- Lockups pair the mark with the `codefast` wordmark: horizontal for headers, stacked for square spaces. Use the `-dark`
-  file on dark grounds. Never recolor, outline or rotate the mark.
+The mark, its lockups and their rules are in the `Logos` group's README (`assets/Logos/README.md`).
 
 ## Using the components
 

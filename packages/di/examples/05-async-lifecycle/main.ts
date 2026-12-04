@@ -1,13 +1,4 @@
-/**
- * Example 05 — Async Factories, Lifecycle Hooks & Disposal
- *
- * Shows:
- * - toDynamicAsync / toResolvedAsync for async initialization
- * - onActivation (runs after creation) / onDeactivation (runs on dispose)
- * - AsyncModule for async bootstrap
- * - container.disposeAsync() with `await using`
- * - Parallel inflight deduplication for async singletons
- */
+/** Demonstrates async factories, activation and deactivation hooks, async modules, and disposal with `await using`. */
 
 import { Container, inject, injectable, Module, token } from "@codefast/di";
 

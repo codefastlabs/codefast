@@ -95,8 +95,7 @@ Missing metadata is a class the container was never told about; invalid metadata
 >   (`params`, and each entry's `token`).
 > - The **lifecycle** answer also lands in `InvalidMetadataError`, with a different `reason`: if the reader names a
 >   `postConstruct`/`preDestroy` method the instance does not have, it is reported
->   (`"lifecycle method 'strat' is not a method on the instance"`) rather than swallowed. The class name is taken from
->   the instance itself at the throw site, so the happy path carries no extra argument.
+>   (`"lifecycle method 'strat' is not a method on the instance"`) rather than swallowed.
 
 A silently skipped hook is a failure **the caller cannot see** — which is why the lifecycle case is reported rather than
 swallowed.
@@ -114,8 +113,8 @@ returning a `Promise` means the resolve must be `resolveAsync()`. The difference
 
 > **The hook has already run when the error is thrown.** A hook cannot be inspected for asyncness before it is called,
 > so when `AsyncActivationError` or `AsyncDeactivationError` is raised on a sync lane, the hook body has already
-> executed and returned a `Promise`. The container adopts that promise (attaching a no-op rejection handler) so a hook
-> that rejects cannot become an unhandled rejection — but any side effect the hook performed has happened. A resolve can
-> be retried on the async lane (`resolveAsync`), which awaits the hook properly. A teardown cannot: a sync deactivation
-> runs every remaining stage before it throws, so the binding is gone and fully torn down — use `unbindAsync` /
-> `unloadAsync` from the start wherever a deactivation hook may be async.
+> executed and returned a `Promise`. The container adopts that promise so a hook that rejects cannot become an unhandled
+> rejection — but any side effect the hook performed has happened. A resolve can be retried on the async lane
+> (`resolveAsync`), which awaits the hook properly. A teardown cannot: a sync deactivation runs every remaining stage
+> before it throws, so the binding is gone and fully torn down — use `unbindAsync` / `unloadAsync` from the start
+> wherever a deactivation hook may be async.

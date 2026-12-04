@@ -1,10 +1,4 @@
-/**
- * Example 04 — Modules
- *
- * Modules let you organise bindings into cohesive, reusable units.
- * They deduplicate automatically — loading the same module twice
- * (including diamond imports) runs setup only once.
- */
+/** Demonstrates modules: `Module.create()`, imports, diamond deduplication, and loading and unloading. */
 
 import { Container, inject, injectable, inspect, Module, token } from "@codefast/di";
 

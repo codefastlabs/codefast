@@ -8,21 +8,15 @@ building components whose classes depend on props.
 
 ## Overview
 
-`@codefast/tv` turns one configuration into a typed function that returns the right Tailwind classes for a set of props.
-Describe your `base`, `variants`, and `slots` once; call the function with props; get back a merged class string. It's a
-drop-in, faster replacement for `tailwind-variants`, with the same configuration shape.
-
-`tv()` costs next to nothing. The first calls resolve straight from the configuration, the next compiles it into a plan,
-and from then on resolving a component is string work — with a repeated selection answered from a cache.
+`@codefast/tv` turns one configuration into a typed function that returns the right Tailwind classes for a set of props
+([why it exists](./DECISIONS.md#charter)).
 
 - **One configuration, one typed function.** Describe `base`, `variants`, `compoundVariants`, `slots`, and
   `defaultVariants` once; get back a function whose props are inferred from it.
 - **Conflicts settled by [`cn`](https://github.com/shadcn-ui/cn).** A caller's `className` wins over the configuration,
   and an unknown variant value is a type error.
-- **Compiled once, when it pays.** `tv()` only wraps the configuration; the first renders read it directly — two for a
-  component without slots, one with them — and the next compiles it into a plan, so a component rendered that few times
-  costs no more than those renders, and every render after is string work with repeated selections answered from a
-  cache.
+- **Compiled once, when it pays.** `tv()` only wraps the configuration; a component compiles into a plan after its first
+  one or two renders, and a repeated selection is answered from a cache ([how](./ARCHITECTURE.md#the-one-idea)).
 - **Drop-in, with no runtime dependencies of its own.** Same configuration shape as `tailwind-variants`; the merge
   engine, `cn`, is a peer, so you get one copy at the version you chose.
 
@@ -34,10 +28,10 @@ pnpm add @codefast/tv cn
 # yarn add @codefast/tv cn
 ```
 
-`@codefast/tv` ships ESM only. `cn` is a peer dependency (`>=0.5.0`), and the package runs on Node.js 24.15 or later and
-in Chrome and Edge 136, Firefox 136, or Safari 18.4 or later ([support policy](../../SUPPORT.md#browsers)). It requires
-TypeScript 7 or later for its types. It's published on 0.x and versioned on its own track: breaking changes ship as
-minor versions, so pin the minor version when you need stability.
+`@codefast/tv` ships ESM only. `cn` is a peer dependency, at the range [`package.json`](./package.json) declares. The
+Node.js floor is its `engines.node`; the [browser](../../SUPPORT.md#browsers) and
+[TypeScript](../../SUPPORT.md#typescript) floors are in the support policy. While the package is on `0.x`, breaking
+changes ship as minor versions, so pin the minor version when you need stability.
 
 ## Quick start
 
@@ -234,19 +228,15 @@ upstream exposes, for splitting variant props from the rest by hand.
 ### Choosing the merge engine
 
 The package imports two things from [`cn`](https://github.com/shadcn-ui/cn): its `twMerge`, as the default merge, and
-its `cn`, which this package re-exports. `cn` produces the same output as `tailwind-merge` and runs faster on a string
-it has not seen; anything else comes in through the `twMerge` option, so the application decides which engine runs. An
-app that still imports `tailwind-merge` elsewhere can alias it to `cn` so the bundle carries one engine:
+its `cn`, which this package re-exports. `cn` produces the same output as `tailwind-merge`; anything else comes in
+through the `twMerge` option, so the application decides which engine runs
+([why](./DECISIONS.md#the-merge-engine-is-cn-and-the-application-may-replace-it)). An app that still imports
+`tailwind-merge` elsewhere can alias it to `cn` so the bundle carries one engine:
 
 ```ts
 // vite.config.ts
 resolve: { alias: { "tailwind-merge": "cn" } },
 ```
-
-The merge runs on every selection a resolver has not answered before, so the engine decides what a first render costs. A
-repeated selection without a caller class is answered from the store. A caller's class merges onto the selection's
-classes: a component without slots remembers the answer from that class's second sighting, while a slot called with a
-class merges on every call.
 
 ## Class utilities
 
@@ -318,40 +308,19 @@ Resolution matches upstream `tailwind-variants` 4.0.0 — variant values, `exten
 - `variantKeys` is exposed as upstream exposes it; the other metadata upstream attaches to the function (`base`,
   `variants`, `defaultVariants`, `slots`, `compoundVariants`, `compoundSlots`, `extend`) lives under `config`.
 
-## Benchmarks
-
-The repository maintains a [benchmark suite](../../benchmarks/tailwind-variants) that runs the same variant workloads —
-simple, complex, slots, compound slots, `extend`, `createTV`, and extreme configurations, each with and without merging
-— against the upstream `tailwind-variants` package and `class-variance-authority` in isolated subprocesses. Its
-[`RESULTS.md`](../../benchmarks/tailwind-variants/RESULTS.md) is generated from the committed baseline — every figure,
-the bundle table, and every row the package loses — and CI fails when it drifts from that run. Numbers vary by hardware,
-so run it yourself rather than reading them here:
-
-```bash
-pnpm --filter @benchmark/tailwind-variants bench
-```
-
-The speed comes from settling things once, and only once a component has shown it will be rendered again. `tv()` wraps
-the configuration and the first calls read it directly; the next call compiles it into a plan — compound conditions and
-slot positions settled, each variant value flattened to a string the first time a call selects it — so every resolution
-after is string concatenation rather than dictionary lookups. The answer is then settled per selection, so a list
-rendering the same few selections resolves each of them once. `cx` joins directly while every argument is a string, and
-`cn` is the engine's own, answering a repeated call from its argument cache. The suite prices both ends:
-`define-only-*`, `first-render-*`, `two-renders-*` and `three-renders-*` for a definition and its first renders, the
-resolution rows for every render after.
-
 ## Documentation
 
-- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/tailwind-variants)
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — the compile-then-resolve design, which parts are load-bearing, and how to
-  measure a change to it
+- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/tv)
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — the compile-then-resolve design and the invariants it depends on
 - [DECISIONS.md](./DECISIONS.md) — why the package exists and the choices that fix its API
+- [Benchmark suite](../../benchmarks/tailwind-variants) — the same workloads against `tailwind-variants` and
+  `class-variance-authority`; its generated `RESULTS.md` holds the figures
 - [CHANGELOG.md](./CHANGELOG.md) — release history
 
 ## Contributing
 
-Issues and pull requests are welcome. Start with the repository's [contributing guide](../../CONTRIBUTING.md); it covers
-the toolchain, the test layout, and the release flow.
+The package is developed in the [codefast monorepo](https://github.com/codefastlabs/codefast); the repo-wide
+[contributing guide](../../CONTRIBUTING.md) covers setup, the test taxonomy, and the release flow.
 
 ## License
 

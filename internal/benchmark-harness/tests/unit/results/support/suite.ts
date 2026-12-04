@@ -63,7 +63,7 @@ export const COVERING_NOTES: ResultsNotes<FixtureCompetitor> = {
 export function fixtureSuite(notes: ResultsNotes<FixtureCompetitor> = COVERING_NOTES): ResultsSuite<FixtureCompetitor> {
   return {
     directory: "benchmarks/subject",
-    benchGuide: "../di/BENCH_GUIDE.md",
+    benchGuide: "../../internal/benchmark-harness/GUIDE.md",
     subject: SUBJECT,
     competitors: [RIVAL],
     notes,

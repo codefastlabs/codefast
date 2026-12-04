@@ -1,206 +1,245 @@
 # Decisions — `@codefast/di`
 
-> **How to read this file.** It records _why_ this library's API looks the way it does — what it took from InversifyJS
-> v8, what it rebuilt, and what it deliberately left behind. Nothing here is a contract: what the library guarantees is
-> in [`spec/`](./spec/README.md), how the engine is built is in [`ARCHITECTURE.md`](./ARCHITECTURE.md), and how to use
-> it is in [`README.md`](./README.md). A comparison row describes InversifyJS v8.0.0 as it stood in March 2026.
+## Charter
 
----
+**Problem.** InversifyJS v8 still needs `reflect-metadata` and the legacy `experimentalDecorators` and
+`emitDecoratorMetadata` flags, because its decorator layer reads constructor types from emitted metadata. Its service
+identifier, `string | symbol | Newable<T>`, is not branded, so `container.get<WrongType>("my-service")` compiles and
+returns the wrong type.
 
-## Background and goals
+**Goals.**
 
-### What InversifyJS v8 solved
+- No `reflect-metadata`: no polyfill and no legacy compiler flags.
+- Standard decorators and `Symbol.metadata`, with `experimentalDecorators` off.
+- A branded `Token<Value>` that never leaks `any`, so `resolve` returns the type that was bound.
+- No runtime dependencies, and ESM only.
+- Learn the good parts of InversifyJS v8's API — lifecycle hooks, the fluent builder, the sync/async naming convention —
+  and rebuild them from scratch.
 
-InversifyJS v8 (released March 2026) brought substantial improvements over v7: a consistent naming convention
-(unqualified = sync, `Async` suffix = async), `Provider` dropped in favour of `Factory`, better type safety for
-`ServiceIdentifier`, and a move to ESM-only. Those are the right calls, and this library learns from them.
+**Non-goals.**
 
-### What InversifyJS v8 still has not solved
+- Compatibility with any version of InversifyJS.
+- Framework adapter packages. A per-request scope is `createChild()` plus `await using`, a pattern rather than a package
+  ([Example 22](./examples/22-per-request-scope/README.md)).
+- Hidden behaviour: automatic binding of unbound classes, a container-wide default scope, a plugin system, or a global
+  registry.
+- Decorating third-party classes from outside; a class that cannot carry decorators is described through a
+  `MetadataReader` instead.
 
-**`reflect-metadata` is still there.** The v8 getting-started guide still requires:
+## Services are identified by a branded token
 
-```
-npm install inversify reflect-metadata
-```
+**Status:** Accepted
 
-And it still needs `experimentalDecorators: true` plus `emitDecoratorMetadata: true` in tsconfig — two legacy flags tied
-to a TC39 proposal that has since been replaced. v8 has no plan to drop `reflect-metadata`, because its entire decorator
-layer still depends on `emitDecoratorMetadata` to read constructor types.
+**Context.** A `string | symbol | Newable<T>` identifier lets a caller name any type at the resolve site, and nothing
+checks it against what was bound.
 
-**`ServiceIdentifier` is still not a branded type.** v8 narrowed it from `string | symbol | Function` down to
-`string | symbol | AbstractNewable<T> | Newable<T>` (the `T` spelling is kept verbatim from Inversify's own API) — a
-small improvement over v7 — but it is still not branded. `container.get<WrongType>('my-service')` still compiles and
-still returns the wrong type.
+**Decision.** The sole identifier is `Token<Value>`, a branded type only `token()` can produce. A class may also serve
+as its own token when no abstraction is needed.
 
-### Goals of this library
+**Consequences.** `container.get<WrongType>("id")` has no equivalent: the token carries the type. Strings and symbols
+are not identifiers, and a display name is a label, never the identity.
 
-- **Zero `reflect-metadata`** — no polyfill, no legacy flags
-- **Standard decorators** — `Symbol.metadata`, no `experimentalDecorators`
-- **Branded `Token<Value>`** — fully type-safe, never leaks `any`
-- **ESM-only** — like InversifyJS v8, no dual build
-- **Learn the good API from v8** — lifecycle hooks, fluent builder, naming convention — but rebuild it from scratch
-- **No backward compatibility** with any version of InversifyJS
+## Dependencies are declared on standard decorators, never reflected
 
----
+**Status:** Accepted
 
-## Comparison with InversifyJS v8
+**Context.** Standard decorators have no parameter decorators (TS1206) and emit no constructor types, so the
+dependencies of a constructor cannot be discovered.
 
-This section compares the whole public API of InversifyJS v8.0.0 (March 2026) against `@codefast/di`. Each feature group
-is examined along three axes: **learned from v8**, **improved over v8**, **not adopted from v8**.
+**Decision.** `@injectable([deps])` declares constructor dependencies as an explicit array, checked against the
+constructor at compile time. `inject()`, `injectOptional()` and `injectAll()` are plain functions that build its
+elements. Every dependency is declared; a subclass redeclares its own.
 
----
+**Consequences.** There is no `@inject` on a parameter, no `@multiInject`, `@optional`, `@named`, `@tagged` or
+`@unmanaged`, and no `@injectFromBase` / `@injectFromHierarchy`: the deps array replaces all of them. Decorators stay
+optional — an app wired through `toResolved`, `toDynamic` and declared modules needs none.
 
-### API comparison by group
+## Async is in the name, and the compiler enforces it
 
-#### Setup and requirements
+**Status:** Accepted
 
-| Aspect              | InversifyJS v8                                                                          | `@codefast/di`                                                                                    |
-| ------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Installation        | `npm install inversify reflect-metadata`                                                | `npm install @codefast/di`                                                                        |
-| reflect-metadata    | Required — `import 'reflect-metadata'` at the entry point                               | Not needed — zero dependencies                                                                    |
-| tsconfig flags      | `experimentalDecorators: true`, `emitDecoratorMetadata: true`                           | No special flags needed                                                                           |
-| Decorator standard  | Legacy TC39 Stage 1 (experimentalDecorators)                                            | Standard decorators — the TC39 proposal, at Stage 2.7 (`Symbol.metadata`, TypeScript 7+)          |
-| Decorator transform | Any: Oxc, SWC and tsc lower legacy decorators, but esbuild emits no `design:paramtypes` | One that lowers standard decorators: tsx and esbuild as they are, Vite 8 and Vitest through Babel |
-| Module format       | ESM-only                                                                                | ESM-only                                                                                          |
-| Minimum Node.js     | Node ≥ 20.19.0                                                                          | Node ≥ 24.15.0                                                                                    |
+**Context.** InversifyJS v8 took the right convention — unqualified is sync, an `Async` suffix is async — but its
+`toDynamicValue` accepts both sync and async factories, so nothing tells a caller which resolve to use.
 
-#### Binding API
+**Decision.** Every method that returns a `Promise` carries the `Async` suffix, even without a sync twin
+(`disposeAsync()`). Factories split by type: `toDynamic` must return a value, `toDynamicAsync` a `Promise`, and
+`toResolvedAsync` mirrors `toResolved`. A sync `resolve` that meets async work throws rather than returning a `Promise`.
 
-| Feature                | InversifyJS v8                                    | `@codefast/di`                                                              |
-| ---------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
-| Async binding          | `toDynamicValue` takes both sync and async        | `toDynamic` vs `toDynamicAsync` — enforced by the compiler                  |
-| Explicit async deps    | No `toResolvedValueAsync`                         | `toResolvedAsync(factory, deps)` — symmetric with the sync one              |
-| Scope naming           | `inSingletonScope()` / `inTransientScope()` / ... | `singleton()` / `transient()` / `scoped()`                                  |
-| Lifecycle after scope  | `when*` available after scope (v8)                | `when*` before `to*()`, `on*()` after scope — an invariant order            |
-| `onDeactivation` guard | Runtime error on a non-singleton                  | Compile time: on the singleton and scoped builders, never the transient one |
-| Alias                  | `toService()` returns `void`                      | `toAlias()` returns an `AliasBindingBuilder` — with `.id()`                 |
-| Alias + hint forward   | Not specified                                     | The hint is forwarded to the target resolution                              |
+**Consequences.** There is no `rebindAsync()`: rebinding is a reconfiguration step taken when no traffic is flowing, and
+`unbindAsync()` followed by `bind()` states the intent in two explicit steps.
 
-#### Container API
+## A binding chain has one order: slot, strategy, scope, lifecycle
 
-| Feature                  | InversifyJS v8                                          | `@codefast/di`                                             |
-| ------------------------ | ------------------------------------------------------- | ---------------------------------------------------------- |
-| Creating a container     | `new Container()`                                       | `Container.create()` — a static factory                    |
-| Child container          | `new Container({ parent })`                             | `container.createChild()` — explicit                       |
-| Optional resolution      | `container.get(id, { optional: true })`                 | `resolveOptional()` / `resolveOptionalAsync()`             |
-| Multi resolution         | `getAll()` is sync only                                 | `resolveAll()` + `resolveAllAsync()`                       |
-| Singleton async safety   | Not specified                                           | Concurrent `resolveAsync` shares one in-flight Promise     |
-| Container lifecycle      | No `isDisposed`; operations after dispose are undefined | An `isDisposed` getter, `DisposedContainerError`           |
-| `isBound()`              | Unclear semantics with a hint                           | `has(token, hint?)` — has a binding / matches a given hint |
-| `isCurrentBound()`       | An easily confused name                                 | `hasOwn(token, hint?)` — clearer                           |
-| `lookupBindings`         | Absent                                                  | `lookupBindings` returns `[]` (never `undefined`)          |
-| Disposed container guard | Absent                                                  | `DisposedContainerError` on every operation                |
-| Warming up singletons    | Absent                                                  | `initializeAsync()` — fail fast at startup                 |
-| Dependency graph export  | Absent                                                  | `generateDependencyGraph({ includeParent? })` → JSON + DOT |
+**Status:** Accepted
 
-#### Error handling
+**Context.** InversifyJS v8 allows `when*` after the scope, so a binding's shape can change after it is declared, and an
+activation hook declared before the scope leaves unclear whether it fires per resolve or once.
 
-| Case                           | InversifyJS v8                    | `@codefast/di`                              |
-| ------------------------------ | --------------------------------- | ------------------------------------------- |
-| Predicate ambiguity            | `InternalError` (the wrong type)  | `AmbiguousBindingError` with `candidateIds` |
-| Async handler on a sync unbind | Silent failure or a runtime error | `AsyncDeactivationError` — explicit         |
-| Disposed container             | Undefined behaviour               | `DisposedContainerError`                    |
-| No typed error hierarchy       | No `code` field                   | `DiError` abstract + a `code` string        |
+**Decision.** The chain is `when*()` → `to*()` → scope → `on*()`, enforced by the type each step returns. The slot comes
+first because it is what the registry files the binding under and what last-wins compares: known before `to*()`, the
+binding registers once, in its final shape. Lifecycle comes after the scope so a reader knows which context a hook runs
+in, and `onDeactivation` exists only on the builders whose instances something owns (singleton, scoped, constant).
 
-#### Module system
+**Consequences.** No later step can move a binding to another slot or bring back what it displaced. A transient binding
+cannot declare `onDeactivation` — a compile error rather than InversifyJS's runtime error. Untyped callers get
+`ChainNotRegisteredError` or `ChainAlreadyRegisteredError` instead of a silent no-op.
 
-| Feature                       | InversifyJS v8                                                   | `@codefast/di`                                                     |
-| ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Module type distinction       | `ContainerModule` / `AsyncContainerModule` are not distinguished | `SyncModule` / `AsyncModule` branded — `load(async)` is a TS error |
-| Module coupling               | The `ContainerModule` callback has `unbind`, `rebind`            | `ModuleBuilder` is additive-only — avoids hidden coupling          |
-| Module deduplication          | Not specified                                                    | Object-identity dedup + documented reference counting              |
-| SyncModule importing an Async | Not guarded                                                      | Compile error — `ModuleBuilder.import()` only takes `SyncModule[]` |
-| Unload + deactivation         | Not specified                                                    | Singletons deactivated when the ref-count reaches 0                |
+## The default scope is transient, and no container overrides it
 
----
+**Status:** Accepted
 
-### Learned from v8
+**Context.** A default scope that a container setting can change makes `bind(X).to(Y)` mean different things in
+different files.
 
-| v8 feature                                                     | How it is done here                                                                                                                                  |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Naming: unqualified=sync, `Async`=async                        | Kept: `resolve`/`resolveAsync`, `load`/`loadAsync`, `unbind`/`unbindAsync`, …                                                                        |
-| ESM-only                                                       | Same as v8                                                                                                                                           |
-| Per-binding `onActivation` / `onDeactivation`                  | Kept, with the callback inferring its type from the binding — no manual annotation                                                                   |
-| Container-level `onActivation` / `onDeactivation`              | Kept; children do not inherit the parent's hooks                                                                                                     |
-| `toResolvedValue(factory, injectOptions)`                      | `toResolved(factory, deps)` sync, plus the new `toResolvedAsync`; `deps` take `inject()`, `injectOptional()` and `injectAll()` as `@injectable` does |
-| The `toService()` alias concept                                | `toAlias()` — a clearer name, with hint forwarding specified                                                                                         |
-| `BindingIdentifier` / `.getIdentifier()`                       | Concept kept, renamed to `.id()` — shorter                                                                                                           |
-| `whenNamed` / `whenTagged` / `whenDefault` / `when(predicate)` | Kept; tag keys are declared with `tag()`, criteria minted with `TagKey.of()`                                                                         |
-| `isBound()` checking the hierarchy                             | `has()` — same semantics, with hint support                                                                                                          |
-| `isCurrentBound()` checking the current container only         | `hasOwn()` — a clearer name                                                                                                                          |
-| `unbindAll()` / `unbindAllAsync()`                             | Kept as-is                                                                                                                                           |
-| `@postConstruct()` / `@preDestroy()` method decorators         | Kept, on standard decorators, supporting several methods per class rather than one                                                                   |
-| `getAll` filter semantics                                      | `resolveAll` — filter semantics, returning `[]` when nothing matches                                                                                 |
-| `bind(id).unbind(bindingId)` — unbinding one specific binding  | Kept, via `container.unbind(bindingId)`                                                                                                              |
+**Decision.** A binding with no scope is `transient`, a constant fixed at each `to*()`. There is no container-level
+`defaultScope`.
 
----
+**Consequences.** Transient is the one scope that can never create a captive dependency on its own, so the default never
+introduces a violation. A binding that needs shared state or a lifecycle says `singleton()` or `scoped()`.
 
-### Improved over v8
+## A name is a criterion, matched by the one superset rule
 
-| InversifyJS v8                                                           | This library                                                                                          |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `reflect-metadata` + `experimentalDecorators` required                   | Zero `reflect-metadata` — standard decorators, no legacy flags                                        |
-| `ServiceIdentifier` is a union type, not branded                         | `Token<Value>` branded — `resolve` always has the right type                                          |
-| `container.get<WrongType>('id')` compiles                                | Impossible — `Token<Value>` carries the type at compile time                                          |
-| `inSingletonScope()` / `inTransientScope()` / `inRequestScope()`         | `singleton()` / `transient()` / `scoped()` — shorter names, no `in` prefix                            |
-| `toDynamicValue` takes sync and async, with no compiler enforcement      | `toDynamic` vs `toDynamicAsync` — the compiler enforces `resolveAsync()` where needed                 |
-| No `toResolvedValueAsync`                                                | `toResolvedAsync(factory, deps)` — symmetric with `toResolved`                                        |
-| `when*` available after scope                                            | `when*` before `to*()`, `on*()` after scope — an invariant chain order that removes the ambiguity     |
-| `onDeactivation` has no compile-time guard                               | Builder type narrowing — `onDeactivation` exists on the singleton and scoped builders only            |
-| `toService()` returns `void`                                             | `toAlias()` returns an `AliasBindingBuilder` — with `.id()` and hint forwarding                       |
-| `@inject` on a parameter needs `experimentalDecorators`                  | `@injectable([deps])` + `inject()` — standard decorators only                                         |
-| `@inject` on a plain property                                            | `@inject accessor field` — using the TC39 `accessor` keyword                                          |
-| `getAll()` is sync only                                                  | `resolveAll()` + `resolveAllAsync()`                                                                  |
-| `container.get()` + `{ optional: true }` — hidden inside options         | `resolveOptional()` + `resolveOptionalAsync()` — an explicit method name                              |
-| `tag` is a single tag object — no multi-tag support                      | `tags` is a `ReadonlyArray<BindingTag>`, interned — multi-tag, compared by identity                   |
-| The `Symbol.metadata` prototype chain is not handled                     | `SymbolMetadataReader` uses an `Object.hasOwn` guard — no leaking of parent metadata                  |
-| `ContainerModule` / `AsyncContainerModule` are not distinguished by type | `SyncModule` / `AsyncModule` branded — `load(asyncModule)` is a TypeScript error                      |
-| `@postConstruct` allows only one method per class                        | Arrays supported — several `@postConstruct()` / `@preDestroy()` per class                             |
-| No `validate`                                                            | `validate(container)` — captive dependencies, missing bindings and cycles, before the first resolve   |
-| No `initializeAsync()`                                                   | Idempotent warm-up, with the cross-container trigger documented                                       |
-| No typed error hierarchy                                                 | `DiError` abstract + a `code` string + context fields on every subclass                               |
-| A module can `unbind` / `rebind` another module's bindings               | `ModuleBuilder` is additive-only — avoids hidden coupling between modules                             |
-| Module deduplication is not specified                                    | Object-identity deduplication + explicit reference counting                                           |
-| `rebind` does not throw when the token is unbound                        | `RebindUnboundTokenError` — an explicit contract                                                      |
-| Predicate ambiguity throws `InternalError`                               | `AmbiguousBindingError` with `candidateIds` — a user error, not an internal one                       |
-| Concurrent async singleton resolution is not specified                   | Serialized through an in-flight Promise map — the factory runs exactly once                           |
-| A container after dispose: undefined behaviour                           | `DisposedContainerError` + an `isDisposed` getter                                                     |
-| Async unbind called synchronously: silent failure                        | `AsyncDeactivationError` — explicit                                                                   |
-| No `lookupBindings`                                                      | `lookupBindings` returns `BindingSnapshot[]` — never `undefined`                                      |
-| `toService()` + hint semantics are not specified                         | `toAlias()` hint forwarding is documented                                                             |
-| No testing guide                                                         | [Testing](./README.md#testing) with patterns for isolated containers, child overrides, MetadataReader |
-| `autoRegister` through a global option or per-get                        | `createAutoRegisterRegistry(name)` — an explicit registry, loaded as a module, no global state        |
-| `[Symbol.asyncDispose]()` is not specified                               | `disposeAsync()` + `[Symbol.asyncDispose]()` — `await using` support                                  |
-| `[Symbol.dispose]()` is not specified                                    | No `[Symbol.dispose]` — a sync `using` on a container is a compile error                              |
-| No `lookupBindings`, `inspect`, `generateDependencyGraph`                | A full introspection API — typed snapshot, JSON graph, DOT export                                     |
+**Status:** Accepted
 
----
+**Context.** Comparing a request's `name` by equality while matching its tags as a superset gave two selection models
+that disagreed whenever a request carried both a name and a tag.
 
-### Not adopted from v8
+**Decision.** A name is a criterion of the reserved tag key `slotName`, so `whenNamed(n)` is
+`whenTagged(slotName.of(n))` and `{ name: n }` is `{ tag: slotName.of(n) }`. A slot matches when the request carries
+every criterion it declares; the more-specific rule breaks ties. Criteria are minted by `TagKey.of()` and interned, so
+identity comparison is the `Object.is` the contract states.
 
-| InversifyJS v8                                                           | Why not                                                                             |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `string \| symbol` as a service identifier                               | Not type-safe — use a branded `Token<Value>`                                        |
-| `new Container({ parent })`                                              | Use `container.createChild()` — explicit, no mixing config with hierarchy           |
-| `new Container({ autobind })`                                            | Not supported — the "zero magic" principle                                          |
-| `new Container({ defaultScope })`                                        | No overriding the default scope at container level — avoids hidden behaviour        |
-| `container.get(id, { autobind: true })` per resolve                      | Not supported — the "zero magic" principle                                          |
-| `container.getAll(id, { chained: true })` chained resolution             | Absent — walking up the parent chain is automatic, no opt-in needed                 |
-| `snapshot()` / `restore()`                                               | Module composition + `bind()` at a child replaces it in test workflows              |
-| `container.register(PluginClass)`                                        | No plugin system — avoids a hidden extension mechanism                              |
-| `toFactory(ctx => curriedFn)`                                            | `toConstantValue(fn)` or `toDynamic` — less indirection                             |
-| `rebindAsync()` — async unbind then bind again                           | Use `unbindAsync()` then `bind()` — two clear steps, explicit semantics             |
-| Parameter decorators `@inject` / `@optional` / `@named` / `@tagged`      | TS1206 — standard decorators have none                                              |
-| `@multiInject(id)` on a parameter / property                             | `injectAll(token)` in the deps array — a plain function, no decorator needed        |
-| `@injectFromBase()` / `@injectFromHierarchy()`                           | An explicit deps array replaces them — no implicit inheritance injection            |
-| `@unmanaged()` on a parameter                                            | In a deps array, simply do not declare an arg that needs no injection               |
-| `decorate(decorator, target, idx)`                                       | Third-party class integration is not a target                                       |
-| `LazyServiceIdentifier<T>` — deferred evaluation for circular deps       | `accessor` property injection solves circular deps directly                         |
-| The `ContainerModule` callback has `bind`, `unbind`, `rebind`, `isBound` | `ModuleBuilder` has only `bind` + `import` — avoids hidden coupling between modules |
-| `when*` ancestor/parent constraints on the main API surface              | Present at the root, plus a dedicated subpath for anyone wanting a narrow import    |
-| `inRequestScope()` per-resolve-tree semantics                            | `scoped()` per child container — a clearer lifecycle boundary                       |
+**Consequences.** Adding a criterion to a request matches more slots, never fewer. Predicate ambiguity is
+`AmbiguousBindingError`, a caller error. A criterion built by hand matches nothing.
 
----
+## A request scope is a child container
+
+**Status:** Accepted
+
+**Context.** InversifyJS's `inRequestScope()` ties an instance to one resolve tree, and its `new Container({ parent })`
+mixes configuration with hierarchy.
+
+**Decision.** `Container.create()` builds a root and `container.createChild()` a child. `scoped()` means one instance
+per child container, deactivated when that child is disposed; resolving it with no child throws
+`MissingScopeContextError`. A child sees every parent binding and overrides one with its own `bind()`.
+
+**Consequences.** Walking up the parent chain needs no opt-in. Tests override a binding in a child instead of
+`snapshot()` / `restore()`. `rebind()` only replaces a binding the same container owns.
+
+## A container disposes asynchronously only
+
+**Status:** Accepted
+
+**Context.** An `onDeactivation` hook or a `@preDestroy()` method may be async.
+
+**Decision.** The container implements `Symbol.asyncDispose` through `disposeAsync()`, and not `Symbol.dispose`.
+
+**Consequences.** `await using` disposes a container; a synchronous `using` is a compile error rather than a teardown
+that silently skips awaiting.
+
+## Modules only add bindings, and their type says whether they are async
+
+**Status:** Accepted
+
+**Context.** InversifyJS's `ContainerModule` callback can `unbind` and `rebind` other modules' bindings, and nothing in
+the type separates a module with async setup from one without; structurally, two interfaces carrying only a `name` are
+interchangeable.
+
+**Decision.** A `ModuleBuilder` offers `bind` and `import` only. `SyncModule` and `AsyncModule` carry distinct brands,
+and a sync builder imports only sync modules. A module is a pure description; the container deduplicates by object
+identity and reference-counts what it loaded.
+
+**Consequences.** No module can remove another's bindings; a test overrides after loading. `load(asyncModule)` and a
+sync module importing an async one are compile errors. A module object can be loaded into many containers at once.
+
+## Auto-registration uses an explicit registry, never a global
+
+**Status:** Accepted
+
+**Context.** A global registry is a side effect at import time: hard to tree-shake and hard to isolate in tests.
+
+**Decision.** `@injectable(deps, { autoRegister })` records a class in a registry made by
+`createAutoRegisterRegistry(name)`, and the registry is a `SyncModule` a container loads and unloads.
+
+**Consequences.** A registry is an ordinary object that can be passed around, mocked or discarded. Nothing binds itself
+without a container loading it, and there is no per-resolve `autobind`.
+
+## Property injection goes through `accessor` only
+
+**Status:** Accepted
+
+**Context.** Constructor injection is immutable, easy to test and needs no container context, but a class whose
+constructor a framework owns, or one closing a dependency cycle, needs another way in.
+
+**Decision.** `@inject(token)` also decorates an instance `accessor` field, which the container fills during `new`.
+Plain fields and static accessors are not supported; `@postConstruct()` and `@preDestroy()` take several public methods
+per class.
+
+**Consequences.** The surface stays narrow: restricting injection to `accessor` is an API choice, not a limit of the
+decorators proposal. Accessor injection replaces InversifyJS's `LazyServiceIdentifier` for circular dependencies.
+
+## Errors are typed, and `InternalError` means a library bug
+
+**Status:** Accepted
+
+**Context.** InversifyJS v8 reports predicate ambiguity as `InternalError` and has no `code` on its errors, so a caller
+cannot tell its own mistake from a library bug or branch without matching messages.
+
+**Decision.** Every error extends the abstract `DiError` and declares a `code` from the `DiErrorCode` union, plus the
+context fields a caller needs. `InternalError` is reserved for a broken invariant inside the library.
+
+**Consequences.** Every caller misuse has its own class — `AmbiguousBindingError`, `AsyncDeactivationError`,
+`DisposedContainerError`, `RebindUnboundTokenError` and the rest — including the ones only an untyped caller can reach.
+
+## Diagnostics are functions, not container methods
+
+**Status:** Accepted
+
+**Context.** Checking or describing a container (`validate`, `inspect`, `explain`, the dependency graph) is heavy code
+most production bundles never run.
+
+**Decision.** What running code calls — `has`, `hasOwn`, `resolve*` — is a method; a diagnostic is a free function that
+takes the container.
+
+**Consequences.** A bundle that never calls a diagnostic leaves it out, and a dev-only guard around `validate` drops the
+introspection code with it.
+
+## Every module is published at its source path
+
+**Status:** Accepted
+
+**Context.** The repository is the package's own main consumer, and its tools and tests reach the engine's collaborators
+directly.
+
+**Decision.** `package.json#exports` is generated from `dist/`, with no exclusion and no renamed specifier, and the root
+entry re-exports the public API.
+
+**Consequences.** Full access over encapsulation: reorganising `src/` renames published specifiers, and that rename
+ships with a changeset. The specification promises only what the root exports.
+
+## InversifyJS v8 is a reference, not a compatibility target
+
+**Status:** Accepted
+
+**Context.** InversifyJS v8 is the API this library learned from, so most of its features have a counterpart here under
+another shape.
+
+**Decision.** Keep the concepts that hold up, renamed where the name was unclear, and drop the rest.
+
+**Consequences.** The mapping a migrating reader needs:
+
+| InversifyJS v8                                        | `@codefast/di`                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------------- |
+| `inSingletonScope()` / `inTransientScope()`           | `singleton()` / `transient()`; `scoped()` is per child          |
+| `toService(id)`                                       | `toAlias(token)`, which returns a builder and forwards the hint |
+| `getIdentifier()`, `unbind(bindingId)`                | `.id()`, `unbind(id)`                                           |
+| `isBound()` / `isCurrentBound()`                      | `has()` / `hasOwn()`, both taking a hint                        |
+| `get(id, { optional: true })`                         | `resolveOptional()` / `resolveOptionalAsync()`                  |
+| `getAll()` (sync only)                                | `resolveAll()` / `resolveAllAsync()`, `[]` when nothing matches |
+| `toResolvedValue(factory, injectOptions)`             | `toResolved(factory, deps)` and `toResolvedAsync`               |
+| `toFactory(ctx => fn)`                                | `toConstantValue(fn)` or `toDynamic`                            |
+| `getAll(id, { chained: true })`                       | The parent chain is always walked                               |
+| `new Container({ autobind })`, `container.register()` | Not offered                                                     |
 
 ## License
 

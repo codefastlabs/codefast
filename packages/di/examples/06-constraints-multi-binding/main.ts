@@ -1,11 +1,6 @@
 /**
- * Example 06 — Constraints & Multi-binding
- *
- * Shows how to:
- * - Register multiple bindings for the same token
- * - Select a specific binding with named / tagged hints
- * - Apply custom constraint predicates (whenParentIs)
- * - Collect all bindings with resolveAll
+ * Demonstrates several bindings on one token, selected by name, tag or a `whenParentIs` predicate, and collected with
+ * `resolveAll`.
  */
 
 import { Container, inject, injectable, token, whenParentIs } from "@codefast/di";

@@ -61,6 +61,9 @@ export default defineConfig({
     "typescript/no-misused-promises": "error",
     // An assertion the checker already agrees with asserts nothing, and hides the one that matters.
     "typescript/no-unnecessary-type-assertion": "error",
+    // `void expr` is the house idiom for a deliberate read — keeping a type-test binding used, firing a
+    // proxy getter, giving each benchmark closure its own body — so it is not limited to discarding a call.
+    "typescript/no-meaningless-void-operator": "off",
 
     // Module graph hygiene.
     "import/no-cycle": "error",

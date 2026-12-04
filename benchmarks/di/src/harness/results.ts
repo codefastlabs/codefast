@@ -15,7 +15,7 @@ const packageRootDirectory = join(dirname(fileURLToPath(import.meta.url)), "..",
 
 const DI_RESULTS_SUITE: ResultsSuite<DiCompetitorName> = {
   directory: "benchmarks/di",
-  benchGuide: "./BENCH_GUIDE.md",
+  benchGuide: "../../internal/benchmark-harness/GUIDE.md",
   subject: CODEFAST_DI,
   competitors: COMPETITORS,
   notes: DI_RESULTS_NOTES,

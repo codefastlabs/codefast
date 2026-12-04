@@ -1,21 +1,4 @@
-/**
- * Example 20 — Explicit Architecture (Ports & Adapters).
- *
- * @remarks
- * Unlike the other examples, this one is spread across a directory of small files to make the
- * architecture physical. Dependencies point inward — `domain` knows nothing, `application` knows only
- * `domain`, and `infrastructure` and `primary` implement the ports. The classes are wired with
- * `@injectable` / `inject`, so `@codefast/di` reaches every ring except the innermost: the `domain`
- * stays framework-free. The container is the composition root and lives at the edge.
- *
- * The scenario is a private bank clearing a large transfer against a closing settlement window: one
- * `LargeTransferAttempted` event fans out to four subscribers (audit, metrics, fraud, compliance), a
- * branch withdrawal draws the balance down, and then the domain refuses three operations the rules
- * forbid — an over-limit withdrawal, a deposit to an account that was never opened, and a cross-currency
- * transfer — before a frozen clock replays the exact instant. It exercises `@injectable` constructor
- * injection, `injectAll` fan-out, modules, singleton and scoped lifetimes, `validate`, `rebind` for test
- * doubles, and `generateDependencyGraph`.
- */
+/** Runs a multi-file Ports and Adapters banking app whose domain never imports `@codefast/di`. */
 
 import { generateDependencyGraph, toDotGraph } from "@codefast/di";
 

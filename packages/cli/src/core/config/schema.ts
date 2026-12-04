@@ -97,6 +97,20 @@ interface LayersAuditSection extends AuditSection {
 }
 
 /**
+ * The `audit:docs` section: the caps and phrases it holds the docs to, each with a default.
+ */
+export interface DocsAuditSection extends AuditSection {
+  /** The most lines the root `CLAUDE.md` may hold. */
+  rootClaudeMdMaxLines?: number | undefined;
+  /** The most lines a `CLAUDE.md` below the root may hold. */
+  nestedClaudeMdMaxLines?: number | undefined;
+  /** Regular expressions, matched without case, that mark prose narrating history; they replace the defaults. */
+  historyPatterns?: Array<string> | undefined;
+  /** The most lines the derived docs may grow by against `--base` before the growth needs approval. */
+  growthBudgetLines?: number | undefined;
+}
+
+/**
  * The `audit` section: one entry per audit, keyed by its name in camelCase.
  *
  * @since 0.16.0
@@ -104,6 +118,7 @@ interface LayersAuditSection extends AuditSection {
 export interface AuditConfig {
   tailwindRtl?: false | AuditSection | undefined;
   links?: false | AuditSection | undefined;
+  docs?: false | DocsAuditSection | undefined;
   imports?: false | ImportsAuditSection | undefined;
   assertions?: false | AuditSection | undefined;
   diDisplayNames?: false | AuditSection | undefined;
@@ -219,10 +234,38 @@ const layersAuditSectionSchema = z.union([
     .strict(),
 ]);
 
+const docsAuditSectionSchema = z.union([
+  z.literal(false),
+  z
+    .object({
+      ...auditSectionShape,
+      rootClaudeMdMaxLines: z.number().int().positive().optional(),
+      nestedClaudeMdMaxLines: z.number().int().positive().optional(),
+      historyPatterns: z
+        .array(
+          z.string().refine(
+            (source) => {
+              try {
+                new RegExp(source, "iu");
+                return true;
+              } catch {
+                return false;
+              }
+            },
+            { message: "Expected a valid regular expression" },
+          ),
+        )
+        .optional(),
+      growthBudgetLines: z.number().int().nonnegative().optional(),
+    })
+    .strict(),
+]);
+
 const auditConfigSchema = z
   .object({
     tailwindRtl: auditSectionSchema.optional(),
     links: auditSectionSchema.optional(),
+    docs: docsAuditSectionSchema.optional(),
     imports: importsAuditSectionSchema.optional(),
     assertions: auditSectionSchema.optional(),
     diDisplayNames: auditSectionSchema.optional(),

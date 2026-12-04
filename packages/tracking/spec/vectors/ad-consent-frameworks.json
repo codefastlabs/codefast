@@ -1,7 +1,6 @@
 {
   "area": "ad-consent-frameworks",
-  "spec": "spec-ad-consent-frameworks.md",
-  "specVersion": "1.0.0",
+  "spec": "../spec-advertising.md",
   "vectors": [
     {
       "id": "ad-frameworks.no-cmp.inert",

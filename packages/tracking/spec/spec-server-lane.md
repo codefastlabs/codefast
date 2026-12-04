@@ -1,16 +1,14 @@
 # spec-server-lane — Initial-Consent Resolution over Shared HTML
 
-The key words MUST, MUST NOT, SHOULD, and MAY are to be interpreted as described in RFC 2119.
-
-## 1. The problem
+## Shared HTML
 
 Prerendered/ISR/CDN-cached HTML is shared across visitors, so it can carry **nothing region-specific**: baking "US
 visitor, opt-out" into cached markup would grant analytics by default to every visitor, EU included. Therefore:
 
-- Shared HTML bakes the **strictest initial consent** (spec-consent §8) — all denied, opt-in.
+- Shared HTML bakes the [strictest initial consent](spec-consent.md#initial-consent) — all denied, opt-in.
 - The region-correct default comes only from a **per-visitor server endpoint**, resolved after load.
 
-## 2. Server resolution
+## Server resolution
 
 `resolveInitialConsent(countryCode, requestedCategories, hasGpcSignal)`:
 
@@ -18,8 +16,8 @@ visitor, opt-out" into cached markup would grant analytics by default to every v
    crawl, a host without geo), never "known non-EU visitor" — conflating the two would default-grant analytics to
    everyone on a geo-less host. This check MUST run before region resolution (whose own fallback for unrecognized codes
    is `other`).
-2. Otherwise: region from the country code (spec-consent §2), mode from the region, default decision from mode +
-   requested categories + GPC (spec-consent §3).
+2. Otherwise: region and mode from the country code ([regions and modes](spec-consent.md#regions-and-modes)), default
+   decision from mode + requested categories + GPC ([default consent](spec-consent.md#default-consent)).
 3. Return `{ defaultConsent, mode, region }`.
 
 **Request adapter requirements** (however the endpoint is wired):
@@ -31,7 +29,7 @@ visitor, opt-out" into cached markup would grant analytics by default to every v
 - The endpoint MUST be server-only: unreachable from client bundles (build-time import protection, package layout, or
   separate deployables).
 
-## 3. Client store
+## Client store
 
 The client holds the resolved value in a subscribable store with snapshots:
 
@@ -45,8 +43,9 @@ The client holds the resolved value in a subscribable store with snapshots:
   (hydration-safe: it matches what shared HTML could know).
 - `ensureResolved()` — idempotent kick-off; callers SHOULD invoke it early so the round trip overlaps app startup:
   1. Already resolved successfully, or a request in flight → no-op (**single-flight**).
-  2. **Session cache hit** (optional): a cached value that passes the initial-consent guard (spec-consent §8) publishes
-     immediately, no request. Cache entries MUST be re-validated before use, never trusted.
+  2. **Session cache hit** (optional): a cached value that passes the
+     [initial-consent guard](spec-consent.md#initial-consent) publishes immediately, no request. Cache entries MUST be
+     re-validated before use, never trusted.
   3. Otherwise call the endpoint. Success → write the session cache, publish `{ value, isResolved: true }`; success is
      **sticky** for the store's lifetime.
   4. Failure (including a synchronous throw from the resolver, which MUST be folded into the same path) → publish
@@ -58,19 +57,18 @@ The client holds the resolved value in a subscribable store with snapshots:
   succeeds.
 - Session-cache read/write failures (private mode, quota) are swallowed — resolve again next page load.
 
-**Consumption.** The live consent mode used by the effective-consent rule (spec-consent §7) and the prompt rule MUST be
-**re-read from the store per evaluation**, so a post-hydration region resolve wins over the baked strictest default
-without recreating any gate or tracker.
+**Consumption.** The live consent mode used by [effective consent](spec-consent.md#effective-consent) and the prompt
+rule MUST be **re-read from the store per evaluation**, so a post-hydration region resolve wins over the baked strictest
+default without recreating any gate or tracker.
 
-## 4. Composition (the consent runtime)
+## The consent runtime
 
 One factory composes the client half from the single consent configuration, so every surface shares the same instances
 by construction:
 
 - one consent storage (from `storageKey`),
 - one initial-consent store (over the app's endpoint, with an optional session-cache key),
-- one effective-consent reader (spec-consent §7) wired to live GPC and the store's current mode — the tracker's
-  `getConsent`.
+- one effective-consent reader wired to live GPC and the store's current mode — the tracker's `getConsent`.
 
 The UI surface, the tracker gate, and the tag bootstrap MUST all consume these shared instances — two storages or two
 configs is a spec violation (drifting constants are exactly what the single config exists to prevent).
@@ -101,7 +99,3 @@ listeners stop.
 **V8 — mode re-read.** The reader evaluated before resolution uses opt-in (all denied ⇒ analytics false); after a
 resolve to `us`/opt-out with `analytics` requested and no stored decision, the same reader instance returns analytics
 granted.
-
-## License
-
-Released under the [MIT License](../LICENSE).

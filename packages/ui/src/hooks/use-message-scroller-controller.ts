@@ -106,11 +106,6 @@ function useMessageScrollerController({
   const previousViewportHeightRef = useRef(0);
   const resizeFrameRef = useRef<number | null>(null);
 
-  if (previousDefaultScrollPositionRef.current !== defaultScrollPosition) {
-    previousDefaultScrollPositionRef.current = defaultScrollPosition;
-    defaultScrollPositionAppliedRef.current = false;
-  }
-
   const writeStateAttributes = useCallback((state: MessageScrollerScrollable) => {
     const root = rootRef.current;
     const viewport = viewportRef.current;
@@ -675,8 +670,15 @@ function useMessageScrollerController({
   );
 
   useLayoutEffect(() => {
+    // A new defaultScrollPosition re-arms the initial jump; resetting here rather than during
+    // render keeps refs out of render and still lands before the re-apply below.
+    if (previousDefaultScrollPositionRef.current !== defaultScrollPosition) {
+      previousDefaultScrollPositionRef.current = defaultScrollPosition;
+      defaultScrollPositionAppliedRef.current = false;
+    }
+
     applyDefaultScrollPosition();
-  }, [applyDefaultScrollPosition]);
+  }, [applyDefaultScrollPosition, defaultScrollPosition]);
 
   useEffect(() => {
     return () => {

@@ -33,8 +33,8 @@
 This monorepo publishes the `@codefast/*` packages — a family of small, strictly typed libraries for building React 19
 products. The flagship is [`@codefast/di`](packages/di): type-safe, zero-dependency dependency injection on standard
 decorators — typed tokens, scopes, modules, introspection — with [`@codefast/di-testing`](packages/di-testing) as its
-auto-mocking test bed. Around it sit the packages a product reaches for next — 70+ accessible components built on Radix
-UI primitives and Tailwind CSS 4, a type-safe variant API, appearance management, consent-gated event tracking, and the
+auto-mocking test bed. Around it sit the packages a product reaches for next — accessible components built on Radix UI
+primitives and Tailwind CSS 4, a type-safe variant API, appearance management, consent-gated event tracking, and the
 shared TypeScript configuration and CLI that keep the repo consistent.
 
 Every package is documented at **[codefastlabs.com](https://codefastlabs.com)** — component previews with copy-ready
@@ -46,7 +46,7 @@ source under `/ui`, and each package's own README, specification, and architectu
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | [`@codefast/di`](packages/di)                               | Type-safe, zero-dependency dependency injection on standard decorators — the flagship           |
 | [`@codefast/di-testing`](packages/di-testing)               | Solitary and sociable auto-mocking test beds for `@codefast/di`                                 |
-| [`@codefast/ui`](packages/ui)                               | 70+ accessible React components built on Radix UI primitives and Tailwind CSS 4                 |
+| [`@codefast/ui`](packages/ui)                               | Accessible React components built on Radix UI primitives and Tailwind CSS 4                     |
 | [`@codefast/tv`](packages/tv)                               | Type-safe variant styling API — a faster drop-in replacement for `tailwind-variants`            |
 | [`@codefast/theme`](packages/theme)                         | Appearance management for React 19 — optimistic updates, cross-tab sync, FOUC-free SSR          |
 | [`@codefast/tracking`](packages/tracking)                   | Consent-gated, type-safe event tracking for TanStack Start over a Standard Schema event catalog |
@@ -115,13 +115,13 @@ Feedback is welcome at any stage: if a name is confusing, a prop feels awkward, 
 
 The workspace is laid out by audience: who consumes a directory decides where it lives.
 
-| Path                        | Role                                                                                                               |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| [`apps/web`](apps/web)      | The codefastlabs.com portal (TanStack Start): package landing, `/docs/<pkg>` docs, and the `@codefast/ui` showcase |
-| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                    |
-| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness and viewer); never published       |
-| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                 |
-| [`docs/`](docs)             | Repo-level documents organised by type: decisions, guides, reports, runbooks                                       |
+| Path                        | Role                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)      | The codefastlabs.com portal (TanStack Start): package landing, `/docs/<pkg>` docs, and the `@codefast/ui` showcase              |
+| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                                 |
+| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness and viewer, the design system); never published |
+| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                              |
+| [`docs/`](docs)             | Repo-level documents that belong to no package                                                                                  |
 
 A new package starts in `internal/` and moves to `packages/` when it is published.
 
@@ -138,7 +138,7 @@ A new package starts in `internal/` and moves to `packages/` when it is publishe
 git clone https://github.com/codefastlabs/codefast.git
 cd codefast
 pnpm install
-pnpm build:packages   # required once before running apps, type-checking, or type-aware lint
+pnpm build:packages   # once on a fresh clone, and again after editing package source
 pnpm dev              # start all apps and packages in watch mode
 ```
 
@@ -154,7 +154,7 @@ pnpm dev              # start all apps and packages in watch mode
 | `pnpm test`            | Run every test category across the monorepo                                                         |
 | `pnpm test:unit`       | Run only the unit category (`test:integration`, `test:e2e`, `test:type` too)                        |
 | `pnpm test:coverage`   | Run tests with coverage reports                                                                     |
-| `pnpm verify`          | Full gate: build, lint, format, type check, and tests with coverage                                 |
+| `pnpm verify`          | Full gate: build, lint, format, type check, tests with coverage, knip, and the benchmark checks     |
 | `pnpm bench`           | Run the benchmark suites                                                                            |
 | `pnpm cli:audit`       | Run every source audit (links, comments, imports, layers, …) in one report — what CI runs           |
 | `pnpm cli:audit:links` | Check every Markdown link and anchor in the repo                                                    |
