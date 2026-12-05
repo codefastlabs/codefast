@@ -19,6 +19,7 @@ large files) to turn the short request into a concrete execution brief.
 | `apps/web` (TanStack Start)                              | `apps/web/CLAUDE.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts`            | `web-dev`        |
 | `packages/cli`, `packages/tracking`, `typescript-config` | Package `DECISIONS.md` and `ARCHITECTURE.md` (when present)                              | main agent       |
 | `benchmarks/*`, `internal/benchmark-harness`             | `.claude/rules/benchmarks.md`, `internal/benchmark-harness/GUIDE.md`, suite `RESULTS.md` | `bench-analyst`  |
+| Adopting a library, tool, or platform/API behaviour      | `docs/research/` notes on it, `.claude/rules/docs.md#research-notes`                     | `researcher`     |
 
 ## 2. Inspect state and constraints
 
