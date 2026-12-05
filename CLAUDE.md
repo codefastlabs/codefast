@@ -31,6 +31,10 @@ deprecated or missing: read the pin from the catalog, compare it with `npm view 
 `.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`. For TanStack Start (`apps/web`), also follow the
 verification steps in [.claude/rules/web.md](.claude/rules/web.md) and [apps/web/CLAUDE.md](apps/web/CLAUDE.md).
 
+A "should we use X?" question about a library, tool or platform API goes to the `researcher` agent (`/research`): it
+answers with a recommendation in a [research note](.claude/rules/docs.md#research-notes) and leaves any decision change
+to the owner.
+
 ## Commands
 
 ```bash
@@ -88,10 +92,10 @@ Workflow helpers in `.claude/`:
 
 - **Hooks** ([settings.json](.claude/settings.json)): `PostToolUse` formats edited files with `oxfmt`; `PreToolUse`
   gates `git commit` on `codefast audit` and `codefast exports:generate --check`.
-- **Agents** (`.claude/agents/`): read-only `auditor` plus lane specialists (`di-dev`, `ui-dev`, `web-dev`,
-  `bench-analyst`).
+- **Agents** (`.claude/agents/`): read-only `auditor`, `researcher` (writes only `docs/research/`) plus lane specialists
+  (`di-dev`, `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
-  `/bench-ab` (run controlled baseline comparisons).
+  `/bench-ab` (run controlled baseline comparisons), `/research` (run `researcher`).
 
 ## Reasoning and verification discipline
 
