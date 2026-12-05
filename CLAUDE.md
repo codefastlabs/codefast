@@ -43,7 +43,7 @@ pnpm dev              # every app and package in watch mode; builds nothing firs
 pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
-pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
+pnpm cli:audit        # run every cli:audit:* check (list them: pnpm run | grep cli:audit:)
 pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip and the bench checks
 ```
 
