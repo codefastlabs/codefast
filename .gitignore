@@ -58,6 +58,8 @@ storybook-static
 build-storybook.log
 .exports-analysis
 .claude/worktrees/
+.claude/settings.local.json
+.claude/settings.local.json
 benchmarks/**/bench-results/
 count.txt
 todos.json

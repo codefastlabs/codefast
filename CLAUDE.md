@@ -25,23 +25,11 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 
 ## Fast-moving dependencies (verify, don't recall)
 
-`react`, `@tanstack/react-start`/`@tanstack/react-router`, `zod` and `typescript` are pinned at or near latest in the
+`react`, `@tanstack/react-start`/`@tanstack/react-router`, `zod` and `typescript` are pinned at or near latest in
 `pnpm-workspace.yaml` catalog, so trained knowledge of their APIs may be stale. Before calling an API current,
 deprecated or missing: read the pin from the catalog, compare it with `npm view <pkg> version`, and read the installed
-`.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`. Search changelogs only when the source does not say why.
-
-**TanStack Start is where memory is most often wrong.** Before writing or reviewing `createServerFn`,
-`createMiddleware`, `createStart`, server routes, loaders or request access:
-
-1. Read `https://tanstack.com/start/latest/llms.txt` and fetch the `.md` pages it lists; the HTML docs are an empty SPA
-   shell to a fetch.
-2. Confirm the installed shape under `node_modules/.pnpm/@tanstack+*/` — here `createServerFn().validator()`, and
-   `getRequestHeader`/`getRequest`/`setResponseHeader` from `@tanstack/react-start/server`.
-3. Verify with the production build, `pnpm --filter @apps/web build`: only it denies a client-reachable import of
-   `**/*.server.*` and prerenders, running route loaders at build time.
-
-An HTTP endpoint is a server route (`createFileRoute(path)({ server: { handlers } })`); the cache, middleware and
-per-visitor rules are in [apps/web/CLAUDE.md](apps/web/CLAUDE.md).
+`.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`. For TanStack Start (`apps/web`), also follow the
+verification steps in [.claude/rules/web.md](.claude/rules/web.md) and [apps/web/CLAUDE.md](apps/web/CLAUDE.md).
 
 ## Commands
 
@@ -51,12 +39,12 @@ pnpm dev              # every app and package in watch mode; builds nothing firs
 pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
+pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
 pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip and the bench checks
 ```
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
 `pnpm lint` and `pnpm --filter <pkg> …` do not, and `apps/*`, `benchmarks/*` and type-aware lint read the built `dist/`.
-After editing files from Bash (codegen, scripts, the CLI), run `pnpm format` and `pnpm lint:fix`: no hook formats them.
 
 ## Tests
 
@@ -75,72 +63,48 @@ one category with `pnpm --filter <pkg> test:unit`, one file with
   `customConditions: ["source"]`; the `types` and `default` lanes are single `dist/` strings and never point at `src`;
   never rename `source` to `development`, which bundlers enable in every consumer's dev build. Why each holds:
   [packages/typescript-config/DECISIONS.md](packages/typescript-config/DECISIONS.md).
-- `benchmarks/*` keep `src/` flat — one `<group>.ts` per module, never an `index.ts` — because tsx reads only the first
-  candidate.
-- Keep `import type` separate from value imports.
-- React imports are named only (no `import * as React`, no default `React`, no bare `React.*` type); Zod is a namespace
-  import (`import * as z from "zod"`) → `pnpm cli:audit:imports`.
+- Keep `import type` separate from value imports; React imports are named only, Zod is a namespace import
+  (`import * as z from "zod"`) → `pnpm cli:audit:imports`.
 
-## Comments (TSDoc)
+## Scoped rules and Claude workflow
 
-- Three lines at most: state the why, never restate the what or the types; a longer argument belongs in the package's
-  `ARCHITECTURE.md` or the PR.
-- No numbers (benchmark figures, percentages, byte counts) and no history (`used to`, `previously`) in a source comment.
-- A source comment never points at a document (`see ARCHITECTURE.md`, a section number); it states the invariant.
-- Every export in `packages/*/src` has a doc comment whose summary is a third-person fragment ending in a period
-  (`Creates a …`), or a noun phrase for a non-function — never an imperative.
-- Say **appearance** for the user's preference (Light/Dark/Auto) and **color scheme** for the resolved value, not
-  "theme".
-- TSDoc is parsed: put code-ish text and a loose `@`, `{`, `}` or `>` in backticks, never backslash-escaped, and never
-  wrap a code span across lines; a `{@link}` must keep resolving.
-- Block tags only where they add what the type cannot (`@remarks`, `@example`, `@deprecated`, `@see`, `@throws`,
-  `@defaultValue`); never hand-write or remove `@since`, which the release stamps as the last tag.
-- A section divider is one line, `// ── Title ─…─` ending at column 120, used only where a file renders several members
-  of one family, titled with a noun phrase (`Component: X`, `Props`, `Helpers`).
-- No commented-out code; a `TODO`/`FIXME` states why or links an issue.
-- `pnpm cli:audit:comments` enforces TSDoc grammar, `{type}` payloads, `@param` all-or-none, document pointers and
-  divider shape (`--fix` repads dividers); `pnpm cli:audit:since-versions` checks every `@since`.
+Path-scoped rules in `.claude/rules/` load on `Read`/`Edit`/`Write` of matching files (not `Glob`/`Grep`, so read the
+matching rule explicitly when working from search output) and reload after `/compact`:
 
-## API naming
+- [.claude/rules/tsdoc-and-api.md](.claude/rules/tsdoc-and-api.md) — TSDoc comments, dividers, API naming
+  (`packages/*/src/**`).
+- [.claude/rules/docs.md](.claude/rules/docs.md) — Source/Derived/Generated doc zones, caps, prose and link audits
+  (`**/*.md`, `.changeset/**`).
+- [.claude/rules/di.md](.claude/rules/di.md) — DI decisions, spec, architecture and layer order (`packages/di/**`,
+  `packages/di-testing/**`).
+- [.claude/rules/ui-and-tv.md](.claude/rules/ui-and-tv.md) — Props, components, Tailwind RTL and `tv` hot paths
+  (`packages/{ui,tv,theme}/**`).
+- [.claude/rules/web.md](.claude/rules/web.md) — TanStack Start checks, prerendering and `*.server.*` boundary
+  (`apps/web/**`).
+- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — Flat `src/`, A/B baseline discipline and generated
+  `RESULTS.md` (`benchmarks/**`).
 
-Check every public API you add or touch against these:
+Workflow helpers in `.claude/`:
 
-- No `I`/`T` prefix and no `Impl` suffix (`Container`, `DefaultContainer`); a type parameter is named for what it holds
-  (`Value`, `Deps`, `Result`), not `T`.
-- A display name is `<namespace>:<Name>` — PascalCase for a `token()` or module, camelCase for a `tag()` key →
-  `pnpm cli:audit:di-display-names`.
-- Name by role and never lie (`options` for a hard criterion, `renderX` for a render function); no filler suffix such as
-  `Type`.
-- Properties and types are nouns; side-effecting functions are imperative verbs; handlers are `onX`.
-- Booleans read as assertions (`isTrackingAllowed`) or as option-bag instructions (`trackPageViews`).
-- Hooks take `XxxOptions` and return `XxxResult`; `Props` is for components only.
-- A weak type carries its unit or role in the name (`sizeInPixels`, `retryDelayMs`).
-- Precedent beats these rules: names locked by JS, React, Radix or an upstream contract stay verbatim (`opts` on
-  Carousel, `tv`/`twMerge`, `create*`, `use*`).
-- A `*Props` type takes one of three forms ([packages/ui/DECISIONS.md](packages/ui/DECISIONS.md)) →
-  `pnpm cli:audit:props`.
-- After a mass rename, check for a local it now shadows.
+- **Hooks** ([settings.json](.claude/settings.json)): `PostToolUse` formats edited files with `oxfmt`; `PreToolUse`
+  gates `git commit` on `codefast audit` and `codefast exports:generate --check`.
+- **Agents** (`.claude/agents/`): read-only `auditor` plus lane specialists (`di-dev`, `ui-dev`, `web-dev`,
+  `bench-analyst`).
+- **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
+  `/bench-ab` (run controlled baseline comparisons).
 
-## Writing docs
+## Reasoning and verification discipline
 
-A package's docs follow its lineage: why it exists, what was decided, what it promises, how it is built, the evidence,
-how to use it, what changed. Each layer derives from the one above it and never restates it.
-
-| Zone      | Files                                                               | Written by                                              |
-| --------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | The owner; an agent drafts only when asked that session |
-| Derived   | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, examples, agents | Agents may edit, in the change that alters the subject  |
-| Generated | `CHANGELOG.md`, `RESULTS.md`, any list a command can produce        | A command, never by hand                                |
-| Scratch   | PR description, commit body                                         | Anyone; never rendered, never cited                     |
-
-- One fact, one home: link to it, never restate it. A finding from a session goes in the PR, not a doc.
-- No history in a living doc (`used to`, `no longer`, `previously`, dated notes) — git keeps it.
-- No figures outside a benchmark's `RESULTS.md`; no hand-kept counts, versions or file lists — name the command.
-- A spec states behaviour and links its _why_ to a `DECISIONS.md` heading; a spec change names its decision.
-- A decision is never edited once settled; a new one supersedes it. An unbuilt goal is a proposal with a status.
-- Call a rule enforced only when a named command fails on it. `pnpm cli:audit:docs` checks the mechanical part.
-- Caps: this file 150 lines, a nested `CLAUDE.md` 40, a changeset 60 words (150 for a breaking change).
-- Cite a section by linking its heading, never a number or a hand-written anchor → `pnpm cli:audit:links`.
+- **Decisions and Non-goals first:** check the package's `DECISIONS.md` (including Charter, Non-goals, and Superseded
+  entries) and `spec/` before proposing changes; stop and surface contradictions rather than working around them.
+- **Root first, no symptom patching:** if a second fix on the same flow still fails or only fits observed symptoms, stop
+  and trace the underlying mechanism (type inference, layer boundary, SSR/prerender split, or `dist/` staleness).
+- **Verify before replying, separate gaps:** never rely on cached builds, truncated output, or unverified recall — run
+  the matching checks (`pnpm check`, `pnpm cli:audit`, tests, or `pnpm --filter @apps/web build`) after the final edit,
+  confirm symbol/API claims against files on disk, and explicitly state what was not verified in the same response.
+- **Retract early when proven wrong:** if later evidence (files, logs, or tests) disproves an earlier claim,
+  measurement, or proposal, open the very first sentence of the next reply with the error, its downstream impact, and
+  the fix — never bury corrections or retract from guesswork alone.
 
 ## Releases
 
