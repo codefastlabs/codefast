@@ -8,6 +8,7 @@ allowed-tools:
   - Bash(git log *)
   - Bash(git add *)
   - Bash(git commit *)
+  - Bash(pnpm check)
   - Bash(pnpm run check-types)
 ---
 
@@ -33,8 +34,12 @@ per group.
      remains. The deleted hunks stay unstaged and are picked up by a later group.
 
 3. **Quality check before committing (REQUIRED)**
-   - Run `pnpm run check-types`.
-   - If it fails: read the output, fix the code, and rerun until clean. Do NOT commit while check-types is failing.
+   - Run `pnpm check`. Do not run `pnpm cli:audit` or `pnpm cli:exports:generate --check` yourself: the `PreToolUse`
+     hook runs both on every `git commit` and blocks it with their findings.
+   - If `pnpm check` fails or the hook blocks a commit: read the output, fix the code, and rerun until clean. Do NOT
+     commit while checks fail.
+   - If changes touch `packages/*/src/`, check `.claude/skills/release/SKILL.md` to see whether a `.changeset/*.md` is
+     needed.
    - After fixing (if any), re-survey `git status` since new changes may have appeared that need grouping.
 
 4. **Commit each group — automatically, no confirmation** For each group, in a sensible order (e.g. deps/config first,
@@ -57,6 +62,6 @@ per group.
 - Do NOT use `git add -A` / `git add .` for everything at once — always stage exactly the files of each group.
 - Interactive git is unavailable here — no `git add -p`, `git add -i`, or `git rebase -i`. Hunk-level staging goes
   through the `git apply --cached` patch route.
-- Do NOT edit code just to "make grouping look nicer"; only edit when check-types reports an error.
+- Do NOT edit code just to "make grouping look nicer"; only edit when a check or the commit hook reports an error.
 - Each commit should compile/type-check independently where possible (don't split commits in a way that breaks
   type-check midway when the changes depend on each other — in that case, put them in the same group).

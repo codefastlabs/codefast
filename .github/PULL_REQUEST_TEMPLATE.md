@@ -37,4 +37,4 @@ pnpm --filter @benchmark/di bench
       package is on 0.x; a `major` is a deliberate 1.0 for that one package, so ask first
 - [ ] Tests live under exactly one of `tests/{unit,integration,e2e,types}/**`, mirroring the `src/` path
 - [ ] `pnpm cli:audit` and `pnpm cli:exports:generate --check` pass
-- [ ] New or changed public API follows the [naming rules](../CLAUDE.md#api-naming)
+- [ ] New or changed public API follows the [naming rules](../.claude/rules/tsdoc-and-api.md#api-naming)

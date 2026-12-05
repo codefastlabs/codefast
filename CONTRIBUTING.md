@@ -30,10 +30,12 @@ and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and b
 ## Writing the change
 
 - **No speculative features.** Every new public API needs a real call site.
-- **Name public API by the rubric** in [CLAUDE.md](CLAUDE.md#api-naming): name by role, nouns for properties, verbs for
-  side effects, hooks take `XxxOptions` and return `XxxResult`, and names locked by an upstream contract stay verbatim.
+- **Name public API by the rubric** in [.claude/rules/tsdoc-and-api.md](.claude/rules/tsdoc-and-api.md#api-naming): name
+  by role, nouns for properties, verbs for side effects, hooks take `XxxOptions` and return `XxxResult`, and names
+  locked by an upstream contract stay verbatim.
 - **Comments are TSDoc, three lines at most**, with no numbers and no history; the full rules are in
-  [CLAUDE.md](CLAUDE.md#comments-tsdoc). Never hand-write an `@since` tag — `codefast since:stamp` adds it at release.
+  [.claude/rules/tsdoc-and-api.md](.claude/rules/tsdoc-and-api.md#comments-tsdoc). Never hand-write an `@since` tag —
+  `codefast since:stamp` adds it at release.
 - **`package.json#exports` is generated** from `dist/`, never hand-edited. After adding, moving or renaming a module:
 
   ```bash
