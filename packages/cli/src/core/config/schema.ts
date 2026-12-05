@@ -98,6 +98,8 @@ interface LayersAuditSection extends AuditSection {
 
 /**
  * The `audit:docs` section: the caps and phrases it holds the docs to, each with a default.
+ *
+ * @since 0.17.0
  */
 export interface DocsAuditSection extends AuditSection {
   /** The most lines the root `CLAUDE.md` may hold. */

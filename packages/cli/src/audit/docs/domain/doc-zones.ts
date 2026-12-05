@@ -21,6 +21,8 @@ function baseNameOf(file: string): string {
 /**
  * Whether a file is generated, a fixture, a benchmark run's output or a checked-in baseline, which no rule of the docs
  * audit reads.
+ *
+ * @since 0.17.0
  */
 export function isUnauditedDoc(file: string): boolean {
   const name = baseNameOf(file);
@@ -38,6 +40,8 @@ export function isUnauditedDoc(file: string): boolean {
 /**
  * Whether a file records history by design, so prose narrating it is in place: a decision record, a proposal, a
  * changeset, or a template for a PR or an issue.
+ *
+ * @since 0.17.0
  */
 export function mayNarrateHistory(file: string): boolean {
   return (
@@ -50,6 +54,8 @@ export function mayNarrateHistory(file: string): boolean {
 
 /**
  * The line cap a `CLAUDE.md` answers to, or `undefined` for any other file.
+ *
+ * @since 0.17.0
  */
 export function claudeMdCap(
   file: string,
@@ -63,6 +69,8 @@ export function claudeMdCap(
 
 /**
  * Whether a file belongs to a package's behavioural contract under `packages/<name>/spec/`.
+ *
+ * @since 0.17.0
  */
 export function isSpecDoc(file: string): boolean {
   return /^packages\/[^/]+\/spec\//.test(file);
@@ -70,6 +78,8 @@ export function isSpecDoc(file: string): boolean {
 
 /**
  * Whether a file is a package's decision record.
+ *
+ * @since 0.17.0
  */
 export function isDecisionRecord(file: string): boolean {
   return /^(?:packages|internal)\/[^/]+\/DECISIONS\.md$/.test(file);
@@ -77,6 +87,8 @@ export function isDecisionRecord(file: string): boolean {
 
 /**
  * Whether a file is one proposal; the `README.md` indexing a proposals directory is not one.
+ *
+ * @since 0.17.0
  */
 export function isProposal(file: string): boolean {
   return /(?:^|\/)proposals\/[^/]+\.md$/.test(file) && baseNameOf(file) !== "README.md";
@@ -84,6 +96,8 @@ export function isProposal(file: string): boolean {
 
 /**
  * Whether a file is a changeset waiting at the top of `.changeset/`.
+ *
+ * @since 0.17.0
  */
 export function isPendingChangeset(file: string): boolean {
   return /^\.changeset\/[^/]+\.md$/.test(file) && file !== ".changeset/README.md";
@@ -91,6 +105,8 @@ export function isPendingChangeset(file: string): boolean {
 
 /**
  * Whether a file is a derived doc, whose growth the budget measures; a spec or a proposal is a source, whatever its name.
+ *
+ * @since 0.17.0
  */
 export function isDerivedDoc(file: string): boolean {
   const directories = segmentsOf(file).slice(0, -1);
