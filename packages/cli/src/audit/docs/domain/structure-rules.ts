@@ -8,6 +8,8 @@ import { firstLineOf } from "#core/source-position";
 
 /**
  * The most words a changeset body may hold, and the most when it carries a breaking-change note.
+ *
+ * @since 0.17.0
  */
 export const CHANGESET_WORD_CAPS = { plain: 60, breaking: 150 } as const;
 
@@ -22,6 +24,8 @@ function linesOf(text: string): Array<string> {
 
 /**
  * Reports a `CLAUDE.md` holding more lines than its cap.
+ *
+ * @since 0.17.0
  */
 export function detectLineCap(text: string, maxLines: number): Array<Detection> {
   const lineCount = linesOf(text).length;
@@ -39,6 +43,8 @@ export function detectLineCap(text: string, maxLines: number): Array<Detection> 
 
 /**
  * Reports a rationale callout in a spec, whose reasons belong to a decision record.
+ *
+ * @since 0.17.0
  */
 export function detectSpecRationale(text: string): Array<Detection> {
   return maskFences(text)
@@ -59,6 +65,8 @@ export function detectSpecRationale(text: string): Array<Detection> {
 
 /**
  * Reports a decision with no `**Status:**` line before the next H2; the charter and the license are not decisions.
+ *
+ * @since 0.17.0
  */
 export function detectDecisionStatuses(text: string): Array<Detection> {
   const original = text.split("\n");
@@ -91,6 +99,8 @@ export function detectDecisionStatuses(text: string): Array<Detection> {
 
 /**
  * Reports a proposal with no `**Status:**` line before its first H2.
+ *
+ * @since 0.17.0
  */
 export function detectProposalStatus(text: string): Array<Detection> {
   const lines = maskCode(text).split("\n");
@@ -107,6 +117,8 @@ export function detectProposalStatus(text: string): Array<Detection> {
 
 /**
  * Reports a changeset body longer than its cap, counting the words that hold a letter or a digit.
+ *
+ * @since 0.17.0
  */
 export function detectChangesetLength(text: string): Array<Detection> {
   const frontMatter = /^---\n[\s\S]*?\n---[ \t]*(?:\n|$)/.exec(text)?.[0] ?? "";

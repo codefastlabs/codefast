@@ -6,6 +6,8 @@ import { isDerivedDoc } from "#audit/docs/domain/doc-zones";
 
 /**
  * How many lines one derived doc gained, net, against the base.
+ *
+ * @since 0.17.0
  */
 export interface DocGrowth {
   readonly file: string;
@@ -14,6 +16,8 @@ export interface DocGrowth {
 
 /**
  * Reads `git diff --numstat` output into each derived doc's net growth, passing over binary entries and other files.
+ *
+ * @since 0.17.0
  */
 export function derivedDocGrowth(numstat: string): Array<DocGrowth> {
   const growth: Array<DocGrowth> = [];
@@ -32,6 +36,8 @@ export function derivedDocGrowth(numstat: string): Array<DocGrowth> {
 
 /**
  * The growth a budget is judged on: the net lines across every derived doc, and the file that grew most.
+ *
+ * @since 0.17.0
  */
 export interface GrowthTotal {
   readonly netLines: number;
@@ -40,6 +46,8 @@ export interface GrowthTotal {
 
 /**
  * Sums the growth of every derived doc and names the one that grew most.
+ *
+ * @since 0.17.0
  */
 export function totalGrowth(growth: ReadonlyArray<DocGrowth>): GrowthTotal {
   let largest: DocGrowth | undefined;

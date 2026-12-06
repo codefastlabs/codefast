@@ -10,6 +10,8 @@ const FENCE_OPENER = /^ {0,3}(`{3,}|~{3,})/;
 
 /**
  * Returns the text with every fenced code block blanked, its fence lines included; an unclosed fence runs to the end.
+ *
+ * @since 0.17.0
  */
 export function maskFences(text: string): string {
   const lines = text.split("\n");
@@ -37,6 +39,8 @@ export function maskFences(text: string): string {
  *
  * @remarks A span closes on the next run of exactly as many backticks within its paragraph; a run with no partner is
  * literal text and stays.
+ *
+ * @since 0.17.0
  */
 export function maskCodeSpans(text: string): string {
   let result = "";
@@ -63,6 +67,8 @@ export function maskCodeSpans(text: string): string {
 
 /**
  * Returns the text with every HTML comment blanked.
+ *
+ * @since 0.17.0
  */
 export function maskHtmlComments(text: string): string {
   return text.replaceAll(/<!--[\s\S]*?-->/g, blank);
@@ -70,6 +76,8 @@ export function maskHtmlComments(text: string): string {
 
 /**
  * Returns the text with every quoted span on one line blanked, so a phrase named as an example is not read as used.
+ *
+ * @since 0.17.0
  */
 export function maskQuotations(text: string): string {
   return text.replaceAll(/"[^"\n]*"|“[^”\n]*”/g, blank);
@@ -77,6 +85,8 @@ export function maskQuotations(text: string): string {
 
 /**
  * Returns the text with its fenced blocks and code spans blanked: what a markdown reader sees as prose or markup.
+ *
+ * @since 0.17.0
  */
 export function maskCode(text: string): string {
   return maskCodeSpans(maskFences(text));

@@ -3,6 +3,8 @@ import type { Audit } from "#audit/domain/types";
 
 /**
  * The `audit:docs` audit: the mechanical part of the repo's rules for writing docs.
+ *
+ * @since 0.17.0
  */
 export const docsAudit: Audit = {
   name: "docs",

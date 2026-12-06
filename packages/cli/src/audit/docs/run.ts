@@ -31,6 +31,8 @@ import { walkMarkdownFiles } from "#core/workspace/markdown-walk";
 
 /**
  * The environment variable that approves derived docs growing past the budget.
+ *
+ * @since 0.17.0
  */
 export const GROWTH_APPROVAL_VARIABLE = "CODEFAST_DOCS_GROWTH_APPROVED";
 
@@ -96,6 +98,8 @@ function growthFindings(context: AuditContext, base: string, rules: DocsRules): 
 
 /**
  * Scans the target's markdown for what the docs rules forbid, and with `--base` measures how much the derived docs grew.
+ *
+ * @since 0.17.0
  */
 export function runDocsAudit(context: AuditContext): Result<AuditScan, AppError> {
   const { fs, workspace, target } = context;

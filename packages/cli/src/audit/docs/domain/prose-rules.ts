@@ -11,6 +11,8 @@ import type { Detection } from "#audit/domain/types";
  *
  * @remarks It covers its own line and the line below it, and must carry a reason after the colon; one that covers
  * nothing is reported, so a kept line cannot outlive its cause.
+ *
+ * @since 0.17.0
  */
 export const DOCS_DIRECTIVE = "codefast-allow-docs";
 
@@ -18,6 +20,8 @@ export const DOCS_DIRECTIVE = "codefast-allow-docs";
  * The phrases that narrate history in a living doc, as case-insensitive regular expressions.
  *
  * @remarks Each is unambiguous on its own: `no longer` and `previously` also state behaviour, so neither is here.
+ *
+ * @since 0.17.0
  */
 export const DEFAULT_HISTORY_PATTERNS: ReadonlyArray<string> = [
   String.raw`\(since removed\)`,
@@ -33,6 +37,8 @@ export const DEFAULT_HISTORY_PATTERNS: ReadonlyArray<string> = [
 
 /**
  * What the prose rules read a file with: whether it may narrate history, and the phrases that do.
+ *
+ * @since 0.17.0
  */
 export interface ProseRuleOptions {
   readonly checksHistory: boolean;
@@ -131,6 +137,8 @@ function parseDirectives(codeMasked: string): Array<Directive> {
  *
  * @remarks Fenced code, code spans and HTML comments are not prose, and a phrase in quotation marks is named rather
  * than used, so none of them is read.
+ *
+ * @since 0.17.0
  */
 export function detectProseFindings(text: string, options: ProseRuleOptions): Array<Detection> {
   const codeMasked = maskCode(text);
