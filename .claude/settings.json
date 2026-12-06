@@ -4,9 +4,6 @@
     "pr": "",
     "sessionUrl": false
   },
-  "permissions": {
-    "ask": ["Edit(/**/DECISIONS.md)", "Edit(/**/spec/**)", "Edit(/**/proposals/**)"]
-  },
   "hooks": {
     "PreToolUse": [
       {
