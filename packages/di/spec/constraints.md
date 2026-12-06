@@ -15,7 +15,8 @@ Advanced constraints are exported from the root `@codefast/di`, and also from th
 ## Token identity
 
 > **Normative.** Every constraint function takes a `Token<unknown> | Constructor` and compares it by identity against
-> `ResolutionFrame.token`, the token or class the frame resolves. The display name plays no part in the match.
+> `ResolutionFrame.token`, the token or class the frame resolves. The display name plays no part in the match
+> ([why](../DECISIONS.md#services-are-identified-by-a-branded-token)).
 
 > **Same name, different token.** `token<A>("app:Config")` and `token<B>("app:Config")` are two tokens, and a constraint
 > built from one never matches a frame resolving the other — the same rule cycle detection follows by keying on the
@@ -41,7 +42,8 @@ Ten constraints, each taking configuration parameters and returning a predicate 
 The two negative forms return `true` on absence: "no parent is X" is trivially true when there is no parent at all. The
 two `…TaggedAll` forms are equivalent to AND-composing several individual criteria. Criteria compare by identity —
 equivalent to `Object.is` on `[key, value]` thanks to interning, consistent with slot equality in
-[Slots and last-wins](binding.md#slots-and-last-wins--the-exact-definition).
+[Slots and last-wins](binding.md#slots-and-last-wins--the-exact-definition)
+([why](../DECISIONS.md#a-name-is-a-criterion-matched-by-the-one-superset-rule)).
 
 > **Normative — an empty criterion list is rejected.** `whenParentTaggedAll([])` reads literally as "the parent carries
 > all of nothing", which is true of every parent — the constraint would silently weaken into "there is some parent",

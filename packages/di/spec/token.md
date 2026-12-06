@@ -2,7 +2,8 @@
 
 ## Creating a token
 
-`token()` is a factory function that mints a branded `Token<Value>`.
+`token()` is a factory function that mints a branded `Token<Value>`
+([why](../DECISIONS.md#services-are-identified-by-a-branded-token)).
 
 ```ts
 import { token } from "@codefast/di";
@@ -28,7 +29,8 @@ export const Tokens = {
 
 The string a `token()`, `tag()` or module factory takes is its **display name**: what diagnostics print and what
 `ResolutionFrame.tokenName` carries. It is not the thing's identity — the object is, and the `when*Is` / `when*Named`
-constraints compare that — so two declarations may share one, and nothing but this rule stops them.
+constraints compare that ([why](../DECISIONS.md#services-are-identified-by-a-branded-token)) — so two declarations may
+share one, and nothing but this rule stops them.
 
 > **Normative — a display name is spelled like the TS symbol it stands for, under its owner's namespace:
 > `<namespace>:<Name>`.**

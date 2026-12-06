@@ -6,7 +6,8 @@ Prerendered/ISR/CDN-cached HTML is shared across visitors, so it can carry **not
 visitor, opt-out" into cached markup would grant analytics by default to every visitor, EU included. Therefore:
 
 - Shared HTML bakes the [strictest initial consent](spec-consent.md#initial-consent) — all denied, opt-in.
-- The region-correct default comes only from a **per-visitor server endpoint**, resolved after load.
+- The region-correct default comes only from a **per-visitor server endpoint**, resolved after load
+  ([why](../DECISIONS.md#initial-consent-resolves-through-a-client-round-trip)).
 
 ## Server resolution
 
@@ -71,7 +72,8 @@ by construction:
 - one effective-consent reader wired to live GPC and the store's current mode — the tracker's `getConsent`.
 
 The UI surface, the tracker gate, and the tag bootstrap MUST all consume these shared instances — two storages or two
-configs is a spec violation (drifting constants are exactly what the single config exists to prevent).
+configs is a spec violation (drifting constants are exactly what the single config exists to prevent,
+[Charter](../DECISIONS.md#charter)).
 
 ## Conformance vectors
 

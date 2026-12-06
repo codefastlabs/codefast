@@ -7,7 +7,8 @@
 - **The client mints; the server never does.** Minting happens lazily, only at the moment an event is actually allowed
   to send ([the track algorithm](spec-tracker.md#the-track-algorithm)) — never at library init, never as an
   import/startup side effect, never while the consent gate is closed.
-- The server's only roles are to **persist/prolong** an id the client hands it and to **expire** it on withdrawal.
+- The server's only roles are to **persist/prolong** an id the client hands it and to **expire** it on withdrawal
+  ([why](../DECISIONS.md#the-anonymous-id-is-minted-by-the-client-and-persisted-by-the-server)).
 
 ## Cookie contract
 

@@ -2,7 +2,8 @@
 
 ## Categories and decisions
 
-Consent is **per category**, mirroring Google Consent Mode v2's split:
+Consent is **per category**, mirroring Google Consent Mode v2's split
+([why](../DECISIONS.md#consent-is-per-category-mirroring-google-consent-mode-v2)):
 
 - `analytics` — gates measurement (maps to `analytics_storage`).
 - `ads` — gates advertising storage and data sharing (maps to `ad_storage`, `ad_user_data`, `ad_personalization`).
@@ -127,7 +128,8 @@ The server lane resolves a per-visitor value handed to the client so it never re
 ```
 
 - **Strictest initial consent** — the constant `{ defaultConsent: all denied, mode: "opt-in", region: "other" }`: the
-  one default safe to show any visitor anywhere. Shared/CDN-cached HTML MUST bake this and nothing region-specific.
+  one default safe to show any visitor anywhere. Shared/CDN-cached HTML MUST bake this and nothing region-specific
+  ([why](../DECISIONS.md#initial-consent-resolves-through-a-client-round-trip)).
 - **Guard** for values read from untrusted storage (a session cache, a cookie): `mode` and `region` must be valid enum
   members, `defaultConsent` must pass the decision shape guard, and the pairing must satisfy
   `mode == resolveConsentMode(region)` — with exactly one exception, the strictest constant's own pairing (`opt-in` +

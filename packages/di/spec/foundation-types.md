@@ -64,7 +64,8 @@ instance. A **deactivation handler** is the teardown step when an instance leave
 > **Normative — deactivation.**
 >
 > - The handler receives the instance and runs when the instance is evicted from its scope. Its return value is ignored.
-> - It is called only for the scopes in the table below.
+> - It is called only for the scopes in the table below
+>   ([why](../DECISIONS.md#a-binding-chain-has-one-order-slot-strategy-scope-lifecycle)).
 
 | Scope / kind      | Deactivation runs?                                            | When                                              |
 | ----------------- | ------------------------------------------------------------- | ------------------------------------------------- |
@@ -72,6 +73,9 @@ instance. A **deactivation handler** is the teardown step when an instance leave
 | `toConstantValue` | Yes — treated as a singleton, **even if never resolved**      | `disposeAsync()` / `unbind()`                     |
 | `transient`       | No — each instance is an orphan once handed to the caller     | —                                                 |
 | `scoped`          | Yes — each child container deactivates the instance it cached | That child disposed, or the binding unbound on it |
+
+A `scoped` instance belongs to the child container that cached it
+([why](../DECISIONS.md#a-request-scope-is-a-child-container)).
 
 > **Why a constant deactivates without a resolve.** A singleton only exists after the first resolve, so if it is never
 > resolved there is nothing to deactivate. A constant is the opposite — the value is supplied by the caller at bind
@@ -84,7 +88,7 @@ instance. A **deactivation handler** is the teardown step when an instance leave
 
 **Mental model.** A single resolve may carry a hint made of _criteria_. A criterion is one `[key, value]` pair minted
 from a declared tag key. A **name is also a criterion** — one of the reserved key `slotName` — so `name` and `tags` feed
-one selection model, not two.
+one selection model, not two ([why](../DECISIONS.md#a-name-is-a-criterion-matched-by-the-one-superset-rule)).
 
 **Fields.** All three are optional:
 

@@ -7,7 +7,8 @@ of them; a `switch` on `code` tells them apart without string-matching messages.
 > **Normative.** Every error extends `DiError` — an abstract class that forces each subclass to declare a `code`
 > (machine-readable), alongside a message carrying enough context for a human reader. `DiError.code` is typed as
 > `DiErrorCode`, the union of every code below, so a `switch` on it is checked; `tests/types/error-codes.test.ts` holds
-> the union to exactly the codes the error classes carry.
+> the union to exactly the codes the error classes carry
+> ([why](../DECISIONS.md#errors-are-typed-and-internalerror-means-a-library-bug)).
 
 | Error                            | `code`                        | Thrown when                                                                    | Context fields                                                 |
 | -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -65,7 +66,8 @@ transient resolves silently, and one that captures a `scoped` binding from the r
 ## The boundary between a library bug and a caller error
 
 > **Normative.** `InternalError` means **the library is broken** — a consumer catching one has caught a library bug. No
-> user-caused error may therefore carry that type.
+> user-caused error may therefore carry that type
+> ([why](../DECISIONS.md#errors-are-typed-and-internalerror-means-a-library-bug)).
 
 Three errors in the table exist precisely because of that rule: `AmbiguousBindingError` (predicates that do not exclude
 each other), `StaticMemberDecoratorError`, and `ChainNotRegisteredError` — each is caller misuse, so each has its own

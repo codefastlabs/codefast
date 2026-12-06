@@ -8,7 +8,8 @@ any events of its own — every consuming app builds and passes in its own catal
 - An **event definition** carries, at minimum, a **schema** for that event's properties.
 - Event names are the catalog's keys; the tracker accepts only names present in the catalog.
 
-The schema mechanism is implementation-defined (the reference implementation uses Standard Schema), but it MUST provide:
+The schema mechanism is implementation-defined (the reference implementation uses Standard Schema,
+[why](../DECISIONS.md#event-schemas-are-any-standard-schema)), but it MUST provide:
 
 - **Synchronous validation.** Tracking sits on synchronous call paths; a schema that can only validate asynchronously
   MUST be rejected with an error at track time — not awaited, not silently skipped.
@@ -59,9 +60,10 @@ Every event handed to a destination is one JSON-representable envelope:
 
 ## Reserved: the context envelope
 
-The key `context` is reserved and not populated. An implementation that populates it MUST use it only for ambient
-attribution data in this shape: `page` (`url`, `path`, `referrer`, `title`, `search`), `campaign` (the UTM `source`,
-`medium`, `name`, `term`, `content`), `library` (`name`, `version`), and `locale` (a BCP-47 string).
+The key `context` is reserved and not populated ([why](../DECISIONS.md#every-exported-api-ships-with-a-real-call-site)).
+An implementation that populates it MUST use it only for ambient attribution data in this shape: `page` (`url`, `path`,
+`referrer`, `title`, `search`), `campaign` (the UTM `source`, `medium`, `name`, `term`, `content`), `library` (`name`,
+`version`), and `locale` (a BCP-47 string).
 
 - `ip` and geo MUST NOT appear in the client envelope; they belong to the destination's own server-side derivation.
 - `page.url`, `page.referrer` and `campaign` can carry personal data and tracking signal, so `context` MUST pass the

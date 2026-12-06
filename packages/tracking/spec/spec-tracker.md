@@ -29,7 +29,7 @@ A client tracker is created from:
    [the destination interface](spec-destinations.md#the-destination-interface)). Never cache either result at
    construction: a consent change mid-session MUST apply to the very next event. Each destination is gated on its own
    purpose — an `analytics` grant MUST NOT open an `ads` destination, and an `ads` grant MUST NOT be blocked by an
-   `analytics` denial.
+   `analytics` denial ([why](../DECISIONS.md#consent-is-per-category-mirroring-google-consent-mode-v2)).
 4. **Short-circuit.** If no destination is permitted and no unpermitted destination is exempt (with exemption allowed),
    return — nothing is built, nothing is sent, and no id is minted.
 5. **Build the [envelope](spec-event-model.md#the-trackedevent-envelope)**: `eventId` a fresh random UUID, `timestamp`
@@ -52,13 +52,14 @@ strict conditions:
 - Nothing is persisted on the visitor's device for the exempt delivery.
 - Exemption is the destination author's assertion and is only for sinks meeting the
   [exemption conditions](spec-destinations.md#exemption-rules); `isExemptionAllowed` withholds the lane where exemption
-  is not defensible.
+  is not defensible ([why](../DECISIONS.md#the-cookieless-exemption-is-gated-per-jurisdiction)).
 
 ## Delivery error handling
 
 Tracking MUST never break the tracked interaction:
 
-- A destination's `send` is fire-and-forget at track time; the tracker does not await it.
+- A destination's `send` is fire-and-forget at track time; the tracker does not await it
+  ([why](../DECISIONS.md#destinations-own-their-transport)).
 - Both failure shapes MUST be contained: an asynchronous rejection **and** a synchronous throw from a non-conforming
   destination. Neither may propagate to the `track()` caller, and a failing destination MUST NOT prevent the remaining
   destinations from receiving the event. Each failure is reported to `onDeliveryError` when one is supplied.
