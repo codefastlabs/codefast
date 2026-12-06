@@ -11,7 +11,7 @@ how to use it, what changed. Each layer derives from the one above it and never 
 
 | Zone      | Files                                                               | Written by                                              |
 | --------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
-| Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | The owner; an agent drafts only when asked that session |
+| Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | Anyone, in the change that alters it; the owner reviews |
 | Derived   | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, examples, agents | Agents may edit, in the change that alters the subject  |
 | Generated | `CHANGELOG.md`, `RESULTS.md`, any list a command can produce        | A command, never by hand                                |
 | Research  | `docs/research/*.md`                                                | The `researcher` agent; the owner acts on the verdict   |
@@ -34,7 +34,7 @@ how to use it, what changed. Each layer derives from the one above it and never 
 ## Research notes
 
 A research note answers one "should we adopt X?" question — a library, a tool, a platform or API behaviour — so the
-answer outlives the session. It recommends; a decision it prompts is the owner's to record in `DECISIONS.md`.
+answer outlives the session. It recommends; a decision it prompts is recorded in `DECISIONS.md`.
 
 - Before the first H2, a `**Status:** Adopt | Don't adopt | Wait (reviewed YYYY-MM-DD)` line and the reasons in a few
   bullets. Write the date as `reviewed`: `as of`, `on` or `updated` before it fails `pnpm cli:audit:docs`.

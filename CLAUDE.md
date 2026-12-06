@@ -31,9 +31,9 @@ deprecated or missing: read the pin from the catalog, compare it with `npm view 
 `.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`. For TanStack Start (`apps/web`), also follow the
 verification steps in [.claude/rules/web.md](.claude/rules/web.md) and [apps/web/CLAUDE.md](apps/web/CLAUDE.md).
 
-A "should we use X?" question about a library, tool or platform API goes to the `researcher` agent (`/research`): it
-answers with a recommendation in a [research note](.claude/rules/docs.md#research-notes) and leaves any decision change
-to the owner.
+Answer a "should we use X?" question about a library, tool or platform API from current sources, not recall. When the
+owner wants the answer kept, the `researcher` agent (`/research`) writes it as a
+[research note](.claude/rules/docs.md#research-notes).
 
 ## Commands
 
