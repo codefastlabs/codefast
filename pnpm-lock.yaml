@@ -357,8 +357,8 @@ catalogs:
       specifier: ^18.3.0
       version: 18.3.0
     mermaid:
-      specifier: ^12.3.0
-      version: 12.3.0
+      specifier: ^12.4.1
+      version: 12.4.1
     nitro:
       specifier: 3.0.261029-rc
       version: 3.0.261029-rc
@@ -573,7 +573,7 @@ importers:
         version: 18.3.0
       mermaid:
         specifier: 'catalog:'
-        version: 12.3.0
+        version: 12.4.1
       nitro:
         specifier: 'catalog:'
         version: 3.0.261029-rc
@@ -5473,8 +5473,8 @@ packages:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
 
-  mermaid@12.3.0:
-    resolution: {integrity: sha512-4113TdXeLAsMruJ79OpFL5O8+LTFXhQqZ260rF3tgUmiNAtRm4Uume04I+65PRN6yZ69J4f8rVYWW8zRk65UYw==}
+  mermaid@12.4.1:
+    resolution: {integrity: sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==}
     engines: {node: '>=22.12.0'}
 
   micromark-util-character@2.1.1:
@@ -10178,7 +10178,7 @@ snapshots:
 
   merge2@1.4.1: {}
 
-  mermaid@12.3.0:
+  mermaid@12.4.1:
     dependencies:
       '@braintree/sanitize-url': 7.1.2
       '@iconify/utils': 3.1.7
