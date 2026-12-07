@@ -417,8 +417,8 @@ catalogs:
       specifier: ^2.0.8
       version: 2.0.8
     tailwind-merge:
-      specifier: ^3.7.1
-      version: 3.7.1
+      specifier: ^3.7.3
+      version: 3.7.3
     tailwind-variants:
       specifier: ^4.1.0
       version: 4.1.0
@@ -722,7 +722,7 @@ importers:
         version: 0.5.2
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.3
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
@@ -1158,7 +1158,7 @@ importers:
         version: 0.5.2
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.3
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -5963,8 +5963,8 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  tailwind-merge@3.7.1:
-    resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwind-variants@4.1.0:
     resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
@@ -10809,7 +10809,7 @@ snapshots:
     dependencies:
       has-flag: 4.0.0
 
-  tailwind-merge@3.7.1: {}
+  tailwind-merge@3.7.3: {}
 
   tailwind-variants@4.1.0: {}
 

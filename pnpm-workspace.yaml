@@ -111,7 +111,7 @@ catalog:
   shiki: ^4.6.0
   simple-git-hooks: ^2.14.0
   sonner: ^2.0.8
-  tailwind-merge: ^3.7.1
+  tailwind-merge: ^3.7.3
   tailwind-variants: ^4.1.0
   tailwindcss: ^4.3.5
   tinybench: ^6.2.4
