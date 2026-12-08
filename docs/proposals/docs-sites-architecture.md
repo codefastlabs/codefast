@@ -30,8 +30,11 @@ packages/<pkg>/
   docs/                    authored site content, versioned with the package
     index.mdx              the package site's home page
     meta.json              page order for this folder
-    <section>/meta.json
-    <section>/<page>.mdx   thin MDX: prose plus declared tags only
+    guides/                the Guides tab, one folder per Diátaxis kind, each with its meta.json
+      tutorials/<page>.mdx
+      how-to/<page>.mdx
+      explanation/<page>.mdx
+    examples/<page>.mdx    one page per Node example (di): prose around the example's code and captured output
     demos/<name>.tsx       browser demos the pages name (ui, tv, theme, tracking)
   examples/                Node examples the pages name (di), each with its captured output beside it
 internal/
@@ -83,6 +86,9 @@ From [mdx-docs-on-tanstack-start.md](../research/mdx-docs-on-tanstack-start.md),
   a regex.
 - A package's home page is `docs/index.mdx` with home tags, not a page in its app, so the home is versioned with the
   package and deployed from the same tag as the rest of `docs/`; its interactive parts are demos in `docs/demos/`.
+- Each site's tabs are Overview (the home), Guides, one reference tab of its own (Components for ui, Examples for di,
+  Commands for cli, Presets for typescript-config), API for packages with a runtime API, and Benchmarks where a
+  benchmark exists. Shown code names its file and a `#region`, never line numbers.
 - Information architecture follows Diátaxis ([docs-authoring-format.md](../research/docs-authoring-format.md)); a folder
   exists only once its first page does.
 
@@ -103,7 +109,8 @@ From [tanstack-start-docs-sites.md](../research/tanstack-start-docs-sites.md) an
   ([live-code-and-demos.md](../research/live-code-and-demos.md)). A below-the-fold demo may use `<Hydrate>`, which is
   experimental, only after it is tested under the appearance provider.
 - Each site links to the GitHub files its package has (README, DECISIONS, ARCHITECTURE, spec, CHANGELOG, RESULTS) from
-  one "On GitHub" shell part, listed in site config; the version badge links to the CHANGELOG there.
+  one "On GitHub" shell part, listed in site config. Those links point at the deployed release tag, so they match the
+  pages; "Edit on GitHub" points at `main`, and the version badge links to the CHANGELOG there.
 
 ## Generated content
 

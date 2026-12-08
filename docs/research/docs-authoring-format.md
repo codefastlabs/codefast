@@ -110,18 +110,18 @@ doing), how-to guides (applying a skill), reference (applying knowledge) and exp
 explanation covers "design decisions, historical reasons, technical constraints" and alternatives [docs]. Adoption is
 incremental: "you should [not] create empty structures … Don't do that" [docs].
 
-| Diátaxis quadrant | Lineage zone | Home                                                                                    |
-| ----------------- | ------------ | --------------------------------------------------------------------------------------- |
-| Tutorial          | Site         | `packages/<pkg>/docs/tutorials/*.mdx`; code from `docs/demos/` (browser) or `examples/` |
-| How-to guide      | Site         | `packages/<pkg>/docs/how-to/*.mdx`; code from `docs/demos/` (browser) or `examples/`    |
-| Reference         | Source       | `spec/` in the repo, linked on GitHub; never restated in `docs/`                        |
-| Reference (API)   | Generated    | Produced from `.d.ts`/TSDoc by a command                                                |
-| Explanation (why) | Source       | `DECISIONS.md` in the repo, linked on GitHub                                            |
-| Explanation (how) | Derived      | `ARCHITECTURE.md`, linked on GitHub                                                     |
-| Explanation       | Site         | `packages/<pkg>/docs/explanation/*.mdx`, only for concepts neither of the above owns    |
-| Site home         | Site         | `packages/<pkg>/docs/index.mdx`                                                         |
-| Package landing   | Derived      | `README.md` at the package root (npm requires it there), linked on GitHub               |
-| Release notes     | Generated    | `CHANGELOG.md`, `RESULTS.md` — outside the four quadrants, linked on GitHub             |
+| Diátaxis quadrant | Lineage zone | Home                                                                                           |
+| ----------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| Tutorial          | Site         | `packages/<pkg>/docs/guides/tutorials/*.mdx`; code from `docs/demos/` (browser) or `examples/` |
+| How-to guide      | Site         | `packages/<pkg>/docs/guides/how-to/*.mdx`; code from `docs/demos/` (browser) or `examples/`    |
+| Reference         | Source       | `spec/` in the repo, linked on GitHub; never restated in `docs/`                               |
+| Reference (API)   | Generated    | Produced from `.d.ts`/TSDoc by a command                                                       |
+| Explanation (why) | Source       | `DECISIONS.md` in the repo, linked on GitHub                                                   |
+| Explanation (how) | Derived      | `ARCHITECTURE.md`, linked on GitHub                                                            |
+| Explanation       | Site         | `packages/<pkg>/docs/guides/explanation/*.mdx`, only for concepts neither of the above owns    |
+| Site home         | Site         | `packages/<pkg>/docs/index.mdx`                                                                |
+| Package landing   | Derived      | `README.md` at the package root (npm requires it there), linked on GitHub                      |
+| Release notes     | Generated    | `CHANGELOG.md`, `RESULTS.md` — outside the four quadrants, linked on GitHub                    |
 
 The site reads `packages/<pkg>/docs/` and nothing else: by the owner's decision, `README.md`, `CHANGELOG.md`,
 `DECISIONS.md`, `ARCHITECTURE.md` and `spec/` are not rendered on the site, because GitHub already shows them; the site
