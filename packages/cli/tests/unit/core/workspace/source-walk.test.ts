@@ -58,6 +58,16 @@ describe("walkSourceFiles", () => {
     expect(found).toEqual([path.normalize(path.join(root, "src", "button.tsx"))]);
   });
 
+  it("judges a file root by the predicate alone", () => {
+    const root = path.join(path.sep, "repo");
+    const source = path.join(root, "src", "button.tsx");
+    const readme = path.join(root, "readme.md");
+    const fs = createWalkFilesystem([source, readme]);
+
+    expect(walkSourceFiles(source, fs)).toEqual([source]);
+    expect(walkSourceFiles(readme, fs)).toEqual([]);
+  });
+
   it("walks a root that is itself a checkout", () => {
     const root = path.join(path.sep, "worktree");
     const fs = createWalkFilesystem([path.join(root, ".git"), path.join(root, "src", "button.tsx")]);
