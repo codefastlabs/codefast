@@ -85,13 +85,23 @@ export async function mergeLiveIndexes(
   return merged;
 }
 
+const INDEX_HTML_SUFFIX = "/index.html";
+
 /**
  * A page URL as the manifest writes it: Pagefind indexes `…/index.html`, so its URLs end in `/` (or `index.html`).
  */
 export function normalizePageUrl(url: string): string {
-  const path = url.replace(/(?:\/index\.html|\/+)$/, "");
+  let end = url.length;
 
-  return path === "" ? "/" : path;
+  if (url.endsWith(INDEX_HTML_SUFFIX)) {
+    end -= INDEX_HTML_SUFFIX.length;
+  } else {
+    while (end > 0 && url[end - 1] === "/") {
+      end -= 1;
+    }
+  }
+
+  return end === 0 ? "/" : url.slice(0, end);
 }
 
 /**
