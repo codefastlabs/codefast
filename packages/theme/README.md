@@ -169,38 +169,17 @@ Nothing to configure — it works with the default `localStorage` persistence.
 
 ## Sharing the preference across subdomains
 
-`localStorage`, the `BroadcastChannel` and the `storage` event stop at the origin. To share one preference across
-`*.example.com`, pass the same cookie `storage` to the provider and the script
-([why](./DECISIONS.md#the-preference-may-live-in-a-shared-first-party-cookie)):
+`localStorage` stops at the origin. To share one preference across `*.example.com`, pass the same cookie `storage` to
+the provider and the script; the cookie holds only `light` or `dark`, and choosing `automatic` deletes it. How it is
+written, read and kept in sync across tabs:
+[the decision](./DECISIONS.md#the-preference-may-live-in-a-shared-first-party-cookie) and the `AppearanceStorage` TSDoc.
 
 ```tsx
-import type { AppearanceStorage } from "@codefast/theme";
-
-const storage: AppearanceStorage = {
-  type: "cookie",
-  name: "ui-appearance",
-  domain: "example.com",
-  maxAgeDays: 400,
-  legacyLocalStorageKey: "ui-appearance",
-};
+const storage: AppearanceStorage = { type: "cookie", name: "ui-appearance", domain: "example.com", maxAgeDays: 400 };
 
 <AppearanceScript storage={storage} />;
 <AppearanceProvider storage={storage}>{children}</AppearanceProvider>;
 ```
-
-- The cookie holds only `light` or `dark`; choosing `automatic` deletes it, so keep the `appearance` fallback at
-  `automatic`.
-- It is written `Path=/; SameSite=Lax`, plus `Secure` on HTTPS, and `Domain` only when the page's host is `domain` or
-  sits under it — preview hosts and `localhost` get a host-only cookie.
-- `legacyLocalStorageKey` is read only when the cookie is absent, so visitors keep an earlier `localStorage` choice;
-  every write removes it. A cookie that is present decides alone, even when its value is not one the provider accepts.
-- Tabs on other subdomains catch up on the Cookie Store `change` event where the browser has it, and whenever they
-  become visible. They act only on a cookie value they have not seen, so a `persistAppearance` that never writes the
-  cookie is never overridden by it, and a cookie deleted while the page is open reads as `automatic`.
-- The cookie name must match `/^[A-Za-z0-9_-]+$/`; a malformed name, domain or `maxAgeDays` throws a `TypeError` on
-  render.
-
-`{ type: "local-storage", key }` is the long form of `storageKey`.
 
 ## Custom persistence
 

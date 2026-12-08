@@ -172,29 +172,11 @@ export function useAppConsent() {
 
 ### Sharing the decision across subdomains
 
-`createConsentRuntime` stores the record in `localStorage` under `storageKey` unless you pass `storage`. To share one
-decision across every subdomain of a site, pass a cookie storage, and set `maxDecisionAgeDays` so an old decision is
-asked again ([spec-consent](./spec/spec-consent.md#the-consent-record-and-storage)):
-
-```ts
-import { createConsentRuntime } from "@codefast/tracking/client/consent-runtime";
-import { createCookieConsentStorage } from "@codefast/tracking/client/cookie-consent-storage";
-
-export const consentRuntime = createConsentRuntime({
-  config: { ...consentConfig, maxDecisionAgeDays: 180 },
-  resolveInitialConsent: () => resolveVisitorConsent(),
-  storage: createCookieConsentStorage({
-    cookieName: "my-app-consent",
-    domain: "example.com", // host-only on any other host, e.g. preview deployments
-    legacyLocalStorageKey: consentConfig.storageKey, // read while visitors migrate
-    maxAgeDays: 180,
-  }),
-});
-```
-
-`parseConsentCookieValue` and `encodeConsentCookieValue` read and write the same cookie value on a server. The
-`GtagConsentBootstrap` reads only `localStorage`, so a site that keeps the record in a cookie loads gtag.js once
-analytics is granted instead of mounting it.
+`createConsentRuntime` keeps the record in `localStorage` unless you pass `storage`: give it
+`createCookieConsentStorage({ cookieName, domain, maxAgeDays })` (`@codefast/tracking/client/cookie-consent-storage`) to
+share one decision across subdomains, and set `maxDecisionAgeDays` so an old decision is asked again
+([spec-consent](./spec/spec-consent.md#the-consent-record-and-storage)). `GtagConsentBootstrap` reads only
+`localStorage`, so such a site loads gtag.js once analytics is granted instead.
 
 ## The ISR lane
 
