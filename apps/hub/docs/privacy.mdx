@@ -1,0 +1,32 @@
+---
+title: Privacy
+description: What the Codefast sites store in your browser, why, and for how long.
+---
+
+Every codefastlabs.com site stores the same few preferences, and counts page views only as your choice and your region
+allow.
+
+## Preferences we store
+
+| Name                            | Where           | Lifetime                        | Purpose                                                   |
+| ------------------------------- | --------------- | ------------------------------- | --------------------------------------------------------- |
+| `codefast-appearance`           | Cookie          | 400 days; removed for Automatic | Your light or dark choice, shared by every Codefast site. |
+| `codefast-consent`              | Cookie          | 180 days from your choice       | Your analytics choice, shared by every Codefast site.     |
+| `codefast-initial-consent`      | Session storage | Until the tab closes            | Your region's default, so it is looked up once a session. |
+| `codefast-preferences-reissued` | Session storage | Until the tab closes            | Marks that the cookies above were refreshed this session. |
+| `codefast-package-manager`      | Local storage   | Until you clear it              | The package manager the install tabs show.                |
+
+The two cookies are set for codefastlabs.com, so a choice made on one site applies on all of them. Each site's server
+sets them again once a session, so browsers that shorten script-set cookies keep them for their stated lifetime. The
+server reads nothing else from them.
+
+## Analytics
+
+<Callout title="Nothing counts before it may">
+  Where the law asks for consent first, nothing loads until you accept. Elsewhere, counting starts unless you decline.
+</Callout>
+
+When analytics is allowed, the sites load Google Analytics 4 and Vercel Web Analytics to count page views. Google
+Analytics sets `_ga` cookies; declining removes them. Vercel Web Analytics sets no cookies.
+
+Change your choice any time from **Privacy choices** in the footer.
