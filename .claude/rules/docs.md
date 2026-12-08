@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*.md"
+  - "**/*.mdx"
   - ".changeset/**"
 ---
 
@@ -13,10 +14,15 @@ how to use it, what changed. Each layer derives from the one above it and never 
 | --------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
 | Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | Anyone, in the change that alters it; the owner reviews |
 | Derived   | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, examples, agents | Agents may edit, in the change that alters the subject  |
+| Site      | `packages/<pkg>/docs/` — site home, tutorials, how-to, explanation  | Agents may edit, in the change that alters the subject  |
 | Generated | `CHANGELOG.md`, `RESULTS.md`, any list a command can produce        | A command, never by hand                                |
 | Research  | `docs/research/*.md`                                                | The `researcher` agent; the owner acts on the verdict   |
 | Scratch   | PR description, commit body                                         | Anyone; never rendered, never cited                     |
 
+- The docs sites take authored pages only from `packages/<pkg>/docs/`, and generated data (API reference, captured
+  output, benchmark results) only through the generator that owns it. `README.md`, `CHANGELOG.md`, `DECISIONS.md`,
+  `ARCHITECTURE.md`, `spec/` and benchmark `RESULTS.md` stay on GitHub, and a site or `docs/` page links to them there,
+  never copies them.
 - One fact, one home: link to it, never restate it. A finding from a session goes in the PR, not a doc — unless it
   answers an adoption question, which is a [research note](#research-notes).
 - No history in a living doc (`used to`, `no longer`, `previously`, dated notes) — git keeps it.
