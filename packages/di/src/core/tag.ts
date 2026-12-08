@@ -92,7 +92,7 @@ function internKeyFor(value: unknown): unknown {
  * @example
  * ```ts
  * const Region = tag<"eu" | "us">("di:region");
- * container.bind(Storage).to(S3).whenTagged(Region.of("eu"));
+ * container.bind(Storage).whenTagged(Region.of("eu")).to(S3);
  * container.resolve(Storage, { tag: Region.of("eu") });
  * ```
  *
