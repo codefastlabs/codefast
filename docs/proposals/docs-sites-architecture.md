@@ -12,9 +12,9 @@ under [docs/research](../research); a fact lives there, and this page links to i
 - **One owner per concern.** Each package below owns one job; changing a renderer, a highlighter or a tag touches that
   package and nothing else.
 - **Authored pages come only from `packages/<pkg>/docs/`.** `README.md`, `CHANGELOG.md`, `DECISIONS.md`,
-  `ARCHITECTURE.md`, `spec/` and benchmark `RESULTS.md` stay on GitHub, and the sites link to them there
-  ([docs rule](../../.claude/rules/docs.md)). Generated data (API reference, captured output, benchmark results) reaches
-  a site only through the generator that owns it.
+  `ARCHITECTURE.md` and `spec/` stay on GitHub, and the sites link to them there
+  ([docs rule](../../.claude/rules/docs.md)). Generated data (API reference, captured output) reaches a site only
+  through the generator that owns it.
 - **Shown code is checked code.** Every snippet, demo and captured output comes from a real file that `tsc`, `oxlint` or
   a test covers; a page names it and never inlines it.
 - **Official paths only.** Each library is used the way its own docs describe, on the stack the owner fixed: TanStack
@@ -55,7 +55,7 @@ apps/
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `packages/<pkg>/docs/`  | The package site's home and its user-facing pages (Diátaxis tutorials, how-to guides, and explanation no `DECISIONS.md` or `ARCHITECTURE.md` owns), `meta.json` order, browser demos                                                  | Restate a decision, a spec or the API; hold code inside MDX    |
 | `internal/docs-content` | The tag vocabulary (Zod schemas), the remark guard, `@mdx-js/rollup` setup, Shiki at build time, `github-slugger` ids, TOC, nav tree from `meta.json`, Markdown out for `llms.txt`, search metadata                                   | Import React components; know which site it runs in            |
-| `internal/docs-shell`   | Layout and chrome from the design, one React component per vocabulary tag, the generated API page type, the benchmark adapter, head/canonical helpers, the prerender config factory, the post-build page check, site decisions        | Parse content; hold package-specific text                      |
+| `internal/docs-shell`   | Layout and chrome from the design, one React component per vocabulary tag, the generated API page type, head/canonical helpers, the prerender config factory, the post-build page check, site decisions                               | Parse content; hold package-specific text                      |
 | `internal/docs-api`     | Reading each `package.json#exports` `types` target from `dist/` with TypeScript 7's type-server API into JSON during a site build                                                                                                     | Run inside `@codefast/cli`; pull in a second TypeScript        |
 | `internal/docs-capture` | Running examples and CLI commands and writing their output beside them; writing the cli command reference from `describeCommands()` and the typescript-config preset reference from the preset JSON files; failing `--check` on drift | Normalize nondeterministic output; that is fixed in the source |
 | `apps/<site>`           | Its routes, site config (package, domain, which GitHub files it links to), Vercel project; the hub also its own pages                                                                                                                 | Read markdown outside `docs/`; define tags or styles           |
@@ -87,8 +87,8 @@ From [mdx-docs-on-tanstack-start.md](../research/mdx-docs-on-tanstack-start.md),
 - A package's home page is `docs/index.mdx` with home tags, not a page in its app, so the home is versioned with the
   package and deployed from the same tag as the rest of `docs/`; its interactive parts are demos in `docs/demos/`.
 - Each site's tabs are Overview (the home), Guides, one reference tab of its own (Components for ui, Examples for di,
-  Commands for cli, Presets for typescript-config), API for packages with a runtime API, and Benchmarks where a
-  benchmark exists. Shown code names its file and a `#region`, never line numbers.
+  Commands for cli, Presets for typescript-config), and API for packages with a runtime API. Shown code names its file
+  and a `#region`, never line numbers.
 - Information architecture follows Diátaxis ([docs-authoring-format.md](../research/docs-authoring-format.md)); a folder
   exists only once its first page does.
 
@@ -108,9 +108,9 @@ From [tanstack-start-docs-sites.md](../research/tanstack-start-docs-sites.md) an
 - Demos render as real components with their source shown from the same file
   ([live-code-and-demos.md](../research/live-code-and-demos.md)). A below-the-fold demo may use `<Hydrate>`, which is
   experimental, only after it is tested under the appearance provider.
-- Each site links to the GitHub files its package has (README, DECISIONS, ARCHITECTURE, spec, CHANGELOG, RESULTS) from
-  one "On GitHub" shell part, listed in site config. Those links point at the deployed release tag, so they match the
-  pages; "Edit on GitHub" points at `main`, and the version badge links to the CHANGELOG there.
+- Each site links to the GitHub files its package has (README, DECISIONS, ARCHITECTURE, spec, CHANGELOG) from one "On
+  GitHub" shell part, listed in site config. Those links point at the deployed release tag, so they match the pages;
+  "Edit on GitHub" points at `main`, and the version badge links to the CHANGELOG there.
 
 ## Generated content
 
@@ -130,8 +130,6 @@ From [tanstack-start-docs-sites.md](../research/tanstack-start-docs-sites.md) an
   `display`, and the resolved options merged along `extends`, with `library-build` shown as the overlay on `library`.
   `tsc --showConfig` is not the source: TypeScript 7.0.2 drops `next.json`'s `plugins`, adds implied options and
   lowercases values.
-- **Benchmarks:** the sites read structured result data, never `RESULTS.md`. Its format belongs to the benchmark rework,
-  and the sites take it through the shell's adapter. Charts use `@codefast/ui`'s `Chart`.
 
 ## Shared preferences across subdomains
 
@@ -227,6 +225,8 @@ on its own with a changeset and not part of this proposal.
   research notes.
 - `@codefast/ui`'s `Chart` moving to TanStack Charts is a separate ui change.
 - TanStack Hotkeys waits until there are shortcuts beyond ⌘K.
+- Benchmark pages: no site shows benchmark results until the benchmark rework settles what it publishes; a Benchmarks
+  tab for `di` and `tv` is then a proposal of its own.
 
 ## Open questions
 
