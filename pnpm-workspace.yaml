@@ -135,3 +135,13 @@ catalogMode: strict
 # canary releases and pinned deps age past it without needing
 # minimumReleaseAgeExclude entries.
 minimumReleaseAge: 60
+
+permissions:
+  "@tanstack/devtools-vite":
+    skills: true
+  "@tanstack/react-router":
+    skills: true
+  "@tanstack/react-start":
+    skills: true
+  "@tanstack/react-table":
+    skills: true
