@@ -44,9 +44,11 @@ that way.
 
 ## Client runtime state
 
-- **Consent storage** is `localStorage`, keyed by `ConsentConfig.storageKey`, falling back to memory when storage is
-  blocked. `load()` parses and validates at most once per raw value, so per-event gates and per-render snapshots read
-  memory. Cross-tab saves arrive through the `storage` event.
+- **Consent storage** is `localStorage`, keyed by `ConsentConfig.storageKey`, unless the runtime is given another
+  storage such as the cookie storage shared across subdomains; either falls back to memory when the store is blocked.
+  `load()` parses and validates at most once per raw value, so per-event gates and per-render snapshots read memory.
+  Cross-tab saves arrive through the `storage` event, or for the cookie through Cookie Store `change` events and a
+  re-read on `visibilitychange`.
 - **The initial-consent store** caches the resolved region default in `sessionStorage` and retries a failed resolve on
   `visibilitychange`, `pageshow` and `online`.
 - **`createConsentRuntime`** composes one storage, one initial-consent store and one effective-consent reader from a
