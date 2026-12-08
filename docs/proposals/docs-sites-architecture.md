@@ -157,6 +157,9 @@ host-only fallback on preview hosts.
 - The consent banner states that the choice covers every `codefastlabs.com` site, so a new package site asks no one
   again. A wording change bumps `noticeVersion` and asks no one; a new purpose, controller or analytics vendor bumps
   `policyVersion` and asks everyone again. GPC never prompts.
+- Both analytics destinations wait for consent where the region asks for it first: Vercel Analytics keeps
+  `consentRequirement: "required"`, and GA4 runs in basic Consent Mode, so `docs-shell` calls `loadGtagScript` only
+  after analytics is granted and never mounts the gtag bootstrap, which always loads the tag.
 
 ## Search
 
