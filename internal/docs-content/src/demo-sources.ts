@@ -28,6 +28,11 @@ export function readDemoSource(demosDir: string, name: string): string {
 }
 
 /**
+ * The language demo sources are fenced and highlighted as: the only code a page can show.
+ */
+export const DEMO_SOURCE_LANG = "tsx";
+
+/**
  * Resolves a demo name to its file.
  */
 export function demoFile(demosDir: string, name: string): string {
@@ -61,7 +66,7 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
         element.attributes.push({ name: "path", type: "mdxJsxAttribute", value: shown });
       }
 
-      const fence: Code = { lang: "tsx", meta: null, type: "code", value: code };
+      const fence: Code = { lang: DEMO_SOURCE_LANG, meta: null, type: "code", value: code };
 
       element.children = [fence];
     });

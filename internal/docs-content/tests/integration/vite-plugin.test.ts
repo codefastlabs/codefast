@@ -42,7 +42,7 @@ async function buildSite(files: Readonly<Record<string, string>>): Promise<Array
 }
 
 /**
- * A real Vite build with MDX and Shiki takes seconds; under a parallel turbo run it can pass the 5 s default.
+ * A real Vite build with MDX and Shiki; on a loaded CI runner it can pass the 5 s default.
  */
 const BUILD_TIMEOUT_MS = 30_000;
 

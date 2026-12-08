@@ -8,7 +8,7 @@ import type { Plugin, ViteDevServer } from "vite";
 
 import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocsCollection } from "#collect";
-import { demoFile, remarkDemoSources } from "#demo-sources";
+import { DEMO_SOURCE_LANG, demoFile, remarkDemoSources } from "#demo-sources";
 import { remarkDocsGuard } from "#guard";
 import { remarkHeadingIds } from "#headings";
 import { pageToMarkdown } from "#markdown";
@@ -76,7 +76,8 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
   const mdxPlugin = mdx({
     include: [path.join(docsDir, "**/*.mdx")],
-    rehypePlugins: [[rehypeShiki, { defaultColor: "light", themes: SHIKI_THEMES }]],
+    // Only the demo language: without `langs`, Shiki loads every bundled grammar on each build.
+    rehypePlugins: [[rehypeShiki, { defaultColor: "light", langs: [DEMO_SOURCE_LANG], themes: SHIKI_THEMES }]],
     remarkPlugins: [
       remarkFrontmatter,
       remarkGfm,
@@ -115,7 +116,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
           collection.pages.map((page) => [page.slug, pageToMarkdown(page, { demosDir })]),
         );
 
-        return `export const markdown = ${JSON.stringify(markdown)};`;
+        return `export const markdown = ${jsLiteral(markdown)};`;
       }
 
       return undefined;
@@ -180,12 +181,10 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 }
 
 function pagesModule(collection: DocsCollection, demosDir: string): string {
-  const pageEntries = collection.pages.map(
-    (page) => `${JSON.stringify(page.slug)}: () => import(${JSON.stringify(page.file)})`,
-  );
+  const pageEntries = collection.pages.map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
   const demoEntries = [...collection.demoNames]
     .toSorted()
-    .map((name) => `${JSON.stringify(name)}: () => import(${JSON.stringify(demoFile(demosDir, name))})`);
+    .map((name) => `${jsLiteral(name)}: () => import(${jsLiteral(demoFile(demosDir, name))})`);
   const manifest = {
     pages: collection.pages.map((page) => ({
       demos: page.demos,
@@ -203,6 +202,21 @@ function pagesModule(collection: DocsCollection, demosDir: string): string {
   return [
     `export const pages = {${pageEntries.join(",")}};`,
     `export const demos = {${demoEntries.join(",")}};`,
-    `export const manifest = ${JSON.stringify(manifest)};`,
+    `export const manifest = ${jsLiteral(manifest)};`,
   ].join("\n");
+}
+
+const UNSAFE_IN_SCRIPT: Readonly<Record<string, string>> = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+/**
+ * A value as a JavaScript literal for generated module code, with `<`, `>` and the line separators escaped, so no file
+ * name or page text can close a surrounding tag or break the statement.
+ */
+function jsLiteral(value: unknown): string {
+  return JSON.stringify(value).replaceAll(/[<>\u2028\u2029]/g, (character) => UNSAFE_IN_SCRIPT[character] ?? character);
 }
