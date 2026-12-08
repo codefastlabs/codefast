@@ -757,9 +757,6 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
     devDependencies:
       '@codefast/typescript-config':
         specifier: workspace:*

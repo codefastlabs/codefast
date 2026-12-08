@@ -1,38 +1,58 @@
 /**
- * Button config and prop selections for the `create-tv` scenarios.
+ * Compound-variant button config and prop selections for the `complex` scenarios.
  */
 
-export const buttonVariants = {
+export const config = {
   base: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background select-none cursor-pointer antialiased transform-gpu",
+  compoundVariants: [
+    {
+      class: "text-lg font-bold shadow-lg transform scale-105",
+      size: "lg",
+      variant: "destructive",
+    },
+    {
+      class: "cursor-not-allowed grayscale",
+      disabled: true,
+      loading: true,
+    },
+    {
+      class: "bg-linear-to-r from-blue-500 to-purple-600 text-white shadow-xl",
+      size: "xl",
+      variant: "gradient",
+    },
+    {
+      class: "border-2 border-dashed animate-pulse",
+      loading: true,
+      variant: "outline",
+    },
+    {
+      class: "rounded-full px-6",
+      rounded: "full",
+      size: ["sm", "default", "lg"],
+    },
+    {
+      class: "backdrop-blur-sm bg-white/10",
+      glass: true,
+      variant: ["ghost", "secondary"],
+    },
+  ],
   defaultVariants: {
-    animation: "none",
-    elevation: "none",
-    fullWidth: false,
+    disabled: false,
+    glass: false,
     loading: false,
     rounded: "md",
+    shadow: "none",
     size: "default",
     variant: "default",
   },
   variants: {
-    animation: {
-      bounce: "hover:animate-bounce",
-      fade: "hover:opacity-80 transition-opacity",
-      none: "",
-      pulse: "animate-pulse",
-      scale: "hover:scale-105 transition-transform",
-      shake: "hover:animate-wiggle",
-      spin: "animate-spin",
-    },
-    elevation: {
-      lg: "shadow-lg hover:shadow-xl transition-shadow",
-      md: "shadow-md hover:shadow-lg transition-shadow",
-      none: "",
-      sm: "shadow-sm hover:shadow-md transition-shadow",
-      xl: "shadow-xl hover:shadow-2xl transition-shadow",
-    },
-    fullWidth: {
+    disabled: {
       false: "",
-      true: "w-full",
+      true: "opacity-50 pointer-events-none cursor-not-allowed",
+    },
+    glass: {
+      false: "",
+      true: "backdrop-blur-md bg-white/20 border border-white/30",
     },
     loading: {
       false: "",
@@ -47,6 +67,16 @@ export const buttonVariants = {
       none: "rounded-none",
       sm: "rounded-sm",
       xl: "rounded-xl",
+    },
+    shadow: {
+      "2xl": "shadow-2xl",
+      colored: "shadow-lg shadow-primary/25",
+      inner: "shadow-inner",
+      lg: "shadow-lg",
+      md: "shadow-md",
+      none: "",
+      sm: "shadow-sm",
+      xl: "shadow-xl",
     },
     size: {
       "2xl": "h-14 px-12 py-5 text-xl min-w-14 gap-3",
@@ -68,15 +98,12 @@ export const buttonVariants = {
       destructive:
         "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80 focus:bg-destructive/90 focus:ring-destructive/20",
       ghost: "hover:bg-accent hover:text-accent-foreground active:bg-accent/80 focus:bg-accent focus:ring-accent/20",
-      glass: "backdrop-blur-md bg-white/20 border border-white/30 text-white hover:bg-white/30 focus:ring-white/20",
       gradient:
         "bg-linear-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 active:from-purple-700 active:to-pink-700 focus:ring-purple-500/20",
       "gradient-blue":
         "bg-linear-to-r from-blue-500 to-cyan-500 text-white hover:from-blue-600 hover:to-cyan-600 focus:ring-blue-500/20",
       "gradient-green":
         "bg-linear-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 focus:ring-green-500/20",
-      "gradient-orange":
-        "bg-linear-to-r from-orange-500 to-red-500 text-white hover:from-orange-600 hover:to-red-600 focus:ring-orange-500/20",
       info: "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 focus:bg-blue-700 focus:ring-blue-500/20",
       light:
         "bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 active:bg-gray-100 focus:bg-gray-50 focus:ring-gray-500/20",
@@ -93,20 +120,19 @@ export const buttonVariants = {
   },
 };
 
-export const simpleTestProps = [
+export const calls = [
   {},
-  { variant: "destructive" },
-  { size: "lg" },
-  { className: "custom-class", size: "sm", variant: "outline" },
-  { size: "icon", variant: "ghost" },
-  { className: "custom-class", variant: "link" },
-  { elevation: "xl", rounded: "full", size: "xl", variant: "success" },
-  { animation: "pulse", fullWidth: true, size: "xs", variant: "warning" },
-  { elevation: "lg", loading: true, rounded: "2xl", variant: "info" },
-  { animation: "scale", elevation: "md", size: "2xl", variant: "gradient" },
-  { fullWidth: false, rounded: "3xl", variant: "gradient-blue" },
-  { animation: "bounce", size: "icon-xl", variant: "dark" },
-  { elevation: "sm", loading: false, variant: "gradient-green" },
-  { animation: "fade", rounded: "xl", size: "icon-xs", variant: "glass" },
-  { elevation: "none", fullWidth: true, variant: "gradient-orange" },
+  { size: "lg", variant: "destructive" },
+  { disabled: true, loading: true },
+  { disabled: false, size: "sm", variant: "outline" },
+  { loading: true, size: "icon", variant: "ghost" },
+  { className: "custom-class", disabled: true, variant: "link" },
+  { rounded: "2xl", shadow: "xl", size: "xl", variant: "gradient" },
+  { glass: true, size: "xs", variant: "success" },
+  { loading: true, shadow: "colored", variant: "outline" },
+  { rounded: "full", size: "2xl", variant: "gradient-blue" },
+  { glass: true, shadow: "lg", variant: "warning" },
+  { rounded: "3xl", size: "icon-xl", variant: "dark" },
+  { disabled: false, shadow: "2xl", variant: "gradient-green" },
+  { loading: false, size: "icon-xs", variant: "light" },
 ];

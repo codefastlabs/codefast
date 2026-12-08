@@ -20,14 +20,18 @@ pnpm --filter @benchmark/tv-next bench --save          # rewrite results.json an
 
 ## What it measures
 
-Every row is declared once in [`src/scenarios.ts`](./src/scenarios.ts) as a workload — a configuration and the calls one
-pass renders — and [`src/library.ts`](./src/library.ts) turns a workload into the function each library times, so the
-loop is the same code on every side. One timed call renders one pass, with a fresh props object per render as a
-component makes on every render.
+Every row is declared once in [`src/scenarios.ts`](./src/scenarios.ts) as a workload — a configuration from
+[`src/fixtures/`](./src/fixtures) and the calls one pass renders — and [`src/workload.ts`](./src/workload.ts) turns a
+workload into the function each library times, so the loop is the same code on every side. Each library's child entry in
+[`src/libraries/`](./src/libraries) only adapts its API to [`src/library.ts`](./src/library.ts). One timed call renders
+one pass, with a fresh props object per render as a component makes on every render. The suite runs on Node's own type
+stripping, with no loader in the timed process.
 
-The configuration shapes run twice, merging and not, so the cost of the merge reads off the pair. The `render` group
-merges only: it prices what a component library pays on every render — `cn()`, a caller's `className`, a slot's own
-`className`, a long stream of distinct table cells, and a `className` no earlier call passed.
+Rows fall into four groups by where their cost comes from: `flat` and `slots` resolve a configuration, `composition`
+builds one resolver from another (`extends`, and `create-tv`, which renders the `simple` button through the factory so
+the pair prices the factory alone), and `call-site` prices what each render passes in — `cn()`, a caller's `className`,
+a slot's own `className`, a long stream of distinct table cells, and a `className` no earlier call passed. Configuration
+rows run twice, merging and not, so the cost of the merge reads off the pair; `call-site` rows merge only.
 
 `class-variance-authority` has no slots, no extends and no factory, so it runs the flat rows and `cn` and reads `—` on
 the rest; where a row merges, it calls `tailwind-merge` after `cva()`.

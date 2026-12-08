@@ -2,7 +2,9 @@
  * Pagination slot config with compound slots, and prop selections, for the `compound-slots` scenarios.
  */
 
-export const compoundSlotsVariants = {
+import type { SlotCall } from "#workload";
+
+export const config = {
   compoundSlots: [
     {
       className: "w-6 h-6 text-xs min-w-6 gap-0.5 shadow-sm",
@@ -250,19 +252,19 @@ export const compoundSlotsVariants = {
   },
 };
 
-export const compoundSlotsTestProps = [
-  {},
-  { color: "primary", size: "xs" },
-  { color: "secondary", size: "sm" },
-  { color: "success", size: "md" },
-  { color: "danger", size: "lg" },
-  { disabled: true },
-  { color: "primary", disabled: true, size: "xs" },
-  { color: "danger", disabled: false, size: "lg" },
-  { color: "warning", rounded: "full", shadow: "xl", size: "xl" },
-  { color: "info", glass: true, loading: true, size: "sm" },
-  { color: "gradient", rounded: "none", shadow: "lg" },
-  { glass: true, rounded: "xl", size: "xs" },
-  { color: "success", loading: true, rounded: "sm", shadow: "md" },
-  { color: "primary", disabled: false, glass: true, size: "lg" },
+export const calls: ReadonlyArray<SlotCall> = [
+  { props: {} },
+  { props: { color: "primary", size: "xs" } },
+  { props: { color: "secondary", size: "sm" } },
+  { props: { color: "success", size: "md" } },
+  { props: { color: "danger", size: "lg" } },
+  { props: { disabled: true } },
+  { props: { color: "primary", disabled: true, size: "xs" } },
+  { props: { color: "danger", disabled: false, size: "lg" } },
+  { props: { color: "warning", rounded: "full", shadow: "xl", size: "xl" } },
+  { props: { color: "info", glass: true, loading: true, size: "sm" } },
+  { props: { color: "gradient", rounded: "none", shadow: "lg" } },
+  { props: { glass: true, rounded: "xl", size: "xs" } },
+  { props: { color: "success", loading: true, rounded: "sm", shadow: "md" } },
+  { props: { color: "primary", disabled: false, glass: true, size: "lg" } },
 ];

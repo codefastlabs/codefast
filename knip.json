@@ -16,7 +16,7 @@
       "entry": ["src/*-benches.ts"]
     },
     "benchmarks/tv-next": {
-      "entry": ["src/codefast.ts", "src/tailwind-variants.ts", "src/class-variance-authority.ts"]
+      "entry": ["src/libraries/*.ts"]
     },
     "internal/benchmark-harness": {
       "ignore": ["tests/integration/parent/fixtures/**"],

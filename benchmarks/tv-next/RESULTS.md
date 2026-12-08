@@ -6,7 +6,7 @@ Every ratio is @codefast/tv throughput over the competitor's, so above 1× means
 
 ## Environment
 
-Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 6 rounds · default profile · seed 1856859968
+Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 6 rounds · default profile · seed 1439961958
 
 | Library                  | Version | Role       |
 | ------------------------ | ------- | ---------- |
@@ -18,74 +18,49 @@ Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 6 rounds · default profile 
 
 | Competitor               | Compared | Faster | Slower | Geomean | Median |
 | ------------------------ | -------: | -----: | -----: | ------: | -----: |
-| tailwind-variants        |       22 |     22 |      0 |   2.32× |  2.12× |
-| class-variance-authority |       10 |     10 |      0 |  10.36× |  8.68× |
+| tailwind-variants        |       22 |     21 |      1 |   2.32× |  2.14× |
+| class-variance-authority |       10 |     10 |      0 |  10.30× |  8.68× |
 
 ## Scenarios
 
-### simple
-
-| Scenario             | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
-| -------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| simple-without-merge |               794k |   ±11% |                2.25× |                       3.53× |
-| simple-with-merge    |               794k |   ±12% |                1.77× |                       5.04× |
-
-### complex
+### flat
 
 | Scenario              | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
 | --------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| complex-without-merge |               532k |    ±3% |                3.80× |                      12.32× |
-| complex-with-merge    |               531k |    ±3% |                3.52× |                      13.19× |
+| simple-without-merge  |               791k |   ±10% |                2.23× |                       3.53× |
+| simple-with-merge     |               845k |   ±11% |                1.83× |                       5.10× |
+| complex-without-merge |               556k |   ±13% |                3.89× |                      12.25× |
+| complex-with-merge    |               529k |   ±11% |                3.54× |                      12.77× |
+| extreme-without-merge |               221k |    ±2% |               12.77× |                      63.83× |
+| extreme-with-merge    |               221k |    ±1% |               12.50× |                      66.20× |
 
 ### slots
 
-| Scenario            | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
-| ------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| slots-without-merge |               228k |    ±7% |                1.11× |                           — |
-| slots-with-merge    |               227k |   ±15% |                1.08× |                           — |
-
-### compound-slots
-
 | Scenario                     | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
 | ---------------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| compound-slots-without-merge |               226k |    ±3% |                3.33× |                           — |
-| compound-slots-with-merge    |               226k |    ±6% |                3.35× |                           — |
+| slots-without-merge          |               229k |    ±6% |                1.09× |                           — |
+| slots-with-merge             |               229k |   ±17% |                1.08× |                           — |
+| compound-slots-without-merge |               227k |    ±8% |                3.33× |                           — |
+| compound-slots-with-merge    |               233k |   ±13% |                3.44× |                           — |
+| extreme-slots-without-merge  |               145k |   ±13% |                2.49× |                           — |
+| extreme-slots-with-merge     |               146k |   ±13% |                2.48× |                           — |
+| wide-slots                   |              98.5k |   ±11% |                2.06× |                           — |
 
-### extends
-
-| Scenario              | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
-| --------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| extends-without-merge |               563k |   ±12% |                1.93× |                           — |
-| extends-with-merge    |               563k |    ±3% |                1.92× |                           — |
-
-### create-tv
+### composition
 
 | Scenario                | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
 | ----------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| create-tv-without-merge |               517k |   ±12% |                2.20× |                           — |
-| create-tv-with-merge    |               523k |    ±8% |                1.90× |                           — |
+| extends-without-merge   |               562k |    ±8% |                1.93× |                           — |
+| extends-with-merge      |               557k |    ±4% |                1.91× |                           — |
+| create-tv-without-merge |               794k |   ±10% |                2.23× |                           — |
+| create-tv-with-merge    |               791k |    ±2% |                1.75× |                           — |
 
-### extreme
-
-| Scenario              | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
-| --------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| extreme-without-merge |               221k |    ±3% |               12.80× |                      65.71× |
-| extreme-with-merge    |               219k |    ±3% |               12.16× |                      68.80× |
-
-### extreme-slots
-
-| Scenario                    | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
-| --------------------------- | -----------------: | -----: | -------------------: | --------------------------: |
-| extreme-slots-without-merge |               144k |   ±10% |                2.46× |                           — |
-| extreme-slots-with-merge    |               144k |   ±13% |                2.49× |                           — |
-
-### render
+### call-site
 
 | Scenario     | @codefast/tv ops/s | Spread | vs tailwind-variants | vs class-variance-authority |
 | ------------ | -----------------: | -----: | -------------------: | --------------------------: |
-| cn           |              3.93M |    ±8% |                1.01× |                       3.20× |
-| override     |               737k |   ±13% |                1.98× |                       4.80× |
-| slot-class   |               181k |    ±8% |                1.06× |                           — |
-| data-cells   |               528k |   ±17% |                2.17× |                      20.24× |
-| wide-slots   |              97.5k |    ±7% |                2.08× |                           — |
-| unique-class |              22.3k |    ±8% |                1.12× |                       3.49× |
+| cn           |              3.85M |    ±6% |                0.99× |                       3.15× |
+| override     |               743k |   ±16% |                1.94× |                       4.63× |
+| unique-class |              22.0k |    ±2% |                1.05× |                       3.45× |
+| slot-class   |               183k |   ±11% |                1.06× |                           — |
+| data-cells   |               590k |   ±20% |                2.42× |                      22.47× |

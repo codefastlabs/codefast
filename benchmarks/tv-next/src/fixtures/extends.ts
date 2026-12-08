@@ -2,7 +2,7 @@
  * Base and extension configs, with prop selections, for the `extends` scenarios.
  */
 
-export const extendsBaseVariants = {
+export const base = {
   base: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-all duration-200 select-none cursor-pointer antialiased",
   defaultVariants: {
     rounded: "md",
@@ -35,7 +35,7 @@ export const extendsBaseVariants = {
   },
 };
 
-export const extendsExtensionVariants = {
+export const extension = {
   base: "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ring-offset-background transform-gpu",
   defaultVariants: {
     animation: "none",
@@ -93,7 +93,7 @@ export const extendsExtensionVariants = {
   },
 };
 
-export const extendsTestProps = [
+export const calls = [
   {},
   { variant: "destructive" },
   { size: "lg", variant: "outline" },

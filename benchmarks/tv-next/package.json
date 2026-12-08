@@ -12,13 +12,10 @@
   },
   "type": "module",
   "imports": {
-    "#*": [
-      "./src/*",
-      "./src/*.ts"
-    ]
+    "#*": "./src/*.ts"
   },
   "scripts": {
-    "bench": "node --import tsx/esm src/bench.ts",
+    "bench": "node src/bench.ts",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,8 +23,7 @@
     "@internal/bench": "workspace:*",
     "class-variance-authority": "catalog:",
     "tailwind-merge": "catalog:",
-    "tailwind-variants": "catalog:",
-    "tsx": "catalog:"
+    "tailwind-variants": "catalog:"
   },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",

@@ -16,7 +16,7 @@ turns over several rounds, and a run writes one result file.
    implementation is a builder: it sets up outside the timed loop and returns the function to time, one call per
    operation. A library with no builder for a scenario reads `—` for it.
 3. **A bench entry**, which calls `runSuiteMain(suite)` from `@internal/bench` with the scenarios, the subject, its
-   workspace package and the competitors. Each library names its child entry and the Node arguments it runs under.
+   workspace package and the competitors. Each library names its child entry and any Node arguments it runs under.
 
 [`benchmarks/tv-next`](../../benchmarks/tv-next) is a complete suite.
 

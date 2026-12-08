@@ -3,6 +3,8 @@
  * one safe integer, rendered with a handful of selections.
  */
 
+import type { SlotCall } from "#workload";
+
 const SLOT_COUNT = 16;
 const VARIANT_COUNT = 20;
 
@@ -11,7 +13,7 @@ const slotName = (index: number): string => (index === 0 ? "base" : `part${Strin
 /**
  * The wide configuration, built once so every side defines the same object.
  */
-export const wideSlotsVariants = (() => {
+export const config = (() => {
   const slots: Record<string, string> = {};
   const variants: Record<string, Record<string, Record<string, string>>> = {};
   const compoundVariants: Array<Record<string, unknown>> = [];
@@ -52,7 +54,6 @@ const createSelection = (offset: number): Readonly<Record<string, string>> => {
 /**
  * The selections one timed iteration renders.
  */
-export const wideSlotsTestProps: ReadonlyArray<Readonly<Record<string, string>>> = Array.from(
-  { length: 12 },
-  (_, index) => createSelection(index),
-);
+export const calls: ReadonlyArray<SlotCall> = Array.from({ length: 12 }, (_, index) => ({
+  props: createSelection(index),
+}));

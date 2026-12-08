@@ -14,7 +14,7 @@ const LABEL = "flex items-center gap-2 text-sm leading-none font-medium select-n
 /**
  * The arguments of each `cn()` call one timed iteration makes, in order.
  */
-export const cnTestCalls: ReadonlyArray<ReadonlyArray<unknown>> = [
+export const calls: ReadonlyArray<ReadonlyArray<unknown>> = [
   [PANEL, undefined],
   [FIELD, undefined],
   [ITEM, undefined],

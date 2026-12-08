@@ -6,7 +6,7 @@
 /**
  * The selections one timed iteration renders, one per call site.
  */
-export const overrideTestProps: ReadonlyArray<Readonly<Record<string, string | undefined>>> = [
+export const calls: ReadonlyArray<Readonly<Record<string, string | undefined>>> = [
   { className: undefined, variant: "outline" },
   { className: "px-6", size: "sm" },
   { className: "h-12 rounded-full", size: "lg", variant: "secondary" },

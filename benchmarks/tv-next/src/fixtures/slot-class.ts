@@ -3,22 +3,12 @@
  * absent and sometimes overrides a class the slot sets.
  */
 
-type SlotClasses = Readonly<
-  Partial<Record<"base" | "content" | "description" | "footer" | "header" | "title", string>>
->;
-
-/**
- * One card render: the selection, then the `className` each rendered slot receives.
- */
-export interface SlotClassCall {
-  readonly classes: SlotClasses;
-  readonly props: Readonly<Record<string, string>>;
-}
+import type { SlotCall } from "#workload";
 
 /**
  * The card renders one timed iteration makes.
  */
-export const slotClassTestCalls: ReadonlyArray<SlotClassCall> = [
+export const calls: ReadonlyArray<SlotCall> = [
   { classes: {}, props: {} },
   { classes: {}, props: { variant: "destructive" } },
   { classes: { base: "max-w-sm" }, props: { size: "lg", variant: "success" } },
