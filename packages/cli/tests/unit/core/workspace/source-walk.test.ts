@@ -42,6 +42,40 @@ describe("walkSourceFiles", () => {
     expect(found.has(path.normalize(path.join(root, "readme.md")))).toBe(false);
     expect(found.has(path.normalize(path.join(root, "node_modules", "pkg", "index.ts")))).toBe(false);
   });
+
+  it("skips a nested checkout, such as a git worktree below the root", () => {
+    const root = path.join(path.sep, "repo");
+    const worktree = path.join(root, ".claude", "worktrees", "feature");
+    const fs = createWalkFilesystem([
+      path.join(root, ".git", "HEAD"),
+      path.join(root, "src", "button.tsx"),
+      path.join(worktree, ".git"),
+      path.join(worktree, "src", "button.tsx"),
+    ]);
+
+    const found = walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath));
+
+    expect(found).toEqual([path.normalize(path.join(root, "src", "button.tsx"))]);
+  });
+
+  it("judges a file root by the predicate alone", () => {
+    const root = path.join(path.sep, "repo");
+    const source = path.join(root, "src", "button.tsx");
+    const readme = path.join(root, "readme.md");
+    const fs = createWalkFilesystem([source, readme]);
+
+    expect(walkSourceFiles(source, fs)).toEqual([source]);
+    expect(walkSourceFiles(readme, fs)).toEqual([]);
+  });
+
+  it("walks a root that is itself a checkout", () => {
+    const root = path.join(path.sep, "worktree");
+    const fs = createWalkFilesystem([path.join(root, ".git"), path.join(root, "src", "button.tsx")]);
+
+    expect(walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath))).toEqual([
+      path.normalize(path.join(root, "src", "button.tsx")),
+    ]);
+  });
 });
 
 function createWalkFilesystem(filePaths: Array<string>): Filesystem {
