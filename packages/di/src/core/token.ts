@@ -14,7 +14,7 @@ declare const TOKEN_NAMES_BRAND: unique symbol;
  * @example
  * ```ts
  * const Logger = token<Logger, "console" | "file">("di:Logger");
- * container.bind(Logger).to(FileLogger).whenNamed("file");
+ * container.bind(Logger).whenNamed("file").to(FileLogger);
  * container.resolve(Logger, { name: "file" });
  * ```
  *
