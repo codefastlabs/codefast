@@ -4,7 +4,9 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { AppearanceScript } from "#appearance-script";
+import type { AppearanceStorage } from "#appearance-storage";
 import { DEFAULT_APPEARANCE, STORAGE_KEY } from "#constants";
+import { clearCookies } from "#tests/unit/support/cookies";
 
 /** Server-renders the script as it ships: React never runs a script it creates on the client, and warns about one. */
 function renderScript(element: ReactElement): HTMLScriptElement | null {
@@ -14,6 +16,22 @@ function renderScript(element: ReactElement): HTMLScriptElement | null {
 
   return container.querySelector("script");
 }
+
+/** Runs the shipped inline source the way the browser would before first paint. */
+function runScript(element: ReactElement): void {
+  const source = renderScript(element)?.textContent ?? "";
+
+  // oxlint-disable-next-line typescript/no-implied-eval -- the subject under test is inline script source
+  new Function(source)();
+}
+
+const cookieStorage: AppearanceStorage = {
+  type: "cookie",
+  name: "ui-appearance",
+  domain: "codefastlabs.com",
+  maxAgeDays: 400,
+  legacyLocalStorageKey: "legacy-appearance",
+};
 
 describe("AppearanceScript", () => {
   describe("rendering", () => {
@@ -180,6 +198,84 @@ describe("AppearanceScript", () => {
       // but the fallback color scheme (fb) is set to the explicit value
       expect(renderScript(<AppearanceScript appearance="light" />)?.innerHTML).toContain('fb="light"');
       expect(renderScript(<AppearanceScript appearance="dark" />)?.innerHTML).toContain('fb="dark"');
+    });
+  });
+
+  describe("storage prop", () => {
+    beforeEach(() => {
+      clearCookies();
+      window.localStorage.clear();
+      document.documentElement.className = "";
+      delete document.documentElement.dataset.appearance;
+    });
+
+    test("applies the cookie before first paint", () => {
+      document.cookie = "ui-appearance=dark; Path=/";
+      window.localStorage.setItem("legacy-appearance", "light");
+
+      runScript(<AppearanceScript appearance="light" storage={cookieStorage} />);
+
+      expect(document.documentElement).toHaveClass("dark");
+      expect(document.documentElement.dataset.appearance).toBe("dark");
+    });
+
+    test("falls back to the legacy localStorage key when the cookie is absent", () => {
+      window.localStorage.setItem("legacy-appearance", "light");
+
+      runScript(<AppearanceScript appearance="dark" storage={cookieStorage} />);
+
+      expect(document.documentElement).toHaveClass("light");
+      expect(document.documentElement.dataset.appearance).toBe("light");
+    });
+
+    test("falls back to the appearance prop when neither is stored", () => {
+      runScript(<AppearanceScript appearance="dark" storage={cookieStorage} />);
+
+      expect(document.documentElement).toHaveClass("dark");
+      expect(document.documentElement.dataset.appearance).toBe("dark");
+    });
+
+    test("lets a present cookie decide alone, never falling back to the legacy key", () => {
+      window.localStorage.setItem("legacy-appearance", "dark");
+
+      document.cookie = "ui-appearance=automatic; Path=/";
+      runScript(
+        <AppearanceScript
+          appearance="light"
+          storage={{ ...cookieStorage, legacyLocalStorageKey: "legacy-appearance" }}
+        />,
+      );
+      expect(document.documentElement.dataset.appearance).toBe("automatic");
+
+      document.cookie = "ui-appearance=bogus; Path=/";
+      runScript(
+        <AppearanceScript
+          appearance="light"
+          storage={{ ...cookieStorage, legacyLocalStorageKey: "legacy-appearance" }}
+        />,
+      );
+      expect(document.documentElement.dataset.appearance).toBe("light");
+    });
+
+    test("wins over storageKey", () => {
+      const script = renderScript(<AppearanceScript storage={cookieStorage} storageKey="other-key" />);
+
+      expect(script?.innerHTML).toContain("document.cookie");
+      expect(script?.innerHTML).not.toContain('"other-key"');
+    });
+
+    test("throws on a cookie name that could break out of the pattern", () => {
+      expect(() =>
+        renderScript(<AppearanceScript storage={{ type: "cookie", name: "a=b", maxAgeDays: 400 }} />),
+      ).toThrow(TypeError);
+    });
+
+    test("keeps the local-storage shorthand executable", () => {
+      window.localStorage.setItem("my-key", "dark");
+
+      runScript(<AppearanceScript appearance="light" storage={{ type: "local-storage", key: "my-key" }} />);
+
+      expect(document.documentElement).toHaveClass("dark");
     });
   });
 });
