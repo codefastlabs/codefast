@@ -1,0 +1,60 @@
+import { SERVER_ONLY_SUBPATHS } from "@codefast/tracking/tooling/import-protection";
+import { docsContent } from "@internal/docs-content/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import type { UserConfig } from "vite";
+import { defaultClientConditions } from "vite";
+
+import { docsPrerender } from "#node/prerender";
+
+/**
+ * Options for {@link docsSiteConfig}.
+ */
+export interface DocsSiteConfigOptions {
+  /** `serve` in dev, `build` otherwise: the `command` Vite passes to a config function. */
+  readonly command: "build" | "serve";
+  /** Absolute path of the site's authored docs folder. */
+  readonly docsDir: string;
+  /** Absolute path of the repository root, which shown file paths are relative to. */
+  readonly repoRoot: string;
+}
+
+/**
+ * The Vite config every docs site builds with: Tailwind, the docs compiler, TanStack Start prerendering every page,
+ * Nitro for Vercel, and React.
+ *
+ * @remarks
+ * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
+ * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
+ * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
+ */
+export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
+  const isDev = options.command === "serve";
+
+  return {
+    plugins: [
+      tailwindcss(),
+      docsContent({ docsDir: options.docsDir, repoRoot: options.repoRoot }),
+      tanstackStart({
+        importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
+        ...docsPrerender({ docsDir: options.docsDir }),
+      }),
+      nitro({
+        exportConditions: isDev ? ["source", "module"] : ["module"],
+        preset: process.env["NITRO_PRESET"] ?? "vercel",
+        routeRules: {
+          "/pagefind/**": { headers: { "access-control-allow-origin": "*" } },
+        },
+        traceDeps: ["react", "react-dom"],
+        vercel: { immutableStaticFiles: true },
+      }),
+      viteReact(),
+    ],
+    resolve: {
+      conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],
+      dedupe: ["react", "react-dom"],
+    },
+  };
+}
