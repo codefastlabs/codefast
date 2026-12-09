@@ -1,0 +1,36 @@
+{
+  "name": "@benchmark/tv-next",
+  "version": "0.0.0",
+  "private": true,
+  "description": "@codefast/tv against tailwind-variants and class-variance-authority, on @internal/bench",
+  "license": "MIT",
+  "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codefastlabs/codefast.git",
+    "directory": "benchmarks/tv-next"
+  },
+  "type": "module",
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "scripts": {
+    "bench": "node src/bench.ts",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@codefast/tv": "workspace:*",
+    "@internal/bench": "workspace:*",
+    "class-variance-authority": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwind-variants": "catalog:"
+  },
+  "devDependencies": {
+    "@codefast/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

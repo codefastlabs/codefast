@@ -1,0 +1,13 @@
+{
+  "extends": "@codefast/typescript-config/library.json",
+  "compilerOptions": {
+    // `outDir` sits here, not only in tsconfig.build.json: knip derives its dist → src mapping from this file.
+    "outDir": "./dist",
+    "customConditions": ["source"],
+    // The e2e fixtures run on Node's own type stripping, which needs `.ts` in a relative import.
+    "rewriteRelativeImportExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist", ".turbo"]
+}

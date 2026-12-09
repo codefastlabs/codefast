@@ -64,7 +64,8 @@ default. `codefast audit:publish` reports a `#/` specifier before it ships.
 
 ## `#` resolves through `package.json#imports`, never `paths`
 
-**Status:** Accepted
+**Status:** Accepted; for a benchmark run on Node's own type stripping, its candidate list is superseded by
+[A benchmark on Node's type stripping maps `#*` to one `.ts` target](#a-benchmark-on-nodes-type-stripping-maps--to-one-ts-target)
 
 **Context.** `tsc`, Vite, Vitest and `tsx` all resolve `#` through the `imports` field, and the field is what a
 consumer's tools read once the package leaves the repo; a `paths` mapping would be a second statement of the same map.
@@ -95,7 +96,8 @@ condition a `#` specifier matched.
 
 ## A fallback array belongs only in a lane no real Node reads
 
-**Status:** Accepted
+**Status:** Accepted; for a benchmark run on Node's own type stripping, superseded by
+[A benchmark on Node's type stripping maps `#*` to one `.ts` target](#a-benchmark-on-nodes-type-stripping-maps--to-one-ts-target)
 
 **Context.** Node takes the first array entry it can parse, never checks that the file exists, and never falls through,
 so a missing first candidate throws `ERR_MODULE_NOT_FOUND`. `tsx` reads only the first candidate, applying its own
@@ -108,6 +110,25 @@ keep `src/` flat, one `<group>.ts` per module and never an `index.ts`.
 
 **Consequences.** A `#` specifier landing on a directory in a benchmark would throw `ERR_UNSUPPORTED_DIR_IMPORT` at
 bench time while type-checking stays green, so the flat layout is what keeps it from arising.
+
+## A benchmark on Node's type stripping maps `#*` to one `.ts` target
+
+**Status:** Accepted
+
+**Context.** A benchmark that runs its TypeScript under plain `node`, with no loader in the timed process, has no
+resolver that probes extensions: Node takes the first `imports` entry it can parse, so a `./src/*` first candidate
+throws `ERR_MODULE_NOT_FOUND` on every `#` import. `tsc` resolves a target that already ends in `.ts`.
+
+**Decision.** Such a benchmark (`benchmarks/tv-next`) maps `#*` to the single string `./src/*.ts`, so every `#`
+specifier names a file stem and its `src/` may nest folders; it still has no `index.ts`. This replaces, for that suite
+alone, the candidate list in
+[`#` resolves through `package.json#imports`, never `paths`](#-resolves-through-packagejsonimports-never-paths) and the
+flat layout in
+[A fallback array belongs only in a lane no real Node reads](#a-fallback-array-belongs-only-in-a-lane-no-real-node-reads).
+Its tsconfig sets `erasableSyntaxOnly`, so syntax Node cannot strip fails `check-types`.
+
+**Consequences.** A `#` specifier can never land on a directory, because the target appends `.ts`. A `#styles.css`-like
+import has no lane here; such a suite imports only TypeScript through `#`.
 
 ## The development condition is named `source`
 

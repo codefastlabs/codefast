@@ -63,9 +63,10 @@ one category with `pnpm --filter <pkg> test:unit`, one file with
   declares `paths`, and no Vite or Vitest config sets `resolve.tsconfigPaths`.
 - The prefix is a bare `#`, never `#/`: the shipped `dist/` keeps it verbatim, and Node below 24.14 rejects `#/` →
   `pnpm cli:audit:publish`.
-- Each `#*` target lists `./src/*` first, then its extension candidates; `packages/*` tsconfigs set
-  `customConditions: ["source"]`; the `types` and `default` lanes are single `dist/` strings and never point at `src`;
-  never rename `source` to `development`, which bundlers enable in every consumer's dev build. Why each holds:
+- Each `#*` target lists `./src/*` first, then its extension candidates (a benchmark on Node's type stripping maps it to
+  `./src/*.ts` alone); `packages/*` tsconfigs set `customConditions: ["source"]`; the `types` and `default` lanes are
+  single `dist/` strings and never point at `src`; never rename `source` to `development`, which bundlers enable in
+  every consumer's dev build. Why each holds:
   [packages/typescript-config/DECISIONS.md](packages/typescript-config/DECISIONS.md).
 - Keep `import type` separate from value imports; React imports are named only, Zod is a namespace import
   (`import * as z from "zod"`) → `pnpm cli:audit:imports`.

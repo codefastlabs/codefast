@@ -947,6 +947,59 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  benchmarks/tv-next:
+    dependencies:
+      '@codefast/tv':
+        specifier: workspace:*
+        version: link:../../packages/tv
+      '@internal/bench':
+        specifier: workspace:*
+        version: link:../../internal/bench
+      class-variance-authority:
+        specifier: 'catalog:'
+        version: 0.7.1
+      tailwind-merge:
+        specifier: 'catalog:'
+        version: 3.7.3
+      tailwind-variants:
+        specifier: 'catalog:'
+        version: 4.1.0
+    devDependencies:
+      '@codefast/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.6
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
+  internal/bench:
+    dependencies:
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.80.0
+    devDependencies:
+      '@codefast/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.6
+      '@vitest/coverage-v8':
+        specifier: 'catalog:'
+        version: 5.1.2(vitest@5.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.1(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.13.6)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
   internal/benchmark-harness:
     dependencies:
       oxfmt:
