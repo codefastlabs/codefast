@@ -258,8 +258,7 @@ lane. Code that needs neither lives with what it is about: class facts with the 
 reports in `introspection/validation.ts` (reading the chain through `bindingsForValidate()`). The plan compiler's host,
 the `ForValidate` peeks and `describeCaches()` read private state across the chain and stay. A lookup miss builds its
 `TokenNotBoundError` / `NoMatchingBindingError` inline at its throw site, and warm resolve bodies stay methods. The
-file's size is not budgeted; the minimal program's bundle is, by
-[`footprint-budget.json`](../../benchmarks/di/footprint-budget.json).
+file's size is not budgeted.
 
 ### Two dependency sources, one slot shape
 

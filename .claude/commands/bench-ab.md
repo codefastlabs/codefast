@@ -1,19 +1,17 @@
 ---
-description: Run a controlled A/B benchmark comparison with rebuilt baseline, parity, footprint, and results checks
-argument-hint: "<di|tv> [extra args]"
+description: Run a controlled A/B benchmark of the subject's working tree against a git ref, with the suite's checks
+argument-hint: "<di|tv> <ids> [--base <ref>] [extra flags]"
 disable-model-invocation: true
 ---
 
-Run a controlled A/B benchmark for **$ARGUMENTS** following `.claude/rules/benchmarks.md` and
-`internal/benchmark-harness/GUIDE.md` (delegate to `bench-analyst` or run directly):
+Run a controlled A/B benchmark for **$ARGUMENTS** following `.claude/rules/benchmarks.md` and `internal/bench/README.md`
+(delegate to `bench-analyst` or run directly):
 
-1. Confirm target suite (`di` → `@benchmark/di`, `tv` → `@benchmark/tailwind-variants`). If missing, ask which suite to
-   measure and stop.
-2. Build workspace packages first (`pnpm build:packages`) so both baseline and candidate run on matching built `dist/`.
-3. Rebuild the baseline on the same machine and run at least 3 trials per side (`pnpm di:bench:ab` or
-   `pnpm tv:bench:ab`, forwarding any suite flags).
-4. Verify output parity (`pnpm bench:parity`), bundle budgets (`pnpm bench:footprint:check`), and results checks
-   (`pnpm bench:results:check`).
-5. Report exact commands, trial counts, variance, and any regressions or parity/footprint failures without extrapolating
-   from truncated output. Only regenerate `RESULTS.md` via the suite's `:results` command when updating committed
-   results.
+1. Confirm the target suite (`di` → `@benchmark/di`, `tv` → `@benchmark/tailwind-variants`) and the scenario ids. If
+   either is missing, ask and stop.
+2. Build workspace packages first (`pnpm build:packages`) so the harness's `dist/` is current.
+3. Run `pnpm --filter <suite> bench check` and stop on any failure: a ratio means nothing while a library fails a row.
+4. Run `pnpm --filter <suite> bench ab <ids> --base <ref>` (default base `HEAD`), forwarding any extra flags.
+5. Report the exact commands, the round count, every round's ratio and the spread, and call a ratio inside its own
+   spread noise. Never extrapolate from truncated output. Rewrite `results.json` and `RESULTS.md` only with
+   `bench --save`, and only when updating the committed results.

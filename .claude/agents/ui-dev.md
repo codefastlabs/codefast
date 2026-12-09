@@ -27,7 +27,8 @@ You are the UI and styling engineer for `@codefast/ui`, `@codefast/tv`, and `@co
 - After editing `src/`, run `pnpm build:packages`, `pnpm cli:audit:props`, `pnpm cli:audit:tailwind-rtl`,
   `pnpm cli:audit:imports`, `pnpm cli:exports:generate --check`, `pnpm --filter @codefast/ui test`,
   `pnpm --filter @codefast/tv test`, and `pnpm check`.
-- When touching `@codefast/tv` hot paths, also run `pnpm tv:bench` and `pnpm bench:parity`.
+- When touching `@codefast/tv` hot paths, also run `pnpm --filter @benchmark/tailwind-variants bench check` and measure
+  with its `bench ab <ids> --base <ref>`.
 
 ## When done, return exactly 5 sections
 

@@ -45,16 +45,17 @@ deps array.
 ## Guard performance on a hot-path change
 
 A change to the resolver, `src/resolution/` or the registry is not free until measured. The method is in
-[`internal/benchmark-harness/GUIDE.md`](../../internal/benchmark-harness/GUIDE.md) and the repo-wide steps in
+[`internal/bench/README.md`](../../internal/bench/README.md) and the repo-wide steps in
 [Performance changes](../../CONTRIBUTING.md#performance-changes):
 
 ```bash
-pnpm di:bench
+pnpm --filter @benchmark/di bench ab <ids> --base main
 ```
 
-- Compare against a baseline stashed and rebuilt on the same machine, not against an earlier session's numbers.
-- Run at least three trials per side and compare the best of each.
-- Measure cold paths too: container construction and binding registration are invisible to the hot loops.
+- Compare the two builds with `bench ab`, which alternates them per round on one machine, not against an earlier
+  session's numbers.
+- Read a ratio against the spread of its own rounds; a ratio inside it is noise.
+- Measure cold paths too: container construction and registration (the `boot` rows) are invisible to the warm rows.
 - Validate a performance idea by building the variant, measuring it and deleting it.
 - Results live only in the generated [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md), never in a source
   comment or a doc.
