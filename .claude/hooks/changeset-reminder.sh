@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Bash): runs @codefast/cli audits and exports check before `git commit`.
-# Side effects: none (read-only checks against the existing packages/cli/dist; it never rebuilds the CLI).
+# PreToolUse hook (Bash): before `git commit`, reminds the agent of a changeset when `packages/*/src/` changes.
+# It blocks nothing: the audits and the exports check run in `pnpm verify` and in CI, both after a fresh build.
 set -uo pipefail
 
 input=$(cat)
@@ -44,24 +44,6 @@ stages_worktree="${detected:1:1}"
 [[ "$has_commit" == "1" ]] || exit 0
 
 root="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
-cli_bin="$root/packages/cli/dist/bin.js"
-
-if [[ ! -f "$cli_bin" ]]; then
-  echo "codefast CLI dist is missing ($cli_bin). Run \`pnpm build:packages\` before committing." >&2
-  exit 2
-fi
-
-if ! audit_out=$(cd "$root" && node "$cli_bin" audit 2>&1); then
-  echo "pre-commit-audit: \`codefast audit\` failed — fix findings before committing:" >&2
-  echo "$audit_out" >&2
-  exit 2
-fi
-
-if ! exports_out=$(cd "$root" && node "$cli_bin" exports:generate --check 2>&1); then
-  echo "pre-commit-audit: \`codefast exports:generate --check\` failed — run \`pnpm build:packages && pnpm cli:exports:generate\`:" >&2
-  echo "$exports_out" >&2
-  exit 2
-fi
 
 # Non-blocking reminder when package source files are committed without a changeset. The hook runs before the
 # command, so a `git add` or `git commit -a` in it has not staged anything yet: count working-tree changes too.

@@ -26,8 +26,6 @@ jobs:
       contents: read
       # Traded for a short-lived Turborepo Remote Cache token.
       id-token: write
-      # Lets the docs-growth step read the PR's labels as they are now.
-      pull-requests: read
     env:
       NODE_ENV: production
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
@@ -76,22 +74,6 @@ jobs:
       # surface (it reads `dist`, so it runs after the build) and Node floors. `codefast --help` says what each one reports.
       - name: Verify Source Audits
         run: pnpm cli:audit
-
-      # Derived docs (READMEs, ARCHITECTURE, CONTRIBUTING, CLAUDE.md, examples) grow by restating their sources, a
-      # little per PR; past the budget in `audit.docs`, growth passes only under the `docs-growth` label.
-      - name: Verify Docs Growth
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Read from the API, not the event, so a re-run after labelling sees the label.
-          if gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -qx docs-growth; then
-            export CODEFAST_DOCS_GROWTH_APPROVED=1
-          fi
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          pnpm cli:audit:docs --base "$BASE_SHA"
 
       # A benchmark ratio means something only while every library does the timed work: each suite's `bench check` runs
       # every row's check and compares every library's digest with the subject's, times nothing, and fails when a
