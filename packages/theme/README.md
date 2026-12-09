@@ -131,9 +131,10 @@ function RootDocument({ children }: { children: ReactNode }) {
 ```
 
 The server renders the defaults; the script corrects `<html>` before first paint and `suppressHydrationWarning` absorbs
-the mismatch. On the client, the provider reads the same storage in its first render, so it starts from the same value
-the script applied. Components that render preference-dependent markup still hydrate against the server's default once;
-gate them behind a mounted flag if that matters.
+the mismatch. `useAppearance` hydrates with the server's defaults too, then moves to the visitor's preference, read from
+the same storage the script read, so preference-dependent markup never fails hydration. The provider's context value
+never changes, so only the components that call `useAppearance` re-render, and a lazily hydrated boundary under the
+provider keeps its server HTML.
 
 The `data-appearance` attribute mirrors the preference (not the resolved value), so preference-aware UI can render
 correctly from CSS on the very first frame:
@@ -216,23 +217,24 @@ script matters to you.
 
 Everything below ships from the root entry unless a subpath is noted.
 
-| Export                                                                       | Kind      | Summary                                                                                       |
-| ---------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------- |
-| `AppearanceProvider`                                                         | component | Owns appearance state: persistence, OS subscription, optimistic updates, cross-tab sync.      |
-| `useAppearance()`                                                            | hook      | Returns `{ appearance, colorScheme, setAppearance, isPending }`; throws outside the provider. |
-| `AppearanceScript`                                                           | component | Inline head script that applies the stored preference before first paint.                     |
-| `resolveColorScheme(appearance)`                                             | function  | Resolves an `Appearance` to a `ColorScheme`; `automatic` uses `matchMedia` on the client.     |
-| `appearances`                                                                | constant  | `["light", "dark", "automatic"]` — handy for rendering selectors.                             |
-| `isAppearance(value)`                                                        | function  | Type guard for an `Appearance`; for a schema, pass `appearances` to your validator.           |
-| `DEFAULT_APPEARANCE`                                                         | constant  | `"automatic"` — the fallback preference.                                                      |
-| `DEFAULT_COLOR_SCHEME`                                                       | constant  | `"dark"` — the fallback when `matchMedia` is unavailable (SSR).                               |
-| `Appearance`, `ColorScheme`                                                  | types     | The preference and resolved-value unions.                                                     |
-| `AppearanceStorage`                                                          | type      | Where the preference persists: `localStorage` or a shared cookie.                             |
-| `AppearanceProviderProps`, `AppearanceScriptProps`, `AppearanceContextValue` | types     | Prop and context shapes.                                                                      |
-| `STORAGE_KEY` (`@codefast/theme/constants`)                                  | constant  | `"ui-appearance"` — the default `localStorage` key.                                           |
-| `getSystemColorScheme()` (`@codefast/theme/color-scheme`)                    | function  | Reads the OS preference via `matchMedia`; SSR-safe.                                           |
-| `applyColorScheme()`, `suppressTransitions()` (`@codefast/theme/dom`)        | functions | DOM helpers for custom integrations.                                                          |
-| `AppearanceContext` (`@codefast/theme/appearance-context`)                   | context   | Raw context for custom providers.                                                             |
+| Export                                                                | Kind      | Summary                                                                                       |
+| --------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `AppearanceProvider`                                                  | component | Owns appearance state: persistence, OS subscription, optimistic updates, cross-tab sync.      |
+| `useAppearance()`                                                     | hook      | Returns `{ appearance, colorScheme, setAppearance, isPending }`; throws outside the provider. |
+| `AppearanceScript`                                                    | component | Inline head script that applies the stored preference before first paint.                     |
+| `resolveColorScheme(appearance)`                                      | function  | Resolves an `Appearance` to a `ColorScheme`; `automatic` uses `matchMedia` on the client.     |
+| `appearances`                                                         | constant  | `["light", "dark", "automatic"]` — handy for rendering selectors.                             |
+| `isAppearance(value)`                                                 | function  | Type guard for an `Appearance`; for a schema, pass `appearances` to your validator.           |
+| `DEFAULT_APPEARANCE`                                                  | constant  | `"automatic"` — the fallback preference.                                                      |
+| `DEFAULT_COLOR_SCHEME`                                                | constant  | `"dark"` — the fallback when `matchMedia` is unavailable (SSR).                               |
+| `Appearance`, `ColorScheme`                                           | types     | The preference and resolved-value unions.                                                     |
+| `AppearanceStorage`                                                   | type      | Where the preference persists: `localStorage` or a shared cookie.                             |
+| `AppearanceProviderProps`, `AppearanceScriptProps`, `AppearanceState` | types     | Prop shapes and what `useAppearance()` returns.                                               |
+| `AppearanceStore`                                                     | type      | What `AppearanceContext` carries: `subscribe`, `getSnapshot`, `getServerSnapshot`.            |
+| `STORAGE_KEY` (`@codefast/theme/constants`)                           | constant  | `"ui-appearance"` — the default `localStorage` key.                                           |
+| `getSystemColorScheme()` (`@codefast/theme/color-scheme`)             | function  | Reads the OS preference via `matchMedia`; SSR-safe.                                           |
+| `applyColorScheme()`, `suppressTransitions()` (`@codefast/theme/dom`) | functions | DOM helpers for custom integrations.                                                          |
+| `AppearanceContext` (`@codefast/theme/appearance-context`)            | context   | Raw context for custom providers; its value is an `AppearanceStore`.                          |
 
 Every source module is also a subpath export, for bundler-aware imports; [`package.json#exports`](./package.json) lists
 them.
