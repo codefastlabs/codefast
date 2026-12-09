@@ -22,9 +22,9 @@ const ledger: LedgerFacts = {
   lastFullRemeasure: "2026-09-06",
   aggregateProfile: "7 rounds · default profile · one subprocess per library per round",
   aggregates: [
-    { competitor: "inversify", wins: 45, losses: 0, median: 2.33, geomean: 2.84 },
-    { competitor: "Awilix 13", wins: 8, losses: 0, median: 3.22, geomean: 3.77 },
-    { competitor: "tsyringe 4", wins: 7, losses: 1, median: 6, geomean: 4.89 },
+    { competitor: "inversify", compared: 46, wins: 45, losses: 0, median: 2.33, geomean: 2.84 },
+    { competitor: "Awilix 13", compared: 8, wins: 8, losses: 0, median: 3.22, geomean: 3.77 },
+    { competitor: "tsyringe 4", compared: 8, wins: 7, losses: 1, median: 6, geomean: 4.89 },
   ],
 };
 
@@ -33,7 +33,7 @@ describe("BenchmarkSection", () => {
     render(<BenchmarkSection ledger={ledger} />);
 
     expect(screen.getByText("60 wins · 1 loss")).toBeInTheDocument();
-    expect(screen.getByText(/across 61 head-to-head rows/)).toBeInTheDocument();
+    expect(screen.getByText(/across 62 head-to-head rows/)).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "@codefast/di faster by" })).toBeInTheDocument();
     expect(screen.getAllByRole("rowheader").map((header) => header.textContent)).toEqual([
       "vs inversify 8.2.3",
@@ -53,7 +53,7 @@ describe("BenchmarkSection", () => {
       <BenchmarkSection
         ledger={{
           ...ledger,
-          aggregates: [{ competitor: "inversify", wins: 40, losses: 3, median: null, geomean: 1.4 }],
+          aggregates: [{ competitor: "inversify", compared: 43, wins: 40, losses: 3, median: null, geomean: 1.4 }],
         }}
       />,
     );

@@ -57,7 +57,7 @@ interface BenchmarkSectionProps extends Omit<ComponentProps<"section">, "childre
 export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSectionProps) {
   const wins = ledger.aggregates.reduce((sum, row) => sum + row.wins, 0);
   const lossCount = ledger.aggregates.reduce((sum, row) => sum + row.losses, 0);
-  const rows = wins + lossCount;
+  const rows = ledger.aggregates.reduce((sum, row) => sum + row.compared, 0);
 
   return (
     <section

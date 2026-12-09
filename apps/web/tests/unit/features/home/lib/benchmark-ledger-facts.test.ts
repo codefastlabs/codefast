@@ -18,12 +18,13 @@ describe("parseLedgerFacts", () => {
       aggregates: [
         {
           competitor: "inversify",
+          compared: 27,
           wins: 22,
           losses: 5,
           median: 2.8532237886947804,
           geomean: 4.037327170314846,
         },
-        { competitor: "ditox", wins: 8, losses: 11, median: 0.84, geomean: 1.08 },
+        { competitor: "ditox", compared: 19, wins: 8, losses: 11, median: 0.84, geomean: 1.08 },
       ],
     });
   });
@@ -45,7 +46,14 @@ describe("parseLedgerFacts", () => {
       ],
     });
 
-    expect(facts.aggregates[0]).toEqual({ competitor: "inversify", wins: 0, losses: 0, median: null, geomean: null });
+    expect(facts.aggregates[0]).toEqual({
+      competitor: "inversify",
+      compared: 0,
+      wins: 0,
+      losses: 0,
+      median: null,
+      geomean: null,
+    });
   });
 
   it("throws on a file that does not match the schema", () => {
@@ -53,6 +61,19 @@ describe("parseLedgerFacts", () => {
     expect(() => parseLedgerFacts({ ...BENCHMARK_RESULTS, createdAt: "December 9" })).toThrow(z.ZodError);
     expect(() => parseLedgerFacts({ ...BENCHMARK_RESULTS, libraries: [] })).toThrow(z.ZodError);
     expect(() => parseLedgerFacts("# Results")).toThrow(z.ZodError);
+  });
+
+  it("throws when the subject is not first", () => {
+    const [subject, inversify, ditox] = BENCHMARK_RESULTS.libraries;
+    expect(() => parseLedgerFacts({ ...BENCHMARK_RESULTS, libraries: [inversify, subject, ditox] })).toThrow(
+      "does not name its subject first",
+    );
+  });
+
+  it("throws when the summary is out of the libraries' order", () => {
+    expect(() => parseLedgerFacts({ ...BENCHMARK_RESULTS, summary: [...BENCHMARK_RESULTS.summary].reverse() })).toThrow(
+      "aggregate line for ditox is out of the libraries' order",
+    );
   });
 
   it("throws when the summary is not one line per competitor", () => {

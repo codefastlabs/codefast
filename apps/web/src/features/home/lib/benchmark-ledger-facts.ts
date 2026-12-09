@@ -14,10 +14,13 @@ const ResultsFactsSchema = z.object({
     cpu: z.string(),
     cpuCount: z.int().positive(),
   }),
-  libraries: z.array(z.object({ name: z.string(), version: z.string() })).min(1),
+  libraries: z
+    .array(z.object({ name: z.string(), version: z.string(), role: z.enum(["subject", "competitor"]) }))
+    .min(1),
   summary: z.array(
     z.object({
       library: z.string(),
+      compared: z.int().nonnegative(),
       wins: z.int().nonnegative(),
       losses: z.int().nonnegative(),
       medianRatio: z.number().positive().nullable(),
@@ -32,9 +35,11 @@ interface LedgerLibrary {
   readonly version: string;
 }
 
-/** One competitor's line of the suite summary: rows won and lost, and the two summary ratios over them. */
+/** One competitor's line of the suite summary: rows compared, won and lost, and the two summary ratios over them. */
 interface LedgerAggregate {
   readonly competitor: string;
+  /** Rows with a figure on both sides; a row whose ratio is exactly 1 is neither won nor lost. */
+  readonly compared: number;
   readonly wins: number;
   readonly losses: number;
   /** The median ratio, or null when no row has a figure on both sides. */
@@ -67,16 +72,24 @@ export const EMPTY_LEDGER_FACTS: LedgerFacts = {
 };
 
 /**
- * Reads the ledger's facts out of its `results.json`; a file that does not match the schema, or whose summary is not
- * one line per competitor, throws.
+ * Reads the ledger's facts out of its `results.json`; a file that does not match the schema, that does not name the
+ * subject first, or whose summary is not one line per competitor in the libraries' order, throws.
  */
 export function parseLedgerFacts(results: unknown): LedgerFacts {
   const { createdAt, rounds, quick, fingerprint, libraries, summary } = ResultsFactsSchema.parse(results);
 
-  if (summary.length !== libraries.length - 1) {
+  const [subject, ...competitors] = libraries;
+  if (subject?.role !== "subject" || competitors.some((library) => library.role !== "competitor")) {
+    throw new Error("The benchmark ledger does not name its subject first and only competitors after it.");
+  }
+  if (summary.length !== competitors.length) {
     throw new Error(
       `The benchmark ledger names ${String(libraries.length)} libraries but has ${String(summary.length)} aggregate lines, not one per competitor.`,
     );
+  }
+  const misplaced = summary.find((line, index) => line.library !== competitors[index]?.name);
+  if (misplaced !== undefined) {
+    throw new Error(`The benchmark ledger's aggregate line for ${misplaced.library} is out of the libraries' order.`);
   }
 
   return {
@@ -89,8 +102,9 @@ export function parseLedgerFacts(results: unknown): LedgerFacts {
       `${quick ? "quick" : "default"} profile`,
       "one subprocess per library per round",
     ].join(" · "),
-    aggregates: summary.map(({ library, wins, losses, medianRatio, geomeanRatio }) => ({
+    aggregates: summary.map(({ library, compared, wins, losses, medianRatio, geomeanRatio }) => ({
       competitor: library,
+      compared,
       wins,
       losses,
       median: medianRatio,
