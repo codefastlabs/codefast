@@ -110,7 +110,7 @@ describe("createCookieConsentStorage", () => {
   });
 
   it("writes a host-only, non-Secure cookie on a plain-HTTP host outside the shared domain", () => {
-    // Freeze the clock: a millisecond tick between the record and the write would shorten Max-Age by a second.
+    // Frozen so `save` sees the same `Date.now()` as the record and the full lifetime is exact.
     vi.useFakeTimers();
     vi.setSystemTime(Date.UTC(2026, 6, 1));
     stubLocation("http://localhost:3000/");

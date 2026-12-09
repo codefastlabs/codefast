@@ -14,6 +14,7 @@
     "docs-shell-postbuild": "./dist/node/postbuild-cli.js"
   },
   "files": [
+    "client.d.ts",
     "dist",
     "src"
   ],
@@ -42,6 +43,7 @@
     }
   },
   "exports": {
+    "./client": "./client.d.ts",
     "./command-palette-store": {
       "source": "./src/command-palette-store.ts",
       "types": "./dist/command-palette-store.d.ts",
@@ -182,6 +184,11 @@
       "types": "./dist/head.d.ts",
       "import": "./dist/head.js"
     },
+    "./node/package-metadata": {
+      "source": "./src/node/package-metadata.ts",
+      "types": "./dist/node/package-metadata.d.ts",
+      "import": "./dist/node/package-metadata.js"
+    },
     "./node/postbuild": {
       "source": "./src/node/postbuild.ts",
       "types": "./dist/node/postbuild.d.ts",
@@ -201,6 +208,16 @@
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
+    },
+    "./package-ids": {
+      "source": "./src/package-ids.ts",
+      "types": "./dist/package-ids.d.ts",
+      "import": "./dist/package-ids.js"
+    },
+    "./page-kind": {
+      "source": "./src/page-kind.ts",
+      "types": "./dist/page-kind.d.ts",
+      "import": "./dist/page-kind.js"
     },
     "./page-loader": {
       "source": "./src/page-loader.ts",

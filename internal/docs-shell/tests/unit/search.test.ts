@@ -13,10 +13,10 @@ describe("normalizePageUrl", () => {
 });
 
 describe("toSearchHits", () => {
-  it("lists a page once whatever its trailing slash, labelled with its site", () => {
+  it("lists a page once whatever its trailing slash, labelled with its site's short name and section", () => {
     const hits = toSearchHits(
       [
-        { excerpt: "a", meta: { site: "ui", title: "First" }, url: "/guides/first/" },
+        { excerpt: "a", meta: { section: "Guides", site: "ui", title: "First" }, url: "/guides/first/" },
         { excerpt: "b", meta: { site: "ui", title: "First" }, url: "/guides/first" },
         { excerpt: "c", meta: { site: "hub", title: "Privacy" }, url: "https://codefastlabs.com/privacy/" },
         { excerpt: "d", meta: {}, url: "/untitled/" },
@@ -25,9 +25,15 @@ describe("toSearchHits", () => {
     );
 
     expect(hits).toEqual([
-      { excerpt: "a", site: "@codefast/ui", title: "First", url: "/guides/first" },
-      { excerpt: "c", site: "Codefast", title: "Privacy", url: "https://codefastlabs.com/privacy" },
-      { excerpt: "d", site: "@codefast/ui", title: "/untitled", url: "/untitled" },
+      { excerpt: "a", section: "Guides", site: "ui", title: "First", url: "/guides/first" },
+      {
+        excerpt: "c",
+        section: "",
+        site: "codefastlabs.com",
+        title: "Privacy",
+        url: "https://codefastlabs.com/privacy",
+      },
+      { excerpt: "d", section: "", site: "ui", title: "/untitled", url: "/untitled" },
     ]);
   });
 });

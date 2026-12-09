@@ -1,11 +1,14 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
+const CARD_CLASS =
+  "flex min-w-0 flex-col gap-1 rounded-xl p-4 ring-1 ring-foreground/10 hover:bg-muted/50 hover:ring-foreground/20";
+
 /**
- * Previous and next pages in nav order.
+ * Previous and next pages in nav order, as two cards side by side; a first page keeps Next in the second column.
  */
 export function DocsPager({ page }: { readonly page: ManifestPage }): JSX.Element | null {
   const index = manifest.pages.findIndex((candidate) => candidate.url === page.url);
@@ -17,28 +20,23 @@ export function DocsPager({ page }: { readonly page: ManifestPage }): JSX.Elemen
   }
 
   return (
-    <nav aria-label="Previous and next pages" className="mt-12 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+    <nav aria-label="Previous and next pages" className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6">
       {previous ? (
-        <Link className="flex flex-col gap-1 rounded-lg border border-border p-4 hover:bg-muted" to={previous.url}>
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-            <ArrowLeftIcon aria-hidden className="size-3.5" />
+        <Link className={CARD_CLASS} rel="prev" to={previous.url}>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            <ChevronLeftIcon aria-hidden className="size-3 rtl:rotate-180" />
             Previous
           </span>
-          <span className="font-medium">{previous.title}</span>
+          <span className="text-sm font-medium">{previous.title}</span>
         </Link>
-      ) : (
-        <span />
-      )}
+      ) : null}
       {next ? (
-        <Link
-          className="flex flex-col items-end gap-1 rounded-lg border border-border p-4 text-end hover:bg-muted"
-          to={next.url}
-        >
-          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <Link className={`${CARD_CLASS} col-start-2 items-end text-end`} rel="next" to={next.url}>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             Next
-            <ArrowRightIcon aria-hidden className="size-3.5" />
+            <ChevronRightIcon aria-hidden className="size-3 rtl:rotate-180" />
           </span>
-          <span className="font-medium">{next.title}</span>
+          <span className="text-sm font-medium">{next.title}</span>
         </Link>
       ) : null}
     </nav>

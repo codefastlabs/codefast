@@ -7,7 +7,7 @@ import type { JSX } from "react";
 export function ExternalLinkLabel(): JSX.Element {
   return (
     <>
-      <ArrowUpRightIcon aria-hidden className="size-3.5 opacity-60" />
+      <ArrowUpRightIcon aria-hidden className="inline-block size-3.5 align-[-2px] opacity-60" />
       <span className="sr-only">(opens another site)</span>
     </>
   );
