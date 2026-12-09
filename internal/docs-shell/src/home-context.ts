@@ -1,0 +1,42 @@
+import type { ManifestPage } from "@internal/docs-content/manifest";
+import type { Context } from "react";
+import { createContext, use } from "react";
+
+/**
+ * How a page lays out its `Section`s: `home` divides them with rules, as a site's home does; `page` stacks them without,
+ * as a standalone page such as the hub's brand page does.
+ */
+export type SectionLayout = "home" | "page";
+
+/**
+ * What a home or standalone page tells the tags inside it.
+ */
+export interface PageLayoutValue {
+  readonly layout: SectionLayout;
+  readonly page: ManifestPage;
+}
+
+/**
+ * The page a `Hero` titles and the layout its `Section`s take; unset inside a docs page.
+ */
+export const PageLayoutContext: Context<PageLayoutValue | undefined> = createContext<PageLayoutValue | undefined>(
+  undefined,
+);
+
+/**
+ * Reads the page a home tag sits on, failing a tag used outside a home or standalone page.
+ */
+export function usePageLayout(tag: string): PageLayoutValue {
+  const value = use(PageLayoutContext);
+
+  if (value === undefined) {
+    throw new Error(`<${tag}> sits only on a home or standalone page`);
+  }
+
+  return value;
+}
+
+/**
+ * Whether a code tag renders inside a `Hero`, where it shows its code alone.
+ */
+export const HeroContext: Context<boolean> = createContext(false);

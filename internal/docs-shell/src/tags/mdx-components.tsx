@@ -4,6 +4,8 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { Baseline } from "#tags/baseline";
+import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
 import { Callout } from "#tags/callout";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
@@ -11,7 +13,15 @@ import { ComponentSource } from "#tags/component-source";
 import { Example } from "#tags/example";
 import { Feature } from "#tags/feature";
 import { FeatureGrid } from "#tags/feature-grid";
+import { Action, Hero } from "#tags/hero";
 import { InstallCommand } from "#tags/install-command";
+import { PackageGrid } from "#tags/package-grid";
+import { PackageMap } from "#tags/package-map";
+import { Path, PathPage, Paths } from "#tags/paths";
+import { Promo } from "#tags/promo";
+import { Reference, Requirements } from "#tags/reference";
+import { LatestRelease, ReleaseList } from "#tags/releases";
+import { Section } from "#tags/section";
 import { SectionIndex } from "#tags/section-index";
 import { Steps } from "#tags/steps";
 
@@ -28,15 +38,36 @@ export type TagComponents = {
  * The components that render each vocabulary tag.
  */
 export const tagComponents: TagComponents = {
+  Action,
+  Baseline,
   Callout,
   ComponentPreview,
   ComponentSource,
+  Download,
+  Downloads,
   Example,
   Feature,
   FeatureGrid,
+  Hero,
   InstallCommand,
+  LatestRelease,
+  MarkColors,
+  MarkSpecimen,
+  PackageGrid,
+  PackageMap,
+  Path,
+  PathPage,
+  Paths,
+  Promo,
+  Reference,
+  ReleaseList,
+  Requirements,
+  Section,
   SectionIndex,
   Steps,
+  ThemeToken,
+  ThemeTokens,
+  TypeSpecimen,
 };
 
 function Anchor({ children, className, href = "", ...props }: ComponentProps<"a">): JSX.Element {
