@@ -119,8 +119,8 @@ bench time while type-checking stays green, so the flat layout is what keeps it 
 resolver that probes extensions: Node takes the first `imports` entry it can parse, so a `./src/*` first candidate
 throws `ERR_MODULE_NOT_FOUND` on every `#` import. `tsc` resolves a target that already ends in `.ts`.
 
-**Decision.** Such a benchmark (`benchmarks/tv-next`) maps `#*` to the single string `./src/*.ts`, so every `#`
-specifier names a file stem and its `src/` may nest folders; it still has no `index.ts`. This replaces, for that suite
+**Decision.** A benchmark run on Node's type stripping maps `#*` to the single string `./src/*.ts`, so every `#`
+specifier names a file stem and its `src/` may nest folders; it still has no `index.ts`. This replaces, for those suites
 alone, the candidate list in
 [`#` resolves through `package.json#imports`, never `paths`](#-resolves-through-packagejsonimports-never-paths) and the
 flat layout in
