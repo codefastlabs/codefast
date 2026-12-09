@@ -1,3 +1,6 @@
+import { Alert, AlertDescription, AlertTitle } from "@codefast/ui/alert";
+import { Badge } from "@codefast/ui/badge";
+import { Button } from "@codefast/ui/button";
 import {
   Command,
   CommandDialog,
@@ -8,16 +11,22 @@ import {
   CommandList,
   CommandLoading,
 } from "@codefast/ui/command";
+import { DialogClose } from "@codefast/ui/dialog";
+import { Kbd } from "@codefast/ui/kbd";
+import { Spinner } from "@codefast/ui/spinner";
 import { useNavigate } from "@tanstack/react-router";
-import { BoxIcon, FileTextIcon, TextSearchIcon } from "lucide-react";
-import type { JSX } from "react";
+import { BoxIcon, CircleAlertIcon, FileTextIcon, HashIcon, XIcon } from "lucide-react";
+import type { JSX, ReactNode } from "react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
-import { setCommandPaletteOpen, useCommandPaletteOpen } from "#command-palette-store";
+import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#command-palette-store";
+import { useSearchShortcut } from "#components/search-trigger";
+import { pageWhere } from "#page-kind";
 import type { SearchHit } from "#search";
 import { searchSites } from "#search";
-import { SITES, siteHref } from "#site-config";
+import type { SiteId } from "#site-config";
+import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 
 /**
@@ -30,18 +39,115 @@ type SearchResult =
 type SearchState = SearchResult | { status: "idle" | "loading" };
 
 /**
- * ⌘K: this site's pages by title at once, full-text matches from every site's index as they arrive, and the packages.
+ * One row of the palette: a title, where it sits, and where it goes.
+ */
+export interface PaletteRow {
+  readonly title: string;
+  readonly url: string;
+  readonly where: string;
+}
+
+/**
+ * A titled group of rows.
+ */
+export interface PaletteGroup {
+  readonly kind: "package" | "page" | "section";
+  readonly rows: ReadonlyArray<PaletteRow>;
+  readonly title: string;
+}
+
+/**
+ * What ⌘K lists for `query` before and as the full-text index answers.
+ *
+ * @remarks
+ * A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
+ * full-text matches grouped by the site they come from. The hub lists the packages first, matched on name and
+ * `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
+ */
+export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray<SearchHit>): Array<PaletteGroup> {
+  const needle = query.trim().toLowerCase();
+  const matches = (text: string): boolean => needle === "" || text.toLowerCase().includes(needle);
+  const groups: Array<PaletteGroup> = [];
+
+  if (siteId === "hub") {
+    groups.push({
+      kind: "package",
+      rows: PACKAGE_ENTRIES.filter((site) => matches(`${site.name} ${site.description}`)).map((site) => ({
+        title: site.name,
+        url: siteHref(site.id),
+        where: site.description,
+      })),
+      title: "Packages",
+    });
+  }
+
+  const pages = manifest.search.filter((page) => matches(page.title));
+
+  groups.push({
+    kind: "page",
+    rows: pages.map((page) => ({
+      title: page.title,
+      url: page.url,
+      where: pageWhere(page.url, page.section === "" ? [] : page.section.split(" / ")),
+    })),
+    title: "Pages",
+  });
+
+  if (needle !== "") {
+    groups.push({
+      kind: "section",
+      rows: manifest.search.flatMap((page) =>
+        page.headings
+          .filter((heading) => matches(heading.title))
+          .map((heading) => ({ title: heading.title, url: `${page.url}#${heading.id}`, where: page.title })),
+      ),
+      title: "Sections",
+    });
+  }
+
+  const listed = new Set(pages.map((page) => page.url));
+  const bySite = new Map<string, Array<PaletteRow>>();
+
+  for (const hit of hits) {
+    if (!listed.has(hit.url)) {
+      const rows = bySite.get(hit.site) ?? [];
+
+      rows.push({ title: hit.title, url: hit.url, where: hit.section });
+      bySite.set(hit.site, rows);
+    }
+  }
+
+  for (const [site, rows] of bySite) {
+    groups.push({ kind: "page", rows, title: site });
+  }
+
+  return groups.filter((group) => group.rows.length > 0);
+}
+
+const GROUP_ICONS = { package: BoxIcon, page: FileTextIcon, section: HashIcon } as const;
+
+function StateBlock({ children }: { readonly children: ReactNode }): JSX.Element {
+  return <div className="flex flex-col items-center gap-1 px-4 py-6 text-center">{children}</div>;
+}
+
+/**
+ * ⌘K: this site's pages and headings at once, full-text matches from every live site's index as they arrive, and on
+ * the hub the packages; a footer row names the keys.
  */
 export function CommandPalette(): JSX.Element {
   const open = useCommandPaletteOpen();
   const { config } = useSite();
   const navigate = useNavigate();
+  const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const deferredQuery = useDeferredValue(query.trim());
   const [result, setResult] = useState<SearchResult | undefined>(undefined);
   // Derived, not stored: an empty query is idle, and a result for an older query means the new one is loading.
   const search: SearchState =
     deferredQuery === "" ? { status: "idle" } : result?.query === deferredQuery ? result : { status: "loading" };
+  const label = searchLabel(config.id);
+  const isHub = config.id === "hub";
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
@@ -50,7 +156,7 @@ export function CommandPalette(): JSX.Element {
 
       if (key?.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        setCommandPaletteOpen(true);
+        toggleCommandPalette();
       }
     }
 
@@ -84,19 +190,20 @@ export function CommandPalette(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [deferredQuery, config.id]);
+  }, [deferredQuery, config.id, attempt]);
 
-  const needle = deferredQuery.toLowerCase();
-  const pages = manifest.search.filter(
-    (page) =>
-      needle === "" ||
-      page.title.toLowerCase().includes(needle) ||
-      page.headings.some((heading) => heading.title.toLowerCase().includes(needle)),
-  );
-  const packages = SITES.filter(
-    (site) => site.packageName !== undefined && (needle === "" || site.packageName.includes(needle)),
-  );
-  const hits = search.status === "done" ? search.hits.filter((hit) => !pages.some((page) => page.url === hit.url)) : [];
+  const groups = paletteGroups(config.id, deferredQuery, search.status === "done" ? search.hits : []);
+  const count = groups.reduce((total, group) => total + group.rows.length, 0);
+  const status =
+    search.status === "loading"
+      ? "Loading the search index"
+      : search.status === "error"
+        ? "The search index did not load"
+        : count === 0
+          ? deferredQuery === ""
+            ? ""
+            : `No results for ${deferredQuery}`
+          : `${String(count)} ${count === 1 ? "result" : "results"}`;
 
   function go(url: string): void {
     setCommandPaletteOpen(false);
@@ -110,60 +217,131 @@ export function CommandPalette(): JSX.Element {
 
   return (
     <CommandDialog
+      className="max-md:inset-0 max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:translate-x-0 max-md:rounded-none max-md:ring-0 md:max-w-[560px] rtl:max-md:translate-x-0"
       description="Type to search. Arrow keys move through the results, Enter opens one, Escape closes."
       open={open}
-      title={config.id === "hub" ? "Search all packages" : "Search the docs"}
+      title={label}
       onOpenChange={setCommandPaletteOpen}
     >
-      <Command shouldFilter={false}>
-        <CommandInput
-          placeholder={config.id === "hub" ? "Search all packages…" : "Search the docs…"}
-          value={query}
-          onValueChange={setQuery}
-        />
-        <CommandList className="max-h-[min(28rem,60vh)]">
-          {search.status === "loading" && hits.length === 0 ? (
-            <CommandLoading>Loading the search index…</CommandLoading>
-          ) : null}
+      <Command className="max-md:rounded-none!" shouldFilter={false}>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1 max-md:[&_[data-slot=input-group]]:h-11! max-md:[&_input]:text-base">
+            <CommandInput className="pe-10" placeholder={label} value={query} onValueChange={setQuery} />
+            <Badge
+              aria-hidden
+              className="pointer-events-none absolute inset-e-2.5 top-1/2 -translate-y-1/2 font-normal"
+              variant="secondary"
+            >
+              {isHub ? "All" : siteEntry(config.id).name}
+            </Badge>
+          </div>
+          <DialogClose asChild>
+            <Button aria-label="Close search" className="size-11 md:hidden" size="icon" variant="ghost">
+              <XIcon aria-hidden />
+            </Button>
+          </DialogClose>
+        </div>
+        <CommandList aria-busy={search.status === "loading"} className="max-h-90 max-md:max-h-none max-md:flex-1">
           {/* Nothing is "no results" until the index has answered. */}
-          {search.status === "loading" ? null : (
-            <CommandEmpty>
-              {search.status === "error" ? "The search index is not available here." : `No results for “${query}”.`}
+          {search.status === "done" ? (
+            <CommandEmpty className="flex flex-col items-center gap-1 px-4 py-6">
+              <p className="font-medium">No results for “{query.trim()}”</p>
+              <p className="text-muted-foreground">
+                {isHub ? "Try a package name or another word." : "Try another word."}
+              </p>
             </CommandEmpty>
-          )}
-          {pages.length > 0 ? (
-            <CommandGroup heading="Pages">
-              {pages.slice(0, 8).map((page) => (
-                <CommandItem key={page.url} value={page.url} onSelect={() => go(page.url)}>
-                  <FileTextIcon aria-hidden />
-                  <span className="truncate">{page.title}</span>
-                  <span className="ms-auto truncate text-xs text-muted-foreground">{page.section}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
           ) : null}
-          {hits.length > 0 ? (
-            <CommandGroup heading="In the docs">
-              {hits.map((hit) => (
-                <CommandItem key={hit.url} value={hit.url} onSelect={() => go(hit.url)}>
-                  <TextSearchIcon aria-hidden />
-                  <span className="truncate">{hit.title}</span>
-                  <span className="ms-auto truncate text-xs text-muted-foreground">{hit.site}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
-          {packages.length > 0 ? (
-            <CommandGroup heading="Packages">
-              {packages.map((site) => (
-                <CommandItem key={site.id} value={site.id} onSelect={() => go(siteHref(site.id))}>
-                  <BoxIcon aria-hidden />
-                  <span className="truncate">{site.packageName}</span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+          {groups.map((group, index) => {
+            const Icon = GROUP_ICONS[group.kind];
+
+            return (
+              <CommandGroup
+                key={`${group.kind}-${group.title}`}
+                className={index > 0 ? "border-t border-border" : undefined}
+                heading={group.title}
+              >
+                {group.rows.map((row) => (
+                  <CommandItem
+                    key={row.url}
+                    className="min-h-9 max-md:min-h-11 [&>svg:last-child]:hidden"
+                    value={row.url}
+                    onSelect={() => {
+                      go(row.url);
+                    }}
+                  >
+                    <Icon aria-hidden className="text-muted-foreground" />
+                    <span className={group.kind === "package" ? "min-w-0 shrink-0 font-mono" : "min-w-0"}>
+                      {row.title}
+                    </span>
+                    <span
+                      className={
+                        group.kind === "package"
+                          ? "ms-auto min-w-0 truncate ps-2 text-end text-xs text-muted-foreground"
+                          : "ms-auto shrink-0 ps-2 text-end text-xs text-muted-foreground"
+                      }
+                    >
+                      {row.where}
+                    </span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            );
+          })}
+          {search.status === "loading" ? (
+            <CommandLoading>
+              <StateBlock>
+                <Spinner aria-hidden className="text-muted-foreground" />
+                <p className="text-muted-foreground">Loading the search index…</p>
+              </StateBlock>
+            </CommandLoading>
           ) : null}
         </CommandList>
+        {search.status === "error" ? (
+          <div className="p-2">
+            <Alert variant="destructive">
+              <CircleAlertIcon aria-hidden />
+              <AlertTitle>The search index did not load</AlertTitle>
+              <AlertDescription className="flex flex-col items-start gap-2">
+                Check your connection and try again. Every page is also in the menu.
+                <Button
+                  className="max-md:min-h-11"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  Try again
+                </Button>
+              </AlertDescription>
+            </Alert>
+          </div>
+        ) : null}
+        <output aria-atomic="true" aria-live="polite" className="sr-only">
+          {status}
+        </output>
+        <div
+          aria-hidden
+          className="-mx-1 -mb-1 flex min-h-10 items-center gap-4 border-t border-border px-3 text-xs text-muted-foreground max-md:hidden"
+        >
+          <span className="inline-flex items-center gap-1">
+            <Kbd>↑</Kbd>
+            <Kbd>↓</Kbd>
+            Move
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Kbd>↵</Kbd>
+            Open
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Kbd>Esc</Kbd>
+            Close
+          </span>
+          <span className="ms-auto inline-flex items-center gap-1">
+            <Kbd>{shortcut.label}</Kbd>
+            Open or close
+          </span>
+        </div>
       </Command>
     </CommandDialog>
   );
