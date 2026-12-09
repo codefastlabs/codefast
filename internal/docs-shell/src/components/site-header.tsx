@@ -1,6 +1,7 @@
 import { Badge } from "@codefast/ui/badge";
 import { Button } from "@codefast/ui/button";
 import { Link, useLocation } from "@tanstack/react-router";
+import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { AppearanceMenu } from "#components/appearance-menu";
@@ -11,27 +12,32 @@ import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
 import { PackageSwitcher } from "#components/package-switcher";
 import { SearchTrigger } from "#components/search-trigger";
-import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, siteEntry, siteOrigin } from "#site-config";
+import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, searchLabel, siteEntry, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
 const TAB_CLASS =
-  "relative flex h-12 items-center px-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-primary";
+  "-mb-px inline-flex shrink-0 items-center border-b-2 border-transparent px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2 aria-[current=page]:border-foreground aria-[current=page]:text-foreground";
 
 /**
- * The documented version; links to the package's CHANGELOG on `main` when the site lists one.
+ * The documented version as an outlined pill; links to the package's CHANGELOG on `main` when the site lists one.
  */
 function VersionBadge({ version }: { readonly version: string }): JSX.Element {
   const changelogUrl = useChangelogUrl();
   const label = `v${version}`;
 
   return changelogUrl === undefined ? (
-    <Badge className="font-mono" variant="secondary">
+    <Badge className="font-mono" variant="outline">
       {label}
     </Badge>
   ) : (
-    <Badge asChild className="font-mono hover:bg-secondary/80" variant="secondary">
-      <a aria-label={`${label}, changelog on GitHub`} href={changelogUrl}>
+    <Badge
+      asChild
+      className="relative font-mono before:absolute before:-inset-x-1 before:-inset-y-3.5"
+      variant="outline"
+    >
+      <a aria-label={`${label} changelog on GitHub (opens another site)`} href={changelogUrl}>
         {label}
+        <ArrowUpRightIcon aria-hidden data-icon="inline-end" />
       </a>
     </Badge>
   );
@@ -51,38 +57,40 @@ export function SiteHeader(): JSX.Element {
       data-site-header=""
       className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     >
-      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-2 px-4 lg:px-6">
-        <a aria-label="Codefast home" className="flex items-center gap-2 font-semibold" href={siteOrigin("hub")}>
-          <BrandMark className="size-5" />
-          <span>codefast</span>
-        </a>
-        <nav aria-label="Codefast" className="ms-2 flex items-center gap-1 max-lg:hidden">
-          <PackageSwitcher />
-          {isHub
-            ? config.tabs
-                .filter((tab) => tab.url !== "/")
-                .map((tab) => (
-                  <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
-                    <Link
-                      aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
-                      className="aria-[current=page]:text-foreground"
-                      to={tab.url}
-                    >
-                      {tab.label}
-                    </Link>
-                  </Button>
-                ))
-            : null}
-          <Button asChild className="text-muted-foreground" size="sm" variant="ghost">
-            <a href={DAU_URL}>
-              <span lang="vi">Dấu</span>
-              <ExternalLinkLabel />
-            </a>
-          </Button>
-        </nav>
+      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-1 px-3">
+        <Button asChild className="gap-2 px-2 max-md:min-h-11" size="sm" variant="ghost">
+          <a aria-label="Codefast home" href={siteOrigin("hub")}>
+            <BrandMark className="size-4" />
+            <span className="text-sm font-semibold tracking-tight">codefast</span>
+          </a>
+        </Button>
+        <PackageSwitcher />
+        {isHub ? (
+          <nav aria-label="Main" className="flex items-center gap-0.5 max-md:hidden">
+            {config.tabs
+              .filter((tab) => tab.url !== "/")
+              .map((tab) => (
+                <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
+                  <Link
+                    aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
+                    className="aria-[current=page]:text-foreground"
+                    to={tab.url}
+                  >
+                    {tab.label}
+                  </Link>
+                </Button>
+              ))}
+            <Button asChild className="text-muted-foreground" size="sm" variant="ghost">
+              <a href={DAU_URL}>
+                <span lang="vi">Dấu</span>
+                <ExternalLinkLabel />
+              </a>
+            </Button>
+          </nav>
+        ) : null}
         <div className="ms-auto flex items-center gap-1">
-          <SearchTrigger label={isHub ? "Search Codefast" : `Search ${site.packageName ?? "docs"}`} />
-          <Button asChild aria-label="GitHub repository" className="max-md:hidden" size="icon-sm" variant="ghost">
+          <SearchTrigger label={searchLabel(config.id)} />
+          <Button asChild aria-label="codefast on GitHub" className="max-md:hidden" size="icon-sm" variant="ghost">
             <a href={GITHUB_REPOSITORY}>
               <GithubIcon className="size-4" />
             </a>
@@ -93,14 +101,17 @@ export function SiteHeader(): JSX.Element {
       </div>
       {isHub ? null : (
         <div className="border-t border-border">
-          <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-6 px-4 lg:px-6">
-            <Link className="flex items-center gap-2 font-mono text-sm font-medium" to="/">
-              {site.packageName}
-            </Link>
-            {config.version === undefined ? null : <VersionBadge version={config.version} />}
+          <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-4 px-4 md:px-6">
+            <span className="flex shrink-0 items-center gap-2">
+              <Link className="text-base font-semibold" to="/">
+                <span className="font-medium text-muted-foreground">@codefast/</span>
+                {site.name}
+              </Link>
+              {config.version === undefined ? null : <VersionBadge version={config.version} />}
+            </span>
             <nav
-              aria-label={site.packageName ?? "Package"}
-              className="flex items-center gap-5 overflow-x-auto max-sm:hidden"
+              aria-label={`${site.name} sections`}
+              className="flex h-full min-w-0 flex-1 items-stretch gap-1 overflow-x-auto max-md:hidden"
             >
               {config.tabs.map((tab) => (
                 <Link

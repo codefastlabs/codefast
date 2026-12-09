@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
 import { useHasHydrated } from "@codefast/ui/hooks/use-has-hydrated";
+import { Spinner } from "@codefast/ui/spinner";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import type { JSX } from "react";
 
@@ -49,7 +50,7 @@ export function AppearanceMenu(): JSX.Element {
           })}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" aria-busy={isPending} className="w-48">
+      <DropdownMenuContent align="end" aria-busy={isPending} className="w-50">
         <DropdownMenuLabel>Appearance</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={appearance}
@@ -61,15 +62,25 @@ export function AppearanceMenu(): JSX.Element {
         >
           {appearances.map((option) => {
             const Icon = APPEARANCE_OPTIONS[option].icon;
+            // While the change is saved, the checked item swaps its check for a spinner; nothing is disabled.
+            const saving = isPending && option === appearance;
 
             return (
-              <DropdownMenuRadioItem key={option} value={option}>
+              <DropdownMenuRadioItem
+                key={option}
+                className={saving ? "[&>[data-slot=dropdown-menu-radio-item-indicator]]:hidden" : undefined}
+                value={option}
+              >
                 <Icon aria-hidden />
                 {APPEARANCE_OPTIONS[option].label}
+                {saving ? <Spinner aria-hidden className="absolute inset-e-2" /> : null}
               </DropdownMenuRadioItem>
             );
           })}
         </DropdownMenuRadioGroup>
+        <output aria-live="polite" className="sr-only">
+          {isPending ? "Saving appearance" : ""}
+        </output>
       </DropdownMenuContent>
     </DropdownMenu>
   );
