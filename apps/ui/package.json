@@ -13,9 +13,9 @@
     ]
   },
   "scripts": {
-    "build": "vite build && docs-shell-postbuild --docs ../../packages/ui/docs --output .vercel/output/static --site-url ${SITE_URL:-https://ui.codefastlabs.com}",
+    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" vite build --configLoader native && docs-shell-postbuild --docs ../../packages/ui/docs --output .vercel/output/static --site-url ${SITE_URL:-https://ui.codefastlabs.com}",
     "check-types": "tsc --noEmit",
-    "dev": "vite dev --port 3011"
+    "dev": "NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" vite dev --configLoader native --port 3011"
   },
   "dependencies": {
     "@codefast/theme": "workspace:*",

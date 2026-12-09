@@ -1,98 +1,40 @@
 // @vitest-environment node
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { PluginOption, UserConfig } from "vite";
+const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const repoRoot = path.resolve(packageDir, "../..");
 
-import { docsSiteConfig } from "#node/vite-config";
-
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const docsDir = path.join(repoRoot, "packages/di/docs");
-const factorySource = path.join(repoRoot, "internal/docs-shell/src/node/vite-config-factory.ts");
-
-async function pluginNames(plugins: ReadonlyArray<PluginOption> | undefined): Promise<Array<string>> {
-  const names: Array<string> = [];
-
-  for (const option of plugins ?? []) {
-    const plugin = await option;
-
-    if (Array.isArray(plugin)) {
-      names.push(...(await pluginNames(plugin)));
-    } else if (plugin && typeof plugin === "object" && "name" in plugin) {
-      names.push(plugin.name);
-    }
-  }
-
-  return names;
-}
-
-interface ServerStub {
-  readonly change: (file: string) => void;
-  readonly restarts: () => number;
-  readonly watched: ReadonlyArray<string>;
-}
-
-/** Runs the config's last plugin's `configureServer` against a stub that records what it watches and restarts. */
-async function configureStub(config: UserConfig): Promise<ServerStub> {
-  const restart = config.plugins?.at(-1);
-  const watched: Array<string> = [];
-  const listeners: Array<(file: string) => void> = [];
-  let restarts = 0;
-
-  if (restart && typeof restart === "object" && "configureServer" in restart) {
-    const configureServer = restart.configureServer;
-    const handler = typeof configureServer === "function" ? configureServer : configureServer?.handler;
-    const server = {
-      config: { logger: { info: () => undefined } },
-      restart: async () => {
-        restarts += 1;
-      },
-      watcher: {
-        add: (files: ReadonlyArray<string>) => watched.push(...files),
-        on: (_event: string, listener: (file: string) => void) => listeners.push(listener),
-      },
-    };
-
-    // The hook reads only the logger, `restart` and the watcher off its server.
-    await handler?.call({} as never, server as never);
-  }
-
-  return {
-    change: (file) => {
-      for (const listener of listeners) {
-        listener(file);
-      }
-    },
-    restarts: () => restarts,
-    watched,
-  };
-}
+// The apps' scripts load the config this way: Node itself, the `source` condition, no bundler in between.
+const PROBE = `
+const { docsSiteConfig } = await import("@internal/docs-shell/node/vite-config");
+const config = docsSiteConfig({ command: "serve", docsDir: process.argv[1], repoRoot: process.argv[2] });
+const names = config.plugins.flat(Infinity).flatMap((plugin) => (plugin && plugin.name ? [plugin.name] : []));
+console.log(JSON.stringify({ names, url: import.meta.resolve("@internal/docs-shell/node/vite-config") }));
+`;
 
 describe("docsSiteConfig", () => {
-  it("runs the factory from source in dev and restarts when what it ran changes", async () => {
-    const config = await docsSiteConfig({ command: "serve", docsDir, repoRoot });
-
-    expect(await pluginNames(config.plugins)).toEqual(expect.arrayContaining(["docs-api", "docs-shell:config-source"]));
-
-    const server = await configureStub(config);
-
-    expect(server.watched).toEqual(
-      expect.arrayContaining([factorySource, path.join(repoRoot, "internal/docs-api/src/vite-plugin.ts")]),
+  it("loads under plain Node from source, with the plugins the shell's virtual modules need", () => {
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--conditions=source",
+        "--input-type=module",
+        "--eval",
+        PROBE,
+        path.join(repoRoot, "packages/di/docs"),
+        repoRoot,
+      ],
+      { cwd: packageDir, encoding: "utf8" },
     );
 
-    server.change(path.join(repoRoot, "packages/di/docs/index.mdx"));
-    expect(server.restarts()).toBe(0);
+    expect(result.stderr).not.toMatch(/Error/);
+    expect(result.status).toBe(0);
 
-    server.change(factorySource);
-    expect(server.restarts()).toBe(1);
-  });
+    const { names, url } = JSON.parse(result.stdout) as { names: Array<string>; url: string };
 
-  it("imports the factory directly in a build, without the restart plugin", async () => {
-    const config = await docsSiteConfig({ command: "build", docsDir, repoRoot });
-    const names = await pluginNames(config.plugins);
-
-    expect(names).toContain("docs-api");
-    expect(names).not.toContain("docs-shell:config-source");
-    expect(config.resolve?.conditions).not.toContain("source");
+    expect(url).toBe(`file://${path.join(packageDir, "src/node/vite-config.ts")}`);
+    expect(names).toEqual(expect.arrayContaining(["docs-api", "docs-content:manifest", "docs-shell-package-metadata"]));
   });
 });

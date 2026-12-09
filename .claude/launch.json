@@ -11,7 +11,7 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/web", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/web", "run", "dev"],
       "port": 3000,
       "autoPort": true
     },
@@ -30,14 +30,14 @@
     {
       "name": "di",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev", "--port", "3012"],
+      "runtimeArgs": ["--filter", "@apps/di", "run", "dev"],
       "port": 3012
     },
     {
       "name": "hub",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev", "--port", "3011"],
-      "port": 3011
+      "runtimeArgs": ["--filter", "@apps/hub", "run", "dev"],
+      "port": 3010
     }
   ]
 }

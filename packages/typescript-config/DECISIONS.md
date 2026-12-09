@@ -109,6 +109,23 @@ keep `src/` flat, one `<group>.ts` per module and never an `index.ts`.
 **Consequences.** A `#` specifier landing on a directory in a benchmark would throw `ERR_UNSUPPORTED_DIR_IMPORT` at
 bench time while type-checking stays green, so the flat layout is what keeps it from arising.
 
+## A Vite config runs workspace code from source under plain Node
+
+**Status:** Accepted
+
+**Context.** Vite's default `bundle` config loader resolves a config's bare imports without `source`, so a docs site's
+config ran its plugins from `dist/` while the dev server rendered `src/`. A `dist/` older than `src/` dropped the plugin
+behind a virtual module the source imports, and every page answered 500 until the process restarted on a fresh build.
+
+**Decision.** Every app's `dev`, `build` and `preview` scripts run Vite with `--configLoader native` under
+`NODE_OPTIONS=--conditions=source`, so Node loads the config and each workspace module it reaches from `src/`, stripping
+the types. Where a config reaches a package, that `#` key's `source` lane lists `./src/*.ts` first, the candidate Node
+takes without probing; `@internal/docs-shell` maps its config-time `#node/*` and `#package-ids` that way beside `#*`.
+
+**Consequences.** What a config runs no longer depends on `dist/`, and a config edit applies on the next start: Vite's
+own restart re-imports only relative files. Vite reads an `imports` key as an unescaped pattern, so a key such as
+`#*.ts` would also capture `#tags/mdx-components`; these keys carry no `.`.
+
 ## The development condition is named `source`
 
 **Status:** Accepted

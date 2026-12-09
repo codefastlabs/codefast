@@ -20,10 +20,10 @@
     ]
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
-    "build": "vite build",
+    "dev": "NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" vite dev --configLoader native --port 3000",
+    "build": "NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" vite build --configLoader native",
     "generate:brand": "node scripts/generate-brand-assets.ts",
-    "preview": "NITRO_PRESET=node-server vite build && node .output/server/index.mjs",
+    "preview": "NITRO_PRESET=node-server NODE_OPTIONS=\"$NODE_OPTIONS --conditions=source\" vite build --configLoader native && node .output/server/index.mjs",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --project unit",

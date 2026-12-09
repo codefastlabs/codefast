@@ -11,8 +11,8 @@ import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defaultClientConditions, defineConfig } from "vite";
 
-// The `.ts` extension is required: Vite externalizes these imports out of the bundled config,
-// so raw Node resolves them via package.json#imports — no extension probing, type-stripped.
+// The `.ts` extension is required: the `native` config loader hands this file to Node, which resolves `#` through
+// package.json#imports with no extension probing and strips the types.
 import { DOC_KIND_BY_SLUG, docPath, docRefFor } from "#features/package-docs/lib/doc-kinds.ts";
 import { CONTENT_CACHE_CONTROL } from "#lib/cache.ts";
 

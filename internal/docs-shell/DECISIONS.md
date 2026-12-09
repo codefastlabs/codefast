@@ -92,19 +92,19 @@ any error. After the build, `docs-shell-postbuild` fails unless every page's HTM
 **Consequences.** A page that does not render fails the deploy. Files written after the build are served by Vercel's
 static routing; Nitro's node-server preset does not serve them.
 
-## Dev runs the site config from source
+## The site config runs from source
 
 **Status:** Accepted
 
-**Context.** Vite imports a config's workspace packages from `dist/` once per process, while the dev server renders the
-shell from `src/`. A `dist/` older than `src/` left out the plugin behind a virtual module the source imports, so every
-page answered 500, and neither a rebuild nor a Vite restart reloaded it.
+**Context.** The dev server renders the shell from `src/`, and its plugins must serve the virtual modules that source
+imports.
 
-**Decision.** `docsSiteConfig` is a loader. In dev it runs the factory and its plugins from `src/` through a fresh Vite
-module runner, and restarts the server when a file it ran changes; a build imports the factory from `dist/`.
+**Decision.** `docsSiteConfig`, the `docs-api` and `docs-content` plugins and everything they import load under plain
+Node from `src/` in dev and build, under the repo-wide convention in
+[typescript-config/DECISIONS.md](../../packages/typescript-config/DECISIONS.md#a-vite-config-runs-workspace-code-from-source-under-plain-node).
 
-**Consequences.** Dev needs `dist/` only for the loader itself, and an edit to a plugin applies without a rebuild. The
-loader rests on `runnerImport`, which Vite marks experimental.
+**Consequences.** Config-time modules stay erasable TypeScript, with no `.tsx`, and reach other modules only through `#`
+keys whose first `source` candidate names the file.
 
 ## Search merges only live sites, probed first
 

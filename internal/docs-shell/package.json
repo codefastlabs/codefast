@@ -30,6 +30,16 @@
       "./tests/*/index.ts",
       "./tests/*/index.tsx"
     ],
+    "#node/*": {
+      "source": "./src/node/*.ts",
+      "types": "./dist/node/*.d.ts",
+      "default": "./dist/node/*.js"
+    },
+    "#package-ids": {
+      "source": "./src/package-ids.ts",
+      "types": "./dist/package-ids.d.ts",
+      "default": "./dist/package-ids.js"
+    },
     "#*": {
       "source": [
         "./src/*",
@@ -263,11 +273,6 @@
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
-    },
-    "./node/vite-config-factory": {
-      "source": "./src/node/vite-config-factory.ts",
-      "types": "./dist/node/vite-config-factory.d.ts",
-      "import": "./dist/node/vite-config-factory.js"
     },
     "./package-facts": {
       "source": "./src/package-facts.ts",

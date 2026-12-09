@@ -1,62 +1,77 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { SERVER_ONLY_SUBPATHS } from "@codefast/tracking/tooling/import-protection";
+import { docsApi } from "@internal/docs-api/vite-plugin";
+import { docsContent, highlightCode } from "@internal/docs-content/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import type { UserConfig } from "vite";
+import { defaultClientConditions } from "vite";
 
-import type { Plugin, UserConfig } from "vite";
-import { runnerImport } from "vite";
-
-import type * as ConfigFactory from "#node/vite-config-factory";
-import type { DocsSiteConfigOptions } from "#node/vite-config-factory";
-
-export type { DocsSiteConfigOptions } from "#node/vite-config-factory";
-
-/** The factory's source file, two folders up from this module whether it runs from `src/node` or `dist/node`. */
-const FACTORY_SOURCE = fileURLToPath(new URL("../../src/node/vite-config-factory.ts", import.meta.url));
-
-/** Workspace packages, which the factory runs from source in dev like the site's own server code. */
-const WORKSPACE_PACKAGES = [/^@codefast\//, /^@internal\//];
+import { packageMetadata } from "#node/package-metadata";
+import { docsPrerender } from "#node/prerender";
+import { siteSources } from "#node/site-sources";
+import { PACKAGE_IDS } from "#package-ids";
 
 /**
- * Loads the Vite config every docs site builds with: a build imports `createDocsSiteConfig` from `dist/`, and dev runs
- * it from `src/`, the copy the dev server renders, through a fresh module runner, so its plugins always serve the
- * virtual modules that source imports; dev restarts when a file the factory ran changes.
+ * Options for {@link docsSiteConfig}.
  */
-export async function docsSiteConfig(options: DocsSiteConfigOptions): Promise<UserConfig> {
-  if (options.command === "build") {
-    const { createDocsSiteConfig } = await import("#node/vite-config-factory");
-
-    return createDocsSiteConfig(options);
-  }
-
-  const { dependencies, module } = await runnerImport<typeof ConfigFactory>(FACTORY_SOURCE, {
-    environments: { inline: { resolve: { conditions: ["source"], noExternal: WORKSPACE_PACKAGES } } },
-    logLevel: "warn",
-  });
-  const config = module.createDocsSiteConfig(options);
-
-  return { ...config, plugins: [...(config.plugins ?? []), restartOnChange([FACTORY_SOURCE, ...dependencies])] };
+export interface DocsSiteConfigOptions {
+  /** `serve` in dev, `build` otherwise: the `command` Vite passes to a config function. */
+  readonly command: "build" | "serve";
+  /** Absolute path of the site's authored docs folder. */
+  readonly docsDir: string;
+  /** Absolute path of the repository root, which shown file paths are relative to. */
+  readonly repoRoot: string;
 }
 
 /**
- * A dev-only plugin that restarts the server when one of `files` changes.
+ * The Vite config every docs site builds with: Tailwind, the docs compiler, the API reference, TanStack Start
+ * prerendering every page, Nitro for Vercel, and React.
+ *
+ * @remarks
+ * - A package with `docs/api.json` gets an API tab built from its `dist/`, and one with `examples/` may show them.
+ * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
+ * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
+ * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
  */
-function restartOnChange(files: ReadonlyArray<string>): Plugin {
-  const watched = new Set(files.map((file) => path.resolve(file)));
+export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
+  const isDev = options.command === "serve";
+  const sources = siteSources(options.docsDir);
 
   return {
-    apply: "serve",
-    configureServer(server) {
-      server.watcher.add([...watched]);
-      server.watcher.on("change", (file) => {
-        if (!watched.has(path.resolve(file))) {
-          return;
-        }
-
-        server.config.logger.info(`${path.relative(process.cwd(), file)} changed, restarting server...`, {
-          timestamp: true,
-        });
-        void server.restart();
-      });
+    plugins: [
+      tailwindcss(),
+      docsContent({ docsDir: options.docsDir, examplesDir: sources.examplesDir, repoRoot: options.repoRoot }),
+      docsApi(
+        sources.apiOutline === undefined
+          ? undefined
+          : {
+              highlight: highlightCode,
+              outline: sources.apiOutline,
+              packageDir: sources.packageDir,
+              repoRoot: options.repoRoot,
+            },
+      ),
+      packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
+      tanstackStart({
+        importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
+        ...docsPrerender({ docsDir: options.docsDir }),
+      }),
+      nitro({
+        exportConditions: isDev ? ["source", "module"] : ["module"],
+        preset: process.env["NITRO_PRESET"] ?? "vercel",
+        routeRules: {
+          "/pagefind/**": { headers: { "access-control-allow-origin": "*" } },
+        },
+        traceDeps: ["react", "react-dom"],
+        vercel: { immutableStaticFiles: true },
+      }),
+      viteReact(),
+    ],
+    resolve: {
+      conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],
+      dedupe: ["react", "react-dom"],
     },
-    name: "docs-shell:config-source",
   };
 }

@@ -20,8 +20,8 @@
   "imports": {
     "#*": {
       "source": [
-        "./src/*",
         "./src/*.ts",
+        "./src/*",
         "./src/*/index.ts"
       ],
       "types": "./dist/*.d.ts",
