@@ -76,8 +76,16 @@ const handlers = {
 
     const shown = readExample(examplesDir, String(props.name), examplesDir, stringOrUndefined(props.region));
 
+    // One file shows as before; several each name their path, as the page's file tree does.
+    const several = shown.files.length > 1;
+
     return [
-      { lang: EXAMPLE_SOURCE_LANG, meta: null, type: "code", value: shown.code },
+      ...shown.files.map((file): Code => ({
+        lang: EXAMPLE_SOURCE_LANG,
+        meta: several ? file.path : null,
+        type: "code",
+        value: file.code,
+      })),
       { lang: "text", meta: null, type: "code", value: shown.output },
     ];
   },

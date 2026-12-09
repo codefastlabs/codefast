@@ -12,10 +12,36 @@ const OUTPUT = ["════", "Example 01", "════", "▸ Section", "  
 function renderExample(props: { readonly readme?: string; readonly region?: string } = {}): void {
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <Example code="const a = 1;" name="01-basic" output={OUTPUT} path="packages/ui/examples/01-basic" {...props}>
+      <Example
+        files={[{ code: "const a = 1;", path: "main.ts" }]}
+        name="01-basic"
+        output={OUTPUT}
+        path="packages/ui/examples/01-basic"
+        {...props}
+      >
         <pre>
           <code>const a = 1;</code>
         </pre>
+      </Example>
+    </TestSite>,
+  );
+}
+
+const LAYERED_FILES = [
+  { code: 'import { bootstrap } from "./composition/bootstrap";', path: "main.ts" },
+  { code: "export async function bootstrap() {}", path: "composition/bootstrap.ts" },
+  { code: "export const appModule = {};", path: "composition/modules/app-module.ts" },
+];
+
+function renderLayeredExample(): void {
+  render(
+    <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+      <Example files={LAYERED_FILES} name="21-shop" output="booted" path="packages/ui/examples/21-shop" region="boot">
+        {LAYERED_FILES.map((file) => (
+          <pre key={file.path}>
+            <code>{file.code}</code>
+          </pre>
+        ))}
       </Example>
     </TestSite>,
   );
@@ -57,5 +83,49 @@ describe("Example", () => {
     expect(screen.getByRole("link", { name: /Full walkthrough on GitHub/ }).getAttribute("href")).toContain(
       "/blob/main/packages/ui/examples/01-basic/README.md",
     );
+  });
+
+  it("shows one file without a file tree", () => {
+    renderExample();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
+
+    expect(screen.queryByRole("navigation", { name: /Files of example/ })).toBeNull();
+    expect(screen.getByText("const a = 1;")).toBeDefined();
+  });
+
+  it("shows an example of several files as a tree beside the selected file, the entry first", () => {
+    renderLayeredExample();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Code" }));
+
+    const tree = screen.getByRole("navigation", { name: "Files of example 21-shop" });
+    const entry = screen.getByRole("button", { name: "main.ts" });
+
+    expect([...tree.querySelectorAll("li")].map((item) => item.firstElementChild?.textContent)).toEqual([
+      "main.ts",
+      "composition",
+      "bootstrap.ts",
+      "modules",
+      "app-module.ts",
+    ]);
+    expect(entry.getAttribute("aria-current")).toBe("true");
+    expect(screen.getByText(LAYERED_FILES[0]?.code ?? "")).toBeDefined();
+    expect(screen.queryByText(LAYERED_FILES[1]?.code ?? "")).toBeNull();
+    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/main.ts · region boot");
+  });
+
+  it("switches the code and the caption to the file picked in the tree", () => {
+    renderLayeredExample();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Code" }));
+    fireEvent.click(screen.getByRole("button", { name: "bootstrap.ts" }));
+
+    expect(screen.getByRole("button", { name: "bootstrap.ts" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("button", { name: "main.ts" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByText(LAYERED_FILES[1]?.code ?? "")).toBeDefined();
+    expect(screen.queryByText(LAYERED_FILES[0]?.code ?? "")).toBeNull();
+    // The region belongs to the entry, so another file's caption names only its path.
+    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/composition/bootstrap.ts");
   });
 });

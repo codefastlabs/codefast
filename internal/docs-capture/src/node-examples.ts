@@ -138,23 +138,80 @@ async function mapWithLimit<Item, Result>(
 }
 
 /**
- * An example as a docs page shows it: its entry's source and its captured output.
+ * The extension of the files an example's code is written in; its other files (`output.txt`, `README.md`) are not code.
  */
-export interface CapturedExample {
-  readonly output: string;
+export const EXAMPLE_SOURCE_EXTENSION = ".ts";
+
+/**
+ * One file of an example's code.
+ */
+export interface ExampleSourceFile {
+  /** The file's path inside the example's folder, with `/` separators, such as `composition/bootstrap.ts`. */
+  readonly path: string;
   readonly source: string;
-  /** The entry file, from `displayRoot`, with `/` separators. */
-  readonly sourcePath: string;
 }
 
 /**
- * Reads an example's entry and its committed output.
+ * An example as a docs page shows it: the files of its code and its captured output.
+ */
+export interface CapturedExample {
+  /** The entry first, then the rest in the order {@link listExampleFiles} gives. */
+  readonly files: ReadonlyArray<ExampleSourceFile>;
+  /** The example's folder, from `displayRoot`, with `/` separators. */
+  readonly folder: string;
+  readonly output: string;
+}
+
+/**
+ * Lists the code files of an example, as paths inside its folder: the entry first, then each folder's own files before
+ * its subfolders, both by name.
+ *
+ * @remarks
+ * Names compare by code unit, not locale, so the order is the same on every machine.
+ */
+export function listExampleFiles(exampleDir: string): Array<string> {
+  const files: Array<string> = [];
+
+  function walk(relative: string): void {
+    const entries = readdirSync(path.join(exampleDir, relative), { withFileTypes: true }).toSorted((left, right) =>
+      compareCodeUnits(left.name, right.name),
+    );
+
+    for (const entry of entries) {
+      if (entry.isFile() && entry.name.endsWith(EXAMPLE_SOURCE_EXTENSION)) {
+        files.push(path.posix.join(relative, entry.name));
+      }
+    }
+
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        walk(path.posix.join(relative, entry.name));
+      }
+    }
+  }
+
+  walk("");
+
+  return [EXAMPLE_ENTRY, ...files.filter((file) => file !== EXAMPLE_ENTRY)];
+}
+
+function compareCodeUnits(left: string, right: string): number {
+  if (left === right) {
+    return 0;
+  }
+
+  return left < right ? -1 : 1;
+}
+
+/**
+ * Reads an example's code files and its committed output.
  *
  * @throws When the example has no entry, or no output yet: run `docs-capture` to write it.
  */
 export function readCapturedExample(examplesDir: string, name: string, displayRoot: string): CapturedExample {
-  const entry = path.join(examplesDir, name, EXAMPLE_ENTRY);
-  const outputFile = path.join(examplesDir, name, EXAMPLE_OUTPUT);
+  const exampleDir = path.join(examplesDir, name);
+  const entry = path.join(exampleDir, EXAMPLE_ENTRY);
+  const outputFile = path.join(exampleDir, EXAMPLE_OUTPUT);
 
   if (!existsSync(entry)) {
     throw new Error(`No example "${name}": ${entry} does not exist`);
@@ -165,8 +222,11 @@ export function readCapturedExample(examplesDir: string, name: string, displayRo
   }
 
   return {
+    files: listExampleFiles(exampleDir).map((file) => ({
+      path: file,
+      source: readFileSync(path.join(exampleDir, file), "utf8"),
+    })),
+    folder: path.relative(displayRoot, exampleDir).split(path.sep).join("/"),
     output: readFileSync(outputFile, "utf8"),
-    source: readFileSync(entry, "utf8"),
-    sourcePath: path.relative(displayRoot, entry).split(path.sep).join("/"),
   };
 }
