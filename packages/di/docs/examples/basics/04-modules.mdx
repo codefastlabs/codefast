@@ -1,0 +1,40 @@
+---
+title: Modules
+description: Bindings grouped into modules that import one another, loaded once each, and added or removed at runtime.
+apis:
+  - Module.create
+  - Container.fromModules
+  - load
+  - unload
+  - inspect
+---
+
+## What it shows
+
+A core module binds the configuration and the logger. The email and auth modules each import it, and the app module
+imports all of them, so the core module is reached along several paths. The container runs each module's setup once, so
+both services receive the same logger.
+
+After the container is built, a further module is loaded and then unloaded again, and `inspect()` reports the bindings
+the container still holds.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="04-modules" region="modules" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Async lifecycle"
+    description="Modules whose setup is async, and bindings with activation and deactivation hooks."
+    href="/examples/lifecycle/05-async-lifecycle"
+  />
+  <Feature
+    title="Inspection and graphs"
+    description="Reading what a container holds and how its bindings depend on one another."
+    href="/examples/diagnostics/15-inspection-graph"
+  />
+</FeatureGrid>

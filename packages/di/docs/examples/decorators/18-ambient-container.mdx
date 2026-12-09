@@ -1,0 +1,51 @@
+---
+title: Ambient container
+description: Accessor injection with @inject, and the per-instantiation container context behind it.
+apis:
+  - inject
+  - getActiveContainer
+  - runWithContainer
+  - MissingContainerContextError
+  - postConstruct
+---
+
+## What it shows
+
+A class declares dependencies as `@inject(Token) accessor` fields instead of constructor parameters. Their initializers
+resolve from the active container, which the resolver opens only while it constructs a class that uses accessor
+injection. `getActiveContainer()` reports that context: it is `undefined` at module scope, absent for a class with
+constructor injection only, present inside the accessor class's field initializers, and already closed by the time
+`@postConstruct` runs.
+
+Calling `new` on such a class outside any context throws `MissingContainerContextError`, which names the class and the
+accessor. `runWithContainer(container, fn)` opens a synchronous context for code that constructs objects itself, such as
+a framework factory; it bridges accessor injection only, so `@postConstruct` does not run and the container does not own
+the instance. Contexts nest — a child container opened inside the root's context shadows it and the root is restored
+when the inner block returns — and plain helpers can read the context with `getActiveContainer()?.resolveOptional(...)`
+as a guarded escape hatch.
+
+## Run it
+
+From `packages/di`. The region shows the failing hand-built instance and the `runWithContainer()` bridge.
+
+<Example name="18-ambient-container" region="outside-the-resolver" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Decorators"
+    description="@injectable, inject(), injectOptional() and binding classes with .to() or .toSelf()."
+    href="/examples/basics/02-decorators"
+  />
+  <Feature
+    title="Custom metadata reader"
+    description="Wire classes that carry no decorators by supplying their metadata from elsewhere."
+    href="/examples/decorators/19-custom-metadata-reader"
+  />
+  <Feature
+    title="Scopes"
+    description="The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs."
+    href="/examples/basics/03-scopes-and-child-containers"
+  />
+</FeatureGrid>

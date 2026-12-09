@@ -1,4 +1,10 @@
 {
   "title": "Real-world",
-  "pages": ["07-real-world-web-app"]
+  "pages": [
+    "07-real-world-web-app",
+    "10-plugin-architecture",
+    "11-multi-tenant",
+    "12-production-microservice",
+    "13-ecommerce-platform"
+  ]
 }

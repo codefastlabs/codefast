@@ -1,0 +1,50 @@
+---
+title: Plugin architecture
+description: Plugins as async modules that load, unload and swap at runtime behind abstract tokens.
+apis:
+  - Module.createAsync
+  - unloadAsync
+  - loadAsync
+  - rebind
+  - resolveAll
+---
+
+## What it shows
+
+Each plugin is an async module that imports a shared core module and binds one capability token, such as storage,
+analytics or notifications, with a singleton `toDynamicAsync` factory. The core module's setup runs once however many
+plugins import it. The document service depends only on the capability tokens, so it never names a plugin class. Each
+plugin also registers a descriptor under one token in its own `whenNamed` slot, and `resolveAll` lists every loaded
+plugin.
+
+The hot swap unloads the storage module with `unloadAsync`, which runs its `onDeactivation` hook and closes the old
+provider. It then rebinds the document service so its singleton is rebuilt, loads the replacement module with
+`loadAsync`, and binds a new descriptor into the same named slot. The analytics and notification singletons stay as they
+were, and `disposeAsync` at shutdown runs their remaining deactivation hooks.
+
+## Run it
+
+From `packages/di`. The program boots with the S3 plugin, uploads and downloads a document, swaps in in-memory storage,
+uploads again, then shuts down.
+
+<Example name="10-plugin-architecture" region="hot-swap" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Modules"
+    description="Module.create, imports, diamond deduplication, and loading and unloading modules."
+    href="/examples/basics/04-modules"
+  />
+  <Feature
+    title="Async lifecycle"
+    description="Async factories, activation and deactivation hooks, and async modules."
+    href="/examples/lifecycle/05-async-lifecycle"
+  />
+  <Feature
+    title="Constraints and multi-binding"
+    description="Several bindings per token, named and tagged slots, and resolveAll."
+    href="/examples/bindings/06-constraints-multi-binding"
+  />
+</FeatureGrid>

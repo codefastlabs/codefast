@@ -1,4 +1,4 @@
 {
   "title": "Lifecycle",
-  "pages": ["22-per-request-scope"]
+  "pages": ["05-async-lifecycle", "22-per-request-scope"]
 }

@@ -1,0 +1,43 @@
+---
+title: Auto-register
+description: Classes add themselves to a registry when decorated, and loading the registry binds them all.
+apis:
+  - createAutoRegisterRegistry
+  - injectable
+  - AutoRegisterRegistry
+  - load
+---
+
+## What it shows
+
+Each architectural layer has its own registry from `createAutoRegisterRegistry`. A class joins one by passing it as the
+`autoRegister` option of `@injectable`, together with its scope, so registration happens when the module defining the
+class is evaluated. A registry is a sync module: `container.load()` binds every entry under its own class with
+`toSelf()` and the declared scope, `unload()` would remove those bindings again, and `entries()` lists what a registry
+holds.
+
+The services depend on interface tokens rather than on classes, so the bootstrap still binds each token to its class
+with `.to()`; that binding builds its own singleton beside the registry's class binding, where `.toAlias()` would share
+it. The last part picks a registry by environment: the development and production implementations of the notifier sit in
+separate registries, and a second container loads only the one the environment flag selects.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="14-auto-register" region="bootstrap" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Decorators"
+    description="@injectable with inject() and injectOptional(), bound with .to() or .toSelf()."
+    href="/examples/basics/02-decorators"
+  />
+  <Feature
+    title="Modules"
+    description="Module.create, imports, diamond deduplication, and load and unload."
+    href="/examples/basics/04-modules"
+  />
+</FeatureGrid>

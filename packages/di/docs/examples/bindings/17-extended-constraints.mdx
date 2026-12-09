@@ -1,0 +1,48 @@
+---
+title: Extended constraints
+description:
+  Pick a binding by what sits above it in the resolution chain — its parent, any ancestor, a slot name or tags.
+apis:
+  - whenAnyAncestorIs
+  - whenNoAncestorIs
+  - whenParentNamed
+  - whenParentTaggedAll
+  - whenAnyAncestorTagged
+---
+
+## What it shows
+
+One token gets several bindings, each guarded by a predicate over the chain that is being resolved. The parent
+predicates (`whenParentIs`, `whenNoParentIs`, `whenParentNamed`, `whenParentTagged`, `whenParentTaggedAll`) look only at
+the consumer one level up; the ancestor predicates (`whenAnyAncestorIs`, `whenNoAncestorIs`, `whenAnyAncestorNamed`,
+`whenAnyAncestorTagged`, `whenAnyAncestorTaggedAll`) walk the whole chain. A logger resolved deep under a payment
+orchestrator gets the audit binding, while the same logger under a billing orchestrator gets the standard one, though
+neither orchestrator injects the logger directly.
+
+The named predicates take the parent's token as well as the slot name, so a `"primary"` slot on one token is not
+confused with a `"primary"` slot on another. The tagged predicates check tags on the parent or ancestor binding;
+`whenAnyAncestorTaggedAll` requires every tag on the same ancestor, so an untagged transient in the middle of the chain
+still lets a deep dependency choose by the tenant tags at the root. Where an intermediate binding is a singleton, the
+first resolve fixes which constrained binding it captured, which is why the chains that must re-select use
+`.transient()`.
+
+## Run it
+
+From `packages/di`. The region below is the ancestor-chain case; the run covers each predicate pair in turn.
+
+<Example name="17-extended-constraints" region="ancestor-chain" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Constraints and multi-binding"
+    description="Several bindings per token, selected by name, tag or whenParentIs, and resolveAll."
+    href="/examples/bindings/06-constraints-multi-binding"
+  />
+  <Feature
+    title="Advanced bindings"
+    description="More ways to shape what a token resolves to."
+    href="/examples/bindings/08-advanced-bindings"
+  />
+</FeatureGrid>

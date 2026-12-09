@@ -1,0 +1,54 @@
+---
+title: E-commerce architecture
+description: A Ports and Adapters shop with an HTTP server and a CLI driving the same use case through layer modules.
+apis:
+  - Module.create
+  - fromModules
+  - injectAll
+  - whenNamed
+  - rebind
+---
+
+## What it shows
+
+`domain/` holds the catalog, order and payment models with their errors and never imports `@codefast/di`. `application/`
+holds the catalog and checkout use cases and the ports they depend on — repositories, unit of work, payment gateway,
+notification sender, clock and id generator. The checkout use case receives every payment gateway and every notification
+sender through `injectAll`, charges the first gateway that supports the currency and notifies through all senders.
+`infrastructure/` holds the adapters: in-memory and Postgres repositories, Stripe and PayPal gateways, email, SMS and
+Discord senders. `presentation/` holds the driving adapters, an HTTP server with catalog and checkout controllers and a
+CLI command, both calling the same checkout use case.
+
+`composition/` builds one module per layer and an app module that imports them; the domain module is empty on purpose.
+The infrastructure module reads configuration once at compose time to choose the repository adapters, builds the
+gateways from config secrets as named constant values, and binds the senders to named slots. `createContainer()` builds
+from the app module with `Container.fromModules` and runs `validate()`. Domain refusals such as overselling surface as
+HTTP 422 responses, a replay container rebinds the gateway token to one that declines every charge, and each child
+container gets its own scoped request context. `main.ts` only calls `bootstrap()` in `composition/bootstrap.ts`, which
+runs that scenario.
+
+## Run it
+
+From `packages/di`. The run serves the drop over HTTP and the CLI, then prints the dependency graph as Graphviz DOT.
+
+<Example name="21-explicit-architecture-ecommerce" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Explicit architecture"
+    description="The Ports and Adapters layering on a single banking context."
+    href="/examples/architecture/20-explicit-architecture"
+  />
+  <Feature
+    title="Constraints and multi-binding"
+    description="Several bindings per token, selected by name, tag or whenParentIs, and resolveAll."
+    href="/examples/bindings/06-constraints-multi-binding"
+  />
+  <Feature
+    title="Web app"
+    description="Async modules, a scoped container per request and a middleware pipeline."
+    href="/examples/real-world/07-real-world-web-app"
+  />
+</FeatureGrid>
