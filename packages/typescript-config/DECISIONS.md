@@ -115,8 +115,8 @@ bench time while type-checking stays green, so the flat layout is what keeps it 
 
 **Status:** Accepted; its scope is widened from `benchmarks/tv-next` to every such suite by
 [Every benchmark on Node's type stripping takes the one `.ts` target](#every-benchmark-on-nodes-type-stripping-takes-the-one-ts-target),
-and that suite is `benchmarks/tailwind-variants` since
-[The suites take the directory names they replaced](../../internal/bench/DECISIONS.md#the-suites-take-the-directory-names-they-replaced).
+and that suite is `benchmarks/tv` since
+[The rebuilt suites replace the old ones](../../internal/bench/DECISIONS.md#the-rebuilt-suites-replace-the-old-ones).
 
 **Context.** A benchmark that runs its TypeScript under plain `node`, with no loader in the timed process, has no
 resolver that probes extensions: Node takes the first `imports` entry it can parse, so a `./src/*` first candidate
@@ -135,8 +135,8 @@ import has no lane here; such a suite imports only TypeScript through `#`.
 
 ## Every benchmark on Node's type stripping takes the one `.ts` target
 
-**Status:** Accepted; the suites it names are `benchmarks/tailwind-variants` and `benchmarks/di` since
-[The suites take the directory names they replaced](../../internal/bench/DECISIONS.md#the-suites-take-the-directory-names-they-replaced),
+**Status:** Accepted; the suites it names are `benchmarks/tv` and `benchmarks/di` since
+[The rebuilt suites replace the old ones](../../internal/bench/DECISIONS.md#the-rebuilt-suites-replace-the-old-ones),
 and every suite now runs on Node's type stripping.
 
 **Context.** The decision above names `benchmarks/tv-next` alone, but `benchmarks/di-next` also runs its TypeScript

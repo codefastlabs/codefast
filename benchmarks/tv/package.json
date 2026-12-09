@@ -1,5 +1,5 @@
 {
-  "name": "@benchmark/tailwind-variants",
+  "name": "@benchmark/tv",
   "version": "0.11.2",
   "private": true,
   "description": "@codefast/tv against tailwind-variants and class-variance-authority, on @internal/bench",
@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/codefastlabs/codefast.git",
-    "directory": "benchmarks/tailwind-variants"
+    "directory": "benchmarks/tv"
   },
   "type": "module",
   "imports": {

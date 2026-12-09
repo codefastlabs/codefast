@@ -15,6 +15,6 @@ paths:
   builds with `bench ab <ids> --base <ref>`, which alternates them per round, and read the ratio against the spread of
   its own rounds.
 - Never hand-edit `RESULTS.md` ([benchmarks/di/RESULTS.md](../../benchmarks/di/RESULTS.md),
-  [benchmarks/tailwind-variants/RESULTS.md](../../benchmarks/tailwind-variants/RESULTS.md)): `bench --save` rewrites
-  `results.json` and renders it, and `bench check` (every suite: `pnpm bench:check`) fails on a check, a digest mismatch
-  or a page that is not the render of its result.
+  [benchmarks/tv/RESULTS.md](../../benchmarks/tv/RESULTS.md)): `bench --save` rewrites `results.json` and renders it,
+  and `bench check` (every suite: `pnpm bench:check`) fails on a check, a digest mismatch or a page that is not the
+  render of its result.

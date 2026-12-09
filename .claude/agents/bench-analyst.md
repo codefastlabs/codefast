@@ -12,7 +12,7 @@ You are the benchmark analyst for Codefast.
 **You have no context from the orchestrating agent.** Read in this order before running or editing benchmarks:
 
 1. `.claude/rules/benchmarks.md`, `internal/bench/README.md` and `internal/bench/DECISIONS.md`.
-2. Target suite (`benchmarks/di/` or `benchmarks/tailwind-variants/`) and its `RESULTS.md`.
+2. Target suite (`benchmarks/di/` or `benchmarks/tv/`) and its `RESULTS.md`.
 
 ## Rules
 

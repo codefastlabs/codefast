@@ -883,7 +883,7 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
-  benchmarks/tailwind-variants:
+  benchmarks/tv:
     dependencies:
       '@codefast/tv':
         specifier: workspace:*

@@ -11,11 +11,11 @@ claim, not a neutral verdict.
 ## Run it
 
 ```bash
-pnpm --filter @benchmark/tailwind-variants bench                 # every library, the default rounds
-pnpm --filter @benchmark/tailwind-variants bench --quick         # one short round: a direction, never a figure
-pnpm --filter @benchmark/tailwind-variants bench check           # every row's output agrees across libraries; times nothing
-pnpm --filter @benchmark/tailwind-variants bench ab simple-with-merge --base main
-pnpm --filter @benchmark/tailwind-variants bench --save          # rewrite results.json and RESULTS.md
+pnpm --filter @benchmark/tv bench                 # every library, the default rounds
+pnpm --filter @benchmark/tv bench --quick         # one short round: a direction, never a figure
+pnpm --filter @benchmark/tv bench check           # every row's output agrees across libraries; times nothing
+pnpm --filter @benchmark/tv bench ab simple-with-merge --base main
+pnpm --filter @benchmark/tv bench --save          # rewrite results.json and RESULTS.md
 ```
 
 ## What it measures

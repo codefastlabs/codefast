@@ -24,7 +24,7 @@
     "benchmarks/di": {
       "entry": ["src/libraries/*.ts"]
     },
-    "benchmarks/tailwind-variants": {
+    "benchmarks/tv": {
       "entry": ["src/libraries/*.ts"]
     },
     "internal/bench": {

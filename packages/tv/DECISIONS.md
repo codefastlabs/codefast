@@ -119,7 +119,8 @@ inference shows up first.
 
 ## Performance claims live in the benchmark suite
 
-**Status:** Accepted
+**Status:** Accepted; the suite is `benchmarks/tv` since
+[The rebuilt suites replace the old ones](../../internal/bench/DECISIONS.md#the-rebuilt-suites-replace-the-old-ones).
 
 **Context.** "Faster than upstream" is the package's reason to exist, and a number written into a document rots the day
 the code changes.

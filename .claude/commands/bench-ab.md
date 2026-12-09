@@ -7,8 +7,8 @@ disable-model-invocation: true
 Run a controlled A/B benchmark for **$ARGUMENTS** following `.claude/rules/benchmarks.md` and `internal/bench/README.md`
 (delegate to `bench-analyst` or run directly):
 
-1. Confirm the target suite (`di` → `@benchmark/di`, `tv` → `@benchmark/tailwind-variants`) and the scenario ids. If
-   either is missing, ask and stop.
+1. Confirm the target suite (`di` → `@benchmark/di`, `tv` → `@benchmark/tv`) and the scenario ids. If either is missing,
+   ask and stop.
 2. Build workspace packages first (`pnpm build:packages`) so the harness's `dist/` is current.
 3. Run `pnpm --filter <suite> bench check` and stop on any failure: a ratio means nothing while a library fails a row.
 4. Run `pnpm --filter <suite> bench ab <ids> --base <ref>` (default base `HEAD`), forwarding any extra flags.

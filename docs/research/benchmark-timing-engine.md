@@ -206,9 +206,9 @@ The evidence for the change: [measured]
 - A bench-analyst session found DI hot rows at ±40–66% across rounds under the fixed-batch, warm-then-sample-each loop,
   and ±2–13% for the same rows run alone; the tailwind-variants suite (then `tv-next`) went from at most ±23% to at most
   ±11%. Those runs were not repeated for this note.
-- `pnpm --filter @benchmark/tv-next bench` (now `@benchmark/tailwind-variants`; default profile, 6 rounds, no `--save`)
-  on the working tree at `1582907f8`: the largest round spread was ±8% for `@codefast/tv` and ±17% for each competitor,
-  with no † mark. One run, one machine (Apple M3 Max, Node v26.1.0).
+- `pnpm --filter @benchmark/tv-next bench` (now `@benchmark/tv`; default profile, 6 rounds, no `--save`) on the working
+  tree at `1582907f8`: the largest round spread was ±8% for `@codefast/tv` and ±17% for each competitor, with no † mark.
+  One run, one machine (Apple M3 Max, Node v26.1.0).
 - `--quick` takes one round, so it shows no spread and cannot test this.
 
 Risks that stay with the harness, each testable:
@@ -249,8 +249,8 @@ call site across rows, and depends on an inactive repository.
   `src/child/create-run-all-trials.ts`, as of `069824f4c` (the package is since deleted).
 - [internal/bench/DECISIONS.md](../../internal/bench/DECISIONS.md) and
   `internal/bench/src/{measure,child,report,result,stats}.ts` in the working tree on top of `1582907f8` (branch
-  `feat/bench-rebuild`), and a `pnpm --filter @benchmark/tv-next bench` run (now `@benchmark/tailwind-variants`; default
-  and `--quick`) on it.
+  `feat/bench-rebuild`), and a `pnpm --filter @benchmark/tv-next bench` run (now `@benchmark/tv`; default and `--quick`)
+  on it.
 - `oxlint.config.ts` and `pnpm exec oxlint` 1.95.0: clean on `measure.ts`; on a scratch copy without the disable
   comment, `typescript(no-implied-eval)` fires at the `new Function` call.
 - Scratch probes (outside the repo): `bench.mjs` (engines `tb-raw`, `tb-batched`, `mitata`, `self`, `self-gen`),

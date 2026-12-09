@@ -18,7 +18,7 @@ turns over several rounds, and a run writes one result file.
 3. **A bench entry**, which calls `runSuiteMain(suite)` from `@internal/bench` with the scenarios, the subject, its
    workspace package and the competitors. Each library names its child entry and any Node arguments it runs under.
 
-[`benchmarks/tailwind-variants`](../../benchmarks/tailwind-variants) is a complete suite.
+[`benchmarks/tv`](../../benchmarks/tv) is a complete suite.
 
 ## Commands
 

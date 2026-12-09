@@ -65,8 +65,7 @@ pnpm --filter @benchmark/di bench ab <ids> --base main
 
 How a figure is made, and when a ratio is only noise, is in the
 [harness README](internal/bench/README.md#how-a-figure-is-made). Figures live only in each suite's generated
-`RESULTS.md` ([`benchmarks/di`](benchmarks/di/RESULTS.md),
-[`benchmarks/tailwind-variants`](benchmarks/tailwind-variants/RESULTS.md)).
+`RESULTS.md` ([`benchmarks/di`](benchmarks/di/RESULTS.md), [`benchmarks/tv`](benchmarks/tv/RESULTS.md)).
 
 ## Changesets
 
