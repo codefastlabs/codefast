@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "title": "@codefast/tv vs tailwind-variants · class-variance-authority",
-  "createdAt": "2026-12-08T15:39:35.413Z",
+  "createdAt": "2026-12-09T00:01:47.975Z",
   "rounds": 6,
-  "seed": 1439961958,
+  "seed": 189800290,
   "quick": false,
   "fingerprint": {
     "node": "26.1.0",
@@ -25,9 +25,9 @@
       "description": "A button's variants over a dozen selections, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 791301.2410297922, "spread": 0.09918944628774351 },
-        "tailwind-variants": { "opsPerSecond": 355068.3875288258, "spread": 0.08303492591224278 },
-        "class-variance-authority": { "opsPerSecond": 224236.4335346074, "spread": 0.03253388255712554 }
+        "@codefast/tv": { "opsPerSecond": 794840.4283932578, "spread": 0.07360652624226993 },
+        "tailwind-variants": { "opsPerSecond": 336346.8603678605, "spread": 0.08788907891959688 },
+        "class-variance-authority": { "opsPerSecond": 223974.70031339925, "spread": 0.012533008738442911 }
       }
     },
     {
@@ -36,9 +36,9 @@
       "description": "A button's variants over a dozen selections, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 844908.6336591704, "spread": 0.10863131511473753 },
-        "tailwind-variants": { "opsPerSecond": 461164.8178429231, "spread": 0.11974032004039879 },
-        "class-variance-authority": { "opsPerSecond": 165584.90571879255, "spread": 0.05324647007890124 }
+        "@codefast/tv": { "opsPerSecond": 796440.3803493879, "spread": 0.06076218116928919 },
+        "tailwind-variants": { "opsPerSecond": 407598.5923677655, "spread": 0.11958031071478246 },
+        "class-variance-authority": { "opsPerSecond": 163450.074790136, "spread": 0.02571153789316881 }
       }
     },
     {
@@ -47,9 +47,9 @@
       "description": "Many variants with compound variants and booleans, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 556197.8951537723, "spread": 0.12814234243710676 },
-        "tailwind-variants": { "opsPerSecond": 143012.8188304894, "spread": 0.08977360916002712 },
-        "class-variance-authority": { "opsPerSecond": 45411.99101743916, "spread": 0.10367391619246157 }
+        "@codefast/tv": { "opsPerSecond": 522018.9540212491, "spread": 0.049981382828009305 },
+        "tailwind-variants": { "opsPerSecond": 141135.5431544477, "spread": 0.062456455346219526 },
+        "class-variance-authority": { "opsPerSecond": 45573.369034957126, "spread": 0.019529794498175487 }
       }
     },
     {
@@ -58,9 +58,9 @@
       "description": "Many variants with compound variants and booleans, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 528986.2477581721, "spread": 0.11090847198370356 },
-        "tailwind-variants": { "opsPerSecond": 149559.8087419317, "spread": 0.03221636823012521 },
-        "class-variance-authority": { "opsPerSecond": 41418.155709990606, "spread": 0.04141494134721297 }
+        "@codefast/tv": { "opsPerSecond": 526289.5070605429, "spread": 0.06344981521527553 },
+        "tailwind-variants": { "opsPerSecond": 147541.17830308102, "spread": 0.0738189129962433 },
+        "class-variance-authority": { "opsPerSecond": 40804.63129512433, "spread": 0.02511208910980719 }
       }
     },
     {
@@ -69,9 +69,9 @@
       "description": "A deliberately oversized variant matrix, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 221020.35063888913, "spread": 0.01740802887329376 },
-        "tailwind-variants": { "opsPerSecond": 17306.884540556355, "spread": 0.1049505644211979 },
-        "class-variance-authority": { "opsPerSecond": 3462.7996904919664, "spread": 0.04178092780043904 }
+        "@codefast/tv": { "opsPerSecond": 218336.2278569666, "spread": 0.045002573703785485 },
+        "tailwind-variants": { "opsPerSecond": 17746.44313767701, "spread": 0.08382960072057624 },
+        "class-variance-authority": { "opsPerSecond": 3469.239426566651, "spread": 0.01722976093169677 }
       }
     },
     {
@@ -80,9 +80,9 @@
       "description": "A deliberately oversized variant matrix, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 220944.81905109057, "spread": 0.011954586155598608 },
-        "tailwind-variants": { "opsPerSecond": 17672.2740010213, "spread": 0.08165165157152368 },
-        "class-variance-authority": { "opsPerSecond": 3337.5784017120664, "spread": 0.04312267136782316 }
+        "@codefast/tv": { "opsPerSecond": 218293.48270719103, "spread": 0.04282305053797452 },
+        "tailwind-variants": { "opsPerSecond": 17816.121638319895, "spread": 0.055388863932806204 },
+        "class-variance-authority": { "opsPerSecond": 3316.0736065897663, "spread": 0.01597287944539022 }
       }
     },
     {
@@ -91,8 +91,8 @@
       "description": "A card's slots, every slot rendered, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 229183.12724905764, "spread": 0.0558537154690828 },
-        "tailwind-variants": { "opsPerSecond": 211183.22370285454, "spread": 0.033350238948023345 },
+        "@codefast/tv": { "opsPerSecond": 224114.8280018569, "spread": 0.018864479601234167 },
+        "tailwind-variants": { "opsPerSecond": 209451.39356472716, "spread": 0.04554488012822957 },
         "class-variance-authority": null
       }
     },
@@ -102,8 +102,8 @@
       "description": "A card's slots, every slot rendered, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 229002.89891098737, "spread": 0.1665965982330771 },
-        "tailwind-variants": { "opsPerSecond": 212908.06465314544, "spread": 0.1233456653404368 },
+        "@codefast/tv": { "opsPerSecond": 224372.20706416178, "spread": 0.04694986655029815 },
+        "tailwind-variants": { "opsPerSecond": 209593.07613259967, "spread": 0.05387070537160509 },
         "class-variance-authority": null
       }
     },
@@ -113,8 +113,8 @@
       "description": "Compound variants that target slots, every slot rendered, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 227375.23169306814, "spread": 0.08367197192836692 },
-        "tailwind-variants": { "opsPerSecond": 68367.07183992211, "spread": 0.03280990354547593 },
+        "@codefast/tv": { "opsPerSecond": 222603.38070236024, "spread": 0.02663481159452361 },
+        "tailwind-variants": { "opsPerSecond": 64990.49602297524, "spread": 0.06019207382101321 },
         "class-variance-authority": null
       }
     },
@@ -124,8 +124,8 @@
       "description": "Compound variants that target slots, every slot rendered, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 232993.13784777944, "spread": 0.13115439397710912 },
-        "tailwind-variants": { "opsPerSecond": 67781.0680390397, "spread": 0.06289240522863573 },
+        "@codefast/tv": { "opsPerSecond": 222759.97310512746, "spread": 0.029213336198846574 },
+        "tailwind-variants": { "opsPerSecond": 65183.10461871336, "spread": 0.07988474356403356 },
         "class-variance-authority": null
       }
     },
@@ -135,8 +135,8 @@
       "description": "An oversized variant matrix over many slots, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 145267.371452662, "spread": 0.13448310131002822 },
-        "tailwind-variants": { "opsPerSecond": 58271.19938974767, "spread": 0.053721700936219176 },
+        "@codefast/tv": { "opsPerSecond": 141484.77309718681, "spread": 0.025120742042966746 },
+        "tailwind-variants": { "opsPerSecond": 56784.012119712956, "spread": 0.04641068945623053 },
         "class-variance-authority": null
       }
     },
@@ -146,8 +146,8 @@
       "description": "An oversized variant matrix over many slots, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 145715.79183780577, "spread": 0.1345901661258316 },
-        "tailwind-variants": { "opsPerSecond": 58871.38976249257, "spread": 0.029789641111478617 },
+        "@codefast/tv": { "opsPerSecond": 141714.18268698215, "spread": 0.016246190884664308 },
+        "tailwind-variants": { "opsPerSecond": 56730.914145017945, "spread": 0.050028583023779286 },
         "class-variance-authority": null
       }
     },
@@ -157,8 +157,8 @@
       "description": "Many slots and compound-tested variants, every slot rendered",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 98464.63656841255, "spread": 0.1148887299367154 },
-        "tailwind-variants": { "opsPerSecond": 47910.604540331595, "spread": 0.0489235935938583 },
+        "@codefast/tv": { "opsPerSecond": 97313.70581270673, "spread": 0.06001696318705629 },
+        "tailwind-variants": { "opsPerSecond": 47044.98741935631, "spread": 0.04028705906662154 },
         "class-variance-authority": null
       }
     },
@@ -168,8 +168,8 @@
       "description": "A configuration extending another resolver, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 561876.6860313885, "spread": 0.0765818582687218 },
-        "tailwind-variants": { "opsPerSecond": 291651.89582713664, "spread": 0.13414661158519567 },
+        "@codefast/tv": { "opsPerSecond": 558204.2938101536, "spread": 0.07018574981093834 },
+        "tailwind-variants": { "opsPerSecond": 266006.8565584961, "spread": 0.10838071425664117 },
         "class-variance-authority": null
       }
     },
@@ -179,8 +179,8 @@
       "description": "A configuration extending another resolver, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 557198.0683796654, "spread": 0.04033043907536178 },
-        "tailwind-variants": { "opsPerSecond": 291502.4064496412, "spread": 0.10592652804046748 },
+        "@codefast/tv": { "opsPerSecond": 554914.5882206708, "spread": 0.09097621275059904 },
+        "tailwind-variants": { "opsPerSecond": 264346.1761662789, "spread": 0.1162727058068519 },
         "class-variance-authority": null
       }
     },
@@ -190,8 +190,8 @@
       "description": "The simple button from the createTV factory, without merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 793651.574754715, "spread": 0.0964099922149303 },
-        "tailwind-variants": { "opsPerSecond": 356206.78988162964, "spread": 0.07879475188292903 },
+        "@codefast/tv": { "opsPerSecond": 790140.9205734241, "spread": 0.054137985800483526 },
+        "tailwind-variants": { "opsPerSecond": 334706.856738015, "spread": 0.08038752325497574 },
         "class-variance-authority": null
       }
     },
@@ -201,8 +201,8 @@
       "description": "The simple button from the createTV factory, with merging",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 791303.0877265565, "spread": 0.020557235573668484 },
-        "tailwind-variants": { "opsPerSecond": 451043.97475556325, "spread": 0.10571166451661618 },
+        "@codefast/tv": { "opsPerSecond": 800397.0195232995, "spread": 0.05046068902870546 },
+        "tailwind-variants": { "opsPerSecond": 406849.1870464935, "spread": 0.10673242070290694 },
         "class-variance-authority": null
       }
     },
@@ -212,9 +212,9 @@
       "description": "cn() over a static class list with the caller's usually absent className",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 3852342.574073023, "spread": 0.061038068050967925 },
-        "tailwind-variants": { "opsPerSecond": 3880333.1807559803, "spread": 0.028875050854612845 },
-        "class-variance-authority": { "opsPerSecond": 1222728.1044485345, "spread": 0.0842730651562245 }
+        "@codefast/tv": { "opsPerSecond": 3929769.579791929, "spread": 0.02069885303691957 },
+        "tailwind-variants": { "opsPerSecond": 3867070.898246967, "spread": 0.031528050222667754 },
+        "class-variance-authority": { "opsPerSecond": 1229532.7815679647, "spread": 0.0776278136634738 }
       }
     },
     {
@@ -223,9 +223,9 @@
       "description": "The simple button from many call sites, each passing its own className, some conflicting",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 742884.4026938602, "spread": 0.16310048748585104 },
-        "tailwind-variants": { "opsPerSecond": 382043.97346711706, "spread": 0.24244432544080774 },
-        "class-variance-authority": { "opsPerSecond": 160286.63690248577, "spread": 0.0545819515019649 }
+        "@codefast/tv": { "opsPerSecond": 737716.0990006991, "spread": 0.08656515382172048 },
+        "tailwind-variants": { "opsPerSecond": 350891.09996142634, "spread": 0.07707792410185049 },
+        "class-variance-authority": { "opsPerSecond": 157208.05023380756, "spread": 0.04479408114458399 }
       }
     },
     {
@@ -234,9 +234,9 @@
       "description": "The simple button from many call sites, each with a className no earlier call passed",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 22038.571492847008, "spread": 0.023170502071609884 },
-        "tailwind-variants": { "opsPerSecond": 21056.60833435014, "spread": 0.0269055941633359 },
-        "class-variance-authority": { "opsPerSecond": 6380.403167453236, "spread": 0.14437780051920374 }
+        "@codefast/tv": { "opsPerSecond": 21917.023232424373, "spread": 0.08721504238344951 },
+        "tailwind-variants": { "opsPerSecond": 20379.97256685747, "spread": 0.10661594930293433 },
+        "class-variance-authority": { "opsPerSecond": 6555.279185932626, "spread": 0.07325194944296404 }
       }
     },
     {
@@ -245,8 +245,8 @@
       "description": "Card slots each called with the className their sub-component was given",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 182955.16433493834, "spread": 0.10619349146051317 },
-        "tailwind-variants": { "opsPerSecond": 171813.52218398597, "spread": 0.05798620977674005 },
+        "@codefast/tv": { "opsPerSecond": 179305.20291215985, "spread": 0.011425206401700085 },
+        "tailwind-variants": { "opsPerSecond": 170921.91200287762, "spread": 0.044801137984953325 },
         "class-variance-authority": null
       }
     },
@@ -256,9 +256,9 @@
       "description": "Table cells keyed by row status and column, walking a long stream of distinct calls",
       "batch": 100,
       "cells": {
-        "@codefast/tv": { "opsPerSecond": 589909.1272813347, "spread": 0.19738763230226966 },
-        "tailwind-variants": { "opsPerSecond": 244146.75437204703, "spread": 0.19494765524470273 },
-        "class-variance-authority": { "opsPerSecond": 26251.05416963117, "spread": 0.05489240400385162 }
+        "@codefast/tv": { "opsPerSecond": 530270.5936959428, "spread": 0.1059373384992396 },
+        "tailwind-variants": { "opsPerSecond": 243654.98607309227, "spread": 0.07385367092513047 },
+        "class-variance-authority": { "opsPerSecond": 24973.666236771875, "spread": 0.0752748811690284 }
       }
     }
   ],
@@ -266,18 +266,18 @@
     {
       "library": "tailwind-variants",
       "compared": 22,
-      "wins": 21,
-      "losses": 1,
-      "geomeanRatio": 2.32351868322824,
-      "medianRatio": 2.141619151039055
+      "wins": 22,
+      "losses": 0,
+      "geomeanRatio": 2.3666083206496515,
+      "medianRatio": 2.139362492958379
     },
     {
       "library": "class-variance-authority",
       "compared": 10,
       "wins": 10,
       "losses": 0,
-      "geomeanRatio": 10.303830243232671,
-      "medianRatio": 8.675195221728522
+      "geomeanRatio": 10.120208799186651,
+      "medianRatio": 8.16357825448184
     }
   ],
   "failures": []
