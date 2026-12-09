@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
 
-import { useCommandPaletteOpen } from "#command-palette-store";
+import { setCommandPaletteOpen, useCommandPaletteOpen } from "#command-palette-store";
 import type { IndexGroup } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
@@ -12,6 +12,8 @@ vi.mock("@tanstack/react-router", () => ({
 
 afterEach(() => {
   cleanup();
+  // The palette store is module state; a test that opens it must not leave it open for the next one.
+  setCommandPaletteOpen(false);
 });
 
 const GROUPS: ReadonlyArray<IndexGroup> = [
@@ -72,8 +74,9 @@ function renderIndex(): HTMLElement {
   return screen.getByLabelText("Filter guides");
 }
 
-function shownTitles(): Array<string> {
-  return screen.queryAllByRole("link").map((link) => link.querySelector(".font-medium")?.textContent ?? "");
+/** The pages the index links to, in order. */
+function shownUrls(): Array<string | null> {
+  return screen.queryAllByRole("link").map((link) => link.getAttribute("href"));
 }
 
 describe("FilteredIndex", () => {
@@ -95,15 +98,15 @@ describe("FilteredIndex", () => {
     const input = renderIndex();
 
     fireEvent.change(input, { target: { value: "CREATECHILD" } });
-    expect(shownTitles()).toEqual(["Open a request scope"]);
+    expect(shownUrls()).toEqual(["/guides/how-to/request-scope"]);
     expect(screen.getByText("1 guide")).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Tutorials" })).toBeNull();
 
     fireEvent.change(input, { target: { value: "per request" } });
-    expect(shownTitles()).toEqual(["Open a request scope"]);
+    expect(shownUrls()).toEqual(["/guides/how-to/request-scope"]);
 
     fireEvent.change(input, { target: { value: "  scope " } });
-    expect(shownTitles()).toEqual(["Open a request scope", "Choose a scope"]);
+    expect(shownUrls()).toEqual(["/guides/how-to/request-scope", "/guides/how-to/scope"]);
   });
 
   it("offers to clear the filter or search the site when nothing matches", () => {
@@ -112,13 +115,19 @@ describe("FilteredIndex", () => {
     fireEvent.change(input, { target: { value: "zzz" } });
     expect(screen.getByText("0 guides")).toBeDefined();
     expect(screen.getByText("No guide matches “zzz”")).toBeDefined();
-    expect(shownTitles()).toEqual([]);
+    expect(shownUrls()).toEqual([]);
 
     fireEvent.click(screen.getByRole("button", { name: /^Search ui docs/ }));
     expect(screen.getByTestId("palette").textContent).toBe("open");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
     expect((input as HTMLInputElement).value).toBe("");
-    expect(shownTitles()).toHaveLength(3);
+    expect(shownUrls()).toHaveLength(3);
+  });
+
+  it("starts with the palette closed, whatever an earlier test did", () => {
+    renderIndex();
+
+    expect(screen.getByTestId("palette").textContent).toBe("closed");
   });
 });

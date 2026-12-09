@@ -82,12 +82,17 @@ describe("ApiSymbolSection", () => {
       ],
     });
     const table = within(section).getByRole("table", { name: "Members of interface Container" });
-    const rows = within(table).getAllByRole("row").slice(1);
+    const [resolve, isDisposed] = within(table).getAllByRole("row").slice(1);
 
-    expect(rows.map((row) => row.textContent)).toEqual([
-      "resolve(token, options?)ReturnsT",
-      "isDisposedfrom ResolverReturnsreadonly boolean",
-    ]);
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Member of interface Container", "Returns"]);
+    expect(resolve && within(resolve).getByText("resolve(token, options?)")).toBeDefined();
+    expect(resolve && within(resolve).getByText("T")).toBeDefined();
+    expect(isDisposed && within(isDisposed).getByText("from Resolver")).toBeDefined();
+    expect(isDisposed && within(isDisposed).getByText("readonly boolean")).toBeDefined();
   });
 
   it("lists a properties-only shape with types, flags and descriptions", () => {
@@ -163,9 +168,9 @@ describe("ApiSymbolSection", () => {
     });
 
     for (const label of ["Deprecated", "Returns", "Remarks", "Example", "See also"]) {
-      expect(within(section).getByText(label, { selector: "span" })).toBeDefined();
+      expect(within(section).getByText(label)).toBeDefined();
     }
-    expect(within(section).getAllByText("Throws", { selector: "span" })).toHaveLength(2);
+    expect(within(section).getAllByText("Throws")).toHaveLength(2);
     expect(within(section).getByRole("table", { name: "Parameters of Container" }).textContent).toContain(
       "What to resolve.",
     );
