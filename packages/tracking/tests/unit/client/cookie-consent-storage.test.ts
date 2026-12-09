@@ -110,6 +110,9 @@ describe("createCookieConsentStorage", () => {
   });
 
   it("writes a host-only, non-Secure cookie on a plain-HTTP host outside the shared domain", () => {
+    // A frozen clock, so the remaining lifetime is exactly the full one however long `save` takes.
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2026, 6, 1));
     stubLocation("http://localhost:3000/");
     const setCookie = vi.spyOn(Document.prototype, "cookie", "set").mockImplementation(() => {});
     const record = createRecord();
