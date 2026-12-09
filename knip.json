@@ -22,26 +22,13 @@
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
     },
     "benchmarks/di": {
-      "entry": ["src/*-benches.ts"]
-    },
-    "benchmarks/di-next": {
       "entry": ["src/libraries/*.ts"]
     },
-    "benchmarks/tailwind-variants": {
-      "entry": ["src/*-benches.ts"]
-    },
-    "benchmarks/tv-next": {
+    "benchmarks/tv": {
       "entry": ["src/libraries/*.ts"]
-    },
-    "internal/benchmark-harness": {
-      "ignore": ["tests/integration/parent/fixtures/**"],
-      "ignoreBinaries": ["bench"]
     },
     "internal/bench": {
       "entry": ["tests/e2e/fixtures/child.ts", "tests/e2e/fixtures/base/value.ts"]
-    },
-    "internal/benchmark-viewer": {
-      "entry": ["src/app/entry.tsx"]
     },
     "internal/docs-api": {
       "ignore": ["tests/integration/fixtures/**"]

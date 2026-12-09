@@ -71,7 +71,6 @@ updates:
           - "vite"
           - "@vitejs/*"
           - "@rolldown/*"
-          - "babel-plugin-react-compiler"
           - "@babel/*"
       repo-tooling:
         patterns:

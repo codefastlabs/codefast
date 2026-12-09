@@ -16,18 +16,6 @@
       "autoPort": true
     },
     {
-      "name": "di-bench-viewer",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["run", "di:bench:serve"],
-      "autoPort": true
-    },
-    {
-      "name": "tv-bench-viewer",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["run", "tv:bench:serve"],
-      "autoPort": true
-    },
-    {
       "name": "di",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev", "--port", "3012"],

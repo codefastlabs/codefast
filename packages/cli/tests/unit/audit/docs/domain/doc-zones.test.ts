@@ -12,12 +12,11 @@ import {
 } from "#audit/docs/domain/doc-zones";
 
 describe("the doc zones", () => {
-  it("passes over generated docs, fixtures, benchmark output and baselines", () => {
+  it("passes over generated docs, fixtures and benchmark output", () => {
     expect(
       [
         "packages/di/CHANGELOG.md",
         "benchmarks/di/RESULTS.md",
-        "benchmarks/di/baselines/notes.md",
         "benchmarks/di/bench-results/run/report.md",
         ".changeset/README.md",
         "packages/cli/tests/unit/fixtures/a.md",

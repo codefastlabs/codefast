@@ -3,9 +3,9 @@
   "extends": "@codefast/typescript-config/library.json",
   "compilerOptions": {
     "noEmit": true,
+    // The suite runs on Node's own type stripping, which accepts only syntax it can erase.
+    "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  // The editor default and the parent harness's runtime config; each child's program is checked under its own
-  // `tsconfig.<library>.json`, whose decorator mode is the one that child runs with.
   "include": ["src"]
 }

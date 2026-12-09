@@ -56,17 +56,16 @@ pnpm --filter @codefast/ui exec vitest run tests/unit/path/to.test.ts -t "name"
 
 ## Performance changes
 
-A refactor on a hot path is not free until measured. Run the head-to-head suite, which isolates every scenario in its
-own process:
+A refactor on a hot path is not free until measured. Compare your working tree with the base branch on the scenarios it
+touches; the suite runs each library in its own process and alternates the two builds per round:
 
 ```bash
-pnpm --filter @benchmark/di bench
+pnpm --filter @benchmark/di bench ab <ids> --base main
 ```
 
-The method that makes a result publishable — baseline, trials, best-of, cold paths — is in the
-[benchmark guide](internal/benchmark-harness/GUIDE.md). Figures live only in each suite's generated `RESULTS.md`
-([`benchmarks/di`](benchmarks/di/README.md#the-results-page),
-[`benchmarks/tailwind-variants`](benchmarks/tailwind-variants/README.md#the-results-page)).
+How a figure is made, and when a ratio is only noise, is in the
+[harness README](internal/bench/README.md#how-a-figure-is-made). Figures live only in each suite's generated
+`RESULTS.md` ([`benchmarks/di`](benchmarks/di/RESULTS.md), [`benchmarks/tv`](benchmarks/tv/RESULTS.md)).
 
 ## Changesets
 

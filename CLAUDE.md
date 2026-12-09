@@ -16,7 +16,7 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 - One TypeScript, native TypeScript 7 (`tsc`), type-checks and builds everything; it is also every package's consumer
   floor ([SUPPORT.md](SUPPORT.md#typescript)), so a `typescript` major bump raises that floor in the same PR.
 - Libraries build with plain `tsc` (`tsconfig.build.json`) to per-file `dist/*.js` + `.d.ts`; Vite is only for browser
-  bundles (`apps/web`, the benchmark viewer's browser lane). `pnpm cli:exports:generate` writes `exports` from `dist/`.
+  bundles (`apps/web`). `pnpm cli:exports:generate` writes `exports` from `dist/`.
 - A build loads only its runtime's ambient types: `types: ["node"]` only where the code runs on Node, and explicit
   resource management only in `di` and `di-testing`; copy a build config from a package in the same lane.
 - `exactOptionalPropertyTypes` is on: an optional property that may receive `undefined` is typed `?: T | undefined`.
@@ -86,8 +86,8 @@ matching rule explicitly when working from search output) and reload after `/com
   (`packages/{ui,tv,theme}/**`).
 - [.claude/rules/web.md](.claude/rules/web.md) — TanStack Start checks, prerendering and `*.server.*` boundary
   (`apps/web/**`).
-- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — Flat `src/`, A/B baseline discipline and generated
-  `RESULTS.md` (`benchmarks/**`).
+- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — The `internal/bench` method, `bench ab` discipline and
+  generated `RESULTS.md` (`benchmarks/**`).
 
 Workflow helpers in `.claude/`:
 
@@ -96,7 +96,7 @@ Workflow helpers in `.claude/`:
 - **Agents** (`.claude/agents/`): read-only `auditor`, `researcher` (writes only `docs/research/`) plus lane specialists
   (`di-dev`, `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
-  `/bench-ab` (run controlled baseline comparisons), `/research` (run `researcher`).
+  `/bench-ab` (run a controlled `bench ab` comparison), `/research` (run `researcher`).
 
 ## Reasoning and verification discipline
 

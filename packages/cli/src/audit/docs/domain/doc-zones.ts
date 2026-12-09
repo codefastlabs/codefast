@@ -19,8 +19,7 @@ function baseNameOf(file: string): string {
 }
 
 /**
- * Whether a file is generated, a fixture, a benchmark run's output or a checked-in baseline, which no rule of the docs
- * audit reads.
+ * Whether a file is generated, a fixture or a benchmark run's output, which no rule of the docs audit reads.
  *
  * @since 0.17.0
  */
@@ -30,7 +29,6 @@ export function isUnauditedDoc(file: string): boolean {
     name.startsWith("CHANGELOG") ||
     name === "RESULTS.md" ||
     file === ".changeset/README.md" ||
-    /^benchmarks\/[^/]+\/baselines\//.test(file) ||
     segmentsOf(file).some(
       (segment) => segment === "fixtures" || segment === "__fixtures__" || segment === "bench-results",
     )

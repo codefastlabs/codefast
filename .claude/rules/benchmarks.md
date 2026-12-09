@@ -1,19 +1,20 @@
 ---
 paths:
   - "benchmarks/**"
-  - "internal/benchmark-harness/**"
-  - "internal/benchmark-viewer/**"
+  - "internal/bench/**"
 ---
 
 # Benchmarks and measurement discipline
 
-- `benchmarks/*` never use an `index.ts`. A suite run through tsx keeps `src/` flat — one `<group>.ts` per module —
-  because tsx reads only the first `#*` candidate; a suite run on Node's own type stripping maps `#*` to the single
-  target `./src/*.ts` and may nest folders.
-- Follow the measurement method in [internal/benchmark-harness/GUIDE.md](../../internal/benchmark-harness/GUIDE.md).
-- Never report a hot-path improvement from a single trial, a cached run, or a stale baseline: rebuild the baseline on
-  the same machine and run at least three trials per side (`pnpm di:bench:ab` / `pnpm tv:bench:ab`).
+- Every suite runs on [`@internal/bench`](../../internal/bench/README.md), whose README is the measurement method and
+  whose [DECISIONS.md](../../internal/bench/DECISIONS.md) is why; a suite runs on Node's own type stripping, maps `#*`
+  to the single target `./src/*.ts`, may nest folders under `src/`, and never has an `index.ts`.
+- Run a suite through its own `bench` script (`pnpm --filter @benchmark/di bench …`) after `pnpm build:packages`, which
+  builds the harness's `dist/`; `bench` rebuilds the subject itself.
+- Never report a hot-path improvement from a `--quick` run, a single round or two separate `bench` runs: compare the
+  builds with `bench ab <ids> --base <ref>`, which alternates them per round, and read the ratio against the spread of
+  its own rounds.
 - Never hand-edit `RESULTS.md` ([benchmarks/di/RESULTS.md](../../benchmarks/di/RESULTS.md),
-  [benchmarks/tailwind-variants/RESULTS.md](../../benchmarks/tailwind-variants/RESULTS.md)) — regenerate via
-  `pnpm bench:report` / `pnpm di:bench:results` / `pnpm tv:bench:results` and verify with `pnpm bench:results:check`,
-  `pnpm bench:footprint:check`, and `pnpm bench:parity`.
+  [benchmarks/tv/RESULTS.md](../../benchmarks/tv/RESULTS.md)): `bench --save` rewrites `results.json` and renders it,
+  and `bench check` (every suite: `pnpm bench:check`) fails on a check, a digest mismatch or a page that is not the
+  render of its result.

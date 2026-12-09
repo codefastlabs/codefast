@@ -26,7 +26,7 @@ Which engine should time each scenario in the smaller harness that replaces `int
 runs one subprocess per library under its own tsconfig, interleaves the libraries over several rounds, reduces each
 scenario to its median ops/s plus a spread, and writes one JSON file and one markdown file. It has no viewer and no
 subprocess per scenario. The measurement rules it has to keep are in
-[GUIDE.md](../../internal/benchmark-harness/GUIDE.md#what-the-harness-enforces):
+[GUIDE.md](https://github.com/codefastlabs/codefast/blob/069824f4c/internal/benchmark-harness/GUIDE.md#what-the-harness-enforces):
 
 - batch sub-microsecond work
 - reuse one closure per scenario across trials
@@ -204,11 +204,11 @@ see every row's shapes first, so each row is sampled in the same settled state w
 The evidence for the change: [measured]
 
 - A bench-analyst session found DI hot rows at ±40–66% across rounds under the fixed-batch, warm-then-sample-each loop,
-  and ±2–13% for the same rows run alone; tv-next went from at most ±23% to at most ±11%. Those runs were not repeated
-  for this note.
-- `pnpm --filter @benchmark/tv-next bench` (default profile, 6 rounds, no `--save`) on the working tree at `1582907f8`:
-  the largest round spread was ±8% for `@codefast/tv` and ±17% for each competitor, with no † mark. One run, one machine
-  (Apple M3 Max, Node v26.1.0).
+  and ±2–13% for the same rows run alone; the tailwind-variants suite (then `tv-next`) went from at most ±23% to at most
+  ±11%. Those runs were not repeated for this note.
+- `pnpm --filter @benchmark/tv-next bench` (now `@benchmark/tv`; default profile, 6 rounds, no `--save`) on the working
+  tree at `1582907f8`: the largest round spread was ±8% for `@codefast/tv` and ±17% for each competitor, with no † mark.
+  One run, one machine (Apple M3 Max, Node v26.1.0).
 - `--quick` takes one round, so it shows no spread and cannot test this.
 
 Risks that stay with the harness, each testable:
@@ -243,12 +243,14 @@ call site across rows, and depends on an inactive repository.
   <https://github.com/tinylibs/tinybench/releases/tag/v6.2.5> and `v6.2.0`; open issues list.
 - <https://github.com/evanwashere/mitata> at `8a956d3fa` (2025-02-17, still the latest commit); issues
   <https://github.com/evanwashere/mitata/issues/76> and `#70`; open issues list.
-- [internal/benchmark-harness/GUIDE.md](../../internal/benchmark-harness/GUIDE.md),
-  [README.md](../../internal/benchmark-harness/README.md),
-  [DECISIONS.md](../../internal/benchmark-harness/DECISIONS.md), and `src/child/create-run-all-trials.ts`.
+- [internal/benchmark-harness/GUIDE.md](https://github.com/codefastlabs/codefast/blob/069824f4c/internal/benchmark-harness/GUIDE.md),
+  [README.md](https://github.com/codefastlabs/codefast/blob/069824f4c/internal/benchmark-harness/README.md),
+  [DECISIONS.md](https://github.com/codefastlabs/codefast/blob/069824f4c/internal/benchmark-harness/DECISIONS.md), and
+  `src/child/create-run-all-trials.ts`, as of `069824f4c` (the package is since deleted).
 - [internal/bench/DECISIONS.md](../../internal/bench/DECISIONS.md) and
   `internal/bench/src/{measure,child,report,result,stats}.ts` in the working tree on top of `1582907f8` (branch
-  `feat/bench-rebuild`), and a `pnpm --filter @benchmark/tv-next bench` run (default and `--quick`) on it.
+  `feat/bench-rebuild`), and a `pnpm --filter @benchmark/tv-next bench` run (now `@benchmark/tv`; default and `--quick`)
+  on it.
 - `oxlint.config.ts` and `pnpm exec oxlint` 1.95.0: clean on `measure.ts`; on a scratch copy without the disable
   comment, `typescript(no-implied-eval)` fires at the `new Function` call.
 - Scratch probes (outside the repo): `bench.mjs` (engines `tb-raw`, `tb-batched`, `mitata`, `self`, `self-gen`),
