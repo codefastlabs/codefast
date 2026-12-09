@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "title": "@codefast/di vs inversify · tsyringe · awilix · brandi · ditox · injection-js",
-  "createdAt": "2026-12-08T23:48:16.068Z",
+  "createdAt": "2026-12-09T03:24:01.565Z",
   "rounds": 7,
-  "seed": 679826266,
+  "seed": 1330570404,
   "quick": false,
   "fingerprint": {
     "node": "26.1.0",
@@ -29,13 +29,13 @@
       "description": "A constant value",
       "batch": 2000,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 47951281.49799803, "spread": 0.5562055709104241 },
-        "inversify": { "opsPerSecond": 35190822.233561486, "spread": 0.3331628625959765 },
-        "tsyringe": { "opsPerSecond": 15799909.940513339, "spread": 0.086699082944592 },
-        "awilix": { "opsPerSecond": 23988005.9970015, "spread": 0.6673790551733311 },
-        "brandi": { "opsPerSecond": 5150484.289347282, "spread": 0.12843106742962654 },
-        "ditox": { "opsPerSecond": 57484479.19061853, "spread": 0.04466430629484573 },
-        "injection-js": { "opsPerSecond": 48979991.673401415, "spread": 0.3169615627117715 }
+        "@codefast/di": { "opsPerSecond": 49450685.30408051, "spread": 0.22646927274710316 },
+        "inversify": { "opsPerSecond": 33240813.070287697, "spread": 0.12115819660705905 },
+        "tsyringe": { "opsPerSecond": 16528925.61983471, "spread": 0.04297179682464351 },
+        "awilix": { "opsPerSecond": 21366608.264604077, "spread": 0.10515054265659769 },
+        "brandi": { "opsPerSecond": 5192552.840715846, "spread": 0.07499884063257704 },
+        "ditox": { "opsPerSecond": 57416267.942583725, "spread": 0.04850093304866522 },
+        "injection-js": { "opsPerSecond": 45390072.01364687, "spread": 0.2614297552647894 }
       }
     },
     {
@@ -44,13 +44,13 @@
       "description": "A singleton class with one dependency, already built",
       "batch": 2000,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 51336019.91837572, "spread": 0.40547768700417414 },
-        "inversify": { "opsPerSecond": 32150205.761316873, "spread": 0.3287962650717322 },
-        "tsyringe": { "opsPerSecond": 14990593.402639844, "spread": 0.1118693703610941 },
-        "awilix": { "opsPerSecond": 28742652.659413937, "spread": 0.4948475402488794 },
-        "brandi": { "opsPerSecond": 5007298.137034728, "spread": 0.07760235808593402 },
-        "ditox": { "opsPerSecond": 58041673.92187591, "spread": 0.5532517576116162 },
-        "injection-js": { "opsPerSecond": 46065966.46397642, "spread": 0.3127560744595466 }
+        "@codefast/di": { "opsPerSecond": 49062898.63605142, "spread": 0.2302722832056691 },
+        "inversify": { "opsPerSecond": 32139356.248694338, "spread": 0.11663782086120215 },
+        "tsyringe": { "opsPerSecond": 15528914.83943102, "spread": 0.026297365501827506 },
+        "awilix": { "opsPerSecond": 27834219.389317226, "spread": 0.09672704078917273 },
+        "brandi": { "opsPerSecond": 5090677.696468342, "spread": 0.06269146635242087 },
+        "ditox": { "opsPerSecond": 57393200.818809666, "spread": 0.036257393435539735 },
+        "injection-js": { "opsPerSecond": 39484334.59025132, "spread": 0.34077182352258534 }
       }
     },
     {
@@ -59,12 +59,12 @@
       "description": "A transient class with one transient dependency, twice",
       "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 18320386.926571887, "spread": 0.5399747800965636 },
-        "inversify": { "opsPerSecond": 13143367.85657957, "spread": 0.24183994506365214 },
-        "tsyringe": { "opsPerSecond": 2464061.6606789967, "spread": 0.1841228388535389 },
-        "awilix": { "opsPerSecond": 3049561.473060174, "spread": 0.5769641677753766 },
-        "brandi": { "opsPerSecond": 1027793.6110732289, "spread": 0.1166553360563554 },
-        "ditox": { "opsPerSecond": 3478260.8695652173, "spread": 0.25823639092909184 },
+        "@codefast/di": { "opsPerSecond": 15434123.303211069, "spread": 0.11467805110915771 },
+        "inversify": { "opsPerSecond": 12478267.018276501, "spread": 0.05975870838544463 },
+        "tsyringe": { "opsPerSecond": 2487042.5085305558, "spread": 0.032349708783822345 },
+        "awilix": { "opsPerSecond": 2961506.3405850753, "spread": 0.055761465341974965 },
+        "brandi": { "opsPerSecond": 1054341.850696049, "spread": 0.03729459446951371 },
+        "ditox": { "opsPerSecond": 3525247.824922092, "spread": 0.024366616317121434 },
         "injection-js": null
       }
     },
@@ -74,13 +74,13 @@
       "description": "The transient root of a ten-service graph bound as factories, twice",
       "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 15893702.914905114, "spread": 0.4709643620197855 },
-        "inversify": { "opsPerSecond": 8522824.123001399, "spread": 0.44709997243802635 },
-        "tsyringe": { "opsPerSecond": 1804239.9639152007, "spread": 0.14854390144101404 },
-        "awilix": { "opsPerSecond": 2897501.2855628664, "spread": 0.3963526934471246 },
-        "brandi": { "opsPerSecond": 597714.3868255084, "spread": 0.08311145901443028 },
-        "ditox": { "opsPerSecond": 5286362.242686318, "spread": 0.15332178621713152 },
-        "injection-js": { "opsPerSecond": 9448937.939375615, "spread": 0.27057275985584966 }
+        "@codefast/di": { "opsPerSecond": 17653497.157786958, "spread": 0.17770657169189152 },
+        "inversify": { "opsPerSecond": 8365260.745177427, "spread": 0.07850547116607566 },
+        "tsyringe": { "opsPerSecond": 1903550.8838186755, "spread": 0.14315248893040364 },
+        "awilix": { "opsPerSecond": 2750396.0570322126, "spread": 0.07055391288116575 },
+        "brandi": { "opsPerSecond": 611901.4838610984, "spread": 0.03848909688949928 },
+        "ditox": { "opsPerSecond": 5317960.8810797585, "spread": 0.09866984271021957 },
+        "injection-js": { "opsPerSecond": 8583690.987124464, "spread": 0.3387071578588623 }
       }
     },
     {
@@ -89,13 +89,13 @@
       "description": "The same root bound as constructor-injected classes, twice",
       "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 18720281.55303456, "spread": 0.40038580490378406 },
-        "inversify": { "opsPerSecond": 8261664.351226496, "spread": 0.16296851703986676 },
-        "tsyringe": { "opsPerSecond": 1697314.5089838856, "spread": 0.12479465070057372 },
-        "awilix": { "opsPerSecond": 2588447.242268308, "spread": 0.37735231263625973 },
-        "brandi": { "opsPerSecond": 600480.8650767534, "spread": 0.05847671478544283 },
-        "ditox": { "opsPerSecond": 4284159.747748674, "spread": 0.40201340521233836 },
-        "injection-js": { "opsPerSecond": 6003049.549170979, "spread": 0.5139977559607292 }
+        "@codefast/di": { "opsPerSecond": 16265584.46311372, "spread": 0.09018744404860997 },
+        "inversify": { "opsPerSecond": 8141101.572588662, "spread": 0.038936309187741124 },
+        "tsyringe": { "opsPerSecond": 1752590.3285055314, "spread": 0.06991569648050251 },
+        "awilix": { "opsPerSecond": 2442503.468354925, "spread": 0.03210087551820577 },
+        "brandi": { "opsPerSecond": 596762.3878794659, "spread": 0.04878475156182062 },
+        "ditox": { "opsPerSecond": 4252315.3857275285, "spread": 0.047345095054615656 },
+        "injection-js": { "opsPerSecond": 5879482.370372113, "spread": 0.28632507173155414 }
       }
     },
     {
@@ -104,12 +104,12 @@
       "description": "A transient tree three levels deep and four wide, 21 services, twice",
       "batch": 50,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 547447.2534571294, "spread": 0.4465018963974554 },
-        "inversify": { "opsPerSecond": 1788332.916055653, "spread": 0.3695665163338265 },
-        "tsyringe": { "opsPerSecond": 311284.046692607, "spread": 0.14667719783647826 },
-        "awilix": { "opsPerSecond": 362539.516807332, "spread": 0.4799942767357673 },
-        "brandi": { "opsPerSecond": 101419.87829614604, "spread": 0.0420993431586696 },
-        "ditox": { "opsPerSecond": 455580.86560364463, "spread": 0.09845005375213879 },
+        "@codefast/di": { "opsPerSecond": 539870.8155281029, "spread": 0.2376611162447711 },
+        "inversify": { "opsPerSecond": 1828571.4285714286, "spread": 0.012557569115555688 },
+        "tsyringe": { "opsPerSecond": 306904.74290589686, "spread": 0.06883330632524566 },
+        "awilix": { "opsPerSecond": 329127.08913419826, "spread": 0.06540185530175749 },
+        "brandi": { "opsPerSecond": 103896.1038961039, "spread": 0.041869687898864014 },
+        "ditox": { "opsPerSecond": 461893.76443418016, "spread": 0.04285987215264434 },
         "injection-js": null
       }
     },
@@ -119,12 +119,12 @@
       "description": "A chain of 32 transient services, twice",
       "batch": 50,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 254129.60609911053, "spread": 0.4192016439936156 },
-        "inversify": { "opsPerSecond": 1369863.01369863, "spread": 0.4288870656540186 },
-        "tsyringe": { "opsPerSecond": 145737.1164748704, "spread": 0.24800356643365037 },
-        "awilix": { "opsPerSecond": 140861.53733492567, "spread": 0.2732308129919497 },
-        "brandi": { "opsPerSecond": 61943.44023422725, "spread": 0.1853918409159371 },
-        "ditox": { "opsPerSecond": 256245.99615631005, "spread": 0.30033000061125986 },
+        "@codefast/di": { "opsPerSecond": 266311.5845539281, "spread": 0.20719333089056371 },
+        "inversify": { "opsPerSecond": 1398601.3986013986, "spread": 0.010107484242315732 },
+        "tsyringe": { "opsPerSecond": 154839.02934509286, "spread": 0.1692413442555408 },
+        "awilix": { "opsPerSecond": 134198.28601949097, "spread": 0.0582016305568998 },
+        "brandi": { "opsPerSecond": 64843.86246357396, "spread": 0.053907946002033205 },
+        "ditox": { "opsPerSecond": 265545.00456737407, "spread": 0.05149983994635322 },
         "injection-js": null
       }
     },
@@ -134,12 +134,72 @@
       "description": "A chain of 256 transient services, twice",
       "batch": 10,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 25466.871420312887, "spread": 0.659739028096808 },
-        "inversify": { "opsPerSecond": 58967.827153505044, "spread": 0.27895913632121844 },
-        "tsyringe": { "opsPerSecond": 15569.763845899193, "spread": 0.1913632870383609 },
-        "awilix": { "opsPerSecond": 5694.355931748692, "spread": 0.10745688746359032 },
-        "brandi": { "opsPerSecond": 7260.627345890702, "spread": 0.15996951066520804 },
-        "ditox": { "opsPerSecond": 25820.37795869256, "spread": 0.14629092284114642 },
+        "@codefast/di": { "opsPerSecond": 27431.75664740043, "spread": 0.15420668232614027 },
+        "inversify": { "opsPerSecond": 62192.14886312751, "spread": 0.1087493567919946 },
+        "tsyringe": { "opsPerSecond": 15333.519380035144, "spread": 0.13192855011198848 },
+        "awilix": { "opsPerSecond": 5883.938143335086, "spread": 0.04823820388606687 },
+        "brandi": { "opsPerSecond": 7502.460852819673, "spread": 0.050339917687216254 },
+        "ditox": { "opsPerSecond": 27322.4043715847, "spread": 0.05036167305243171 },
+        "injection-js": null
+      }
+    },
+    {
+      "id": "optional-hit",
+      "group": "select",
+      "description": "A registered singleton through the optional resolve, already built",
+      "batch": 2000,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 88463477.85316832, "spread": 0.2889349284121651 },
+        "inversify": { "opsPerSecond": 31872509.96015936, "spread": 0.10856298533898133 },
+        "tsyringe": null,
+        "awilix": { "opsPerSecond": 35981901.10374481, "spread": 0.08568545198193651 },
+        "brandi": { "opsPerSecond": 5179669.796050502, "spread": 0.041333899829628096 },
+        "ditox": { "opsPerSecond": 120950323.97408208, "spread": 0.087892918038692 },
+        "injection-js": { "opsPerSecond": 65439672.801635996, "spread": 0.22297846589122913 }
+      }
+    },
+    {
+      "id": "optional-miss",
+      "group": "select",
+      "description": "A token nothing registered through the optional resolve, which returns nothing",
+      "batch": 2000,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 129829181.89068383, "spread": 0.1886559663823146 },
+        "inversify": { "opsPerSecond": 39056143.20585842, "spread": 0.1779491501107489 },
+        "tsyringe": null,
+        "awilix": { "opsPerSecond": 51631112.908638746, "spread": 0.05575913908352579 },
+        "brandi": { "opsPerSecond": 41775456.91906005, "spread": 0.29814987900592815 },
+        "ditox": { "opsPerSecond": 52382532.17160518, "spread": 0.14313953274930155 },
+        "injection-js": { "opsPerSecond": 68181430.78732507, "spread": 0.486153081819157 }
+      }
+    },
+    {
+      "id": "named",
+      "group": "select",
+      "description": "One of three constants on a token, by its name",
+      "batch": 2000,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 72727272.72727273, "spread": 0.2702792585072578 },
+        "inversify": { "opsPerSecond": 25276461.295418642, "spread": 0.24325069160294105 },
+        "tsyringe": null,
+        "awilix": null,
+        "brandi": null,
+        "ditox": null,
+        "injection-js": null
+      }
+    },
+    {
+      "id": "tagged",
+      "group": "select",
+      "description": "One of four constants on a token, by its value of one tag",
+      "batch": 2000,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 90191657.27170236, "spread": 0.16496220403901204 },
+        "inversify": { "opsPerSecond": 22294555.669505507, "spread": 0.2537496255010754 },
+        "tsyringe": null,
+        "awilix": null,
+        "brandi": null,
+        "ditox": null,
         "injection-js": null
       }
     },
@@ -149,13 +209,13 @@
       "description": "Create a container with nothing registered",
       "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 21052631.57894737, "spread": 0.2742526079634197 },
-        "inversify": { "opsPerSecond": 573206.5562205077, "spread": 0.8168019191747224 },
-        "tsyringe": { "opsPerSecond": 18927205.96585532, "spread": 0.10858299146954639 },
-        "awilix": { "opsPerSecond": 2483965.999473399, "spread": 0.27363672965307867 },
-        "brandi": { "opsPerSecond": 2897500.9504478117, "spread": 0.07257590287580158 },
-        "ditox": { "opsPerSecond": 15523611.41295911, "spread": 0.10851955339086847 },
-        "injection-js": { "opsPerSecond": 19543464.665415887, "spread": 0.04921064653410604 }
+        "@codefast/di": { "opsPerSecond": 21921748.12788271, "spread": 0.28487738125913414 },
+        "inversify": { "opsPerSecond": 709890.4780970393, "spread": 0.3123788344770968 },
+        "tsyringe": { "opsPerSecond": 19077927.608712226, "spread": 0.12004260395049252 },
+        "awilix": { "opsPerSecond": 3148773.237946496, "spread": 0.16572898834428423 },
+        "brandi": { "opsPerSecond": 3084040.0925212028, "spread": 0.01282836719318574 },
+        "ditox": { "opsPerSecond": 15184991.154742653, "spread": 0.06371325445839064 },
+        "injection-js": { "opsPerSecond": 19941770.031507995, "spread": 0.11622591930372794 }
       }
     },
     {
@@ -164,13 +224,13 @@
       "description": "Create a container, register 128 transient factories and resolve the last",
       "batch": 10,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 119105.75399897569, "spread": 0.06875591115779461 },
-        "inversify": { "opsPerSecond": 7678.769431126046, "spread": 0.18976233574379733 },
-        "tsyringe": { "opsPerSecond": 130896.9154878456, "spread": 0.10233663714605089 },
-        "awilix": { "opsPerSecond": 8611.669106684942, "spread": 0.4905091053853926 },
-        "brandi": { "opsPerSecond": 15086.756392635853, "spread": 0.10954029783901464 },
-        "ditox": { "opsPerSecond": 296665.48000474664, "spread": 0.1608155511689777 },
-        "injection-js": { "opsPerSecond": 97009.2061736659, "spread": 0.11905516570451705 }
+        "@codefast/di": { "opsPerSecond": 100586.41882173068, "spread": 0.21892853345673616 },
+        "inversify": { "opsPerSecond": 8518.185047348332, "spread": 0.026692714262260407 },
+        "tsyringe": { "opsPerSecond": 130221.89811438692, "spread": 0.050561351990806636 },
+        "awilix": { "opsPerSecond": 8867.3786020113, "spread": 0.018413111722232076 },
+        "brandi": { "opsPerSecond": 15960.11250480141, "spread": 0.02303661555460603 },
+        "ditox": { "opsPerSecond": 302647.408203258, "spread": 0.023470040383768116 },
+        "injection-js": { "opsPerSecond": 101587.30158730158, "spread": 0.06386553426168359 }
       }
     },
     {
@@ -179,13 +239,13 @@
       "description": "Create a container, register the ten-service graph as factories and resolve its root once",
       "batch": 20,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 672268.9075630252, "spread": 0.1824291937546128 },
-        "inversify": { "opsPerSecond": 21718.474277182027, "spread": 0.13479488914571858 },
-        "tsyringe": { "opsPerSecond": 363358.88957523345, "spread": 0.13628627729803025 },
-        "awilix": { "opsPerSecond": 91989.12688520216, "spread": 0.3598685844752351 },
-        "brandi": { "opsPerSecond": 85227.15166597774, "spread": 0.0742712836725319 },
-        "ditox": { "opsPerSecond": 827574.7920718335, "spread": 0.10847924070937909 },
-        "injection-js": { "opsPerSecond": 621755.2149718656, "spread": 0.11604207477159409 }
+        "@codefast/di": { "opsPerSecond": 622364.6745810708, "spread": 0.17297801548620761 },
+        "inversify": { "opsPerSecond": 22951.12443296378, "spread": 0.1573860867548151 },
+        "tsyringe": { "opsPerSecond": 378845.27958781633, "spread": 0.050591538962666556 },
+        "awilix": { "opsPerSecond": 94936.55864468569, "spread": 0.040411943437000025 },
+        "brandi": { "opsPerSecond": 87815.58726673985, "spread": 0.027940119137348042 },
+        "ditox": { "opsPerSecond": 832182.1480285604, "spread": 0.06152323672951161 },
+        "injection-js": { "opsPerSecond": 619756.2808425587, "spread": 0.08613499844770799 }
       }
     },
     {
@@ -194,13 +254,13 @@
       "description": "The same, with the graph registered as constructor-injected classes",
       "batch": 20,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 570076.6753128296, "spread": 0.24398608494269347 },
-        "inversify": { "opsPerSecond": 20574.374821903068, "spread": 0.2616532071188435 },
-        "tsyringe": { "opsPerSecond": 342125.9707824421, "spread": 0.10439184943201993 },
-        "awilix": { "opsPerSecond": 50135.742522880704, "spread": 0.21700820694218306 },
-        "brandi": { "opsPerSecond": 83333.33333333333, "spread": 0.12480865551137943 },
-        "ditox": { "opsPerSecond": 659326.1686556339, "spread": 0.08256026123329795 },
-        "injection-js": { "opsPerSecond": 271032.0901994796, "spread": 0.07927742625365831 }
+        "@codefast/di": { "opsPerSecond": 550251.7401711283, "spread": 0.1248588882778905 },
+        "inversify": { "opsPerSecond": 22177.56771072791, "spread": 0.12881956996713823 },
+        "tsyringe": { "opsPerSecond": 336723.0116506162, "spread": 0.04607620289213461 },
+        "awilix": { "opsPerSecond": 48377.30869414951, "spread": 0.016497626975998377 },
+        "brandi": { "opsPerSecond": 84671.13730271625, "spread": 0.03254160878066748 },
+        "ditox": { "opsPerSecond": 667595.7374012168, "spread": 0.06922018427385479 },
+        "injection-js": { "opsPerSecond": 273115.84208442015, "spread": 0.04559121653177076 }
       }
     },
     {
@@ -209,13 +269,13 @@
       "description": "Create a container, register a forty-service application as classes and resolve its eight handlers",
       "batch": 5,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 112150.37121772872, "spread": 0.1381189748618173 },
-        "inversify": { "opsPerSecond": 3822.8915676666365, "spread": 0.11290348089563154 },
-        "tsyringe": { "opsPerSecond": 58013.05621895859, "spread": 0.1011761771756986 },
-        "awilix": { "opsPerSecond": 11746.271146224632, "spread": 0.1687881192386724 },
-        "brandi": { "opsPerSecond": 17356.048930173143, "spread": 0.1109804931913572 },
-        "ditox": { "opsPerSecond": 132450.33112582783, "spread": 0.13367991533714582 },
-        "injection-js": { "opsPerSecond": 51490.9218712111, "spread": 0.12520829121306024 }
+        "@codefast/di": { "opsPerSecond": 107430.61772605192, "spread": 0.1398485283855343 },
+        "inversify": { "opsPerSecond": 3858.831326186638, "spread": 0.12223670979833665 },
+        "tsyringe": { "opsPerSecond": 60713.50511207713, "spread": 0.06500430626190377 },
+        "awilix": { "opsPerSecond": 11849.492486236813, "spread": 0.023673873779542158 },
+        "brandi": { "opsPerSecond": 18020.680532979648, "spread": 0.04350297794358256 },
+        "ditox": { "opsPerSecond": 139969.76653042942, "spread": 0.03519408866995091 },
+        "injection-js": { "opsPerSecond": 53583.3891493637, "spread": 0.06855724690119737 }
       }
     },
     {
@@ -224,13 +284,13 @@
       "description": "Create a child of an application container with nothing registered in it, and end it",
       "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 3683241.604875075, "spread": 0.08299345523977308 },
-        "inversify": { "opsPerSecond": 209074.89984011336, "spread": 0.3603202337194497 },
-        "tsyringe": { "opsPerSecond": 1243136.3335204818, "spread": 0.2204045591095909 },
-        "awilix": { "opsPerSecond": 1061196.395288821, "spread": 0.16994531305857458 },
-        "brandi": { "opsPerSecond": 3004879.972858997, "spread": 0.05006003780676546 },
-        "ditox": { "opsPerSecond": 7268339.838881467, "spread": 0.09494571230899064 },
-        "injection-js": { "opsPerSecond": 20725388.60103627, "spread": 0.19693375169000799 }
+        "@codefast/di": { "opsPerSecond": 5839416.05839416, "spread": 0.1901197490687113 },
+        "inversify": { "opsPerSecond": 188391.8943257115, "spread": 0.34163684785611653 },
+        "tsyringe": { "opsPerSecond": 1648348.025608735, "spread": 0.0403132142910065 },
+        "awilix": { "opsPerSecond": 1407297.1170111261, "spread": 0.12731759842665102 },
+        "brandi": { "opsPerSecond": 3055767.761650115, "spread": 0.04383590164784919 },
+        "ditox": { "opsPerSecond": 7352941.176470588, "spread": 0.11866256087499265 },
+        "injection-js": { "opsPerSecond": 22140156.043819796, "spread": 0.08624053753708717 }
       }
     },
     {
@@ -239,12 +299,12 @@
       "description": "A request's child: register a trace id, an auth context and a handler, resolve the handler, end it",
       "batch": 50,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 1337792.6421404681, "spread": 0.07986111111111123 },
-        "inversify": { "opsPerSecond": 19145.476134589633, "spread": 0.16479150590332423 },
-        "tsyringe": { "opsPerSecond": 683377.5250799552, "spread": 0.10118779018077637 },
-        "awilix": { "opsPerSecond": 328903.01577240764, "spread": 0.21966786286321807 },
-        "brandi": { "opsPerSecond": 417390.1429143849, "spread": 0.08894433866320592 },
-        "ditox": { "opsPerSecond": 2051282.0512820513, "spread": 0.08969093747819241 },
+        "@codefast/di": { "opsPerSecond": 1441157.5377343083, "spread": 0.10604030669385683 },
+        "inversify": { "opsPerSecond": 22751.41310526553, "spread": 0.17111200077025518 },
+        "tsyringe": { "opsPerSecond": 752587.0178739417, "spread": 0.04166193098703849 },
+        "awilix": { "opsPerSecond": 333333.3333333333, "spread": 0.040853434570525544 },
+        "brandi": { "opsPerSecond": 421496.3119072708, "spread": 0.034257786240746525 },
+        "ditox": { "opsPerSecond": 2084792.688215084, "spread": 0.05278068461977806 },
         "injection-js": null
       }
     },
@@ -254,11 +314,11 @@
       "description": "Two requests' children, each resolving a child-scoped session twice",
       "batch": 100,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 1157179.721582559, "spread": 0.04736911344152619 },
+        "@codefast/di": { "opsPerSecond": 1137442.9145837245, "spread": 0.06326562929724248 },
         "inversify": null,
-        "tsyringe": { "opsPerSecond": 465207.1745066867, "spread": 0.1593003654477556 },
-        "awilix": { "opsPerSecond": 408475.8772578925, "spread": 0.2307644739446894 },
-        "brandi": { "opsPerSecond": 446594.0504740596, "spread": 0.08035637457413373 },
+        "tsyringe": { "opsPerSecond": 473653.04914150387, "spread": 0.02871613852047957 },
+        "awilix": { "opsPerSecond": 457665.9038901602, "spread": 0.11549061534572705 },
+        "brandi": { "opsPerSecond": 458058.97913202527, "spread": 0.040858348118824286 },
         "ditox": null,
         "injection-js": null
       }
@@ -269,8 +329,8 @@
       "description": "Resolve an async singleton asynchronously, already built",
       "batch": 200,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 7090187.180941577, "spread": 0.09922637202963741 },
-        "inversify": { "opsPerSecond": 5720987.442432565, "spread": 0.07336569219070538 },
+        "@codefast/di": { "opsPerSecond": 7485380.116959064, "spread": 0.04432227681211023 },
+        "inversify": { "opsPerSecond": 5714285.714285715, "spread": 0.06271172306555202 },
         "tsyringe": null,
         "awilix": null,
         "brandi": null,
@@ -281,11 +341,11 @@
     {
       "id": "async-chain-8",
       "group": "async",
-      "description": "Resolve a chain of 8 transient async services asynchronously",
+      "description": "Resolve a chain of 8 transient async services asynchronously, twice",
       "batch": 50,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 1941747.572815534, "spread": 0.1463001145475372 },
-        "inversify": { "opsPerSecond": 1431967.2365896269, "spread": 0.155007985369418 },
+        "@codefast/di": { "opsPerSecond": 1067615.6583629893, "spread": 0.1422358945402563 },
+        "inversify": { "opsPerSecond": 822483.406397276, "spread": 0.10172599307678212 },
         "tsyringe": null,
         "awilix": null,
         "brandi": null,
@@ -296,31 +356,46 @@
     {
       "id": "collection-10",
       "group": "collection",
-      "description": "Every member of a 10-member collection of singletons, already built",
-      "batch": 5000,
+      "description": "Every member of a 10-member collection of transients, each built on every call",
+      "batch": 500,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 127252366.89402424, "spread": 0.5912157837479556 },
-        "inversify": { "opsPerSecond": 4956835.873216035, "spread": 0.3144633778864149 },
-        "tsyringe": { "opsPerSecond": 5692867.520141365, "spread": 0.164922334313124 },
+        "@codefast/di": { "opsPerSecond": 2394727.767347408, "spread": 0.23410458209242566 },
+        "inversify": { "opsPerSecond": 3226680.7780172694, "spread": 0.029733372997581567 },
+        "tsyringe": { "opsPerSecond": 1176354.336747898, "spread": 0.03381691483852168 },
         "awilix": null,
         "brandi": null,
         "ditox": null,
-        "injection-js": { "opsPerSecond": 111007504.10727765, "spread": 0.3409383844704638 }
+        "injection-js": null
       }
     },
     {
       "id": "collection-cold-10",
       "group": "collection",
-      "description": "Create a container, register a 10-member collection and resolve every member",
+      "description": "Create a container, register a 10-member collection of singletons and resolve every member",
       "batch": 20,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 779864.412062651, "spread": 0.158884351005624 },
-        "inversify": { "opsPerSecond": 54249.49887025419, "spread": 0.20796382541884037 },
-        "tsyringe": { "opsPerSecond": 745350.8739238996, "spread": 0.08296193236714978 },
+        "@codefast/di": { "opsPerSecond": 680127.5239107333, "spread": 0.13038254066642604 },
+        "inversify": { "opsPerSecond": 56186.4040139567, "spread": 0.19796949967655517 },
+        "tsyringe": { "opsPerSecond": 715883.6689038031, "spread": 0.08079113804405691 },
         "awilix": null,
         "brandi": null,
         "ditox": null,
-        "injection-js": { "opsPerSecond": 820512.8205128205, "spread": 0.0420446452242564 }
+        "injection-js": { "opsPerSecond": 825879.7684233129, "spread": 0.03924448312383866 }
+      }
+    },
+    {
+      "id": "activation",
+      "group": "lifecycle",
+      "description": "A transient class with one transient dependency, twice, through an activation hook on its token",
+      "batch": 500,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 4169585.376430168, "spread": 0.22245795031296722 },
+        "inversify": { "opsPerSecond": 8171603.677221655, "spread": 0.04374913154715841 },
+        "tsyringe": { "opsPerSecond": 2773286.594231262, "spread": 0.0577523237647238 },
+        "awilix": null,
+        "brandi": null,
+        "ditox": null,
+        "injection-js": null
       }
     },
     {
@@ -329,12 +404,12 @@
       "description": "Create a container, build 100 singletons with a teardown hook each, then end the container",
       "batch": 2,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 49130.39206052864, "spread": 0.0887140519675068 },
-        "inversify": { "opsPerSecond": 3968.2517690145764, "spread": 0.33936854583601145 },
-        "tsyringe": { "opsPerSecond": 26373.742302163966, "spread": 0.1199396207781721 },
-        "awilix": { "opsPerSecond": 7189.39665592364, "spread": 0.13894978223895943 },
+        "@codefast/di": { "opsPerSecond": 48289.7384305835, "spread": 0.07065738294319565 },
+        "inversify": { "opsPerSecond": 3900.224457917553, "spread": 0.16856290894039175 },
+        "tsyringe": { "opsPerSecond": 28004.732799843172, "spread": 0.05387748482915791 },
+        "awilix": { "opsPerSecond": 7326.007326007326, "spread": 0.037758713203686504 },
         "brandi": null,
-        "ditox": { "opsPerSecond": 77669.90291262136, "spread": 0.10208280089260952 },
+        "ditox": { "opsPerSecond": 79273.0659849183, "spread": 0.07499290164129538 },
         "injection-js": null
       }
     },
@@ -344,64 +419,79 @@
       "description": "Resolve a token nothing registered, and catch the error",
       "batch": 20,
       "cells": {
-        "@codefast/di": { "opsPerSecond": 288028.8279850164, "spread": 0.053567478385371466 },
-        "inversify": { "opsPerSecond": 188679.24528301886, "spread": 0.19381635336507813 },
-        "tsyringe": { "opsPerSecond": 388033.0604167475, "spread": 0.17594798728335587 },
-        "awilix": { "opsPerSecond": 106442.14596980854, "spread": 0.3958550630324505 },
-        "brandi": { "opsPerSecond": 362259.7764857179, "spread": 0.13207100849880765 },
-        "ditox": { "opsPerSecond": 367255.49965110724, "spread": 0.10798296794415768 },
-        "injection-js": { "opsPerSecond": 320000, "spread": 0.1971877836182168 }
+        "@codefast/di": { "opsPerSecond": 237770.4302394556, "spread": 0.10065012671055312 },
+        "inversify": { "opsPerSecond": 194371.9599010647, "spread": 0.06566209683272474 },
+        "tsyringe": { "opsPerSecond": 367954.81514869974, "spread": 0.13573935601856046 },
+        "awilix": { "opsPerSecond": 111330.06175086633, "spread": 0.2007448262262161 },
+        "brandi": { "opsPerSecond": 345697.7909911156, "spread": 0.01969962650729771 },
+        "ditox": { "opsPerSecond": 331034.4827586207, "spread": 0.059844790358182014 },
+        "injection-js": { "opsPerSecond": 279150.2665885046, "spread": 0.09515688553309488 }
+      }
+    },
+    {
+      "id": "circular",
+      "group": "failure",
+      "description": "Resolve a service in a cycle of three, and catch the library's own error",
+      "batch": 20,
+      "cells": {
+        "@codefast/di": { "opsPerSecond": 184971.09826589594, "spread": 0.6367367597885811 },
+        "inversify": { "opsPerSecond": 881.1569491801206, "spread": 0.49436389255630303 },
+        "tsyringe": null,
+        "awilix": { "opsPerSecond": 90780.14262996757, "spread": 0.47287147152319653 },
+        "brandi": null,
+        "ditox": null,
+        "injection-js": { "opsPerSecond": 279558.018772321, "spread": 0.1818095439734516 }
       }
     }
   ],
   "summary": [
     {
       "library": "inversify",
-      "compared": 21,
-      "wins": 18,
-      "losses": 3,
-      "geomeanRatio": 4.547370143371843,
-      "medianRatio": 2.2659213394762783
+      "compared": 27,
+      "wins": 22,
+      "losses": 5,
+      "geomeanRatio": 3.92056885197061,
+      "medianRatio": 2.775541617643156
     },
     {
       "library": "tsyringe",
-      "compared": 20,
+      "compared": 21,
       "wins": 18,
-      "losses": 2,
-      "geomeanRatio": 2.5192027449958156,
-      "medianRatio": 1.898022212529828
+      "losses": 3,
+      "geomeanRatio": 2.104011607742016,
+      "medianRatio": 1.7694682184422559
     },
     {
       "library": "awilix",
-      "compared": 18,
-      "wins": 18,
+      "compared": 21,
+      "wins": 21,
       "losses": 0,
-      "geomeanRatio": 4.555193556669281,
-      "medianRatio": 4.978807046849994
+      "geomeanRatio": 4.053763441018622,
+      "medianRatio": 4.3234726132029255
     },
     {
       "library": "brandi",
-      "compared": 17,
-      "wins": 16,
+      "compared": 19,
+      "wins": 18,
       "losses": 1,
-      "geomeanRatio": 6.016484224842081,
-      "medianRatio": 6.840920103753955
+      "geomeanRatio": 5.9954491073340375,
+      "medianRatio": 6.302362767898438
     },
     {
       "library": "ditox",
-      "compared": 17,
-      "wins": 5,
-      "losses": 12,
-      "geomeanRatio": 1.0705366995471337,
-      "medianRatio": 0.8646352934469687
+      "compared": 19,
+      "wins": 8,
+      "losses": 11,
+      "geomeanRatio": 1.08560059942275,
+      "medianRatio": 0.8548555915350146
     },
     {
       "library": "injection-js",
-      "compared": 13,
-      "wins": 9,
-      "losses": 4,
-      "geomeanRatio": 1.1553338857547844,
-      "medianRatio": 1.1144023203881
+      "compared": 15,
+      "wins": 10,
+      "losses": 5,
+      "geomeanRatio": 1.171299251912893,
+      "medianRatio": 1.0992879816208065
     }
   ],
   "failures": []

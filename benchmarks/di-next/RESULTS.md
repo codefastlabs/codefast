@@ -6,7 +6,7 @@ Every ratio is @codefast/di throughput over the competitor's, so above 1× means
 
 ## Environment
 
-Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 7 rounds · default profile · seed 679826266
+Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 7 rounds · default profile · seed 1330570404
 
 | Library      | Version | Role       |
 | ------------ | ------- | ---------- |
@@ -22,68 +22,81 @@ Node 26.1.0 · darwin/arm64 · Apple M3 Max ×14 · 7 rounds · default profile 
 
 | Competitor   | Compared | Faster | Slower | Geomean | Median |
 | ------------ | -------: | -----: | -----: | ------: | -----: |
-| inversify    |       21 |     18 |      3 |   4.55× |  2.27× |
-| tsyringe     |       20 |     18 |      2 |   2.52× |  1.90× |
-| awilix       |       18 |     18 |      0 |   4.56× |  4.98× |
-| brandi       |       17 |     16 |      1 |   6.02× |  6.84× |
-| ditox        |       17 |      5 |     12 |   1.07× |  0.86× |
-| injection-js |       13 |      9 |      4 |   1.16× |  1.11× |
+| inversify    |       27 |     22 |      5 |   3.92× |  2.78× |
+| tsyringe     |       21 |     18 |      3 |   2.10× |  1.77× |
+| awilix       |       21 |     21 |      0 |   4.05× |  4.32× |
+| brandi       |       19 |     18 |      1 |   6.00× |  6.30× |
+| ditox        |       19 |      8 |     11 |   1.09× |  0.85× |
+| injection-js |       15 |     10 |      5 |   1.17× |  1.10× |
 
 ## Scenarios
+
+† Either side's rounds spread past ±20%: read the ratio as a direction, not a figure.
 
 ### resolve
 
 | Scenario          | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | ----------------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| constant          |              48.0M |   ±56% |        1.36× |       3.03× |     2.00× |     9.31× |    0.83× |           0.98× |
-| singleton         |              51.3M |   ±41% |        1.60× |       3.42× |     1.79× |    10.25× |    0.88× |           1.11× |
-| transient         |              18.3M |   ±54% |        1.39× |       7.44× |     6.01× |    17.82× |    5.27× |               — |
-| realistic-factory |              15.9M |   ±47% |        1.86× |       8.81× |     5.49× |    26.59× |    3.01× |           1.68× |
-| realistic-class   |              18.7M |   ±40% |        2.27× |      11.03× |     7.23× |    31.18× |    4.37× |           3.12× |
-| tree              |               547k |   ±45% |        0.31× |       1.76× |     1.51× |     5.40× |    1.20× |               — |
-| chain-32          |               254k |   ±42% |        0.19× |       1.74× |     1.80× |     4.10× |    0.99× |               — |
-| chain-256         |              25.5k |   ±66% |        0.43× |       1.64× |     4.47× |     3.51× |    0.99× |               — |
+| constant          |              49.5M |   ±23% |       1.49×† |      2.99×† |    2.31×† |    9.52×† |   0.86×† |          1.09×† |
+| singleton         |              49.1M |   ±23% |       1.53×† |      3.16×† |    1.76×† |    9.64×† |   0.85×† |          1.24×† |
+| transient         |              15.4M |   ±11% |        1.24× |       6.21× |     5.21× |    14.64× |    4.38× |               — |
+| realistic-factory |              17.7M |   ±18% |        2.11× |       9.27× |     6.42× |    28.85× |    3.32× |          2.06×† |
+| realistic-class   |              16.3M |    ±9% |        2.00× |       9.28× |     6.66× |    27.26× |    3.83× |          2.77×† |
+| tree              |               540k |   ±24% |       0.30×† |      1.76×† |    1.64×† |    5.20×† |   1.17×† |               — |
+| chain-32          |               266k |   ±21% |       0.19×† |      1.72×† |    1.98×† |    4.11×† |   1.00×† |               — |
+| chain-256         |              27.4k |   ±15% |        0.44× |       1.79× |     4.66× |     3.66× |    1.00× |               — |
+
+### select
+
+| Scenario      | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
+| ------------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
+| optional-hit  |              88.5M |   ±29% |       2.78×† |           — |    2.46×† |   17.08×† |   0.73×† |          1.35×† |
+| optional-miss |               130M |   ±19% |        3.32× |           — |     2.51× |    3.11×† |    2.48× |          1.90×† |
+| named         |              72.7M |   ±27% |       2.88×† |           — |         — |         — |        — |               — |
+| tagged        |              90.2M |   ±16% |       4.05×† |           — |         — |         — |        — |               — |
 
 ### boot
 
 | Scenario             | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | -------------------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| empty-container      |              21.1M |   ±27% |       36.73× |       1.11× |     8.48× |     7.27× |    1.36× |           1.08× |
-| register-128         |               119k |    ±7% |       15.51× |       0.91× |    13.83× |     7.89× |    0.40× |           1.23× |
-| realistic-cold       |               672k |   ±18% |       30.95× |       1.85× |     7.31× |     7.89× |    0.81× |           1.08× |
-| realistic-class-cold |               570k |   ±24% |       27.71× |       1.67× |    11.37× |     6.84× |    0.86× |           2.10× |
-| app-boot-40          |               112k |   ±14% |       29.34× |       1.93× |     9.55× |     6.46× |    0.85× |           2.18× |
+| empty-container      |              21.9M |   ±28% |      30.88×† |      1.15×† |    6.96×† |    7.11×† |   1.44×† |          1.10×† |
+| register-128         |               101k |   ±22% |      11.81×† |      0.77×† |   11.34×† |    6.30×† |   0.33×† |          0.99×† |
+| realistic-cold       |               622k |   ±17% |       27.12× |       1.64× |     6.56× |     7.09× |    0.75× |           1.00× |
+| realistic-class-cold |               550k |   ±12% |       24.81× |       1.63× |    11.37× |     6.50× |    0.82× |           2.01× |
+| app-boot-40          |               107k |   ±14% |       27.84× |       1.77× |     9.07× |     5.96× |    0.77× |           2.00× |
 
 ### request
 
 | Scenario         | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | ---------------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| empty-child      |              3.68M |    ±8% |       17.62× |       2.96× |     3.47× |     1.23× |    0.51× |           0.18× |
-| request-handler  |              1.34M |    ±8% |       69.88× |       1.96× |     4.07× |     3.21× |    0.65× |               — |
-| scoped-per-child |              1.16M |    ±5% |            — |       2.49× |     2.83× |     2.59× |        — |               — |
+| empty-child      |              5.84M |   ±19% |      31.00×† |       3.54× |     4.15× |     1.91× |    0.79× |           0.26× |
+| request-handler  |              1.44M |   ±11% |       63.34× |       1.91× |     4.32× |     3.42× |    0.69× |               — |
+| scoped-per-child |              1.14M |    ±6% |            — |       2.40× |     2.49× |     2.48× |        — |               — |
 
 ### async
 
 | Scenario        | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | --------------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| async-singleton |              7.09M |   ±10% |        1.24× |           — |         — |         — |        — |               — |
-| async-chain-8   |              1.94M |   ±15% |        1.36× |           — |         — |         — |        — |               — |
+| async-singleton |              7.49M |    ±4% |        1.31× |           — |         — |         — |        — |               — |
+| async-chain-8   |              1.07M |   ±14% |        1.30× |           — |         — |         — |        — |               — |
 
 ### collection
 
 | Scenario           | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | ------------------ | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| collection-10      |               127M |   ±59% |       25.67× |      22.35× |         — |         — |        — |           1.15× |
-| collection-cold-10 |               780k |   ±16% |       14.38× |       1.05× |         — |         — |        — |           0.95× |
+| collection-10      |              2.39M |   ±23% |       0.74×† |      2.04×† |         — |         — |        — |               — |
+| collection-cold-10 |               680k |   ±13% |       12.10× |       0.95× |         — |         — |        — |           0.82× |
 
 ### lifecycle
 
 | Scenario     | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | ------------ | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| teardown-100 |              49.1k |    ±9% |       12.38× |       1.86× |     6.83× |         — |    0.63× |               — |
+| activation   |              4.17M |   ±22% |       0.51×† |      1.50×† |         — |         — |        — |               — |
+| teardown-100 |              48.3k |    ±7% |       12.38× |       1.72× |     6.59× |         — |    0.61× |               — |
 
 ### failure
 
 | Scenario | @codefast/di ops/s | Spread | vs inversify | vs tsyringe | vs awilix | vs brandi | vs ditox | vs injection-js |
 | -------- | -----------------: | -----: | -----------: | ----------: | --------: | --------: | -------: | --------------: |
-| missing  |               288k |    ±5% |        1.53× |       0.74× |     2.71× |     0.80× |    0.78× |           0.90× |
+| missing  |               238k |   ±10% |        1.22× |       0.65× |     2.14× |     0.69× |    0.72× |           0.85× |
+| circular |               185k |   ±64% |     209.92×† |           — |    2.04×† |         — |        — |          0.66×† |
