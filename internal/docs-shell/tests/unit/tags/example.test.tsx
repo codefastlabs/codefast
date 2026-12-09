@@ -32,14 +32,20 @@ describe("Example", () => {
     );
   });
 
-  it("bolds the banner title and sections, and keeps each marker's meaning for screen readers", () => {
+  it("emphasises the banner title and sections, and reads each marker as words, not a glyph", () => {
     renderExample();
 
-    expect(screen.getByText("Example 01").className).toContain("font-semibold");
-    expect(screen.getByText("▸ Section").className).toContain("font-semibold");
-    expect(screen.getByText("Passed:").className).toBe("sr-only");
-    expect(screen.getByText("Failed:").className).toBe("sr-only");
-    expect(screen.getByText("plain").className).not.toContain("font-semibold");
+    const output = screen.getByLabelText("Captured output, scrollable");
+    const lines = [...output.querySelectorAll("code > span")];
+
+    expect(screen.getByText("Example 01").tagName).toBe("STRONG");
+    expect(screen.getByText("▸ Section").tagName).toBe("STRONG");
+    expect(screen.getByText("plain").tagName).not.toBe("STRONG");
+    // The ✓ and ✗ become hidden icons, so what a screen reader hears is the word before the text.
+    expect(lines.map((line) => line.textContent?.trim())).toContain("Passed: kept");
+    expect(lines.map((line) => line.textContent?.trim())).toContain("Failed: dropped");
+    expect(output.textContent).not.toMatch(/[✓✗]/);
+    expect(output.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   });
 
   it("names the region under the code, and links the walkthrough on GitHub at the site's ref", () => {

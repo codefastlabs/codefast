@@ -30,7 +30,7 @@ const RULE = /^═+$/;
  */
 function OutputLine({ line, title }: { readonly line: string; readonly title: boolean }): ReactNode {
   if (title || line.startsWith("▸ ")) {
-    return <span className="font-semibold">{line}</span>;
+    return <strong className="font-semibold">{line}</strong>;
   }
 
   const marker = /^(\s*)([✓✗]) (.*)$/.exec(line);
