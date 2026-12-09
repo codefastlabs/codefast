@@ -10,6 +10,8 @@ export const DEFAULT_DATA_LAYER_NAME = "dataLayer";
 
 type GoogleConsentState = "denied" | "granted";
 
+const MILLISECONDS_PER_DAY = 86_400_000;
+
 /**
  * Consent Mode v2 params issued via `gtag('consent', …)` — shared by the bootstrap and the runtime
  * so signal mapping cannot drift between them.
@@ -94,12 +96,14 @@ export interface GoogleConsentBootstrapPreambleOptions {
   dataLayerName: string;
   /** Literal fallback when nothing valid is stored — baked into the script as JSON. */
   defaultConsent: ConsentDecision;
+  /** The configuration's `maxDecisionAgeDays`: an older record is ignored, as `readStoredDecision` ignores it. */
+  maxDecisionAgeDays?: number | undefined;
   policyVersion: string;
 }
 
 /**
  * Shared head of the gtag consent bootstrap: dataLayer init, `gtag()` stub,
- * stored-decision read (policy-version + shape checked), the GPC tightening, and the
+ * stored-decision read (policy version, shape and age checked), the GPC tightening, and the
  * Consent Mode v2 "default" signal. A builder appends only its tag-specific tail, so the consent
  * logic is written once.
  *
@@ -107,6 +111,10 @@ export interface GoogleConsentBootstrapPreambleOptions {
  */
 export function buildGoogleConsentBootstrapPreamble(options: GoogleConsentBootstrapPreambleOptions): string {
   const dataLayerAccess = `window[${JSON.stringify(options.dataLayerName)}]`;
+  const ageCheck =
+    options.maxDecisionAgeDays === undefined
+      ? ""
+      : ` && typeof record.timestamp === "number" && Date.now() - record.timestamp <= ${JSON.stringify(options.maxDecisionAgeDays * MILLISECONDS_PER_DAY)}`;
 
   return `
     ${dataLayerAccess} = ${dataLayerAccess} || [];
@@ -114,7 +122,7 @@ export function buildGoogleConsentBootstrapPreamble(options: GoogleConsentBootst
     var storedConsent = null;
     try {
       var record = JSON.parse(window.localStorage.getItem(${JSON.stringify(options.consentStorageKey)}));
-      if (record && record.policyVersion === ${JSON.stringify(options.policyVersion)} && record.decision && ${consentDecisionShapeCheckExpression()}) {
+      if (record && record.policyVersion === ${JSON.stringify(options.policyVersion)} && record.decision && ${consentDecisionShapeCheckExpression()}${ageCheck}) {
         storedConsent = record.decision;
       }
     } catch (e) {}

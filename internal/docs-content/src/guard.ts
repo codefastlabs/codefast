@@ -1,0 +1,188 @@
+import type { Root, RootContent } from "mdast";
+import type { MdxJsxAttribute, MdxJsxExpressionAttribute } from "mdast-util-mdx";
+import type { Node } from "unist";
+import { visitParents } from "unist-util-visit-parents";
+import type { VFile } from "vfile";
+import * as z from "zod";
+
+import { readFrontmatter } from "#frontmatter";
+import { attributeLiteral } from "#literal-props";
+import { DEMO_TAGS, isTagName, vocabulary } from "#vocabulary";
+import type { TagName } from "#vocabulary";
+
+/**
+ * Options for {@link remarkDocsGuard}.
+ */
+export interface DocsGuardOptions {
+  /** The demo names a page may reference: the basenames of `docs/demos/*.tsx`. */
+  readonly demoNames: ReadonlySet<string>;
+  /** Every page URL on the site, which an internal link must match. */
+  readonly pageUrls: ReadonlySet<string>;
+}
+
+type JsxElement = Extract<RootContent, { type: "mdxJsxFlowElement" | "mdxJsxTextElement" }>;
+
+/**
+ * Creates the remark plugin that fails a page on anything outside Markdown plus the tag vocabulary.
+ *
+ * @remarks
+ * Runs after `remark-mdx` and before any plugin that adds nodes, so it sees only what the author wrote. Every failure
+ * carries the file, line and column.
+ */
+export function remarkDocsGuard(options: DocsGuardOptions) {
+  return (tree: Root, file: VFile): void => {
+    readFrontmatter(tree, file);
+
+    visitParents(tree, (node, ancestors) => {
+      const content = node as RootContent;
+
+      switch (content.type) {
+        case "mdxjsEsm": {
+          return file.fail("`import`/`export` is not allowed in docs MDX", content, "docs-guard:esm");
+        }
+        case "mdxFlowExpression":
+        case "mdxTextExpression": {
+          if (isCommentOnly(content.data?.estree)) {
+            return;
+          }
+
+          return file.fail(
+            `Expression \`{${content.value}}\` is not allowed; only \`{/* comments */}\``,
+            content,
+            "docs-guard:expression",
+          );
+        }
+        case "html": {
+          return file.fail("Raw HTML is not allowed in docs MDX", content, "docs-guard:html");
+        }
+        case "heading": {
+          if (content.depth === 1) {
+            return file.fail("A page has no `#` heading; its title comes from frontmatter", content, "docs-guard:h1");
+          }
+
+          return;
+        }
+        case "code": {
+          return file.fail(
+            "Code is never inlined: show a demo file with <ComponentSource> or an install with <InstallCommand>",
+            content,
+            "docs-guard:code-fence",
+          );
+        }
+        case "mdxJsxTextElement": {
+          return file.fail(
+            `<${content.name ?? ""}> sits on its own block line, not inside a paragraph`,
+            content,
+            "docs-guard:inline-tag",
+          );
+        }
+        case "mdxJsxFlowElement": {
+          checkElement(content, ancestors, file, options);
+
+          return;
+        }
+        default: {
+          return;
+        }
+      }
+    });
+  };
+}
+
+function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file: VFile, options: DocsGuardOptions) {
+  const name = element.name;
+
+  if (!isTagName(name)) {
+    return file.fail(`Unknown tag <${name ?? ""}>; docs pages use only the tag vocabulary`, element, "docs-guard:tag");
+  }
+
+  const definition = vocabulary[name];
+  const props: Record<string, unknown> = {};
+
+  for (const attribute of element.attributes) {
+    if (attribute.type === "mdxJsxExpressionAttribute") {
+      return failSpread(attribute, file);
+    }
+
+    props[attribute.name] = attributeValue(attribute, file);
+  }
+
+  const result = definition.props.safeParse(props);
+
+  if (!result.success) {
+    return file.fail(`<${name}> props:\n${z.prettifyError(result.error)}`, element, "docs-guard:props");
+  }
+
+  if (DEMO_TAGS.includes(name) && !options.demoNames.has(String(props.name))) {
+    return file.fail(`<${name} name="${String(props.name)}"> matches no demo file`, element, "docs-guard:demo");
+  }
+
+  if (typeof props.href === "string" && !options.pageUrls.has(pagePath(props.href))) {
+    return file.fail(`<${name} href="${props.href}"> matches no page on this site`, element, "docs-guard:href");
+  }
+
+  const parent = ancestors.at(-1);
+  const parentName = parent?.type === "mdxJsxFlowElement" ? (parent as JsxElement).name : undefined;
+  const requiredParent = "parent" in definition ? definition.parent : undefined;
+
+  if (requiredParent !== undefined && parentName !== requiredParent) {
+    return file.fail(`<${name}> sits only inside <${requiredParent}>`, element, "docs-guard:parent");
+  }
+
+  checkChildren(element, name, file);
+}
+
+function checkChildren(element: JsxElement, name: TagName, file: VFile) {
+  const allowed = vocabulary[name].children;
+
+  if (allowed === "markdown") {
+    return;
+  }
+
+  if (allowed === "none") {
+    if (element.children.length > 0) {
+      file.fail(`<${name}> is self-closing; it takes no children`, element, "docs-guard:children");
+    }
+
+    return;
+  }
+
+  for (const child of element.children) {
+    const childName = child.type === "mdxJsxFlowElement" ? child.name : undefined;
+
+    if (!(allowed as ReadonlyArray<string>).includes(childName ?? "")) {
+      file.fail(`<${name}> holds only ${allowed.map((tag) => `<${tag}>`).join(", ")}`, child, "docs-guard:children");
+    }
+  }
+}
+
+/** The page an internal link opens: its path without query, fragment or trailing slash. */
+function pagePath(href: string): string {
+  const path = href.replace(/[?#].*$/, "").replace(/\/+$/, "");
+
+  return path === "" ? "/" : path;
+}
+
+function failSpread(attribute: MdxJsxExpressionAttribute, file: VFile): never {
+  return file.fail("Spread props are not allowed", attribute, "docs-guard:spread");
+}
+
+function attributeValue(attribute: MdxJsxAttribute, file: VFile): unknown {
+  const literal = attributeLiteral(attribute);
+
+  if (literal === undefined) {
+    const written = typeof attribute.value === "object" && attribute.value !== null ? attribute.value.value : "";
+
+    return file.fail(
+      `Prop \`${attribute.name}={${written}}\` is not a literal; write a string, number or boolean`,
+      attribute,
+      "docs-guard:prop-literal",
+    );
+  }
+
+  return literal.value;
+}
+
+function isCommentOnly(program: { body: ReadonlyArray<unknown> } | null | undefined): boolean {
+  return program !== null && program !== undefined && program.body.length === 0;
+}

@@ -1,0 +1,88 @@
+import type { InjectedTagProps, TagName, TagProps } from "@internal/docs-content/vocabulary";
+import { Link } from "@tanstack/react-router";
+import type { MDXComponents } from "mdx/types";
+import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
+
+import { ExternalLinkLabel } from "#components/external-link-label";
+import { Callout } from "#tags/callout";
+import { Pre } from "#tags/code-block";
+import { ComponentPreview } from "#tags/component-preview";
+import { ComponentSource } from "#tags/component-source";
+import { Feature } from "#tags/feature";
+import { FeatureGrid } from "#tags/feature-grid";
+import { InstallCommand } from "#tags/install-command";
+import { Steps } from "#tags/steps";
+
+type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? InjectedTagProps[Name] : unknown;
+
+/**
+ * One component per vocabulary tag, typed so `tsc` fails on a missing tag or a prop the vocabulary does not declare.
+ */
+export type TagComponents = {
+  readonly [Name in TagName]: ComponentType<TagProps<Name> & Injected<Name> & { readonly children?: ReactNode }>;
+};
+
+/**
+ * The components that render each vocabulary tag.
+ */
+export const tagComponents: TagComponents = {
+  Callout,
+  ComponentPreview,
+  ComponentSource,
+  Feature,
+  FeatureGrid,
+  InstallCommand,
+  Steps,
+};
+
+function Anchor({ children, className, href = "", ...props }: ComponentProps<"a">): JSX.Element {
+  // A path on this site navigates on the client; another site gets the same arrow every external link carries.
+  if (href.startsWith("/") && !href.startsWith("//")) {
+    return (
+      <Link className={className} to={href}>
+        {children}
+      </Link>
+    );
+  }
+
+  if (href.startsWith("#")) {
+    return (
+      <a className={className} href={href} {...props}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <a className={className} href={href} {...props}>
+      {children}
+      <ExternalLinkLabel />
+    </a>
+  );
+}
+
+function Table(props: ComponentProps<"table">): JSX.Element {
+  return (
+    <section
+      aria-label="Table, scrolls sideways"
+      className="not-prose my-6 overflow-x-auto rounded-xl border border-border"
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
+      tabIndex={0}
+    >
+      <table
+        className="w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium"
+        {...props}
+      />
+    </section>
+  );
+}
+
+/**
+ * Everything a compiled page is rendered with: the tag components plus the Markdown elements the shell styles.
+ */
+export const mdxComponents: MDXComponents = {
+  ...tagComponents,
+  a: Anchor,
+  pre: Pre,
+  table: Table,
+};

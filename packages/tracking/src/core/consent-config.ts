@@ -9,11 +9,19 @@ import type { ConsentCategory } from "#core/consent";
  * @since 0.5.0-canary.6
  */
 export interface ConsentConfig {
+  /**
+   * Days a stored decision stays valid, counted from its `timestamp` — an older grant or refusal reads as no decision,
+   * so the visitor is asked again. Omit for no time-based expiry.
+   */
+  maxDecisionAgeDays?: number | undefined;
   /** Bumping re-prompts every visitor — a stored decision under any other version is ignored. */
   policyVersion: string;
   /** Purposes the app's prompt asks about — `grantAll` and opt-out defaults grant exactly these. */
   requestedCategories: ReadonlyArray<ConsentCategory>;
-  /** `localStorage` key holding the visitor's `ConsentRecord`. */
+  /**
+   * Persistence key for the visitor's `ConsentRecord` — the `localStorage` key of the default runtime storage and of
+   * the gtag bootstrap's synchronous read.
+   */
   storageKey: string;
 }
 

@@ -66,7 +66,7 @@ default without recreating any gate or tracker.
 One factory composes the client half from the single consent configuration, so every surface shares the same instances
 by construction:
 
-- one consent storage (from `storageKey`),
+- one consent storage (the given one, else `localStorage` under `storageKey`),
 - one initial-consent store (over the app's endpoint, with an optional session-cache key),
 - one effective-consent reader wired to live GPC and the store's current mode — the tracker's `getConsent`.
 

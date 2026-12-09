@@ -80,6 +80,13 @@ export { createConsentWithdrawalHandler } from "#client/consent-withdrawal";
 export type { CookieAnonymousId, CookieAnonymousIdOptions } from "#client/cookie-anonymous-id";
 export { createCookieAnonymousId } from "#client/cookie-anonymous-id";
 
+export type { CookieConsentStorageOptions } from "#client/cookie-consent-storage";
+export {
+  createCookieConsentStorage,
+  encodeConsentCookieValue,
+  parseConsentCookieValue,
+} from "#client/cookie-consent-storage";
+
 export type { ClientTracker, ClientTrackerOptions, DeliveryErrorContext } from "#client/create-client-tracker";
 export { createClientTracker } from "#client/create-client-tracker";
 

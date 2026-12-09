@@ -6,8 +6,9 @@ and a FOUC-free server render.
 [![npm version](https://img.shields.io/npm/v/@codefast/theme)](https://www.npmjs.com/package/@codefast/theme)
 [![license](https://img.shields.io/npm/l/@codefast/theme)](./LICENSE)
 
-The preference lives in `localStorage` and an inline script applies it before first paint, so the right colors show on
-statically prerendered, CDN-served pages with no cookies, loaders or server functions ([why](./DECISIONS.md#charter)).
+The preference lives in `localStorage`, or in a cookie shared across subdomains, and an inline script applies it before
+first paint, so the right colors show on statically prerendered, CDN-served pages with no loaders or server functions
+([why](./DECISIONS.md#charter)).
 
 ## Installation
 
@@ -47,8 +48,9 @@ function Page() {
 }
 ```
 
-`setAppearance` updates the UI immediately, persists the value to `localStorage`, and broadcasts it to other tabs.
-`isPending` is `true` while the persist is in flight.
+`setAppearance` updates the UI immediately, persists the value to `localStorage` (or the configured
+[storage](#sharing-the-preference-across-subdomains)), and broadcasts it to other tabs. `isPending` is `true` while the
+persist is in flight.
 
 ## Appearance and color scheme
 
@@ -91,7 +93,7 @@ function AppearanceSelect() {
 ## FOUC-free SSR
 
 React hydrates after first paint, so server-rendered HTML alone would flash the wrong colors for a returning visitor.
-`<AppearanceScript>` is a small inline script for `<head>`: it reads `localStorage`, resolves `automatic` through
+`<AppearanceScript>` is a small inline script for `<head>`: it reads the stored preference, resolves `automatic` through
 `matchMedia`, and sets the class, the `color-scheme` style, and a `data-appearance` attribute on `<html>` before
 anything paints.
 
@@ -129,9 +131,9 @@ function RootDocument({ children }: { children: ReactNode }) {
 ```
 
 The server renders the defaults; the script corrects `<html>` before first paint and `suppressHydrationWarning` absorbs
-the mismatch. On the client, the provider reads `localStorage` in its first render, so it starts from the same value the
-script applied. Components that render preference-dependent markup still hydrate against the server's default once; gate
-them behind a mounted flag if that matters.
+the mismatch. On the client, the provider reads the same storage in its first render, so it starts from the same value
+the script applied. Components that render preference-dependent markup still hydrate against the server's default once;
+gate them behind a mounted flag if that matters.
 
 The `data-appearance` attribute mirrors the preference (not the resolved value), so preference-aware UI can render
 correctly from CSS on the very first frame:
@@ -151,6 +153,7 @@ The same prop exists on `<AppearanceProvider>` for the temporary inline style us
 | Prop         | Default           | Description                                                                      |
 | ------------ | ----------------- | -------------------------------------------------------------------------------- |
 | `appearance` | `"automatic"`     | Fallback preference when the storage entry is absent or unrecognised.            |
+| `storage`    | —                 | `AppearanceStorage` to read; wins over `storageKey`, must match the provider's.  |
 | `storageKey` | `"ui-appearance"` | `localStorage` key the script reads — must match the one passed to the provider. |
 | `nonce`      | —                 | CSP nonce applied to the inline script element.                                  |
 
@@ -163,6 +166,20 @@ An appearance change propagates to every open tab. The provider posts the new va
 listens for the `storage` event, so tabs stay in sync where the channel is unavailable. Incoming values are validated
 against the appearance schema before they are applied, and each tab resolves `automatic` against its own OS preference.
 Nothing to configure — it works with the default `localStorage` persistence.
+
+## Sharing the preference across subdomains
+
+`localStorage` stops at the origin. To share one preference across `*.example.com`, pass the same cookie `storage` to
+the provider and the script; the cookie holds only `light` or `dark`, and choosing `automatic` deletes it. How it is
+written, read and kept in sync across tabs:
+[the decision](./DECISIONS.md#the-preference-may-live-in-a-shared-first-party-cookie) and the `AppearanceStorage` TSDoc.
+
+```tsx
+const storage: AppearanceStorage = { type: "cookie", name: "ui-appearance", domain: "example.com", maxAgeDays: 400 };
+
+<AppearanceScript storage={storage} />;
+<AppearanceProvider storage={storage}>{children}</AppearanceProvider>;
+```
 
 ## Custom persistence
 
@@ -191,7 +208,7 @@ async function saveAppearance(value: Appearance): Promise<void> {
 </AppearanceProvider>;
 ```
 
-When several calls overlap, only the latest one commits. A custom `persistAppearance` replaces the `localStorage` write
+When several calls overlap, only the latest one commits. A custom `persistAppearance` replaces the storage write
 entirely, so `<AppearanceScript>` has nothing to read on the next visit — keep the default persistence if the pre-paint
 script matters to you.
 
@@ -210,6 +227,7 @@ Everything below ships from the root entry unless a subpath is noted.
 | `DEFAULT_APPEARANCE`                                                         | constant  | `"automatic"` — the fallback preference.                                                      |
 | `DEFAULT_COLOR_SCHEME`                                                       | constant  | `"dark"` — the fallback when `matchMedia` is unavailable (SSR).                               |
 | `Appearance`, `ColorScheme`                                                  | types     | The preference and resolved-value unions.                                                     |
+| `AppearanceStorage`                                                          | type      | Where the preference persists: `localStorage` or a shared cookie.                             |
 | `AppearanceProviderProps`, `AppearanceScriptProps`, `AppearanceContextValue` | types     | Prop and context shapes.                                                                      |
 | `STORAGE_KEY` (`@codefast/theme/constants`)                                  | constant  | `"ui-appearance"` — the default `localStorage` key.                                           |
 | `getSystemColorScheme()` (`@codefast/theme/color-scheme`)                    | function  | Reads the OS preference via `matchMedia`; SSR-safe.                                           |
@@ -221,14 +239,15 @@ them.
 
 ### AppearanceProvider props
 
-| Prop                | Default           | Description                                                                                   |
-| ------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| `appearance`        | `"automatic"`     | Fallback preference when storage has no valid entry; also what SSR renders.                   |
-| `storageKey`        | `"ui-appearance"` | `localStorage` key — must match the one passed to `<AppearanceScript>`.                       |
-| `persistAppearance` | —                 | Custom async persistence replacing the `localStorage` auto-persist; rejection reverts the UI. |
-| `onPersistError`    | —                 | Called with `(error, attemptedAppearance)` when `persistAppearance` rejects.                  |
-| `disableTransition` | `false`           | Suppress CSS transitions while the color scheme swaps; respects `prefers-reduced-motion`.     |
-| `nonce`             | —                 | CSP nonce for the inline style injected by `disableTransition`.                               |
+| Prop                | Default           | Description                                                                               |
+| ------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
+| `appearance`        | `"automatic"`     | Fallback preference when storage has no valid entry; also what SSR renders.               |
+| `storage`           | —                 | `AppearanceStorage` to read and write; wins over `storageKey`, must match the script's.   |
+| `storageKey`        | `"ui-appearance"` | `localStorage` key — must match the one passed to `<AppearanceScript>`.                   |
+| `persistAppearance` | —                 | Custom async persistence replacing the storage auto-persist; rejection reverts the UI.    |
+| `onPersistError`    | —                 | Called with `(error, attemptedAppearance)` when `persistAppearance` rejects.              |
+| `disableTransition` | `false`           | Suppress CSS transitions while the color scheme swaps; respects `prefers-reduced-motion`. |
+| `nonce`             | —                 | CSP nonce for the inline style injected by `disableTransition`.                           |
 
 ## Documentation
 

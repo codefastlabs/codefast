@@ -195,7 +195,7 @@ export function updateGoogleConsent(decision: ConsentDecision, options: EnsureGt
  * @since 0.5.0-canary.6
  */
 export interface GtagConsentBootstrapOptions {
-  /** The same object `useConsent` receives — the bootstrap reads its `storageKey` and `policyVersion`. */
+  /** The same object `useConsent` receives — the bootstrap reads its `storageKey`, `policyVersion` and `maxDecisionAgeDays`. */
   config: ConsentConfig;
   /**
    * Name of the queue array on `window`. Defaults to `"dataLayer"`. Must match
@@ -249,6 +249,7 @@ export function buildGtagConsentBootstrapScript(options: GtagConsentBootstrapOpt
     consentStorageKey: config.storageKey,
     dataLayerName,
     defaultConsent,
+    maxDecisionAgeDays: config.maxDecisionAgeDays,
     policyVersion: config.policyVersion,
   });
 

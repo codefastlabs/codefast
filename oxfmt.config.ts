@@ -24,12 +24,12 @@ export default defineConfig({
   },
 
   // ── Prose wrapping ─────────────────────────────────────────────────────────────────────────────────────────────────
-  // Markdown only — proseWrap also governs YAML, where it would reflow a workflow's
+  // Markdown and MDX only — proseWrap also governs YAML, where it would reflow a workflow's
   // folded block scalars. CHANGELOG.md is exempt: `changeset version` rewrites it in a
   // bot commit that runs no git hooks, so a prose rule there fails the release PR's gate.
   overrides: [
     {
-      files: ["**/*.md"],
+      files: ["**/*.md", "**/*.mdx"],
       excludeFiles: ["**/CHANGELOG.md"],
       options: { proseWrap: "always" },
     },

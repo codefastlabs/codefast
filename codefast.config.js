@@ -28,6 +28,18 @@ const config = {
         "./css/*": "./src/css/*",
       },
     },
+    // The ambient types for the docs-content Vite plugin's virtual modules sit beside dist/, not in it.
+    "@internal/docs-content": {
+      exports: {
+        "./client": "./client.d.ts",
+      },
+    },
+    // The shell's stylesheet is imported from source: Tailwind scans the shell's `src` from it.
+    "@internal/docs-shell": {
+      exports: {
+        "./styles.css": "./src/styles.css",
+      },
+    },
     "@apps/*": false,
     "@codefast/cli": false,
     // Node lane is tsc; the browser app is a Vite bundle whose hashed chunks in

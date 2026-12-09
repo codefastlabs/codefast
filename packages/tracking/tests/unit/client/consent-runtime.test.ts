@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createConsentRuntime } from "#client/consent-runtime";
 import type { InitialConsent } from "#core/consent";
+import { createMemoryConsentStorage } from "#tests/unit/core/support/memory-consent-storage";
 
 const OPT_OUT_US: InitialConsent = {
   defaultConsent: { ads: false, analytics: true },
@@ -29,6 +30,21 @@ describe("createConsentRuntime", () => {
     runtime.storage.save({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: 0 });
 
     expect(window.localStorage.getItem("runtime-consent")).toContain('"analytics":true');
+  });
+
+  it("uses the given storage instead of localStorage under the storage key", () => {
+    const storage = createMemoryConsentStorage();
+    const runtime = createConsentRuntime({
+      config: { policyVersion: "1", requestedCategories: ["analytics"], storageKey: "runtime-consent-custom" },
+      resolveInitialConsent: () => Promise.resolve(OPT_OUT_US),
+      storage,
+    });
+
+    runtime.storage.save({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: 0 });
+
+    expect(runtime.storage).toBe(storage);
+    expect(storage.load()?.decision).toEqual({ ads: false, analytics: true });
+    expect(window.localStorage.getItem("runtime-consent-custom")).toBeNull();
   });
 
   it("gates analytics on the strictest default until the server lane resolves, then on the resolved mode", async () => {
