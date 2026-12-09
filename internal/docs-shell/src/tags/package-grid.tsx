@@ -96,13 +96,17 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
         </h3>
         <p className="text-sm text-muted-foreground">{facts.description}</p>
       </div>
-      <div className="relative z-1 flex min-h-8 items-center gap-2 rounded-lg bg-muted py-1 ps-2 pe-0.5 font-mono text-sm leading-6">
-        <span className="flex min-w-0 flex-auto items-baseline gap-2">
-          <span aria-hidden className="text-muted-foreground select-none">
-            $
-          </span>
-          <span className="min-w-0 wrap-break-word">{facts.install}</span>
+      <div className="relative z-1 flex min-h-8 items-center gap-1 rounded-lg bg-muted py-1 ps-2 pe-0.5 font-mono text-sm leading-6 has-[code:focus-visible]:outline-2 has-[code:focus-visible]:outline-offset-2 has-[code:focus-visible]:outline-ring">
+        <span aria-hidden className="text-muted-foreground select-none">
+          $
         </span>
+        <code
+          className="min-w-0 flex-auto [scrollbar-width:none] overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-12px),transparent)] pe-3 whitespace-nowrap outline-none rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-12px),transparent)] [&::-webkit-scrollbar]:hidden"
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
+          tabIndex={0}
+        >
+          {facts.install}
+        </code>
         <CopyButton label={`Copy install command for ${facts.id}`} text={facts.install} onStatus={setStatus} />
         <output aria-live="polite" className="sr-only">
           {status}
