@@ -14,6 +14,9 @@ import {
   validate,
 } from "@codefast/di";
 
+import { ClockToken, SimulatedClock } from "#examples/support/clock";
+import type { Clock } from "#examples/support/clock";
+
 // ── Domain types ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 interface AppConfig {
@@ -49,16 +52,19 @@ const UserControllerToken = token<UserController>("real-world-web-app:UserContro
 class Database {
   #connected = false;
 
-  constructor(private readonly url: string) {}
+  constructor(
+    private readonly url: string,
+    private readonly clock: Clock,
+  ) {}
 
   async connect(): Promise<void> {
-    await tick();
+    await this.clock.sleep(5);
     this.#connected = true;
     console.log(`[DB] connected: ${this.url}`);
   }
 
   async disconnect(): Promise<void> {
-    await tick();
+    await this.clock.sleep(5);
     this.#connected = false;
     console.log(`[DB] disconnected`);
   }
@@ -67,7 +73,7 @@ class Database {
     if (!this.#connected) {
       throw new Error("Database not connected");
     }
-    await tick();
+    await this.clock.sleep(5);
     console.log(`  [DB] ${sql}${parameters?.length ? ` (${parameters.length} params)` : ""}`);
     return [] as Array<Row>;
   }
@@ -126,14 +132,17 @@ interface Middleware {
   process(request: HttpRequest, next: () => Promise<HttpResponse>): Promise<HttpResponse>;
 }
 
+@injectable([inject(ClockToken)])
 class LoggingMiddleware implements Middleware {
   name = "logging";
 
+  constructor(private readonly clock: Clock) {}
+
   async process(request: HttpRequest, next: () => Promise<HttpResponse>): Promise<HttpResponse> {
-    const start = Date.now();
+    const start = this.clock.now();
     console.log(`→ ${request.method} ${request.path} [${request.requestId}]`);
     const response = await next();
-    console.log(`← ${response.status} (${Date.now() - start}ms) [${request.requestId}]`);
+    console.log(`← ${response.status} (${this.clock.now() - start}ms) [${request.requestId}]`);
     return response;
   }
 }
@@ -194,12 +203,14 @@ class UserController {
 const InfrastructureModule = Module.createAsync("real-world-web-app:Infra", async (builder) => {
   const config = await loadConfig();
   builder.bind(AppConfigToken).toConstantValue(config);
+  // Every time the app reads comes from this clock, so the logged durations are the same on every run.
+  builder.bind(ClockToken).toConstantValue(new SimulatedClock());
 
   builder
     .bind(DatabaseToken)
     .toDynamicAsync(async (context) => {
       const appConfig = context.resolve(AppConfigToken);
-      return new Database(appConfig.databaseUrl);
+      return new Database(appConfig.databaseUrl, context.resolve(ClockToken));
     })
     .singleton()
     .onActivation(async (_context, database) => {

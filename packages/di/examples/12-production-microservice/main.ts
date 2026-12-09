@@ -4,6 +4,10 @@
 
 import { Container, inject, injectable, Module, token, validate } from "@codefast/di";
 
+import { ClockToken, SimulatedClock } from "#examples/support/clock";
+import type { Clock } from "#examples/support/clock";
+import { IdSourceToken, SeededIdSource } from "#examples/support/ids";
+import type { IdSource } from "#examples/support/ids";
 import { banner } from "#examples/support/log";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -70,13 +74,14 @@ class PostgresDatabasePool implements DatabasePool {
   constructor(
     private readonly connectionString: string,
     private readonly maxConnections: number,
+    private readonly clock: Clock,
   ) {}
 
-  static async connect(connectionString: string, maxConnections: number): Promise<PostgresDatabasePool> {
-    const pool = new PostgresDatabasePool(connectionString, maxConnections);
-    await delay(30); // simulate connection handshake
+  static async connect(connectionString: string, maxConnections: number, clock: Clock): Promise<PostgresDatabasePool> {
+    const pool = new PostgresDatabasePool(connectionString, maxConnections, clock);
+    await clock.sleep(30); // simulate connection handshake
     pool.#connected = true;
-    pool.#connectedAt = Date.now();
+    pool.#connectedAt = clock.now();
     return pool;
   }
 
@@ -85,23 +90,24 @@ class PostgresDatabasePool implements DatabasePool {
       throw new Error("Database pool is closed");
     }
     this.#queryCount++;
-    await delay(5);
+    await this.clock.sleep(5);
     const parameterInfo = parameters?.length ? ` [$${parameters.join(", $")}]` : "";
     console.log(`    [DB] query #${this.#queryCount}: ${sql.slice(0, 60)}${parameterInfo}`);
     return [] as Array<Row>;
   }
 
   async healthCheck(): Promise<HealthCheckResult> {
-    const start = Date.now();
+    const start = this.clock.now();
     if (!this.#connected) {
       return { status: "unhealthy", latencyMs: 0, detail: "pool closed" };
     }
-    await delay(2);
-    return { status: "healthy", latencyMs: Date.now() - start, detail: `up ${Date.now() - this.#connectedAt}ms` };
+    await this.clock.sleep(2);
+    const now = this.clock.now();
+    return { status: "healthy", latencyMs: now - start, detail: `up ${now - this.#connectedAt}ms` };
   }
 
   async close(): Promise<void> {
-    await delay(20);
+    await this.clock.sleep(20);
     this.#connected = false;
     console.log(`    [DB] pool closed after ${this.#queryCount} queries`);
   }
@@ -121,14 +127,16 @@ class StubRedisClient implements RedisClient {
   #connected = true;
   readonly #store = new Map<string, { value: string; expiresAt?: number }>();
   readonly #url: string;
+  readonly #clock: Clock;
 
-  private constructor(url: string) {
+  private constructor(url: string, clock: Clock) {
     this.#url = url;
+    this.#clock = clock;
   }
 
-  static async connect(redisUrl: string): Promise<StubRedisClient> {
-    await delay(15);
-    const client = new StubRedisClient(redisUrl);
+  static async connect(redisUrl: string, clock: Clock): Promise<StubRedisClient> {
+    await clock.sleep(15);
+    const client = new StubRedisClient(redisUrl, clock);
     console.log(`    [Redis] connected to ${client.#url}`);
     return client;
   }
@@ -138,7 +146,7 @@ class StubRedisClient implements RedisClient {
     if (!entry) {
       return undefined;
     }
-    if (entry.expiresAt && Date.now() > entry.expiresAt) {
+    if (entry.expiresAt && this.#clock.now() > entry.expiresAt) {
       this.#store.delete(key);
       return undefined;
     }
@@ -146,7 +154,10 @@ class StubRedisClient implements RedisClient {
   }
 
   async set(key: string, value: string, exSeconds?: number): Promise<void> {
-    this.#store.set(key, exSeconds !== undefined ? { value, expiresAt: Date.now() + exSeconds * 1000 } : { value });
+    this.#store.set(
+      key,
+      exSeconds !== undefined ? { value, expiresAt: this.#clock.now() + exSeconds * 1000 } : { value },
+    );
   }
 
   async del(key: string): Promise<void> {
@@ -154,12 +165,12 @@ class StubRedisClient implements RedisClient {
   }
 
   async healthCheck(): Promise<HealthCheckResult> {
-    const start = Date.now();
+    const start = this.#clock.now();
     if (!this.#connected) {
       return { status: "unhealthy", latencyMs: 0, detail: "disconnected" };
     }
-    await delay(1);
-    return { status: "healthy", latencyMs: Date.now() - start };
+    await this.#clock.sleep(1);
+    return { status: "healthy", latencyMs: this.#clock.now() - start };
   }
 
   async quit(): Promise<void> {
@@ -189,17 +200,22 @@ class InMemoryJobQueue implements JobQueue {
   readonly #pending: Array<Job> = [];
   readonly #handlers = new Map<string, JobHandler>();
 
+  constructor(
+    private readonly clock: Clock,
+    private readonly ids: IdSource,
+  ) {}
+
   registerHandler(type: string, handler: JobHandler): void {
     this.#handlers.set(type, handler);
   }
 
   async enqueue(type: string, payload: unknown): Promise<Job> {
     const job: Job = {
-      id: `job_${Math.random().toString(36).slice(2, 10)}`,
+      id: this.ids.next("job_", 4),
       type,
       payload,
       status: "pending",
-      createdAt: new Date(),
+      createdAt: this.clock.date(),
     };
     this.#jobs.set(job.id, job);
     this.#pending.push(job);
@@ -229,19 +245,25 @@ class InMemoryJobQueue implements JobQueue {
 class PollingJobWorker implements JobWorker {
   #running = false;
   #processed = 0;
-  #pollingInterval: ReturnType<typeof setInterval> | undefined;
+  #polling: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly queue: InMemoryJobQueue,
     private readonly concurrency: number,
+    private readonly clock: Clock,
   ) {}
 
   start(): void {
     this.#running = true;
-    this.#pollingInterval = setInterval(() => {
-      void this.#poll();
-    }, 50);
+    this.#polling = this.#pollEvery(50);
     console.log(`    [Worker] started (concurrency: ${this.concurrency})`);
+  }
+
+  async #pollEvery(intervalMs: number): Promise<void> {
+    while (this.#running) {
+      await this.clock.sleep(intervalMs);
+      await this.#poll();
+    }
   }
 
   async #poll(): Promise<void> {
@@ -255,8 +277,8 @@ class PollingJobWorker implements JobWorker {
 
     this.queue.updateJob(job.id, { status: "running" });
     try {
-      await delay(20); // simulate job processing
-      this.queue.updateJob(job.id, { status: "completed", completedAt: new Date() });
+      await this.clock.sleep(20); // simulate job processing
+      this.queue.updateJob(job.id, { status: "completed", completedAt: this.clock.date() });
       this.#processed++;
       console.log(`    [Worker] completed job ${job.id} (type: ${job.type})`);
     } catch (error) {
@@ -269,9 +291,7 @@ class PollingJobWorker implements JobWorker {
 
   async stop(): Promise<void> {
     this.#running = false;
-    if (this.#pollingInterval) {
-      clearInterval(this.#pollingInterval);
-    }
+    await this.#polling;
     // Drain remaining jobs
     while (this.queue.size() > 0) {
       await this.#poll();
@@ -293,9 +313,14 @@ interface HealthRegistry {
 
 class ServiceHealthRegistry implements HealthRegistry {
   readonly #checks = new Map<string, () => Promise<HealthCheckResult>>();
-  readonly #startedAt = Date.now();
+  readonly #startedAt: number;
 
-  constructor(private readonly config: ServiceConfig) {}
+  constructor(
+    private readonly config: ServiceConfig,
+    private readonly clock: Clock,
+  ) {
+    this.#startedAt = clock.now();
+  }
 
   register(name: string, check: () => Promise<HealthCheckResult>): void {
     this.#checks.set(name, check);
@@ -320,7 +345,7 @@ class ServiceHealthRegistry implements HealthRegistry {
       status: overallStatus,
       service: this.config.serviceName,
       version: this.config.version,
-      uptimeSeconds: Math.round((Date.now() - this.#startedAt) / 1000),
+      uptimeSeconds: Math.round((this.clock.now() - this.#startedAt) / 1000),
       checks: results,
     };
   }
@@ -350,6 +375,8 @@ interface MockResponse {
 class MockHttpServer implements HttpServer {
   #running = false;
   readonly #routes = new Map<string, (request: MockRequest) => Promise<MockResponse>>();
+
+  constructor(private readonly clock: Clock) {}
 
   addRoute(method: string, path: string, handler: (request: MockRequest) => Promise<MockResponse>): void {
     this.#routes.set(`${method} ${path}`, handler);
@@ -390,7 +417,7 @@ class MockHttpServer implements HttpServer {
 
   async stop(): Promise<void> {
     this.#running = false;
-    await delay(10);
+    await this.clock.sleep(10);
     console.log("    [HTTP] server stopped");
   }
 }
@@ -531,6 +558,9 @@ const ConfigModule = Module.createAsync("production-microservice:Config", async 
     serviceName: "job-service",
     version: "1.5.0",
   });
+  // Every time and id the service reads comes from these two, so every run prints the same output.
+  builder.bind(ClockToken).toConstantValue(new SimulatedClock());
+  builder.bind(IdSourceToken).toConstantValue(new SeededIdSource());
 });
 
 const DatabaseModule = Module.createAsync("production-microservice:Database", async (builder) => {
@@ -541,7 +571,7 @@ const DatabaseModule = Module.createAsync("production-microservice:Database", as
     .toDynamicAsync(async (context) => {
       const config = context.resolve(ServiceConfigToken);
       console.log("    [DB] connecting...");
-      const pool = await PostgresDatabasePool.connect(config.databaseUrl, 20);
+      const pool = await PostgresDatabasePool.connect(config.databaseUrl, 20, context.resolve(ClockToken));
       console.log("    [DB] connected ✓");
       return pool;
     })
@@ -559,7 +589,7 @@ const RedisModule = Module.createAsync("production-microservice:Redis", async (b
     .toDynamicAsync(async (context) => {
       const config = context.resolve(ServiceConfigToken);
       console.log("    [Redis] connecting...");
-      const client = await StubRedisClient.connect(config.redisUrl);
+      const client = await StubRedisClient.connect(config.redisUrl, context.resolve(ClockToken));
       console.log("    [Redis] connected ✓");
       return client;
     })
@@ -574,7 +604,7 @@ const WorkerModule = Module.createAsync("production-microservice:Worker", async 
 
   builder
     .bind(JobQueueToken)
-    .toDynamic(() => new InMemoryJobQueue())
+    .toDynamic((context) => new InMemoryJobQueue(context.resolve(ClockToken), context.resolve(IdSourceToken)))
     .singleton();
 
   builder
@@ -582,7 +612,7 @@ const WorkerModule = Module.createAsync("production-microservice:Worker", async 
     .toDynamic((context) => {
       const config = context.resolve(ServiceConfigToken);
       const queue = context.resolve(JobQueueToken) as InMemoryJobQueue;
-      return new PollingJobWorker(queue, config.workerConcurrency);
+      return new PollingJobWorker(queue, config.workerConcurrency, context.resolve(ClockToken));
     })
     .singleton()
     .onActivation((_context, worker) => {
@@ -611,7 +641,7 @@ const HealthModule = Module.createAsync("production-microservice:Health", async 
     .bind(HealthRegistryToken)
     .toDynamicAsync(async (context) => {
       const config = context.resolve(ServiceConfigToken);
-      const registry = new ServiceHealthRegistry(config);
+      const registry = new ServiceHealthRegistry(config, context.resolve(ClockToken));
 
       // Resolve async infrastructure deps via resolveAsync
       const databasePool = await context.resolveAsync(DatabasePoolToken);
@@ -645,7 +675,7 @@ const HttpModule = Module.createAsync("production-microservice:Http", async (bui
     .toDynamicAsync(async (context) => {
       const healthRegistry = await context.resolveAsync(HealthRegistryToken);
       const jobService = await context.resolveAsync(JobServiceToken);
-      const server = new MockHttpServer();
+      const server = new MockHttpServer(context.resolve(ClockToken));
 
       // GET /health
       server.addRoute("GET", "/health", async () => {
@@ -769,7 +799,7 @@ async function bootstrap(): Promise<void> {
   console.log(`  ← ${reportJobResponse.status} jobId=${reportJobResult.jobId} status=${reportJobResult.status}`);
 
   // Wait for worker to process jobs
-  await delay(150);
+  await serviceContainer.resolve(ClockToken).sleep(150);
 
   // ── GET /jobs/:id ──────────────────────────────────────────────────────────────────────────────────────────────────
   console.log(`\n  → GET /jobs/${emailJobResult.jobId}`);
@@ -791,10 +821,6 @@ async function bootstrap(): Promise<void> {
   // container.disposeAsync() called automatically by `await using`:
   // Deactivation order (reverse of activation):
   //   HttpServer.stop() → JobWorker.stop() → Redis.quit() → Database.close()
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 bootstrap().catch(console.error);

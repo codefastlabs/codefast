@@ -14,6 +14,8 @@ import {
   validate,
 } from "@codefast/di";
 
+import { IdSourceToken, SeededIdSource } from "#examples/support/ids";
+import type { IdSource } from "#examples/support/ids";
 import { fail, ok, section } from "#examples/support/log";
 
 // ── Mini test harness ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -107,25 +109,29 @@ class DatabaseUserService implements UserService {
   }
 }
 
-@injectable([inject(LoggerToken)])
+@injectable([inject(LoggerToken), inject(IdSourceToken)])
 class StripePaymentGateway implements PaymentGateway {
   capturedPayments: Array<{ userId: string; amount: number }> = [];
 
-  constructor(private readonly logger: Logger) {}
+  constructor(
+    private readonly logger: Logger,
+    private readonly ids: IdSource,
+  ) {}
 
   charge(userId: string, amount: number): { success: boolean; transactionId: string } {
     this.logger.log(`Charging $${amount} to user ${userId}`);
     this.capturedPayments.push({ userId, amount });
-    return { success: true, transactionId: `txn-${Date.now()}` };
+    return { success: true, transactionId: this.ids.next("txn-") };
   }
 }
 
-@injectable([inject(UserServiceToken), inject(PaymentGatewayToken), inject(EmailServiceToken)])
+@injectable([inject(UserServiceToken), inject(PaymentGatewayToken), inject(EmailServiceToken), inject(IdSourceToken)])
 class OrderProcessor implements OrderService {
   constructor(
     private readonly userService: UserService,
     private readonly paymentGateway: PaymentGateway,
     private readonly emailService: EmailService,
+    private readonly ids: IdSource,
   ) {}
 
   placeOrder(userId: string, amount: number): { orderId: string; transactionId: string } {
@@ -140,7 +146,7 @@ class OrderProcessor implements OrderService {
     }
 
     this.emailService.send(user.email, `Order confirmed — $${amount}`);
-    return { orderId: `ord-${Date.now()}`, transactionId: payment.transactionId };
+    return { orderId: this.ids.next("ord-"), transactionId: payment.transactionId };
   }
 }
 
@@ -202,6 +208,7 @@ const CoreModule = Module.create("testing-patterns:Core", (builder) => {
   builder.bind(PaymentGatewayToken).to(StripePaymentGateway).singleton();
   builder.bind(EmailServiceToken).to(SmtpEmailService).singleton();
   builder.bind(OrderServiceToken).to(OrderProcessor).singleton();
+  builder.bind(IdSourceToken).toConstantValue(new SeededIdSource());
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -224,6 +231,8 @@ await test("places order and sends confirmation email", async () => {
   testContainer.bind(PaymentGatewayToken).toConstantValue(stubPayment);
   testContainer.bind(EmailServiceToken).toConstantValue(stubEmail);
   testContainer.bind(OrderServiceToken).to(OrderProcessor).singleton();
+  // A seeded id source keeps the ids a test sees the same on every run.
+  testContainer.bind(IdSourceToken).toConstantValue(new SeededIdSource());
 
   const orderService = testContainer.resolve(OrderServiceToken);
   const orderResult = orderService.placeOrder("u1", 49.99);
@@ -243,6 +252,8 @@ await test("throws when user is not found", async () => {
   testContainer.bind(PaymentGatewayToken).toConstantValue(new StubPaymentGateway());
   testContainer.bind(EmailServiceToken).toConstantValue(new StubEmailService());
   testContainer.bind(OrderServiceToken).to(OrderProcessor).singleton();
+  // A seeded id source keeps the ids a test sees the same on every run.
+  testContainer.bind(IdSourceToken).toConstantValue(new SeededIdSource());
 
   const orderService = testContainer.resolve(OrderServiceToken);
 
