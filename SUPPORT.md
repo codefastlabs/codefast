@@ -32,6 +32,8 @@ the tests on. It is enforced mechanically rather than by convention:
   dependency a package installs to the releases it promises.
 - **CI** develops on the newest line (`.node-version`), and a matrix leg runs every test category of each package on the
   floor itself.
+- **Deployed sites** under `apps/` pin `engines.node` to the `.node-version` line (`26.x`), which Vercel honors over the
+  project setting, so a dashboard change cannot move the runtime; `codefast audit:engines` holds the pin to that line.
 
 Development uses the latest Node for speed and tooling, and contributors need the root `engines.node`. Nothing about a
 contributor's local Node version can leak into the published packages, because the floor is checked by the compiler and
