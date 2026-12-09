@@ -15,27 +15,42 @@ import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
 /**
- * Site home, then the page's folders, then the page itself.
+ * Props for {@link DocsBreadcrumb}.
  */
-export function DocsBreadcrumb({ page }: { readonly page: ManifestPage }): JSX.Element {
+export interface DocsBreadcrumbProps {
+  readonly className?: string | undefined;
+  readonly page: ManifestPage;
+  /** Leaves out the site's short name, as the phone bar does under the package bar that already names it. */
+  readonly withoutRoot?: boolean | undefined;
+}
+
+/**
+ * The site's short name, then the page's folders, then the page itself, joined by slashes.
+ */
+export function DocsBreadcrumb({ className, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
   const { config } = useSite();
   const site = siteEntry(config.id);
+  const separator = <BreadcrumbSeparator>/</BreadcrumbSeparator>;
 
   return (
-    <Breadcrumb>
+    <Breadcrumb className={className}>
       <BreadcrumbList>
-        <BreadcrumbItem>
-          <BreadcrumbLink asChild>
-            <Link to="/">{site.packageName ?? "Home"}</Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
+        {withoutRoot ? null : (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/">{config.id === "hub" ? "Home" : site.name}</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            {separator}
+          </>
+        )}
         {page.section.map((title) => (
           <Fragment key={title}>
-            <BreadcrumbSeparator />
             <BreadcrumbItem>{title}</BreadcrumbItem>
+            {separator}
           </Fragment>
         ))}
-        <BreadcrumbSeparator />
         <BreadcrumbItem>
           <BreadcrumbPage>{page.title}</BreadcrumbPage>
         </BreadcrumbItem>
