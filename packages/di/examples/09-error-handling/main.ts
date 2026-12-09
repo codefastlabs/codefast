@@ -33,6 +33,7 @@ interface Logger {
 
 // ── 1. TokenNotBoundError ────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region token-not-bound
 section("1. TokenNotBoundError");
 
 const emptyContainer = Container.create();
@@ -63,6 +64,7 @@ try {
   caughtError("resolve a class whose dependency is unbound", error);
   item("path", error instanceof TokenNotBoundError ? error.path.join(" → ") : undefined); // AuditTrail → error-handling:Logger
 }
+// #endregion
 
 // ── 2. NoMatchingBindingError ────────────────────────────────────────────────────────────────────────────────────────
 

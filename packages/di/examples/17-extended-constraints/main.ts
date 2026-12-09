@@ -150,6 +150,7 @@ class BillingOrchestrator {
   }
 }
 
+// #region ancestor-chain
 const ancestorIsContainer = Container.create();
 
 // "audit" logger when PaymentOrchestrator is anywhere in the ancestor chain.
@@ -172,6 +173,7 @@ ancestorIsContainer.bind(BillingOrchestratorToken).to(BillingOrchestrator).singl
 
 ancestorIsContainer.resolve(PaymentOrchestratorToken).run(); // [audit]    scoring risk
 ancestorIsContainer.resolve(BillingOrchestratorToken).run(); // [standard] building invoice
+// #endregion
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 3. whenParentNamed / whenAnyAncestorNamed

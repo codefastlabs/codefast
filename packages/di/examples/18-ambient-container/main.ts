@@ -108,6 +108,7 @@ item("Notifier during @postConstruct", notifier.contextDuringPostConstruct);
 // @postConstruct runs after construction returns, so the context has already closed — the
 // accessors are set by then, which is what the hook actually needs.
 
+// #region outside-the-resolver
 // ── 3. Constructing by hand with no context open ─────────────────────────────────────────────────────────────────────
 
 section("3. new Notifier() with no context");
@@ -143,6 +144,7 @@ bridged.notify("built outside the container");
 // Only accessor injection is bridged. Lifecycle hooks belong to the resolver, so a hand-built
 // instance never runs @postConstruct — and the container will not dispose it either.
 item("@postConstruct ran", bridged.contextDuringPostConstruct);
+// #endregion
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 5. Nested contexts — a per-request child shadows the root, then restores

@@ -2441,6 +2441,7 @@ const AppModule = Module.create("ecommerce-platform:App", (builder) => {
 // ── APPLICATION BOOTSTRAP & REQUEST HANDLING ─────────────────────────────────────────────────────────────────────────
 // ============================================================================
 
+// #region bootstrap
 async function bootstrap() {
   banner("🛒 E-Commerce Platform — DI Bootstrap");
 
@@ -2481,6 +2482,7 @@ async function bootstrap() {
 
   return container;
 }
+// #endregion
 
 // ── Per-request handler ──────────────────────────────────────────────────────────────────────────────────────────────
 

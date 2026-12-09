@@ -380,6 +380,7 @@ function createTenantContainer(
   // the pool is captured as a plain value in each tenant binding's closure.
   sharedDatabasePool: DatabasePool,
 ): Container {
+  // #region tenant-container
   const tenantContainer = rootContainer.createChild();
 
   // Bind tenant identity — everything downstream derives from this one binding
@@ -424,6 +425,7 @@ function createTenantContainer(
       return new NamespacedRedisCache(`tenant:${tenantId}`, tenantLogger, context.resolve(ClockToken));
     })
     .scoped();
+  // #endregion
 
   // Feature flags — gated by plan
   tenantContainer
