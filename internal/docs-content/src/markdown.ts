@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { BlockContent, Code, List, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
+import type { BlockContent, Code, Heading, List, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -49,6 +49,8 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
  * Plain GFM for each tag, typed so a tag added to the vocabulary without a Markdown form fails `tsc`.
  */
 const handlers = {
+  Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+  Baseline: () => [],
   Callout: (element, { props }) => [
     {
       children: [
@@ -69,6 +71,17 @@ const handlers = {
   ],
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
   ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
+  Download: () => {
+    throw new Error("<Download> is serialized by its <Downloads>");
+  },
+  Downloads: (element) => [
+    bulletList(
+      childTags(element).map((props) => [
+        link(String(props.file), [text(String(props.label))]),
+        text(` — ${String(props.note)}`),
+      ]),
+    ),
+  ],
   Example: (_element, { examplesDir, props }) => {
     if (examplesDir === undefined) {
       throw new Error("<Example> needs the package's examples folder");
@@ -92,38 +105,20 @@ const handlers = {
   Feature: () => {
     throw new Error("<Feature> is serialized by its <FeatureGrid>");
   },
-  FeatureGrid: (element) => {
-    const list: List = {
-      children: element.children.flatMap((child) => {
-        if (child.type !== "mdxJsxFlowElement") {
-          return [];
-        }
-
-        const props = literalProps(child);
-        const title: PhrasingContent = { children: [{ type: "text", value: String(props.title) }], type: "strong" };
+  FeatureGrid: (element) => [
+    bulletList(
+      childTags(element).map((props) => {
+        const title: PhrasingContent = { children: [text(String(props.title))], type: "strong" };
 
         return [
-          {
-            children: [
-              {
-                children: [
-                  typeof props.href === "string" ? { children: [title], type: "link", url: props.href } : title,
-                  { type: "text", value: ` — ${String(props.description)}` },
-                ],
-                type: "paragraph",
-              },
-            ],
-            type: "listItem",
-          },
+          typeof props.href === "string" ? link(props.href, [title]) : title,
+          text(" — "),
+          ...inlineCode(String(props.description)),
         ];
       }),
-      ordered: false,
-      spread: false,
-      type: "list",
-    };
-
-    return [list];
-  },
+    ),
+  ],
+  Hero: (element) => element.children,
   InstallCommand: (_element, { props }) => [
     {
       lang: "bash",
@@ -131,6 +126,50 @@ const handlers = {
       type: "code",
       value: `pnpm add ${props.dev === true ? "-D " : ""}${String(props.package)}`,
     },
+  ],
+  LatestRelease: () => [],
+  MarkColors: () => [],
+  MarkSpecimen: () => [],
+  PackageGrid: () => [],
+  PackageMap: () => [],
+  Path: () => {
+    throw new Error("<Path> is serialized by its <Paths>");
+  },
+  PathPage: () => {
+    throw new Error("<PathPage> is serialized by its <Paths>");
+  },
+  Paths: (element, { pages = [] }) =>
+    element.children.flatMap((child): Array<RootContent> => {
+      if (child.type !== "mdxJsxFlowElement") {
+        return [];
+      }
+
+      const props = literalProps(child);
+      const steps = childTags(child).map((step) => {
+        const href = String(step.href);
+        const title = pages.find((page) => page.url === href)?.frontmatter.title ?? href;
+
+        return [link(href, [text(title)])];
+      });
+
+      return [heading(3, String(props.title)), paragraph([text(String(props.description))]), orderedList(steps)];
+    }),
+  Promo: (element, { props }) => [
+    heading(2, String(props.title)),
+    ...(element.children as Array<RootContent>),
+    paragraph([link(String(props.href), [text(String(props.label))])]),
+  ],
+  Reference: (_element, { props }) => [
+    paragraph([link("/api", [text("API reference")]), text(` — ${String(props.description)}`)]),
+  ],
+  ReleaseList: () => [],
+  Requirements: () => [],
+  Section: (element, { props }) => [
+    heading(2, String(props.title)),
+    ...(element.children as Array<RootContent>),
+    ...(typeof props.href === "string" && typeof props.label === "string"
+      ? [paragraph([link(props.href, [text(props.label)])])]
+      : []),
   ],
   SectionIndex: (_element, { pageUrl, pages = [] }) => {
     const prefix = pageUrl === "/" ? "/" : `${pageUrl}/`;
@@ -157,6 +196,21 @@ const handlers = {
     return [list];
   },
   Steps: (element) => element.children,
+  ThemeToken: () => {
+    throw new Error("<ThemeToken> is serialized by its <ThemeTokens>");
+  },
+  ThemeTokens: (element) => [
+    bulletList(
+      childTags(element).map((props) => [
+        { type: "inlineCode", value: `--${String(props.name)}` },
+        text(` — ${String(props.role)}`),
+      ]),
+    ),
+  ],
+  TypeSpecimen: (element, { props }) => [
+    paragraph([{ children: [text(String(props.family))], type: "strong" }]),
+    ...(element.children as Array<RootContent>),
+  ],
 } satisfies Record<TagName, TagHandler>;
 
 /**
@@ -210,6 +264,53 @@ function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerConte
 
     return [node];
   });
+}
+
+function text(value: string): PhrasingContent {
+  return { type: "text", value };
+}
+
+function link(url: string, children: Array<PhrasingContent>): PhrasingContent {
+  return { children, type: "link", url };
+}
+
+function paragraph(children: Array<PhrasingContent>): Paragraph {
+  return { children, type: "paragraph" };
+}
+
+function heading(depth: 2 | 3, value: string): Heading {
+  return { children: [text(value)], depth, type: "heading" };
+}
+
+function listOf(items: ReadonlyArray<Array<PhrasingContent>>, ordered: boolean): List {
+  return {
+    children: items.map((children) => ({ children: [paragraph(children)], type: "listItem" })),
+    ordered,
+    spread: false,
+    type: "list",
+  };
+}
+
+function bulletList(items: ReadonlyArray<Array<PhrasingContent>>): List {
+  return listOf(items, false);
+}
+
+function orderedList(items: ReadonlyArray<Array<PhrasingContent>>): List {
+  return listOf(items, true);
+}
+
+/** The literal props of each tag directly inside `element`. */
+function childTags(element: Pick<MdxJsxFlowElement, "children">): Array<Record<string, unknown>> {
+  return element.children.flatMap((child) => (child.type === "mdxJsxFlowElement" ? [literalProps(child)] : []));
+}
+
+/** Text with each `backtick` span as inline code, the way a Feature's description shows it. */
+function inlineCode(value: string): Array<PhrasingContent> {
+  return value
+    .split("`")
+    .flatMap((part, index): Array<PhrasingContent> =>
+      part === "" ? [] : [index % 2 === 1 ? { type: "inlineCode", value: part } : text(part)],
+    );
 }
 
 function stringOrUndefined(value: unknown): string | undefined {
