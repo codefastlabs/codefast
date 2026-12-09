@@ -1,0 +1,45 @@
+---
+title: Dependency injection the compiler checks.
+description:
+  Typed tokens, standard decorators, zero dependencies. No reflect-metadata and no experimentalDecorators — describe
+  each service once, and resolve returns it fully wired.
+---
+
+<InstallCommand package="@codefast/di" />
+
+Node.js 24.15 or later and TypeScript 7 or later, with standard decorators.
+
+<Example name="01-basic-tokens" region="setup" />
+
+## Start from what you are building
+
+Runnable examples, each type-checked in the repository, with its output captured beside it. Three ways in:
+
+<FeatureGrid>
+  <Feature
+    title="Your first container"
+    description="Tokens, the binding strategies and the three scopes, in one program."
+    href="/guides/tutorials/first-container"
+  />
+  <Feature
+    title="A request handler"
+    description="One child container per request, disposed with await using."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+  <Feature
+    title="A whole web app"
+    description="Async infrastructure modules, a middleware pipeline, validation and shutdown."
+    href="/examples/real-world/07-real-world-web-app"
+  />
+</FeatureGrid>
+
+## What it asks of you
+
+- **A toolchain that lowers standard decorators.** tsx as it is; esbuild with a target below `esnext`; Vite and Vitest
+  through Babel. Without one, wire with `toResolved` and modules, which need no decorators.
+- **Node.js 24.15 and TypeScript 7.** The floors every `@codefast/*` package shares.
+
+## Reference
+
+The [API reference](/api) lists every export with its signature and TSDoc: the container, the binding chain, decorators,
+introspection and the error classes. It is generated from the package's `dist/` when the site is built.

@@ -43,6 +43,16 @@
     }
   },
   "exports": {
+    "./api-anchors": {
+      "source": "./src/api-anchors.ts",
+      "types": "./dist/api-anchors.d.ts",
+      "import": "./dist/api-anchors.js"
+    },
+    "./api-loader": {
+      "source": "./src/api-loader.ts",
+      "types": "./dist/api-loader.d.ts",
+      "import": "./dist/api-loader.js"
+    },
     "./client": "./client.d.ts",
     "./command-palette-store": {
       "source": "./src/command-palette-store.ts",
@@ -53,6 +63,26 @@
       "source": "./src/components/analytics.tsx",
       "types": "./dist/components/analytics.d.ts",
       "import": "./dist/components/analytics.js"
+    },
+    "./components/api/api-blocks": {
+      "source": "./src/components/api/api-blocks.tsx",
+      "types": "./dist/components/api/api-blocks.d.ts",
+      "import": "./dist/components/api/api-blocks.js"
+    },
+    "./components/api/api-index-page": {
+      "source": "./src/components/api/api-index-page.tsx",
+      "types": "./dist/components/api/api-index-page.d.ts",
+      "import": "./dist/components/api/api-index-page.js"
+    },
+    "./components/api/api-page": {
+      "source": "./src/components/api/api-page.tsx",
+      "types": "./dist/components/api/api-page.d.ts",
+      "import": "./dist/components/api/api-page.js"
+    },
+    "./components/api/api-symbol": {
+      "source": "./src/components/api/api-symbol.tsx",
+      "types": "./dist/components/api/api-symbol.d.ts",
+      "import": "./dist/components/api/api-symbol.js"
     },
     "./components/appearance-menu": {
       "source": "./src/components/appearance-menu.tsx",
@@ -103,6 +133,11 @@
       "source": "./src/components/external-link-label.tsx",
       "types": "./dist/components/external-link-label.d.ts",
       "import": "./dist/components/external-link-label.js"
+    },
+    "./components/filtered-index": {
+      "source": "./src/components/filtered-index.tsx",
+      "types": "./dist/components/filtered-index.d.ts",
+      "import": "./dist/components/filtered-index.js"
     },
     "./components/github-icon": {
       "source": "./src/components/github-icon.tsx",
@@ -204,6 +239,11 @@
       "types": "./dist/node/prerender.d.ts",
       "import": "./dist/node/prerender.js"
     },
+    "./node/site-sources": {
+      "source": "./src/node/site-sources.ts",
+      "types": "./dist/node/site-sources.d.ts",
+      "import": "./dist/node/site-sources.js"
+    },
     "./node/vite-config": {
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",
@@ -290,6 +330,11 @@
       "types": "./dist/tags/copy-button.d.ts",
       "import": "./dist/tags/copy-button.js"
     },
+    "./tags/example": {
+      "source": "./src/tags/example.tsx",
+      "types": "./dist/tags/example.d.ts",
+      "import": "./dist/tags/example.js"
+    },
     "./tags/feature": {
       "source": "./src/tags/feature.tsx",
       "types": "./dist/tags/feature.d.ts",
@@ -309,6 +354,11 @@
       "source": "./src/tags/mdx-components.tsx",
       "types": "./dist/tags/mdx-components.d.ts",
       "import": "./dist/tags/mdx-components.js"
+    },
+    "./tags/section-index": {
+      "source": "./src/tags/section-index.tsx",
+      "types": "./dist/tags/section-index.d.ts",
+      "import": "./dist/tags/section-index.js"
     },
     "./tags/steps": {
       "source": "./src/tags/steps.tsx",
@@ -344,6 +394,7 @@
     "@codefast/tracking": "workspace:*",
     "@codefast/ui": "workspace:*",
     "@fontsource-variable/inter": "catalog:",
+    "@internal/docs-api": "workspace:*",
     "@internal/docs-content": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@vercel/analytics": "catalog:",

@@ -8,9 +8,11 @@ import { Callout } from "#tags/callout";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
+import { Example } from "#tags/example";
 import { Feature } from "#tags/feature";
 import { FeatureGrid } from "#tags/feature-grid";
 import { InstallCommand } from "#tags/install-command";
+import { SectionIndex } from "#tags/section-index";
 import { Steps } from "#tags/steps";
 
 type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? InjectedTagProps[Name] : unknown;
@@ -29,9 +31,11 @@ export const tagComponents: TagComponents = {
   Callout,
   ComponentPreview,
   ComponentSource,
+  Example,
   Feature,
   FeatureGrid,
   InstallCommand,
+  SectionIndex,
   Steps,
 };
 

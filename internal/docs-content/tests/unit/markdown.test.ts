@@ -15,7 +15,7 @@ function markdownOf(body: string): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
 
   return pageToMarkdown(
-    { file: path.join(fixture.docsDir, "index.mdx") },
+    { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
     { demosDir: path.join(fixture.docsDir, "demos") },
   );
 }

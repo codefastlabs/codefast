@@ -1,0 +1,179 @@
+import { Button } from "@codefast/ui/button";
+import { Input } from "@codefast/ui/input";
+import { Kbd } from "@codefast/ui/kbd";
+import { Label } from "@codefast/ui/label";
+import { Link } from "@tanstack/react-router";
+import { FileCodeIcon } from "lucide-react";
+import type { JSX, ReactNode } from "react";
+import { useId, useState } from "react";
+
+import { setCommandPaletteOpen } from "#command-palette-store";
+import { useSearchShortcut } from "#components/search-trigger";
+import { searchLabel } from "#site-config";
+import { useSite } from "#site-context";
+
+/**
+ * One row of an index: a page, its one-line summary, and the exports it names.
+ */
+export interface IndexItem {
+  readonly chips: ReadonlyArray<string>;
+  readonly summary: ReactNode;
+  /** The summary as plain text, which the filter reads with the title and chips. */
+  readonly summaryText: string;
+  readonly title: string;
+  readonly url: string;
+}
+
+/**
+ * A titled block of rows; the untitled group holds a section's loose pages.
+ */
+export interface IndexGroup {
+  readonly description?: string | undefined;
+  readonly id: string;
+  readonly items: ReadonlyArray<IndexItem>;
+  readonly title?: string | undefined;
+}
+
+/**
+ * Props for {@link FilteredIndex}.
+ */
+export interface FilteredIndexProps {
+  /** What the rows come from, shown in the source caption above the filter. */
+  readonly caption: ReactNode;
+  readonly groups: ReadonlyArray<IndexGroup>;
+  /** The filter's label, such as "Filter guides". */
+  readonly label: string;
+  /** The row noun, singular then plural, for the count and the empty state. */
+  readonly noun: readonly [string, string];
+  readonly placeholder: string;
+}
+
+function matches(item: IndexItem, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+
+  return (
+    needle === "" || [item.title, item.summaryText, ...item.chips].some((text) => text.toLowerCase().includes(needle))
+  );
+}
+
+/**
+ * An index page's body: the source caption, a filter with a live count, and the groups of rows it narrows; with no
+ * match, a way to clear the filter or search the whole site.
+ */
+export function FilteredIndex({ caption, groups, label, noun, placeholder }: FilteredIndexProps): JSX.Element {
+  const { config } = useSite();
+  const shortcut = useSearchShortcut();
+  const [query, setQuery] = useState("");
+  const inputId = useId();
+  const countId = useId();
+  const shown = groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => matches(item, query)) }))
+    .filter((group) => group.items.length > 0);
+  const count = shown.reduce((total, group) => total + group.items.length, 0);
+
+  return (
+    <div className="not-prose flex flex-col gap-8">
+      <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
+        <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+        <span>{caption}</span>
+      </p>
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-border pb-5">
+        <div className="flex max-w-[420px] min-w-0 flex-[1_1_280px] flex-col gap-2">
+          <Label htmlFor={inputId}>{label}</Label>
+          <Input
+            aria-describedby={countId}
+            autoComplete="off"
+            className="max-md:min-h-11"
+            id={inputId}
+            placeholder={placeholder}
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+            }}
+          />
+        </div>
+        <p aria-live="polite" className="text-sm text-muted-foreground" id={countId}>
+          {count} {count === 1 ? noun[0] : noun[1]}
+        </p>
+      </div>
+      {count === 0 ? (
+        <div className="flex flex-col items-start gap-2 rounded-xl p-6 ring-1 ring-foreground/10">
+          <p className="font-medium">
+            No {noun[0]} matches “{query}”
+          </p>
+          <p className="text-sm text-muted-foreground">
+            The filter reads titles, summaries and the APIs each {noun[0]} names. Search every page, or clear the
+            filter.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              className="max-md:min-h-11"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setQuery("");
+              }}
+            >
+              Clear filter
+            </Button>
+            <Button
+              aria-keyshortcuts={shortcut.keys}
+              className="max-md:min-h-11"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setCommandPaletteOpen(true);
+              }}
+            >
+              {searchLabel(config.id)}
+              <Kbd aria-hidden>{shortcut.label}</Kbd>
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {shown.map((group) => (
+        <section
+          key={group.id}
+          aria-labelledby={group.title === undefined ? undefined : group.id}
+          className="flex flex-col gap-3"
+        >
+          {group.title === undefined ? null : (
+            <div className="flex flex-col gap-1">
+              <h2 className="scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl font-semibold" id={group.id}>
+                {group.title}
+              </h2>
+              {group.description === undefined ? null : (
+                <p className="max-w-[65ch] text-muted-foreground">{group.description}</p>
+              )}
+            </div>
+          )}
+          <ul className="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            {group.items.map((item) => (
+              <li key={item.url}>
+                <Link
+                  className="flex items-start justify-between gap-4 px-4 py-3 hover:bg-muted/50 max-md:flex-col max-md:gap-2"
+                  to={item.url}
+                >
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm font-medium">{item.title}</span>
+                    <span className="text-sm text-muted-foreground">{item.summary}</span>
+                  </span>
+                  {item.chips.length === 0 ? null : (
+                    <span className="flex shrink-0 flex-wrap gap-1.5 md:max-w-[40%] md:justify-end">
+                      {item.chips.map((chip) => (
+                        <code key={chip} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                          {chip}
+                        </code>
+                      ))}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

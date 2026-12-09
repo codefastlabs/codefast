@@ -12,6 +12,7 @@ import { VFile } from "vfile";
 
 import type { DocPage } from "#collect";
 import { readDemoSource } from "#demo-sources";
+import { EXAMPLE_SOURCE_LANG, readExample } from "#example-sources";
 import { readFrontmatter } from "#frontmatter";
 import { literalProps } from "#literal-props";
 import { markdownPath } from "#paths";
@@ -24,10 +25,14 @@ import type { TagName } from "#vocabulary";
 export interface PageToMarkdownOptions {
   /** Absolute path of the folder that holds `<name>.tsx` demos. */
   readonly demosDir: string;
+  /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
+  readonly examplesDir?: string | undefined;
+  /** Every page of the site, for a `<SectionIndex>`. */
+  readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
 }
 
-interface HandlerContext {
-  readonly demosDir: string;
+interface HandlerContext extends PageToMarkdownOptions {
+  readonly pageUrl: string;
   readonly props: Readonly<Record<string, unknown>>;
 }
 
@@ -64,6 +69,18 @@ const handlers = {
   ],
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
   ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
+  Example: (_element, { examplesDir, props }) => {
+    if (examplesDir === undefined) {
+      throw new Error("<Example> needs the package's examples folder");
+    }
+
+    const shown = readExample(examplesDir, String(props.name), examplesDir, stringOrUndefined(props.region));
+
+    return [
+      { lang: EXAMPLE_SOURCE_LANG, meta: null, type: "code", value: shown.code },
+      { lang: "text", meta: null, type: "code", value: shown.output },
+    ];
+  },
   Feature: () => {
     throw new Error("<Feature> is serialized by its <FeatureGrid>");
   },
@@ -107,6 +124,30 @@ const handlers = {
       value: `pnpm add ${props.dev === true ? "-D " : ""}${String(props.package)}`,
     },
   ],
+  SectionIndex: (_element, { pageUrl, pages = [] }) => {
+    const prefix = pageUrl === "/" ? "/" : `${pageUrl}/`;
+    const list: List = {
+      children: pages
+        .filter((page) => page.url.startsWith(prefix))
+        .map((page) => ({
+          children: [
+            {
+              children: [
+                { children: [{ type: "text", value: page.frontmatter.title }], type: "link", url: page.url },
+                { type: "text", value: ` — ${page.frontmatter.description}` },
+              ],
+              type: "paragraph",
+            },
+          ],
+          type: "listItem",
+        })),
+      ordered: false,
+      spread: false,
+      type: "list",
+    };
+
+    return [list];
+  },
   Steps: (element) => element.children,
 } satisfies Record<TagName, TagHandler>;
 
@@ -117,11 +158,11 @@ const handlers = {
  * @remarks
  * Works on the mdast, never on the raw text, so a tag shown inside a code fence stays as written.
  */
-export function pageToMarkdown(page: Pick<DocPage, "file">, options: PageToMarkdownOptions): string {
+export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
   const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
   const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(file);
   const frontmatter = readFrontmatter(tree, file);
-  const body = transform(tree.children, options.demosDir);
+  const body = transform(tree.children, { ...options, pageUrl: page.url });
   const document: Root = {
     children: [
       { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
@@ -134,7 +175,7 @@ export function pageToMarkdown(page: Pick<DocPage, "file">, options: PageToMarkd
   return unified().use(remarkGfm).use(remarkStringify, { bullet: "-", fences: true, rule: "-" }).stringify(document);
 }
 
-function transform(nodes: ReadonlyArray<RootContent>, demosDir: string): Array<RootContent> {
+function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerContext, "props">): Array<RootContent> {
   return nodes.flatMap((node): Array<RootContent> => {
     if (node.type === "yaml" || node.type === "mdxFlowExpression" || node.type === "mdxTextExpression") {
       return [];
@@ -149,18 +190,22 @@ function transform(nodes: ReadonlyArray<RootContent>, demosDir: string): Array<R
       // Prose children are converted first; a tag that holds only certain tags reads them raw, from their props.
       const element =
         vocabulary[node.name].children === "markdown"
-          ? { ...node, children: transform(node.children, demosDir) as MdxJsxFlowElement["children"] }
+          ? { ...node, children: transform(node.children, context) as MdxJsxFlowElement["children"] }
           : node;
 
-      return handler(element, { demosDir, props: literalProps(node) });
+      return handler(element, { ...context, props: literalProps(node) });
     }
 
     if ("children" in node && Array.isArray(node.children)) {
-      return [{ ...node, children: transform(node.children, demosDir) } as RootContent];
+      return [{ ...node, children: transform(node.children, context) } as RootContent];
     }
 
     return [node];
   });
+}
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
 }
 
 function calloutTitle(title: unknown): Array<Paragraph> {

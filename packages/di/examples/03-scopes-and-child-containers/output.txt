@@ -1,0 +1,19 @@
+
+▸ Request A
+[AppDatabase] instance #1 created
+[RequestLogger] created for request req-001
+[req-001/user-42] handling: SELECT * FROM orders
+Result: Result of "SELECT * FROM orders" from db#1
+  Same Handler instance: false
+  Same RequestLogger instance: true
+
+▸ Request B
+[RequestLogger] created for request req-002
+[req-002/user-99] handling: SELECT * FROM products
+Result: Result of "SELECT * FROM products" from db#1
+  Same Handler instance: false
+  Same RequestLogger instance: true
+
+▸ Cross-request singleton
+  Same AppDatabase instance: true
+  Database instanceId: 1

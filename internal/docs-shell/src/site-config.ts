@@ -101,7 +101,7 @@ export const DAU_DESCRIPTION = "Vietnamese input for macOS";
  */
 const PACKAGE_SITES: Readonly<Record<PackageId, { readonly live: boolean; readonly monogram: string }>> = {
   cli: { live: false, monogram: ">_" },
-  di: { live: false, monogram: "di" },
+  di: { live: true, monogram: "di" },
   "di-testing": { live: false, monogram: "dt" },
   theme: { live: false, monogram: "th" },
   tracking: { live: false, monogram: "tr" },

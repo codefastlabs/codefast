@@ -1,0 +1,22 @@
+---
+title: Choosing a scope
+description: Singleton, scoped or transient — who owns each instance, and when it is torn down.
+apis:
+  - singleton
+  - scoped
+  - transient
+---
+
+A binding's scope decides how many instances the container builds and who owns them.
+
+- **Singleton.** One instance per container that holds the binding, built on first resolve and disposed with that
+  container. Use it for stateless services and shared clients.
+- **Scoped.** One instance per child container. Use it for anything that holds the state of one unit of work, such as a
+  request, and open a child for each unit.
+- **Transient.** A new instance on every resolve, owned by whoever asked for it.
+
+A longer-lived service may not depend on a shorter-lived one: a singleton that captured a scoped service would keep the
+first scope's instance after that scope closed. `validate(container)` reports such a dependency before anything is
+built.
+
+The [scopes example](/examples/basics/03-scopes-and-child-containers) shows all three side by side.

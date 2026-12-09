@@ -136,3 +136,43 @@ the demo scrolls into view, for a visitor who prefers either color scheme.
 **Consequences.** A page hydrates only the demos on screen; one below the fold stays static HTML until reached. The
 demos' JavaScript still loads with the page. `<Hydrate>` is experimental in `@tanstack/react-start`, so an upgrade
 re-runs that test.
+
+## A package site adds an API tab and examples by convention
+
+**Status:** Accepted
+
+**Context.** The di site needs an API reference generated from the package and runnable examples with their output,
+while a site renders only its package's `docs/` and data from the generator that owns it.
+
+**Decision.** `docsSiteConfig` looks beside `docs/`: a `docs/api.json` outline turns on the `docs-api` plugin, which
+reads the package's built `dist/*.d.ts` during the site build, and an `examples/` folder lets pages show
+`<Example name>`, which reads `main.ts` and the `output.txt` that `docs-capture` keeps checked. API pages are
+prerendered from the outline's slugs and checked by `postbuild` like authored pages. The reference JSON is never
+committed.
+
+**Consequences.** A site needs no option to opt in; adding `api.json` is enough. API pages have no Markdown twin and no
+page actions — their source is the declarations, not a file under `docs/` — and they are left out of `llms.txt`.
+
+## Deviations from the shared shell canvas for the di boards
+
+**Status:** Accepted
+
+**Context.** The "Shared shell" canvas draws the di home, API, example and index boards with content the site cannot
+render under its rules: hand-written counts, an interactive container, and output run at build.
+
+**Decision.** The site departs from the boards as follows.
+
+- **Home hero.** It shows a captured example region, not a dedicated `demos/checkout.ts`; the interactive "Ask the
+  container why" section is not built, since it would need a live container in the page.
+- **Captured output.** The caption reads "Captured from …", because output is captured and checked for drift in the
+  repository, not run during the site build.
+- **Walkthrough.** An example's README is a card linking GitHub inside the example block, with no heading of its own:
+  READMEs are never rendered on a site.
+- **Examples index.** It lists the example pages from their front matter in `meta.json` order, not all 22 examples from
+  their opening comments: only examples with a page are listed.
+- **API pages.** They carry no page actions (above); a symbol's static members get their own section rather than a
+  second table under the interface. Index pages (`/guides`, `/examples`) keep their page actions.
+- **Counts.** Descriptions never state a hand-kept count, such as the number of error classes.
+
+**Consequences.** Each item above is a known difference when the boards are compared with the site; a change to the
+boards that removes one should remove it here.

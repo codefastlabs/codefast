@@ -1,0 +1,33 @@
+---
+title: Web app
+description:
+  A web application wired end to end — async infrastructure modules, a scoped container per request, a middleware
+  pipeline, validation and shutdown.
+apis:
+  - Module.createAsync
+  - fromModulesAsync
+  - whenNamed
+  - onActivation
+---
+
+## What it shows
+
+Configuration and the database load in an async module, whose activation hook connects the database and whose
+deactivation hook disconnects it on shutdown. Repositories, services, middleware and controllers come from sync modules
+that import one another; the middleware are several bindings on one token, each in its own named slot.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="07-real-world-web-app" region="infrastructure" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Per-request scope"
+    description="One child container per request, disposed with await using."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+</FeatureGrid>

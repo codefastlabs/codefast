@@ -1,0 +1,20 @@
+
+▸ Pattern A: Fresh container per test
+  ✓ places order and sends confirmation email
+  ✓ throws when user is not found
+
+▸ Pattern B: rebind() for targeted override
+  ✓ payment failure causes placeOrder to throw
+
+▸ Pattern C: child container override
+  ✓ child container shadows PaymentGateway without mutating parent
+  ✓ two independent child containers do not share state
+
+▸ Pattern D: factory helper with rebind
+  ✓ module override replaces all three stubs
+
+▸ Pattern E: validate() for wiring checks
+  ✓ validate passes on a correctly wired container
+  ✓ an incomplete singleton graph fails validate() before any resolve
+
+8 tests: 8 passed, 0 failed

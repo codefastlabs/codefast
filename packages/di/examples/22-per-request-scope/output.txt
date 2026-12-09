@@ -1,0 +1,32 @@
+
+════════════════════════════════════════════════════════════
+  Example 22 — Per-Request Scope
+════════════════════════════════════════════════════════════
+
+▸ Concurrent requests stay isolated
+  200: order for book by ada
+  200: order for lamp by linus
+  ✓ each request committed its own unit of work
+
+▸ The failure path still tears the scope down
+  400: sku is required
+  ✓ the scope was disposed, so its unit of work rolled back
+
+▸ One request, one instance
+  same UnitOfWork inside the request: true
+
+▸ Database log, in order
+  · BEGIN req-1
+  · BEGIN req-2
+  · COMMIT req-1
+  · COMMIT req-2
+  · BEGIN req-3
+  · ROLLBACK req-3
+  · BEGIN req-probe
+  · ROLLBACK req-probe
+
+▸ Nothing may outlive the scope
+  ✓ resolved after the scope closed [DISPOSED_CONTAINER]: Cannot perform operations on a disposed container.
+
+▸ validate() refuses a singleton capturing request state
+  ✓ validate() [SCOPE_VIOLATION]: Scope violation: 'per-request-scope:Report' (singleton) depends on 'per-request-scope:OrderService' (scoped). Path: per-request-scope:Report → per-request-scope:OrderService

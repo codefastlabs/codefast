@@ -1,0 +1,37 @@
+Auto-registered: 3 infra + 2 domain + 3 app
+
+▸ Bootstrapped via auto-register
+[LOG]  Database connected to postgres://localhost/myapp
+[LOG]  Creating user u1 (Alice)
+[LOG]  Executing: INSERT INTO users VALUES ('u1', 'Alice')
+[LOG]  Creating user u2 (Bob)
+[LOG]  Executing: INSERT INTO users VALUES ('u2', 'Bob')
+[LOG]  Getting user u1
+[LOG]  Executing: SELECT * FROM users WHERE id = 'u1'
+[LOG]  Executing: INSERT INTO orders VALUES ('ord-1767603600000-0001', 'u1', 99.99)
+[LOG]  Email → u1: Order placed: $99.99
+[LOG]  Getting user u2
+[LOG]  Executing: SELECT * FROM users WHERE id = 'u2'
+[LOG]  Executing: INSERT INTO orders VALUES ('ord-1767603600000-0002', 'u2', 45)
+[LOG]  Email → u2: Order placed: $45
+
+▸ Querying
+[LOG]  Executing: SELECT * FROM orders WHERE user_id = 'u1'
+Alice has 1 order(s)
+
+▸ Registry entries
+Infrastructure: [
+  'ConsoleLogger(singleton)',
+  'AppConfig(singleton)',
+  'PostgresDatabase(singleton)'
+]
+Domain: [ 'SqlUserRepository(singleton)', 'SqlOrderRepository(singleton)' ]
+Application: [
+  'UserManager(singleton)',
+  'OrderProcessor(singleton)',
+  'EmailNotificationService(singleton)'
+]
+
+▸ Conditional (env-based) registry
+Env registry entries: [ 'DevNotificationService' ]
+[STUB] Would email ops@example.com: App started

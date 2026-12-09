@@ -1,0 +1,32 @@
+
+▸ 1. The default reader only knows decorators
+  code: MISSING_METADATA
+  message: Class 'LegacyPool' is missing @injectable() decorator. Add @injectable([...deps]) or use toDynamic()/toResolved() instead.
+
+▸ 2. Container.create({ metadataReader })
+  [log] pool open → postgres://localhost/app
+  constructor params came from the table: postgres://localhost/app
+  postConstruct ran open(): true
+
+▸ 3. Decorated classes are unaffected
+  [log] report requested
+SELECT count(*) FROM orders @ postgres://localhost/app
+
+▸ 4. Static checks see the table too
+  ✓ validate(): no missing or scope-violating bindings
+nodes: custom-metadata-reader:Config, custom-metadata-reader:Logger, custom-metadata-reader:LegacyPool, custom-metadata-reader:ReportService
+  custom-metadata-reader:LegacyPool → custom-metadata-reader:Config [0]
+  custom-metadata-reader:LegacyPool → custom-metadata-reader:Logger [1]
+  custom-metadata-reader:ReportService → custom-metadata-reader:LegacyPool [0]
+  custom-metadata-reader:ReportService → custom-metadata-reader:Logger [1]
+
+▸ 5. Inheritance, and the token path
+  [log] pool open → postgres://localhost/replica
+  child inherited the reader: postgres://localhost/replica
+  [log] pool open → postgres://localhost/bound
+  bound in the parent: postgres://localhost/bound
+  bound on itself: throws MISSING_METADATA
+
+▸ 6. Teardown
+  [log] pool closed
+  preDestroy ran close(): true

@@ -16,6 +16,8 @@ import type { TagName } from "#vocabulary";
 export interface DocsGuardOptions {
   /** The demo names a page may reference: the basenames of `docs/demos/*.tsx`. */
   readonly demoNames: ReadonlySet<string>;
+  /** The example names an `<Example>` may reference: the folders under the package's `examples/`. */
+  readonly exampleNames?: ReadonlySet<string> | undefined;
   /** Every page URL on the site, which an internal link must match. */
   readonly pageUrls: ReadonlySet<string>;
 }
@@ -64,7 +66,7 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
         }
         case "code": {
           return file.fail(
-            "Code is never inlined: show a demo file with <ComponentSource> or an install with <InstallCommand>",
+            "Code is never inlined: show a demo file with <ComponentSource>, an example with <Example> or an install with <InstallCommand>",
             content,
             "docs-guard:code-fence",
           );
@@ -115,6 +117,10 @@ function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file:
 
   if (DEMO_TAGS.includes(name) && !options.demoNames.has(String(props.name))) {
     return file.fail(`<${name} name="${String(props.name)}"> matches no demo file`, element, "docs-guard:demo");
+  }
+
+  if (name === "Example" && !options.exampleNames?.has(String(props.name))) {
+    return file.fail(`<Example name="${String(props.name)}"> matches no example folder`, element, "docs-guard:example");
   }
 
   if (typeof props.href === "string" && !options.pageUrls.has(pagePath(props.href))) {

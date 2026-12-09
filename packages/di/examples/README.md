@@ -16,7 +16,9 @@ pnpm run examples
 
 The examples share a small tiered console helper (`examples/support/log.ts`) — `banner` → `section` → `step`, plus the
 leaf markers `item`, `ok`, `fail`, and `caughtError` — so their scaffolding output reads consistently while each keeps
-its own domain logging.
+its own domain logging. An example that reads the time or mints ids injects `ClockToken` and `IdSourceToken` from
+`examples/support/clock.ts` and `examples/support/ids.ts`, bound to a simulated clock and a seeded id source, so every
+run prints the same output ([decision](../DECISIONS.md#examples-are-deterministic)).
 
 ## Prerequisites
 

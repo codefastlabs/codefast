@@ -20,6 +20,11 @@ export const CodeBlockHeaderContext: Context<CodeBlockHeader | undefined> = crea
 );
 
 /**
+ * Set by a tag that frames its own code, such as `Example`'s tabs, so MDX's `<pre>` inside it renders without a block.
+ */
+export const BareCodeContext: Context<boolean> = createContext(false);
+
+/**
  * Props for {@link CodeBlock}.
  */
 export interface CodeBlockProps extends ComponentProps<"figure"> {
@@ -60,21 +65,29 @@ export function CodeBlock({ children, className, code, label, ...props }: CodeBl
 export function Pre({ children, className, ...props }: ComponentProps<"pre">): JSX.Element {
   const language = (props as Record<string, unknown>)["data-language"];
   const header = use(CodeBlockHeaderContext);
+  const bare = use(BareCodeContext);
+  const pre = (
+    <pre
+      aria-label="Code, scrollable"
+      className={cn(
+        "overflow-x-auto p-4 font-mono text-[13px] leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        className,
+      )}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
+      tabIndex={0}
+      {...props}
+    >
+      {children}
+    </pre>
+  );
+
+  if (bare) {
+    return pre;
+  }
 
   return (
     <CodeBlock code={header?.code} label={header?.label ?? (typeof language === "string" ? language : undefined)}>
-      <pre
-        aria-label="Code, scrollable"
-        className={cn(
-          "overflow-x-auto p-4 font-mono text-[13px] leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          className,
-        )}
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-        tabIndex={0}
-        {...props}
-      >
-        {children}
-      </pre>
+      {pre}
     </CodeBlock>
   );
 }

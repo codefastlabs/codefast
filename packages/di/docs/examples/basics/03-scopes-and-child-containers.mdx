@@ -1,0 +1,36 @@
+---
+title: Scopes
+description: The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs.
+apis:
+  - singleton
+  - transient
+  - scoped
+  - createChild
+---
+
+## What it shows
+
+The root holds an app-wide database as a singleton, a request logger as scoped, and a handler as transient. Each
+simulated request opens a child container and binds its own request context to it. Within one request the handler is
+rebuilt on every resolve while the logger is reused; across requests each child gets its own logger.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="03-scopes-and-child-containers" region="request" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Choosing a scope"
+    description="Who owns each instance, and when it is torn down."
+    href="/guides/explanation/choosing-a-scope"
+  />
+  <Feature
+    title="Per-request scope"
+    description="The same idea with await using and validate()."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+</FeatureGrid>

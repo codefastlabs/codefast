@@ -1,0 +1,37 @@
+
+▸ 🚀 Booting platform
+  [INFO]  [S3Plugin] initialised in region ap-southeast-1
+  [INFO]  [AnalyticsPlugin] initialised
+  [INFO]  [SlackPlugin] initialised
+  ✓ 3 plugin(s) loaded
+   • S3StoragePlugin v2.1.0 [storage]
+   • SegmentAnalyticsPlugin v1.4.2 [analytics]
+   • SlackNotificationPlugin v3.0.1 [notifications]
+
+▸ 📋 Normal operation (S3 storage)
+  [INFO]  Uploading "report-q4.pdf" for user user-123
+  [INFO]  [S3] uploaded → s3://myapp-uploads/users/user-123/documents/report-q4.pdf
+  [INFO]  [Segment] queued "document.uploaded" (queue: 1)
+  [INFO]  [Slack] #uploads: "📄 user-123 uploaded "report-q4.pdf" (36 bytes)"
+   Uploaded URL: https://myapp-uploads.s3.ap-southeast-1.amazonaws.com/users/user-123/documents/report-q4.pdf
+  [INFO]  [S3] downloaded ← s3://myapp-uploads/users/user-123/documents/report-q4.pdf
+  [INFO]  [Segment] queued "document.downloaded" (queue: 2)
+   Downloaded: "Q4 earnings: $2.4M revenue, +34% YoY"
+  [INFO]  [Segment] flushed 2 events
+
+▸ 🔄 Hot-swapping storage plugin → LocalStoragePlugin...
+  [INFO]  [S3] connection pool closed
+  [INFO]  [LocalStoragePlugin] initialised
+   Active plugins (3): SegmentAnalyticsPlugin, SlackNotificationPlugin, LocalStoragePlugin
+
+▸ 📋 Operation after hot-swap (LocalStorage)
+  [INFO]  Uploading "memo.txt" for user user-456
+  [INFO]  [LocalStorage] stored "users/user-456/documents/memo.txt" in memory
+  [INFO]  [Segment] queued "document.uploaded" (queue: 1)
+  [INFO]  [Slack] #uploads: "📄 user-456 uploaded "memo.txt" (43 bytes)"
+   Uploaded URL: local://users/user-456/documents/memo.txt
+
+▸ 🛑 Shutting down platform
+  [INFO]  [Segment] flushed 1 events
+  [INFO]  [Segment] shutdown complete
+  ✓ Platform shutdown complete

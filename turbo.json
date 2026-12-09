@@ -92,6 +92,9 @@
       "cache": false,
       "persistent": true
     },
+    "docs-capture:check": {
+      "cache": false
+    },
     "preview": {
       "cache": false,
       "persistent": true

@@ -27,6 +27,8 @@ export const DEMOS_FOLDER = "demos";
  * A folder's `meta.json`.
  */
 export interface FolderMeta {
+  /** One line on what the folder holds, shown under its heading on the section's index page. */
+  description?: string | undefined;
   pages: Array<string>;
   title?: string | undefined;
 }
@@ -35,6 +37,7 @@ export interface FolderMeta {
  * The `meta.json` beside each folder's pages: its title and the order of its pages and subfolders.
  */
 export const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
+  description: z.string().min(1).optional(),
   pages: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a page or folder name in kebab-case")).min(1),
   title: z.string().min(1).optional(),
 });
@@ -73,6 +76,7 @@ export interface NavPage {
  */
 export interface NavFolder {
   readonly children: ReadonlyArray<NavNode>;
+  readonly description?: string | undefined;
   readonly name: string;
   readonly title: string;
   readonly type: "folder";
@@ -182,6 +186,7 @@ function readFolder(
 
       nodes.push({
         children: readFolder(docsDir, child, [...section, childMeta.title], pages),
+        description: childMeta.description,
         name,
         title: childMeta.title,
         type: "folder",

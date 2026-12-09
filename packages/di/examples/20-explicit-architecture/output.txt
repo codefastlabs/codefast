@@ -1,0 +1,86 @@
+
+════════════════════════════════════════════════════════════
+  Example 20 — Meridian Private Bank: the closing-window transfer
+════════════════════════════════════════════════════════════
+
+▸ Composition root — adapters wired to ports, validated at the edge
+  ✓ validate(container) passed — every port has a compatible adapter
+
+▸ Open the client account and the settlement account
+  · client funded with USD 50,000,000.00
+
+▸ Request 1 — the USD 48,000,000 transfer clears before the window closes
+  client balance: USD 2000000.00
+  settlement balance: USD 48000000.00
+
+▸ Request 2 — a second large transfer overdraws; the DOMAIN refuses it, not the database
+  ✓ second transfer refused [INSUFFICIENT_FUNDS]: Balance USD 2000000.00 cannot cover USD 5000000.00
+
+▸ Request 3 — the client draws USD 1,000,000 in cash; the balance updates through the same ports
+  client balance after withdrawal: USD 1000000.00
+
+▸ Three operations the DOMAIN refuses — the rules live in the core, not the adapters
+  ✓ over-limit withdrawal refused [INSUFFICIENT_FUNDS]: Balance USD 1000000.00 cannot cover USD 999000000.00
+  ✓ deposit to an unopened account refused [ACCOUNT_NOT_FOUND]: No account with id acc-9999
+  ✓ cross-currency transfer refused [CURRENCY_MISMATCH]: Cannot combine USD with EUR
+
+▸ Outbound fan-out — every attempt above, four adapters (injectAll)
+  audit trail: ["AccountOpened","AccountOpened","MoneyDeposited","LargeTransferAttempted","MoneyTransferred","LargeTransferAttempted","MoneyWithdrawn","AccountOpened"]
+  events counted by metrics: 8
+  large transfers flagged by fraud: 2
+  compliance ledger: ["USD 48000000.00 acc-0001 → acc-0002","USD 5000000.00 acc-0001 → acc-0002"]
+
+▸ Per-request scope — one correlation id per request, for later investigation
+  request 1, resolved twice (scoped → identical): ["req-001","req-001"]
+  request 2 (a separate child → its own value): req-002
+
+▸ Replay the incident — freeze the clock and stub the ids, swapping only the adapters
+  id minted by the stubbed generator: acc-replay-1
+  ✓ the same use cases ran against a frozen clock — zero domain changes
+
+▸ The dependency rule, made visible
+  · The domain ring never imports @codefast/di, even though the outer rings are decorated. Prove it:
+  · grep -rl "@codefast/di" domain   # → no matches
+  · Dependency graph as Graphviz DOT (paste into an online viewer):
+digraph DI {
+  rankdir=TB;
+  "1" [label="explicit-architecture:AccountRepository\n[class/singleton]"];
+  "2" [label="explicit-architecture:Clock\n[class/singleton]"];
+  "3" [label="explicit-architecture:IdGenerator\n[class/singleton]"];
+  "4" [label="explicit-architecture:AuditLogHandler\n[class/singleton]"];
+  "5" [label="explicit-architecture:MetricsHandler\n[class/singleton]"];
+  "6" [label="explicit-architecture:FraudEngineHandler\n[class/singleton]"];
+  "7" [label="explicit-architecture:ComplianceLogHandler\n[class/singleton]"];
+  "12" [label="explicit-architecture:EventPublisher\n[class/singleton]"];
+  "13" [label="explicit-architecture:RequestContext\n[dynamic/scoped]"];
+  "14" [label="explicit-architecture:OpenAccountUseCase\n[class/singleton]"];
+  "15" [label="explicit-architecture:DepositMoneyUseCase\n[class/singleton]"];
+  "16" [label="explicit-architecture:WithdrawMoneyUseCase\n[class/singleton]"];
+  "17" [label="explicit-architecture:TransferMoneyUseCase\n[class/singleton]"];
+  "18" [label="explicit-architecture:BankingController\n[class/singleton]"];
+  "8" [label="explicit-architecture:EventHandler\n[dynamic/singleton]"];
+  "9" [label="explicit-architecture:EventHandler\n[dynamic/singleton]"];
+  "10" [label="explicit-architecture:EventHandler\n[dynamic/singleton]"];
+  "11" [label="explicit-architecture:EventHandler\n[dynamic/singleton]"];
+  "12" -> "8" [label="name:audit"];
+  "12" -> "9" [label="name:metrics"];
+  "12" -> "10" [label="name:fraud"];
+  "12" -> "11" [label="name:compliance"];
+  "14" -> "1" [label="[0]"];
+  "14" -> "3" [label="[1]"];
+  "14" -> "2" [label="[2]"];
+  "14" -> "12" [label="[3]"];
+  "15" -> "1" [label="[0]"];
+  "15" -> "2" [label="[1]"];
+  "15" -> "12" [label="[2]"];
+  "16" -> "1" [label="[0]"];
+  "16" -> "2" [label="[1]"];
+  "16" -> "12" [label="[2]"];
+  "17" -> "1" [label="[0]"];
+  "17" -> "2" [label="[1]"];
+  "17" -> "12" [label="[2]"];
+  "18" -> "14" [label="[0]"];
+  "18" -> "15" [label="[1]"];
+  "18" -> "16" [label="[2]"];
+  "18" -> "17" [label="[3]"];
+}

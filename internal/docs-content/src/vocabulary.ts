@@ -6,6 +6,13 @@ import * as z from "zod";
 export const demoName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case demo file name");
 
 /**
+ * An example's name: its folder under the package's `examples/`, numbered and in kebab-case.
+ */
+export const exampleName: z.ZodString = z
+  .string()
+  .regex(/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/, "an example folder name, such as 01-basic-tokens");
+
+/**
  * The props each tag accepts as a page writes them.
  *
  * @remarks
@@ -16,9 +23,11 @@ export interface TagPropsMap {
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; title?: string | undefined };
+  Example: { name: string; region?: string | undefined };
   Feature: { description: string; href?: string | undefined; title: string };
   FeatureGrid: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
+  SectionIndex: Record<string, never>;
   Steps: Record<string, never>;
 }
 
@@ -76,6 +85,16 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       title: z.string().min(1).optional(),
     }),
   },
+  Example: {
+    children: "none",
+    props: z.strictObject({
+      name: exampleName,
+      region: z
+        .string()
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case region name")
+        .optional(),
+    }),
+  },
   Feature: {
     children: "none",
     parent: "FeatureGrid",
@@ -99,6 +118,10 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       package: z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, "an npm package name"),
     }),
   },
+  SectionIndex: {
+    children: "none",
+    props: z.strictObject({}),
+  },
   Steps: {
     children: "markdown",
     props: z.strictObject({}),
@@ -111,6 +134,8 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
   ComponentSource: { code: string; path: string };
+  /** `path` is the example's folder and `readme` its walkthrough, both from the repository root. */
+  Example: { code: string; output: string; path: string; readme?: string | undefined };
 }
 
 /**

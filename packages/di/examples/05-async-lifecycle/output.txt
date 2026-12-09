@@ -1,0 +1,7 @@
+[Database] connected to postgres://localhost/prod
+[Cache] started at redis://localhost:6379
+result(SELECT 1)
+  Same Database instance (parallel resolve): true
+  Database connected: true
+[Cache] stopped
+[Database] disconnected

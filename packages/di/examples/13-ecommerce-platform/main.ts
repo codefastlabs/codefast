@@ -13,6 +13,8 @@ import {
   token,
 } from "@codefast/di";
 
+import { ClockToken, SimulatedClock } from "#examples/support/clock";
+import type { Clock } from "#examples/support/clock";
 import { banner } from "#examples/support/log";
 
 // ============================================================================
@@ -307,7 +309,10 @@ interface AbVariant {
 // ── Logger ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 class ConsoleLogger implements Logger {
-  constructor(private readonly bindings: Record<string, unknown> = {}) {}
+  constructor(
+    private readonly clock: Clock,
+    private readonly bindings: Record<string, unknown> = {},
+  ) {}
 
   info(message: string, metadata?: Record<string, unknown>): void {
     this.#format("INFO", message, metadata);
@@ -322,7 +327,7 @@ class ConsoleLogger implements Logger {
   }
 
   child(bindings: Record<string, unknown>): Logger {
-    return new ConsoleLogger({ ...this.bindings, ...bindings });
+    return new ConsoleLogger(this.clock, { ...this.bindings, ...bindings });
   }
 
   #format(level: string, message: string, metadata?: Record<string, unknown>): void {
@@ -331,27 +336,30 @@ class ConsoleLogger implements Logger {
       msg: message,
       ...this.bindings,
       ...metadata,
-      ts: new Date().toISOString(),
+      ts: this.clock.date().toISOString(),
     };
     console.log(JSON.stringify(line));
   }
 }
 
 /** Root logger for this demo — the container constructs it (no `new` at bind sites). */
-@injectable()
+@injectable([inject(ClockToken)])
 class EcommerceRootLogger extends ConsoleLogger {
-  constructor() {
-    super({ app: "ecommerce" });
+  constructor(clock: Clock) {
+    super(clock, { app: "ecommerce" });
   }
 }
 
 // ── IdGenerator ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-@injectable()
+@injectable([inject(ClockToken)])
 class UlidGenerator implements IdGenerator {
   #counter = 0;
+
+  constructor(private readonly clock: Clock) {}
+
   generate(prefix = ""): string {
-    return `${prefix}${Date.now()}_${(++this.#counter).toString().padStart(4, "0")}`;
+    return `${prefix}${this.clock.now()}_${(++this.#counter).toString().padStart(4, "0")}`;
   }
 }
 
@@ -402,26 +410,30 @@ interface Database {
   close(): Promise<void>;
 }
 
-@injectable([inject(LoggerToken), inject(AppConfigToken)])
+@injectable([inject(LoggerToken), inject(AppConfigToken), inject(ClockToken)])
 class MockDatabase implements Database {
   #connected = false;
   #queryCount = 0;
   readonly #log: Logger;
   readonly #url: string;
 
-  constructor(logger: Logger, appConfig: AppConfig) {
+  constructor(
+    logger: Logger,
+    appConfig: AppConfig,
+    private readonly clock: Clock,
+  ) {
     this.#log = logger.child({ service: "Database" });
     this.#url = appConfig.databaseUrl;
   }
 
   async connect(): Promise<void> {
-    await delay(10);
+    await this.clock.sleep(10);
     this.#connected = true;
     this.#log.info("connected", { url: this.#url });
   }
 
   async close(): Promise<void> {
-    await delay(5);
+    await this.clock.sleep(5);
     this.#connected = false;
     this.#log.info("connection pool closed", { totalQueries: this.#queryCount });
   }
@@ -429,7 +441,7 @@ class MockDatabase implements Database {
   async query<Row>(sql: string, parameters?: Array<unknown>): Promise<Array<Row>> {
     this.#ensureConnected();
     this.#queryCount++;
-    await delay(2);
+    await this.clock.sleep(2);
     this.#log.info("query", { sql: sql.substring(0, 60), paramCount: parameters?.length ?? 0 });
     return [] as Array<Row>;
   }
@@ -437,7 +449,7 @@ class MockDatabase implements Database {
   async execute(sql: string, parameters?: Array<unknown>): Promise<{ rowCount: number }> {
     this.#ensureConnected();
     this.#queryCount++;
-    await delay(2);
+    await this.clock.sleep(2);
     this.#log.info("execute", { sql: sql.substring(0, 60), paramCount: parameters?.length ?? 0 });
     return { rowCount: 1 };
   }
@@ -478,24 +490,27 @@ interface RedisClient {
   quit(): Promise<void>;
 }
 
-@injectable([inject(LoggerToken)])
+@injectable([inject(LoggerToken), inject(ClockToken)])
 class MockRedis implements RedisClient {
   readonly #store = new Map<string, { value: string; expiresAt?: number }>();
   #connected = false;
   readonly #log: Logger;
 
-  constructor(logger: Logger) {
+  constructor(
+    logger: Logger,
+    private readonly clock: Clock,
+  ) {
     this.#log = logger.child({ service: "Redis" });
   }
 
   async connect(): Promise<void> {
-    await delay(5);
+    await this.clock.sleep(5);
     this.#connected = true;
     this.#log.info("connected");
   }
 
   async quit(): Promise<void> {
-    await delay(2);
+    await this.clock.sleep(2);
     this.#connected = false;
     this.#log.info("disconnected");
   }
@@ -505,7 +520,7 @@ class MockRedis implements RedisClient {
     if (!entry) {
       return null;
     }
-    if (entry.expiresAt && Date.now() > entry.expiresAt) {
+    if (entry.expiresAt && this.clock.now() > entry.expiresAt) {
       this.#store.delete(key);
       return null;
     }
@@ -513,7 +528,10 @@ class MockRedis implements RedisClient {
   }
 
   async set(key: string, value: string, ttlSeconds?: number): Promise<void> {
-    this.#store.set(key, ttlSeconds !== undefined ? { value, expiresAt: Date.now() + ttlSeconds * 1000 } : { value });
+    this.#store.set(
+      key,
+      ttlSeconds !== undefined ? { value, expiresAt: this.clock.now() + ttlSeconds * 1000 } : { value },
+    );
   }
 
   async del(key: string): Promise<void> {
@@ -530,7 +548,7 @@ class MockRedis implements RedisClient {
   async expire(key: string, seconds: number): Promise<void> {
     const entry = this.#store.get(key);
     if (entry) {
-      this.#store.set(key, { ...entry, expiresAt: Date.now() + seconds * 1000 });
+      this.#store.set(key, { ...entry, expiresAt: this.clock.now() + seconds * 1000 });
     }
   }
 
@@ -546,18 +564,21 @@ interface S3Client {
   upload(key: string, data: Buffer): Promise<void>;
 }
 
-@injectable([inject(AppConfigToken)])
+@injectable([inject(AppConfigToken), inject(ClockToken)])
 class MockS3 implements S3Client {
   readonly #bucket: string;
 
-  constructor(appConfig: AppConfig) {
+  constructor(
+    appConfig: AppConfig,
+    private readonly clock: Clock,
+  ) {
     this.#bucket = appConfig.s3Bucket;
   }
   signedUrl(key: string): string {
     return `https://cdn.example.com/${this.#bucket}/${key}`;
   }
   async upload(key: string, _data: Buffer): Promise<void> {
-    await delay(20);
+    await this.clock.sleep(20);
     console.log(`  [S3] uploaded: ${key}`);
   }
 }
@@ -570,12 +591,15 @@ interface ElasticClient {
   healthCheck(): Promise<boolean>;
 }
 
-@injectable([inject(LoggerToken)])
+@injectable([inject(LoggerToken), inject(ClockToken)])
 class MockElastic implements ElasticClient {
   readonly #indices = new Map<string, Map<string, unknown>>();
   readonly #log: Logger;
 
-  constructor(logger: Logger) {
+  constructor(
+    logger: Logger,
+    private readonly clock: Clock,
+  ) {
     this.#log = logger.child({ service: "Elasticsearch" });
   }
 
@@ -588,7 +612,7 @@ class MockElastic implements ElasticClient {
 
   async search<Hit>(indexName: string, searchQuery: unknown): Promise<Array<Hit>> {
     this.#log.info("search", { index: indexName, query: searchQuery });
-    await delay(5);
+    await this.clock.sleep(5);
     return [] as Array<Hit>;
   }
 
@@ -945,13 +969,14 @@ interface CartRepository {
   delete(id: string): Promise<void>;
 }
 
-@injectable([inject(RedisClientToken), inject(LoggerToken)])
+@injectable([inject(RedisClientToken), inject(LoggerToken), inject(ClockToken)])
 class CartRedisRepository implements CartRepository {
   readonly #log: Logger;
 
   constructor(
     private readonly redis: RedisClient,
     logger: Logger,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ repo: "CartRepository" });
   }
@@ -973,7 +998,7 @@ class CartRedisRepository implements CartRepository {
   }
 
   async save(cart: Cart): Promise<Cart> {
-    const updated = { ...cart, updatedAt: new Date() };
+    const updated = { ...cart, updatedAt: this.clock.date() };
     await this.redis.set(`cart:${cart.id}`, JSON.stringify(updated), 86400); // 24h TTL
     if (cart.userId) {
       await this.redis.set(`cart:user:${cart.userId}`, cart.id, 86400);
@@ -1005,6 +1030,7 @@ interface CartService {
   inject(CouponServiceToken),
   inject(LoggerToken),
   inject(IdGeneratorToken),
+  inject(ClockToken),
 ])
 class CartManager implements CartService {
   readonly #log: Logger;
@@ -1017,6 +1043,7 @@ class CartManager implements CartService {
     private readonly couponService: CouponService,
     logger: Logger,
     private readonly idGenerator: IdGenerator,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ service: "CartService" });
   }
@@ -1043,8 +1070,8 @@ class CartManager implements CartService {
       subtotal: 0,
       total: 0,
       currency: "USD",
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: this.clock.date(),
+      updatedAt: this.clock.date(),
     };
     return this.cartRepository.save(newCart);
   }
@@ -1197,25 +1224,26 @@ interface OrderRepository {
   updateStatus(id: string, status: OrderStatus, metadata?: Partial<Order>): Promise<Order>;
 }
 
-@injectable([inject(DatabaseToken), inject(LoggerToken)])
+@injectable([inject(DatabaseToken), inject(LoggerToken), inject(ClockToken)])
 class OrderPostgresRepository implements OrderRepository {
   readonly #log: Logger;
 
   constructor(
     private readonly database: Database,
     logger: Logger,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ repo: "OrderRepository" });
   }
 
   async findById(id: string): Promise<Order | undefined> {
     await this.database.query("SELECT * FROM orders WHERE id=$1", [id]);
-    return makeFakeOrder(id);
+    return makeFakeOrder(id, this.clock.date());
   }
 
   async findByUserId(userId: string): Promise<Array<Order>> {
     await this.database.query("SELECT * FROM orders WHERE user_id=$1 ORDER BY created_at DESC", [userId]);
-    return [makeFakeOrder("ord-001")];
+    return [makeFakeOrder("ord-001", this.clock.date())];
   }
 
   async save(order: Order): Promise<Order> {
@@ -1244,7 +1272,7 @@ class OrderPostgresRepository implements OrderRepository {
       id,
     ]);
     this.#log.info("order status updated", { orderId: id, status });
-    return { ...makeFakeOrder(id), status, ...metadata };
+    return { ...makeFakeOrder(id, this.clock.date()), status, ...metadata };
   }
 }
 
@@ -1256,13 +1284,15 @@ interface ShippingCarrier {
 }
 
 // Multi-binding: FedEx
-@injectable()
+@injectable([inject(ClockToken)])
 class FedExCarrier implements ShippingCarrier {
+  constructor(private readonly clock: Clock) {}
+
   carrierId = "fedex";
   carrierName = "FedEx";
 
   async quote(address: ShippingAddress, items: Array<OrderItem>): Promise<ShippingQuote> {
-    await delay(8);
+    await this.clock.sleep(8);
     const weight = items.reduce((totalQuantity, orderItem) => totalQuantity + orderItem.quantity, 0);
     return {
       carrierId: this.carrierId,
@@ -1274,19 +1304,21 @@ class FedExCarrier implements ShippingCarrier {
   }
 
   async createShipment(orderId: string): Promise<string> {
-    await delay(10);
-    return `FEDEX-${orderId}-${Date.now()}`;
+    await this.clock.sleep(10);
+    return `FEDEX-${orderId}-${this.clock.now()}`;
   }
 }
 
 // Multi-binding: UPS
-@injectable()
+@injectable([inject(ClockToken)])
 class UpsCarrier implements ShippingCarrier {
+  constructor(private readonly clock: Clock) {}
+
   carrierId = "ups";
   carrierName = "UPS";
 
   async quote(address: ShippingAddress, items: Array<OrderItem>): Promise<ShippingQuote> {
-    await delay(8);
+    await this.clock.sleep(8);
     const weight = items.reduce((totalQuantity, orderItem) => totalQuantity + orderItem.quantity, 0);
     return {
       carrierId: this.carrierId,
@@ -1298,19 +1330,21 @@ class UpsCarrier implements ShippingCarrier {
   }
 
   async createShipment(orderId: string): Promise<string> {
-    await delay(10);
-    return `UPS-${orderId}-${Date.now()}`;
+    await this.clock.sleep(10);
+    return `UPS-${orderId}-${this.clock.now()}`;
   }
 }
 
 // Multi-binding: DHL
-@injectable()
+@injectable([inject(ClockToken)])
 class DhlCarrier implements ShippingCarrier {
+  constructor(private readonly clock: Clock) {}
+
   carrierId = "dhl";
   carrierName = "DHL Express";
 
   async quote(_address: ShippingAddress, _items: Array<OrderItem>): Promise<ShippingQuote> {
-    await delay(8);
+    await this.clock.sleep(8);
     return {
       carrierId: this.carrierId,
       carrierName: this.carrierName,
@@ -1321,8 +1355,8 @@ class DhlCarrier implements ShippingCarrier {
   }
 
   async createShipment(orderId: string): Promise<string> {
-    await delay(10);
-    return `DHL-${orderId}-${Date.now()}`;
+    await this.clock.sleep(10);
+    return `DHL-${orderId}-${this.clock.now()}`;
   }
 }
 
@@ -1379,6 +1413,7 @@ interface OrderService {
   inject(EventBusToken),
   inject(LoggerToken),
   inject(IdGeneratorToken),
+  inject(ClockToken),
 ])
 class OrderManager implements OrderService {
   readonly #log: Logger;
@@ -1389,6 +1424,7 @@ class OrderManager implements OrderService {
     private readonly eventBus: EventBus,
     logger: Logger,
     private readonly idGenerator: IdGenerator,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ service: "OrderService" });
   }
@@ -1409,8 +1445,8 @@ class OrderManager implements OrderService {
       currency: cart.currency,
       paymentId: null,
       trackingNumber: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: this.clock.date(),
+      updatedAt: this.clock.date(),
     };
 
     const saved = await this.orderRepository.save(order);
@@ -1447,7 +1483,7 @@ interface PaymentGateway {
 }
 
 // Multi-binding: Stripe (primary)
-@injectable([inject(AppConfigToken), inject(LoggerToken), inject(IdGeneratorToken)])
+@injectable([inject(AppConfigToken), inject(LoggerToken), inject(IdGeneratorToken), inject(ClockToken)])
 class StripeGateway implements PaymentGateway {
   gatewayId = "stripe";
   displayName = "Stripe";
@@ -1458,13 +1494,14 @@ class StripeGateway implements PaymentGateway {
     appConfig: AppConfig,
     logger: Logger,
     private readonly idGenerator: IdGenerator,
+    private readonly clock: Clock,
   ) {
     this.#apiKey = appConfig.stripeKey;
     this.#log = logger.child({ gateway: "stripe" });
   }
 
   async charge(amount: number, currency: string, orderId: string): Promise<PaymentIntent> {
-    await delay(15);
+    await this.clock.sleep(15);
     this.#log.info("stripe charge", { amount, currency, orderId, account: `${this.#apiKey.slice(0, 7)}…` });
     return {
       id: this.idGenerator.generate("pi_stripe_"),
@@ -1478,7 +1515,7 @@ class StripeGateway implements PaymentGateway {
   }
 
   async refund(paymentId: string): Promise<boolean> {
-    await delay(10);
+    await this.clock.sleep(10);
     this.#log.info("stripe refund", { paymentId });
     return true;
   }
@@ -1489,34 +1526,38 @@ class StripeGateway implements PaymentGateway {
 }
 
 // Multi-binding: PayPal (secondary/fallback)
-@injectable([inject(AppConfigToken), inject(LoggerToken)])
+@injectable([inject(AppConfigToken), inject(LoggerToken), inject(ClockToken)])
 class PayPalGateway implements PaymentGateway {
   gatewayId = "paypal";
   displayName = "PayPal";
   readonly #clientId: string;
   readonly #log: Logger;
 
-  constructor(appConfig: AppConfig, logger: Logger) {
+  constructor(
+    appConfig: AppConfig,
+    logger: Logger,
+    private readonly clock: Clock,
+  ) {
     this.#clientId = appConfig.paypalClientId;
     this.#log = logger.child({ gateway: "paypal" });
   }
 
   async charge(amount: number, currency: string, orderId: string): Promise<PaymentIntent> {
-    await delay(20);
+    await this.clock.sleep(20);
     this.#log.info("paypal charge", { amount, currency, orderId, account: `${this.#clientId.slice(0, 8)}…` });
     return {
-      id: `paypal_${Date.now()}`,
+      id: `paypal_${this.clock.now()}`,
       gateway: this.gatewayId,
       amount,
       currency,
       status: "captured",
       orderId,
-      metadata: { paypalOrderId: `PP-${Date.now()}` },
+      metadata: { paypalOrderId: `PP-${this.clock.now()}` },
     };
   }
 
   async refund(paymentId: string): Promise<boolean> {
-    await delay(12);
+    await this.clock.sleep(12);
     this.#log.info("paypal refund", { paymentId });
     return true;
   }
@@ -1527,14 +1568,16 @@ class PayPalGateway implements PaymentGateway {
 }
 
 // Multi-binding: COD (Cash on Delivery) — for certain markets
-@injectable()
+@injectable([inject(ClockToken)])
 class CashOnDeliveryGateway implements PaymentGateway {
+  constructor(private readonly clock: Clock) {}
+
   gatewayId = "cod";
   displayName = "Cash on Delivery";
 
   async charge(amount: number, currency: string, orderId: string): Promise<PaymentIntent> {
     return {
-      id: `cod_${Date.now()}`,
+      id: `cod_${this.clock.now()}`,
       gateway: this.gatewayId,
       amount,
       currency,
@@ -1765,6 +1808,7 @@ interface UserService {
   inject(EventBusToken),
   inject(LoggerToken),
   inject(IdGeneratorToken),
+  inject(ClockToken),
 ])
 class UserAccountService implements UserService {
   readonly #log: Logger;
@@ -1775,6 +1819,7 @@ class UserAccountService implements UserService {
     private readonly eventBus: EventBus,
     logger: Logger,
     private readonly idGenerator: IdGenerator,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ service: "UserService" });
   }
@@ -1792,7 +1837,7 @@ class UserAccountService implements UserService {
       phone: null,
       tier: "bronze",
       loyaltyPoints: 0,
-      createdAt: new Date(),
+      createdAt: this.clock.date(),
     };
     const saved = await this.users.save(user);
     await this.eventBus.publish("user.registered", { userId: saved.id, email });
@@ -1834,7 +1879,7 @@ interface NotificationChannel {
 }
 
 // Multi-binding: Email
-@injectable([inject(AppConfigToken), inject(LoggerToken)])
+@injectable([inject(AppConfigToken), inject(LoggerToken), inject(ClockToken)])
 class EmailChannel implements NotificationChannel {
   channelId = "email";
   readonly #log: Logger;
@@ -1842,6 +1887,7 @@ class EmailChannel implements NotificationChannel {
   constructor(
     private readonly config: AppConfig,
     logger: Logger,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ channel: "email" });
   }
@@ -1851,18 +1897,18 @@ class EmailChannel implements NotificationChannel {
   }
 
   async send(payload: NotificationPayload): Promise<NotificationResult> {
-    await delay(10);
+    await this.clock.sleep(10);
     this.#log.info("sending email", {
       to: payload.email,
       template: payload.template,
       userId: payload.userId,
     });
-    return { channel: this.channelId, isSuccess: true, messageId: `ses-${Date.now()}` };
+    return { channel: this.channelId, isSuccess: true, messageId: `ses-${this.clock.now()}` };
   }
 }
 
 // Multi-binding: SMS
-@injectable([inject(AppConfigToken), inject(LoggerToken)])
+@injectable([inject(AppConfigToken), inject(LoggerToken), inject(ClockToken)])
 class SmsChannel implements NotificationChannel {
   channelId = "sms";
   readonly #log: Logger;
@@ -1870,6 +1916,7 @@ class SmsChannel implements NotificationChannel {
   constructor(
     private readonly config: AppConfig,
     logger: Logger,
+    private readonly clock: Clock,
   ) {
     this.#log = logger.child({ channel: "sms" });
   }
@@ -1879,19 +1926,22 @@ class SmsChannel implements NotificationChannel {
   }
 
   async send(payload: NotificationPayload): Promise<NotificationResult> {
-    await delay(8);
+    await this.clock.sleep(8);
     this.#log.info("sending SMS", { to: payload.phone, template: payload.template });
-    return { channel: this.channelId, isSuccess: true, messageId: `twilio-${Date.now()}` };
+    return { channel: this.channelId, isSuccess: true, messageId: `twilio-${this.clock.now()}` };
   }
 }
 
 // Multi-binding: Push notification
-@injectable([inject(LoggerToken)])
+@injectable([inject(LoggerToken), inject(ClockToken)])
 class PushChannel implements NotificationChannel {
   channelId = "push";
   readonly #log: Logger;
 
-  constructor(logger: Logger) {
+  constructor(
+    logger: Logger,
+    private readonly clock: Clock,
+  ) {
     this.#log = logger.child({ channel: "push" });
   }
 
@@ -1900,12 +1950,12 @@ class PushChannel implements NotificationChannel {
   }
 
   async send(payload: NotificationPayload): Promise<NotificationResult> {
-    await delay(3);
+    await this.clock.sleep(3);
     this.#log.info("sending push notification", {
       userId: payload.userId,
       template: payload.template,
     });
-    return { channel: this.channelId, isSuccess: true, messageId: `push-${Date.now()}` };
+    return { channel: this.channelId, isSuccess: true, messageId: `push-${this.clock.now()}` };
   }
 }
 
@@ -1982,6 +2032,7 @@ interface CheckoutApplicationService {
   inject(UserServiceToken),
   inject(FulfillmentServiceToken),
   inject(NotificationServiceToken),
+  inject(ClockToken),
   injectOptional(AnalyticsServiceToken),
   injectOptional(AbTestServiceToken),
 ])
@@ -1996,6 +2047,7 @@ class CheckoutOrchestrator implements CheckoutApplicationService {
     private readonly userService: UserService,
     private readonly fulfillmentService: FulfillmentService,
     private readonly notificationService: NotificationService,
+    private readonly clock: Clock,
     private readonly analyticsService?: AnalyticsService,
     private readonly abTestService?: AbTestService,
   ) {}
@@ -2170,7 +2222,7 @@ class CheckoutOrchestrator implements CheckoutApplicationService {
         carrier: selectedShippingQuote.carrierId,
         couponUsed: !!reservedCart.couponCode,
       },
-      timestamp: new Date(),
+      timestamp: this.clock.date(),
     });
   }
 
@@ -2261,6 +2313,8 @@ class AbTestManager implements AbTestService {
 const InfrastructureModule = Module.createAsync("ecommerce-platform:Infrastructure", async (builder) => {
   const config = await loadAppConfig();
   builder.bind(AppConfigToken).toConstantValue(config);
+  // Every time the platform reads comes from this clock, so every run logs the same timestamps and ids.
+  builder.bind(ClockToken).toConstantValue(new SimulatedClock());
   builder.bind(LoggerToken).to(EcommerceRootLogger).singleton();
   builder.bind(IdGeneratorToken).to(UlidGenerator).singleton();
 
@@ -2565,7 +2619,7 @@ function makeFakeProduct(id: string): Product {
   };
 }
 
-function makeFakeOrder(id: string): Order {
+function makeFakeOrder(id: string, createdAt: Date): Order {
   return {
     id,
     userId: "usr-alice",
@@ -2597,8 +2651,8 @@ function makeFakeOrder(id: string): Order {
     currency: "USD",
     paymentId: null,
     trackingNumber: null,
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt,
+    updatedAt: createdAt,
   };
 }
 

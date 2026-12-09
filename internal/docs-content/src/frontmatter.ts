@@ -7,6 +7,8 @@ import * as z from "zod";
  * A page's validated frontmatter.
  */
 export interface Frontmatter {
+  /** Exports the page is about, shown as chips beside its title and matched by an index's filter. */
+  apis?: Array<string> | undefined;
   description: string;
   /** Outside references the page header lists, such as the upstream primitive's docs. */
   links?: Array<{ href: string; label: string }> | undefined;
@@ -17,6 +19,7 @@ export interface Frontmatter {
  * The frontmatter every page carries: what the page header, `<title>`, search and `llms.txt` show.
  */
 export const frontmatterSchema: z.ZodType<Frontmatter> = z.strictObject({
+  apis: z.array(z.string().min(1)).min(1).optional(),
   description: z.string().min(1),
   links: z
     .array(
