@@ -1,6 +1,8 @@
 import { cn } from "@codefast/ui/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
+import { Hydrate } from "@tanstack/react-start";
+import { visible } from "@tanstack/react-start/hydration";
 import type { JSX, ReactNode } from "react";
 import { use } from "react";
 
@@ -26,10 +28,9 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
  * A demo rendered as the real component, with its source one tab away.
  *
  * @remarks
- * The demo is prerendered in full and hydrates with the page; its module was loaded with the page, so the server HTML
- * holds no pending boundary. It is not wrapped in `<Hydrate>`: a context change above a deferred boundary, such as the
- * appearance provider settling the visitor's color scheme just after hydration, makes React drop the boundary's server
- * HTML ([decision](../../DECISIONS.md#demos-hydrate-with-the-page)).
+ * The demo is prerendered in full, and its module was loaded with the page, so the server HTML holds no pending
+ * boundary. It hydrates once it scrolls into view and keeps its server HTML until then, because nothing above it
+ * re-renders after hydration ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
  */
 export function ComponentPreview({ align = "center", children, code, name }: ComponentPreviewProps): JSX.Element {
   return (
@@ -46,7 +47,10 @@ export function ComponentPreview({ align = "center", children, code, name }: Com
         data-demo={name}
         value="preview"
       >
-        <Demo name={name} />
+        {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
+        <Hydrate split={false} when={visible()}>
+          <Demo name={name} />
+        </Hydrate>
       </TabsContent>
       <TabsContent value="code">
         <CodeBlockHeaderContext value={{ code, label: `${name}.tsx` }}>{children}</CodeBlockHeaderContext>

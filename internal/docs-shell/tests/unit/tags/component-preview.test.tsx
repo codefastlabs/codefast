@@ -1,7 +1,5 @@
 import type { Appearance } from "@codefast/theme";
 import { AppearanceProvider, useAppearance } from "@codefast/theme";
-import { Hydrate } from "@tanstack/react-start";
-import { visible } from "@tanstack/react-start/hydration";
 import { act, fireEvent, screen } from "@testing-library/react";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
@@ -65,31 +63,23 @@ function AppearanceHandle(): null {
   return null;
 }
 
-type Lane = "deferred" | "preview";
-
-function Page({ lane }: { readonly lane: Lane }): JSX.Element {
+function Page(): JSX.Element {
   return (
     <AppearanceProvider>
       <AppearanceHandle />
-      {lane === "preview" ? (
-        <ComponentPreview code="" name="counter-demo" />
-      ) : (
-        <Hydrate split={false} when={visible()}>
-          <CounterDemo />
-        </Hydrate>
-      )}
+      <ComponentPreview code="" name="counter-demo" />
     </AppearanceProvider>
   );
 }
 
-async function serverRenderThenHydrate(lane: Lane): Promise<ReadonlyArray<unknown>> {
+async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyArray<unknown>> {
   await demoModule("counter-demo");
 
   // `<Hydrate>` takes its server branch where `window` is undefined, as during prerendering.
   vi.stubGlobal("window", undefined);
-  const html = renderToString(<Page lane={lane} />);
+  const html = renderToString(<Page />);
   vi.unstubAllGlobals();
-  stubBrowserGlobals();
+  stubBrowserGlobals(prefersDark);
 
   const container = document.createElement("div");
   const recoverableErrors: Array<unknown> = [];
@@ -98,7 +88,7 @@ async function serverRenderThenHydrate(lane: Lane): Promise<ReadonlyArray<unknow
   document.body.append(container);
 
   await act(async () => {
-    hydrateRoot(container, <Page lane={lane} />, {
+    hydrateRoot(container, <Page />, {
       onRecoverableError: (error) => {
         recoverableErrors.push(error);
       },
@@ -108,20 +98,22 @@ async function serverRenderThenHydrate(lane: Lane): Promise<ReadonlyArray<unknow
   return recoverableErrors;
 }
 
-function stubBrowserGlobals(): void {
+function stubBrowserGlobals(prefersDark = false): void {
   vi.stubGlobal("IntersectionObserver", ManualIntersectionObserver);
   vi.stubGlobal(
     "matchMedia",
     (query: string): Pick<MediaQueryList, "addEventListener" | "matches" | "media" | "removeEventListener"> => ({
       addEventListener: () => {},
-      matches: false,
+      matches: prefersDark,
       media: query,
       removeEventListener: () => {},
     }),
   );
 }
 
-beforeEach(stubBrowserGlobals);
+beforeEach(() => {
+  stubBrowserGlobals();
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -131,32 +123,28 @@ afterEach(() => {
 });
 
 describe("ComponentPreview", () => {
-  it("hydrates its demo with the page under the appearance provider, keeping the server HTML", async () => {
-    const errors = await serverRenderThenHydrate("preview");
+  // The server renders the default color scheme (dark), so a visitor who prefers light is the case that once dropped it.
+  it.each([
+    ["light", false],
+    ["dark", true],
+  ])(
+    "keeps its demo's server HTML until it scrolls into view, for a visitor who prefers %s",
+    async (_scheme, prefersDark) => {
+      const errors = await serverRenderThenHydrate(prefersDark);
 
-    await act(async () => {
-      await setAppearance?.("dark");
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Clicked 0" }));
+      fireEvent.click(screen.getByRole("button", { name: "Clicked 0" }));
+      expect(screen.getByRole("button", { name: "Clicked 0" })).toBeTruthy();
 
-    expect(screen.getByRole("button", { name: "Clicked 1" })).toBeTruthy();
-    expect(errors).toEqual([]);
-  });
-});
+      await act(async () => {
+        scrollIntoView();
+      });
+      await act(async () => {
+        await setAppearance?.("dark");
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Clicked 0" }));
 
-// Tripwire for the decision "Demos hydrate with the page": when this starts failing, `<Hydrate>` keeps its server HTML
-// under the appearance provider and deferred demos can be reconsidered.
-describe("<Hydrate> under the appearance provider", () => {
-  it("drops a deferred demo's server HTML once the provider settles the color scheme after hydration", async () => {
-    const errors = await serverRenderThenHydrate("deferred");
-
-    expect(screen.queryByRole("button", { name: "Clicked 0" })).toBeNull();
-
-    await act(async () => {
-      scrollIntoView();
-    });
-
-    expect(screen.getByRole("button", { name: "Clicked 0" })).toBeTruthy();
-    expect(errors).toEqual([]);
-  });
+      expect(screen.getByRole("button", { name: "Clicked 1" })).toBeTruthy();
+      expect(errors).toEqual([]);
+    },
+  );
 });

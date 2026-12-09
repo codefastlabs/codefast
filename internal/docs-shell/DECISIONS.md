@@ -105,7 +105,7 @@ directory, after a fetch of its entry file succeeds. A site not yet live is link
 
 ## Demos hydrate with the page
 
-**Status:** Accepted
+**Status:** Superseded by [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view)
 
 **Context.** The [docs sites architecture](../../docs/proposals/docs-sites-architecture.md) lets a below-the-fold demo
 defer its hydration with `<Hydrate when={visible()}>`, which is experimental, once it passes a test under the appearance
@@ -119,3 +119,20 @@ demos can be reconsidered.
 
 **Consequences.** Every demo's JavaScript runs at page load. Pages with many heavy demos would need either a fix
 upstream or an appearance provider whose context value never changes, with consumers subscribing to a store instead.
+
+## Demos hydrate when they scroll into view
+
+**Status:** Accepted
+
+**Context.** `@codefast/theme`'s provider now carries a store that never changes
+([decision](../../packages/theme/DECISIONS.md#the-context-carries-a-store-that-never-changes)), so nothing above a demo
+re-renders after hydration, whatever the visitor's color scheme.
+
+**Decision.** `ComponentPreview` wraps its demo in `<Hydrate split={false} when={visible()}>`. The route loader still
+loads the demo's chunk, so the prerendered HTML holds no pending boundary and there is nothing to split off; what waits
+is the demo's hydration. `tests/unit/tags/component-preview.test.tsx` checks that the server HTML stays, inert, until
+the demo scrolls into view, for a visitor who prefers either color scheme.
+
+**Consequences.** A page hydrates only the demos on screen; one below the fold stays static HTML until reached. The
+demos' JavaScript still loads with the page. `<Hydrate>` is experimental in `@tanstack/react-start`, so an upgrade
+re-runs that test.
