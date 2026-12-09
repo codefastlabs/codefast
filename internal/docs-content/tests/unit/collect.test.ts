@@ -49,6 +49,21 @@ describe("collectDocs", () => {
     ]);
   });
 
+  it("adds no group entries for a SectionIndex outside a section's index page", () => {
+    const collection = collect({
+      "examples/basics/a.mdx": page("A"),
+      "examples/basics/meta.json": meta(["a"], "Basics"),
+      "examples/index.mdx": page("Examples"),
+      "examples/meta.json": meta(["overview", "basics"], "Examples"),
+      "examples/overview.mdx": page("Overview", "## Before\n\n<SectionIndex />"),
+      "meta.json": meta(["examples"]),
+    });
+
+    expect(collection.pages.find((entry) => entry.url === "/examples/overview")?.toc).toEqual([
+      { depth: 2, id: "before", title: "Before" },
+    ]);
+  });
+
   it.each([
     [
       "a folder without meta.json",
