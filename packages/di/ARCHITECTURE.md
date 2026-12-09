@@ -257,8 +257,7 @@ else.** A method stays in the class when it reads the private state of a resolve
 lane. Code that needs neither lives with what it is about: class facts with the class introspector, what `validate`
 reports in `introspection/validation.ts` (reading the chain through `bindingsForValidate()`). The plan compiler's host,
 the `ForValidate` peeks and `describeCaches()` read private state across the chain and stay. A lookup miss builds its
-`TokenNotBoundError` / `NoMatchingBindingError` inline at its throw site, and warm resolve bodies stay methods. The
-file's size is not budgeted.
+`TokenNotBoundError` / `NoMatchingBindingError` inline at its throw site, and warm resolve bodies stay methods.
 
 ### Two dependency sources, one slot shape
 

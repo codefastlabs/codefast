@@ -59,6 +59,17 @@ ones and those a request's child owns — checks two calls, and fails when one f
 `bench check` also fails when a library's digest differs from the subject's, and when `RESULTS.md` is not the render of
 `results.json`.
 
+**Shapes.** `chain-256` stops at a depth every library resolves, since `inversify`'s planner reports a chain past a
+fixed depth as circular. `collection-10` builds ten transient members on every call, since a singleton collection lets a
+library return the list it memoised; `collection-cold-10` keeps singleton members, built once in the container each call
+creates.
+
+**Left out.** Aliases, rebinding, introspection and modules, which few libraries share or which sit off the startup and
+request paths; `accessor` injection, whose syntax Node's type stripping rejects; a factory resolving mid-construction,
+since factories here take their dependencies; sweeps of child depth, since `empty-child` and `request-handler` price a
+child; and instrumentation of `@codefast/di`'s own engine tiers, which the harness's
+[Non-goals](../../internal/bench/DECISIONS.md#charter) rule out — `bench ab` on these rows times an engine change.
+
 ## License
 
 Released under the [MIT License](../../LICENSE).
