@@ -390,8 +390,8 @@ catalogs:
       specifier: ^12.4.1
       version: 12.4.1
     nitro:
-      specifier: 3.0.261029-rc
-      version: 3.0.261029-rc
+      specifier: 3.0.261103-rc
+      version: 3.0.261103-rc
     oxc-parser:
       specifier: ^0.160.0
       version: 0.160.0
@@ -783,7 +783,7 @@ importers:
         version: 12.4.1
       nitro:
         specifier: 'catalog:'
-        version: 3.0.261029-rc
+        version: 3.0.261103-rc
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1292,7 +1292,7 @@ importers:
         version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
       nitro:
         specifier: 'catalog:'
-        version: 3.0.261029-rc
+        version: 3.0.261103-rc
       pagefind:
         specifier: 'catalog:'
         version: 1.6.0
@@ -5670,8 +5670,8 @@ packages:
     resolution: {integrity: sha512-+h1lkLKhZMTYjog1VEpJNG7NZJWcuc2DDk/qsqSTRRCOXiLjeQ1d1/udrUGhqMxUgAlwKNZ0cf2uqan5GLuS2A==}
     engines: {node: '>=6'}
 
-  env-runner@0.3.10:
-    resolution: {integrity: sha512-DOmiJsUH4gUIdLIvTZhO0UmXSPTM6pQbU7hdBt9rfHZQuUaXtGrGOXyL+zfCWuV972q1eF0wjiaVbCjhRM3WeQ==}
+  env-runner@0.3.11:
+    resolution: {integrity: sha512-jKG29hxqGrL9ktunIwmt9aHbP3n995DGUY1KyXS7iGYFoD/yDdpc2CjJt6remFI3x2H1JOmBBMo0KXxjEQ2G6g==}
     hasBin: true
 
   error-ex@1.3.4:
@@ -6417,8 +6417,8 @@ packages:
     cpu: [x64, arm64]
     os: [win32]
 
-  nitro@3.0.261029-rc:
-    resolution: {integrity: sha512-BQvzAV0HgcsJCkDqZAbGYlGNi9ALJznhsihugYAIi+8IcItz320FNaxbAJvn/pMNxGOYo2MGs10mTU9tcnB9jQ==}
+  nitro@3.0.261103-rc:
+    resolution: {integrity: sha512-tLD7r5fWCtwnQEE4ZkckLUnx1wkWDaLY48dD+BCJtcQ+srSWAUpxJEK3YfTsgN3v+e4UgBYRzuR7zV7Sqns/zA==}
     engines: {node: '>=22.22.0'}
     hasBin: true
 
@@ -10829,7 +10829,7 @@ snapshots:
 
   env-paths@2.2.1: {}
 
-  env-runner@0.3.10:
+  env-runner@0.3.11:
     dependencies:
       crossws: 0.4.17(srvx@1.0.8)
       srvx: 1.0.8
@@ -11926,10 +11926,10 @@ snapshots:
   napi-windows-process-start-time@0.1.0:
     optional: true
 
-  nitro@3.0.261029-rc:
+  nitro@3.0.261103-rc:
     dependencies:
       crossws: 0.4.17(srvx@1.0.8)
-      env-runner: 0.3.10
+      env-runner: 0.3.11
       h3: 2.0.8(crossws@0.4.17(srvx@1.0.8))(ocache@0.3.1)
       ocache: 0.3.1
       rou3: 1.0.0
