@@ -1,0 +1,114 @@
+name: Deploy sites
+
+# Builds package sites and deploys them prebuilt to their Vercel projects' production domains. The release workflow
+# calls it with the packages it published; a run by hand redeploys the named sites, for a shell-only change. The hub is
+# not here until it serves codefastlabs.com.
+on:
+  workflow_call:
+    inputs:
+      published-packages:
+        description: "changesets/action's publishedPackages JSON"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: "Comma-separated package sites to redeploy (ui, di)"
+        default: "ui,di"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  # One Vercel project per site. Ids are not secrets; the token is.
+  VERCEL_ORG_ID: team_oxE4FRS3BrhWXPt2kz3yftGY
+  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2"}'
+
+jobs:
+  plan:
+    name: Plan sites
+    runs-on: ubuntu-latest
+    outputs:
+      sites: ${{ steps.plan.outputs.sites }}
+    steps:
+      # A release redeploys the site of each stable package it published; a prerelease changes no site. A run by hand
+      # redeploys exactly the sites it names.
+      - name: Resolve sites
+        id: plan
+        env:
+          PUBLISHED: ${{ inputs.published-packages }}
+          REQUESTED: ${{ inputs.sites }}
+        run: |
+          node --input-type=module -e '
+            const projects = JSON.parse(process.env.VERCEL_PROJECTS);
+            let sites;
+            if (process.env.REQUESTED) {
+              sites = process.env.REQUESTED.split(",").map((site) => site.trim()).filter(Boolean);
+              const unknown = sites.filter((site) => !(site in projects));
+              if (unknown.length > 0) throw new Error(`No Vercel project for: ${unknown.join(", ")}`);
+            } else {
+              const stable = JSON.parse(process.env.PUBLISHED || "[]")
+                .filter((pkg) => !pkg.version.includes("-"))
+                .map((pkg) => pkg.name.replace(/^@codefast\//, ""));
+              sites = stable.filter((id) => id in projects);
+            }
+            console.log(`sites=${JSON.stringify([...new Set(sites)])}`);
+          ' >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy ${{ matrix.site }}
+    needs: plan
+    if: needs.plan.outputs.sites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(needs.plan.outputs.sites) }}
+    concurrency:
+      group: deploy-site-${{ matrix.site }}
+      cancel-in-progress: false
+    env:
+      NODE_ENV: production
+      SITE: ${{ matrix.site }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+      VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
+    steps:
+      # Full history: a package site builds from its newest stable tag, and the shell dates each release from its tag.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-environment
+
+      # A package site documents its newest stable release: the package's folder comes from that tag, while the shell
+      # and the site come from this commit. On a release run the tag is this commit, so nothing changes.
+      - name: Check out the released package
+        run: |
+          tag="$(git tag --list "@codefast/${SITE}@*" --sort=-v:refname | grep -v -e '-' | head -n 1)"
+          if [ -z "$tag" ]; then
+            echo "No stable release tag for @codefast/${SITE}" >&2
+            exit 1
+          fi
+          git restore --source="$tag" --staged --worktree -- "packages/${SITE}"
+          echo "VITE_RELEASE_REF=$tag" >> "$GITHUB_ENV"
+
+      # `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
+      - name: Build
+        run: pnpm turbo run build --filter="@apps/${SITE}" --force
+
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          VERCEL_PROJECT_ID="$(node -e 'console.log(JSON.parse(process.env.VERCEL_PROJECTS)[process.env.SITE])')"
+          export VERCEL_PROJECT_ID
+          cd "apps/${SITE}"
+          pnpm dlx vercel@64.7.0 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"

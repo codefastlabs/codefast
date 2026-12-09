@@ -103,6 +103,26 @@ directory, after a fetch of its entry file succeeds. A site not yet live is link
 
 **Consequences.** Marking a site live is one line in the directory, in the change that deploys it.
 
+## Package sites deploy from CI, per release
+
+**Status:** Accepted
+
+**Context.** A package site documents one release: its pages, API reference and version badge come from that release.
+The sites were deployed by hand with the Vercel CLI, and Vercel's Git integration would deploy every push to `main`,
+ahead of any release.
+
+**Decision.** `.github/workflows/deploy-sites.yml` builds a package site and deploys it prebuilt to its Vercel project's
+production domain. The release workflow calls it after publishing, from `main`, for each stable package it published
+that has a site; a prerelease deploys nothing. A run by hand redeploys the sites it names, for a shell-only change: each
+takes its package's folder from the package's newest stable tag and everything else from the commit it runs on.
+Production builds set no `VITE_SITE_URL_*`, so links and search indexes use the production origins in the site
+directory. The projects keep no Git connection. The hub joins the workflow when it serves `codefastlabs.com`; until then
+it is a preview deployed by hand with its own origin overridden.
+
+**Consequences.** Nothing reaches a production domain between releases unless someone runs the workflow. The workflow
+needs a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID` variable in the repository. Pull requests get no Vercel
+preview; a preview is a CLI deploy with the `VITE_SITE_URL_*` overrides.
+
 ## Demos hydrate with the page
 
 **Status:** Superseded by [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view)
