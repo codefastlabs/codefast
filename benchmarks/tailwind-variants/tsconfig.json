@@ -3,6 +3,8 @@
   "extends": "@codefast/typescript-config/library.json",
   "compilerOptions": {
     "noEmit": true,
+    // The suite runs on Node's own type stripping, which accepts only syntax it can erase.
+    "erasableSyntaxOnly": true,
     "types": ["node"]
   },
   "include": ["src"]

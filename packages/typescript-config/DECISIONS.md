@@ -114,7 +114,9 @@ bench time while type-checking stays green, so the flat layout is what keeps it 
 ## A benchmark on Node's type stripping maps `#*` to one `.ts` target
 
 **Status:** Accepted; its scope is widened from `benchmarks/tv-next` to every such suite by
-[Every benchmark on Node's type stripping takes the one `.ts` target](#every-benchmark-on-nodes-type-stripping-takes-the-one-ts-target).
+[Every benchmark on Node's type stripping takes the one `.ts` target](#every-benchmark-on-nodes-type-stripping-takes-the-one-ts-target),
+and that suite is `benchmarks/tailwind-variants` since
+[The suites take the directory names they replaced](../../internal/bench/DECISIONS.md#the-suites-take-the-directory-names-they-replaced).
 
 **Context.** A benchmark that runs its TypeScript under plain `node`, with no loader in the timed process, has no
 resolver that probes extensions: Node takes the first `imports` entry it can parse, so a `./src/*` first candidate
@@ -133,7 +135,9 @@ import has no lane here; such a suite imports only TypeScript through `#`.
 
 ## Every benchmark on Node's type stripping takes the one `.ts` target
 
-**Status:** Accepted
+**Status:** Accepted; the suites it names are `benchmarks/tailwind-variants` and `benchmarks/di` since
+[The suites take the directory names they replaced](../../internal/bench/DECISIONS.md#the-suites-take-the-directory-names-they-replaced),
+and every suite now runs on Node's type stripping.
 
 **Context.** The decision above names `benchmarks/tv-next` alone, but `benchmarks/di-next` also runs its TypeScript
 under plain `node` and meets the same resolver.

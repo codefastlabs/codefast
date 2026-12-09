@@ -2,20 +2,7 @@
   "name": "@benchmark/tailwind-variants",
   "version": "0.11.2",
   "private": true,
-  "description": "Subprocess tinybench harness: @codefast/tv vs tailwind-variants and vs class-variance-authority (pairwise reports)",
-  "keywords": [
-    "benchmark",
-    "css",
-    "performance",
-    "tailwind",
-    "tailwindcss",
-    "utilities",
-    "variants"
-  ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/benchmarks/tailwind-variants#readme",
-  "bugs": {
-    "url": "https://github.com/codefastlabs/codefast/issues"
-  },
+  "description": "@codefast/tv against tailwind-variants and class-variance-authority, on @internal/bench",
   "license": "MIT",
   "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
   "repository": {
@@ -25,36 +12,19 @@
   },
   "type": "module",
   "imports": {
-    "#*": [
-      "./src/*",
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "#*": "./src/*.ts"
   },
   "scripts": {
-    "bench": "BENCH_ISOLATE=true node --import tsx/esm src/harness/run.ts",
-    "bench:ab": "node --import tsx/esm src/harness/ab.ts",
-    "bench:baseline": "BENCH_BASELINE=baselines BENCH_MODE=full BENCH_ISOLATE=true node --import tsx/esm src/harness/run.ts",
-    "bench:footprint": "node --import tsx/esm src/harness/footprint.ts",
-    "bench:footprint:check": "node --import tsx/esm src/harness/footprint.ts --check",
-    "bench:fast": "BENCH_MODE=fast node --import tsx/esm src/harness/run.ts",
-    "bench:list": "node --import tsx/esm src/harness/list.ts",
-    "bench:parity": "node --import tsx/esm src/harness/parity.ts",
-    "bench:report": "node --import tsx/esm src/harness/report.ts",
-    "bench:results": "node --import tsx/esm src/harness/results.ts",
-    "bench:results:check": "node --import tsx/esm src/harness/results.ts --check",
-    "bench:serve": "node --import tsx/esm src/harness/serve.ts",
+    "bench": "node src/bench.ts",
+    "bench:check": "node src/bench.ts check",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@codefast/tv": "workspace:*",
-    "@internal/benchmark-harness": "workspace:*",
-    "@internal/benchmark-viewer": "workspace:*",
+    "@internal/bench": "workspace:*",
     "class-variance-authority": "catalog:",
-    "cn": "catalog:",
     "tailwind-merge": "catalog:",
-    "tailwind-variants": "catalog:",
-    "tsx": "catalog:"
+    "tailwind-variants": "catalog:"
   },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",

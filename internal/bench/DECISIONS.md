@@ -134,7 +134,8 @@ batch is only the unit a sample repeats.
 
 ## Built beside the suites it replaces
 
-**Status:** Accepted
+**Status:** Accepted; carried out by
+[The suites take the directory names they replaced](#the-suites-take-the-directory-names-they-replaced).
 
 **Context.** A rewrite needs the old harness running until the new one covers what it should, so the two can be read
 side by side.
@@ -144,6 +145,23 @@ At cutover the old harness, viewer and suites are deleted, the new suites take t
 and CI move to the new commands and schema in the same change.
 
 **Consequences.** Until cutover the repository carries both, and the old results stay the published ones.
+
+## The suites take the directory names they replaced
+
+**Status:** Accepted
+
+**Context.** The rebuilt suites cover what the old ones should, so carrying both only doubles the commands, the CI lanes
+and the docs a reader has to tell apart.
+
+**Decision.** `internal/benchmark-harness`, `internal/benchmark-viewer` and the old suites are deleted.
+`benchmarks/di-next` becomes `benchmarks/di` (`@benchmark/di`) and `benchmarks/tv-next` becomes
+`benchmarks/tailwind-variants` (`@benchmark/tailwind-variants`), each keeping the package's changelog and version. A
+suite's `bench:check` script runs its `bench check`, the root `pnpm bench:check` runs every suite's, and CI runs that in
+place of the footprint, results and parity lanes. `apps/web` reads `benchmarks/di/results.json` in this harness's
+schema.
+
+**Consequences.** The suites' committed results are the published ones. No lane budgets a subject's bundle any more;
+bringing one back is a decision of its own. A decision elsewhere that names a `-next` directory reads as its new name.
 
 ## License
 

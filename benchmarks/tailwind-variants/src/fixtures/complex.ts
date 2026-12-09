@@ -1,10 +1,8 @@
 /**
  * Compound-variant button config and prop selections for the `complex` scenarios.
- *
- * @since 0.3.16-canary.0
  */
 
-export const complexVariants = {
+export const config = {
   base: "inline-flex items-center justify-center rounded-md text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background select-none cursor-pointer antialiased transform-gpu",
   compoundVariants: [
     {
@@ -122,10 +120,7 @@ export const complexVariants = {
   },
 };
 
-/**
- * @since 0.3.16-canary.0
- */
-export const complexTestProps = [
+export const calls = [
   {},
   { size: "lg", variant: "destructive" },
   { disabled: true, loading: true },

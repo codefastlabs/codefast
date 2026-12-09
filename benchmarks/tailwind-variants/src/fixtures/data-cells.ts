@@ -27,10 +27,8 @@ const COLUMN_CLASSES = [
 
 /**
  * A cell keyed by a row's status and a column's alignment and density, with one compound on the status.
- *
- * @since 0.11.1
  */
-export const dataCellVariants = {
+export const config = {
   base: "border-b border-border px-4 py-2 align-middle text-sm",
   compoundVariants: [
     { class: "animate-pulse", density: "compact", status: "running" },
@@ -52,23 +50,6 @@ export const dataCellVariants = {
   },
 } as const;
 
-/**
- * One cell render: the row's selection and the column's `className`.
- *
- * @since 0.11.1
- */
-export interface DataCellCall {
-  readonly className: string | undefined;
-  readonly props: Readonly<Record<string, string>>;
-}
-
-/**
- * Cell renders one timed iteration makes; the loop walks the draws below in order, so no iteration repeats the last.
- *
- * @since 0.11.1
- */
-export const DATA_CELLS_PER_ITERATION = 16;
-
 const createRandom = (seed: number): (() => number) => {
   let state = seed;
 
@@ -83,20 +64,23 @@ const pick = <Value>(random: () => number, values: ReadonlyArray<Value>): Value 
   values[Math.floor(random() * values.length)] as Value;
 
 /**
- * A long deterministic stream of cell renders drawn from about a thousand distinct ones.
- *
- * @since 0.11.1
+ * A long deterministic stream of cell renders, each the row's selection with the column's `className`, drawn from about
+ * a thousand distinct ones.
  */
-export const dataCellTestCalls: ReadonlyArray<DataCellCall> = (() => {
+export const calls: ReadonlyArray<Readonly<Record<string, string | undefined>>> = (() => {
   const random = createRandom(42);
-  const calls: Array<DataCellCall> = [];
+  const stream: Array<Readonly<Record<string, string | undefined>>> = [];
 
   for (let index = 0; index < 8192; index++) {
-    calls.push({
-      className: pick(random, COLUMN_CLASSES),
-      props: { align: pick(random, ALIGNS), density: pick(random, DENSITIES), status: pick(random, STATUSES) },
+    // The column's class is drawn before the row's selection, so the stream stays the one the suite has always walked.
+    const className = pick(random, COLUMN_CLASSES);
+    stream.push({
+      align: pick(random, ALIGNS),
+      density: pick(random, DENSITIES),
+      status: pick(random, STATUSES),
+      className,
     });
   }
 
-  return calls;
+  return stream;
 })();

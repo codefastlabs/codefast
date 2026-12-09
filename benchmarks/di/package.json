@@ -2,18 +2,7 @@
   "name": "@benchmark/di",
   "version": "0.11.3",
   "private": true,
-  "description": "Head-to-head tinybench harness: @codefast/di vs InversifyJS v8 (full suite), Awilix, tsyringe, Brandi and ditox (core subset), plus injection-js (singleton-friendly rows)",
-  "keywords": [
-    "awilix",
-    "benchmark",
-    "brandi",
-    "codefast",
-    "dependency-injection",
-    "ditox",
-    "injection-js",
-    "inversify",
-    "tsyringe"
-  ],
+  "description": "@codefast/di against inversify, tsyringe, awilix, brandi, ditox and injection-js, on @internal/bench",
   "license": "MIT",
   "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
   "repository": {
@@ -23,38 +12,22 @@
   },
   "type": "module",
   "imports": {
-    "#*": [
-      "./src/*",
-      "./src/*.ts",
-      "./src/*.tsx"
-    ]
+    "#*": "./src/*.ts"
   },
   "scripts": {
-    "bench": "BENCH_ISOLATE=true node --import tsx/esm src/harness/run.ts",
-    "bench:ab": "node --import tsx/esm src/harness/ab.ts",
-    "bench:baseline": "BENCH_BASELINE=baselines BENCH_MODE=full BENCH_ISOLATE=true node --import tsx/esm src/harness/run.ts",
-    "bench:footprint": "node --import tsx/esm src/harness/footprint.ts",
-    "bench:footprint:check": "node --import tsx/esm src/harness/footprint.ts --check",
-    "bench:fast": "BENCH_MODE=fast node --import tsx/esm src/harness/run.ts",
-    "bench:list": "node --import tsx/esm src/harness/list.ts",
-    "bench:report": "node --import tsx/esm src/harness/report.ts",
-    "bench:results": "node --import tsx/esm src/harness/results.ts",
-    "bench:results:check": "node --import tsx/esm src/harness/results.ts --check",
-    "bench:serve": "node --import tsx/esm src/harness/serve.ts",
-    "check-types": "for config in tsconfig*.json; do tsc --noEmit -p \"$config\" || exit 1; done",
-    "instrument:alloc": "TSX_TSCONFIG_PATH=tsconfig.codefast.json node --import tsx/esm src/instruments/alloc.ts"
+    "bench": "node src/bench.ts",
+    "bench:check": "node src/bench.ts check",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@codefast/di": "workspace:*",
-    "@internal/benchmark-harness": "workspace:*",
-    "@internal/benchmark-viewer": "workspace:*",
+    "@internal/bench": "workspace:*",
     "awilix": "catalog:",
     "brandi": "catalog:",
     "ditox": "catalog:",
     "injection-js": "catalog:",
     "inversify": "catalog:",
     "reflect-metadata": "catalog:",
-    "tsx": "catalog:",
     "tsyringe": "catalog:"
   },
   "devDependencies": {

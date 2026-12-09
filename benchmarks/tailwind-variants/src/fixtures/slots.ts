@@ -1,10 +1,10 @@
 /**
  * Card slot config and prop selections for the `slots` scenarios.
- *
- * @since 0.3.16-canary.0
  */
 
-export const slotsVariants = {
+import type { SlotCall } from "#workload";
+
+export const config = {
   defaultVariants: {
     animation: "none",
     elevation: "sm",
@@ -187,20 +187,17 @@ export const slotsVariants = {
   },
 };
 
-/**
- * @since 0.3.16-canary.0
- */
-export const slotsTestProps = [
-  {},
-  { variant: "destructive" },
-  { size: "lg", variant: "success" },
-  { size: "sm" },
-  { size: "sm", variant: "destructive" },
-  { size: "lg", variant: "success" },
-  { elevation: "lg", rounded: "xl", size: "xs", variant: "warning" },
-  { animation: "scale", elevation: "2xl", size: "xl", variant: "info" },
-  { animation: "pulse", rounded: "3xl", variant: "gradient" },
-  { animation: "fade", elevation: "xl", size: "sm", variant: "glass" },
-  { animation: "bounce", elevation: "inner", rounded: "none", variant: "success" },
-  { animation: "slide", rounded: "2xl", size: "lg", variant: "warning" },
+export const calls: ReadonlyArray<SlotCall> = [
+  { props: {} },
+  { props: { variant: "destructive" } },
+  { props: { size: "lg", variant: "success" } },
+  { props: { size: "sm" } },
+  { props: { size: "sm", variant: "destructive" } },
+  { props: { size: "lg", variant: "success" } },
+  { props: { elevation: "lg", rounded: "xl", size: "xs", variant: "warning" } },
+  { props: { animation: "scale", elevation: "2xl", size: "xl", variant: "info" } },
+  { props: { animation: "pulse", rounded: "3xl", variant: "gradient" } },
+  { props: { animation: "fade", elevation: "xl", size: "sm", variant: "glass" } },
+  { props: { animation: "bounce", elevation: "inner", rounded: "none", variant: "success" } },
+  { props: { animation: "slide", rounded: "2xl", size: "lg", variant: "warning" } },
 ];

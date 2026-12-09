@@ -16,52 +16,12 @@
       "cache": false
     },
     "bench": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"],
-      "passThroughEnv": ["BENCH_*"]
-    },
-    "bench:ab": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"],
-      "passThroughEnv": ["BENCH_*"]
-    },
-    "bench:baseline": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"],
-      "passThroughEnv": ["BENCH_*"]
-    },
-    "bench:fast": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"],
-      "passThroughEnv": ["BENCH_*"]
-    },
-    "bench:footprint": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"]
-    },
-    "bench:footprint:check": {
-      "cache": false,
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"]
-    },
-    "bench:list": {
+      "dependsOn": ["^build"],
       "cache": false
     },
-    "bench:parity": {
+    "bench:check": {
+      "dependsOn": ["^build"],
       "cache": false
-    },
-    "bench:report": {
-      "cache": false
-    },
-    "bench:results": {
-      "cache": false
-    },
-    "bench:results:check": {
-      "cache": false
-    },
-    "bench:serve": {
-      "cache": false,
-      "persistent": true,
-      "passThroughEnv": ["BENCH_*", "PORT"]
     },
     "build": {
       "dependsOn": ["^build"],
