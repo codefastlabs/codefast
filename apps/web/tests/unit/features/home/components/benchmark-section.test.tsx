@@ -20,20 +20,19 @@ const ledger: LedgerFacts = {
   ],
   environment: "Node 26.1.0 / V8 14.6, Apple M3 Max × 14, darwin/arm64",
   lastFullRemeasure: "2026-09-06",
-  aggregateProfile: "full profile · 3 trials · one subprocess per scenario",
+  aggregateProfile: "7 rounds · default profile · one subprocess per library per round",
   aggregates: [
-    { competitor: "inversify", wins: 45, parities: 0, losses: 0, median: 2.33, geomean: 2.84 },
-    { competitor: "Awilix 13", wins: 8, parities: 0, losses: 0, median: 3.22, geomean: 3.77 },
-    { competitor: "tsyringe 4", wins: 7, parities: 0, losses: 1, median: 6, geomean: 4.89 },
+    { competitor: "inversify", wins: 45, losses: 0, median: 2.33, geomean: 2.84 },
+    { competitor: "Awilix 13", wins: 8, losses: 0, median: 3.22, geomean: 3.77 },
+    { competitor: "tsyringe 4", wins: 7, losses: 1, median: 6, geomean: 4.89 },
   ],
-  lossesAnchor: "where-it-loses",
 };
 
 describe("BenchmarkSection", () => {
   it("names @codefast/di as the subject: its record on top, every row against a competitor, ratios as speed-ups", () => {
     render(<BenchmarkSection ledger={ledger} />);
 
-    expect(screen.getByText("60 wins · 0 parity · 1 loss")).toBeInTheDocument();
+    expect(screen.getByText("60 wins · 1 loss")).toBeInTheDocument();
     expect(screen.getByText(/across 61 head-to-head rows/)).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "@codefast/di faster by" })).toBeInTheDocument();
     expect(screen.getAllByRole("rowheader").map((header) => header.textContent)).toEqual([
@@ -43,23 +42,24 @@ describe("BenchmarkSection", () => {
     ]);
     expect(screen.getByText("6.00×")).toBeInTheDocument();
     expect(screen.getByText(/The one loss stays published/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "where it loses" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "per-row tables" })).toHaveAttribute(
       "href",
-      expect.stringContaining("#where-it-loses"),
+      expect.stringMatching(/benchmarks\/di\/RESULTS\.md#scenarios$/),
     );
   });
 
-  it("pluralises the losses and keeps the last full re-measure in the footer", () => {
+  it("pluralises the losses, dashes a missing ratio and keeps the last full re-measure in the footer", () => {
     render(
       <BenchmarkSection
         ledger={{
           ...ledger,
-          aggregates: [{ competitor: "inversify", wins: 40, parities: 2, losses: 3, median: 1.5, geomean: 1.4 }],
+          aggregates: [{ competitor: "inversify", wins: 40, losses: 3, median: null, geomean: 1.4 }],
         }}
       />,
     );
 
-    expect(screen.getByText("40 wins · 2 parity · 3 losses")).toBeInTheDocument();
+    expect(screen.getByText("40 wins · 3 losses")).toBeInTheDocument();
+    expect(screen.getByText("—")).toBeInTheDocument();
     expect(screen.getByText(/The 3 losses stay published/)).toBeInTheDocument();
     expect(screen.getByText("September 6, 2026")).toBeInTheDocument();
   });

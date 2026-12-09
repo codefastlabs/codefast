@@ -19,7 +19,7 @@ describe("readLedgerFacts", () => {
   it("degrades facts it cannot read to empty facts and logs the reason once", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    expect(readLedgerFacts({ ...BENCHMARK_RESULTS, aggregates: [] })).toEqual(EMPTY_LEDGER_FACTS);
+    expect(readLedgerFacts({ ...BENCHMARK_RESULTS, summary: [] })).toEqual(EMPTY_LEDGER_FACTS);
     expect(log).toHaveBeenCalledOnce();
     expect(log).toHaveBeenCalledWith(
       "The home page shows no benchmark scoreboard:",

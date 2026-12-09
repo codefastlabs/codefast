@@ -11,7 +11,7 @@ import { track } from "#features/tracking/lib/tracking";
 import { GITHUB_URL } from "#lib/nav-links";
 
 const LEDGER_URL = `${GITHUB_URL}/blob/main/benchmarks/di/RESULTS.md`;
-const GUIDE_URL = `${GITHUB_URL}/blob/main/internal/benchmark-harness/GUIDE.md`;
+const RUN_IT_URL = `${GITHUB_URL}/blob/main/benchmarks/di/README.md#run-it`;
 // A fixed locale, so the server render and the client agree on the sentence.
 const LIBRARY_LIST = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
 
@@ -36,7 +36,12 @@ function suiteDescription(ledger: LedgerFacts): string {
       ? " The scoreboard here is lifted from that ledger at build time, losses included."
       : "";
 
-  return `A first-party suite runs the same workloads through @codefast/di and ${cast}, every library interleaved so none of them rides the machine's drift. Its ledger records every figure beside the recipe that produced it and the machine it ran on, and the guide shows how to re-run any row.${scoreboard}`;
+  return `A first-party suite runs the same workloads through @codefast/di and ${cast}, every library interleaved so none of them rides the machine's drift. Its ledger records every figure beside the recipe that produced it and the machine it ran on, and its README shows how to re-run any row.${scoreboard}`;
+}
+
+/** A summary ratio as the ledger prints it; a dash when no row has a figure on both sides. */
+function formatRatio(ratio: number | null): string {
+  return ratio === null ? "—" : `${ratio.toFixed(2)}×`;
 }
 
 function trackLedgerClick(): void {
@@ -51,9 +56,8 @@ interface BenchmarkSectionProps extends Omit<ComponentProps<"section">, "childre
 /** The benchmark suite's scoreboard, every figure lifted from the ledger's aggregates table and linked back to it. */
 export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSectionProps) {
   const wins = ledger.aggregates.reduce((sum, row) => sum + row.wins, 0);
-  const parities = ledger.aggregates.reduce((sum, row) => sum + row.parities, 0);
   const lossCount = ledger.aggregates.reduce((sum, row) => sum + row.losses, 0);
-  const rows = wins + parities + lossCount;
+  const rows = wins + lossCount;
 
   return (
     <section
@@ -89,9 +93,9 @@ export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSecti
                     <span className="text-ui-muted">{` across ${rows} head-to-head rows`}</span>
                   </p>
                   <div className="flex items-center gap-3">
-                    <ScoreBar wins={wins} parities={parities} losses={lossCount} className="h-2.5 flex-1" />
+                    <ScoreBar wins={wins} losses={lossCount} className="h-2.5 flex-1" />
                     <span className="shrink-0 font-mono text-xs text-ui-fg tabular-nums">
-                      {`${wins} wins · ${parities} parity · ${lossCount} ${lossCount === 1 ? "loss" : "losses"}`}
+                      {`${wins} wins · ${lossCount} ${lossCount === 1 ? "loss" : "losses"}`}
                     </span>
                   </div>
                 </div>
@@ -105,7 +109,7 @@ export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSecti
                             against
                           </th>
                           <th scope="col" rowSpan={2} className="pb-2 text-start align-bottom font-medium">
-                            wins · parity · losses
+                            wins · losses
                           </th>
                           <th
                             scope="colgroup"
@@ -133,22 +137,17 @@ export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSecti
                             </th>
                             <td className="py-3 pe-3">
                               <div className="flex items-center gap-2">
-                                <ScoreBar
-                                  wins={row.wins}
-                                  parities={row.parities}
-                                  losses={row.losses}
-                                  className="min-w-12"
-                                />
+                                <ScoreBar wins={row.wins} losses={row.losses} className="min-w-12" />
                                 <span className="shrink-0 font-mono text-xs text-ui-muted tabular-nums">
-                                  {`${row.wins} · ${row.parities} · ${row.losses}`}
+                                  {`${row.wins} · ${row.losses}`}
                                 </span>
                               </div>
                             </td>
                             <td className="py-3 pe-3 text-end font-semibold whitespace-nowrap text-ui-fg tabular-nums">
-                              {row.median.toFixed(2)}×
+                              {formatRatio(row.median)}
                             </td>
                             <td className="py-3 text-end font-semibold whitespace-nowrap text-ui-fg tabular-nums">
-                              {row.geomean.toFixed(2)}×
+                              {formatRatio(row.geomean)}
                             </td>
                           </tr>
                         ))}
@@ -162,21 +161,21 @@ export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSecti
                 </p>
                 <p className="text-sm leading-relaxed text-ui-muted">
                   {lossCount === 0 ? (
-                    "No comparable row lost; parity and unreliable rows are marked in the ledger."
+                    "No comparable row lost; a ratio to read as a direction is marked † in the ledger."
                   ) : (
                     <>
-                      {lossCount === 1 ? "The one loss stays" : `The ${lossCount} losses stay`} published, with the
-                      reason, under{" "}
+                      {lossCount === 1 ? "The one loss stays" : `The ${lossCount} losses stay`} published in the
+                      ledger&rsquo;s{" "}
                       <a
-                        href={ledger.lossesAnchor ? `${LEDGER_URL}#${ledger.lossesAnchor}` : LEDGER_URL}
+                        href={`${LEDGER_URL}#scenarios`}
                         target="_blank"
                         rel="noreferrer"
                         onClick={trackLedgerClick}
                         className="text-ui-fg underline underline-offset-4 hover:text-ui-brand"
                       >
-                        where it loses
+                        per-row tables
                       </a>
-                      .
+                      , where † marks a ratio to read as a direction, not a figure.
                     </>
                   )}
                 </p>
@@ -200,7 +199,7 @@ export function BenchmarkSection({ ledger, className, ...props }: BenchmarkSecti
                 </a>
               </Button>
               <Button asChild variant="outline">
-                <a href={GUIDE_URL} target="_blank" rel="noreferrer" onClick={trackLedgerClick}>
+                <a href={RUN_IT_URL} target="_blank" rel="noreferrer" onClick={trackLedgerClick}>
                   Run it yourself
                 </a>
               </Button>

@@ -3,16 +3,14 @@ import type { ComponentProps } from "react";
 
 interface ScoreBarProps extends Omit<ComponentProps<"div">, "children"> {
   readonly wins: number;
-  readonly parities: number;
   readonly losses: number;
 }
 
-/** Won, tied and lost rows as one bar, each share sized by its count; the numbers themselves sit beside it. */
-export function ScoreBar({ wins, parities, losses, className, ...props }: ScoreBarProps) {
-  const total = wins + parities + losses;
+/** Won and lost rows as one bar, each share sized by its count; the numbers themselves sit beside it. */
+export function ScoreBar({ wins, losses, className, ...props }: ScoreBarProps) {
+  const total = wins + losses;
   const segments = [
     { count: wins, tone: "bg-ui-brand" },
-    { count: parities, tone: "bg-ui-muted/50" },
     { count: losses, tone: "bg-amber-500" },
   ];
 
