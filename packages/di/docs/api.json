@@ -1,0 +1,107 @@
+{
+  "categories": [
+    {
+      "title": "Core",
+      "pages": [
+        {
+          "slug": "tokens",
+          "title": "Tokens and tags",
+          "description": "Typed tokens and the tags that tell bindings apart.",
+          "modules": ["core/token", "core/tag", "core/constructor-type"]
+        },
+        {
+          "slug": "bindings",
+          "title": "Bindings",
+          "description": "The builders a bind() chain returns, binding declarations, and the types they are written in.",
+          "modules": ["core/binding-builders", "core/binding-declaration", "core/types"]
+        },
+        {
+          "slug": "container",
+          "title": "Container",
+          "description": "Create, bind, resolve, open child scopes and dispose, and check the graph before it serves.",
+          "exports": ["Container", "ContainerOptions", "ContainerStatic", "validate"]
+        },
+        {
+          "slug": "modules",
+          "title": "Modules",
+          "description": "Group bindings and load them once.",
+          "modules": ["core/module"]
+        }
+      ]
+    },
+    {
+      "title": "Injection",
+      "pages": [
+        {
+          "slug": "decorators",
+          "title": "Decorators",
+          "description": "Class injection with standard decorators.",
+          "modules": ["decorators/inject", "decorators/injectable", "decorators/lifecycle"]
+        },
+        {
+          "slug": "inject-descriptors",
+          "title": "Inject descriptors",
+          "description": "Dependencies declared without decorators, and the slots they resolve through.",
+          "modules": ["injection/descriptor", "injection/dependency-slot"]
+        },
+        {
+          "slug": "constraints",
+          "title": "Constraints",
+          "description": "Select a binding by where it is resolved from.",
+          "modules": ["resolution/select/constraints"]
+        },
+        {
+          "slug": "metadata",
+          "title": "Metadata",
+          "description": "Readers that supply class metadata.",
+          "modules": ["metadata/reader-token", "metadata/types", "metadata/symbol-reader"]
+        }
+      ]
+    },
+    {
+      "title": "Inspection",
+      "pages": [
+        {
+          "slug": "introspection",
+          "title": "Introspection",
+          "description": "Look inside a container without resolving.",
+          "modules": [
+            "container/introspect",
+            "introspection/inspector",
+            "introspection/explanation",
+            "resolution/select/candidates",
+            "introspection/dependency-graph"
+          ]
+        },
+        {
+          "slug": "graph-adapters",
+          "title": "Graph adapters",
+          "description": "Render the dependency graph for other tools.",
+          "modules": [
+            "introspection/graph-adapters/dot",
+            "introspection/graph-adapters/mermaid",
+            "introspection/graph-adapters/cytoscape",
+            "introspection/graph-adapters/reactflow"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reference",
+      "pages": [
+        {
+          "slug": "errors",
+          "title": "Errors",
+          "description": "DiError and the errors that extend it, each with a stable code.",
+          "modules": ["errors"]
+        },
+        {
+          "slug": "ambient-container",
+          "title": "Ambient container",
+          "description": "The container the current call runs with.",
+          "modules": ["ambient-container"]
+        }
+      ]
+    }
+  ]
+}

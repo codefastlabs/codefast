@@ -1,0 +1,38 @@
+---
+title: Tokens
+description:
+  Typed tokens, the constant and factory binding strategies, the singleton and transient scopes, and optional
+  resolution.
+apis:
+  - token
+  - toConstantValue
+  - toDynamic
+  - resolveOptional
+---
+
+## What it shows
+
+A message is bound as a constant, a greeter as a singleton factory that reads the message, and a counter as a transient
+factory. Resolving the greeter twice returns one instance; resolving the counter twice returns two. An unbound token
+resolves to `undefined` through `resolveOptional`, and `has` reports which tokens are bound.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="01-basic-tokens" region="setup" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Scopes"
+    description="The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs."
+    href="/examples/basics/03-scopes-and-child-containers"
+  />
+  <Feature
+    title="Your first container"
+    description="The same program, read step by step."
+    href="/guides/tutorials/first-container"
+  />
+</FeatureGrid>

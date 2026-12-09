@@ -5,6 +5,10 @@
       "entry": ["package.json", "codefast.config.js"],
       "ignoreBinaries": ["read"]
     },
+    "apps/di": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/hub": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
