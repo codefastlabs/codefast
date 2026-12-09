@@ -139,7 +139,8 @@ re-runs that test.
 
 ## A package site adds an API tab and examples by convention
 
-**Status:** Accepted
+**Status:** Accepted; which files `<Example>` shows is superseded by
+[An example shows every code file in its folder](#an-example-shows-every-code-file-in-its-folder)
 
 **Context.** The di site needs an API reference generated from the package and runnable examples with their output,
 while a site renders only its package's `docs/` and data from the generator that owns it.
@@ -197,3 +198,21 @@ where matching the board would be wrong or would cost more than it shows.
 
 **Consequences.** These join the [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) as
 known differences; a change to the boards that removes one should remove it here.
+
+## An example shows every code file in its folder
+
+**Status:** Accepted
+
+**Context.** Some examples keep their code in folders and leave `main.ts` a one-line call, so a page that shows only the
+entry shows almost none of the example. The "Example" board draws one file: a `main.ts` tab beside "Output" in one code
+block.
+
+**Decision.** `docs-capture` reads an example as its `.ts` files: `main.ts` first, then each folder's own files before
+its subfolders, by name. A region narrows only the entry. An example of one file keeps the board's `main.ts` tab; one of
+several names the tab "Code" and shows a file tree and the selected file's code in the same code block, opening on the
+entry. The tree takes a column of its own only when the block is at least 48rem wide; in a docs page's article column it
+sits above the code, so the code keeps the column's width. The caption, and what the copy button copies, follow the
+selected file.
+
+**Consequences.** Adding a file to an example adds it to its page with no change to the page. The tree is a departure
+from the board, which has no multi-file state; a board that draws one should replace this layout.

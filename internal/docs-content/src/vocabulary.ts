@@ -129,13 +129,25 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
 };
 
 /**
+ * One file of an example's code as a page shows it.
+ */
+export interface ExampleFile {
+  readonly code: string;
+  /** The file's path inside the example's folder, such as `main.ts` or `composition/bootstrap.ts`. */
+  readonly path: string;
+}
+
+/**
  * Props the compiler adds to a tag at build time; a page never writes them.
  */
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
   ComponentSource: { code: string; path: string };
-  /** `path` is the example's folder and `readme` its walkthrough, both from the repository root. */
-  Example: { code: string; output: string; path: string; readme?: string | undefined };
+  /**
+   * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
+   * from the repository root.
+   */
+  Example: { files: ReadonlyArray<ExampleFile>; output: string; path: string; readme?: string | undefined };
 }
 
 /**

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { runCapture } from "#capture";
-import { listExamples, nodeExamples, readCapturedExample, runExample } from "#node-examples";
+import { listExampleFiles, listExamples, nodeExamples, readCapturedExample, runExample } from "#node-examples";
 import { writeRepoFixture } from "#tests/support/repo-fixture";
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -64,8 +64,36 @@ describe("nodeExamples", () => {
   });
 });
 
+describe("listExampleFiles", () => {
+  it("lists the entry first, then each folder's own files before its subfolders, and no files that are not code", () => {
+    const fixture = writeRepoFixture({
+      "21-shop/README.md": "",
+      "21-shop/a-first.ts": "",
+      "21-shop/composition/modules/app-module.ts": "",
+      "21-shop/composition/bootstrap.ts": "",
+      "21-shop/domain/Order.ts": "",
+      "21-shop/domain/money.ts": "",
+      "21-shop/main.ts": "",
+      "21-shop/output.txt": "",
+    });
+
+    try {
+      expect(listExampleFiles(path.join(fixture.root, "21-shop"))).toEqual([
+        "main.ts",
+        "a-first.ts",
+        "composition/bootstrap.ts",
+        "composition/modules/app-module.ts",
+        "domain/Order.ts",
+        "domain/money.ts",
+      ]);
+    } finally {
+      fixture.remove();
+    }
+  });
+});
+
 describe("readCapturedExample", () => {
-  it("reads the entry and its output, naming the entry from the display root", () => {
+  it("reads the entry and its output, naming the folder from the display root", () => {
     const fixture = writeRepoFixture({
       "examples/01-hello/main.ts": 'console.log("hi");\n',
       "examples/01-hello/output.txt": "hi\n",
@@ -73,10 +101,27 @@ describe("readCapturedExample", () => {
 
     try {
       expect(readCapturedExample(path.join(fixture.root, "examples"), "01-hello", fixture.root)).toEqual({
+        files: [{ path: "main.ts", source: 'console.log("hi");\n' }],
+        folder: "examples/01-hello",
         output: "hi\n",
-        source: 'console.log("hi");\n',
-        sourcePath: "examples/01-hello/main.ts",
       });
+    } finally {
+      fixture.remove();
+    }
+  });
+
+  it("reads every code file of an example that spans folders, the entry first", () => {
+    const fixture = writeRepoFixture({
+      "examples/02-app/composition/bootstrap.ts": "export async function bootstrap() {}\n",
+      "examples/02-app/main.ts": 'import { bootstrap } from "./composition/bootstrap";\n',
+      "examples/02-app/output.txt": "\n",
+    });
+
+    try {
+      expect(readCapturedExample(path.join(fixture.root, "examples"), "02-app", fixture.root).files).toEqual([
+        { path: "main.ts", source: 'import { bootstrap } from "./composition/bootstrap";\n' },
+        { path: "composition/bootstrap.ts", source: "export async function bootstrap() {}\n" },
+      ]);
     } finally {
       fixture.remove();
     }

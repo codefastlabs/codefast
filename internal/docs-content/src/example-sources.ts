@@ -4,12 +4,15 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { readCapturedExample } from "@internal/docs-capture/node-examples";
+import type { Program } from "estree";
+import { valueToEstree } from "estree-util-value-to-estree";
 import type { Code, Root } from "mdast";
-import type { MdxJsxFlowElement } from "mdast-util-mdx";
+import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
 import { stringProp } from "#literal-props";
+import type { ExampleFile } from "#vocabulary";
 
 /**
  * The language example sources are fenced and highlighted as.
@@ -29,10 +32,11 @@ export interface ExampleSourcesOptions {
 }
 
 /**
- * An example as a page shows it: the code (whole, or one region) and the output captured beside it.
+ * An example as a page shows it: its code files (the entry whole or one region of it) and the output captured beside it.
  */
 export interface ShownExample {
-  readonly code: string;
+  /** The entry first, then the example's other code files. */
+  readonly files: ReadonlyArray<ExampleFile>;
   readonly output: string;
   /** The example's folder, relative to the display root. */
   readonly path: string;
@@ -42,7 +46,8 @@ export interface ShownExample {
 }
 
 /**
- * Reads an example and, when `region` is given, the lines between its `// #region <name>` and `// #endregion` markers.
+ * Reads an example's code files and output; with `region`, the entry shows only the lines between its
+ * `// #region <name>` and `// #endregion` markers, and every other file is shown whole.
  *
  * @throws Error when the example, its captured output or the region is missing.
  */
@@ -51,10 +56,13 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
   const readmeFile = path.join(examplesDir, name, "README.md");
 
   return {
-    code: region === undefined ? stripRegionMarkers(captured.source) : regionOf(captured.source, region, name),
+    files: captured.files.map((file, index) => ({
+      code: index === 0 && region !== undefined ? regionOf(file.source, region, name) : stripRegionMarkers(file.source),
+      path: file.path,
+    })),
     // The console helper opens with a blank line before its banner; a page starts the output at the banner.
     output: captured.output.replace(/^\n+/, "").trimEnd(),
-    path: path.dirname(captured.sourcePath),
+    path: captured.folder,
     readme: existsSync(readmeFile) ? path.relative(displayRoot, readmeFile).split(path.sep).join("/") : undefined,
     region,
   };
@@ -92,10 +100,11 @@ function regionOf(source: string, region: string, name: string): string {
 }
 
 /**
- * Adds each `<Example>`'s code, output and paths as props, and a fenced child that Shiki highlights.
+ * Adds each `<Example>`'s files, output and paths as props, and one fenced child per file, in the same order, that
+ * Shiki highlights.
  *
  * @remarks
- * Runs after the guard, so the shown code is always the checked file and the output always the committed capture.
+ * Runs after the guard, so the shown code is always the checked files and the output always the committed capture.
  */
 export function remarkExampleSources(options: ExampleSourcesOptions) {
   return (tree: Root, file: VFile): void => {
@@ -109,8 +118,9 @@ export function remarkExampleSources(options: ExampleSourcesOptions) {
 
       options.onDependency?.(path.join(options.examplesDir, name), file.path);
 
+      element.attributes.push(expressionAttribute("files", shown.files));
+
       for (const [prop, value] of Object.entries({
-        code: shown.code,
         output: shown.output,
         path: shown.path,
         readme: shown.readme,
@@ -120,9 +130,29 @@ export function remarkExampleSources(options: ExampleSourcesOptions) {
         }
       }
 
-      const fence: Code = { lang: EXAMPLE_SOURCE_LANG, meta: null, type: "code", value: shown.code };
-
-      element.children = [fence];
+      element.children = shown.files.map((shownFile): Code => ({
+        lang: EXAMPLE_SOURCE_LANG,
+        meta: null,
+        type: "code",
+        value: shownFile.code,
+      }));
     });
+  };
+}
+
+/**
+ * A JSX attribute whose value is a JSON-like literal, written as the expression MDX compiles it from.
+ */
+function expressionAttribute(name: string, value: unknown): MdxJsxAttribute {
+  const program: Program = {
+    body: [{ expression: valueToEstree(value), type: "ExpressionStatement" }],
+    sourceType: "module",
+    type: "Program",
+  };
+
+  return {
+    name,
+    type: "mdxJsxAttribute",
+    value: { data: { estree: program }, type: "mdxJsxAttributeValueExpression", value: JSON.stringify(value) },
   };
 }
