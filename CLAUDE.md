@@ -44,7 +44,7 @@ pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
 pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
-pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip and the bench checks
+pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip, bench, audits, exports
 ```
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
@@ -92,7 +92,8 @@ matching rule explicitly when working from search output) and reload after `/com
 Workflow helpers in `.claude/`:
 
 - **Hooks** ([settings.json](.claude/settings.json)): `PostToolUse` formats edited files with `oxfmt`; `PreToolUse`
-  gates `git commit` on `codefast audit` and `codefast exports:generate --check`.
+  reminds a `git commit` that touches `packages/*/src/` of a changeset. The audits and the exports check gate nothing
+  locally: they run after a fresh build in `pnpm verify` and in CI.
 - **Agents** (`.claude/agents/`): read-only `auditor`, `researcher` (writes only `docs/research/`) plus lane specialists
   (`di-dev`, `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),

@@ -58,7 +58,7 @@
     "test:type": "turbo run test:type",
     "test:unit": "turbo run test:unit",
     "test:watch": "turbo run test:watch",
-    "verify": "pnpm build:packages && turbo run lint:fix && turbo run format && turbo run check-types test:coverage knip docs-capture:check bench:check",
+    "verify": "pnpm build:packages && turbo run lint:fix && turbo run format && turbo run check-types test:coverage knip docs-capture:check bench:check && pnpm cli:audit && pnpm cli:exports:generate --check",
     "version-packages": "changeset version && pnpm run codefast since:stamp",
     "web:build": "turbo run build --filter=@apps/web",
     "web:dev": "turbo run dev --filter=@apps/web",

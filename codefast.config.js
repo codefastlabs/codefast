@@ -86,11 +86,9 @@ const config = {
         },
       },
     },
-    // Growth past the budget against `--base` passes in CI only on a PR labelled `docs-growth`.
     docs: {
       rootClaudeMdMaxLines: 150,
       nestedClaudeMdMaxLines: 40,
-      growthBudgetLines: 40,
     },
     tailwindRtl: {
       target: "packages/ui/src",

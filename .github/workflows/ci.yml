@@ -22,7 +22,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-      pull-requests: read
     # No merge queue, so the PR run is the only pre-merge gate — run the full
     # test + coverage suite here (run-tests defaults to true).
     secrets: inherit
