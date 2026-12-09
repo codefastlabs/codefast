@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  // vitest.config.ts loads the package-metadata plugin, whose `#` imports resolve to this package's own dist/ when Node
+  // loads the config; without its own build first, a dependent's ^build can empty dist/ while the config loads.
+  "tasks": {
+    "test": { "dependsOn": ["^build", "build"] },
+    "test:coverage": { "dependsOn": ["^build", "build"] },
+    "test:e2e": { "dependsOn": ["^build", "build"] },
+    "test:integration": { "dependsOn": ["^build", "build"] },
+    "test:type": { "dependsOn": ["^build", "build"] },
+    "test:unit": { "dependsOn": ["^build", "build"] }
+  }
+}
