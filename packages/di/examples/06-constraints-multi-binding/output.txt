@@ -1,0 +1,22 @@
+
+▸ Named bindings
+[console] hello from console
+[file] writing: hello from file
+
+▸ Tagged bindings
+  s3Storage.provider: s3
+  localStorage.provider: local
+
+▸ Constraint-based (parent-aware)
+[console] OrderService initialized (logger: console)
+[console] creating order ORD-1
+[S3] wrote order:ORD-1
+[file] writing: PaymentService initialized (logger: file)
+[file] writing: processing payment for ORD-1
+[Local] wrote payment:ORD-1
+
+▸ Multi-binding
+Resolved 3 handlers
+[LogHandler] order.created
+[MetricsHandler] recording: order.created
+[AlertHandler] ALERT: order.created

@@ -1,0 +1,23 @@
+[console] Sending "Hello" to alice@example.com via smtp.example.com
+  toAlias — same instance: true
+[console] [development] system ready
+
+▸ All plugins
+  Count: 3
+[LogPlugin] running
+[MetricsPlugin] running
+[AuditPlugin] running
+
+▸ After unbinding MetricsPlugin
+  Count: 2
+[LogPlugin] running
+[AuditPlugin] running
+
+▸ After unbinding LogPlugin
+  Count: 1
+[AuditPlugin] running
+
+▸ rebind: swap logger
+[console] before rebind
+[file] after rebind
+  Different instance after rebind: true

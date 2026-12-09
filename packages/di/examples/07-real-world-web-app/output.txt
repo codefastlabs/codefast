@@ -1,0 +1,16 @@
+[DB] connected: postgres://localhost/app
+[Server] container validated, ready to serve
+
+→ GET /profile [req-001]
+  [DB] SELECT * FROM users WHERE id = $1 (1 params)
+  [DB] SELECT * FROM users WHERE id = $1 (1 params)
+← 200 (10ms) [req-001]
+Response 1: {"status":200,"body":{"user":{"id":"42","email":"user42@example.com","role":"user"}}}
+→ GET /profile [req-002]
+← 401 (0ms) [req-002]
+Response 2: {"status":401,"body":{"error":"Unauthorized"}}
+
+DOT graph (20 lines, paste at graphviz.org)
+[DB] disconnected
+
+[Server] gracefully shut down
