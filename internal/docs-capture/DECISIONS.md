@@ -48,3 +48,15 @@ descriptor for stdout and stderr, and writes `output.txt` beside it.
 
 **Consequences.** A new reference is one more target in `src/targets.ts`; the runner, the check and the report stay as
 they are. Examples run against workspace source, so capturing needs no build.
+
+## The check is never cached
+
+**Status:** Accepted
+
+**Context.** `docs-capture:check` runs examples from across the repository, and their output depends on the packages
+they import, so no input list of the task's own could be complete. The root `turbo.json` is read as plain JSON by other
+tests, so the reason cannot live there as a comment.
+
+**Decision.** The root `turbo.json` sets `cache: false` on `docs-capture:check`.
+
+**Consequences.** Every `pnpm check` reruns every example, twice.
