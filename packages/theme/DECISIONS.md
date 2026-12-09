@@ -74,6 +74,28 @@ is, so the move keeps the lifetime there; only a cookie set by a same-origin ser
 is the app's job. Because a deleted cookie falls back to the provider's `appearance` prop, that fallback stays
 `automatic` with cookie storage.
 
+## The context carries a store that never changes
+
+**Status:** Accepted
+
+**Context.** The provider kept the appearance in React state and put it in its context value. The value changed right
+after hydration whenever the visitor differed from what the server rendered: a stored preference, or an OS color scheme
+other than the default under `automatic`. React then client-renders every Suspense boundary still dehydrated beneath the
+provider, so a lazily hydrated island loses its server HTML until it opens, and a consumer that renders the preference
+fails hydration.
+
+**Decision.** The context carries an `AppearanceStore` (`subscribe`, `getSnapshot`, `getServerSnapshot`) that the
+provider creates once and never replaces. `useAppearance` reads it through `useSyncExternalStore`. The server snapshot
+is what the server rendered (the `appearance` prop, `automatic` resolved to `DEFAULT_COLOR_SCHEME`), so hydration
+matches; React then moves each consumer to the client state, which is read from the storage the pre-paint script read.
+The store also writes `<html>`, persists optimistically with last-write-wins, and follows the OS, other tabs and the
+shared cookie.
+
+**Consequences.** A change re-renders only the components that call `useAppearance`, and no update reaches the tree
+under the provider. A consumer renders the server's default during hydration and the visitor's value just after, so
+preference-dependent markup needs no mounted flag. Updates are synchronous rather than transitions. `AppearanceContext`
+now carries a store, so a custom provider or a test passes one; the state type is `AppearanceState`.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

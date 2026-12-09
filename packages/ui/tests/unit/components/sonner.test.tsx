@@ -1,15 +1,35 @@
-import type { AppearanceContextValue, ColorScheme } from "@codefast/theme";
+import type { AppearanceState, AppearanceStore, ColorScheme } from "@codefast/theme";
 import { AppearanceContext } from "@codefast/theme/appearance-context";
 import { act, render, screen } from "@testing-library/react";
 
 import { toast, Toaster } from "#components/sonner";
 
-function appearanceWith(colorScheme: ColorScheme): AppearanceContextValue {
-  return {
+/** A store whose color scheme the test sets, standing in for `AppearanceProvider`. */
+function appearanceStore(colorScheme: ColorScheme): AppearanceStore & { setColorScheme: (next: ColorScheme) => void } {
+  const listeners = new Set<() => void>();
+  let state: AppearanceState = {
     appearance: "automatic",
     colorScheme,
     isPending: false,
     setAppearance: async () => {},
+  };
+
+  return {
+    getServerSnapshot: () => state,
+    getSnapshot: () => state,
+    setColorScheme: (next) => {
+      state = { ...state, colorScheme: next };
+      listeners.forEach((listener) => {
+        listener();
+      });
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }
 
@@ -32,7 +52,7 @@ describe("toaster", () => {
     "renders toasts in the %s color scheme from @codefast/theme",
     async (scheme) => {
       const { container } = render(
-        <AppearanceContext value={appearanceWith(scheme)}>
+        <AppearanceContext value={appearanceStore(scheme)}>
           <Toaster />
         </AppearanceContext>,
       );
@@ -47,8 +67,9 @@ describe("toaster", () => {
   );
 
   test("follows a color scheme change without remounting", async () => {
-    const { container, rerender } = render(
-      <AppearanceContext value={appearanceWith("light")}>
+    const store = appearanceStore("light");
+    const { container } = render(
+      <AppearanceContext value={store}>
         <Toaster />
       </AppearanceContext>,
     );
@@ -59,11 +80,9 @@ describe("toaster", () => {
     await screen.findByText("Saved");
     expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "light");
 
-    rerender(
-      <AppearanceContext value={appearanceWith("dark")}>
-        <Toaster />
-      </AppearanceContext>,
-    );
+    act(() => {
+      store.setColorScheme("dark");
+    });
 
     expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "dark");
   });

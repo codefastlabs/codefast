@@ -119,8 +119,10 @@ job (the tag's own config/enhanced measurement handles them). If the tag/queue i
 ### Withdrawal
 
 Consent Mode stops using Google's cookies once denied but never removes them. On analytics withdrawal the implementation
-MUST expire `_ga` and every `_ga_*` cookie, on `path=/` for both the host and its parent-domain variant (the tag sets
-its cookie on the broadest domain it can reach). Deleting the visitor's data held by GA4 is delegated to the platform
+MUST expire `_ga` and every `_ga_*` cookie on `path=/`, host-only and at every domain level of the host up to its
+top-level label: the tag writes on the registrable domain (`hub.example.com` → `example.com`), which only a
+public-suffix list can name. Every write MUST be an expiry, so the levels the browser refuses — a public suffix, an IP
+address's parents — never hold a cookie. Deleting the visitor's data held by GA4 is delegated to the platform
 ([GA4 deletion](spec-data-subject-rights.md#ga4-deletion-delegation)).
 
 ## Advertising platforms
@@ -152,8 +154,9 @@ drives `{ad_personalization:"denied", ad_storage:"denied", ad_user_data:"denied"
 **V4 — GA4 name guard.** `"newsletter_signup"` sent; `"9lives"`, `"has-dash"`, and a 41-char name → warned and skipped,
 nothing sent.
 
-**V5 — cookie cleanup.** Cookies `_ga`, `_ga_ABC123`, `_gcl_au` present; withdrawal expires `_ga` and `_ga_ABC123` (both
-domain variants) and leaves `_gcl_au` untouched.
+**V5 — cookie cleanup.** Cookies `_ga`, `_ga_ABC123`, `_gcl_au` present; withdrawal expires `_ga` and `_ga_ABC123`
+(host-only and at every domain level, so on `hub.example.com` the `example.com` copies go too) and leaves `_gcl_au`
+untouched.
 
 **V6 — ad transmission** ([transmission rule](spec-advertising.md#transmission-and-limited-data-use)).
 `{ads:false, analytics:true}` with LDU substitution off → no transmission (LDU on); with it on → transmits under LDU.
