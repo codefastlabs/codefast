@@ -1,3 +1,4 @@
+import { Badge } from "@codefast/ui/badge";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
 import { use } from "react";
@@ -60,6 +61,17 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
               )}
               <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
               <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
+              {page.apis === undefined ? null : (
+                <ul aria-label="Concepts" className="flex flex-wrap gap-1.5">
+                  {page.apis.map((api) => (
+                    <li key={api}>
+                      <Badge className="font-mono" variant="outline">
+                        {api}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </header>
             <div
               className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5"

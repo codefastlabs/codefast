@@ -22,9 +22,32 @@ function kindOf(url: string): KindLabels | undefined {
 }
 
 /**
- * The label above a page's title: its singular kind ("How-to guide"), else the folder it sits in.
+ * An example page's number: the digits its file name starts with (`22-per-request-scope` → `22`).
+ */
+export function exampleNumber(url: string): string | undefined {
+  return url.startsWith("/examples/") ? /^(\d+)-/.exec(url.split("/").at(-1) ?? "")?.[1] : undefined;
+}
+
+/**
+ * How lists name a page: an example's number before its title ("22 Per-request scope"), else the title.
+ */
+export function pageLabel(page: { readonly title: string; readonly url: string }): string {
+  const number = exampleNumber(page.url);
+
+  return number === undefined ? page.title : `${number} ${page.title}`;
+}
+
+/**
+ * The label above a page's title: "Example 22 · Lifecycle" for an example, its singular kind ("How-to guide") for a
+ * guide, else the folder it sits in.
  */
 export function pageEyebrow(url: string, section: ReadonlyArray<string>): string | undefined {
+  const number = exampleNumber(url);
+
+  if (number !== undefined) {
+    return section.length > 1 ? `Example ${number} · ${section.at(-1) ?? ""}` : `Example ${number}`;
+  }
+
   return kindOf(url)?.eyebrow ?? section.at(-1);
 }
 

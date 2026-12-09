@@ -23,6 +23,13 @@ export default defineConfig({
       name: "docs-content-stubs",
       resolveId: (id) => (id.startsWith("virtual:docs-content/") ? `\0${id}` : undefined),
     },
+    // So are the docs-api plugin's; a site without an API outline serves these same empty ones.
+    {
+      load: (id) =>
+        id.startsWith("\0virtual:docs-api/") ? "export const apiIndex = null; export const apiPages = {};" : undefined,
+      name: "docs-api-stubs",
+      resolveId: (id) => (id.startsWith("virtual:docs-api/") ? `\0${id}` : undefined),
+    },
   ],
   // jsdom tests resolve through the client pipeline, so `#` is gated on the
   // `source` condition here (not `ssr.resolve`) to run against `src`, not `dist`.

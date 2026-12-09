@@ -3,6 +3,9 @@ import { Link, useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
+import { API_PATH, apiPageList } from "#api-loader";
+import { pageLabel } from "#page-kind";
+
 const LINK_CLASS =
   "flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground max-lg:min-h-11";
 
@@ -30,7 +33,7 @@ function groupsOf(nodes: ReadonlyArray<NavNode>): Array<NavGroup> {
 
   for (const node of nodes) {
     if (node.type === "page") {
-      loose.push({ title: node.title, url: node.url });
+      loose.push({ title: pageLabel(node), url: node.url });
     } else {
       const [own, ...nested] = groupsOf(node.children);
       const links = own?.title === undefined ? (own?.links ?? []) : [];
@@ -67,6 +70,25 @@ export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string): Array
 }
 
 /**
+ * The API tab's groups: the overview, then each category's pages in outline order.
+ */
+export function apiNavGroups(): Array<NavGroup> {
+  const groups: Array<NavGroup> = [{ links: [{ title: "API overview", url: API_PATH }] }];
+
+  for (const page of apiPageList()) {
+    const last = groups.at(-1);
+
+    if (last?.title === page.category) {
+      groups[groups.length - 1] = { ...last, links: [...last.links, { title: page.title, url: page.url }] };
+    } else {
+      groups.push({ links: [{ title: page.title, url: page.url }], title: page.category });
+    }
+  }
+
+  return groups;
+}
+
+/**
  * Props for {@link DocsNav}.
  */
 export interface DocsNavProps {
@@ -81,7 +103,8 @@ export interface DocsNavProps {
  */
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();
-  const groups = navGroups(manifest.tree, pathname);
+  const inApi = pathname === API_PATH || pathname.startsWith(`${API_PATH}/`);
+  const groups = inApi ? apiNavGroups() : navGroups(manifest.tree, pathname);
 
   if (groups.length === 0) {
     return null;

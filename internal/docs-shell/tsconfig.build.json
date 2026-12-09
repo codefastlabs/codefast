@@ -2,8 +2,9 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": ["./tsconfig.json", "@codefast/typescript-config/library-build.json"],
   "compilerOptions": {
-    // `node/` runs in the site build; the components read Vite's `import.meta.env` and the docs-content virtual modules.
-    "types": ["node", "vite/client", "@internal/docs-content/client"],
+    // `node/` runs in the site build; the components read Vite's `import.meta.env` and the docs-content and docs-api
+    // virtual modules.
+    "types": ["node", "vite/client", "@internal/docs-content/client", "@internal/docs-api/client"],
     "rootDir": "./src"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "client.d.ts"],
