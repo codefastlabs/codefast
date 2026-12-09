@@ -4,7 +4,8 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 // Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
-// so a value import here would resolve to this package's dist/ and fail before it is built.
+// so a value import here would resolve to this package's dist/ and fail before it is built
+// (tests/unit/vitest-config.test.ts fails on one).
 import type { PackageId, PackageMetadata } from "#package-ids";
 
 /**
