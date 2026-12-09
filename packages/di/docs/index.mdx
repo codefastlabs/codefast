@@ -5,41 +5,50 @@ description:
   each service once, and resolve returns it fully wired.
 ---
 
-<InstallCommand package="@codefast/di" />
+<Hero>
+  <Action href="/guides/tutorials/first-container" label="Get started" variant="primary" />
+  <Action href="#start-from-what-you-are-building" label="Browse examples" />
+  <InstallCommand package="@codefast/di" />
+  <Requirements />
+  <Example name="01-basic-tokens" region="setup" />
+</Hero>
 
-Node.js 24.15 or later and TypeScript 7 or later, with standard decorators.
+<Section title="Start from what you are building" href="/examples" label="All examples">
+  Runnable examples, each type-checked in the repository, with its output captured beside it. Pick a way in:
 
-<Example name="01-basic-tokens" region="setup" />
+  <Paths>
+    <Path title="New to dependency injection" description="Short programs, one idea each.">
+      <PathPage href="/examples/basics/01-basic-tokens" />
+      <PathPage href="/examples/basics/02-decorators" />
+      <PathPage href="/examples/basics/03-scopes-and-child-containers" />
+      <PathPage href="/examples/basics/04-modules" />
+    </Path>
+    <Path title="A web server" description="One container for the process, one child per request.">
+      <PathPage href="/examples/lifecycle/22-per-request-scope" />
+      <PathPage href="/examples/lifecycle/05-async-lifecycle" />
+      <PathPage href="/examples/real-world/07-real-world-web-app" />
+    </Path>
+    <Path title="A large codebase" description="Ports and adapters, plugins, and finding out what is wired.">
+      <PathPage href="/examples/architecture/20-explicit-architecture" />
+      <PathPage href="/examples/real-world/10-plugin-architecture" />
+      <PathPage href="/examples/diagnostics/15-inspection-graph" />
+    </Path>
+  </Paths>
+</Section>
 
-## Start from what you are building
+<Section title="What it asks of you">
+  <FeatureGrid variant="list">
+    <Feature
+      title="A toolchain that lowers standard decorators"
+      description="tsx as it is; esbuild with a target below `esnext`; Vite and Vitest through Babel. Without one, wire with `toResolved` and modules, which need no decorators."
+    />
+    <Feature
+      title="The Node.js and TypeScript floors"
+      description="The ones every `@codefast/*` package shares, listed under the install command."
+    />
+  </FeatureGrid>
+</Section>
 
-Runnable examples, each type-checked in the repository, with its output captured beside it. Three ways in:
-
-<FeatureGrid>
-  <Feature
-    title="Your first container"
-    description="Tokens, the binding strategies and the three scopes, in one program."
-    href="/guides/tutorials/first-container"
-  />
-  <Feature
-    title="A request handler"
-    description="One child container per request, disposed with await using."
-    href="/examples/lifecycle/22-per-request-scope"
-  />
-  <Feature
-    title="A whole web app"
-    description="Async infrastructure modules, a middleware pipeline, validation and shutdown."
-    href="/examples/real-world/07-real-world-web-app"
-  />
-</FeatureGrid>
-
-## What it asks of you
-
-- **A toolchain that lowers standard decorators.** tsx as it is; esbuild with a target below `esnext`; Vite and Vitest
-  through Babel. Without one, wire with `toResolved` and modules, which need no decorators.
-- **Node.js 24.15 and TypeScript 7.** The floors every `@codefast/*` package shares.
-
-## Reference
-
-The [API reference](/api) lists every export with its signature and TSDoc: the container, the binding chain, decorators,
-introspection and the error classes. It is generated from the package's `dist/` when the site is built.
+<Section title="Reference">
+  <Reference description="Every export, with its signature and TSDoc: the container, the binding chain, decorators, introspection and the error classes." />
+</Section>

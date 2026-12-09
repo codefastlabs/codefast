@@ -1,0 +1,88 @@
+---
+title: Brand
+description: The mark, the lockups and the colors behind every Codefast site. Downloads are at the end of the page.
+---
+
+<Section title="Mark">
+  <MarkSpecimen />
+
+  <FeatureGrid variant="list">
+    <Feature
+      title="Four tiles."
+      description="Each is cut at a quarter of its side, the ratio the components use for their corners."
+    />
+    <Feature title="One lead." description="The first tile carries the brand; the others are ink, two at the same strength and the last fainter." />
+    <Feature
+      title="Leave the color marks as drawn."
+      description="Never recolor, outline or rotate them. Where only one ink is allowed, use the mono mark."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Lockups">
+  <MarkSpecimen variant="lockup" />
+</Section>
+
+<Section title="Colors">
+  The mark and the interface use two different blues on purpose. The interface's primary is a step darker, so text on it
+  and links on white both meet the WCAG AA contrast ratio.
+
+### The mark
+
+<MarkColors />
+
+### The interface
+
+  <ThemeTokens>
+    <ThemeToken name="primary" role="Actions, links, checked controls" />
+    <ThemeToken name="background" role="Page" />
+    <ThemeToken name="foreground" role="Text" />
+    <ThemeToken name="muted-foreground" role="Secondary text" />
+    <ThemeToken name="muted" role="Quiet fills" />
+    <ThemeToken name="border" role="Hairlines" />
+  </ThemeTokens>
+</Section>
+
+<Section title="Type">
+  <TypeSpecimen family="Inter Variable">
+    One family for headings and text. Interfaces set copy at the small text size; weight, not size, separates a label
+    from body text.
+  </TypeSpecimen>
+</Section>
+
+<Section title="Downloads">
+  <Downloads>
+    <Download file="/brand/mark.svg" label="Mark, light" note="Sky 600 lead, Neutral 900 ink. For light backgrounds." />
+    <Download
+      file="/brand/mark-dark.svg"
+      label="Mark, dark"
+      note="Sky 400 lead, Neutral 50 ink. For dark backgrounds."
+    />
+    <Download
+      file="/brand/mark-mono.svg"
+      label="Mark, mono"
+      note="One ink through currentColor, for places that allow only one color."
+    />
+    <Download
+      file="/brand/lockup-horizontal.png"
+      label="Lockup, horizontal"
+      note="Mark beside the wordmark, for light backgrounds."
+    />
+    <Download
+      file="/brand/lockup-horizontal-dark.png"
+      label="Lockup, horizontal, dark"
+      note="The same lockup for dark backgrounds."
+    />
+    <Download
+      file="/brand/lockup-stacked.png"
+      label="Lockup, stacked"
+      note="Mark above the wordmark, for light backgrounds."
+    />
+    <Download
+      file="/brand/lockup-stacked-dark.png"
+      label="Lockup, stacked, dark"
+      note="The same lockup for dark backgrounds."
+    />
+    <Download file="/icon-512.png" label="App icon" note="The mark as a square app icon." />
+  </Downloads>
+</Section>
