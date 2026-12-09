@@ -151,6 +151,7 @@ class AlertEventHandler implements EventHandler {
 
 // ── Container setup ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region bindings
 const namedContainer = Container.create();
 
 // Named loggers
@@ -180,6 +181,7 @@ appContainer.bind(PaymentServiceToken).to(PaymentProcessor).singleton();
 appContainer.bind(EventHandlerToken).whenNamed("log").to(LogEventHandler);
 appContainer.bind(EventHandlerToken).whenNamed("metrics").to(MetricsEventHandler);
 appContainer.bind(EventHandlerToken).whenNamed("alert").to(AlertEventHandler);
+// #endregion
 
 // ── Usage ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

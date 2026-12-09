@@ -85,6 +85,7 @@ item("events counted by metrics", container.resolve(MetricsToken).total);
 item("large transfers flagged by fraud", container.resolve(FraudEngineToken).flagged);
 item("compliance ledger", container.resolve(ComplianceToken).movements);
 
+// #region swap-adapters
 section("Per-request scope — one correlation id per request, for later investigation");
 const request1 = container.createChild();
 const request2 = container.createChild();
@@ -100,6 +101,7 @@ replay.rebind(ClockToken).toConstantValue(new FixedClock(new Date("2029-08-14T01
 replay.rebind(IdGeneratorToken).toConstantValue({ next: () => toAccountId("acc-replay-1") });
 item("id minted by the stubbed generator", replay.resolve(BankingControllerToken).open("Replay", "USD"));
 ok("the same use cases ran against a frozen clock — zero domain changes");
+// #endregion
 
 section("The dependency rule, made visible");
 step("The domain ring never imports @codefast/di, even though the outer rings are decorated. Prove it:");

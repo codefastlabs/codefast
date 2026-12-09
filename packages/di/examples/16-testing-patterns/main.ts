@@ -305,6 +305,7 @@ await test("payment failure causes placeOrder to throw", async () => {
 
 section("Pattern C: child container override");
 
+// #region child-override
 // Production container — built once, never touched by tests.
 const productionContainer = Container.fromModules(CoreModule);
 
@@ -328,6 +329,7 @@ await test("child container shadows PaymentGateway without mutating parent", asy
   const parentBindings = lookupBindings(productionContainer, PaymentGatewayToken);
   assert(parentBindings[0]?.kind === "class", "parent still holds real class binding");
 });
+// #endregion
 
 await test("two independent child containers do not share state", async () => {
   const childAPayment = new StubPaymentGateway();

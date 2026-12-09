@@ -97,6 +97,7 @@ const InfrastructureModule = Module.createAsync("async-lifecycle:Infra", async (
   builder.bind(ConfigToken).toConstantValue(config);
 });
 
+// #region database
 const DatabaseModule = Module.create("async-lifecycle:Database", (builder) => {
   // toDynamicAsync: async factory with access to ResolutionContext
   builder
@@ -116,6 +117,7 @@ const DatabaseModule = Module.create("async-lifecycle:Database", (builder) => {
       await database.disconnect();
     });
 });
+// #endregion
 
 const CacheModule = Module.create("async-lifecycle:Cache", (builder) => {
   builder

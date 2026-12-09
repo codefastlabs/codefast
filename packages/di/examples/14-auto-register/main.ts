@@ -224,6 +224,7 @@ class EmailNotificationService implements NotificationService {
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region bootstrap
 const container = Container.create();
 
 // Bind the stable infrastructure values that auto-register cannot produce
@@ -249,6 +250,7 @@ container.bind(OrderRepositoryToken).to(SqlOrderRepository).singleton();
 container.bind(UserServiceToken).to(UserManager).singleton();
 container.bind(OrderServiceToken).to(OrderProcessor).singleton();
 container.bind(NotificationServiceToken).to(EmailNotificationService).singleton();
+// #endregion
 
 // ── Usage ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

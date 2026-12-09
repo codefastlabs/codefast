@@ -599,6 +599,7 @@ const RedisModule = Module.createAsync("production-microservice:Redis", async (b
     });
 });
 
+// #region worker-module
 const WorkerModule = Module.createAsync("production-microservice:Worker", async (builder) => {
   builder.import(ConfigModule);
 
@@ -623,6 +624,7 @@ const WorkerModule = Module.createAsync("production-microservice:Worker", async 
       await worker.stop();
     });
 });
+// #endregion
 
 const MetricsModule = Module.create("production-microservice:Metrics", (builder) => {
   builder

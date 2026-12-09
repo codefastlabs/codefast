@@ -1,0 +1,4 @@
+{
+  "title": "Decorators and metadata",
+  "pages": ["14-auto-register", "18-ambient-container", "19-custom-metadata-reader"]
+}

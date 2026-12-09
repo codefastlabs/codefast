@@ -1,0 +1,43 @@
+---
+title: Advanced bindings
+description: Factories with typed dependency lists, aliases, removing one binding by its id, and replacing a binding.
+apis:
+  - toResolved
+  - toAlias
+  - BindingIdentifier
+  - unbind
+  - rebind
+---
+
+## What it shows
+
+`toResolved` takes a factory and a tuple of tokens; the container resolves the tokens and passes them to the factory as
+typed arguments, so the factory needs no context object. `toAlias` points one token at another, and resolving either
+returns the same instance. `@injectable` also accepts plain tokens in its dependency list, with `inject()` or
+`injectOptional()` only where an option is needed.
+
+When several bindings share a token, `.id()` returns a `BindingIdentifier` for one of them, and `unbind(id)` removes
+just that binding while `resolveAll` keeps returning the rest. `rebind` drops every binding of a token and returns a
+fresh builder, so the next resolve gets the replacement.
+
+## Run it
+
+From `packages/di`. The program sends a mail through a `toResolved` factory, checks the alias, removes plugins one at a
+time, then swaps a logger with `rebind`.
+
+<Example name="08-advanced-bindings" region="resolved-and-alias" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Constraints and multi-binding"
+    description="Several bindings on one token, told apart by name, tag or parent."
+    href="/examples/bindings/06-constraints-multi-binding"
+  />
+  <Feature
+    title="Decorators"
+    description="@injectable, inject() and injectOptional() on class constructors."
+    href="/examples/basics/02-decorators"
+  />
+</FeatureGrid>
