@@ -2,11 +2,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { ExampleFile, InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import { CheckIcon, FileCodeIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
-import { Children, useState } from "react";
+import { Children, use, useState } from "react";
 
 import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { githubBlobUrl } from "#github";
+import { HeroContext } from "#home-context";
 import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 import { BareCodeContext, CodeBlock } from "#tags/code-block";
@@ -194,6 +195,7 @@ function ExampleFiles({
  */
 export function Example({ children, files, name, output, path, readme, region }: ExampleProps): JSX.Element {
   const { config } = useSite();
+  const inHero = use(HeroContext);
   const [panel, setPanel] = useState<Panel>("output");
   const [selected, setSelected] = useState(0);
   const [status, setStatus] = useState("");
@@ -203,6 +205,36 @@ export function Example({ children, files, name, output, path, readme, region }:
   // Paths are shown from the package folder, where the run command is typed.
   const fromPackage = path.replace(/^packages\/[^/]+\//, "");
   const run = `npx tsx ${fromPackage}/main.ts`;
+  const caption = (
+    <span>
+      From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${file?.path ?? "main.ts"}`}</code>
+      {region === undefined || selected !== 0 ? null : (
+        <>
+          {" "}
+          · region <code className={CAPTION_CODE_CLASS}>{region}</code>
+        </>
+      )}
+    </span>
+  );
+
+  // In a hero the example is a quick look: its entry's code under the file name, with no run command or output.
+  if (inHero) {
+    return (
+      <div className="not-prose flex flex-col gap-2">
+        <figure className={CODE_FRAME_CLASS} data-slot="example">
+          <figcaption className={`${CODE_HEAD_CLASS} ps-4`}>
+            <span className="font-mono">{files[0]?.path ?? "main.ts"}</span>
+            <CopyButton text={files[0]?.code ?? ""} onStatus={setStatus} />
+          </figcaption>
+          <BareCodeContext value>{several ? Children.toArray(children)[0] : children}</BareCodeContext>
+          <output aria-live="polite" className="sr-only">
+            {status}
+          </output>
+        </figure>
+        <p className="text-xs text-muted-foreground">{caption}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="not-prose flex flex-col gap-5">
@@ -256,15 +288,7 @@ export function Example({ children, files, name, output, path, readme, region }:
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
         {panel === "code" ? (
-          <span>
-            From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${file?.path ?? "main.ts"}`}</code>
-            {region === undefined || selected !== 0 ? null : (
-              <>
-                {" "}
-                · region <code className={CAPTION_CODE_CLASS}>{region}</code>
-              </>
-            )}
-          </span>
+          caption
         ) : (
           <span>
             Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · {packageName} {config.version} ·

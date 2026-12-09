@@ -216,3 +216,54 @@ selected file.
 
 **Consequences.** Adding a file to an example adds it to its page with no change to the page. The tree is a departure
 from the board, which has no multi-file state; a board that draws one should replace this layout.
+
+## A home page is authored from layout tags over package facts
+
+**Status:** Accepted
+
+**Context.** The "HubHome", "HubBrand" and "DiHome" boards draw full-width home pages: a split hero, bordered sections,
+package cards, a dependency map, releases and a shared baseline. A page may take its copy only from its own `docs/`
+folder and its facts only from `package.json`, the changelog and release tags, so the shell cannot hard-code either.
+
+**Decision.** A home page is an MDX page made of layout tags: `Hero` (with `Action`, `LatestRelease` and one code
+child), `Section` (its first paragraph is the intro; a child tag may put an `intro` or a `headerEnd` in its header),
+`Paths`, `Reference`, `Requirements` and `Promo`. The package directory tags (`PackageGrid`, `PackageMap`,
+`ReleaseList`, `Baseline`) and the brand tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`, `TypeSpecimen`, `Downloads`)
+take no copy: they draw `virtual:docs-shell/packages`, which reads each package's `package.json`, the `**Breaking:**`
+marks of its current changelog entry and the date of its release tag. A package's group and whether it installs as a dev
+dependency live in `PACKAGE_SITES`. `HomePage` gives these tags the full-width home layout; `StandalonePage` (the hub's
+`/brand`) gives them a narrower page layout.
+
+**Consequences.** A release, a new package or a raised floor changes the hub with no edit to its pages. The data tags
+have no Markdown form, so `llms.txt` and "Copy page" carry the sections' headings and copy but not the drawn data.
+
+## Deviations from the hub and di home boards
+
+**Status:** Accepted
+
+**Context.** Comparing the hub, brand and di home pages with their boards found differences where the board carries
+hand-kept text or facts no source in the repository holds.
+
+**Decision.** The sites depart from the boards as follows.
+
+- **No counts or ranges in headings.** The hub's title does not count the packages, and its baseline section is "One
+  baseline", not "One 0.x baseline"; the version line is a baseline cell read from the packages' majors.
+- **Package map.** A box shows the package's version, not a hand-written role; the tooling strip names the tooling
+  packages without describing what each does.
+- **Package cards.** A package without a live site links to its folder on GitHub ("Package on GitHub").
+- **Releases.** The intro is computed from the newest release tag; the "Breaking" badge comes from the changelog.
+- **Requirements.** The di hero names the Node.js and TypeScript floors only; no `package.json` field holds browser
+  floors.
+- **di home.** It links no di-testing site, which is not live; "What it asks of you" states no figures; the hero example
+  is a region of `01-basic-tokens`, as the
+  [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) already record. Feature descriptions
+  may write inline code with backticks.
+- **Brand page.** Mark notes are a list with the title above its text; theme tokens show the `oklch()` values of
+  `@codefast/ui`'s sky theme, not palette names; a download's format is read from its file extension, so no size or
+  scale is named; the copy states no ratios, opacities or pixel sizes. Its assets are copies of `apps/web`'s until that
+  app is removed.
+- **Hub tabs.** The header lists Home and Brand; Privacy stays in the footer, which also links Brand.
+- **ui home.** Its install command and preview are wrapped in `Hero`, so every package home opens the same way.
+
+**Consequences.** Each item above is a known difference when the boards are compared with the sites; a change to the
+boards that removes one should remove it here.

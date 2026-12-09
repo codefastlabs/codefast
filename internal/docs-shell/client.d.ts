@@ -4,6 +4,19 @@
 /// <reference types="@internal/docs-api/client" />
 
 declare module "virtual:docs-shell/packages" {
-  /** Each published package's `package.json` description and version, keyed by its folder name. */
-  export const packages: Readonly<Record<string, { readonly description: string; readonly version: string }>>;
+  /** Each published package's `package.json` facts and current release, keyed by its folder name. */
+  export const packages: Readonly<
+    Record<
+      string,
+      {
+        readonly dependencies: ReadonlyArray<string>;
+        readonly description: string;
+        readonly license: string;
+        readonly node: string;
+        readonly peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>;
+        readonly release: { readonly breaking: boolean; readonly date?: string | undefined };
+        readonly version: string;
+      }
+    >
+  >;
 }

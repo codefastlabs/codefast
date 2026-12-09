@@ -48,6 +48,22 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("- **Plain** — No link.");
   });
 
+  it("writes a home page's sections as headings and drops the tags that only draw package data", () => {
+    const markdown = markdownOf(
+      [
+        '<Hero>\n  <Action href="/guides" label="Get started" />\n  <Requirements />\n</Hero>',
+        '<Section title="Packages">\n  Install only what you need.\n\n  <PackageGrid />\n</Section>',
+        '<FeatureGrid variant="list">\n  <Feature title="Tokens" description="Bind a `token` once." />\n</FeatureGrid>',
+      ].join("\n\n"),
+    );
+
+    expect(markdown).toContain("[Get started](/guides)");
+    expect(markdown).toContain("## Packages\n\nInstall only what you need.");
+    expect(markdown).toContain("- **Tokens** — Bind a `token` once.");
+    expect(markdown).not.toContain("PackageGrid");
+    expect(markdown).not.toContain("Requirements");
+  });
+
   it("writes each file of an example as its own fence, naming the path when there are several", () => {
     fixture = writeDocsFixture({
       "examples/01-one/main.ts": "const one = 1;\n",

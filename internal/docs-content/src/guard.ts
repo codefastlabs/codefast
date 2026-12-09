@@ -123,7 +123,8 @@ function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file:
     return file.fail(`<Example name="${String(props.name)}"> matches no example folder`, element, "docs-guard:example");
   }
 
-  if (typeof props.href === "string" && !options.pageUrls.has(pagePath(props.href))) {
+  // A path must open a page; an `Action` or `Promo` may also link a #fragment or another site.
+  if (typeof props.href === "string" && props.href.startsWith("/") && !options.pageUrls.has(pagePath(props.href))) {
     return file.fail(`<${name} href="${props.href}"> matches no page on this site`, element, "docs-guard:href");
   }
 

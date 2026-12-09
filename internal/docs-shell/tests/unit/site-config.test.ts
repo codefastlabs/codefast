@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { PACKAGE_ENTRIES, isTabCurrent, searchLabel, siteHref } from "#site-config";
+import { PACKAGE_ENTRIES, installCommand, isTabCurrent, searchLabel, siteHref } from "#site-config";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -64,5 +64,22 @@ describe("searchLabel", () => {
   it("names the site's own docs on a package site and every package on the hub", () => {
     expect(searchLabel("ui")).toBe("Search ui docs");
     expect(searchLabel("hub")).toBe("Search every package");
+  });
+});
+
+describe("installCommand", () => {
+  const peers = [
+    { name: "@codefast/theme", optional: false, range: "*" },
+    { name: "react", optional: false, range: ">=19.0.0" },
+    { name: "@types/react", optional: true, range: ">=19.0.0" },
+    { name: "typescript", optional: true, range: ">=7.0.0" },
+  ];
+
+  it("adds the required peers a project does not already have", () => {
+    expect(installCommand("ui", { peers }, false)).toBe("pnpm add @codefast/ui @codefast/theme");
+  });
+
+  it("installs a dev dependency alone", () => {
+    expect(installCommand("cli", { peers }, true)).toBe("pnpm add -D @codefast/cli");
   });
 });

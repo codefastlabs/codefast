@@ -1,6 +1,6 @@
 import { packages } from "virtual:docs-shell/packages";
 
-import type { PackageId } from "#package-ids";
+import type { PackageId, PackageMetadata } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
 
 /**
@@ -96,26 +96,91 @@ export const DAU_URL = "https://dau.codefastlabs.com";
 export const DAU_DESCRIPTION = "Vietnamese input for macOS";
 
 /**
- * The shell's own facts about each package site: its menu tile and whether it is deployed. Its description and version
- * come from the package's `package.json`, never from here.
+ * The groups the hub sorts packages into, in its filter's order.
  */
-const PACKAGE_SITES: Readonly<Record<PackageId, { readonly live: boolean; readonly monogram: string }>> = {
-  cli: { live: false, monogram: ">_" },
-  di: { live: true, monogram: "di" },
-  "di-testing": { live: false, monogram: "dt" },
-  theme: { live: false, monogram: "th" },
-  tracking: { live: false, monogram: "tr" },
-  tv: { live: false, monogram: "tv" },
-  "typescript-config": { live: false, monogram: "ts" },
-  ui: { live: true, monogram: "ui" },
+export const PACKAGE_GROUPS = ["Interface", "Architecture", "Analytics", "Tooling"] as const;
+
+/**
+ * A group of packages on the hub.
+ */
+export type PackageGroup = (typeof PACKAGE_GROUPS)[number];
+
+interface PackageSite {
+  /** Whether a project installs the package as a dev dependency. */
+  readonly dev: boolean;
+  readonly group: PackageGroup;
+  readonly live: boolean;
+  readonly monogram: string;
+}
+
+/**
+ * The shell's own facts about each package site: its menu tile, its group, how it is installed and whether it is
+ * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
+ */
+const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
+  cli: { dev: true, group: "Tooling", live: false, monogram: ">_" },
+  di: { dev: false, group: "Architecture", live: true, monogram: "di" },
+  "di-testing": { dev: true, group: "Architecture", live: false, monogram: "dt" },
+  theme: { dev: false, group: "Interface", live: false, monogram: "th" },
+  tracking: { dev: false, group: "Analytics", live: false, monogram: "tr" },
+  tv: { dev: false, group: "Interface", live: false, monogram: "tv" },
+  "typescript-config": { dev: true, group: "Tooling", live: false, monogram: "ts" },
+  ui: { dev: false, group: "Interface", live: true, monogram: "ui" },
 };
 
-function packageEntry(id: PackageId): SiteEntry {
+/**
+ * Everything the hub shows of one package: its `package.json` facts and current release, its group, and the command
+ * that installs it.
+ */
+export interface PackageFacts extends PackageMetadata {
+  readonly group: PackageGroup;
+  readonly id: PackageId;
+  /** `pnpm add` with the package and the peers a project adds by hand; `-D` for a dev dependency. */
+  readonly install: string;
+}
+
+/** Peers every React project already has, so an install command never lists them. */
+const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
+
+/**
+ * The command that installs a package: a dev dependency alone, since its peers are the project's own; anything else
+ * with its required peers, apart from React's.
+ */
+export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "peers">, dev: boolean): string {
+  const peers = dev ? [] : metadata.peers.filter((peer) => !peer.optional && !HOST_PEER.test(peer.name));
+
+  return ["pnpm add", ...(dev ? ["-D"] : []), `@codefast/${id}`, ...peers.map((peer) => peer.name)].join(" ");
+}
+
+function metadataOf(id: PackageId): PackageMetadata {
   const metadata = packages[id];
 
   if (metadata === undefined) {
     throw new Error(`No package.json metadata for "${id}"; is the docs-shell Vite plugin loaded?`);
   }
+
+  return metadata;
+}
+
+/**
+ * The hub's facts about one package.
+ */
+export function packageFacts(id: PackageId): PackageFacts {
+  const metadata = metadataOf(id);
+  const site = PACKAGE_SITES[id];
+
+  return { ...metadata, group: site.group, id, install: installCommand(id, metadata, site.dev) };
+}
+
+/**
+ * Every package's facts, in the switcher's order.
+ */
+export function allPackageFacts(): ReadonlyArray<PackageFacts> {
+  return PACKAGE_IDS.map(packageFacts);
+}
+
+function packageEntry(id: PackageId): SiteEntry {
+  const metadata = metadataOf(id);
 
   return {
     description: metadata.description,
