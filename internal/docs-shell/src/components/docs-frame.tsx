@@ -43,8 +43,10 @@ export function DocsFrame({ children, crumbs, editUrl, section, slug, toc }: Doc
           className="flex min-w-0 flex-1 justify-center px-4 pt-6 pb-12 md:px-12 md:pt-8 md:pb-18"
           data-page-slug={slug}
           data-pagefind-body=""
-          data-pagefind-meta={section === undefined ? `site:${config.id}` : `site:${config.id}, section:${section}`}
+          data-pagefind-meta={`site:${config.id}`}
         >
+          {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
+          {section === undefined ? null : <span data-pagefind-meta={`section:${section}`} hidden />}
           <div className="flex w-full max-w-[720px] min-w-0 flex-col gap-5">
             <div className="max-md:hidden" data-pagefind-ignore="">
               <DocsBreadcrumb page={crumbs} />
