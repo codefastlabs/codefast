@@ -11,6 +11,7 @@ import { defaultClientConditions } from "vite";
 import { packageMetadata } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { siteSources } from "#node/site-sources";
+import { PACKAGE_IDS } from "#package-ids";
 
 /**
  * Options for {@link docsSiteConfig}.
@@ -52,7 +53,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
               repoRoot: options.repoRoot,
             },
       ),
-      packageMetadata({ repoRoot: options.repoRoot }),
+      packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
         ...docsPrerender({ docsDir: options.docsDir }),

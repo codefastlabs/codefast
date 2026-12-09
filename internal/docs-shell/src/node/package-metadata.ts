@@ -3,8 +3,9 @@ import path from "node:path";
 
 import type { Plugin } from "vite";
 
+// Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
+// so a value import here would resolve to this package's dist/ and fail before it is built.
 import type { PackageId, PackageMetadata } from "#package-ids";
-import { PACKAGE_IDS } from "#package-ids";
 
 /**
  * The module the shell imports each package's description and version from.
@@ -18,10 +19,13 @@ function packageJsonPath(repoRoot: string, id: PackageId): string {
 }
 
 /**
- * Reads the description and version of every published package from its `package.json` under `repoRoot`.
+ * Reads the description and version of each package in `ids` from its `package.json` under `repoRoot`.
  */
-export function readPackageMetadata(repoRoot: string): Record<PackageId, PackageMetadata> {
-  const entries = PACKAGE_IDS.map((id): [PackageId, PackageMetadata] => {
+export function readPackageMetadata(
+  repoRoot: string,
+  ids: ReadonlyArray<PackageId>,
+): Record<PackageId, PackageMetadata> {
+  const entries = ids.map((id): [PackageId, PackageMetadata] => {
     const file = packageJsonPath(repoRoot, id);
     const json: unknown = JSON.parse(readFileSync(file, "utf8"));
     const fields: { description?: unknown; version?: unknown } = typeof json === "object" && json !== null ? json : {};
@@ -40,6 +44,8 @@ export function readPackageMetadata(repoRoot: string): Record<PackageId, Package
  * Options for {@link packageMetadata}.
  */
 export interface PackageMetadataOptions {
+  /** The packages to read, normally `PACKAGE_IDS`. */
+  readonly ids: ReadonlyArray<PackageId>;
   /** Absolute path of the repository root, which holds `packages/<id>/package.json`. */
   readonly repoRoot: string;
 }
@@ -55,11 +61,11 @@ export function packageMetadata(options: PackageMetadataOptions): Plugin {
         return undefined;
       }
 
-      for (const packageId of PACKAGE_IDS) {
+      for (const packageId of options.ids) {
         this.addWatchFile(packageJsonPath(options.repoRoot, packageId));
       }
 
-      return `export const packages = ${JSON.stringify(readPackageMetadata(options.repoRoot))};`;
+      return `export const packages = ${JSON.stringify(readPackageMetadata(options.repoRoot, options.ids))};`;
     },
     name: "docs-shell-package-metadata",
     resolveId(id) {

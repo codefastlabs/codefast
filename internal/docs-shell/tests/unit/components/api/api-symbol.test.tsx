@@ -1,0 +1,184 @@
+import type { ApiBlock, ApiMember, ApiSymbol } from "@internal/docs-api/model";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+
+import { ApiSymbolSection } from "#components/api/api-symbol";
+import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
+}));
+
+vi.mock("virtual:docs-api/index", () => ({
+  apiIndex: {
+    categories: [
+      {
+        pages: [{ description: "", exports: ["Container", "Resolver"], slug: "container", title: "Container" }],
+        title: "Core",
+      },
+    ],
+    packageName: "@codefast/di",
+    version: "1.0.0",
+  },
+  apiPages: {},
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+function text(value: string): ReadonlyArray<ApiBlock> {
+  return [{ content: [{ kind: "text", text: value }], kind: "paragraph" }];
+}
+
+function member(overrides: Partial<ApiMember> & Pick<ApiMember, "name">): ApiMember {
+  return {
+    kind: "property",
+    optional: false,
+    readonly: false,
+    signature: "",
+    summary: [],
+    type: "string",
+    ...overrides,
+  };
+}
+
+const BASE: ApiSymbol = {
+  comment: { examples: [], params: [], see: [], summary: text("The public surface."), throws: [] },
+  declaredIn: "dist/container/container.d.ts",
+  kinds: ["interface", "const"],
+  members: [],
+  name: "Container",
+  signature: "interface Container {}",
+};
+
+function renderSymbol(symbol: ApiSymbol): HTMLElement {
+  render(
+    <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+      <ApiSymbolSection anchor="container" symbol={symbol} />
+    </TestSite>,
+  );
+
+  return screen.getByRole("region", { name: symbol.name });
+}
+
+describe("ApiSymbolSection", () => {
+  it("heads the section with the name as its anchor, the kinds and the version it arrived in", () => {
+    const section = renderSymbol({ ...BASE, comment: { ...BASE.comment, since: "0.3.0" } });
+
+    expect(within(section).getByRole("heading", { level: 2 }).id).toBe("container");
+    expect(within(section).getByText("interface + const")).toBeDefined();
+    expect(within(section).getByText("Since 0.3.0")).toBeDefined();
+    expect(within(section).getByText("The public surface.")).toBeDefined();
+    expect(within(section).getByText("dist/container/container.d.ts")).toBeDefined();
+  });
+
+  it("lists an interface with methods as members and what each returns, inherited ones marked", () => {
+    const section = renderSymbol({
+      ...BASE,
+      members: [
+        member({ kind: "method", name: "resolve", parameters: "token, options?", type: "T" }),
+        member({ inheritedFrom: "Resolver", name: "isDisposed", readonly: true, type: "boolean" }),
+      ],
+    });
+    const table = within(section).getByRole("table", { name: "Members of interface Container" });
+    const rows = within(table).getAllByRole("row").slice(1);
+
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "resolve(token, options?)ReturnsT",
+      "isDisposedfrom ResolverReturnsreadonly boolean",
+    ]);
+  });
+
+  it("lists a properties-only shape with types, flags and descriptions", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["interface"],
+      members: [
+        member({
+          name: "strict",
+          optional: true,
+          readonly: true,
+          summary: text("Fail on a missing binding."),
+          type: "",
+        }),
+      ],
+      name: "ContainerOptions",
+    });
+    const table = within(section).getByRole("table", { name: "Properties of interface ContainerOptions" });
+
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Property", "Type", "Description"]);
+    expect(within(table).getByText("optional, readonly")).toBeDefined();
+    // A declaration without a written type shows a dash, not an empty cell.
+    expect(within(table).getByText("—")).toBeDefined();
+    expect(within(table).getByText("Fail on a missing binding.")).toBeDefined();
+  });
+
+  it("shows the highlighted signature when the build supplies one, the plain text otherwise", () => {
+    const highlighted = renderSymbol({
+      ...BASE,
+      signatureHtml: '<pre class="shiki"><code><span>interface</span></code></pre>',
+    });
+
+    expect(highlighted.querySelector("pre.shiki span")?.textContent).toBe("interface");
+    cleanup();
+
+    const plain = renderSymbol(BASE);
+
+    expect(within(plain).getByLabelText("Container signature, scrollable code").textContent).toBe(
+      "interface Container {}",
+    );
+  });
+
+  it("renders the rest of the TSDoc, resolving links to exports, URLs, and unknown names", () => {
+    const section = renderSymbol({
+      ...BASE,
+      comment: {
+        ...BASE.comment,
+        deprecated: text("Use another one."),
+        examples: [[{ code: "container.resolve(token);", kind: "code", language: "ts" }]],
+        params: [{ content: text("What to resolve."), name: "token" }],
+        remarks: text("Resolution is synchronous."),
+        returns: text("The value."),
+        see: [
+          [
+            {
+              content: [
+                { kind: "link", target: "Resolver", text: "Resolver" },
+                { kind: "text", text: " and " },
+                { kind: "link", target: "https://example.com/spec", text: "the spec" },
+                { kind: "text", text: " and " },
+                { kind: "link", target: "Elsewhere", text: "Elsewhere" },
+              ],
+              kind: "paragraph",
+            },
+          ],
+        ],
+        throws: [text("DiError when unbound."), text("TypeError when disposed.")],
+      },
+    });
+
+    for (const label of ["Deprecated", "Returns", "Remarks", "Example", "See also"]) {
+      expect(within(section).getByText(label, { selector: "span" })).toBeDefined();
+    }
+    expect(within(section).getAllByText("Throws", { selector: "span" })).toHaveLength(2);
+    expect(within(section).getByRole("table", { name: "Parameters of Container" }).textContent).toContain(
+      "What to resolve.",
+    );
+    expect(within(section).getByText("container.resolve(token);")).toBeDefined();
+    expect(within(section).getByRole("link", { name: "Resolver" }).getAttribute("href")).toBe(
+      "/api/container#resolver",
+    );
+    expect(
+      within(section)
+        .getByRole("link", { name: /the spec/ })
+        .getAttribute("href"),
+    ).toBe("https://example.com/spec");
+    expect(within(section).queryByRole("link", { name: "Elsewhere" })).toBeNull();
+    expect(within(section).getByText("Elsewhere").tagName).toBe("CODE");
+  });
+});

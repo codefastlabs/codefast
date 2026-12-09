@@ -179,6 +179,7 @@ export function ApiSymbolSection({
       <MemberTable symbol={symbol} />
       {comment.params.length === 0 ? null : (
         <TableFrame label={`${symbol.name} parameters`}>
+          <caption className="sr-only">Parameters of {symbol.name}</caption>
           <thead>
             <tr>
               <th>Parameter</th>
