@@ -86,9 +86,11 @@ Runs before any tag, e.g. as an inline head script:
 1. Ensure the command-queue stub exists (the `dataLayer` array + a `gtag()` that pushes into it). First stub wins —
    recreating would orphan already-queued commands; every helper on one page MUST use the same queue name (default
    `dataLayer`).
-2. Read the [stored consent record](spec-consent.md#the-consent-record-and-storage) synchronously, validating policy
-   version and decision shape inline; failures fall back to the baked-in default decision. Shared/cached HTML MUST bake
-   the [strictest default](spec-consent.md#initial-consent) and upgrade after hydration
+2. Read the [stored consent record](spec-consent.md#the-consent-record-and-storage) synchronously from `localStorage`
+   under `storageKey`, validating policy version, decision shape and, when the configuration sets `maxDecisionAgeDays`,
+   a numeric `timestamp` within that age ([reading rule](spec-consent.md#reading-the-stored-decision)); failures fall
+   back to the baked-in default decision. Shared/cached HTML MUST bake the
+   [strictest default](spec-consent.md#initial-consent) and upgrade after hydration
    ([spec-server-lane](spec-server-lane.md)). Then apply the [GPC rule](spec-consent.md#effective-consent): a live
    `navigator.globalPrivacyControl` forces `ads` denied, over a stored grant too.
 3. Issue the consent **default** signal from that decision.
@@ -96,6 +98,10 @@ Runs before any tag, e.g. as an inline head script:
 5. Queue the tag's own init commands (`js`, `config`) before injecting the script; the tag replays the queue in order
    once it boots. Script injection is idempotent — a second load call that finds the script already present is a no-op.
    A CSP nonce, when used, MUST reach both the inline bootstrap and the injected script element.
+
+The bootstrap does not read a cookie-encoded record, so a site that keeps the record in a cookie does not mount it: it
+runs the tag in basic Consent Mode, loading it only once analytics is effective
+([why](../DECISIONS.md#the-consent-record-can-be-a-cookie-shared-across-subdomains)).
 
 ### Runtime updates
 
@@ -140,7 +146,8 @@ null allowed.
 **V3 — bootstrap fallback.** Stored record valid under the current policy version → its decision drives the default
 signal. Record under an old version, malformed, or absent → the baked default drives it. In every case the default
 signal precedes tag load, and the tag loads even when all-denied. A stored `{ads:true, analytics:true}` with GPC present
-drives `{ad_personalization:"denied", ad_storage:"denied", ad_user_data:"denied", analytics_storage:"granted"}`.
+drives `{ad_personalization:"denied", ad_storage:"denied", ad_user_data:"denied", analytics_storage:"granted"}`. The
+[maximum-age vector](spec-consent.md#conformance-vectors) (V10) holds for the bootstrap too.
 
 **V4 — GA4 name guard.** `"newsletter_signup"` sent; `"9lives"`, `"has-dash"`, and a 41-char name → warned and skipped,
 nothing sent.

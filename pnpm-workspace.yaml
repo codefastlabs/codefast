@@ -125,6 +125,26 @@ catalog:
   vitest: ^5.1.2
   yaml: ^2.9.1
   zod: ^4.6.7
+  "@mdx-js/rollup": ^3.1.1
+  "@shikijs/rehype": ^4.6.1
+  "@types/estree": ^1.0.11
+  "@types/mdast": ^4.0.4
+  "@types/mdx": ^2.0.14
+  estree-util-value-to-estree: ^3.5.0
+  mdast-util-mdx: ^3.0.0
+  mdast-util-to-hast: ^13.2.1
+  mdast-util-to-string: ^4.0.0
+  pagefind: ^1.6.0
+  remark-frontmatter: ^5.0.0
+  remark-gfm: ^4.0.1
+  remark-mdx: ^3.1.1
+  remark-parse: ^11.0.0
+  remark-stringify: ^11.0.0
+  unified: ^11.0.5
+  unist-util-visit: ^5.2.0
+  unist-util-visit-parents: ^6.1.0
+  "@types/unist": ^3.0.3
+  vfile: ^6.0.3
 
 # `strict`: `pnpm add` routes every dep through the catalog — a new one is
 # inserted there, a range conflicting with an existing entry is refused. A

@@ -188,6 +188,29 @@ recording helper; the backend, the signing key and the retention period are the 
 **Consequences.** A full IP is never persisted and never accepted from the client. Fuller evidence and retention are a
 [proposal](proposals/consent-receipt-evidence.md).
 
+## The consent record can be a cookie shared across subdomains
+
+**Status:** Accepted
+
+**Context.** A site split across `*.codefastlabs.com` subdomains asks for one decision that covers every subdomain, but
+`localStorage`, `BroadcastChannel` and the `storage` event stop at the origin. Regulators expect a decision, a grant and
+a refusal alike, to be asked again after a reasonable interval, and six months is their stated good practice
+([evidence](../../docs/research/cross-subdomain-preferences.md)). Safari deletes script-written cookies after seven days
+without interaction, but keeps cookies a same-origin server response set.
+
+**Decision.** `createCookieConsentStorage` keeps the record, URL-encoded with exactly the shape of the plain-JSON
+record, in one first-party cookie on the shared parent domain, host-only on any other host, and reads a legacy
+`localStorage` record while visitors migrate. `ConsentConfig.maxDecisionAgeDays` expires a stored decision counted from
+its `timestamp`, whatever the cookie's lifetime; the docs sites set it, and the cookie's lifetime, to 180 days. A site's
+same-origin route that re-sets the one consent cookie the request already carries, unchanged and only after it passes
+`parseConsentCookieValue`, is not the consent-cookie mirror the Charter rules out: it reads nothing to gate, records
+nothing and mints nothing. The first call site is `internal/docs-shell`, which owns that route.
+
+**Consequences.** `createConsentRuntime` takes the storage as an option. The gtag bootstrap applies `maxDecisionAgeDays`
+too but reads `localStorage` only, so a site keeping the record in a cookie runs GA4 in basic Consent Mode and never
+mounts it. Other subdomains' open tabs learn of a change through Cookie Store `change` events where supported and a
+re-read on `visibilitychange` elsewhere.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

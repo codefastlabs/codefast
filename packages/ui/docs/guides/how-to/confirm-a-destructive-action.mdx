@@ -1,0 +1,40 @@
+---
+title: Confirm a destructive action
+description:
+  Put an irreversible action behind an alert dialog that names what is lost and makes keeping it the easy choice.
+---
+
+An alert dialog interrupts the page and waits for an answer. Use it when an action cannot be undone, such as deleting a
+project; for anything reversible, act at once and offer an undo instead.
+
+<ComponentPreview name="confirm-delete-demo" />
+
+## Build the dialog
+
+<Steps>
+
+### Wrap the trigger
+
+`AlertDialogTrigger` with `asChild` turns your own `Button` into the control that opens the dialog, so it keeps its
+variant and focus styles.
+
+### Say what is lost
+
+`AlertDialogTitle` asks the question and `AlertDialogDescription` names what disappears and for whom. Screen readers
+announce both when the dialog opens.
+
+### Make keeping it the easy choice
+
+`AlertDialogCancel` receives focus first, so pressing Enter by accident keeps the data. Give `AlertDialogAction` the
+`destructive` variant and repeat the action in its label.
+
+</Steps>
+
+<Callout type="warning" title="Escape and the overlay do not confirm">
+  Pressing Escape closes the dialog like Cancel does, and clicking outside it does nothing, so only the action button
+  can confirm.
+</Callout>
+
+## The whole demo
+
+<ComponentSource name="confirm-delete-demo" />

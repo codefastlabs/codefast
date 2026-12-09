@@ -36,6 +36,28 @@ describe("createEffectiveConsentReader", () => {
     expect(getEffectiveConsent()).toEqual({ ads: false, analytics: false });
   });
 
+  it("re-applies the region default once the stored decision is older than the config's maximum age", () => {
+    const storage = createLocalStorageConsentStorage("test-effective-consent-expired");
+    storage.save({
+      decision: { ads: false, analytics: false },
+      policyVersion: "1",
+      timestamp: Date.now() - 181 * 86_400_000,
+    });
+
+    const getEffectiveConsent = createEffectiveConsentReader({
+      config: {
+        maxDecisionAgeDays: 180,
+        policyVersion: "1",
+        requestedCategories: ["analytics"],
+        storageKey: "test-effective-consent-expired",
+      },
+      getMode: () => "opt-out",
+      storage,
+    });
+
+    expect(getEffectiveConsent()).toEqual({ ads: false, analytics: true });
+  });
+
   it("re-applies the region default when the stored decision's policy version is superseded", () => {
     const storage = createLocalStorageConsentStorage("test-effective-consent-superseded");
     storage.save({ decision: { ads: false, analytics: true }, policyVersion: "0", timestamp: 0 });

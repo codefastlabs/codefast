@@ -9,9 +9,9 @@ turns over several rounds, and a run writes one result file.
 ## A suite in three parts
 
 1. **Scenarios**, declared once with `defineScenarios` from `@internal/bench/scenario`: an `id`, a `group`, a
-   `description`, a `batch` (the calls one sample times back to back, the same for every library), and optionally a
-   `check` that throws when one call's output shows the work did not happen, a `digest` every library must produce
-   identically, and `checkCalls`, how many calls those two read when successive calls differ.
+   `description`, a `batch` (the calls the loop runs as one unit; a sample repeats it), and optionally a `check` that
+   throws when one call's output shows the work did not happen, a `digest` every library must produce identically, and
+   `checkCalls`, how many calls those two read when successive calls differ.
 2. **One child entry per library**, which calls `runChild(scenarios, implementations)` from `@internal/bench/child`. An
    implementation is a builder: it sets up outside the timed loop and returns the function to time, one call per
    operation. A library with no builder for a scenario reads `—` for it.
@@ -39,12 +39,14 @@ or id fails before anything runs; a `--` that pnpm forwards is ignored.
 
 ## How a figure is made
 
-Each round spawns every library's child once, rotating which goes first. A child builds every scenario it was asked for,
-then takes them in an order shuffled from the round's seed, checking each one and timing it straight after: a warmup,
-then samples of `batch` calls each from a loop compiled for that scenario alone, so no two scenarios share its call
-site. A cell is the median over rounds of each round's median sample, with the spread of the rounds beside it; a ratio
-is the subject's throughput over the competitor's, and the summary's geomean and median run over the scenarios both
-measured. A library that failed a row, or whose digest differed, in any round has no cell for it.
+Each round spawns every library's child once, rotating which goes first. A child builds and checks every scenario it was
+asked for, in an order shuffled from the round's seed, then warms every one up, and only then samples each in turn, so
+the library has seen every row before any is timed. A sample is whole `batch`es of calls, as many as it takes to last
+`MIN_SAMPLE_NS`, from a loop compiled for that scenario alone, so no two scenarios share its call site. A cell is the
+median over rounds of each round's median sample, with the spread of the rounds beside it; a ratio is the subject's
+throughput over the competitor's, marked `†` when either side spreads past `NOISY_SPREAD`, and the summary's geomean and
+median run over the scenarios both measured. A library that failed a row, or whose digest differed, in any round has no
+cell for it.
 
 `ab` builds the base ref from `git archive` under the subject's own `node_modules/.bench-ab/`, and loads it into the
 base side's child with a module hook in place of the working tree's `dist/`. The run fails if the hook did not take.

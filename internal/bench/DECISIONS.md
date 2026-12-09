@@ -121,12 +121,16 @@ Only the subject itself differs between the sides: its workspace dependencies co
 tinybench nor mitata times every library on a scenario the same way: one times a single call per sample, the other picks
 its batch from a cold first call.
 
-**Decision.** The harness times with its own loop: a warmup, then samples of exactly the scenario's batch of calls,
-until both a minimum sample count and a time budget are reached, from a loop compiled for that scenario alone. One loop
-serves sync and async calls, the latter awaiting each one. A cell's spread is the range of its rounds over their median.
+**Decision.** The harness times with its own loop, from a loop compiled for each scenario alone. A child warms up every
+scenario before it samples any, so the state a row is timed in does not depend on the shuffled order it runs in. A
+sample is whole batches of the scenario's calls, as many as its warmup shows it needs to last a minimum duration, and
+sampling runs until both a minimum sample count and a time budget are reached. One loop serves sync and async calls, the
+latter awaiting each one. A cell's spread is the range of its rounds over their median; a ratio either of whose sides
+spreads past a threshold is marked as a direction, not a figure.
 
-**Consequences.** The loop is the harness's to keep correct across V8 and Node majors. A scenario's batch has to be
-sized so one sample of the fastest library stays well above the timer's resolution.
+**Consequences.** The loop is the harness's to keep correct across V8 and Node majors. A faster library takes more calls
+per sample than a slower one; every call still runs through the same loop, so a time per call compares. A scenario's
+batch is only the unit a sample repeats.
 
 ## Built beside the suites it replaces
 

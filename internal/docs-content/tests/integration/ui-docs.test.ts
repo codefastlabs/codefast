@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
+import remarkMdx from "remark-mdx";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { VFile } from "vfile";
+
+import { collectDocs } from "#collect";
+import { remarkDocsGuard } from "#guard";
+import { buildLlmsTxt, pageToMarkdown } from "#markdown";
+import { markdownPath } from "#paths";
+import { buildSearchRecords } from "#search";
+
+const docsDir = fileURLToPath(new URL("../../../../packages/ui/docs", import.meta.url));
+const demosDir = `${docsDir}/demos`;
+
+describe("packages/ui/docs", () => {
+  const collection = collectDocs({ docsDir });
+
+  it("builds the nav tree from meta.json, home page first", () => {
+    expect(collection.pages.map((page) => page.url)).toEqual(["/", "/guides/how-to/confirm-a-destructive-action"]);
+    expect(collection.tree).toEqual([
+      {
+        children: [
+          {
+            children: [
+              {
+                title: "Confirm a destructive action",
+                type: "page",
+                url: "/guides/how-to/confirm-a-destructive-action",
+              },
+            ],
+            name: "how-to",
+            title: "How-to guides",
+            type: "folder",
+            url: undefined,
+          },
+        ],
+        name: "guides",
+        title: "Guides",
+        type: "folder",
+        url: undefined,
+      },
+    ]);
+    expect([...collection.demoNames].toSorted()).toEqual(["button-demo", "confirm-delete-demo"]);
+  });
+
+  it("passes the guard on every page", async () => {
+    for (const page of collection.pages) {
+      const processor = unified()
+        .use(remarkParse)
+        .use(remarkFrontmatter)
+        .use(remarkGfm)
+        .use(remarkMdx)
+        .use(remarkDocsGuard, {
+          demoNames: collection.demoNames,
+          pageUrls: new Set(collection.pages.map((page) => page.url)),
+        });
+      const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
+
+      await expect(processor.run(processor.parse(file), file)).resolves.toBeDefined();
+    }
+  });
+
+  it("gives headings GitHub's ids and records the TOC", () => {
+    const page = collection.pages.find((candidate) => candidate.slug.endsWith("confirm-a-destructive-action"));
+
+    expect(page?.toc.map((entry) => entry.id)).toEqual([
+      "build-the-dialog",
+      "wrap-the-trigger",
+      "say-what-is-lost",
+      "make-keeping-it-the-easy-choice",
+      "the-whole-demo",
+    ]);
+    expect(page?.section).toEqual(["Guides", "How-to guides"]);
+  });
+
+  it("serializes a page as plain GFM with each demo's source", () => {
+    const page = collection.pages[1];
+    const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
+
+    expect(markdown).toMatch(/^# Confirm a destructive action\n/);
+    expect(markdown).toContain("> [!WARNING]");
+    expect(markdown).toContain("```tsx\nimport {\n  AlertDialog,");
+    expect(markdown.replaceAll(/```[\s\S]*?```/g, "")).not.toMatch(/<[A-Z]\w+/);
+    expect(markdown).not.toContain("---\ntitle:");
+  });
+
+  it("serializes the home page's install command and feature grid", () => {
+    const page = collection.pages[0];
+    const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
+
+    expect(markdown).toContain("```bash\npnpm add @codefast/ui\n```");
+    expect(markdown).toMatch(/^- \*\*[^*]+\*\* — /m);
+    expect(markdown.replaceAll(/```[\s\S]*?```/g, "")).not.toMatch(/<[A-Z]\w+/);
+  });
+
+  it("lists every page in llms.txt and the search metadata", () => {
+    const llms = buildLlmsTxt({
+      description: "UI components.",
+      pages: collection.pages,
+      siteUrl: "https://ui.codefastlabs.com",
+      title: "@codefast/ui",
+    });
+
+    expect(llms).toContain(`(https://ui.codefastlabs.com${markdownPath("")})`);
+    expect(llms).toContain("(https://ui.codefastlabs.com/guides/how-to/confirm-a-destructive-action.md)");
+    expect(buildSearchRecords(collection.pages)[1]).toMatchObject({
+      section: "Guides / How-to guides",
+      title: "Confirm a destructive action",
+    });
+  });
+});

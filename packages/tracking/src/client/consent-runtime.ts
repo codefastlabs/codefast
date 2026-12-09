@@ -26,6 +26,8 @@ export interface ConsentRuntimeOptions {
    * region-specific, so this is the only place the region-correct default may come from.
    */
   resolveInitialConsent: () => Promise<InitialConsent>;
+  /** Replaces the default `localStorage` storage under `config.storageKey`, e.g. with a cookie shared across subdomains. */
+  storage?: ConsentStorage | undefined;
 }
 
 /**
@@ -53,14 +55,14 @@ export interface ConsentRuntime {
 
 /**
  * Composes the client half of the consent lane from a single `ConsentConfig`:
- * `localStorage`-backed decision storage, the initial-consent store over the app's
+ * decision storage (`localStorage` unless `storage` is given), the initial-consent store over the app's
  * server lane, and the non-React effective-consent reader wired to that store's resolved mode.
  *
  * @since 0.5.0-canary.6
  */
 export function createConsentRuntime(options: ConsentRuntimeOptions): ConsentRuntime {
   const { config } = options;
-  const storage = createLocalStorageConsentStorage(config.storageKey);
+  const storage = options.storage ?? createLocalStorageConsentStorage(config.storageKey);
   const initialConsentStore = createInitialConsentStore({
     resolve: options.resolveInitialConsent,
     sessionStorageKey: options.initialConsentSessionStorageKey,

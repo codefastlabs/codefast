@@ -1,0 +1,366 @@
+{
+  "name": "@internal/docs-shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React shell for the Codefast docs sites: layout and chrome, the components behind each MDX tag, head and prerender helpers, preference cookies and the post-build page check",
+  "license": "MIT",
+  "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codefastlabs/codefast.git",
+    "directory": "internal/docs-shell"
+  },
+  "bin": {
+    "docs-shell-postbuild": "./dist/node/postbuild-cli.js"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "imports": {
+    "#tests/*": [
+      "./tests/*",
+      "./tests/*.ts",
+      "./tests/*.tsx",
+      "./tests/*/index.ts",
+      "./tests/*/index.tsx"
+    ],
+    "#*": {
+      "source": [
+        "./src/*",
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    "./command-palette-store": {
+      "source": "./src/command-palette-store.ts",
+      "types": "./dist/command-palette-store.d.ts",
+      "import": "./dist/command-palette-store.js"
+    },
+    "./components/analytics": {
+      "source": "./src/components/analytics.tsx",
+      "types": "./dist/components/analytics.d.ts",
+      "import": "./dist/components/analytics.js"
+    },
+    "./components/appearance-menu": {
+      "source": "./src/components/appearance-menu.tsx",
+      "types": "./dist/components/appearance-menu.d.ts",
+      "import": "./dist/components/appearance-menu.js"
+    },
+    "./components/brand-mark": {
+      "source": "./src/components/brand-mark.tsx",
+      "types": "./dist/components/brand-mark.d.ts",
+      "import": "./dist/components/brand-mark.js"
+    },
+    "./components/command-palette": {
+      "source": "./src/components/command-palette.tsx",
+      "types": "./dist/components/command-palette.d.ts",
+      "import": "./dist/components/command-palette.js"
+    },
+    "./components/consent-banner": {
+      "source": "./src/components/consent-banner.tsx",
+      "types": "./dist/components/consent-banner.d.ts",
+      "import": "./dist/components/consent-banner.js"
+    },
+    "./components/docs-breadcrumb": {
+      "source": "./src/components/docs-breadcrumb.tsx",
+      "types": "./dist/components/docs-breadcrumb.d.ts",
+      "import": "./dist/components/docs-breadcrumb.js"
+    },
+    "./components/docs-layout": {
+      "source": "./src/components/docs-layout.tsx",
+      "types": "./dist/components/docs-layout.d.ts",
+      "import": "./dist/components/docs-layout.js"
+    },
+    "./components/docs-nav": {
+      "source": "./src/components/docs-nav.tsx",
+      "types": "./dist/components/docs-nav.d.ts",
+      "import": "./dist/components/docs-nav.js"
+    },
+    "./components/docs-page": {
+      "source": "./src/components/docs-page.tsx",
+      "types": "./dist/components/docs-page.d.ts",
+      "import": "./dist/components/docs-page.js"
+    },
+    "./components/docs-pager": {
+      "source": "./src/components/docs-pager.tsx",
+      "types": "./dist/components/docs-pager.d.ts",
+      "import": "./dist/components/docs-pager.js"
+    },
+    "./components/external-link-label": {
+      "source": "./src/components/external-link-label.tsx",
+      "types": "./dist/components/external-link-label.d.ts",
+      "import": "./dist/components/external-link-label.js"
+    },
+    "./components/github-icon": {
+      "source": "./src/components/github-icon.tsx",
+      "types": "./dist/components/github-icon.d.ts",
+      "import": "./dist/components/github-icon.js"
+    },
+    "./components/home-page": {
+      "source": "./src/components/home-page.tsx",
+      "types": "./dist/components/home-page.d.ts",
+      "import": "./dist/components/home-page.js"
+    },
+    "./components/mobile-menu": {
+      "source": "./src/components/mobile-menu.tsx",
+      "types": "./dist/components/mobile-menu.d.ts",
+      "import": "./dist/components/mobile-menu.js"
+    },
+    "./components/not-found-page": {
+      "source": "./src/components/not-found-page.tsx",
+      "types": "./dist/components/not-found-page.d.ts",
+      "import": "./dist/components/not-found-page.js"
+    },
+    "./components/on-github": {
+      "source": "./src/components/on-github.tsx",
+      "types": "./dist/components/on-github.d.ts",
+      "import": "./dist/components/on-github.js"
+    },
+    "./components/package-grid": {
+      "source": "./src/components/package-grid.tsx",
+      "types": "./dist/components/package-grid.d.ts",
+      "import": "./dist/components/package-grid.js"
+    },
+    "./components/package-switcher": {
+      "source": "./src/components/package-switcher.tsx",
+      "types": "./dist/components/package-switcher.d.ts",
+      "import": "./dist/components/package-switcher.js"
+    },
+    "./components/page-actions": {
+      "source": "./src/components/page-actions.tsx",
+      "types": "./dist/components/page-actions.d.ts",
+      "import": "./dist/components/page-actions.js"
+    },
+    "./components/search-trigger": {
+      "source": "./src/components/search-trigger.tsx",
+      "types": "./dist/components/search-trigger.d.ts",
+      "import": "./dist/components/search-trigger.js"
+    },
+    "./components/site-document": {
+      "source": "./src/components/site-document.tsx",
+      "types": "./dist/components/site-document.d.ts",
+      "import": "./dist/components/site-document.js"
+    },
+    "./components/site-footer": {
+      "source": "./src/components/site-footer.tsx",
+      "types": "./dist/components/site-footer.d.ts",
+      "import": "./dist/components/site-footer.js"
+    },
+    "./components/site-header": {
+      "source": "./src/components/site-header.tsx",
+      "types": "./dist/components/site-header.d.ts",
+      "import": "./dist/components/site-header.js"
+    },
+    "./components/table-of-contents": {
+      "source": "./src/components/table-of-contents.tsx",
+      "types": "./dist/components/table-of-contents.d.ts",
+      "import": "./dist/components/table-of-contents.js"
+    },
+    "./consent": {
+      "source": "./src/consent.ts",
+      "types": "./dist/consent.d.ts",
+      "import": "./dist/consent.js"
+    },
+    "./github": {
+      "source": "./src/github.ts",
+      "types": "./dist/github.d.ts",
+      "import": "./dist/github.js"
+    },
+    "./head": {
+      "source": "./src/head.ts",
+      "types": "./dist/head.d.ts",
+      "import": "./dist/head.js"
+    },
+    "./node/postbuild": {
+      "source": "./src/node/postbuild.ts",
+      "types": "./dist/node/postbuild.d.ts",
+      "import": "./dist/node/postbuild.js"
+    },
+    "./node/postbuild-cli": {
+      "source": "./src/node/postbuild-cli.ts",
+      "types": "./dist/node/postbuild-cli.d.ts",
+      "import": "./dist/node/postbuild-cli.js"
+    },
+    "./node/prerender": {
+      "source": "./src/node/prerender.ts",
+      "types": "./dist/node/prerender.d.ts",
+      "import": "./dist/node/prerender.js"
+    },
+    "./node/vite-config": {
+      "source": "./src/node/vite-config.ts",
+      "types": "./dist/node/vite-config.d.ts",
+      "import": "./dist/node/vite-config.js"
+    },
+    "./page-loader": {
+      "source": "./src/page-loader.ts",
+      "types": "./dist/page-loader.d.ts",
+      "import": "./dist/page-loader.js"
+    },
+    "./page-route": {
+      "source": "./src/page-route.ts",
+      "types": "./dist/page-route.d.ts",
+      "import": "./dist/page-route.js"
+    },
+    "./preferences": {
+      "source": "./src/preferences.ts",
+      "types": "./dist/preferences.d.ts",
+      "import": "./dist/preferences.js"
+    },
+    "./preferences-route": {
+      "source": "./src/preferences-route.ts",
+      "types": "./dist/preferences-route.d.ts",
+      "import": "./dist/preferences-route.js"
+    },
+    "./privacy-choices-store": {
+      "source": "./src/privacy-choices-store.ts",
+      "types": "./dist/privacy-choices-store.d.ts",
+      "import": "./dist/privacy-choices-store.js"
+    },
+    "./root-head": {
+      "source": "./src/root-head.ts",
+      "types": "./dist/root-head.d.ts",
+      "import": "./dist/root-head.js"
+    },
+    "./search": {
+      "source": "./src/search.ts",
+      "types": "./dist/search.d.ts",
+      "import": "./dist/search.js"
+    },
+    "./site-config": {
+      "source": "./src/site-config.ts",
+      "types": "./dist/site-config.d.ts",
+      "import": "./dist/site-config.js"
+    },
+    "./site-context": {
+      "source": "./src/site-context.tsx",
+      "types": "./dist/site-context.d.ts",
+      "import": "./dist/site-context.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./tags/callout": {
+      "source": "./src/tags/callout.tsx",
+      "types": "./dist/tags/callout.d.ts",
+      "import": "./dist/tags/callout.js"
+    },
+    "./tags/code-block": {
+      "source": "./src/tags/code-block.tsx",
+      "types": "./dist/tags/code-block.d.ts",
+      "import": "./dist/tags/code-block.js"
+    },
+    "./tags/component-preview": {
+      "source": "./src/tags/component-preview.tsx",
+      "types": "./dist/tags/component-preview.d.ts",
+      "import": "./dist/tags/component-preview.js"
+    },
+    "./tags/component-source": {
+      "source": "./src/tags/component-source.tsx",
+      "types": "./dist/tags/component-source.d.ts",
+      "import": "./dist/tags/component-source.js"
+    },
+    "./tags/copy-button": {
+      "source": "./src/tags/copy-button.tsx",
+      "types": "./dist/tags/copy-button.d.ts",
+      "import": "./dist/tags/copy-button.js"
+    },
+    "./tags/feature": {
+      "source": "./src/tags/feature.tsx",
+      "types": "./dist/tags/feature.d.ts",
+      "import": "./dist/tags/feature.js"
+    },
+    "./tags/feature-grid": {
+      "source": "./src/tags/feature-grid.tsx",
+      "types": "./dist/tags/feature-grid.d.ts",
+      "import": "./dist/tags/feature-grid.js"
+    },
+    "./tags/install-command": {
+      "source": "./src/tags/install-command.tsx",
+      "types": "./dist/tags/install-command.d.ts",
+      "import": "./dist/tags/install-command.js"
+    },
+    "./tags/mdx-components": {
+      "source": "./src/tags/mdx-components.tsx",
+      "types": "./dist/tags/mdx-components.d.ts",
+      "import": "./dist/tags/mdx-components.js"
+    },
+    "./tags/steps": {
+      "source": "./src/tags/steps.tsx",
+      "types": "./dist/tags/steps.d.ts",
+      "import": "./dist/tags/steps.js"
+    },
+    "./use-preference-reissue": {
+      "source": "./src/use-preference-reissue.ts",
+      "types": "./dist/use-preference-reissue.d.ts",
+      "import": "./dist/use-preference-reissue.js"
+    },
+    "./use-site-consent": {
+      "source": "./src/use-site-consent.ts",
+      "types": "./dist/use-site-consent.d.ts",
+      "import": "./dist/use-site-consent.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "vitest run tests/e2e",
+    "test:integration": "vitest run tests/integration",
+    "test:type": "vitest run tests/types",
+    "test:unit": "vitest run tests/unit",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@codefast/theme": "workspace:*",
+    "@codefast/tracking": "workspace:*",
+    "@codefast/ui": "workspace:*",
+    "@fontsource-variable/inter": "catalog:",
+    "@internal/docs-content": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@vercel/analytics": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "lucide-react": "catalog:",
+    "nitro": "catalog:",
+    "pagefind": "catalog:"
+  },
+  "devDependencies": {
+    "@codefast/typescript-config": "workspace:*",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/mdx": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  }
+}

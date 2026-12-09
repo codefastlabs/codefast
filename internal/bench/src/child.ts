@@ -1,7 +1,8 @@
 /** What runs inside a library's child process: build, check and time the scenarios the parent asked for. */
 import { cpus } from "node:os";
 
-import { DEFAULT_SAMPLING, measure, QUICK_SAMPLING } from "#measure";
+import type { Timer } from "#measure";
+import { createTimer, DEFAULT_SAMPLING, QUICK_SAMPLING } from "#measure";
 import type { ChildRequest, ChildResponse, Fingerprint, ScenarioFailure, ScenarioSamples } from "#protocol";
 import { REDIRECTED_KEY, REQUEST_ARGUMENT_PREFIX } from "#protocol";
 import { shuffled } from "#random";
@@ -41,8 +42,9 @@ function collectGarbage(): void {
 /**
  * Runs the request against one library's implementations and returns what the child reports.
  *
- * @remarks Every selected scenario is built before any is checked or timed, so the order a row runs in does not decide
- * which call sites have seen which shapes.
+ * @remarks Every selected scenario is built and checked, then every one is warmed up, before any is sampled: the
+ * library's shared code has seen every row's shapes by the time timing starts, so the shuffled order a row runs in
+ * does not decide the state it is timed in.
  */
 export async function runScenarios(
   scenarios: ReadonlyArray<Scenario<never>>,
@@ -64,9 +66,9 @@ export async function runScenarios(
       failures.push({ id: scenario.id, message: `build: ${messageOf(error)}` });
     }
   }
-  const sampling = request.quick ? QUICK_SAMPLING : DEFAULT_SAMPLING;
   const samples: Array<ScenarioSamples> = [];
   const digests: Record<string, string> = {};
+  const checked: Array<[Scenario<never>, Timed]> = [];
   for (const [scenario, timed] of built) {
     try {
       // Each library's output is read by the scenario declared for it; the child holds them all erased.
@@ -83,19 +85,31 @@ export async function runScenarios(
       if (digest !== undefined) {
         digests[scenario.id] = parts.join("\n");
       }
+      checked.push([scenario, timed]);
     } catch (error) {
       failures.push({ id: scenario.id, message: `check: ${messageOf(error)}` });
-      continue;
     }
-    if (request.mode === "check") {
-      continue;
+  }
+  if (request.mode === "measure") {
+    const sampling = request.quick ? QUICK_SAMPLING : DEFAULT_SAMPLING;
+    const timers: Array<[Scenario<never>, Timer]> = [];
+    for (const [scenario, timed] of checked) {
+      try {
+        const timer = await createTimer(timed, scenario.batch);
+        await timer.warm(sampling.warmupMs);
+        timers.push([scenario, timer]);
+      } catch (error) {
+        failures.push({ id: scenario.id, message: `measure: ${messageOf(error)}` });
+      }
     }
-    collectGarbage();
-    try {
-      const nsPerCall = await measure(timed, { ...sampling, batch: scenario.batch });
-      samples.push({ id: scenario.id, opsPerSecond: Array.from(nsPerCall, (ns) => 1e9 / Math.max(ns, 1e-3)) });
-    } catch (error) {
-      failures.push({ id: scenario.id, message: `measure: ${messageOf(error)}` });
+    for (const [scenario, timer] of timers) {
+      collectGarbage();
+      try {
+        const nsPerCall = await timer.sample(sampling);
+        samples.push({ id: scenario.id, opsPerSecond: Array.from(nsPerCall, (ns) => 1e9 / Math.max(ns, 1e-3)) });
+      } catch (error) {
+        failures.push({ id: scenario.id, message: `measure: ${messageOf(error)}` });
+      }
     }
   }
   return { implemented: implemented.map((scenario) => scenario.id), samples, failures, digests };

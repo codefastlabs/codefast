@@ -26,6 +26,20 @@ describe("useConsent", () => {
     expect(result.current.isPromptNeeded).toBe(true);
   });
 
+  it("asks again under opt-in once the stored decision is older than the config's maximum age", () => {
+    const storage = createMemoryConsentStorage({
+      decision: { ads: false, analytics: false },
+      policyVersion: "v1",
+      timestamp: Date.now() - 181 * 86_400_000,
+    });
+    const { result } = renderHook(() =>
+      useConsent({ config: { ...V1_CONFIG, maxDecisionAgeDays: 180 }, mode: "opt-in", storage }),
+    );
+
+    expect(result.current.decision).toBeUndefined();
+    expect(result.current.isPromptNeeded).toBe(true);
+  });
+
   it("grants the requested categories by default under opt-out — never the unrequested ones", () => {
     const { result } = renderHook(() =>
       useConsent({ config: V1_CONFIG, mode: "opt-out", storage: createMemoryConsentStorage() }),

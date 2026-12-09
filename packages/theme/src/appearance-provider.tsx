@@ -15,6 +15,13 @@ import {
 import type { Appearance, AppearanceContextValue, ColorScheme } from "#appearance";
 import { isAppearance } from "#appearance";
 import { AppearanceContext } from "#appearance-context";
+import type { AppearanceStorage } from "#appearance-storage";
+import {
+  readAppearanceCookie,
+  readStoredAppearance,
+  resolveAppearanceStorage,
+  writeStoredAppearance,
+} from "#appearance-storage";
 import { getSystemColorScheme } from "#color-scheme";
 import { DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME, MEDIA, STORAGE_KEY, SYNC_CHANNEL } from "#constants";
 import { applyColorScheme, suppressTransitions } from "#dom";
@@ -62,24 +69,6 @@ function createAppearanceChannel(): BroadcastChannel | null {
   }
 }
 
-/**
- * Reads and validates the persisted preference from localStorage. Returns null when unavailable
- * (SSR, private mode) or when the stored value is not a recognised appearance.
- */
-function readAppearanceFromStorage(storageKey: string): Appearance | null {
-  if (typeof globalThis.window === "undefined") {
-    return null;
-  }
-
-  try {
-    const stored = globalThis.window.localStorage.getItem(storageKey);
-
-    return isAppearance(stored) ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
 // ── Props ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -113,7 +102,18 @@ export type AppearanceProviderProps = {
    */
   readonly appearance?: Appearance | undefined;
   /**
-   * `localStorage` key the preference is restored from and persisted under.
+   * Where the preference is restored from and persisted; wins over `storageKey`. Pair with `<AppearanceScript>` using
+   * the **same storage**. A cookie stays in step across subdomains through the Cookie Store `change` event where it
+   * exists and a re-read whenever the page becomes visible; either acts only when the cookie's value differs from the
+   * last one this provider saw, so a `persistAppearance` that never writes the cookie is never overridden by it.
+   *
+   * @remarks Choosing `automatic` deletes the cookie. A cookie deleted while the page is open reads as `automatic`; on a
+   * fresh load a missing cookie falls back to {@link AppearanceProviderProps.appearance}, so keep that fallback at
+   * `automatic` with cookie storage.
+   */
+  readonly storage?: AppearanceStorage | undefined;
+  /**
+   * `localStorage` key the preference is restored from and persisted under, unless `storage` is given.
    * Defaults to {@link STORAGE_KEY}; pair with `<AppearanceScript>` using the **same key**.
    *
    * The provider reads the stored value in its initial client render (so the first paint already
@@ -152,17 +152,29 @@ export function AppearanceProvider({
   nonce,
   onPersistError,
   persistAppearance,
+  storage,
   storageKey = STORAGE_KEY,
   appearance: initialAppearance = DEFAULT_APPEARANCE,
 }: AppearanceProviderProps): JSX.Element {
   // Runtime guard against invalid values bypassing TypeScript (e.g. raw API strings)
   const safeInitialAppearance = isAppearance(initialAppearance) ? initialAppearance : DEFAULT_APPEARANCE;
 
-  // Actual persisted appearance. Read localStorage in the initializer so the first client render
+  // `storage` may be an inline literal, so effects key on its primitive fields, never its identity.
+  const resolvedStorage = resolveAppearanceStorage(storage, storageKey);
+  const cookieName = resolvedStorage.type === "cookie" ? resolvedStorage.name : null;
+  const storageRef = useRef(resolvedStorage);
+  // The cookie value this provider last saw or wrote; `undefined` until the cookie listeners start.
+  const lastSeenCookieRef = useRef<string | null | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    storageRef.current = resolvedStorage;
+  });
+
+  // Actual persisted appearance. Read storage in the initializer so the first client render
   // already matches what AppearanceScript applied pre-paint (no flash, no post-mount settle). SSR has
-  // no localStorage, so the server renders the prop.
+  // no storage, so the server renders the prop.
   const [appearance, setAppearanceState] = useState<Appearance>(
-    () => readAppearanceFromStorage(storageKey) ?? safeInitialAppearance,
+    () => readStoredAppearance(resolvedStorage) ?? safeInitialAppearance,
   );
 
   // Optimistic appearance - immediately reflects user's intent while async operation runs
@@ -190,20 +202,22 @@ export function AppearanceProvider({
   // Last-write-wins intent — prevents stale async commits from overriding newer setAppearance calls
   const intentRef = useRef<Appearance | null>(null);
 
-  // Effective persistence: an explicit persistAppearance wins; otherwise auto-persist to localStorage.
+  // Effective persistence: an explicit persistAppearance wins; otherwise auto-persist to the configured storage.
   const persist = useMemo<(value: Appearance) => Promise<void>>(() => {
     if (persistAppearance) {
       return persistAppearance;
     }
 
     return async (value: Appearance): Promise<void> => {
-      try {
-        globalThis.window.localStorage.setItem(storageKey, value);
-      } catch {
-        /* storage blocked (private mode / quota) — optimistic UI already reflects the change */
+      const target = storageRef.current;
+
+      writeStoredAppearance(target, value);
+
+      if (target.type === "cookie") {
+        lastSeenCookieRef.current = readAppearanceCookie(target.name);
       }
     };
-  }, [persistAppearance, storageKey]);
+  }, [persistAppearance]);
 
   // Subscribe to OS preference changes (SSR-safe via useSyncExternalStore)
   const systemColorScheme = useSyncExternalStore(subscribeToSystemColorScheme, getSystemColorScheme, getServerSnapshot);
@@ -249,7 +263,7 @@ export function AppearanceProvider({
 
   // Cross-tab sync fallback: the `storage` event fires in OTHER tabs when this key changes.
   const handleStorageEvent = useEffectEvent((event: StorageEvent) => {
-    if (event.key !== storageKey) {
+    if (resolvedStorage.type !== "local-storage" || event.key !== resolvedStorage.key) {
       return;
     }
 
@@ -289,6 +303,66 @@ export function AppearanceProvider({
       globalThis.window.removeEventListener("storage", handleStorageEvent);
     };
   }, []);
+
+  // Cross-subdomain sync: BroadcastChannel and `storage` stop at the origin, so a tab re-reads the shared cookie. It acts
+  // only on a value it has not seen: a re-read of an unchanged cookie, or of one this provider never writes because
+  // `persistAppearance` replaces the writer, must not override the committed choice.
+  const handleExternalCookieChange = useEffectEvent(() => {
+    if (cookieName === null) {
+      return;
+    }
+
+    const raw = readAppearanceCookie(cookieName);
+
+    if (raw === lastSeenCookieRef.current) {
+      return;
+    }
+
+    lastSeenCookieRef.current = raw;
+
+    // A cookie removed while the page is open was removed for `automatic`; a malformed one is ignored.
+    const next = raw === null ? "automatic" : isAppearance(raw) ? raw : appearance;
+
+    if (next === appearance) {
+      return;
+    }
+
+    startTransition(() => {
+      setAppearanceState(next);
+    });
+  });
+
+  useEffect(() => {
+    if (cookieName === null) {
+      return;
+    }
+
+    const { document } = globalThis.window;
+
+    lastSeenCookieRef.current = readAppearanceCookie(cookieName);
+
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === "visible") {
+        handleExternalCookieChange();
+      }
+    };
+
+    const handleCookieChange = (event: CookieChangeEvent): void => {
+      if ([...event.changed, ...event.deleted].some((cookie) => cookie.name === cookieName)) {
+        handleExternalCookieChange();
+      }
+    };
+
+    const cookieStore = "cookieStore" in globalThis.window ? globalThis.window.cookieStore : undefined;
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    cookieStore?.addEventListener("change", handleCookieChange);
+
+    return (): void => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      cookieStore?.removeEventListener("change", handleCookieChange);
+    };
+  }, [cookieName]);
 
   const setAppearance = useCallback(
     async (value: Appearance): Promise<void> => {

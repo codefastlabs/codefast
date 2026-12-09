@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  // The site renders @codefast/ui's authored docs, which live in the package, not here.
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/docs/**"]
+    }
+  }
+}
