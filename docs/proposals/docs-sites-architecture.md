@@ -204,6 +204,8 @@ with it. Each check joins `pnpm check` and CI when it lands, and only then is it
 
 ## Order of work
 
+Where each step stands, what is left and the PRs behind it: [docs-sites-rollout.md](docs-sites-rollout.md).
+
 1. Package groundwork: deterministic `di` examples; the `theme` and `tracking` decisions recorded, with cookie lifetimes
    chosen.
 2. `internal/docs-content` with the vocabulary, guard, nav tree and Markdown out, tested on one real `packages/ui/docs`
