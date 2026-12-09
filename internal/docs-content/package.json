@@ -45,6 +45,11 @@
       "types": "./dist/demo-sources.d.ts",
       "import": "./dist/demo-sources.js"
     },
+    "./example-sources": {
+      "source": "./src/example-sources.ts",
+      "types": "./dist/example-sources.d.ts",
+      "import": "./dist/example-sources.js"
+    },
     "./frontmatter": {
       "source": "./src/frontmatter.ts",
       "types": "./dist/frontmatter.d.ts",
@@ -115,6 +120,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@internal/docs-capture": "workspace:*",
     "@mdx-js/rollup": "catalog:",
     "@shikijs/rehype": "catalog:",
     "estree-util-value-to-estree": "catalog:",
@@ -127,6 +133,7 @@
     "remark-mdx": "catalog:",
     "remark-parse": "catalog:",
     "remark-stringify": "catalog:",
+    "shiki": "catalog:",
     "unified": "catalog:",
     "unist-util-visit": "catalog:",
     "unist-util-visit-parents": "catalog:",

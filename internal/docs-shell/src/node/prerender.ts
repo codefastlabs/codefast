@@ -1,5 +1,7 @@
 import { collectDocs } from "@internal/docs-content/collect";
 
+import { apiPaths } from "#node/site-sources";
+
 /**
  * Options for {@link docsPrerender}.
  */
@@ -28,7 +30,7 @@ export interface DocsPrerenderConfig {
  * The prerender settings every docs site uses: every authored page, listed rather than crawled.
  *
  * @remarks
- * - Pages come from the docs folder, so a page that fails to render fails the build instead of going missing.
+ * - Pages come from the docs folder and the API outline, so a page that fails to render fails the build instead of going missing.
  * - `crawlLinks` is off: the list is complete, and crawling would follow links into other sites' paths.
  * - The filter drops any path with `?` or `#`, which Start writes to odd file names.
  * - `retryCount: 0` and `failOnError` make a broken page fail fast; the post-build check then confirms every page landed.
@@ -38,7 +40,7 @@ export function docsPrerender(options: DocsPrerenderOptions): DocsPrerenderConfi
   const { pages } = collectDocs({ docsDir: options.docsDir });
 
   return {
-    pages: pages.map((page) => ({ path: page.url })),
+    pages: [...pages.map((page) => page.url), ...apiPaths(options.docsDir)].map((url) => ({ path: url })),
     prerender: {
       autoStaticPathsDiscovery: false,
       crawlLinks: false,

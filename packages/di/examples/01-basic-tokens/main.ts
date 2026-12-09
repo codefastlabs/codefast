@@ -41,6 +41,7 @@ class Counter {
 
 // ── Container setup ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region setup
 const container = Container.create();
 
 // 1. toConstantValue — fixed primitive
@@ -61,6 +62,7 @@ container
   .bind(CounterToken)
   .toDynamic(() => new Counter())
   .transient();
+// #endregion
 
 // ── Resolution ───────────────────────────────────────────────────────────────────────────────────────────────────────
 

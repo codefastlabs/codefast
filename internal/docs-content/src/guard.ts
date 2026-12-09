@@ -16,6 +16,8 @@ import type { TagName } from "#vocabulary";
 export interface DocsGuardOptions {
   /** The demo names a page may reference: the basenames of `docs/demos/*.tsx`. */
   readonly demoNames: ReadonlySet<string>;
+  /** The example names an `<Example>` may reference: the folders under the package's `examples/`. */
+  readonly exampleNames?: ReadonlySet<string> | undefined;
   /** Every page URL on the site, which an internal link must match. */
   readonly pageUrls: ReadonlySet<string>;
 }
@@ -64,7 +66,7 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
         }
         case "code": {
           return file.fail(
-            "Code is never inlined: show a demo file with <ComponentSource> or an install with <InstallCommand>",
+            "Code is never inlined: show a demo file with <ComponentSource>, an example with <Example> or an install with <InstallCommand>",
             content,
             "docs-guard:code-fence",
           );
@@ -117,7 +119,12 @@ function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file:
     return file.fail(`<${name} name="${String(props.name)}"> matches no demo file`, element, "docs-guard:demo");
   }
 
-  if (typeof props.href === "string" && !options.pageUrls.has(pagePath(props.href))) {
+  if (name === "Example" && !options.exampleNames?.has(String(props.name))) {
+    return file.fail(`<Example name="${String(props.name)}"> matches no example folder`, element, "docs-guard:example");
+  }
+
+  // A path must open a page; an `Action` or `Promo` may also link a #fragment or another site.
+  if (typeof props.href === "string" && props.href.startsWith("/") && !options.pageUrls.has(pagePath(props.href))) {
     return file.fail(`<${name} href="${props.href}"> matches no page on this site`, element, "docs-guard:href");
   }
 

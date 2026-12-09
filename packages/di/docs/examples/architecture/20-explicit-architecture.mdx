@@ -1,0 +1,53 @@
+---
+title: Explicit architecture
+description: A Ports and Adapters banking app split across folders, wired in one composition root.
+apis:
+  - Module.create
+  - fromModules
+  - validate
+  - injectAll
+  - rebind
+---
+
+## What it shows
+
+The code is split by ring. `domain/` holds the account, money, events and errors as plain TypeScript and never imports
+`@codefast/di`. `application/ports/` declares the interfaces the use cases need — repository, clock, id generator, event
+publisher and handler, request context — each with its token, and `application/use-cases/` implements the inbound ports
+as `@injectable` classes that depend only on those tokens. `infrastructure/` holds the adapters: an in-memory
+repository, a system clock, a sequential id generator, the event handlers and a publisher that receives every handler
+through `injectAll`. `primary/` holds a controller that drives the use-case ports.
+
+`composition/` is the only place that knows every piece. An infrastructure module binds each outbound port to an
+adapter, aliasing each handler into a named slot of the handler token with `toDynamic`, and binds the request context as
+`.scoped()`. An application module binds the use cases and the controller. `buildContainer()` imports both into one
+module, builds the container with `Container.fromModules` and calls `validate()` before returning it. Business rules
+fail inside the domain whichever adapter is wired; a child container per request gets its own request context; and a
+replay container swaps the clock and id generator with `rebind` while the use cases run unchanged.
+
+## Run it
+
+From `packages/di`. The run moves money, shows the domain refusing invalid operations and the handlers' fan-out, then
+prints the dependency graph as Graphviz DOT. The region shows the per-request children and the adapter swap.
+
+<Example name="20-explicit-architecture" region="swap-adapters" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="E-commerce architecture"
+    description="The same layering with several bounded contexts and two driving adapters."
+    href="/examples/architecture/21-explicit-architecture-ecommerce"
+  />
+  <Feature
+    title="Modules"
+    description="Module.create, imports, diamond deduplication, load and unload."
+    href="/examples/basics/04-modules"
+  />
+  <Feature
+    title="Per-request scope"
+    description="One child container per request, opened with await using and validated at boot."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+</FeatureGrid>

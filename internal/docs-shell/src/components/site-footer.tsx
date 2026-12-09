@@ -112,6 +112,11 @@ export function SiteFooter(): JSX.Element {
                 </a>
               </li>
               <li>
+                <a className={LINK_CLASS} href={`${hub}/brand`}>
+                  Brand
+                </a>
+              </li>
+              <li>
                 <a className={LINK_CLASS} href={`${hub}/privacy`}>
                   Privacy
                 </a>

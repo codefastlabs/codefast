@@ -1,0 +1,265 @@
+
+════════════════════════════════════════════════════════════
+  🛒 E-Commerce Platform — DI Bootstrap
+════════════════════════════════════════════════════════════
+
+[Bootstrap] Initialising all singletons...
+{"level":"INFO","msg":"connected","app":"ecommerce","service":"Database","url":"postgres://localhost:5432/ecommerce_dev","ts":"2026-01-05T09:00:00.010Z"}
+{"level":"INFO","msg":"connected","app":"ecommerce","service":"Redis","ts":"2026-01-05T09:00:00.015Z"}
+{"level":"INFO","msg":"warming up pricing rules cache...","app":"ecommerce","service":"PricingService","ts":"2026-01-05T09:00:00.015Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM pricing_rules WHERE active=true","paramCount":0,"ts":"2026-01-05T09:00:00.017Z"}
+{"level":"INFO","msg":"pricing rules cached","app":"ecommerce","service":"PricingService","ts":"2026-01-05T09:00:00.017Z"}
+[Bootstrap] ✅ Container validated — no scope violations
+[Bootstrap] 📡 Event handlers registered
+[Bootstrap] 🚀 Platform ready to serve requests
+
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM users WHERE email=$1","paramCount":1,"ts":"2026-01-05T09:00:00.019Z"}
+{"level":"WARN","msg":"registration attempt for existing email","app":"ecommerce","service":"UserService","email":"alice@example.com","ts":"2026-01-05T09:00:00.019Z"}
+
+[Customer] Registered: Alice Nguyen (user-found-by-email)
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO addresses(id,user_id,full_name,address_line1,cit","paramCount":6,"ts":"2026-01-05T09:00:00.021Z"}
+
+[Server] Processing 3 concurrent checkout requests...
+
+{"level":"INFO","msg":"-> checkout request started","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"-> checkout request started","app":"ecommerce","requestId":"req-002","userId":"usr-bob","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"-> checkout request started","app":"ecommerce","requestId":"req-003","userId":"usr-carol","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"variant assigned","app":"ecommerce","service":"AbTest","userId":"user-found-by-email","experimentId":"checkout_redesign_2024","variant":"control","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"variant assigned","app":"ecommerce","service":"AbTest","userId":"usr-bob","experimentId":"checkout_redesign_2024","variant":"treatment_b","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"variant assigned","app":"ecommerce","service":"AbTest","userId":"usr-carol","experimentId":"checkout_redesign_2024","variant":"control","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"a/b variant","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","variant":"control","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"a/b variant","app":"ecommerce","requestId":"req-002","userId":"usr-bob","variant":"treatment_b","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"a/b variant","app":"ecommerce","requestId":"req-003","userId":"usr-carol","variant":"control","ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0002","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0003","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0004","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart loaded","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","cartId":"cart-1767603600021_0002","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart loaded","app":"ecommerce","requestId":"req-002","userId":"usr-bob","cartId":"cart-1767603600021_0003","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"cart loaded","app":"ecommerce","requestId":"req-003","userId":"usr-carol","cartId":"cart-1767603600021_0004","itemCount":0,"ts":"2026-01-05T09:00:00.021Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE active=true LIMIT $1 OFFSET $2","paramCount":2,"ts":"2026-01-05T09:00:00.023Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE active=true LIMIT $1 OFFSET $2","paramCount":2,"ts":"2026-01-05T09:00:00.023Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE active=true LIMIT $1 OFFSET $2","paramCount":2,"ts":"2026-01-05T09:00:00.023Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding 3 items to cart","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0002","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding 3 items to cart","app":"ecommerce","requestId":"req-002","userId":"usr-bob","ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0003","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding 3 items to cart","app":"ecommerce","requestId":"req-003","userId":"usr-carol","ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0004","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.025Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.027Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.027Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.027Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.029Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.029Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.029Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0002","itemCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0002","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0003","itemCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0003","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0004","itemCount":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0004","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.031Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.033Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.033Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.033Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.035Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.035Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.035Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0002","itemCount":2,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0002","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0003","itemCount":2,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0003","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0004","itemCount":2,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"adding item to cart","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0004","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.037Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.039Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.039Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE id = $1 AND active = true","paramCount":1,"ts":"2026-01-05T09:00:00.039Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.041Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.041Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT product_id, warehouse_id, quantity, reserved FROM inv","paramCount":1,"ts":"2026-01-05T09:00:00.041Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0002","itemCount":3,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"applying coupon","app":"ecommerce","service":"PricingService","couponCode":"WELCOME20","cartId":"cart-1767603600021_0002","ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0003","itemCount":3,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"applying coupon","app":"ecommerce","service":"PricingService","couponCode":"WELCOME20","cartId":"cart-1767603600021_0003","ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT base_price, discount_rules FROM products LEFT JOIN pr","paramCount":1,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0004","itemCount":3,"ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"applying coupon","app":"ecommerce","service":"PricingService","couponCode":"WELCOME20","cartId":"cart-1767603600021_0004","ts":"2026-01-05T09:00:00.043Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM coupons WHERE code=$1 AND active=true AND expi","paramCount":1,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0002","itemCount":3,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"coupon applied","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","couponCode":"WELCOME20","discount":5399,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM coupons WHERE code=$1 AND active=true AND expi","paramCount":1,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0003","itemCount":3,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"coupon applied","app":"ecommerce","requestId":"req-002","userId":"usr-bob","couponCode":"WELCOME20","discount":5399,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM coupons WHERE code=$1 AND active=true AND expi","paramCount":1,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"cart saved","app":"ecommerce","repo":"CartRepository","cartId":"cart-1767603600021_0004","itemCount":3,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"coupon applied","app":"ecommerce","requestId":"req-003","userId":"usr-carol","couponCode":"WELCOME20","discount":5399,"ts":"2026-01-05T09:00:00.045Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM users WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.047Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM users WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.047Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM users WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.047Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM addresses WHERE user_id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM addresses WHERE user_id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM addresses WHERE user_id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-1","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-2","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"reserving inventory","app":"ecommerce","service":"InventoryService","productId":"featured-3","quantity":1,"ts":"2026-01-05T09:00:00.049Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"cart checked out, inventory reserved","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0002","total":21598,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"cart checked out, inventory reserved","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0003","total":21598,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE inventory SET reserved=reserved+$1 WHERE product_id=$","paramCount":2,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"cart checked out, inventory reserved","app":"ecommerce","service":"CartService","cartId":"cart-1767603600021_0004","total":21598,"ts":"2026-01-05T09:00:00.051Z"}
+{"level":"INFO","msg":"shipping quotes received","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","carriers":["FedEx $7.49 (5d)","UPS $7.84 (4d)","DHL Express $14.99 (2d)"],"ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"BEGIN","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"shipping quotes received","app":"ecommerce","requestId":"req-002","userId":"usr-bob","carriers":["FedEx $7.49 (5d)","UPS $7.84 (4d)","DHL Express $14.99 (2d)"],"ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"BEGIN","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"shipping quotes received","app":"ecommerce","requestId":"req-003","userId":"usr-carol","carriers":["FedEx $7.49 (5d)","UPS $7.84 (4d)","DHL Express $14.99 (2d)"],"ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"BEGIN","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.059Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO orders(id,user_id,status,total) VALUES($1,$2,$3,","paramCount":4,"ts":"2026-01-05T09:00:00.061Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO orders(id,user_id,status,total) VALUES($1,$2,$3,","paramCount":4,"ts":"2026-01-05T09:00:00.061Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO orders(id,user_id,status,total) VALUES($1,$2,$3,","paramCount":4,"ts":"2026-01-05T09:00:00.061Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"COMMIT","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"order saved","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0005","status":"pending_payment","total":24507,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"order.created","handlerCount":2,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"COMMIT","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"order saved","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0006","status":"pending_payment","total":24507,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"order.created","handlerCount":2,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"INSERT INTO order_items(order_id,product_id,quantity,unit_pr","paramCount":4,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"COMMIT","app":"ecommerce","service":"Database","ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"order saved","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0007","status":"pending_payment","total":24507,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"order.created","handlerCount":2,"ts":"2026-01-05T09:00:00.063Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE users SET loyalty_points=loyalty_points+$1 WHERE id=$","paramCount":2,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points updated","app":"ecommerce","repo":"UserRepository","userId":"user-found-by-email","delta":2450,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points awarded","app":"ecommerce","service":"LoyaltyService","userId":"user-found-by-email","points":2450,"orderTotal":24507,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM orders WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"order_confirmation","channelCount":3,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE users SET loyalty_points=loyalty_points+$1 WHERE id=$","paramCount":2,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points updated","app":"ecommerce","repo":"UserRepository","userId":"usr-bob","delta":2450,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points awarded","app":"ecommerce","service":"LoyaltyService","userId":"usr-bob","points":2450,"orderTotal":24507,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM orders WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"order_confirmation","channelCount":3,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE users SET loyalty_points=loyalty_points+$1 WHERE id=$","paramCount":2,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points updated","app":"ecommerce","repo":"UserRepository","userId":"usr-carol","delta":2450,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"loyalty points awarded","app":"ecommerce","service":"LoyaltyService","userId":"usr-carol","points":2450,"orderTotal":24507,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM orders WHERE id=$1","paramCount":1,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"order_confirmation","channelCount":3,"ts":"2026-01-05T09:00:00.065Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"user-found-by-email","template":"order_confirmation","ts":"2026-01-05T09:00:00.068Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"usr-bob","template":"order_confirmation","ts":"2026-01-05T09:00:00.068Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"usr-carol","template":"order_confirmation","ts":"2026-01-05T09:00:00.068Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"order_confirmation","ts":"2026-01-05T09:00:00.073Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"order_confirmation","ts":"2026-01-05T09:00:00.073Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"order_confirmation","ts":"2026-01-05T09:00:00.073Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"user-found-by-email@example.com","template":"order_confirmation","userId":"user-found-by-email","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","service":"OrderService","orderId":"ord-1767603600059_0005","total":24507,"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","orderId":"ord-1767603600059_0005","total":"$245.07","currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"available payment gateways","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","gateways":["Stripe","PayPal","Cash on Delivery"],"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"processing payment","app":"ecommerce","service":"PaymentService","orderId":"ord-1767603600059_0005","gateway":"stripe","amount":24507,"currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"usr-bob@example.com","template":"order_confirmation","userId":"usr-bob","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","service":"OrderService","orderId":"ord-1767603600059_0006","total":24507,"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","requestId":"req-002","userId":"usr-bob","orderId":"ord-1767603600059_0006","total":"$245.07","currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"available payment gateways","app":"ecommerce","requestId":"req-002","userId":"usr-bob","gateways":["Stripe","PayPal","Cash on Delivery"],"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"processing payment","app":"ecommerce","service":"PaymentService","orderId":"ord-1767603600059_0006","gateway":"stripe","amount":24507,"currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"usr-carol@example.com","template":"order_confirmation","userId":"usr-carol","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","service":"OrderService","orderId":"ord-1767603600059_0007","total":24507,"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"order created","app":"ecommerce","requestId":"req-003","userId":"usr-carol","orderId":"ord-1767603600059_0007","total":"$245.07","currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"available payment gateways","app":"ecommerce","requestId":"req-003","userId":"usr-carol","gateways":["Stripe","PayPal","Cash on Delivery"],"ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"processing payment","app":"ecommerce","service":"PaymentService","orderId":"ord-1767603600059_0007","gateway":"stripe","amount":24507,"currency":"USD","ts":"2026-01-05T09:00:00.075Z"}
+{"level":"INFO","msg":"stripe charge","app":"ecommerce","gateway":"stripe","amount":24507,"currency":"USD","orderId":"ord-1767603600059_0005","account":"sk_test…","ts":"2026-01-05T09:00:00.090Z"}
+{"level":"INFO","msg":"stripe charge","app":"ecommerce","gateway":"stripe","amount":24507,"currency":"USD","orderId":"ord-1767603600059_0006","account":"sk_test…","ts":"2026-01-05T09:00:00.090Z"}
+{"level":"INFO","msg":"stripe charge","app":"ecommerce","gateway":"stripe","amount":24507,"currency":"USD","orderId":"ord-1767603600059_0007","account":"sk_test…","ts":"2026-01-05T09:00:00.090Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0005","status":"payment_confirmed","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"payment.completed","handlerCount":0,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment successful","app":"ecommerce","service":"PaymentService","paymentId":"pi_stripe_1767603600090_0008","gateway":"stripe","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment processed","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","paymentId":"pi_stripe_1767603600090_0008","gateway":"stripe","status":"captured","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0006","status":"payment_confirmed","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"payment.completed","handlerCount":0,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment successful","app":"ecommerce","service":"PaymentService","paymentId":"pi_stripe_1767603600090_0010","gateway":"stripe","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment processed","app":"ecommerce","requestId":"req-002","userId":"usr-bob","paymentId":"pi_stripe_1767603600090_0010","gateway":"stripe","status":"captured","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0007","status":"payment_confirmed","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"event published","app":"ecommerce","service":"EventBus","topic":"payment.completed","handlerCount":0,"ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment successful","app":"ecommerce","service":"PaymentService","paymentId":"pi_stripe_1767603600090_0012","gateway":"stripe","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"payment processed","app":"ecommerce","requestId":"req-003","userId":"usr-carol","paymentId":"pi_stripe_1767603600090_0012","gateway":"stripe","status":"captured","ts":"2026-01-05T09:00:00.092Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0005","status":"shipped","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","service":"FulfillmentService","orderId":"ord-1767603600059_0005","carrierId":"fedex","tracking":"FEDEX-ord-1767603600059_0005-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","orderId":"ord-1767603600059_0005","tracking":"FEDEX-ord-1767603600059_0005-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"shipping_update","channelCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0006","status":"shipped","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","service":"FulfillmentService","orderId":"ord-1767603600059_0006","carrierId":"fedex","tracking":"FEDEX-ord-1767603600059_0006-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","requestId":"req-002","userId":"usr-bob","orderId":"ord-1767603600059_0006","tracking":"FEDEX-ord-1767603600059_0006-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"shipping_update","channelCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"execute","app":"ecommerce","service":"Database","sql":"UPDATE orders SET status=$1, tracking_number=$2, updated_at=","paramCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order status updated","app":"ecommerce","repo":"OrderRepository","orderId":"ord-1767603600059_0007","status":"shipped","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","service":"FulfillmentService","orderId":"ord-1767603600059_0007","carrierId":"fedex","tracking":"FEDEX-ord-1767603600059_0007-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"order shipped","app":"ecommerce","requestId":"req-003","userId":"usr-carol","orderId":"ord-1767603600059_0007","tracking":"FEDEX-ord-1767603600059_0007-1767603600102","ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"dispatching notification","app":"ecommerce","service":"NotificationService","template":"shipping_update","channelCount":3,"ts":"2026-01-05T09:00:00.104Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"user-found-by-email","template":"shipping_update","ts":"2026-01-05T09:00:00.107Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"usr-bob","template":"shipping_update","ts":"2026-01-05T09:00:00.107Z"}
+{"level":"INFO","msg":"sending push notification","app":"ecommerce","channel":"push","userId":"usr-carol","template":"shipping_update","ts":"2026-01-05T09:00:00.107Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"shipping_update","ts":"2026-01-05T09:00:00.112Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"shipping_update","ts":"2026-01-05T09:00:00.112Z"}
+{"level":"INFO","msg":"sending SMS","app":"ecommerce","channel":"sms","to":"+84901234567","template":"shipping_update","ts":"2026-01-05T09:00:00.112Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"user-found-by-email@example.com","template":"shipping_update","userId":"user-found-by-email","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"analytics.track","app":"ecommerce","service":"Analytics","event":"checkout_completed","userId":"user-found-by-email","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"<- checkout completed ✅","app":"ecommerce","requestId":"req-001","userId":"user-found-by-email","orderId":"ord-1767603600059_0005","paymentId":"pi_stripe_1767603600090_0008","tracking":"FEDEX-ord-1767603600059_0005-1767603600102","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"usr-bob@example.com","template":"shipping_update","userId":"usr-bob","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"analytics.track","app":"ecommerce","service":"Analytics","event":"checkout_completed","userId":"usr-bob","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"<- checkout completed ✅","app":"ecommerce","requestId":"req-002","userId":"usr-bob","orderId":"ord-1767603600059_0006","paymentId":"pi_stripe_1767603600090_0010","tracking":"FEDEX-ord-1767603600059_0006-1767603600102","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"sending email","app":"ecommerce","channel":"email","to":"usr-carol@example.com","template":"shipping_update","userId":"usr-carol","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"analytics.track","app":"ecommerce","service":"Analytics","event":"checkout_completed","userId":"usr-carol","ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"<- checkout completed ✅","app":"ecommerce","requestId":"req-003","userId":"usr-carol","orderId":"ord-1767603600059_0007","paymentId":"pi_stripe_1767603600090_0012","tracking":"FEDEX-ord-1767603600059_0007-1767603600102","ts":"2026-01-05T09:00:00.114Z"}
+
+[Catalog] Searching for 'running shoes'...
+{"level":"INFO","msg":"searching products","app":"ecommerce","service":"SearchService","query":"running shoes","filters":{"brand":"Nike"},"ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"search","app":"ecommerce","service":"Elasticsearch","index":"products","query":{"multi_match":{"query":"running shoes","fields":["name^3","description","tags"]},"filter":[{"term":{"brand":"Nike"}}]},"ts":"2026-01-05T09:00:00.114Z"}
+{"level":"INFO","msg":"db search","app":"ecommerce","repo":"ProductRepository","query":"running shoes","ts":"2026-01-05T09:00:00.119Z"}
+{"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE to_tsvector(name) @@ plainto_ts","paramCount":1,"ts":"2026-01-05T09:00:00.121Z"}
+[Catalog] Found 2 results
+
+[Graph] Dependency graph: 155 lines (paste at graphviz.org to visualize)
+[Inspect] Total bindings registered: 40
+[Inspect] Singletons: 39, Transients: 0, Scoped: 1
+
+[Shutdown] Initiating graceful shutdown...
+{"level":"INFO","msg":"flushing pricing cache","app":"ecommerce","service":"PricingService","ts":"2026-01-05T09:00:00.121Z"}
+{"level":"INFO","msg":"disconnected","app":"ecommerce","service":"Redis","ts":"2026-01-05T09:00:00.123Z"}
+{"level":"INFO","msg":"connection pool closed","app":"ecommerce","service":"Database","totalQueries":85,"ts":"2026-01-05T09:00:00.128Z"}
+[Shutdown] ✅ All connections closed. Goodbye!

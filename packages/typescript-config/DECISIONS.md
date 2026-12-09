@@ -113,14 +113,15 @@ bench time while type-checking stays green, so the flat layout is what keeps it 
 
 ## A benchmark on Node's type stripping maps `#*` to one `.ts` target
 
-**Status:** Accepted
+**Status:** Accepted; its scope is widened from `benchmarks/tv-next` to every such suite by
+[Every benchmark on Node's type stripping takes the one `.ts` target](#every-benchmark-on-nodes-type-stripping-takes-the-one-ts-target).
 
 **Context.** A benchmark that runs its TypeScript under plain `node`, with no loader in the timed process, has no
 resolver that probes extensions: Node takes the first `imports` entry it can parse, so a `./src/*` first candidate
 throws `ERR_MODULE_NOT_FOUND` on every `#` import. `tsc` resolves a target that already ends in `.ts`.
 
-**Decision.** A benchmark run on Node's type stripping maps `#*` to the single string `./src/*.ts`, so every `#`
-specifier names a file stem and its `src/` may nest folders; it still has no `index.ts`. This replaces, for those suites
+**Decision.** Such a benchmark (`benchmarks/tv-next`) maps `#*` to the single string `./src/*.ts`, so every `#`
+specifier names a file stem and its `src/` may nest folders; it still has no `index.ts`. This replaces, for that suite
 alone, the candidate list in
 [`#` resolves through `package.json#imports`, never `paths`](#-resolves-through-packagejsonimports-never-paths) and the
 flat layout in
@@ -129,6 +130,20 @@ Its tsconfig sets `erasableSyntaxOnly`, so syntax Node cannot strip fails `check
 
 **Consequences.** A `#` specifier can never land on a directory, because the target appends `.ts`. A `#styles.css`-like
 import has no lane here; such a suite imports only TypeScript through `#`.
+
+## Every benchmark on Node's type stripping takes the one `.ts` target
+
+**Status:** Accepted
+
+**Context.** The decision above names `benchmarks/tv-next` alone, but `benchmarks/di-next` also runs its TypeScript
+under plain `node` and meets the same resolver.
+
+**Decision.** Every benchmark that runs on Node's own type stripping maps `#*` to the single string `./src/*.ts`, sets
+`erasableSyntaxOnly`, and may nest folders under `src/`, on the terms of
+[A benchmark on Node's type stripping maps `#*` to one `.ts` target](#a-benchmark-on-nodes-type-stripping-maps--to-one-ts-target).
+
+**Consequences.** A new suite on type stripping needs no decision of its own; a suite run through tsx keeps the
+candidate list and the flat layout.
 
 ## The development condition is named `source`
 

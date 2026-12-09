@@ -87,6 +87,7 @@ rootContainer
 
 // ── Simulate two HTTP requests ───────────────────────────────────────────────────────────────────────────────────────
 
+// #region request
 function handleRequest(requestId: string, userId: string, query: string): void {
   // Each request gets its own child container — scoped bindings are isolated
   const requestContainer = rootContainer.createChild();
@@ -105,6 +106,7 @@ function handleRequest(requestId: string, userId: string, query: string): void {
   const secondLoggerResolve = requestContainer.resolve(RequestLoggerToken);
   item("Same RequestLogger instance", firstLoggerResolve === secondLoggerResolve); // true — scoped, reused within the request
 }
+// #endregion
 
 section("Request A");
 handleRequest("req-001", "user-42", "SELECT * FROM orders");

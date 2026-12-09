@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
   ref: import.meta.env.VITE_RELEASE_REF ?? "main",
   tabs: [
     { label: "Home", url: "/" },
-    { label: "Privacy", url: "/privacy" },
+    { label: "Brand", url: "/brand" },
   ],
 };
 

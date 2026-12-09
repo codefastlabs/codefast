@@ -1,0 +1,73 @@
+import type { TagProps } from "@internal/docs-content/vocabulary";
+import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon } from "lucide-react";
+import type { JSX } from "react";
+
+import { CAPTION_CODE_CLASS } from "#code-styles";
+import { OnGithub } from "#components/on-github";
+import { floorOf, nodeFloor, peerFloor } from "#package-facts";
+import type { PackageId } from "#package-ids";
+import { PACKAGE_IDS } from "#package-ids";
+import { allPackageFacts, siteEntry } from "#site-config";
+import { useSite } from "#site-context";
+
+/**
+ * Props for {@link Reference}.
+ */
+export type ReferenceProps = TagProps<"Reference">;
+
+/**
+ * A package home's way into its reference: a card that opens the API tab, when the site has one, beside the package's
+ * records on GitHub.
+ */
+export function Reference({ description }: ReferenceProps): JSX.Element {
+  const { config } = useSite();
+  const apiTab = config.tabs.find((tab) => tab.url === "/api");
+  const packageName = siteEntry(config.id).packageName;
+
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-start gap-4">
+      {apiTab === undefined ? null : (
+        <div className="flex flex-col gap-4">
+          <Link
+            className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
+            to={apiTab.url}
+          >
+            <span className="text-base leading-snug font-medium">API reference</span>
+            <span className="text-sm text-muted-foreground">{description}</span>
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+              Open the API tab
+              <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+            </span>
+          </Link>
+          <p className="text-xs font-medium text-muted-foreground">
+            Generated from <code className={CAPTION_CODE_CLASS}>dist/</code> of {packageName} {config.version} at build
+          </p>
+        </div>
+      )}
+      <OnGithub className="max-w-xs" variant="rail" />
+    </div>
+  );
+}
+
+function isPackageId(id: string): id is PackageId {
+  return (PACKAGE_IDS as ReadonlyArray<string>).includes(id);
+}
+
+/**
+ * The floors a reader needs to install the site's package: its `engines.node`, and the TypeScript every package is
+ * built and checked with, from the `typescript` peer the tooling packages declare.
+ */
+export function Requirements(): JSX.Element | null {
+  const { config } = useSite();
+  const packages = allPackageFacts();
+  const own = isPackageId(config.id) ? packages.find((facts) => facts.id === config.id) : undefined;
+  const node = own === undefined ? nodeFloor(packages) : floorOf(own.node);
+  const typescript = peerFloor(packages, "typescript");
+  const parts = [
+    ...(node === undefined ? [] : [`Node.js ${node} or later`]),
+    ...(typescript === undefined ? [] : [`TypeScript ${typescript} or later`]),
+  ];
+
+  return parts.length === 0 ? null : <p>{parts.join(" · ")}</p>;
+}

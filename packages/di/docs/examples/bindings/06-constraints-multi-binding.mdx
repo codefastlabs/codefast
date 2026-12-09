@@ -1,0 +1,40 @@
+---
+title: Constraints and multi-binding
+description: Several bindings on one token, told apart by name, tag or parent, and collected with resolveAll.
+apis:
+  - whenNamed
+  - whenTagged
+  - whenParentIs
+  - resolveAll
+---
+
+## What it shows
+
+One token can carry several bindings when each sits in its own slot. The loggers are told apart with `whenNamed` and
+picked with `resolve(token, { name })`; the storages are told apart with `whenTagged` and a typed `tag`, and picked with
+`resolve(token, { tags })`. A `when(whenParentIs(...))` constraint hands a logger only to the order service, which shows
+that the selection can depend on who is asking rather than on a hint passed at the call site.
+
+The event handlers are named bindings on a single token. `resolveAll` returns all of them in registration order, so the
+caller can fan an event out to every handler without knowing their names.
+
+## Run it
+
+From `packages/di`. The program resolves by name, by tag and by parent, then sends one event to every handler.
+
+<Example name="06-constraints-multi-binding" region="bindings" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Advanced bindings"
+    description="toResolved, toAlias, unbinding one binding by its id, and rebind."
+    href="/examples/bindings/08-advanced-bindings"
+  />
+  <Feature
+    title="Extended constraints"
+    description="More predicates for choosing a binding by its place in the graph."
+    href="/examples/bindings/17-extended-constraints"
+  />
+</FeatureGrid>

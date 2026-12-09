@@ -9,7 +9,7 @@ import { demos, manifest, pages } from "virtual:docs-content/pages";
  * React sets the same fields itself on a promise it has seen; setting them on load means a page that a loader already
  * awaited never suspends on first render, during prerender or hydration.
  */
-type TrackedPromise<Value> = Promise<Value>;
+export type TrackedPromise<Value> = Promise<Value>;
 
 /**
  * What a page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
@@ -21,7 +21,10 @@ export interface DocsPageData {
 const pageModules = new Map<string, TrackedPromise<PageModule>>();
 const demoModules = new Map<string, TrackedPromise<{ default: ComponentType }>>();
 
-function track<Value>(promise: Promise<Value>): TrackedPromise<Value> {
+/**
+ * Marks a promise so React's `use()` reads it synchronously once it has settled.
+ */
+export function track<Value>(promise: Promise<Value>): TrackedPromise<Value> {
   const fields: { status: "fulfilled" | "pending"; value?: Value } = Object.assign(promise, {
     status: "pending" as const,
   });

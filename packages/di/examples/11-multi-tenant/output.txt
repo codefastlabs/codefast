@@ -1,0 +1,41 @@
+    [Pool] initialised (max 10 connections) → postgres://localhost:5432/saas
+
+✅ Root container ready
+
+
+▸ Tenant A (free plan)
+  [tenant_acme/free] INFO  db.query {"sql":"SELECT id, email, role FROM users ORDER BY created_at"}
+    [Pool] schema=acme sql="SELECT id, email, role FROM users ORDER BY created_at" params=[]
+  [tenant_acme/free] INFO  cache.set {"key":"users:list","ttlSeconds":60}
+  [tenant_acme/free] INFO  users.listed {"count":0}
+  [tenant_acme/free] INFO  db.query {"sql":"INSERT INTO users (id, email, role) VALUES ($1, $2, $3)","params":["usr_b549f31a60a7504e","alice@acme.com","admin"]}
+    [Pool] schema=acme sql="INSERT INTO users (id, email, role) VALUES ($1, $2, $3)" params=["usr_b549f31a60a7504e","alice@acme.com","admin"]
+  [tenant_acme/free] INFO  cache.invalidate {"pattern":"users:","deletedCount":1}
+  [tenant_acme/free] INFO  user.created {"userId":"usr_b549f31a60a7504e","email":"alice@acme.com","role":"admin"}
+  ✓ Expected error: [free] api_access feature not available on this plan
+
+▸ Tenant B (pro plan)
+  [tenant_globex/pro] INFO  db.query {"sql":"INSERT INTO users (id, email, role) VALUES ($1, $2, $3)","params":["usr_8f5eff71ac694f8c","charlie@globex.com","member"]}
+    [Pool] schema=globex sql="INSERT INTO users (id, email, role) VALUES ($1, $2, $3)" params=["usr_8f5eff71ac694f8c","charlie@globex.com","member"]
+  [tenant_globex/pro] INFO  cache.invalidate {"pattern":"users:","deletedCount":0}
+  [tenant_globex/pro] INFO  user.created {"userId":"usr_8f5eff71ac694f8c","email":"charlie@globex.com","role":"member"}
+  [tenant_globex/pro] INFO  db.query {"sql":"INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)","params":["inv_d6c62f3c58530d4a","dave@partner.com","tenant_globex"]}
+    [Pool] schema=globex sql="INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)" params=["inv_d6c62f3c58530d4a","dave@partner.com","tenant_globex"]
+  [tenant_globex/pro] INFO  invite.sent {"inviteId":"inv_d6c62f3c58530d4a","email":"dave@partner.com"}
+  ✅ Invite sent: inv_d6c62f3c58530d4a
+
+▸ Tenant C (enterprise plan)
+  Enabled flags (9): basic_auth, file_upload, api_access, webhooks, advanced_analytics, sso, audit_logs, custom_domain, priority_support
+  [tenant_umbrella/enterprise] INFO  db.query {"sql":"INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)","params":["inv_0e5d8441f103b918","eve@enterprise.com","tenant_umbrella"]}
+    [Pool] schema=umbrella sql="INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)" params=["inv_0e5d8441f103b918","eve@enterprise.com","tenant_umbrella"]
+  [tenant_umbrella/enterprise] INFO  invite.sent {"inviteId":"inv_0e5d8441f103b918","email":"eve@enterprise.com"}
+  [tenant_umbrella/enterprise] INFO  db.query {"sql":"INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)","params":["inv_b8e4b69e35d8cf25","frank@enterprise.com","tenant_umbrella"]}
+    [Pool] schema=umbrella sql="INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)" params=["inv_b8e4b69e35d8cf25","frank@enterprise.com","tenant_umbrella"]
+  [tenant_umbrella/enterprise] INFO  invite.sent {"inviteId":"inv_b8e4b69e35d8cf25","email":"frank@enterprise.com"}
+
+▸ Isolation verification
+  Shared pool: 3 active / 7 idle connections (shared across all 3 tenant containers)
+  Tenant A cache === Tenant B cache: false
+  Tenant A UserService === Tenant B UserService: false
+  Tenant A UserService scoped identity: true
+    [Pool] closed after 6 total queries

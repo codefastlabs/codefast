@@ -1,47 +1,63 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
-import type { JSX, ReactNode } from "react";
+import type { JSX } from "react";
 import { use } from "react";
 
-import { OnGithub } from "#components/on-github";
+import { PageLayoutContext } from "#home-context";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { mdxComponents } from "#tags/mdx-components";
 
 /**
- * Props for {@link HomePage}.
+ * Props for {@link HomePage} and {@link StandalonePage}.
  */
 export interface HomePageProps {
-  /** Rendered after the authored content, such as the hub's package grid. */
-  readonly children?: ReactNode;
   readonly page: ManifestPage;
 }
 
 /**
- * A site's home: the authored `index.mdx` under a hero header, then the "On GitHub" links.
+ * A site's home: its authored `index.mdx` across the page's full width, a `Hero` titled with the page's front matter,
+ * then `Section`s divided by rules.
  */
-export function HomePage({ children, page }: HomePageProps): JSX.Element {
+export function HomePage({ page }: HomePageProps): JSX.Element {
   const { config } = useSite();
-  const module = use(pageModule(page.slug));
-  const Content = module.default;
+  const Content = use(pageModule(page.slug)).default;
 
   return (
-    <article
-      className="mx-auto flex w-full max-w-[960px] flex-col gap-10 px-4 py-12 lg:px-6 lg:py-16"
-      data-page-slug={page.slug}
-      data-pagefind-body=""
-      data-pagefind-meta={`site:${config.id}`}
-    >
-      <header className="flex flex-col gap-4">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{page.title}</h1>
-        <p className="max-w-2xl text-lg text-pretty text-muted-foreground">{page.description}</p>
-      </header>
-      <div className="docs-prose">
+    <PageLayoutContext value={{ layout: "home", page }}>
+      <article
+        className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
+        data-page-slug={page.slug}
+        data-pagefind-body=""
+        data-pagefind-meta={`site:${config.id}`}
+      >
         <Content components={mdxComponents} />
-      </div>
-      {children}
-      <div className="border-t border-border pt-8">
-        <OnGithub variant="page" />
-      </div>
-    </article>
+      </article>
+    </PageLayoutContext>
+  );
+}
+
+/**
+ * A page of its own outside the docs frame, such as the hub's brand page: its title and description, then its
+ * `Section`s stacked in a 1120px column.
+ */
+export function StandalonePage({ page }: HomePageProps): JSX.Element {
+  const { config } = useSite();
+  const Content = use(pageModule(page.slug)).default;
+
+  return (
+    <PageLayoutContext value={{ layout: "page", page }}>
+      <article
+        className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-6 pt-16 pb-24 max-md:px-4"
+        data-page-slug={page.slug}
+        data-pagefind-body=""
+        data-pagefind-meta={`site:${config.id}`}
+      >
+        <header className="flex flex-col gap-4">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
+          <p className="max-w-[600px] text-lg text-pretty text-muted-foreground">{page.description}</p>
+        </header>
+        <Content components={mdxComponents} />
+      </article>
+    </PageLayoutContext>
   );
 }

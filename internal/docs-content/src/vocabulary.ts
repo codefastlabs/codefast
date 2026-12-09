@@ -6,20 +6,68 @@ import * as z from "zod";
 export const demoName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case demo file name");
 
 /**
+ * An example's name: its folder under the package's `examples/`, numbered and in kebab-case.
+ */
+export const exampleName: z.ZodString = z
+  .string()
+  .regex(/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/, "an example folder name, such as 01-basic-tokens");
+
+/**
+ * A path on this site: one leading `/`, never `//`.
+ */
+const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site: one leading `/`, never `//`");
+
+/**
  * The props each tag accepts as a page writes them.
  *
  * @remarks
  * The guard validates props but compiles them unchanged, so a prop with a default stays optional here and the component
- * applies the default: `Callout` is a note, `ComponentPreview` centers, `InstallCommand` is not a dev dependency.
+ * applies the default: `Callout` is a note, `ComponentPreview` centers, `InstallCommand` is not a dev dependency, an
+ * `Action` is outlined, a `FeatureGrid` draws cards and a `MarkSpecimen` the mark alone.
+ *
+ * Home tags lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`,
+ * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`) and the brand tags (`MarkSpecimen`, `MarkColors`,
+ * `ThemeTokens`) take no copy: they draw data the shell reads at build time.
  */
 export interface TagPropsMap {
+  Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
+  Baseline: Record<string, never>;
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; title?: string | undefined };
+  Download: { file: string; label: string; note: string };
+  Downloads: Record<string, never>;
+  Example: { name: string; region?: string | undefined };
   Feature: { description: string; href?: string | undefined; title: string };
-  FeatureGrid: Record<string, never>;
+  FeatureGrid: { variant?: "cards" | "list" | undefined };
+  Hero: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
+  LatestRelease: Record<string, never>;
+  MarkColors: Record<string, never>;
+  MarkSpecimen: { variant?: "lockup" | "mark" | undefined };
+  PackageGrid: Record<string, never>;
+  PackageMap: Record<string, never>;
+  Path: { description: string; title: string };
+  PathPage: { href: string };
+  Paths: Record<string, never>;
+  Promo: {
+    eyebrow: string;
+    href: string;
+    label: string;
+    lang?: string | undefined;
+    result?: string | undefined;
+    sample?: string | undefined;
+    title: string;
+  };
+  Reference: { description: string };
+  ReleaseList: Record<string, never>;
+  Requirements: Record<string, never>;
+  Section: { href?: string | undefined; label?: string | undefined; title: string };
+  SectionIndex: Record<string, never>;
   Steps: Record<string, never>;
+  ThemeToken: { name: string; role: string };
+  ThemeTokens: Record<string, never>;
+  TypeSpecimen: { family: string };
 }
 
 /**
@@ -55,6 +103,15 @@ export interface TagDefinition<Props> {
  * The one tag vocabulary every docs page is written in; the guard rejects anything else.
  */
 export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap[Name]> } = {
+  Action: {
+    children: "none",
+    props: z.strictObject({
+      href: z.string().regex(/^(?:\/(?!\/)|#|https:\/\/)/, "a path on this site, a #fragment or an https URL"),
+      label: z.string().min(1),
+      variant: z.enum(["primary", "outline"]).default("outline"),
+    }),
+  },
+  Baseline: { children: "none", props: z.strictObject({}) },
   Callout: {
     children: "markdown",
     props: z.strictObject({
@@ -76,22 +133,40 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       title: z.string().min(1).optional(),
     }),
   },
+  Download: {
+    children: "none",
+    parent: "Downloads",
+    props: z.strictObject({
+      file: z.string().regex(/^\/(?!\/)[\w./-]+\.\w+$/, "a file the site serves, such as /brand/mark.svg"),
+      label: z.string().min(1),
+      note: z.string().min(1),
+    }),
+  },
+  Downloads: { children: ["Download"], props: z.strictObject({}) },
+  Example: {
+    children: "none",
+    props: z.strictObject({
+      name: exampleName,
+      region: z
+        .string()
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case region name")
+        .optional(),
+    }),
+  },
   Feature: {
     children: "none",
     parent: "FeatureGrid",
     props: z.strictObject({
       description: z.string().min(1),
-      href: z
-        .string()
-        .regex(/^\/(?!\/)/, "a path on this site: one leading `/`, never `//`")
-        .optional(),
+      href: sitePath.optional(),
       title: z.string().min(1),
     }),
   },
   FeatureGrid: {
     children: ["Feature"],
-    props: z.strictObject({}),
+    props: z.strictObject({ variant: z.enum(["cards", "list"]).default("cards") }),
   },
+  Hero: { children: "markdown", props: z.strictObject({}) },
   InstallCommand: {
     children: "none",
     props: z.strictObject({
@@ -99,11 +174,72 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       package: z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, "an npm package name"),
     }),
   },
+  LatestRelease: { children: "none", props: z.strictObject({}) },
+  MarkColors: { children: "none", props: z.strictObject({}) },
+  MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).default("mark") }) },
+  PackageGrid: { children: "none", props: z.strictObject({}) },
+  PackageMap: { children: "none", props: z.strictObject({}) },
+  Path: {
+    children: ["PathPage"],
+    parent: "Paths",
+    props: z.strictObject({ description: z.string().min(1), title: z.string().min(1) }),
+  },
+  PathPage: { children: "none", parent: "Path", props: z.strictObject({ href: sitePath }) },
+  Paths: { children: ["Path"], props: z.strictObject({}) },
+  Promo: {
+    children: "markdown",
+    props: z.strictObject({
+      eyebrow: z.string().min(1),
+      href: z.url({ protocol: /^https$/ }),
+      label: z.string().min(1),
+      lang: z
+        .string()
+        .regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/, "a BCP 47 language tag")
+        .optional(),
+      result: z.string().min(1).optional(),
+      sample: z.string().min(1).optional(),
+      title: z.string().min(1),
+    }),
+  },
+  Reference: { children: "none", props: z.strictObject({ description: z.string().min(1) }) },
+  ReleaseList: { children: "none", props: z.strictObject({}) },
+  Requirements: { children: "none", props: z.strictObject({}) },
+  Section: {
+    children: "markdown",
+    props: z.strictObject({
+      href: sitePath.optional(),
+      label: z.string().min(1).optional(),
+      title: z.string().min(1),
+    }),
+  },
+  SectionIndex: {
+    children: "none",
+    props: z.strictObject({}),
+  },
   Steps: {
     children: "markdown",
     props: z.strictObject({}),
   },
+  ThemeToken: {
+    children: "none",
+    parent: "ThemeTokens",
+    props: z.strictObject({
+      name: z.string().regex(/^[a-z]+(?:-[a-z]+)*$/, "a theme token without its leading --, such as primary"),
+      role: z.string().min(1),
+    }),
+  },
+  ThemeTokens: { children: ["ThemeToken"], props: z.strictObject({}) },
+  TypeSpecimen: { children: "markdown", props: z.strictObject({ family: z.string().min(1) }) },
 };
+
+/**
+ * One file of an example's code as a page shows it.
+ */
+export interface ExampleFile {
+  readonly code: string;
+  /** The file's path inside the example's folder, such as `main.ts` or `composition/bootstrap.ts`. */
+  readonly path: string;
+}
 
 /**
  * Props the compiler adds to a tag at build time; a page never writes them.
@@ -111,6 +247,11 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
   ComponentSource: { code: string; path: string };
+  /**
+   * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
+   * from the repository root.
+   */
+  Example: { files: ReadonlyArray<ExampleFile>; output: string; path: string; readme?: string | undefined };
 }
 
 /**

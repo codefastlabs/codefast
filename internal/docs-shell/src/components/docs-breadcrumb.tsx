@@ -19,7 +19,8 @@ import { useSite } from "#site-context";
  */
 export interface DocsBreadcrumbProps {
   readonly className?: string | undefined;
-  readonly page: ManifestPage;
+  /** The page's folder titles and its own title; an API page passes its category under "API". */
+  readonly page: Pick<ManifestPage, "section" | "title">;
   /** Leaves out the site's short name, as the phone bar does under the package bar that already names it. */
   readonly withoutRoot?: boolean | undefined;
 }

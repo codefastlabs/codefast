@@ -81,6 +81,7 @@ class ReportService {
 
 // ── The metadata tables ──────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region reader
 const constructorMetadata = new Map<Constructor, ConstructorMetadata>([
   [
     LegacyPool,
@@ -116,6 +117,7 @@ class TableFirstMetadataReader implements MetadataReader {
     return defaultMetadataReader.getAccessorMetadata(target);
   }
 }
+// #endregion
 
 // ── 1. Without a reader, an undecorated class is unresolvable ────────────────────────────────────────────────────────
 

@@ -3,10 +3,12 @@
  * limits.
  */
 
-import { randomBytes } from "node:crypto";
-
 import { Container, Module, inject, injectable, token } from "@codefast/di";
 
+import { ClockToken, SimulatedClock } from "#examples/support/clock";
+import type { Clock } from "#examples/support/clock";
+import { IdSourceToken, SeededIdSource } from "#examples/support/ids";
+import type { IdSource } from "#examples/support/ids";
 import { caughtError, item, section } from "#examples/support/log";
 
 // ── Global types ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -144,6 +146,7 @@ class NamespacedRedisCache implements TenantCache {
   constructor(
     private readonly keyPrefix: string,
     private readonly tenantLogger: TenantLogger,
+    private readonly clock: Clock,
   ) {}
 
   #fullKey(key: string): string {
@@ -152,7 +155,7 @@ class NamespacedRedisCache implements TenantCache {
 
   async get<Value>(key: string): Promise<Value | undefined> {
     const entry = this.#store.get(this.#fullKey(key));
-    if (!entry || Date.now() > entry.expiresAt) {
+    if (!entry || this.clock.now() > entry.expiresAt) {
       return undefined;
     }
     this.tenantLogger.info(`cache.hit`, { key });
@@ -160,7 +163,7 @@ class NamespacedRedisCache implements TenantCache {
   }
 
   async set<Value>(key: string, value: Value, ttlSeconds = 300): Promise<void> {
-    this.#store.set(this.#fullKey(key), { value, expiresAt: Date.now() + ttlSeconds * 1000 });
+    this.#store.set(this.#fullKey(key), { value, expiresAt: this.clock.now() + ttlSeconds * 1000 });
     this.tenantLogger.info(`cache.set`, { key, ttlSeconds });
   }
 
@@ -248,6 +251,7 @@ class PlanRateLimiter implements RateLimiter {
   inject(FeatureFlagsToken),
   inject(RateLimiterToken),
   inject(TenantContextToken),
+  inject(IdSourceToken),
 ])
 class TenantUserManager implements UserService {
   constructor(
@@ -257,6 +261,7 @@ class TenantUserManager implements UserService {
     private readonly features: FeatureFlags,
     private readonly rateLimiter: RateLimiter,
     private readonly tenant: TenantContext,
+    private readonly ids: IdSource,
   ) {}
 
   async listUsers(): Promise<Array<User>> {
@@ -281,7 +286,7 @@ class TenantUserManager implements UserService {
       throw new Error(`[${this.tenant.tenantId}] API quota exhausted`);
     }
 
-    const newUser: User = { id: `usr_${randomBytes(8).toString("hex")}`, email, role };
+    const newUser: User = { id: this.ids.next("usr_"), email, role };
     await this.database.query("INSERT INTO users (id, email, role) VALUES ($1, $2, $3)", [
       newUser.id,
       newUser.email,
@@ -299,6 +304,7 @@ class TenantUserManager implements UserService {
   inject(FeatureFlagsToken),
   inject(RateLimiterToken),
   inject(TenantContextToken),
+  inject(IdSourceToken),
 ])
 class TenantInviteManager implements InviteService {
   constructor(
@@ -307,6 +313,7 @@ class TenantInviteManager implements InviteService {
     private readonly features: FeatureFlags,
     private readonly rateLimiter: RateLimiter,
     private readonly tenant: TenantContext,
+    private readonly ids: IdSource,
   ) {}
 
   async sendInvite(email: string): Promise<{ inviteId: string }> {
@@ -318,7 +325,7 @@ class TenantInviteManager implements InviteService {
       throw new Error(`[${this.tenant.tenantId}] Invite quota exhausted (plan: ${this.tenant.plan})`);
     }
 
-    const inviteId = `inv_${randomBytes(8).toString("hex")}`;
+    const inviteId = this.ids.next("inv_");
     await this.database.query("INSERT INTO invites (id, email, tenant_id) VALUES ($1, $2, $3)", [
       inviteId,
       email,
@@ -333,6 +340,10 @@ class TenantInviteManager implements InviteService {
 // ── Root module — shared infrastructure ──────────────────────────────────────────────────────────────────────────────
 
 const InfrastructureModule = Module.createAsync("multi-tenant:Infra", async (builder) => {
+  // Ids and cache expiry come from these two, so every run mints the same ids and expires the same entries.
+  builder.bind(ClockToken).toConstantValue(new SimulatedClock());
+  builder.bind(IdSourceToken).toConstantValue(new SeededIdSource());
+
   builder.bind(AppConfigToken).toConstantValue({
     defaultDatabaseUrl: "postgres://localhost:5432/saas",
     redisUrl: "redis://localhost:6379",
@@ -369,6 +380,7 @@ function createTenantContainer(
   // the pool is captured as a plain value in each tenant binding's closure.
   sharedDatabasePool: DatabasePool,
 ): Container {
+  // #region tenant-container
   const tenantContainer = rootContainer.createChild();
 
   // Bind tenant identity — everything downstream derives from this one binding
@@ -410,9 +422,10 @@ function createTenantContainer(
     .toDynamic((context) => {
       const { tenantId } = context.resolve(TenantContextToken);
       const tenantLogger = context.resolve(TenantLoggerToken);
-      return new NamespacedRedisCache(`tenant:${tenantId}`, tenantLogger);
+      return new NamespacedRedisCache(`tenant:${tenantId}`, tenantLogger, context.resolve(ClockToken));
     })
     .scoped();
+  // #endregion
 
   // Feature flags — gated by plan
   tenantContainer

@@ -5,6 +5,10 @@
       "entry": ["package.json", "codefast.config.js"],
       "ignoreBinaries": ["read"]
     },
+    "apps/di": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/hub": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
@@ -38,6 +42,12 @@
     },
     "internal/benchmark-viewer": {
       "entry": ["src/app/entry.tsx"]
+    },
+    "internal/docs-api": {
+      "ignore": ["tests/integration/fixtures/**"]
+    },
+    "internal/docs-capture": {
+      "ignore": ["tests/integration/fixtures/**"]
     },
     "internal/design-system": {
       "entry": ["src/preview-frame.tsx"],

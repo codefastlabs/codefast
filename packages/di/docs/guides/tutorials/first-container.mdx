@@ -1,0 +1,33 @@
+---
+title: Your first container
+description: Bind a value, a factory and a counter to typed tokens, then resolve them in each scope.
+apis:
+  - token
+  - Container.create
+  - toConstantValue
+  - toDynamic
+---
+
+A container maps typed keys to the way each value is built. You bind once, at startup, and resolve wherever a value is
+needed. This tutorial follows the first example, which you can run as it is.
+
+## Install
+
+<InstallCommand package="@codefast/di" />
+
+## Bind and resolve
+
+A `token<Value>()` is a typed key: the type you give it is the type `resolve` returns. The example binds a constant
+message, a greeter built by a factory that reads the message, and a counter that is built afresh on each resolve.
+
+<Example name="01-basic-tokens" region="setup" />
+
+## What to notice
+
+- The greeter is a **singleton**: every resolve returns the instance the factory built first.
+- The counter is **transient**: every resolve calls its factory again, so two resolves return two counters that count
+  separately.
+- A token nobody bound throws on `resolve`, and returns `undefined` on `resolveOptional`.
+
+Next, [choose a scope](/guides/explanation/choosing-a-scope) for each service, or open a
+[request scope](/guides/how-to/open-a-request-scope).

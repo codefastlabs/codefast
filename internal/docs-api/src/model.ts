@@ -1,0 +1,119 @@
+/** The JSON shape of an API reference: what the extractor writes and the docs shell renders. */
+
+/**
+ * One run of inline comment content.
+ *
+ * @remarks A `link` names its target as written: a symbol name the shell resolves to an API anchor, or a URL.
+ */
+export type ApiInline =
+  | { readonly kind: "code"; readonly text: string }
+  | { readonly kind: "link"; readonly target: string; readonly text: string }
+  | { readonly kind: "text"; readonly text: string };
+
+/**
+ * A block of comment prose: paragraphs of inline runs, and fenced code kept apart from them.
+ */
+export type ApiBlock =
+  | { readonly code: string; readonly kind: "code"; readonly language: string }
+  | { readonly content: ReadonlyArray<ApiInline>; readonly kind: "paragraph" };
+
+/**
+ * A documentation comment, parsed with TSDoc into the parts the API page shows.
+ */
+export interface ApiComment {
+  readonly deprecated?: ReadonlyArray<ApiBlock> | undefined;
+  readonly examples: ReadonlyArray<ReadonlyArray<ApiBlock>>;
+  readonly params: ReadonlyArray<{ readonly content: ReadonlyArray<ApiBlock>; readonly name: string }>;
+  readonly remarks?: ReadonlyArray<ApiBlock> | undefined;
+  readonly returns?: ReadonlyArray<ApiBlock> | undefined;
+  readonly see: ReadonlyArray<ReadonlyArray<ApiBlock>>;
+  readonly since?: string | undefined;
+  readonly summary: ReadonlyArray<ApiBlock>;
+  readonly throws: ReadonlyArray<ReadonlyArray<ApiBlock>>;
+}
+
+/**
+ * What a declaration is; an export with a type and a value of one name carries two.
+ */
+export type ApiKind = "class" | "const" | "enum" | "function" | "interface" | "namespace" | "type";
+
+/**
+ * A property, method or call signature of an interface or class.
+ */
+export interface ApiMember {
+  /** The interface or class the member is declared on, when that is not the symbol shown. */
+  readonly inheritedFrom?: string | undefined;
+  /** A method is called; a property, including an accessor, is read. */
+  readonly kind: "method" | "property";
+  /** The member's name as declared, such as `[Symbol.asyncDispose]`. */
+  readonly name: string;
+  readonly optional: boolean;
+  /** A method's parameter names, `?` on optional ones and `...` on a rest one: `token, options?`. */
+  readonly parameters?: string | undefined;
+  readonly readonly: boolean;
+  /** The member's declaration as emitted, without its comment. */
+  readonly signature: string;
+  readonly summary: ReadonlyArray<ApiBlock>;
+  /** A method's return type or a property's type, as written; `""` when the declaration leaves it out. */
+  readonly type: string;
+}
+
+/**
+ * Where a declaration's emitted text came from in the package's sources.
+ */
+export interface ApiSourceLocation {
+  /** 1-based line in the source file. */
+  readonly line: number;
+  /** Path relative to the repository root. */
+  readonly path: string;
+}
+
+/**
+ * One exported name, with every declaration it carries.
+ */
+export interface ApiSymbol {
+  readonly comment: ApiComment;
+  /** The emitted file the declaration lives in, relative to the package directory. */
+  readonly declaredIn: string;
+  readonly kinds: ReadonlyArray<ApiKind>;
+  readonly members: ReadonlyArray<ApiMember>;
+  readonly name: string;
+  /** The declarations as emitted, without comments; an interface past the member threshold is collapsed. */
+  readonly signature: string;
+  /** The signature highlighted to HTML, when the build supplies a highlighter. */
+  readonly signatureHtml?: string | undefined;
+  readonly source?: ApiSourceLocation | undefined;
+}
+
+/**
+ * One API page: a group of exports the outline places together.
+ */
+export interface ApiPage {
+  readonly category: string;
+  readonly description: string;
+  readonly slug: string;
+  readonly symbols: ReadonlyArray<ApiSymbol>;
+  readonly title: string;
+}
+
+/**
+ * A page as the API overview lists it, without its symbols.
+ */
+export interface ApiPageSummary {
+  readonly description: string;
+  /** The page's export names, the runtime values (functions, classes, constants) before the types. */
+  readonly exports: ReadonlyArray<string>;
+  readonly slug: string;
+  readonly title: string;
+}
+
+/**
+ * The API overview: every page, by category, in outline order.
+ */
+export interface ApiIndex {
+  readonly categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiPageSummary>; readonly title: string }>;
+  /** The package's name, as consumers import it. */
+  readonly packageName: string;
+  /** The version the reference was built from. */
+  readonly version: string;
+}

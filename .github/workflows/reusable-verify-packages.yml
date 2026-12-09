@@ -109,9 +109,11 @@ jobs:
       - name: Verify Benchmark Output Parity
         run: pnpm bench:parity
 
+      # Every package's Vitest already spreads its files across the runner's cores, so two packages at a time keep them
+      # busy; turbo's default ten oversubscribe the runner ~10x and push sub-second tests past Vitest's 5s timeout.
       - name: Execute Automated Tests with Coverage
         if: ${{ inputs.run-tests }}
-        run: npx turbo run test:coverage --filter="./packages/**" --filter="./internal/**"
+        run: npx turbo run test:coverage --concurrency=2 --filter="./packages/**" --filter="./internal/**"
 
       - name: Publish Coverage Results to Codecov
         if: ${{ inputs.run-tests }}

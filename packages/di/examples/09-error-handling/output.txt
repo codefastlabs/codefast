@@ -1,0 +1,35 @@
+
+▸ 1. TokenNotBoundError
+  ✓ resolve unbound token [TOKEN_NOT_BOUND]: No binding found for token 'error-handling:Logger'. Did you forget container.bind(error-handling:Logger)?
+  Is TokenNotBoundError: true
+  resolveOptional on unbound: undefined
+  ✓ resolve a class whose dependency is unbound [TOKEN_NOT_BOUND]: No binding found for token 'error-handling:Logger'. Did you forget container.bind(error-handling:Logger)? Path: AuditTrail → error-handling:Logger
+  path: AuditTrail → error-handling:Logger
+
+▸ 2. NoMatchingBindingError
+  ✓ resolve with non-matching name hint [NO_MATCHING_BINDING]: No binding for 'error-handling:Logger' matching {"name":"file"}. Available slots: [name:console].
+  Is NoMatchingBindingError: true
+
+▸ 3. AsyncResolutionError
+  ✓ sync resolve on async binding [ASYNC_RESOLUTION]: Token 'error-handling:Database' requires async resolution because its factory is async. Use container.resolveAsync(error-handling:Database).
+  Is AsyncResolutionError: true
+  resolveAsync succeeded: true
+
+▸ 4. CircularDependencyError
+  ✓ circular dependency A → B → A [CIRCULAR_DEPENDENCY]: Circular dependency detected: error-handling:CircularServiceA → error-handling:CircularServiceB → error-handling:CircularServiceA
+  Is CircularDependencyError: true
+  Cycle path: error-handling:CircularServiceA → error-handling:CircularServiceB → error-handling:CircularServiceA
+
+▸ 5. MissingMetadataError
+  ✓ resolve class without @injectable [MISSING_METADATA]: Class 'UnmarkedService' is missing @injectable() decorator. Add @injectable([...deps]) or use toDynamic()/toResolved() instead.
+  Is MissingMetadataError: true
+  Fixed with toDynamic: true
+
+▸ 6. ScopeViolationError — captive dependency
+  ✓ singleton depends on scoped (captive dependency) [SCOPE_VIOLATION]: Scope violation: 'error-handling:SingletonConsumer' (singleton) depends on 'error-handling:ScopedService' (scoped). Path: error-handling:SingletonConsumer → error-handling:ScopedService
+  Is ScopeViolationError: true
+
+▸ 7. AsyncModuleLoadError
+  ✓ load() called with AsyncModule [ASYNC_MODULE_LOAD]: Module 'error-handling:Database' is async. Use container.loadAsync() instead.
+  Is AsyncModuleLoadError: true
+  ✓ loadAsync succeeded

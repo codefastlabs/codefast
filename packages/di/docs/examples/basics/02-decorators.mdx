@@ -1,0 +1,39 @@
+---
+title: Decorators
+description: Classes that declare their own dependencies with @injectable, bound with .to() and .toSelf().
+apis:
+  - injectable
+  - inject
+  - injectOptional
+  - toSelf
+---
+
+## What it shows
+
+Each class lists its constructor dependencies in `@injectable`, in parameter order. `inject()` marks a dependency the
+container must supply, and `injectOptional()` one it passes as `undefined` when nothing is bound. A dependency can be a
+token or the class itself: `UserService` asks for `Database` directly, which is bound to itself with `.toSelf()`, while
+the cache sits behind a token bound to its implementation with `.to()`.
+
+The second `findUser` call is served from the cache, and resolving `Database` twice returns the same singleton.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="02-decorators" region="injectable" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Tokens"
+    description="Binding values and factories to typed tokens, without decorators."
+    href="/examples/basics/01-basic-tokens"
+  />
+  <Feature
+    title="Modules"
+    description="Grouping decorated classes and their bindings into modules that import one another."
+    href="/examples/basics/04-modules"
+  />
+</FeatureGrid>

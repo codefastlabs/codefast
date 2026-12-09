@@ -26,6 +26,18 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["run", "tv:bench:serve"],
       "autoPort": true
+    },
+    {
+      "name": "di",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev", "--port", "3012"],
+      "port": 3012
+    },
+    {
+      "name": "hub",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev", "--port", "3011"],
+      "port": 3011
     }
   ]
 }

@@ -2,6 +2,7 @@ import { cn } from "@codefast/ui/lib/utils";
 import type { ComponentProps, Context, JSX, ReactNode } from "react";
 import { createContext, isValidElement, use, useState } from "react";
 
+import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -18,6 +19,11 @@ export interface CodeBlockHeader {
 export const CodeBlockHeaderContext: Context<CodeBlockHeader | undefined> = createContext<CodeBlockHeader | undefined>(
   undefined,
 );
+
+/**
+ * Set by a tag that frames its own code, such as `Example`'s tabs, so MDX's `<pre>` inside it renders without a block.
+ */
+export const BareCodeContext: Context<boolean> = createContext(false);
 
 /**
  * Props for {@link CodeBlock}.
@@ -37,13 +43,9 @@ export function CodeBlock({ children, className, code, label, ...props }: CodeBl
   const text = code ?? textOf(children);
 
   return (
-    <figure
-      className={cn("not-prose my-6 overflow-hidden rounded-xl border border-border bg-card", className)}
-      data-slot="code-block"
-      {...props}
-    >
-      <figcaption className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-1.5">
-        <span className="truncate font-mono text-xs text-muted-foreground">{label}</span>
+    <figure className={cn("not-prose my-6", CODE_FRAME_CLASS, className)} data-slot="code-block" {...props}>
+      <figcaption className={cn(CODE_HEAD_CLASS, "ps-3")}>
+        <span className="truncate font-mono">{label}</span>
         <CopyButton text={text} onStatus={setStatus} />
       </figcaption>
       {children}
@@ -60,21 +62,30 @@ export function CodeBlock({ children, className, code, label, ...props }: CodeBl
 export function Pre({ children, className, ...props }: ComponentProps<"pre">): JSX.Element {
   const language = (props as Record<string, unknown>)["data-language"];
   const header = use(CodeBlockHeaderContext);
+  const bare = use(BareCodeContext);
+  const pre = (
+    <pre
+      aria-label="Code, scrollable"
+      className={cn(
+        CODE_PRE_CLASS,
+        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+        className,
+      )}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
+      tabIndex={0}
+      {...props}
+    >
+      {children}
+    </pre>
+  );
+
+  if (bare) {
+    return pre;
+  }
 
   return (
     <CodeBlock code={header?.code} label={header?.label ?? (typeof language === "string" ? language : undefined)}>
-      <pre
-        aria-label="Code, scrollable"
-        className={cn(
-          "overflow-x-auto p-4 font-mono text-[13px] leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          className,
-        )}
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-        tabIndex={0}
-        {...props}
-      >
-        {children}
-      </pre>
+      {pre}
     </CodeBlock>
   );
 }

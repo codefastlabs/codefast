@@ -7,6 +7,8 @@ import { buildLlmsTxt, pageToMarkdown } from "@internal/docs-content/markdown";
 import { markdownPath } from "@internal/docs-content/paths";
 import * as pagefind from "pagefind";
 
+import { apiPaths, siteSources } from "#node/site-sources";
+
 /**
  * Options for {@link postbuild}.
  */
@@ -59,6 +61,17 @@ export async function postbuild(options: PostbuildOptions): Promise<PostbuildRep
     }
   }
 
+  const generated = apiPaths(docsDir);
+
+  for (const url of generated) {
+    const slug = url.slice(1);
+    const file = path.join(outputDir, slug, "index.html");
+
+    if (!existsSync(file) || !readFileSync(file, "utf8").includes(`data-page-slug="${slug}"`)) {
+      missing.push(`${url} (${path.relative(process.cwd(), file)})`);
+    }
+  }
+
   if (missing.length > 0) {
     throw new Error(`These pages were not prerendered as docs pages:\n  ${missing.join("\n  ")}`);
   }
@@ -69,7 +82,7 @@ export async function postbuild(options: PostbuildOptions): Promise<PostbuildRep
     const file = path.join(outputDir, markdownPath(page.slug));
 
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, pageToMarkdown(page, { demosDir }));
+    writeFileSync(file, pageToMarkdown(page, { demosDir, examplesDir: siteSources(docsDir).examplesDir, pages }));
   }
 
   const home = pages.find((page) => page.slug === "");
@@ -83,8 +96,8 @@ export async function postbuild(options: PostbuildOptions): Promise<PostbuildRep
     buildLlmsTxt({ description: home.frontmatter.description, pages, siteUrl, title: home.frontmatter.title }),
   );
 
-  const urls = pages.map(
-    (page) => `  <url><loc>${escapeXml(`${siteUrl}${page.url === "/" ? "" : page.url}`)}</loc></url>`,
+  const urls = [...pages.map((page) => page.url), ...generated].map(
+    (url) => `  <url><loc>${escapeXml(`${siteUrl}${url === "/" ? "" : url}`)}</loc></url>`,
   );
 
   writeFileSync(
@@ -96,7 +109,7 @@ export async function postbuild(options: PostbuildOptions): Promise<PostbuildRep
 
   const searchRecords = await writeSearchIndex(outputDir);
 
-  return { markdownFiles: pages.length, pages: pages.length, searchRecords };
+  return { markdownFiles: pages.length, pages: pages.length + generated.length, searchRecords };
 }
 
 async function writeSearchIndex(outputDir: string): Promise<number> {

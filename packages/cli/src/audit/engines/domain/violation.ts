@@ -52,6 +52,14 @@ export type EngineViolation =
       readonly sharedFloor: string;
     }
   | {
+      readonly kind: "pin-off-node-version";
+      readonly packageName: string;
+      /** The pinned line, as `N.x`. */
+      readonly pin: string;
+      /** The release `.node-version` names. */
+      readonly nodeVersion: string;
+    }
+  | {
       readonly kind: "types-off-floor";
       readonly packageName: string;
       readonly floor: string;
@@ -72,6 +80,8 @@ export function violationText(violation: EngineViolation): { readonly text: stri
       return { text: `engines.node "${violation.range}"`, needle: '"engines"' };
     case "divergent-floor":
       return { text: `engines.node ">=${violation.floor}"`, needle: '"engines"' };
+    case "pin-off-node-version":
+      return { text: `engines.node "${violation.pin}"`, needle: '"engines"' };
     case "types-off-floor":
       return { text: `@types/node ${violation.typesVersion}`, needle: '"engines"' };
     case "outside-dependency-engines":
@@ -91,7 +101,9 @@ export function describeViolation(violation: EngineViolation): string {
     case "missing-floor":
       return "a published package states the Node floor it supports — declare engines.node";
     case "unparsable-floor":
-      return 'write the floor as ">=X.Y.Z"';
+      return 'write the floor as ">=X.Y.Z", or pin a private package\'s runtime line as "N.x"';
+    case "pin-off-node-version":
+      return `runs on a line other than .node-version ${violation.nodeVersion}, which CI develops and tests on — pin its major`;
     case "outside-dependency-engines":
       return `floor ${violation.floor} claims Node "${violation.uncovered}", which ${violation.dependency}'s engines.node "${violation.range}" (${violation.field}) leaves out — raise the floor or drop the dependency`;
     case "root-outside-dependency-engines":

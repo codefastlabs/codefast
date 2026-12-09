@@ -5,6 +5,7 @@ import { defaultClientConditions, defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 import { packageMetadata } from "./src/node/package-metadata";
+import { PACKAGE_IDS } from "./src/package-ids";
 
 /**
  * docs-shell: React + jsdom; tests live under `tests/{unit,integration,e2e,types}`.
@@ -13,7 +14,7 @@ export default defineConfig({
   plugins: [
     react(),
     // The real package metadata, read from the repository's `packages/*/package.json`.
-    packageMetadata({ repoRoot: path.resolve(import.meta.dirname, "../..") }),
+    packageMetadata({ ids: PACKAGE_IDS, repoRoot: path.resolve(import.meta.dirname, "../..") }),
     // The docs-content plugin's modules exist only in a site build; tests get empty ones to `vi.mock` over.
     {
       load: (id) =>
@@ -22,6 +23,13 @@ export default defineConfig({
           : undefined,
       name: "docs-content-stubs",
       resolveId: (id) => (id.startsWith("virtual:docs-content/") ? `\0${id}` : undefined),
+    },
+    // So are the docs-api plugin's; a site without an API outline serves these same empty ones.
+    {
+      load: (id) =>
+        id.startsWith("\0virtual:docs-api/") ? "export const apiIndex = null; export const apiPages = {};" : undefined,
+      name: "docs-api-stubs",
+      resolveId: (id) => (id.startsWith("virtual:docs-api/") ? `\0${id}` : undefined),
     },
   ],
   // jsdom tests resolve through the client pipeline, so `#` is gated on the
