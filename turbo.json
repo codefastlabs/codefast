@@ -92,6 +92,10 @@
       "cache": false,
       "persistent": true
     },
+    // It runs examples from across the repository, so no input list of its own could be complete.
+    "docs-capture:check": {
+      "cache": false
+    },
     "preview": {
       "cache": false,
       "persistent": true
