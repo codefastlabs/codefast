@@ -71,7 +71,8 @@ order.
 
 ## The committed result is the published state
 
-**Status:** Accepted
+**Status:** Accepted; `apps/web` drops its reader instead of moving to the new schema, by
+[The suites take the directory names they replaced](#the-suites-take-the-directory-names-they-replaced).
 
 **Context.** A pipeline of committed baselines, notes, a facts file and a regenerated page makes accepting a new pass a
 multi-step chore, so it is done rarely.
@@ -134,7 +135,7 @@ batch is only the unit a sample repeats.
 
 ## Built beside the suites it replaces
 
-**Status:** Accepted; carried out by
+**Status:** Accepted; carried out, except that `apps/web` drops its scoreboard instead of moving to the new schema, by
 [The suites take the directory names they replaced](#the-suites-take-the-directory-names-they-replaced).
 
 **Context.** A rewrite needs the old harness running until the new one covers what it should, so the two can be read
@@ -157,8 +158,8 @@ and the docs a reader has to tell apart.
 `benchmarks/di-next` becomes `benchmarks/di` (`@benchmark/di`) and `benchmarks/tv-next` becomes
 `benchmarks/tailwind-variants` (`@benchmark/tailwind-variants`), each keeping the package's changelog and version. A
 suite's `bench:check` script runs its `bench check`, the root `pnpm bench:check` runs every suite's, and CI runs that in
-place of the footprint, results and parity lanes. `apps/web` reads `benchmarks/di/results.json` in this harness's
-schema.
+place of the footprint, results and parity lanes. `apps/web`, which is to be retired, drops its home-page scoreboard
+instead of moving to this harness's schema, so nothing outside a suite reads its `results.json`.
 
 **Consequences.** The suites' committed results are the published ones. No lane budgets a subject's bundle any more;
 bringing one back is a decision of its own. A decision elsewhere that names a `-next` directory reads as its new name.
