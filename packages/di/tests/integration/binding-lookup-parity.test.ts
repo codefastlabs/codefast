@@ -95,23 +95,62 @@ function modelHas(fleet: Fleet, slot: number, key: Key): boolean {
   return parent !== undefined && modelHas(fleet, parent, key);
 }
 
-function expectAgreement(fleet: Fleet, step: string): void {
+/** Every lookup one container answers for one key, labelled so a failing diff names the lookup. */
+interface Answers {
+  readonly where: string;
+  readonly resolveOptional: unknown;
+  readonly named: Record<string, unknown>;
+  readonly resolveAll: unknown;
+  readonly has: boolean;
+}
+
+function observedAnswers(fleet: Fleet): Array<Answers> {
+  const answers: Array<Answers> = [];
   for (let slot = 0; slot < fleet.containers.length; slot += 1) {
     const container = fleet.containers[slot]!;
     for (const key of KEYS) {
-      const where = `${step} — container ${String(slot)}, key ${key.name}`;
-      expect(container.resolveOptional(key), `${where}: resolveOptional`).toBe(
-        modelSingle(fleet, slot, key, undefined),
-      );
+      const named: Record<string, unknown> = {};
       for (const name of NAMES) {
-        expect(container.resolveOptional(key, { name }), `${where}: resolveOptional({ name: ${name} })`).toBe(
-          modelSingle(fleet, slot, key, name),
-        );
+        named[name] = container.resolveOptional(key, { name });
       }
-      expect(container.resolveAll(key), `${where}: resolveAll`).toStrictEqual(modelAll(fleet, slot, key));
-      expect(container.has(key), `${where}: has`).toBe(modelHas(fleet, slot, key));
+      answers.push({
+        where: `container ${String(slot)}, key ${key.name}`,
+        resolveOptional: container.resolveOptional(key),
+        named,
+        resolveAll: container.resolveAll(key),
+        has: container.has(key),
+      });
     }
   }
+  return answers;
+}
+
+function modelAnswers(fleet: Fleet): Array<Answers> {
+  const answers: Array<Answers> = [];
+  for (let slot = 0; slot < fleet.containers.length; slot += 1) {
+    for (const key of KEYS) {
+      const named: Record<string, unknown> = {};
+      for (const name of NAMES) {
+        named[name] = modelSingle(fleet, slot, key, name);
+      }
+      answers.push({
+        where: `container ${String(slot)}, key ${key.name}`,
+        resolveOptional: modelSingle(fleet, slot, key, undefined),
+        named,
+        resolveAll: modelAll(fleet, slot, key),
+        has: modelHas(fleet, slot, key),
+      });
+    }
+  }
+  return answers;
+}
+
+/**
+ * One assertion per step over every lookup of every container: the diff of a failure still names
+ * the container, key and lookup, and a run pays for one `expect` per step instead of one per lookup.
+ */
+function expectAgreement(fleet: Fleet, step: string): void {
+  expect({ step, answers: observedAnswers(fleet) }).toStrictEqual({ step, answers: modelAnswers(fleet) });
 }
 
 const operation = fc.record({

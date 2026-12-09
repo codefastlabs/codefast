@@ -69,7 +69,7 @@
     "release:canary:enter": "changeset pre enter canary",
     "release:canary:exit": "changeset pre exit",
     "test": "turbo run test",
-    "test:coverage": "turbo run test:coverage",
+    "test:coverage": "turbo run test:coverage --concurrency=2",
     "test:e2e": "turbo run test:e2e",
     "test:integration": "turbo run test:integration",
     "test:type": "turbo run test:type",
