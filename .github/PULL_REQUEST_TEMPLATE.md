@@ -23,12 +23,12 @@ import-protection and prerendering only surface there:
 
 ## Performance — delete unless a hot path changed
 
-Figures, their IQR, and the command that produced them, measured by the
-[benchmark guide](../internal/benchmark-harness/GUIDE.md); say which part of its method you could not follow. If an
-earlier claim in this PR turned out wrong, retract it here rather than editing it out.
+Figures, the spread of their rounds, and the command that produced them, measured as the
+[harness README](../internal/bench/README.md#how-a-figure-is-made) describes; a ratio inside its own spread is noise. If
+an earlier claim in this PR turned out wrong, retract it here rather than editing it out.
 
 ```bash
-pnpm --filter @benchmark/di bench
+pnpm --filter @benchmark/di bench ab <ids> --base main
 ```
 
 ## Checklist
