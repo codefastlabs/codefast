@@ -1,21 +1,15 @@
 import type { Context } from "react";
 import { createContext } from "react";
 
-import type { AppearanceContextValue } from "#appearance";
+import type { AppearanceStore } from "#appearance-store";
 
 // ── Context ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * React context for appearance state management.
+ * React context that carries an {@link AppearanceStore} from `AppearanceProvider` to `useAppearance`.
  *
- * Provides access to the current appearance, resolved color scheme, setter function, and pending state.
- * Use {@link useAppearance} hook instead of consuming this context directly.
- *
- * @see {@link AppearanceProvider} - Provider component
- * @see {@link useAppearance} - Consumer hook
+ * @remarks The value is a store that never changes; read the state through `useAppearance`, which subscribes to it.
  *
  * @since 0.5.0-canary.2
  */
-export const AppearanceContext: Context<null | AppearanceContextValue> = createContext<null | AppearanceContextValue>(
-  null,
-);
+export const AppearanceContext: Context<null | AppearanceStore> = createContext<null | AppearanceStore>(null);

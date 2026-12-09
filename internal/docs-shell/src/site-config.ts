@@ -1,20 +1,32 @@
+import { packages } from "virtual:docs-shell/packages";
+
+import type { PackageId } from "#package-ids";
+import { PACKAGE_IDS } from "#package-ids";
+
 /**
  * The id of a Codefast site: the hub or a published package's subdomain.
  */
-export type SiteId = "cli" | "di" | "di-testing" | "hub" | "theme" | "tracking" | "tv" | "typescript-config" | "ui";
+export type SiteId = PackageId | "hub";
 
 /**
  * One entry of the site directory the switcher, footer, 404 and hub home list.
  */
 export interface SiteEntry {
+  /** For a package, its `package.json#description`, verbatim. */
   readonly description: string;
   readonly id: SiteId;
   /** Whether the site is deployed; links to a planned site go to its package on GitHub, and search skips it. */
   readonly live: boolean;
+  /** The two-character tile the package menu draws beside a package. */
+  readonly monogram?: string | undefined;
+  /** The short name the shell shows: the package's folder name (`ui`), or `codefastlabs.com` for the hub. */
+  readonly name: string;
   /** The npm name, for package sites. */
   readonly packageName?: string | undefined;
   /** The production origin, such as `https://ui.codefastlabs.com`. */
   readonly url: string;
+  /** For a package, its `package.json#version`. */
+  readonly version?: string | undefined;
 }
 
 /**
@@ -74,9 +86,48 @@ export interface SiteConfig {
 export const GITHUB_REPOSITORY = "https://github.com/codefastlabs/codefast";
 
 /**
- * Dấu, the hub's external sibling site.
+ * Dấu, the hub's external sibling app.
  */
 export const DAU_URL = "https://dau.codefastlabs.com";
+
+/**
+ * What the package menu says Dấu is.
+ */
+export const DAU_DESCRIPTION = "Vietnamese input for macOS";
+
+/**
+ * The shell's own facts about each package site: its menu tile and whether it is deployed. Its description and version
+ * come from the package's `package.json`, never from here.
+ */
+const PACKAGE_SITES: Readonly<Record<PackageId, { readonly live: boolean; readonly monogram: string }>> = {
+  cli: { live: false, monogram: ">_" },
+  di: { live: false, monogram: "di" },
+  "di-testing": { live: false, monogram: "dt" },
+  theme: { live: false, monogram: "th" },
+  tracking: { live: false, monogram: "tr" },
+  tv: { live: false, monogram: "tv" },
+  "typescript-config": { live: false, monogram: "ts" },
+  ui: { live: true, monogram: "ui" },
+};
+
+function packageEntry(id: PackageId): SiteEntry {
+  const metadata = packages[id];
+
+  if (metadata === undefined) {
+    throw new Error(`No package.json metadata for "${id}"; is the docs-shell Vite plugin loaded?`);
+  }
+
+  return {
+    description: metadata.description,
+    id,
+    live: PACKAGE_SITES[id].live,
+    monogram: PACKAGE_SITES[id].monogram,
+    name: id,
+    packageName: `@codefast/${id}`,
+    url: `https://${id}.codefastlabs.com`,
+    version: metadata.version,
+  };
+}
 
 /**
  * Every Codefast site, hub first, then the packages in the switcher's order.
@@ -86,65 +137,16 @@ export const SITES: ReadonlyArray<SiteEntry> = [
     description: "Open-source TypeScript packages from Codefast Labs.",
     id: "hub",
     live: true,
+    name: "codefastlabs.com",
     url: "https://codefastlabs.com",
   },
-  {
-    description: "Accessible React components on Radix UI and Tailwind CSS.",
-    id: "ui",
-    live: true,
-    packageName: "@codefast/ui",
-    url: "https://ui.codefastlabs.com",
-  },
-  {
-    description: "Variant styling with Tailwind class merging.",
-    id: "tv",
-    live: false,
-    packageName: "@codefast/tv",
-    url: "https://tv.codefastlabs.com",
-  },
-  {
-    description: "Dependency injection with typed tokens and scopes.",
-    id: "di",
-    live: false,
-    packageName: "@codefast/di",
-    url: "https://di.codefastlabs.com",
-  },
-  {
-    description: "An auto-mocking test bed for @codefast/di.",
-    id: "di-testing",
-    live: false,
-    packageName: "@codefast/di-testing",
-    url: "https://di-testing.codefastlabs.com",
-  },
-  {
-    description: "Light, dark and automatic appearance with no flash.",
-    id: "theme",
-    live: false,
-    packageName: "@codefast/theme",
-    url: "https://theme.codefastlabs.com",
-  },
-  {
-    description: "Type-safe, consent-first event tracking.",
-    id: "tracking",
-    live: false,
-    packageName: "@codefast/tracking",
-    url: "https://tracking.codefastlabs.com",
-  },
-  {
-    description: "Monorepo tooling: exports, audits and releases.",
-    id: "cli",
-    live: false,
-    packageName: "@codefast/cli",
-    url: "https://cli.codefastlabs.com",
-  },
-  {
-    description: "Shared TypeScript 7 presets.",
-    id: "typescript-config",
-    live: false,
-    packageName: "@codefast/typescript-config",
-    url: "https://typescript-config.codefastlabs.com",
-  },
+  ...PACKAGE_IDS.map(packageEntry),
 ];
+
+/**
+ * The package sites, in the switcher's order.
+ */
+export const PACKAGE_ENTRIES: ReadonlyArray<SiteEntry> = SITES.filter((site) => site.packageName !== undefined);
 
 /**
  * Finds a site in the directory.
@@ -169,8 +171,22 @@ export function siteOrigin(id: SiteId): string {
 }
 
 /**
+ * A package's folder on GitHub, on `main`.
+ */
+export function packageGithubUrl(id: PackageId): string {
+  return `${GITHUB_REPOSITORY}/tree/main/packages/${id}`;
+}
+
+/**
  * Where a link to a site goes: the site itself once it is live, its package folder on GitHub until then.
  */
 export function siteHref(id: SiteId): string {
-  return siteEntry(id).live ? siteOrigin(id) : `${GITHUB_REPOSITORY}/tree/main/packages/${id}`;
+  return siteEntry(id).live || id === "hub" ? siteOrigin(id) : packageGithubUrl(id);
+}
+
+/**
+ * The label of a site's search field, ⌘K placeholder and 404 search button.
+ */
+export function searchLabel(id: SiteId): string {
+  return id === "hub" ? "Search every package" : `Search ${siteEntry(id).name} docs`;
 }

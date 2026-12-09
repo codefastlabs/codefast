@@ -128,7 +128,7 @@
     {
       "id": "destinations.cookie-cleanup.ga",
       "source": "V5",
-      "summary": "withdrawal expires _ga and _ga_* on both domain variants, leaving unrelated cookies",
+      "summary": "withdrawal expires _ga and _ga_* host-only and at every domain level, leaving unrelated cookies",
       "kind": "scenario",
       "given": {
         "cookies": ["_ga", "_ga_ABC123", "_gcl_au"]
@@ -136,7 +136,7 @@
       "when": "clearGoogleAnalyticsCookies",
       "expect": {
         "expired": ["_ga", "_ga_ABC123"],
-        "bothDomainVariants": true,
+        "everyDomainLevel": true,
         "untouched": ["_gcl_au"]
       }
     },

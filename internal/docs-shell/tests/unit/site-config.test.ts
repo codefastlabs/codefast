@@ -1,4 +1,16 @@
-import { isTabCurrent, siteHref } from "#site-config";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { PACKAGE_ENTRIES, isTabCurrent, searchLabel, siteHref } from "#site-config";
+
+const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
+
+function packageJson(id: string): { description: string; version: string } {
+  return JSON.parse(readFileSync(path.join(REPO_ROOT, "packages", id, "package.json"), "utf8")) as {
+    description: string;
+    version: string;
+  };
+}
 
 describe("isTabCurrent", () => {
   it("matches the home tab on the home page only", () => {
@@ -21,5 +33,36 @@ describe("siteHref", () => {
   it("links a live site and sends a planned one to its package on GitHub", () => {
     expect(siteHref("ui")).toBe("https://ui.codefastlabs.com");
     expect(siteHref("tv")).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/tv");
+  });
+});
+
+describe("PACKAGE_ENTRIES", () => {
+  it("lists every package by short name with its monogram, in the switcher's order", () => {
+    expect(PACKAGE_ENTRIES.map((entry) => [entry.name, entry.monogram])).toEqual([
+      ["ui", "ui"],
+      ["tv", "tv"],
+      ["theme", "th"],
+      ["di", "di"],
+      ["di-testing", "dt"],
+      ["tracking", "tr"],
+      ["cli", ">_"],
+      ["typescript-config", "ts"],
+    ]);
+  });
+
+  it("takes each description and version verbatim from the package's own package.json", () => {
+    for (const entry of PACKAGE_ENTRIES) {
+      const json = packageJson(entry.name);
+
+      expect(entry.description).toBe(json.description);
+      expect(entry.version).toBe(json.version);
+    }
+  });
+});
+
+describe("searchLabel", () => {
+  it("names the site's own docs on a package site and every package on the hub", () => {
+    expect(searchLabel("ui")).toBe("Search ui docs");
+    expect(searchLabel("hub")).toBe("Search every package");
   });
 });

@@ -1,16 +1,17 @@
 import { render, renderHook, screen } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 
-import type { Appearance, AppearanceContextValue } from "#appearance";
+import type { Appearance, AppearanceState } from "#appearance";
 import { AppearanceContext } from "#appearance-context";
+import { staticAppearanceStore } from "#tests/unit/support/store";
 import { useAppearance } from "#use-appearance";
 
 /**
  * Helper to create a wrapper component for renderHook
  */
-const createWrapper = (value: AppearanceContextValue) => {
+const createWrapper = (value: AppearanceState) => {
   return function AppearanceContextWrapper({ children }: { children: ReactNode }) {
-    return <AppearanceContext value={value}>{children}</AppearanceContext>;
+    return <AppearanceContext value={staticAppearanceStore(value)}>{children}</AppearanceContext>;
   };
 };
 
@@ -32,7 +33,7 @@ describe("useAppearance Hook", () => {
 
   describe("with AppearanceProvider", () => {
     test("should return appearance from context", () => {
-      const mockValue: AppearanceContextValue = {
+      const mockValue: AppearanceState = {
         isPending: false,
         colorScheme: "dark",
         setAppearance: vi.fn(async (_value: Appearance) => {}),
@@ -47,7 +48,7 @@ describe("useAppearance Hook", () => {
     });
 
     test("should return colorScheme from context", () => {
-      const mockValue: AppearanceContextValue = {
+      const mockValue: AppearanceState = {
         isPending: false,
         colorScheme: "light",
         setAppearance: vi.fn(async (_value: Appearance) => {}),
@@ -62,7 +63,7 @@ describe("useAppearance Hook", () => {
     });
 
     test("should return isPending from context", () => {
-      const mockValue: AppearanceContextValue = {
+      const mockValue: AppearanceState = {
         isPending: true,
         colorScheme: "dark",
         setAppearance: vi.fn(async (_value: Appearance) => {}),
@@ -78,7 +79,7 @@ describe("useAppearance Hook", () => {
 
     test("should return setAppearance function from context", () => {
       const mockSetAppearance = vi.fn(async (_value: Appearance) => {});
-      const mockValue: AppearanceContextValue = {
+      const mockValue: AppearanceState = {
         isPending: false,
         colorScheme: "dark",
         setAppearance: mockSetAppearance,
@@ -93,7 +94,7 @@ describe("useAppearance Hook", () => {
     });
 
     test("should work in a component", () => {
-      const mockValue: AppearanceContextValue = {
+      const mockValue: AppearanceState = {
         isPending: false,
         colorScheme: "dark",
         setAppearance: vi.fn(async (_value: Appearance) => {}),
@@ -113,7 +114,7 @@ describe("useAppearance Hook", () => {
       };
 
       render(
-        <AppearanceContext value={mockValue}>
+        <AppearanceContext value={staticAppearanceStore(mockValue)}>
           <TestComponent />
         </AppearanceContext>,
       );

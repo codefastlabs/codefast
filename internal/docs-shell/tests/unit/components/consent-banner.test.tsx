@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 describe("ConsentBanner", () => {
-  it("asks an undecided visitor, then closes on a choice and announces it", async () => {
+  it("asks an undecided visitor, then closes on a choice and shows what was saved", async () => {
     const storage = createMemoryConsentStorage();
 
     await mount(storage);
@@ -39,7 +39,9 @@ describe("ConsentBanner", () => {
 
     expect(screen.queryByRole("region", { name: "Privacy choices" })).toBeNull();
     expect(storage.load()?.decision.analytics).toBe(true);
-    expect(screen.getByRole("status").textContent).toContain("Analytics on.");
+    expect(screen.getByRole("status").textContent).toBe(
+      "Page views are counted on every codefastlabs.com site. Change it any time from Privacy choices in the footer.",
+    );
   });
 
   it("stays closed for a visitor who decided", async () => {

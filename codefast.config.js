@@ -37,6 +37,7 @@ const config = {
     // The shell's stylesheet is imported from source: Tailwind scans the shell's `src` from it.
     "@internal/docs-shell": {
       exports: {
+        "./client": "./client.d.ts",
         "./styles.css": "./src/styles.css",
       },
     },

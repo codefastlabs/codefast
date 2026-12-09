@@ -9,11 +9,11 @@
  *
  * - **Root** (this module): `AppearanceProvider`, `useAppearance`, `AppearanceScript`, `resolveColorScheme`, types, defaults.
  * - **`@codefast/theme/color-scheme` / `@codefast/theme/dom`**: `getSystemColorScheme`, `applyColorScheme`, `suppressTransitions`.
- * - **`@codefast/theme/appearance-context`**: `AppearanceContext` for rare custom wiring.
+ * - **`@codefast/theme/appearance-context`**: `AppearanceContext`, which carries an `AppearanceStore`, for custom wiring.
  */
 
 // Types & Values
-export type { Appearance, AppearanceContextValue, ColorScheme } from "#appearance";
+export type { Appearance, AppearanceState, ColorScheme } from "#appearance";
 export { appearances, isAppearance } from "#appearance";
 
 // Storage
@@ -23,6 +23,7 @@ export type { AppearanceStorage } from "#appearance-storage";
 export { DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME } from "#constants";
 
 // Provider & Hook (use `@codefast/theme/appearance-context` for `AppearanceContext`)
+export type { AppearanceStore } from "#appearance-store";
 export { AppearanceProvider } from "#appearance-provider";
 export type { AppearanceProviderProps } from "#appearance-provider";
 export { useAppearance } from "#use-appearance";
