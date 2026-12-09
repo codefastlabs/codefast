@@ -264,6 +264,11 @@
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
     },
+    "./node/vite-config-factory": {
+      "source": "./src/node/vite-config-factory.ts",
+      "types": "./dist/node/vite-config-factory.d.ts",
+      "import": "./dist/node/vite-config-factory.js"
+    },
     "./package-facts": {
       "source": "./src/package-facts.ts",
       "types": "./dist/package-facts.d.ts",

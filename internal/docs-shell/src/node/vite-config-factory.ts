@@ -1,0 +1,77 @@
+import { SERVER_ONLY_SUBPATHS } from "@codefast/tracking/tooling/import-protection";
+import { docsApi } from "@internal/docs-api/vite-plugin";
+import { docsContent, highlightCode } from "@internal/docs-content/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import { nitro } from "nitro/vite";
+import type { UserConfig } from "vite";
+import { defaultClientConditions } from "vite";
+
+import { packageMetadata } from "#node/package-metadata";
+import { docsPrerender } from "#node/prerender";
+import { siteSources } from "#node/site-sources";
+import { PACKAGE_IDS } from "#package-ids";
+
+/**
+ * Options for {@link createDocsSiteConfig}.
+ */
+export interface DocsSiteConfigOptions {
+  /** `serve` in dev, `build` otherwise: the `command` Vite passes to a config function. */
+  readonly command: "build" | "serve";
+  /** Absolute path of the site's authored docs folder. */
+  readonly docsDir: string;
+  /** Absolute path of the repository root, which shown file paths are relative to. */
+  readonly repoRoot: string;
+}
+
+/**
+ * The Vite config every docs site builds with: Tailwind, the docs compiler, the API reference, TanStack Start
+ * prerendering every page, Nitro for Vercel, and React.
+ *
+ * @remarks
+ * - A package with `docs/api.json` gets an API tab built from its `dist/`, and one with `examples/` may show them.
+ * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
+ * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
+ * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
+ */
+export function createDocsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
+  const isDev = options.command === "serve";
+  const sources = siteSources(options.docsDir);
+
+  return {
+    plugins: [
+      tailwindcss(),
+      docsContent({ docsDir: options.docsDir, examplesDir: sources.examplesDir, repoRoot: options.repoRoot }),
+      docsApi(
+        sources.apiOutline === undefined
+          ? undefined
+          : {
+              highlight: highlightCode,
+              outline: sources.apiOutline,
+              packageDir: sources.packageDir,
+              repoRoot: options.repoRoot,
+            },
+      ),
+      packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
+      tanstackStart({
+        importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
+        ...docsPrerender({ docsDir: options.docsDir }),
+      }),
+      nitro({
+        exportConditions: isDev ? ["source", "module"] : ["module"],
+        preset: process.env["NITRO_PRESET"] ?? "vercel",
+        routeRules: {
+          "/pagefind/**": { headers: { "access-control-allow-origin": "*" } },
+        },
+        traceDeps: ["react", "react-dom"],
+        vercel: { immutableStaticFiles: true },
+      }),
+      viteReact(),
+    ],
+    resolve: {
+      conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],
+      dedupe: ["react", "react-dom"],
+    },
+  };
+}

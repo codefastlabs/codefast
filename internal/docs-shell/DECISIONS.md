@@ -92,6 +92,20 @@ any error. After the build, `docs-shell-postbuild` fails unless every page's HTM
 **Consequences.** A page that does not render fails the deploy. Files written after the build are served by Vercel's
 static routing; Nitro's node-server preset does not serve them.
 
+## Dev runs the site config from source
+
+**Status:** Accepted
+
+**Context.** Vite imports a config's workspace packages from `dist/` once per process, while the dev server renders the
+shell from `src/`. A `dist/` older than `src/` left out the plugin behind a virtual module the source imports, so every
+page answered 500, and neither a rebuild nor a Vite restart reloaded it.
+
+**Decision.** `docsSiteConfig` is a loader. In dev it runs the factory and its plugins from `src/` through a fresh Vite
+module runner, and restarts the server when a file it ran changes; a build imports the factory from `dist/`.
+
+**Consequences.** Dev needs `dist/` only for the loader itself, and an edit to a plugin applies without a rebuild. The
+loader rests on `runnerImport`, which Vite marks experimental.
+
 ## Search merges only live sites, probed first
 
 **Status:** Accepted
