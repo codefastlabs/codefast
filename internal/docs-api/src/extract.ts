@@ -1,0 +1,334 @@
+/** Reads a package's exports from its emitted `.d.ts` files with the TypeScript 7 type server. */
+
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { SyntaxKind } from "typescript/unstable/ast";
+import type { Node, SourceFile } from "typescript/unstable/ast";
+import { API, SymbolFlags } from "typescript/unstable/sync";
+import type { Checker, Project, Symbol as TypeSymbol } from "typescript/unstable/sync";
+
+import { EMPTY_COMMENT, lastDocComment, parseComment } from "#comment";
+import type { ApiKind, ApiMember, ApiSymbol } from "#model";
+import { loadDeclarationMap } from "#source-map";
+import type { LineMapper } from "#source-map";
+
+/**
+ * An interface or class with more members than this shows `{ … }` in its signature; the member table lists them.
+ */
+export const COLLAPSE_MEMBERS = 4;
+
+/**
+ * Options for {@link extractPackage}.
+ */
+export interface ExtractOptions {
+  /** `package.json#exports` keys whose `types` targets are read; defaults to the root entry. */
+  readonly entries?: ReadonlyArray<string> | undefined;
+  /** Absolute path of the package directory; its `dist/` must be built. */
+  readonly packageDir: string;
+  /** Absolute path that source locations are relative to, usually the repository root. */
+  readonly repoRoot: string;
+}
+
+/**
+ * An exported symbol, with the emitted module it is declared in.
+ */
+export interface ExtractedSymbol extends ApiSymbol {
+  /** The emitted module, relative to the package's declaration root and without extension (`container/container`). */
+  readonly module: string;
+}
+
+/**
+ * What {@link extractPackage} reads from a package.
+ */
+export interface ExtractedPackage {
+  readonly name: string;
+  /** Every exported name, in the order the entries export them. */
+  readonly symbols: ReadonlyArray<ExtractedSymbol>;
+  readonly version: string;
+}
+
+interface PackageJson {
+  readonly exports?: Readonly<Record<string, unknown>> | undefined;
+  readonly name: string;
+  readonly version: string;
+}
+
+/**
+ * Reads every export of the given entries from the package's emitted declarations.
+ *
+ * @remarks
+ * The type server runs on a throwaway project that lists only the entry files, so it reads exactly what a consumer
+ * resolves: the `types` targets in `dist/`, never `src/`.
+ *
+ * @throws Error when an entry is missing from `package.json#exports` or its declaration file was not built.
+ */
+export function extractPackage(options: ExtractOptions): ExtractedPackage {
+  const packageDir = realpathSync(options.packageDir);
+  const manifest = JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")) as PackageJson;
+  const entryFiles = (options.entries ?? ["."]).map((entry) => typesTarget(manifest, packageDir, entry));
+  const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), "docs-api-")));
+  const configFile = path.join(workDir, "tsconfig.json");
+
+  writeFileSync(
+    configFile,
+    JSON.stringify({
+      compilerOptions: {
+        lib: ["esnext", "esnext.decorators", "esnext.disposable"],
+        module: "nodenext",
+        moduleResolution: "nodenext",
+        noEmit: true,
+        skipLibCheck: true,
+        strict: true,
+        target: "esnext",
+        types: [],
+      },
+      files: entryFiles,
+    }),
+  );
+
+  const api = new API({ cwd: workDir });
+
+  try {
+    const project = api.updateSnapshot({ openProjects: [configFile] }).getProject(configFile);
+
+    if (project === undefined) {
+      throw new Error(`docs-api: the type server opened no project for ${packageDir}`);
+    }
+
+    const reader = new SymbolReader(project, packageDir, path.resolve(options.repoRoot));
+    const symbols = new Map<string, ExtractedSymbol>();
+
+    for (const entryFile of entryFiles) {
+      for (const symbol of reader.exportsOf(entryFile)) {
+        if (!symbols.has(symbol.name)) {
+          symbols.set(symbol.name, symbol);
+        }
+      }
+    }
+
+    return { name: manifest.name, symbols: [...symbols.values()], version: manifest.version };
+  } finally {
+    api.close();
+    rmSync(workDir, { force: true, recursive: true });
+  }
+}
+
+function typesTarget(manifest: PackageJson, packageDir: string, entry: string): string {
+  const target = manifest.exports?.[entry];
+  const types =
+    typeof target === "string" ? target : (target as Readonly<Record<string, unknown>> | undefined)?.["types"];
+
+  if (typeof types !== "string" || !types.endsWith(".d.ts")) {
+    throw new Error(`docs-api: ${manifest.name} has no "types" target for the "${entry}" export`);
+  }
+
+  const file = path.join(packageDir, types);
+
+  try {
+    return realpathSync(file);
+  } catch {
+    throw new Error(`docs-api: ${path.relative(packageDir, file)} is missing; build ${manifest.name} first`);
+  }
+}
+
+const DECLARATION_KINDS: ReadonlyMap<SyntaxKind, ApiKind> = new Map([
+  [SyntaxKind.ClassDeclaration, "class"],
+  [SyntaxKind.EnumDeclaration, "enum"],
+  [SyntaxKind.FunctionDeclaration, "function"],
+  [SyntaxKind.InterfaceDeclaration, "interface"],
+  [SyntaxKind.ModuleDeclaration, "namespace"],
+  [SyntaxKind.TypeAliasDeclaration, "type"],
+  [SyntaxKind.VariableDeclaration, "const"],
+]);
+
+interface Declaration {
+  readonly kind: ApiKind;
+  /** The statement that carries the comment and the `export` keyword. */
+  readonly statement: Node;
+}
+
+class SymbolReader {
+  readonly #checker: Checker;
+  readonly #declarationRoot: string;
+  readonly #lineMaps = new Map<string, LineMapper | undefined>();
+  readonly #packageDir: string;
+  readonly #project: Project;
+  readonly #repoRoot: string;
+
+  constructor(project: Project, packageDir: string, repoRoot: string) {
+    this.#checker = project.checker;
+    this.#declarationRoot = path.join(packageDir, "dist");
+    this.#packageDir = packageDir;
+    this.#project = project;
+    this.#repoRoot = repoRoot;
+  }
+
+  exportsOf(entryFile: string): ReadonlyArray<ExtractedSymbol> {
+    const sourceFile = this.#project.program.getSourceFile(entryFile);
+    const moduleSymbol = sourceFile === undefined ? undefined : this.#checker.getSymbolAtLocation(sourceFile);
+
+    if (moduleSymbol === undefined) {
+      throw new Error(`docs-api: the type server could not read ${entryFile}`);
+    }
+
+    return this.#checker
+      .getExportsOfModule(moduleSymbol)
+      .map((exported) => this.#read(exported.name, this.#target(exported)))
+      .filter((symbol) => symbol !== undefined);
+  }
+
+  #target(symbol: TypeSymbol): TypeSymbol {
+    return symbol.flags & SymbolFlags.Alias ? this.#checker.getAliasedSymbol(symbol) : symbol;
+  }
+
+  #read(name: string, symbol: TypeSymbol): ExtractedSymbol | undefined {
+    const declarations = symbol.declarations
+      .map((handle) => handle.resolve(this.#project))
+      .filter((node) => node !== undefined)
+      .map((node) => toDeclaration(node))
+      .filter((declaration) => declaration !== undefined);
+    const first = declarations[0];
+
+    if (first === undefined) {
+      return undefined;
+    }
+
+    const file = first.statement.getSourceFile();
+    const comment =
+      declarations
+        .map((declaration) => parseComment(leadingDocComment(declaration.statement)))
+        .find((parsed) => parsed.summary.length > 0 || parsed.since !== undefined) ?? EMPTY_COMMENT;
+    const members = declarations.some((declaration) => declaration.kind === "interface" || declaration.kind === "class")
+      ? this.#members(name, symbol)
+      : [];
+
+    return {
+      comment,
+      declaredIn: toPosix(path.relative(this.#packageDir, file.fileName)),
+      kinds: [...new Set(declarations.map((declaration) => declaration.kind))],
+      members,
+      module: toPosix(path.relative(this.#declarationRoot, file.fileName)).replace(/\.d\.ts$/, ""),
+      name,
+      signature: declarations
+        .map((declaration) => signatureOf(declaration, members.length > COLLAPSE_MEMBERS))
+        .join("\n\n"),
+      source: this.#sourceOf(first.statement),
+    };
+  }
+
+  #members(owner: string, symbol: TypeSymbol): ReadonlyArray<ApiMember> {
+    const properties = this.#checker.getPropertiesOfType(this.#checker.getDeclaredTypeOfSymbol(symbol));
+    const own: Array<ApiMember> = [];
+    const inherited: Array<ApiMember> = [];
+
+    for (const property of properties) {
+      const parent = property.getParent()?.name;
+      const inheritedFrom = parent === undefined || parent === owner ? undefined : parent;
+
+      for (const handle of property.declarations) {
+        const node = handle.resolve(this.#project);
+
+        if (node === undefined) {
+          continue;
+        }
+
+        const signature = stripComments(node.getText(node.getSourceFile())).replace(/;$/, "");
+
+        if (/^(?:private|protected)\b/.test(signature) || signature.startsWith("#")) {
+          continue;
+        }
+
+        (inheritedFrom === undefined ? own : inherited).push({
+          inheritedFrom,
+          name: displayName(property.name),
+          optional: (property.flags & SymbolFlags.Optional) !== 0,
+          readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
+          signature,
+          summary: parseComment(leadingDocComment(node)).summary,
+        });
+      }
+    }
+
+    return [...own, ...inherited];
+  }
+
+  #sourceOf(statement: Node): ApiSymbol["source"] {
+    const file = statement.getSourceFile();
+    let mapper = this.#lineMaps.get(file.fileName);
+
+    if (!this.#lineMaps.has(file.fileName)) {
+      mapper = loadDeclarationMap(file.fileName);
+      this.#lineMaps.set(file.fileName, mapper);
+    }
+
+    const mapped = mapper?.(lineOf(file, statement.getStart(file)));
+
+    return mapped === undefined
+      ? undefined
+      : { line: mapped.line, path: toPosix(path.relative(this.#repoRoot, mapped.file)) };
+  }
+}
+
+function toDeclaration(node: Node): Declaration | undefined {
+  const kind = DECLARATION_KINDS.get(node.kind);
+
+  if (kind === undefined) {
+    return undefined;
+  }
+
+  // A `const` is declared inside a list inside a statement; the statement carries the comment and modifiers.
+  return { kind, statement: kind === "const" ? node.parent.parent : node };
+}
+
+function leadingDocComment(node: Node): string | undefined {
+  const file = node.getSourceFile();
+
+  return lastDocComment(file.text.slice(node.pos, node.getStart(file)));
+}
+
+function signatureOf(declaration: Declaration, collapse: boolean): string {
+  const text = stripComments(declaration.statement.getText(declaration.statement.getSourceFile())).replace(
+    /^export\s+(?:declare\s+)?/,
+    "",
+  );
+
+  if (!collapse) {
+    return text;
+  }
+
+  const bodyStart = text.indexOf(" {\n");
+
+  return bodyStart === -1 ? text : `${text.slice(0, bodyStart)} { … }`;
+}
+
+/**
+ * Removes the doc comments a declaration's text carries for its members, with the lines they sat on.
+ */
+export function stripComments(text: string): string {
+  return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");
+}
+
+function displayName(name: string): string {
+  // A member keyed by a unique symbol is named `__@NAME@id` by the checker; show it as written.
+  const unique = /^__@(.+)@\d+$/.exec(name);
+
+  return unique === null ? name : `[${unique[1]}]`;
+}
+
+function lineOf(file: SourceFile, position: number): number {
+  let line = 0;
+  let index = file.text.indexOf("\n");
+
+  while (index !== -1 && index < position) {
+    line += 1;
+    index = file.text.indexOf("\n", index + 1);
+  }
+
+  return line;
+}
+
+function toPosix(file: string): string {
+  return file.split(path.sep).join("/");
+}

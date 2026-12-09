@@ -1,0 +1,62 @@
+/** The authored outline (`docs/api.json`) that groups a package's exports into API pages. */
+
+import { readFileSync } from "node:fs";
+
+import * as z from "zod";
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * One API page in the outline.
+ */
+export interface ApiOutlinePage {
+  readonly description: string;
+  /** Export names placed on this page, whatever module declares them. */
+  readonly exports?: ReadonlyArray<string> | undefined;
+  /** Emitted modules (`container/container`) whose exports land here unless an explicit `exports` places them. */
+  readonly modules?: ReadonlyArray<string> | undefined;
+  readonly slug: string;
+  readonly title: string;
+}
+
+/**
+ * A parsed `docs/api.json`.
+ */
+export interface ApiOutline {
+  readonly $schema?: string | undefined;
+  readonly categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiOutlinePage>; readonly title: string }>;
+  /** `package.json#exports` keys the reference reads; defaults to the root entry. */
+  readonly entries?: ReadonlyArray<string> | undefined;
+}
+
+const outlinePage = z.strictObject({
+  description: z.string().min(1),
+  exports: z.array(z.string().min(1)).optional(),
+  modules: z.array(z.string().min(1)).optional(),
+  slug: z.string().regex(SLUG),
+  title: z.string().min(1),
+});
+
+/**
+ * The schema of a package's `docs/api.json`.
+ */
+export const apiOutlineSchema: z.ZodType<ApiOutline> = z.strictObject({
+  $schema: z.string().optional(),
+  categories: z.array(z.strictObject({ pages: z.array(outlinePage).min(1), title: z.string().min(1) })).min(1),
+  entries: z.array(z.string().min(1)).optional(),
+});
+
+/**
+ * Reads and validates an outline file.
+ *
+ * @throws Error naming the file and every schema problem when the outline is invalid.
+ */
+export function readOutline(file: string): ApiOutline {
+  const parsed = apiOutlineSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
+
+  if (!parsed.success) {
+    throw new Error(`docs-api: ${file} is not a valid API outline:\n${z.prettifyError(parsed.error)}`);
+  }
+
+  return parsed.data;
+}

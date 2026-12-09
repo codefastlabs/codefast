@@ -30,6 +30,9 @@
     "internal/benchmark-viewer": {
       "entry": ["src/app/entry.tsx"]
     },
+    "internal/docs-api": {
+      "ignore": ["tests/integration/fixtures/**"]
+    },
     "internal/docs-capture": {
       "ignore": ["tests/integration/fixtures/**"]
     },
