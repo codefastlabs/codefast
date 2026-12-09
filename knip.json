@@ -12,6 +12,9 @@
     "benchmarks/di": {
       "entry": ["src/*-benches.ts"]
     },
+    "benchmarks/di-next": {
+      "entry": ["src/libraries/*.ts"]
+    },
     "benchmarks/tailwind-variants": {
       "entry": ["src/*-benches.ts"]
     },
