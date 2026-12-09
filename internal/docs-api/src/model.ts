@@ -43,12 +43,19 @@ export type ApiKind = "class" | "const" | "enum" | "function" | "interface" | "n
 export interface ApiMember {
   /** The interface or class the member is declared on, when that is not the symbol shown. */
   readonly inheritedFrom?: string | undefined;
+  /** A method is called; a property, including an accessor, is read. */
+  readonly kind: "method" | "property";
+  /** The member's name as declared, such as `[Symbol.asyncDispose]`. */
   readonly name: string;
   readonly optional: boolean;
+  /** A method's parameter names, `?` on optional ones and `...` on a rest one: `token, options?`. */
+  readonly parameters?: string | undefined;
   readonly readonly: boolean;
   /** The member's declaration as emitted, without its comment. */
   readonly signature: string;
   readonly summary: ReadonlyArray<ApiBlock>;
+  /** A method's return type or a property's type, as written; `""` when the declaration leaves it out. */
+  readonly type: string;
 }
 
 /**

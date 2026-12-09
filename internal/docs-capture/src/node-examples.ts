@@ -18,7 +18,7 @@ export const EXAMPLE_OUTPUT = "output.txt";
 /**
  * Whether a folder under `examples/` is an example: a numbered name such as `07-real-world-web-app`.
  */
-export const EXAMPLE_NAME = /^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const EXAMPLE_NAME: RegExp = /^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Options for {@link nodeExamples}.

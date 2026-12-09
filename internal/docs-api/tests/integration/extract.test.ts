@@ -55,19 +55,29 @@ describe("extractPackage", () => {
       ["rotate", null],
       ["name", "Named"],
     ]);
-    expect(square.members.find((member) => member.name === "label")).toMatchObject({ optional: true });
+    expect(square.members.find((member) => member.name === "label")).toMatchObject({
+      kind: "property",
+      optional: true,
+      type: "string",
+    });
+    expect(square.members.find((member) => member.name === "scale")).toMatchObject({
+      kind: "method",
+      parameters: "factor",
+      type: "Square",
+    });
     expect(square.members.find((member) => member.name === "name")).toMatchObject({
       readonly: true,
       signature: "readonly name: string",
       summary: [{ content: [{ kind: "text", text: "The shape's name." }], kind: "paragraph" }],
     });
     expect(square.signature).toBe("interface Square extends Named { … }");
-    expect(symbolNamed("Named").signature).toBe("interface Named {\n    readonly name: string;\n}");
+    expect(symbolNamed("Named").signature).toBe("interface Named {\n  readonly name: string;\n}");
   });
 
   it("joins a type and a value of one name", () => {
     expect(symbolNamed("Shape")).toMatchObject({ kinds: ["interface", "const"] });
-    expect(symbolNamed("Shape").signature).toContain("const Shape: {");
+    expect(symbolNamed("Shape").signature).toContain("declare const Shape: {");
+    expect(symbolNamed("area").signature).toBe("declare function area(square: Square): number;");
   });
 
   it("maps a declaration to its source line through the declaration map", () => {

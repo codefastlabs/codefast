@@ -6,6 +6,13 @@ import path from "node:path";
 
 import { SyntaxKind } from "typescript/unstable/ast";
 import type { Node, SourceFile } from "typescript/unstable/ast";
+import {
+  isGetAccessorDeclaration,
+  isMethodDeclaration,
+  isMethodSignatureDeclaration,
+  isPropertyDeclaration,
+  isPropertySignatureDeclaration,
+} from "typescript/unstable/ast/is";
 import { API, SymbolFlags } from "typescript/unstable/sync";
 import type { Checker, Project, Symbol as TypeSymbol } from "typescript/unstable/sync";
 
@@ -240,13 +247,21 @@ class SymbolReader {
           continue;
         }
 
+        const shape = memberShape(node);
+
+        if (shape === undefined) {
+          continue;
+        }
+
+        const comment = parseComment(leadingDocComment(node));
+
         (inheritedFrom === undefined ? own : inherited).push({
+          ...shape,
           inheritedFrom,
-          name: displayName(property.name),
           optional: (property.flags & SymbolFlags.Optional) !== 0,
           readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
           signature,
-          summary: parseComment(leadingDocComment(node)).summary,
+          summary: [...comment.summary, ...(comment.remarks ?? [])],
         });
       }
     }
@@ -271,6 +286,29 @@ class SymbolReader {
   }
 }
 
+function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "parameters" | "type"> | undefined {
+  const file = node.getSourceFile();
+
+  if (isMethodSignatureDeclaration(node) || isMethodDeclaration(node)) {
+    const parameters = node.parameters
+      .map(
+        (parameter) =>
+          `${parameter.dotDotDotToken === undefined ? "" : "..."}${parameter.name.getText(file)}${
+            parameter.questionToken === undefined && parameter.initializer === undefined ? "" : "?"
+          }`,
+      )
+      .join(", ");
+
+    return { kind: "method", name: node.name.getText(file), parameters, type: node.type?.getText(file) ?? "" };
+  }
+
+  if (isPropertySignatureDeclaration(node) || isPropertyDeclaration(node) || isGetAccessorDeclaration(node)) {
+    return { kind: "property", name: node.name.getText(file), type: node.type?.getText(file) ?? "" };
+  }
+
+  return undefined;
+}
+
 function toDeclaration(node: Node): Declaration | undefined {
   const kind = DECLARATION_KINDS.get(node.kind);
 
@@ -290,7 +328,7 @@ function leadingDocComment(node: Node): string | undefined {
 
 function signatureOf(declaration: Declaration, collapse: boolean): string {
   const text = stripComments(declaration.statement.getText(declaration.statement.getSourceFile())).replace(
-    /^export\s+(?:declare\s+)?/,
+    /^export\s+/,
     "",
   );
 
@@ -308,13 +346,6 @@ function signatureOf(declaration: Declaration, collapse: boolean): string {
  */
 export function stripComments(text: string): string {
   return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");
-}
-
-function displayName(name: string): string {
-  // A member keyed by a unique symbol is named `__@NAME@id` by the checker; show it as written.
-  const unique = /^__@(.+)@\d+$/.exec(name);
-
-  return unique === null ? name : `[${unique[1]}]`;
 }
 
 function lineOf(file: SourceFile, position: number): number {

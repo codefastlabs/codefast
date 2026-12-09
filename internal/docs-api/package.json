@@ -18,11 +18,6 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#tests/*": [
-      "./tests/*",
-      "./tests/*.ts",
-      "./tests/*/index.ts"
-    ],
     "#*": {
       "source": [
         "./src/*",
@@ -52,6 +47,7 @@
     },
     "./outline": {
       "source": "./src/outline.ts",
+      "types": "./dist/outline.d.ts",
       "import": "./dist/outline.js"
     },
     "./reference": {
