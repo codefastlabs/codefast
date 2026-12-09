@@ -531,8 +531,8 @@ describe("clearGoogleAnalyticsCookies", () => {
     expect(writes.every((write) => write.includes("max-age=0"))).toBe(true);
   });
 
-  it("writes only the host-only expiry on an IP address host", () => {
-    visit("http://127.0.0.1:3000/");
+  it.each(["http://127.0.0.1:3000/", "http://[::1]:3000/"])("writes only the host-only expiry on IP host %s", (url) => {
+    visit(url);
     document.cookie = "_ga=GA1.1.1; path=/";
 
     const writes = recordCookieWrites();

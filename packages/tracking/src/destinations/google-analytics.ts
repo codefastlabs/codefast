@@ -159,7 +159,7 @@ export function loadGtagScript(options: LoadGtagScriptOptions): void {
  */
 function cookieDomainCandidates(hostname: string): Array<string> {
   const labels = hostname.split(".");
-  const isIpAddress = hostname.includes(":") || /^\d+$/.test(labels.at(-1) ?? "");
+  const isIpAddress = hostname.includes(":") || /^[\d.]+$/.test(hostname);
 
   return isIpAddress ? [] : labels.map((_, index) => labels.slice(index).join("."));
 }
