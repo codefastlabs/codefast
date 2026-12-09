@@ -7,6 +7,7 @@ import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useId, useState } from "react";
 
+import { INLINE_CODE_CLASS } from "#code-styles";
 import { setCommandPaletteOpen } from "#command-palette-store";
 import { useSearchShortcut } from "#components/search-trigger";
 import { searchLabel } from "#site-config";
@@ -59,6 +60,10 @@ function matches(item: IndexItem, query: string): boolean {
 /**
  * An index page's body: the source caption, a filter with a live count, and the groups of rows it narrows; with no
  * match, a way to clear the filter or search the whole site.
+ *
+ * @remarks
+ * One row design for every index: the title and summary span the row, and the API chips, when a row has any, wrap
+ * under the summary.
  */
 export function FilteredIndex({ caption, groups, label, noun, placeholder }: FilteredIndexProps): JSX.Element {
   const { config } = useSite();
@@ -72,7 +77,7 @@ export function FilteredIndex({ caption, groups, label, noun, placeholder }: Fil
   const count = shown.reduce((total, group) => total + group.items.length, 0);
 
   return (
-    <div className="not-prose flex flex-col gap-8">
+    <div className="not-prose flex flex-col gap-5">
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
         <span>{caption}</span>
@@ -98,7 +103,7 @@ export function FilteredIndex({ caption, groups, label, noun, placeholder }: Fil
         </p>
       </div>
       {count === 0 ? (
-        <div className="flex flex-col items-start gap-2 rounded-xl p-6 ring-1 ring-foreground/10">
+        <div className="flex flex-col items-start gap-2 rounded-xl bg-card p-6 shadow-xs ring-1 ring-foreground/10">
           <p className="font-medium">
             No {noun[0]} matches “{query}”
           </p>
@@ -140,19 +145,22 @@ export function FilteredIndex({ caption, groups, label, noun, placeholder }: Fil
         >
           {group.title === undefined ? null : (
             <div className="flex flex-col gap-1">
-              <h2 className="scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl font-semibold" id={group.id}>
+              <h2
+                className="scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl leading-7 font-semibold"
+                id={group.id}
+              >
                 {group.title}
               </h2>
               {group.description === undefined ? null : (
-                <p className="max-w-[65ch] text-muted-foreground">{group.description}</p>
+                <p className="max-w-[65ch] leading-6 text-muted-foreground">{group.description}</p>
               )}
             </div>
           )}
-          <ul className="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-foreground/10">
+          <ul className="flex flex-col gap-0.5 rounded-xl p-1 ring-1 ring-foreground/10">
             {group.items.map((item) => (
               <li key={item.url}>
                 <Link
-                  className="flex items-start justify-between gap-4 px-4 py-3 hover:bg-muted/50 max-md:flex-col max-md:gap-2"
+                  className="flex min-h-11 flex-col gap-2 rounded-lg px-3 py-2 hover:bg-muted/50 focus-visible:-outline-offset-2"
                   to={item.url}
                 >
                   <span className="flex min-w-0 flex-col gap-0.5">
@@ -160,9 +168,9 @@ export function FilteredIndex({ caption, groups, label, noun, placeholder }: Fil
                     <span className="text-sm text-muted-foreground">{item.summary}</span>
                   </span>
                   {item.chips.length === 0 ? null : (
-                    <span className="flex shrink-0 flex-wrap gap-1.5 md:max-w-[40%] md:justify-end">
+                    <span className="flex flex-wrap gap-1">
                       {item.chips.map((chip) => (
-                        <code key={chip} className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">
+                        <code key={chip} className={INLINE_CODE_CLASS}>
                           {chip}
                         </code>
                       ))}

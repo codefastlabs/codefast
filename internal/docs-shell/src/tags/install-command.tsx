@@ -3,6 +3,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
+import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -61,10 +62,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
   const [status, setStatus] = useState("");
 
   return (
-    <figure
-      className="not-prose my-6 overflow-hidden rounded-xl border border-border bg-card"
-      data-slot="install-command"
-    >
+    <figure className={`not-prose my-6 ${CODE_FRAME_CLASS}`} data-slot="install-command">
       <Tabs
         value={manager}
         onValueChange={(value) => {
@@ -75,7 +73,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
           }
         }}
       >
-        <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-2 pe-1.5 max-md:min-h-13">
+        <div className={`${CODE_HEAD_CLASS} ps-1`}>
           <TabsList aria-label="Package manager" variant="line">
             {MANAGERS.map((candidate) => (
               <TabsTrigger key={candidate} value={candidate}>
@@ -89,7 +87,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
           <TabsContent key={candidate} value={candidate}>
             <pre
               aria-label={`${candidate} install command`}
-              className="overflow-x-auto p-4 font-mono text-[13px] leading-6"
+              className={CODE_PRE_CLASS}
               // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
               tabIndex={0}
             >

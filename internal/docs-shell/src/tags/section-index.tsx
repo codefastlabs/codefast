@@ -4,6 +4,7 @@ import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
+import { CAPTION_CODE_CLASS } from "#code-styles";
 import type { IndexGroup, IndexItem } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
 import { pageLabel } from "#page-kind";
@@ -93,7 +94,7 @@ export function SectionIndex(): JSX.Element | null {
     <FilteredIndex
       caption={
         <>
-          From each page’s front matter, in <code className="font-mono">meta.json</code> order
+          From each page’s front matter, in <code className={CAPTION_CODE_CLASS}>meta.json</code> order
         </>
       }
       groups={sectionGroups(folder, manifest.pages)}

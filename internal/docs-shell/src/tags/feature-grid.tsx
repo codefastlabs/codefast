@@ -8,8 +8,8 @@ export interface FeatureGridProps {
 }
 
 /**
- * The package home's grid of features.
+ * A grid of feature or link cards, as many 320px-wide columns as fit.
  */
 export function FeatureGrid({ children }: FeatureGridProps): JSX.Element {
-  return <ul className="not-prose my-10 grid gap-4 sm:grid-cols-2">{children}</ul>;
+  return <ul className="not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">{children}</ul>;
 }

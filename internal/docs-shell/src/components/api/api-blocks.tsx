@@ -3,9 +3,8 @@ import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 
 import { apiHref } from "#api-anchors";
+import { CODE_FRAME_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
-
-const CODE_CLASS = "rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.875em]";
 
 /**
  * One run of comment text: plain, `code`, or a `{@link}` to an export's heading or to another site.
@@ -16,7 +15,7 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
   }
 
   if (inline.kind === "code") {
-    return <code className={CODE_CLASS}>{inline.text}</code>;
+    return <code className={INLINE_CODE_CLASS}>{inline.text}</code>;
   }
 
   if (/^https?:\/\//.test(inline.target)) {
@@ -31,7 +30,7 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
   const href = apiHref(inline.target);
 
   return href === undefined ? (
-    <code className={CODE_CLASS}>{inline.text}</code>
+    <code className={INLINE_CODE_CLASS}>{inline.text}</code>
   ) : (
     <Link className="font-medium text-primary underline underline-offset-4" to={href}>
       <code className="font-mono text-[0.875em]">{inline.text}</code>
@@ -62,7 +61,7 @@ export function ApiBlocks({
           <pre
             key={index}
             aria-label="Example code, scrollable"
-            className="overflow-x-auto rounded-xl border border-border bg-card p-4 font-mono text-[13px] leading-6"
+            className={`${CODE_FRAME_CLASS} ${CODE_PRE_CLASS}`}
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
             tabIndex={0}
           >
