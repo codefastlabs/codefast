@@ -1,32 +1,41 @@
 ---
-title: "@codefast/ui"
-description: Accessible React 19 components built on Radix UI and styled with Tailwind CSS 4, installed as one package.
+title: Components on Radix and Tailwind CSS 4.
+description:
+  Accessible primitives, one import path per component, styled entirely in CSS. Pick one of the palettes or bring your
+  own tokens.
 links:
   - label: Radix UI
     href: https://www.radix-ui.com/primitives
 ---
 
 <Hero>
+  <Action href="/api" label="Browse components" variant="primary" />
+  <Action href="#two-steps-after-the-install" label="Get started" />
   <InstallCommand package="@codefast/ui" />
-  <ComponentPreview name="button-demo" />
+  <Requirements />
+  <Specimen name="specimen" />
 </Hero>
 
-<FeatureGrid>
-  <Feature
-    title="Accessible by default"
-    description="Keyboard, focus and ARIA behaviour come from Radix UI primitives."
-  />
-  <Feature
-    title="Styled with Tailwind CSS 4"
-    description="Every class is a Tailwind utility your app's own build compiles."
-  />
-  <Feature
-    title="Right-to-left ready"
-    description="Components use logical properties, so a dir attribute flips the layout."
-  />
-  <Feature
-    title="Confirm before you destroy"
-    description="Put an irreversible action behind an alert dialog."
-    href="/guides/how-to/confirm-a-destructive-action"
-  />
-</FeatureGrid>
+<Section title="Two steps after the install">
+  You bring the Tailwind pipeline; the package ships the components.
+
+  <Setup />
+</Section>
+
+<Section title="What the components are built from">
+  The same hooks, primitives and variant functions are exported, each on its own path, for the parts of your UI no
+  component covers.
+
+<BuildingBlocks />
+
+Every rendered element carries a `data-slot` naming the component that styles it, so you override by slot, not by class.
+
+</Section>
+
+<Section title="Browse by category" href="/api" label="The whole API">
+  <ApiCategories />
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every component's props, hooks, primitives and variant functions, with their signatures and TSDoc." />
+</Section>

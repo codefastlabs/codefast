@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Plugin } from "vite";
@@ -7,7 +7,7 @@ import type { Plugin } from "vite";
 // Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
 // so a value import here would resolve to this package's dist/ and fail before it is built
 // (tests/unit/vitest-config.test.ts fails on one).
-import type { PackageId, PackageMetadata, PackageRelease } from "#package-ids";
+import type { PackageId, PackageMetadata, PackageRelease, Palette, PaletteColors } from "#package-ids";
 
 /**
  * The module the shell imports each package's description and version from.
@@ -30,6 +30,62 @@ function stringRecord(value: unknown): Record<string, string> {
   return Object.fromEntries(
     Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
+}
+
+function themesDir(repoRoot: string, id: PackageId): string {
+  return path.join(packageDir(repoRoot, id), "src", "css", "themes");
+}
+
+function declarationsOf(css: string, selector: string): Map<string, string> {
+  const start = css.indexOf(`${selector} {`);
+  const end = start === -1 ? -1 : css.indexOf("}", start);
+  const block = start === -1 || end === -1 ? "" : css.slice(start, end);
+
+  return new Map(
+    [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match): [string, string] => [
+      match[1] ?? "",
+      (match[2] ?? "").trim(),
+    ]),
+  );
+}
+
+function paletteColors(tokens: ReadonlyMap<string, string>, fallback?: PaletteColors): PaletteColors | undefined {
+  const primary = tokens.get("--primary") ?? fallback?.primary;
+  const primaryForeground = tokens.get("--primary-foreground") ?? fallback?.primaryForeground;
+  const ring = tokens.get("--ring") ?? fallback?.ring;
+
+  return primary === undefined || primaryForeground === undefined || ring === undefined
+    ? undefined
+    : { primary, primaryForeground, ring };
+}
+
+/**
+ * Reads a theme file's hue tokens: `--primary`, `--primary-foreground` and `--ring` from its `:root` block for light,
+ * and its `.dark` block for dark, where a token the dark block omits keeps its light value.
+ *
+ * @throws Error naming the theme when its `:root` block lacks one of the three tokens.
+ */
+export function readPalette(id: string, css: string): Palette {
+  const light = paletteColors(declarationsOf(css, ":root"));
+
+  if (light === undefined) {
+    throw new Error(`theme "${id}": :root needs --primary, --primary-foreground and --ring`);
+  }
+
+  return { dark: paletteColors(declarationsOf(css, ".dark"), light) ?? light, id, light };
+}
+
+function readPalettes(repoRoot: string, id: PackageId): Array<Palette> {
+  const dir = themesDir(repoRoot, id);
+
+  if (!existsSync(dir)) {
+    return [];
+  }
+
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".css"))
+    .toSorted()
+    .map((file) => readPalette(file.slice(0, -".css".length), readFileSync(path.join(dir, file), "utf8")));
 }
 
 /**
@@ -115,9 +171,21 @@ export function readPackageMetadata(
       .filter((name) => name.startsWith(SCOPE))
       .map((name) => name.slice(SCOPE.length));
 
+    const exports = typeof fields.exports === "object" && fields.exports !== null ? Object.keys(fields.exports) : [];
+
     return [
       id,
-      { dependencies, description, license, node, peers, release: readRelease(repoRoot, id, version), version },
+      {
+        dependencies,
+        description,
+        exports,
+        license,
+        node,
+        palettes: readPalettes(repoRoot, id),
+        peers,
+        release: readRelease(repoRoot, id, version),
+        version,
+      },
     ];
   });
 
@@ -147,6 +215,13 @@ export function packageMetadata(options: PackageMetadataOptions): Plugin {
 
       for (const packageId of options.ids) {
         this.addWatchFile(path.join(packageDir(options.repoRoot, packageId), "package.json"));
+
+        const themes = themesDir(options.repoRoot, packageId);
+
+        // Each theme file, not the folder: a watched folder becomes an import Vite cannot resolve in dev.
+        for (const file of existsSync(themes) ? readdirSync(themes).filter((name) => name.endsWith(".css")) : []) {
+          this.addWatchFile(path.join(themes, file));
+        }
       }
 
       return `export const packages = ${JSON.stringify(readPackageMetadata(options.repoRoot, options.ids))};`;

@@ -47,7 +47,13 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   return {
     plugins: [
       tailwindcss(),
-      docsContent({ docsDir: options.docsDir, examplesDir: sources.examplesDir, repoRoot: options.repoRoot }),
+      docsContent({
+        docsDir: options.docsDir,
+        examplesDir: sources.examplesDir,
+        // The API overview is built from the outline, so a page may link it like one of its own.
+        generatedPages: sources.apiOutline === undefined ? [] : ["/api"],
+        repoRoot: options.repoRoot,
+      }),
       docsApi(
         sources.apiOutline === undefined
           ? undefined

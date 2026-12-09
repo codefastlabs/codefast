@@ -50,6 +50,8 @@ export interface DocsContentOptions {
   readonly docsDir: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
+  readonly generatedPages?: ReadonlyArray<string> | undefined;
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
@@ -83,6 +85,10 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
     for (const page of next.pages) {
       pageUrls.add(page.url);
+    }
+
+    for (const url of options.generatedPages ?? []) {
+      pageUrls.add(url);
     }
 
     return next;

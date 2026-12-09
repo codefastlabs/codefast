@@ -37,17 +37,17 @@ The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of
 
 ## Sites
 
-| Site                | Content and canvas parity                                         | Domain                            | Deploy                                 |
-| ------------------- | ----------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
-| hub                 | Built; home and `/brand` match their boards (#1312, #1319)        | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
-| `ui`                | Built (#1307); shell matches (#1312); SectionIndex not compared   | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `di`                | Built, every example has a page, matches its boards (#1313–#1319) | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `tv`                | Not started                                                       | —                                 | —                                      |
-| `theme`             | Not started                                                       | —                                 | —                                      |
-| `tracking`          | Not started                                                       | —                                 | —                                      |
-| `di-testing`        | Not started                                                       | —                                 | —                                      |
-| `cli`               | Not started; needs `describeCommands()` first                     | —                                 | —                                      |
-| `typescript-config` | Not started; needs the preset reference in `docs-capture`         | —                                 | —                                      |
+| Site                | Content and canvas parity                                              | Domain                            | Deploy                                 |
+| ------------------- | ---------------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
+| hub                 | Built; home and `/brand` match their boards (#1312, #1319)             | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
+| `ui`                | Built (#1307); shell (#1312) and home match; SectionIndex not compared | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `di`                | Built, every example has a page, matches its boards (#1313–#1319)      | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `tv`                | Not started                                                            | —                                 | —                                      |
+| `theme`             | Not started                                                            | —                                 | —                                      |
+| `tracking`          | Not started                                                            | —                                 | —                                      |
+| `di-testing`        | Not started                                                            | —                                 | —                                      |
+| `cli`               | Not started; needs `describeCommands()` first                          | —                                 | —                                      |
+| `typescript-config` | Not started; needs the preset reference in `docs-capture`              | —                                 | —                                      |
 
 `internal/docs-shell/src/site-config.ts` holds each site's `live` flag, which the switcher and search read. A site is
 listed above as live only when its flag is set and its domain serves it.

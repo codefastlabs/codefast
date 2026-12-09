@@ -1,13 +1,18 @@
 import {
+  camelName,
   floorOf,
   formatDay,
   groupSentences,
   highestFloor,
+  installedPackages,
   latestRelease,
   listOf,
   nodeFloor,
   packageEdges,
   peerFloor,
+  peerNames,
+  spokenName,
+  subpathNames,
 } from "#package-facts";
 import type { PackageFacts } from "#site-config";
 
@@ -114,5 +119,46 @@ describe("packageEdges and groupSentences", () => {
       "ui depends on tv, installed with it, and takes theme as a peer.",
     ]);
     expect(groupSentences("Analytics", packages, edges)).toEqual(["tracking stands alone."]);
+  });
+});
+
+describe("subpathNames", () => {
+  it("names the direct subpaths under one folder, in manifest order", () => {
+    expect(
+      subpathNames(
+        [".", "./button", "./hooks/use-mobile", "./hooks/use-copy-to-clipboard", "./hooks/*", "./hooks/a/b", "./css/*"],
+        "hooks",
+      ),
+    ).toEqual(["use-mobile", "use-copy-to-clipboard"]);
+    expect(subpathNames(["."], "hooks")).toEqual([]);
+  });
+});
+
+describe("camelName and spokenName", () => {
+  it("turn a kebab-case file name into a symbol and into words", () => {
+    expect(camelName("use-copy-to-clipboard")).toBe("useCopyToClipboard");
+    expect(camelName("button")).toBe("button");
+    expect(spokenName("checkbox-group")).toBe("checkbox group");
+  });
+});
+
+describe("installedPackages", () => {
+  it("keeps only the package names of an install command", () => {
+    expect(installedPackages("pnpm add @codefast/ui @codefast/theme")).toEqual(["@codefast/ui", "@codefast/theme"]);
+    expect(installedPackages("pnpm add -D @codefast/cli")).toEqual(["@codefast/cli"]);
+  });
+});
+
+describe("peerNames", () => {
+  it("names React by its floor first and leaves out optional, type and renderer peers", () => {
+    expect(
+      peerNames([
+        { name: "@codefast/theme", optional: false, range: ">=0.3.0" },
+        { name: "@types/react", optional: true, range: ">=19.0.0" },
+        { name: "react", optional: false, range: ">=19.0.0" },
+        { name: "react-dom", optional: false, range: ">=19.0.0" },
+        { name: "zod", optional: true, range: ">=4.0.0" },
+      ]),
+    ).toEqual(["React 19", "@codefast/theme"]);
   });
 });

@@ -26,12 +26,15 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * `Action` is outlined, a `FeatureGrid` draws cards and a `MarkSpecimen` the mark alone.
  *
  * Home tags lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`,
- * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`) and the brand tags (`MarkSpecimen`, `MarkColors`,
- * `ThemeTokens`) take no copy: they draw data the shell reads at build time.
+ * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand
+ * tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A
+ * `Specimen` frames a demo with the package's palettes and a reading-direction switch.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
+  ApiCategories: Record<string, never>;
   Baseline: Record<string, never>;
+  BuildingBlocks: Record<string, never>;
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; title?: string | undefined };
@@ -64,6 +67,8 @@ export interface TagPropsMap {
   Requirements: Record<string, never>;
   Section: { href?: string | undefined; label?: string | undefined; title: string };
   SectionIndex: Record<string, never>;
+  Setup: Record<string, never>;
+  Specimen: { name: string };
   Steps: Record<string, never>;
   ThemeToken: { name: string; role: string };
   ThemeTokens: Record<string, never>;
@@ -111,7 +116,9 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       variant: z.enum(["primary", "outline"]).default("outline"),
     }),
   },
+  ApiCategories: { children: "none", props: z.strictObject({}) },
   Baseline: { children: "none", props: z.strictObject({}) },
+  BuildingBlocks: { children: "none", props: z.strictObject({}) },
   Callout: {
     children: "markdown",
     props: z.strictObject({
@@ -216,6 +223,8 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({}),
   },
+  Setup: { children: "none", props: z.strictObject({}) },
+  Specimen: { children: "none", props: z.strictObject({ name: demoName }) },
   Steps: {
     children: "markdown",
     props: z.strictObject({}),
@@ -257,7 +266,7 @@ export interface InjectedTagProps {
 /**
  * The tags whose `name` prop must match a file under `docs/demos/`.
  */
-export const DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "ComponentSource"];
+export const DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "ComponentSource", "Specimen"];
 
 /**
  * Narrows a JSX element name to a tag of the vocabulary.

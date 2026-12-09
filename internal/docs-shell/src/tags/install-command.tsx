@@ -4,6 +4,9 @@ import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { installedPackages } from "#package-facts";
+import { ownPackageFacts, siteEntry } from "#site-config";
+import { useSite } from "#site-context";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -55,9 +58,17 @@ function command(manager: PackageManager, packageName: string, dev: boolean): st
 }
 
 /**
- * The install command in every package manager, one tab each; the choice is remembered across pages.
+ * The install command in every package manager, one tab each; the choice is remembered across pages. The site's own
+ * package installs with its required peers apart from React's, as the hub's package cards list them.
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
+  const { config } = useSite();
+  const own = ownPackageFacts(config.id);
+  // The site's own package installs with the peers a project adds by hand, from its `package.json`.
+  const packages =
+    own !== undefined && packageName === siteEntry(config.id).packageName
+      ? installedPackages(own.install).join(" ")
+      : packageName;
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
   const [status, setStatus] = useState("");
 
@@ -81,7 +92,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
               </TabsTrigger>
             ))}
           </TabsList>
-          <CopyButton label="Copy install command" text={command(manager, packageName, dev)} onStatus={setStatus} />
+          <CopyButton label="Copy install command" text={command(manager, packages, dev)} onStatus={setStatus} />
         </div>
         {MANAGERS.map((candidate) => (
           <TabsContent key={candidate} value={candidate}>
@@ -95,7 +106,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
                 <span aria-hidden className="text-muted-foreground select-none">
                   ${" "}
                 </span>
-                {command(candidate, packageName, dev)}
+                {command(candidate, packages, dev)}
               </code>
             </pre>
           </TabsContent>

@@ -176,6 +176,13 @@ export function allPackageFacts(): ReadonlyArray<PackageFacts> {
   return PACKAGE_IDS.map(packageFacts);
 }
 
+/**
+ * The facts of the package a site documents; `undefined` on the hub.
+ */
+export function ownPackageFacts(id: SiteId): PackageFacts | undefined {
+  return id === "hub" ? undefined : packageFacts(id);
+}
+
 function packageEntry(id: PackageId): SiteEntry {
   const metadata = metadataOf(id);
 

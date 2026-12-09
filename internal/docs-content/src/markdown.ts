@@ -50,7 +50,9 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
  */
 const handlers = {
   Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+  ApiCategories: () => [paragraph([link("/api", [text("API reference, by category")])])],
   Baseline: () => [],
+  BuildingBlocks: () => [],
   Callout: (element, { props }) => [
     {
       children: [
@@ -195,6 +197,8 @@ const handlers = {
 
     return [list];
   },
+  Setup: () => [],
+  Specimen: () => [],
   Steps: (element) => element.children,
   ThemeToken: () => {
     throw new Error("<ThemeToken> is serialized by its <ThemeTokens>");

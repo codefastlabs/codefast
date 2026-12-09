@@ -17,6 +17,7 @@ import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
 import type { TocEntry } from "#headings";
 import { stringProp } from "#literal-props";
+import { DEMO_TAGS, isTagName } from "#vocabulary";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
@@ -236,7 +237,7 @@ export function readPage(docsDir: string, file: string, section: ReadonlyArray<s
   visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
     const name = stringProp(element, "name");
 
-    if (name !== undefined && (element.name === "ComponentPreview" || element.name === "ComponentSource")) {
+    if (name !== undefined && isTagName(element.name) && DEMO_TAGS.includes(element.name)) {
       demos.add(name);
     }
   });

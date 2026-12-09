@@ -307,3 +307,29 @@ origin comes from the same rule and the same Vite env as the links between sites
 **Consequences.** Changing Nitro's preset moves these files with the pages. A preview origin is set once, with
 `VITE_SITE_URL_<ID>`. Files written after Nitro's build are served by Vercel's static routing; Nitro's node-server
 preset does not serve them.
+
+## The ui home follows its board from package facts
+
+**Status:** Accepted
+
+**Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
+after the install, what the components are built from and the component categories. The ui home was a hero with one
+button demo, which supersedes the "ui home" item of the
+[hub and di home board deviations](#deviations-from-the-hub-and-di-home-boards).
+
+**Decision.** The ui home is built from four more tags, each drawing package facts. `Specimen` renders a demo with the
+palettes read from `src/css/themes/*.css` (each theme's `--primary`, `--primary-foreground` and `--ring` in light and
+dark) and a direction switch. `Setup` writes the imports from the package name and a theme it ships. `BuildingBlocks`
+counts and names the hooks, variants and primitives from `package.json#exports`. `ApiCategories` draws a card per
+category of `docs/api.json`. A page may link `/api` when the site has an API outline. The site departs from the board as
+follows.
+
+- **No hand-kept counts.** The title and description count no components or recipes, and the specimen heading is
+  "Components, in {palette}", not "Six of 67". The category cards and their counts come from `docs/api.json`, whose
+  categories differ from the board's; they leave out the building-blocks category, which the section above links.
+- **Browse components** opens the API overview: the site has no component gallery.
+- **A palette re-colors the specimen only**, through its hue tokens; the rest of the page keeps the site's theme.
+
+**Consequences.** A new component, hook, variant or theme changes the home with no edit to its page. A component gallery
+should move "Browse components" and the category cards to it and remove the item above. The four tags have no Markdown
+form beyond a link to the API, as for the other data tags.

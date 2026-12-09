@@ -159,3 +159,54 @@ export function groupSentences(
     return parts.length === 0 ? [] : [`${facts.id} ${parts.join(", and ")}.`];
   });
 }
+
+/**
+ * The names under one folder of a package's subpath exports, in manifest order: `./hooks/use-latest` → `use-latest`
+ * for `hooks`. A wildcard key such as `./css/*` is not a name.
+ */
+export function subpathNames(exports: ReadonlyArray<string>, folder: string): Array<string> {
+  const prefix = `./${folder}/`;
+
+  return exports
+    .filter((key) => key.startsWith(prefix) && !key.includes("*"))
+    .map((key) => key.slice(prefix.length))
+    .filter((name) => !name.includes("/"));
+}
+
+/**
+ * A kebab-case export path as the identifier it exports: `use-copy-to-clipboard` → `useCopyToClipboard`.
+ */
+export function camelName(name: string): string {
+  return name.replaceAll(/-([a-z0-9])/g, (_match, letter: string) => letter.toUpperCase());
+}
+
+/**
+ * A kebab-case export path as a reader says it: `checkbox-group` → `checkbox group`.
+ */
+export function spokenName(name: string): string {
+  return name.replaceAll("-", " ");
+}
+
+/**
+ * The packages an install command adds, without the manager and its flags: `pnpm add @codefast/ui @codefast/theme` →
+ * both names.
+ */
+export function installedPackages(install: string): Array<string> {
+  return install
+    .split(/\s+/)
+    .filter((word) => word !== "" && word !== "pnpm" && word !== "add" && !word.startsWith("-"));
+}
+
+/**
+ * The peers a reader installs or already has, as a sentence names them: React by its floor (`React 19`, with
+ * `react-dom` folded into it), another package by name; type packages and optional peers are left out.
+ */
+export function peerNames(
+  peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>,
+): Array<string> {
+  const named = peers.filter((peer) => !peer.optional && !peer.name.startsWith("@types/") && peer.name !== "react-dom");
+  const react = named.filter((peer) => peer.name === "react").map((peer) => `React ${floorOf(peer.range)}`);
+
+  // React leads: it is the peer every reader recognizes first.
+  return [...react, ...named.filter((peer) => peer.name !== "react").map((peer) => peer.name)];
+}

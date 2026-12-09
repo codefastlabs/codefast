@@ -4,8 +4,10 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
 import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
+import { BuildingBlocks } from "#tags/building-blocks";
 import { Callout } from "#tags/callout";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
@@ -23,6 +25,8 @@ import { Reference, Requirements } from "#tags/reference";
 import { LatestRelease, ReleaseList } from "#tags/releases";
 import { Section } from "#tags/section";
 import { SectionIndex } from "#tags/section-index";
+import { Setup } from "#tags/setup";
+import { Specimen } from "#tags/specimen";
 import { Steps } from "#tags/steps";
 
 type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? InjectedTagProps[Name] : unknown;
@@ -39,7 +43,9 @@ export type TagComponents = {
  */
 export const tagComponents: TagComponents = {
   Action,
+  ApiCategories,
   Baseline,
+  BuildingBlocks,
   Callout,
   ComponentPreview,
   ComponentSource,
@@ -64,6 +70,8 @@ export const tagComponents: TagComponents = {
   Requirements,
   Section,
   SectionIndex,
+  Setup,
+  Specimen,
   Steps,
   ThemeToken,
   ThemeTokens,

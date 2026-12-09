@@ -19,6 +19,25 @@ export interface PackageRelease {
 }
 
 /**
+ * The colors a palette gives the tokens that carry its hue, in one color scheme.
+ */
+export interface PaletteColors {
+  readonly primary: string;
+  readonly primaryForeground: string;
+  readonly ring: string;
+}
+
+/**
+ * One theme a package ships under `src/css/themes/<id>.css`, with its hue tokens in light and dark.
+ */
+export interface Palette {
+  readonly dark: PaletteColors;
+  /** The theme's file name without `.css`, such as `sky`. */
+  readonly id: string;
+  readonly light: PaletteColors;
+}
+
+/**
  * What the shell shows of a package's own `package.json`, and of the release its version came out in.
  */
 export interface PackageMetadata {
@@ -28,8 +47,12 @@ export interface PackageMetadata {
   readonly description: string;
   /** `package.json#license`. */
   readonly license: string;
+  /** `package.json#exports` keys in the order the manifest lists them, such as `./button` or `./hooks/use-latest`. */
+  readonly exports: ReadonlyArray<string>;
   /** `package.json#engines.node`, such as `>=24.15.0`. */
   readonly node: string;
+  /** The themes under `src/css/themes/`, by file name; empty for a package that ships none. */
+  readonly palettes: ReadonlyArray<Palette>;
   /** `peerDependencies` with their ranges; `optional` marks the ones `peerDependenciesMeta` makes optional. */
   readonly peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>;
   readonly release: PackageRelease;

@@ -32,6 +32,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@apps/ui", "exec", "vite", "dev", "--port", "3011"],
       "port": 3011
+    },
+    {
+      "name": "ui",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/ui", "exec", "vite", "dev", "--port", "3013"],
+      "port": 3013
     }
   ]
 }
