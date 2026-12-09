@@ -44,6 +44,9 @@ jobs:
     needs:
       - verify-code
     timeout-minutes: 30
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      published-packages: ${{ steps.changesets.outputs.publishedPackages }}
     permissions:
       contents: write
       pull-requests: write
@@ -75,6 +78,7 @@ jobs:
       # left) only pushes git tags — it never commits the working tree — so publish:prepare's edits on this ephemeral checkout
       # are never committed back, and the tarball ships dist runtime and types only.
       - name: Version and publish
+        id: changesets
         uses: changesets/action@v2.1.2
         with:
           version-script: pnpm run version-packages
@@ -84,3 +88,17 @@ jobs:
           # Keep the Git CLI so release commits keep the identity set above; v2 defaults to GitHub-API pushes.
           push-with-git-cli: true
           github-token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+
+  # Package sites deploy per release, from main only: the site of each stable package published.
+  deploy-sites:
+    name: Deploy sites
+    needs:
+      - release
+    if: github.ref == 'refs/heads/main' && needs.release.outputs.published == 'true'
+    uses: ./.github/workflows/deploy-sites.yml
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      published-packages: ${{ needs.release.outputs.published-packages }}
+    secrets: inherit
