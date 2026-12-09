@@ -94,6 +94,70 @@ describe("createAppearanceStore", () => {
     expect(onPersistError).toHaveBeenCalledWith(error, "dark");
   });
 
+  test("keeps a newer choice when an older one fails to persist, and still reports the failure", async () => {
+    const failing = deferred();
+    const onPersistError = vi.fn();
+    const persistAppearance = vi.fn((value: Appearance) => (value === "dark" ? failing.promise : Promise.resolve()));
+    const store = createAppearanceStore(optionsWith({ fallback: "light", onPersistError, persistAppearance }));
+
+    const darkChoice = store.getSnapshot().setAppearance("dark");
+
+    await store.getSnapshot().setAppearance("automatic");
+    failing.reject(new Error("offline"));
+    await darkChoice;
+
+    expect(store.getSnapshot()).toMatchObject({ appearance: "automatic", isPending: false });
+    expect(onPersistError).toHaveBeenCalledWith(expect.any(Error), "dark");
+  });
+
+  test("logs instead of throwing when the persist-error callback itself throws", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = createAppearanceStore(
+      optionsWith({
+        onPersistError: () => {
+          throw new Error("callback broke");
+        },
+        persistAppearance: () => Promise.reject(new Error("offline")),
+      }),
+    );
+
+    await expect(store.getSnapshot().setAppearance("dark")).resolves.toBeUndefined();
+    expect(consoleError).toHaveBeenCalledWith("Failed to handle appearance persist error:", expect.any(Error));
+
+    consoleError.mockRestore();
+  });
+
+  test("suppresses transitions around a change when asked, with the given nonce", async () => {
+    const store = createAppearanceStore(optionsWith({ disableTransition: true, nonce: "abc" }));
+
+    await store.getSnapshot().setAppearance("dark");
+
+    expect(document.head.querySelector("style[nonce='abc']")).not.toBeNull();
+  });
+
+  test("follows the OS color scheme while connected", () => {
+    let onChange: () => void = () => {};
+    const mediaQuery = createMockMediaQueryList(false, "");
+
+    mediaQuery.addEventListener.mockImplementation((_type: string, listener: () => void) => {
+      onChange = listener;
+    });
+    mockMatchMedia(() => mediaQuery);
+
+    const store = createAppearanceStore(optionsWith());
+    const disconnect = store.connect();
+
+    expect(store.getSnapshot().colorScheme).toBe("light");
+
+    mediaQuery.matches = true;
+    onChange();
+
+    expect(store.getSnapshot().colorScheme).toBe("dark");
+    expect(document.documentElement).toHaveClass("dark");
+
+    disconnect();
+  });
+
   test("stops following other tabs once disconnected", () => {
     const store = createAppearanceStore(optionsWith());
     const disconnect = store.connect();

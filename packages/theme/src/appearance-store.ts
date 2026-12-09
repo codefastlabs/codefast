@@ -261,10 +261,8 @@ export function createAppearanceStore(initialOptions: AppearanceStoreOptions): A
       channel = ownChannel;
       ownChannel.addEventListener("message", handleMessage);
       cleanups.push(() => {
-        if (channel === ownChannel) {
-          channel = null;
-        }
-
+        // React disconnects before it connects again, so this connection still owns the shared slot.
+        channel = null;
         ownChannel.removeEventListener("message", handleMessage);
         ownChannel.close();
       });
