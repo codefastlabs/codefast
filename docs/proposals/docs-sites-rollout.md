@@ -30,7 +30,7 @@ The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of
 | 1. Package groundwork (cookie decisions, deterministic `di`) | Done        | #1307 (theme and tracking cookie decisions), #1313 (deterministic `di` examples), #1309 (`_ga` cleared at every level)    |
 | 2. `docs-content`: vocabulary, guard, nav tree, Markdown out | Done        | #1307                                                                                                                     |
 | 3. `docs-shell`, hub and ui sites, previews                  | Done        | #1307, #1310 (stable appearance context for hydrated demos), #1312 (shell matches the canvas), #1319 (hub home, `/brand`) |
-| 4. `docs-api`, `docs-capture`, then the other package sites  | In progress | #1313, #1314, #1316, #1317 (the di site), #1322 open (deploy per release)                                                 |
+| 4. `docs-api`, `docs-capture`, then the other package sites  | In progress | #1313, #1314, #1316, #1317 (the di site), #1322 (deploy per release)                                                      |
 | 5. Hub takes the apex; remove `apps/web`                     | Gated       | Waits for every package site (see [Rules](#rules-the-rollout-holds-to))                                                   |
 
 ## Sites
@@ -38,8 +38,8 @@ The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of
 | Site                | Content and canvas parity                                         | Domain                            | Deploy                                 |
 | ------------------- | ----------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
 | hub                 | Built; home and `/brand` match their boards (#1312, #1319)        | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
-| `ui`                | Built (#1307); shell matches (#1312); SectionIndex not compared   | `ui.codefastlabs.com`, live       | CI per release once #1322 merges       |
-| `di`                | Built, every example has a page, matches its boards (#1313–#1319) | `di.codefastlabs.com`, live       | CI per release once #1322 merges       |
+| `ui`                | Built (#1307); shell matches (#1312); SectionIndex not compared   | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `di`                | Built, every example has a page, matches its boards (#1313–#1319) | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
 | `tv`                | Not started                                                       | —                                 | —                                      |
 | `theme`             | Not started                                                       | —                                 | —                                      |
 | `tracking`          | Not started                                                       | —                                 | —                                      |
@@ -69,8 +69,8 @@ A package site is complete when each of these holds:
 
 ## Waiting on the owner
 
-- **Repository secret and variable for #1322:** a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID` variable.
-  Without them the deploy workflow cannot run. Review and merge #1322 after that.
+- **Repository secret and variable for the deploy workflow:** a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID`
+  variable. Without them `deploy-sites.yml` fails at its deploy step, after the release has published.
 - **Vercel Web Analytics** is off on the `codefast-hub`, `codefast-ui` and `codefast-di` projects. Until it is turned on
   in each project's Analytics settings, only GA4 counts visits there.
 
@@ -124,5 +124,6 @@ Each line is one PR, in the order they landed.
 - #1319: the hub and di homes match their boards, and the hub gains `/brand`.
 - #1320, closed: loading each Vite config from source. Two loaders were rejected as too broad for a dev-only problem.
 - #1321: a package card's install command stays on one scrollable line.
-- #1322, open: package sites deploy from CI per release. `ui.codefastlabs.com` and `di.codefastlabs.com` went live with
-  the owner's approval, and the subdomain cookie, `_ga` withdrawal and cross-site search checks passed there.
+- #1323: this rollout page.
+- #1322: package sites deploy from CI per release. `ui.codefastlabs.com` and `di.codefastlabs.com` went live with the
+  owner's approval, and the subdomain cookie, `_ga` withdrawal and cross-site search checks passed there.
