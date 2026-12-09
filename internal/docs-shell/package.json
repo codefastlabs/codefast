@@ -322,6 +322,11 @@
       "import": "./dist/site-origin.js"
     },
     "./styles.css": "./src/styles.css",
+    "./tags/api-categories": {
+      "source": "./src/tags/api-categories.tsx",
+      "types": "./dist/tags/api-categories.d.ts",
+      "import": "./dist/tags/api-categories.js"
+    },
     "./tags/baseline": {
       "source": "./src/tags/baseline.tsx",
       "types": "./dist/tags/baseline.d.ts",
@@ -331,6 +336,11 @@
       "source": "./src/tags/brand.tsx",
       "types": "./dist/tags/brand.d.ts",
       "import": "./dist/tags/brand.js"
+    },
+    "./tags/building-blocks": {
+      "source": "./src/tags/building-blocks.tsx",
+      "types": "./dist/tags/building-blocks.d.ts",
+      "import": "./dist/tags/building-blocks.js"
     },
     "./tags/callout": {
       "source": "./src/tags/callout.tsx",
@@ -426,6 +436,16 @@
       "source": "./src/tags/section-index.tsx",
       "types": "./dist/tags/section-index.d.ts",
       "import": "./dist/tags/section-index.js"
+    },
+    "./tags/setup": {
+      "source": "./src/tags/setup.tsx",
+      "types": "./dist/tags/setup.d.ts",
+      "import": "./dist/tags/setup.js"
+    },
+    "./tags/specimen": {
+      "source": "./src/tags/specimen.tsx",
+      "types": "./dist/tags/specimen.d.ts",
+      "import": "./dist/tags/specimen.js"
     },
     "./tags/steps": {
       "source": "./src/tags/steps.tsx",
