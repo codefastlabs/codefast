@@ -6,7 +6,7 @@ function isSiteId(value: string | undefined): value is SiteId {
 }
 
 function siteLabel(id: SiteId): string {
-  return siteEntry(id).packageName ?? "Codefast";
+  return siteEntry(id).name;
 }
 
 /**
@@ -14,7 +14,9 @@ function siteLabel(id: SiteId): string {
  */
 export interface SearchHit {
   readonly excerpt: string;
-  /** The package the page belongs to, or "Codefast" for the hub. */
+  /** The top-level folder the page sits in on its site, such as "Guides"; empty for a page outside one. */
+  readonly section: string;
+  /** The short name of the site the page belongs to: `ui`, or `codefastlabs.com` for the hub. */
   readonly site: string;
   readonly title: string;
   readonly url: string;
@@ -118,6 +120,7 @@ export function toSearchHits(entries: ReadonlyArray<PagefindResultData>, current
       seen.add(url);
       hits.push({
         excerpt: entry.excerpt,
+        section: entry.meta.section ?? "",
         site: siteLabel(isSiteId(entry.meta.site) ? entry.meta.site : currentSite),
         title: entry.meta.title ?? url,
         url,

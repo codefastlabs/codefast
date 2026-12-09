@@ -7,6 +7,7 @@ import { nitro } from "nitro/vite";
 import type { UserConfig } from "vite";
 import { defaultClientConditions } from "vite";
 
+import { packageMetadata } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 
 /**
@@ -37,6 +38,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
     plugins: [
       tailwindcss(),
       docsContent({ docsDir: options.docsDir, repoRoot: options.repoRoot }),
+      packageMetadata({ repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
         ...docsPrerender({ docsDir: options.docsDir }),
