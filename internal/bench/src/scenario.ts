@@ -10,8 +10,8 @@ export interface Scenario<Output = unknown> {
   readonly group: string;
   readonly description: string;
   /**
-   * Calls one sample times back to back. It is the same for every library, so each is timed the same way; size it so
-   * one sample of the fastest library stays well above the timer's resolution.
+   * Calls the timed loop runs back to back as one unit; a sample repeats whole batches until it lasts the harness's
+   * minimum, so a row whose single call is short needs no batch tuning to be timed fairly.
    */
   readonly batch: number;
   /** Throws when one call's output shows the work did not happen. Runs once per library before anything is timed. */

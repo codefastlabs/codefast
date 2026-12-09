@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readChildRequest, runScenarios } from "#child";
-import { measure } from "#measure";
+import { createTimer, DEFAULT_SAMPLING, MIN_SAMPLE_NS } from "#measure";
 import { REQUEST_ARGUMENT_PREFIX } from "#protocol";
 
 const scenarios = [
@@ -52,6 +52,21 @@ describe("runScenarios", () => {
   });
 });
 
+describe("warm-up order", () => {
+  it("warms every scenario before it samples any", async () => {
+    const calls: Array<string> = [];
+    const row = (id: string) => ({ id, group: "g", description: "d", batch: 1 });
+    await runScenarios(
+      [row("a"), row("b")],
+      { a: () => () => calls.push("a"), b: () => () => calls.push("b") },
+      { mode: "measure", only: null, seed: 1, quick: true },
+    );
+    const runs = calls.filter((id, index) => id !== calls[index - 1]);
+    // Check both, warm both, then sample both: six runs. Warming each just before its samples would give two.
+    expect(runs).toHaveLength(6);
+  });
+});
+
 describe("checkCalls", () => {
   it("checks and digests that many calls, joined in call order", async () => {
     let serial = 0;
@@ -84,10 +99,39 @@ describe("readChildRequest", () => {
   });
 });
 
-describe("measure", () => {
+describe("createTimer", () => {
   it("takes at least the minimum samples, each a time per call", async () => {
-    const samples = await measure(() => Math.sqrt(2), { batch: 1000, warmupMs: 1, timeMs: 1, minSamples: 4 });
+    const timer = await createTimer(() => Math.sqrt(2), 1000);
+    await timer.warm(1);
+    const samples = await timer.sample({ timeMs: 1, minSamples: 4 });
     expect(samples.length).toBeGreaterThanOrEqual(4);
     expect([...samples].every((ns) => ns > 0 && ns < 1e6)).toBe(true);
+  });
+
+  it("repeats whole batches until a sample lasts the minimum", async () => {
+    let calls = 0;
+    const timer = await createTimer(() => (calls += 1), 1);
+    await timer.warm(1);
+    calls = 0;
+    await timer.sample({ timeMs: 0, minSamples: 1 });
+    // A trivial call takes far less than a nanosecond per MIN_SAMPLE_NS, so one sample runs many batches.
+    expect(calls).toBeGreaterThan(1);
+    expect(calls).toBeLessThan(MIN_SAMPLE_NS * 10);
+  });
+
+  it("warms a one-call batch for the default warmup without running out of stack", async () => {
+    const timer = await createTimer(() => 1, 1);
+    await expect(timer.warm(DEFAULT_SAMPLING.warmupMs)).resolves.toBeUndefined();
+  });
+
+  it("awaits an async function's first call instead of dropping it", async () => {
+    let settled = 0;
+    const timer = await createTimer(async () => {
+      await Promise.resolve();
+      settled += 1;
+    }, 1);
+    expect(settled).toBe(1);
+    await timer.warm(1);
+    expect(settled).toBeGreaterThan(1);
   });
 });

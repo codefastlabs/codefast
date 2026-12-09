@@ -24,6 +24,12 @@ export function formatRatio(ratio: number | null): string {
   return ratio === null ? "—" : `${ratio.toFixed(2)}×`;
 }
 
+/** A spread above this, on either side of a ratio, marks the ratio as a direction rather than a figure. */
+export const NOISY_SPREAD = 0.2;
+
+/** The mark a ratio carries when either side's rounds spread past {@link NOISY_SPREAD}. */
+const NOISY_MARK = "†";
+
 function formatSpread(spread: number): string {
   return `±${Math.round(spread * 100)}%`;
 }
@@ -88,10 +94,33 @@ function scenarioTable(result: RunResult, rows: ReadonlyArray<ScenarioRow>): Tab
         row.id,
         cell == null ? "—" : formatOps(cell.opsPerSecond),
         cell == null || result.rounds < 2 ? "—" : formatSpread(cell.spread),
-        ...competitors.map((name) => formatRatio(ratioOf(row, subject, name))),
+        ...competitors.map((name) => {
+          const ratio = formatRatio(ratioOf(row, subject, name));
+          return ratio !== "—" && isNoisy(result, row, [subject, name]) ? `${ratio}${NOISY_MARK}` : ratio;
+        }),
       ];
     }),
   };
+}
+
+function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
+  // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
+  return (
+    result.rounds >= 2 &&
+    libraries.some((name) => Math.round((row.cells[name]?.spread ?? 0) * 100) > Math.round(NOISY_SPREAD * 100))
+  );
+}
+
+function noisyNote(result: RunResult): string | null {
+  const subject = subjectName(result);
+  const anyNoisy = result.scenarios.some((row) =>
+    competitorNames(result).some(
+      (name) => ratioOf(row, subject, name) !== null && isNoisy(result, row, [subject, name]),
+    ),
+  );
+  return anyNoisy
+    ? `${NOISY_MARK} Either side's rounds spread past ±${String(NOISY_SPREAD * 100)}%: read the ratio as a direction, not a figure.`
+    : null;
 }
 
 function groups(result: RunResult): Map<string, Array<ScenarioRow>> {
@@ -114,6 +143,10 @@ function runLine(result: RunResult): string {
 /** Renders a result for the terminal: every scenario, then the summary and any failures. */
 export function renderConsoleReport(result: RunResult): string {
   const sections = [`${result.title}`, runLine(result), "", renderText(scenarioTable(result, result.scenarios))];
+  const note = noisyNote(result);
+  if (note !== null) {
+    sections.push("", note);
+  }
   if (result.summary.length > 0) {
     sections.push("", `Ratios are ${subjectName(result)} throughput over each competitor's.`, "");
     sections.push(renderText(summaryTable(result)));
@@ -143,6 +176,10 @@ export function renderMarkdownReport(result: RunResult): string {
     sections.push("## Summary", renderMarkdownTable(summaryTable(result)));
   }
   sections.push("## Scenarios");
+  const note = noisyNote(result);
+  if (note !== null) {
+    sections.push(note);
+  }
   for (const [group, rows] of groups(result)) {
     sections.push(`### ${group}`, renderMarkdownTable(scenarioTable(result, rows)));
   }

@@ -166,6 +166,23 @@ describe("reports", () => {
     expect(page).toContain("| Library | Version | Role |\n| --- | --- | --- |");
   });
 
+  it("marks a ratio whose either side spreads past the threshold, and explains the mark once", () => {
+    expect(renderMarkdownReport(result)).not.toContain("†");
+    const [fast, ...rest] = result.scenarios;
+    if (fast === undefined) {
+      throw new Error("fixture has a fast row");
+    }
+    const noisy = {
+      ...result,
+      scenarios: [{ ...fast, cells: { ...fast.cells, them: { opsPerSecond: 100, spread: 0.3 } } }, ...rest],
+    };
+    const page = renderMarkdownReport(noisy);
+    expect(page).toContain("| fast | 210 | ±10% | 2.10×† |");
+    expect(page.match(/^† /gm)).toHaveLength(1);
+    expect(renderConsoleReport(noisy)).toContain("2.10×†");
+    expect(renderMarkdownReport({ ...noisy, rounds: 1 })).not.toContain("†");
+  });
+
   it("shows no spread for a single round", () => {
     const single = { ...result, rounds: 1 };
     expect(renderMarkdownReport(single)).toContain("| fast | 210 | — |");

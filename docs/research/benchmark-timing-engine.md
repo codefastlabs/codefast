@@ -1,10 +1,14 @@
 # Timing engine for the rebuilt benchmark harness: tinybench, mitata, or a self-written loop
 
-**Status:** Adopt (reviewed 2026-12-08) — a self-written measuring loop; neither tinybench nor mitata as the engine.
+**Status:** Adopt (reviewed 2026-12-09) — a self-written measuring loop; neither tinybench nor mitata as the engine.
 
-- A batched loop is all the new design needs from an engine, and our own copy is small: one function that times a fixed
-  batch of calls to one closure with `process.hrtime.bigint()` and returns time per operation for each sample. Rounds,
-  medians and spread live in the harness, not in the engine. [source]
+- A batched loop is all the new design needs from an engine, and our own copy is small: one compiled loop that times
+  whole batches of calls to one closure with `process.hrtime.bigint()`, as many batches as warmup shows a sample needs
+  to last a minimum duration, and returns time per call for each sample. Rounds, medians and spread live in the harness,
+  not in the engine. [source]
+- Owning the loop is also what let the harness fix its own noise: samples long enough to swamp jitter, and every
+  scenario warmed before any is sampled, so a row's state does not depend on the shuffled order. Neither library exposes
+  that split. [source] [measured]
 - tinybench times one call per sample. Sub-µs rows would still need a batching wrapper, an explicit `timestampProvider`,
   and a large API we barely use. Its default timer is `performance.now()`, and its throughput mean is a mean of
   per-sample reciprocals. [source] [measured]
@@ -65,9 +69,10 @@ measurement:
   different methods on the same row. [source] [inference]
 - The shared call site above: rows measured in one process share feedback unless their options differ. [measured]
 
-**Self-written.** A loop compiled with `new Function` for each scenario runs the closure exactly `batch` times per
-sample, not unrolled, between two `process.hrtime.bigint()` reads, and returns the elapsed nanoseconds; the caller
-divides by `batch`. The compiled source starts with a comment carrying a per-loop serial, so no two loops share
+**Self-written.** A loop compiled with `new Function` for each scenario runs the closure a given number of times, not
+unrolled, between two `process.hrtime.bigint()` reads, and returns the elapsed nanoseconds; the caller divides by that
+count. The count is the scenario's `batch` times a batches-per-sample factor that warmup sets, so a sample lasts at
+least `MIN_SAMPLE_NS`. The compiled source starts with a comment carrying a per-loop serial, so no two loops share
 feedback. [source] [measured]
 
 ## Measurements
@@ -138,11 +143,11 @@ probe3.mjs, serial comment:    5.42 1.13 1.17 1.13 1.42 | 5.29 1.13 1.17 1.13 1.
 
 | Criterion                | tinybench 6.2.5                                            | mitata 1.0.34                                                                                         | Self-written                                                         |
 | ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Sub-µs                   | One call per sample; needs a batching wrapper [source]     | Auto-batch, unrolled; loop shared by every call with the same options [source] [measured]             | Scenario's fixed batch; loop compiled per scenario with a serial     |
+| Sub-µs                   | One call per sample; needs a batching wrapper [source]     | Auto-batch, unrolled; loop shared by every call with the same options [source] [measured]             | Whole batches to a minimum sample length set in warmup; own loop     |
 | Timer                    | `performance.now` unless `hrtimeNow` is set [source]       | `performance.now` × 1e6 [source]                                                                      | `process.hrtime.bigint` [source]                                     |
 | Overhead subtraction     | Optional constant timer cost, clamps at 0 [docs]           | None [source]                                                                                         | None [source]                                                        |
 | DCE guard                | None; closures must write a sink [source]                  | `do_not_optimize` [source]                                                                            | The loop writes each result to a module sink [source]                |
-| Warmup / GC              | `warmupTime`/`warmupIterations`; no GC handling [docs]     | 2 warmup calls; `gc()` before each measure, 1 GiB fallback [source]                                   | Warmup by time; child `gc()` before each scenario; fresh child/round |
+| Warmup / GC              | `warmupTime`/`warmupIterations`; no GC handling [docs]     | 2 warmup calls; `gc()` before each measure, 1 GiB fallback [source]                                   | All rows warmed by time first; `gc()` before each; fresh child/round |
 | Statistics / raw samples | Full set; sorted samples with `retainSamples` [docs]       | Percentiles, avg; sorted, trimmed samples [source]                                                    | Raw samples in time order; harness takes medians and range/median    |
 | Programmatic, child-safe | `new Bench` + `add` + `run`; event API [docs]              | `measure()` returns stats, prints nothing [source]                                                    | Plain function [source]                                              |
 | ESM / Node 24 / TS 7     | ESM, `engines >=20`, types check under TS 7.0.2 [measured] | ESM, no `engines`/`exports`, types check under TS 7.0.2 [measured]                                    | Ours                                                                 |
@@ -153,20 +158,58 @@ probe3.mjs, serial comment:    5.42 1.13 1.17 1.13 1.42 | 5.29 1.13 1.17 1.13 1.
 
 What was built is decided in
 [The harness owns its timing loop](../../internal/bench/DECISIONS.md#the-harness-owns-its-timing-loop) and implemented
-in `internal/bench/src/measure.ts`, `child.ts`, `result.ts` and `stats.ts`; this section records only how it lines up
-with the findings above. [source]
+in `internal/bench/src/measure.ts`, `child.ts`, `report.ts`, `result.ts` and `stats.ts`; this section records only how
+it lines up with the findings above. [source]
 
-- One `measure(run, options)` returns a `Float64Array` of nanoseconds per call in time order. It serves sync and async
-  scenarios: a closure whose first call returns a thenable gets a loop that awaits every call, so each call also pays a
-  microtask turn, as tinybench documents for its own async tasks.
-- The batch is the scenario's fixed `batch`, the same for every library, so the cold-call threshold problem does not
-  arise. The loop is not unrolled; nothing in the probe showed unrolling to matter beyond the spread between processes.
+- `createTimer(run, batch)` returns `{ warm, sample }`. `sample` returns a `Float64Array` of nanoseconds per call in
+  time order. It serves sync and async scenarios: a closure whose first call returns a thenable gets a loop that awaits
+  every call, so each call also pays a microtask turn, as tinybench documents for its own async tasks. [source]
+- A sample is whole batches of the scenario's `batch`, repeated until it lasts `MIN_SAMPLE_NS` (`100_000` ns). `warm`
+  keeps the fastest sample it saw and sets the batch count from it, never below one batch, so a faster library takes
+  more calls per sample than a slower one. [source]
+- The loop is not unrolled; nothing in the probe showed unrolling to matter beyond the spread between processes.
   [measured] [inference]
-- Each loop is compiled with a serial comment, per the call-site finding above.
-- The child builds every selected scenario before timing any, calls `gc()` (under `--expose-gc`) before each scenario,
-  and converts samples to ops/s. A cell's figure is the median over rounds of each round's median sample, and its spread
-  is the range of those round medians over their median. Each round is a fresh child, per
+- Each loop is compiled with a serial comment, per the call-site finding above. [source]
+- The child builds and checks every selected scenario, then warms every one, and only then samples each in turn, with
+  `gc()` (under `--expose-gc`) before each sample run. It converts samples to ops/s. A cell's figure is the median over
+  rounds of each round's median sample, and its spread is the range of those round medians over their median. Each round
+  is a fresh child, per
   [One subprocess per library per round](../../internal/bench/DECISIONS.md#one-subprocess-per-library-per-round).
+  [source]
+- The report marks a ratio with † when either side's spread, as printed, exceeds `NOISY_SPREAD` (±20%), so it reads as a
+  direction rather than a figure. [source]
+
+### Why a warmup-derived sample length is not mitata's cold-call batch
+
+Both pick a per-library number of calls, but they differ in what the number can change: [source] [inference]
+
+- **Only the call count varies.** mitata's cold first call decides the method: below `batch_threshold` a sample is a
+  4096-call unrolled batch, above it one call per sample, so two libraries on one row can be timed by different loops.
+  Here every library on a row is timed in whole batches of the same scenario `batch`; warmup only decides how many.
+- **Every call runs through the same compiled loop.** The per-scenario loop, its call site and its sink write are the
+  same whatever the count, so a time per call compares across libraries, as the decision's Consequences state.
+- **The fixed cost per sample is small.** Two `hrtime` reads, one loop entry and one division sit against at least
+  `MIN_SAMPLE_NS` of calls, so a library taking fewer calls per sample does not carry a larger share of overhead. A cold
+  call measures an unoptimised path, while the fastest warm sample measures the path that is timed.
+
+### Why warming every scenario first removes the order dependence
+
+A library's scenarios share its code: a resolver, a class merger, a cache. Warmed and sampled one at a time, a row timed
+early meets that code tuned for only the rows before it, and a later row may find it deoptimised or polymorphic from
+shapes another row introduced. With a shuffled order per round, which state a row meets changes from round to round, and
+that shows up as spread across rounds, not inside one. Warming every scenario before sampling any lets the shared code
+see every row's shapes first, so each row is sampled in the same settled state whatever its position. [source]
+[inference]
+
+The evidence for the change: [measured]
+
+- A bench-analyst session found DI hot rows at ±40–66% across rounds under the fixed-batch, warm-then-sample-each loop,
+  and ±2–13% for the same rows run alone; tv-next went from at most ±23% to at most ±11%. Those runs were not repeated
+  for this note.
+- `pnpm --filter @benchmark/tv-next bench` (default profile, 6 rounds, no `--save`) on the working tree at `1582907f8`:
+  the largest round spread was ±8% for `@codefast/tv` and ±17% for each competitor, with no † mark. One run, one machine
+  (Apple M3 Max, Node v26.1.0).
+- `--quick` takes one round, so it shows no spread and cannot test this.
 
 Risks that stay with the harness, each testable:
 
@@ -183,8 +226,8 @@ Risks that stay with the harness, each testable:
 
 If the owner would rather not own the loop, the fallback is mitata pinned exactly at `1.0.34`, called as
 `measure(closure, { gc: false, min_cpu_time: <ns>, batch_samples: <n>, batch_threshold: <ns>, min_samples: <n> })` with
-a fresh options object each time. That gives up the explicit batch, shares one call site across rows, and depends on an
-inactive repository.
+a fresh options object each time. That gives up the shared batch unit and the warm-all-then-sample order, shares one
+call site across rows, and depends on an inactive repository.
 
 ## Sources
 
@@ -204,7 +247,8 @@ inactive repository.
   [README.md](../../internal/benchmark-harness/README.md),
   [DECISIONS.md](../../internal/benchmark-harness/DECISIONS.md), and `src/child/create-run-all-trials.ts`.
 - [internal/bench/DECISIONS.md](../../internal/bench/DECISIONS.md) and
-  `internal/bench/src/{measure,child,result,stats}.ts` in the working tree on top of `f2457428f`.
+  `internal/bench/src/{measure,child,report,result,stats}.ts` in the working tree on top of `1582907f8` (branch
+  `feat/bench-rebuild`), and a `pnpm --filter @benchmark/tv-next bench` run (default and `--quick`) on it.
 - `oxlint.config.ts` and `pnpm exec oxlint` 1.95.0: clean on `measure.ts`; on a scratch copy without the disable
   comment, `typescript(no-implied-eval)` fires at the `new Function` call.
 - Scratch probes (outside the repo): `bench.mjs` (engines `tb-raw`, `tb-batched`, `mitata`, `self`, `self-gen`),
@@ -222,4 +266,5 @@ inactive repository.
   enough; rerun `probe.mjs`.
 - A cross-check shows the self-written loop disagreeing with mitata beyond the spread between processes on a DI or tv
   row.
-- The scenarios stop needing an explicit batch factor shared across libraries.
+- A run under the current loop shows rows marked † that read tight when run alone, which would mean the order dependence
+  is back; rerun the row alone and in a full run to compare.
