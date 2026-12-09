@@ -18,17 +18,17 @@
 
 ▸ Shopper A buys 1 over HTTP — success fans out to email + SMS + Discord
     [stripe] charge USD 2400.00 for order_000001
+    [email→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
     [sms→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
     [discord→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
-    [email→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
   POST /checkout → status: 201
   POST /checkout → body: {"orderId":"order_000001","total":"USD 2400.00","paymentId":"pi_stripe_000001","status":"paid"}
 
 ▸ Warehouse holds the last 2 for a VIP — the SAME use case, over the CLI
     [stripe] charge USD 4800.00 for order_000002
+    [email→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
     [sms→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
     [discord→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
-    [email→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
     [cli] order order_000002 → paid (USD 4800.00, payment pi_stripe_000002)
   · Void Runner X stock is now 0
 

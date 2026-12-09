@@ -200,6 +200,7 @@ class UserController {
 
 // ── Modules ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region infrastructure
 const InfrastructureModule = Module.createAsync("real-world-web-app:Infra", async (builder) => {
   const config = await loadConfig();
   builder.bind(AppConfigToken).toConstantValue(config);
@@ -221,6 +222,7 @@ const InfrastructureModule = Module.createAsync("real-world-web-app:Infra", asyn
       await database.disconnect();
     });
 });
+// #endregion
 
 const RepositoryModule = Module.create("real-world-web-app:Repository", (builder) => {
   builder.bind(UserRepositoryToken).to(UserPostgresRepository).singleton();
