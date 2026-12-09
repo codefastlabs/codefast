@@ -81,6 +81,11 @@
       "types": "./dist/appearance-script.d.ts",
       "import": "./dist/appearance-script.js"
     },
+    "./appearance-storage": {
+      "source": "./src/appearance-storage.ts",
+      "types": "./dist/appearance-storage.d.ts",
+      "import": "./dist/appearance-storage.js"
+    },
     "./color-scheme": {
       "source": "./src/color-scheme.ts",
       "types": "./dist/color-scheme.d.ts",

@@ -3,8 +3,8 @@
  *
  * React 19 appearance management, with vocabulary following Apple's Human Interface
  * Guidelines: **appearance** is the user's preference (light / dark / automatic),
- * **color scheme** is the resolved light-or-dark value actually applied. Client-only
- * `localStorage` persistence, SSR-safe `automatic` resolution, cross-tab sync,
+ * **color scheme** is the resolved light-or-dark value actually applied. Client-side
+ * `localStorage` or shared-cookie persistence, SSR-safe `automatic` resolution, cross-tab sync,
  * optimistic updates.
  *
  * - **Root** (this module): `AppearanceProvider`, `useAppearance`, `AppearanceScript`, `resolveColorScheme`, types, defaults.
@@ -15,6 +15,9 @@
 // Types & Values
 export type { Appearance, AppearanceContextValue, ColorScheme } from "#appearance";
 export { appearances, isAppearance } from "#appearance";
+
+// Storage
+export type { AppearanceStorage } from "#appearance-storage";
 
 // Constants
 export { DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME } from "#constants";

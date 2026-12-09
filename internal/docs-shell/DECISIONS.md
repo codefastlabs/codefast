@@ -1,0 +1,121 @@
+# Decisions — `@internal/docs-shell`
+
+## Charter
+
+**Problem.** Every Codefast site (the hub and one per published package) needs the same header, footer, search,
+appearance, consent and page frame. Copied into each app, they drift apart; the
+[docs sites architecture](../../docs/proposals/docs-sites-architecture.md) asks for one shell that every site renders
+its authored pages in.
+
+**Goals.**
+
+- One component for each tag in the `@internal/docs-content` vocabulary, typed so a tag without a component fails `tsc`.
+- The whole document a site renders: chrome, the docs frame, the 404, ⌘K search, the consent banner and analytics.
+- The site build: a Vite config factory that prerenders every authored page, and a post-build step that checks they all
+  landed and writes what Start cannot.
+- One set of visitor preferences across every codefastlabs.com site.
+
+**Non-goals.**
+
+- Content: pages live in `packages/<pkg>/docs/` (or the hub's own folder) and nothing here renders a `README.md`,
+  `CHANGELOG.md`, `DECISIONS.md`, `ARCHITECTURE.md` or `spec/`.
+- Routes and server code: each app keeps its own route files, its consent server function and its re-issue route; the
+  shell provides what they call.
+- Publishing to npm.
+
+## Preferences are two cookies on the shared domain
+
+**Status:** Accepted
+
+**Context.** A visitor who picks dark on one site, or answers the consent banner once, expects every Codefast site to
+know. `localStorage` stops at the origin, and each site is its own subdomain.
+
+**Decision.** Appearance is the `codefast-appearance` cookie (light or dark only, 400 days, removed for Automatic);
+consent is the `codefast-consent` cookie (180 days from the decision, a grant and a refusal alike). Both carry
+`Domain=codefastlabs.com` when the host is under it and stay host-only elsewhere, such as on a Vercel preview. Each is
+read before the key the previous site used (`ui-appearance`, `codefast-ui-consent`).
+
+**Consequences.** `@codefast/theme` and `@codefast/tracking` gained a cookie storage option for this. A preview deploy
+keeps its own preferences. The hub's privacy page lists both cookies and the storage keys beside them.
+
+## Each site re-issues the cookies from its own server
+
+**Status:** Accepted
+
+**Context.** Safari caps cookies written by script at seven days without interaction, which would cut both lifetimes
+short.
+
+**Decision.** Each site serves `POST /api/preferences`, which validates the two cookies the request carries and sets
+them again unchanged, with what is left of their lifetime; it never creates, repairs or acts on one. The shell calls it
+once a session and after the visitor changes either preference, not when the response itself re-sets a cookie.
+
+**Consequences.** One small request a session. The route is a cookie echo, not a server-side consent record.
+
+## GA4 runs in basic Consent Mode
+
+**Status:** Accepted
+
+**Context.** Advanced Consent Mode loads gtag.js before consent and sends cookieless pings; the shared HTML is
+prerendered, so a bootstrap would also have to read the consent cookie before paint.
+
+**Decision.** Nothing from Google loads until the effective consent allows analytics. The consent update is queued
+first, so the tag boots already granted. A withdrawal tells the tag `denied`, sets `ga-disable-<id>` and clears `_ga`
+cookies. Vercel Web Analytics mounts at the first grant, and its `beforeSend` drops every event the consent read at send
+time does not allow, because its script cannot be unloaded.
+
+**Consequences.** No modelled conversions for visitors who decline; nothing to disclose about pings sent before a
+choice.
+
+## The banner asks every visitor who has not decided
+
+**Status:** Accepted
+
+**Context.** In opt-out regions counting may start without a choice, so the banner is optional there; but one answer
+covers every site.
+
+**Decision.** The banner shows, once the visitor's region resolves, to anyone without a stored decision, with Decline
+and Accept given equal weight. Its copy says whether counting waits depends on the region. Privacy choices in the footer
+and the menu sheet reopen it.
+
+**Consequences.** Visitors in opt-out regions see one banner across all sites, then never again for 180 days.
+
+## Every authored page is listed for prerendering, then checked
+
+**Status:** Accepted
+
+**Context.** Start can skip a page without failing the build, and its crawler would follow links into other sites.
+
+**Decision.** The Vite factory lists every page from the docs folder, turns crawling off, retries nothing and fails on
+any error. After the build, `docs-shell-postbuild` fails unless every page's HTML holds a docs article, then writes the
+`.md` twins, `llms.txt`, `sitemap.xml` and the Pagefind index into the static output.
+
+**Consequences.** A page that does not render fails the deploy. Files written after the build are served by Vercel's
+static routing; Nitro's node-server preset does not serve them.
+
+## Search merges only live sites, probed first
+
+**Status:** Accepted
+
+**Context.** Pagefind loads a merged index at the first search, and one that fails rejects every search after.
+
+**Decision.** Each site serves `/pagefind/` to any origin. ⌘K merges the index of every other site marked live in the
+directory, after a fetch of its entry file succeeds. A site not yet live is linked at its package folder on GitHub.
+
+**Consequences.** Marking a site live is one line in the directory, in the change that deploys it.
+
+## Demos hydrate with the page
+
+**Status:** Accepted
+
+**Context.** The [docs sites architecture](../../docs/proposals/docs-sites-architecture.md) lets a below-the-fold demo
+defer its hydration with `<Hydrate when={visible()}>`, which is experimental, once it passes a test under the appearance
+provider. The provider settles the visitor's color scheme just after hydration; when it differs from the server default,
+its context value changes, and React client-renders every boundary still dehydrated beneath it, dropping the demo's
+server HTML until the boundary opens.
+
+**Decision.** `ComponentPreview` renders its demo directly, hydrating with the page. The shell does not use `<Hydrate>`.
+A tripwire test in `tests/unit/tags/component-preview.test.tsx` asserts the dropped HTML, so the day it fails, deferred
+demos can be reconsidered.
+
+**Consequences.** Every demo's JavaScript runs at page load. Pages with many heavy demos would need either a fix
+upstream or an appearance provider whose context value never changes, with consumers subscribing to a store instead.

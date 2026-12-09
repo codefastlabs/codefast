@@ -1,0 +1,83 @@
+import { AppearanceProvider, AppearanceScript, DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME } from "@codefast/theme";
+import type { ConsentRuntime } from "@codefast/tracking/client/consent-runtime";
+import { cn } from "@codefast/ui/lib/utils";
+import { TooltipProvider } from "@codefast/ui/tooltip";
+import { HeadContent, Scripts } from "@tanstack/react-router";
+import type { JSX, ReactNode } from "react";
+
+import { Analytics } from "#components/analytics";
+import { CommandPalette } from "#components/command-palette";
+import { ConsentBanner } from "#components/consent-banner";
+import { SiteFooter } from "#components/site-footer";
+import { SiteHeader } from "#components/site-header";
+import { APPEARANCE_STORAGE } from "#preferences";
+import type { SiteConfig } from "#site-config";
+import { SiteProvider } from "#site-context";
+import { usePreferenceReissue } from "#use-preference-reissue";
+
+function PreferenceReissue(): null {
+  usePreferenceReissue();
+
+  return null;
+}
+
+/**
+ * Props for {@link SiteDocument}.
+ */
+export interface SiteDocumentProps {
+  readonly children: ReactNode;
+  readonly config: SiteConfig;
+  /** The site's one consent runtime, from `createSiteConsent`. */
+  readonly consent: ConsentRuntime;
+}
+
+/**
+ * The whole HTML document every site renders: a root route's `shellComponent`.
+ *
+ * @remarks
+ * Prerendered HTML cannot know the visitor's appearance, so it renders the defaults; `AppearanceScript` reads the
+ * shared cookie and applies the color scheme before first paint, and `suppressHydrationWarning` absorbs the difference.
+ */
+export function SiteDocument({ children, config, consent }: SiteDocumentProps): JSX.Element {
+  return (
+    <html
+      suppressHydrationWarning
+      className={cn(
+        DEFAULT_COLOR_SCHEME,
+        config.id === "hub" ? "[--header-height:2.75rem]" : "[--header-height:5.75rem]",
+      )}
+      data-appearance={DEFAULT_APPEARANCE}
+      lang="en"
+      style={{ colorScheme: "light dark" }}
+    >
+      <head>
+        <AppearanceScript storage={APPEARANCE_STORAGE} />
+        <HeadContent />
+      </head>
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
+        <a
+          className="sr-only z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
+          href="#main"
+        >
+          Skip to content
+        </a>
+        <SiteProvider config={config} consent={consent}>
+          <AppearanceProvider storage={APPEARANCE_STORAGE}>
+            <TooltipProvider>
+              <SiteHeader />
+              <main className="flex flex-1 flex-col" id="main" tabIndex={-1}>
+                {children}
+              </main>
+              <SiteFooter />
+              <CommandPalette />
+              <ConsentBanner />
+              <Analytics />
+              <PreferenceReissue />
+            </TooltipProvider>
+          </AppearanceProvider>
+        </SiteProvider>
+        <Scripts />
+      </body>
+    </html>
+  );
+}

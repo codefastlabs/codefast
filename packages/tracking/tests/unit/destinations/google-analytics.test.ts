@@ -307,6 +307,65 @@ describe("buildGtagConsentBootstrapScript", () => {
     expect(consentDefaultParams().analytics_storage).toBe("denied");
   });
 
+  describe("maxDecisionAgeDays (spec-consent V10)", () => {
+    const DAY_MS = 86_400_000;
+    const NOW = Date.UTC(2026, 0, 1);
+
+    function runWithStoredAge(ageMs: number, maxDecisionAgeDays: number | undefined): void {
+      window.localStorage.setItem(
+        "k",
+        JSON.stringify({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: NOW - ageMs }),
+      );
+      vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+
+      try {
+        runScript(
+          buildGtagConsentBootstrapScript({
+            config: maxDecisionAgeDays === undefined ? BOOTSTRAP_CONFIG : { ...BOOTSTRAP_CONFIG, maxDecisionAgeDays },
+            defaultConsent: { ads: false, analytics: false },
+            gaMeasurementId: "G-TEST123",
+          }),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it("applies a stored decision exactly maxDecisionAgeDays old", () => {
+      runWithStoredAge(180 * DAY_MS, 180);
+
+      expect(consentDefaultParams().analytics_storage).toBe("granted");
+    });
+
+    it("falls back to defaultConsent for a decision one millisecond older", () => {
+      runWithStoredAge(180 * DAY_MS + 1, 180);
+
+      expect(consentDefaultParams().analytics_storage).toBe("denied");
+    });
+
+    it("falls back to defaultConsent for a record without a numeric timestamp", () => {
+      window.localStorage.setItem(
+        "k",
+        JSON.stringify({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: "0" }),
+      );
+      runScript(
+        buildGtagConsentBootstrapScript({
+          config: { ...BOOTSTRAP_CONFIG, maxDecisionAgeDays: 180 },
+          defaultConsent: { ads: false, analytics: false },
+          gaMeasurementId: "G-TEST123",
+        }),
+      );
+
+      expect(consentDefaultParams().analytics_storage).toBe("denied");
+    });
+
+    it("applies a record of any age when no maximum is configured", () => {
+      runWithStoredAge(10_000 * DAY_MS, undefined);
+
+      expect(consentDefaultParams().analytics_storage).toBe("granted");
+    });
+  });
+
   it("queues onto a custom dataLayerName and passes l= to gtag.js", () => {
     const script = buildGtagConsentBootstrapScript({
       config: BOOTSTRAP_CONFIG,

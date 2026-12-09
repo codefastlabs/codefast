@@ -95,6 +95,11 @@
       "types": "./dist/client/cookie-anonymous-id.d.ts",
       "import": "./dist/client/cookie-anonymous-id.js"
     },
+    "./client/cookie-consent-storage": {
+      "source": "./src/client/cookie-consent-storage.ts",
+      "types": "./dist/client/cookie-consent-storage.d.ts",
+      "import": "./dist/client/cookie-consent-storage.js"
+    },
     "./client/create-client-tracker": {
       "source": "./src/client/create-client-tracker.ts",
       "types": "./dist/client/create-client-tracker.d.ts",
