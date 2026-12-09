@@ -18,6 +18,13 @@ export function setCommandPaletteOpen(open: boolean): void {
 }
 
 /**
+ * Opens the command palette when it is closed and closes it when it is open, as ⌘K does.
+ */
+export function toggleCommandPalette(): void {
+  setCommandPaletteOpen(!isOpen);
+}
+
+/**
  * Reads whether the command palette is open.
  */
 export function useCommandPaletteOpen(): boolean {
