@@ -108,7 +108,9 @@ export async function buildReference(
       });
       summaries.push({
         description: page.description,
-        exports: symbols.map((symbol) => symbol.name),
+        exports: [...symbols.filter(isValue), ...symbols.filter((symbol) => !isValue(symbol))].map(
+          (symbol) => symbol.name,
+        ),
         slug: page.slug,
         title: page.title,
       });
@@ -118,6 +120,13 @@ export async function buildReference(
   }
 
   return { index: { categories, packageName: extracted.name, version: extracted.version }, pages };
+}
+
+/**
+ * Whether an export is something a consumer calls or constructs, which the overview names before the types.
+ */
+function isValue(symbol: ApiSymbol): boolean {
+  return symbol.kinds.some((kind) => kind === "class" || kind === "const" || kind === "enum" || kind === "function");
 }
 
 async function toApiSymbol(symbol: ExtractedSymbol, highlight: Highlight | undefined): Promise<ApiSymbol> {

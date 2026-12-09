@@ -101,6 +101,7 @@ export interface ApiPage {
  */
 export interface ApiPageSummary {
   readonly description: string;
+  /** The page's export names, the runtime values (functions, classes, constants) before the types. */
   readonly exports: ReadonlyArray<string>;
   readonly slug: string;
   readonly title: string;

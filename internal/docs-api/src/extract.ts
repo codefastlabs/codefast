@@ -220,7 +220,7 @@ class SymbolReader {
       name,
       signature: declarations
         .map((declaration) => signatureOf(declaration, members.length > COLLAPSE_MEMBERS))
-        .join("\n\n"),
+        .join("\n"),
       source: this.#sourceOf(first.statement),
     };
   }
