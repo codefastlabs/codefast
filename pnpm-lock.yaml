@@ -910,6 +910,46 @@ importers:
         specifier: 'catalog:'
         version: 7.0.2
 
+  benchmarks/di-next:
+    dependencies:
+      '@codefast/di':
+        specifier: workspace:*
+        version: link:../../packages/di
+      '@internal/bench':
+        specifier: workspace:*
+        version: link:../../internal/bench
+      awilix:
+        specifier: 'catalog:'
+        version: 14.0.1
+      brandi:
+        specifier: 'catalog:'
+        version: 5.1.0
+      ditox:
+        specifier: 'catalog:'
+        version: 3.3.1
+      injection-js:
+        specifier: 'catalog:'
+        version: 2.6.1
+      inversify:
+        specifier: 'catalog:'
+        version: 8.3.0(reflect-metadata@0.2.2)
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      tsyringe:
+        specifier: 'catalog:'
+        version: 4.10.0
+    devDependencies:
+      '@codefast/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.6
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+
   benchmarks/tailwind-variants:
     dependencies:
       '@codefast/tv':
