@@ -27,7 +27,7 @@ describe("readExample", () => {
     examplesDir = mkdtempSync(path.join(tmpdir(), "docs-content-examples-"));
     mkdirSync(path.join(examplesDir, "01-first"));
     writeFileSync(path.join(examplesDir, "01-first", "main.ts"), SOURCE);
-    writeFileSync(path.join(examplesDir, "01-first", "output.txt"), "greeting\n");
+    writeFileSync(path.join(examplesDir, "01-first", "output.txt"), "\n  greeting\n");
   });
 
   afterEach(() => {
@@ -40,7 +40,7 @@ describe("readExample", () => {
     expect(example.code).not.toContain("#region");
     expect(example.code).not.toContain("#endregion");
     expect(example.code).toContain('const greeting = token<string>("greeting");');
-    expect(example.output).toBe("greeting");
+    expect(example.output).toBe("  greeting");
   });
 
   it("shows a region dedented", () => {

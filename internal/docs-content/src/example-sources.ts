@@ -52,7 +52,8 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
 
   return {
     code: region === undefined ? stripRegionMarkers(captured.source) : regionOf(captured.source, region, name),
-    output: captured.output.trimEnd(),
+    // The console helper opens with a blank line before its banner; a page starts the output at the banner.
+    output: captured.output.replace(/^\n+/, "").trimEnd(),
     path: path.dirname(captured.sourcePath),
     readme: existsSync(readmeFile) ? path.relative(displayRoot, readmeFile).split(path.sep).join("/") : undefined,
     region,

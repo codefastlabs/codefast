@@ -248,7 +248,7 @@ export function readPage(docsDir: string, file: string, section: ReadonlyArray<s
     section,
     slug,
     sourcePath,
-    toc: collectHeadings(tree),
+    toc: collectHeadings(tree, file),
     url: `/${slug}`,
   };
 }

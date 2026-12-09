@@ -30,6 +30,25 @@ describe("collectDocs", () => {
     expect([...collection.demoNames]).toEqual(["button-demo"]);
   });
 
+  it("gives a section index one TOC entry per group, after the headings above it", () => {
+    const collection = collect({
+      "examples/basics/a.mdx": page("A"),
+      "examples/basics/meta.json": meta(["a"], "Basics"),
+      "examples/index.mdx": page("Examples", "## Before\n\n<SectionIndex />"),
+      "examples/lifecycle/b.mdx": page("B"),
+      "examples/lifecycle/meta.json": meta(["b"], "Lifecycle"),
+      "examples/loose.mdx": page("Loose"),
+      "examples/meta.json": meta(["loose", "lifecycle", "basics"], "Examples"),
+      "meta.json": meta(["examples"]),
+    });
+
+    expect(collection.pages.find((entry) => entry.url === "/examples")?.toc).toEqual([
+      { depth: 2, id: "before", title: "Before" },
+      { depth: 2, id: "lifecycle", title: "Lifecycle" },
+      { depth: 2, id: "basics", title: "Basics" },
+    ]);
+  });
+
   it.each([
     [
       "a folder without meta.json",
