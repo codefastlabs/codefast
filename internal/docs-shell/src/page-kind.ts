@@ -52,6 +52,24 @@ export function pageEyebrow(url: string, section: ReadonlyArray<string>): string
 }
 
 /**
+ * The kind a link card names above a page's title: "Example 03", a guide's singular kind, or "API"; `undefined` for
+ * any other page, and for a URL outside the site.
+ */
+export function linkKind(url: string): string | undefined {
+  const number = exampleNumber(url);
+
+  if (number !== undefined) {
+    return `Example ${number}`;
+  }
+
+  if (url === "/api" || url.startsWith("/api/")) {
+    return "API";
+  }
+
+  return url.startsWith("/guides/") ? kindOf(url)?.eyebrow : undefined;
+}
+
+/**
  * Where a page sits, for a ⌘K result: "Guides · How-to", else its folder titles joined.
  */
 export function pageWhere(url: string, section: ReadonlyArray<string>): string {

@@ -176,3 +176,24 @@ render under its rules: hand-written counts, an interactive container, and outpu
 
 **Consequences.** Each item above is a known difference when the boards are compared with the site; a change to the
 boards that removes one should remove it here.
+
+## Further deviations from the di boards
+
+**Status:** Accepted
+
+**Context.** Comparing the deployed di site with the "Shared shell" boards part by part found four more differences
+where matching the board would be wrong or would cost more than it shows.
+
+**Decision.** The site departs from the boards as follows.
+
+- **Plain-text descriptions.** A page's lead and its index summary are its front matter `description`, which also feeds
+  the meta description, search and `llms.txt`, so they carry no inline code where the boards draw some.
+- **API overview source.** Its "Edit on GitHub" opens `docs/api.json`, the outline its rows and categories come from,
+  not the package's `src/index.ts`.
+- **Member order.** A members table lists the interface's own members in declaration order, then the inherited ones,
+  each marked with its base; the board interleaves them.
+- **Filter placeholder.** Every section index suggests the same API ("Title or API, like scoped"); the boards pick one
+  per index.
+
+**Consequences.** These join the [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) as
+known differences; a change to the boards that removes one should remove it here.

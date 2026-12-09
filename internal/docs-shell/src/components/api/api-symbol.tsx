@@ -2,12 +2,14 @@ import { Badge } from "@codefast/ui/badge";
 import type { ApiMember, ApiSymbol } from "@internal/docs-api/model";
 import type { JSX, ReactNode } from "react";
 
+import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
 import { CodeBlock } from "#tags/code-block";
 
 const TABLE_CLASS =
-  "w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium max-md:[&_tbody_tr]:block max-md:[&_tbody_tr]:border-t max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:py-2 max-md:[&_td]:block max-md:[&_td]:border-0 max-md:[&_td]:py-0.5 max-md:[&_thead]:hidden max-md:[&_tbody_tr:first-child]:border-0";
-const CELL_CODE = "font-mono text-[0.875em] wrap-anywhere";
+  "w-full text-sm [&_tbody_tr]:hover:bg-muted/50 [&_td]:border-t [&_td]:border-border [&_td]:p-2 [&_td]:align-top [&_th]:h-10 [&_th]:px-2 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap [&_thead+tbody_tr:first-child_td]:border-t-0 max-md:[&_tbody_tr]:block max-md:[&_tbody_tr]:border-t max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:py-2 max-md:[&_td]:block max-md:[&_td]:border-0 max-md:[&_td]:py-0.5 max-md:[&_thead]:hidden max-md:[&_tbody_tr:first-child]:border-0";
+// A cell keeps an identifier whole and the table scrolls; only a phone, where rows stack, breaks inside one.
+const CELL_CODE = "font-mono text-[0.875em] max-md:wrap-anywhere";
 
 function MobileLabel({ children }: { readonly children: ReactNode }): JSX.Element {
   return <span className="me-2 text-xs text-muted-foreground md:hidden">{children}</span>;
@@ -17,7 +19,7 @@ function TableFrame({ children, label }: { readonly children: ReactNode; readonl
   return (
     <section
       aria-label={`${label}, scrolls sideways`}
-      className="overflow-x-auto rounded-xl border border-border"
+      className="overflow-x-auto rounded-lg border border-border"
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
       tabIndex={0}
     >
@@ -28,6 +30,19 @@ function TableFrame({ children, label }: { readonly children: ReactNode; readonl
 
 function memberLabel(member: ApiMember): string {
   return member.kind === "method" ? `${member.name}(${member.parameters ?? ""})` : member.name;
+}
+
+/**
+ * One row per member name: an overloaded method shows its last, most general signature, where its first overload sits.
+ */
+function collapseOverloads(members: ReadonlyArray<ApiMember>): Array<ApiMember> {
+  const byName = new Map<string, ApiMember>();
+
+  for (const member of members) {
+    byName.set(member.name, member);
+  }
+
+  return [...byName.values()];
 }
 
 function Inherited({ member }: { readonly member: ApiMember }): JSX.Element | null {
@@ -59,8 +74,8 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
           </tr>
         </thead>
         <tbody>
-          {symbol.members.map((member, index) => (
-            <tr key={`${member.name}-${String(index)}`}>
+          {collapseOverloads(symbol.members).map((member) => (
+            <tr key={member.name}>
               <td>
                 <code className={CELL_CODE}>{memberLabel(member)}</code>
                 <Inherited member={member} />
@@ -117,7 +132,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
 
 function Labelled({ children, label }: { readonly children: ReactNode; readonly label: string }): JSX.Element {
   return (
-    <div className="flex flex-col gap-1.5 border-s-2 border-border ps-4">
+    <div className="flex flex-col gap-1 border-s-2 border-border ps-3 text-sm">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {children}
     </div>
@@ -137,10 +152,7 @@ export function ApiSymbolSection({
   const { comment } = symbol;
 
   return (
-    <section
-      aria-labelledby={anchor}
-      className="flex flex-col gap-4 border-t border-border pt-8 first-of-type:border-0"
-    >
+    <section aria-labelledby={anchor} className="flex flex-col gap-3 border-t border-border pt-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2
           className="scroll-mt-[calc(var(--header-height)+1.5rem)] font-mono text-xl font-semibold wrap-anywhere"
@@ -163,7 +175,7 @@ export function ApiSymbolSection({
         {symbol.signatureHtml === undefined ? (
           <pre
             aria-label={`${symbol.name} signature, scrollable code`}
-            className="overflow-x-auto p-4 font-mono text-[13px] leading-6"
+            className={CODE_PRE_CLASS}
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
             tabIndex={0}
           >
@@ -171,7 +183,7 @@ export function ApiSymbolSection({
           </pre>
         ) : (
           <div
-            className="[&_pre]:overflow-x-auto [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-[13px] [&_pre]:leading-6"
+            className="[&_pre]:overflow-x-auto [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-6"
             dangerouslySetInnerHTML={{ __html: symbol.signatureHtml }}
           />
         )}
@@ -228,7 +240,7 @@ export function ApiSymbolSection({
         </Labelled>
       )}
       <p className="text-xs text-muted-foreground">
-        Declared in <code className="font-mono">{symbol.declaredIn}</code>
+        Declared in <code className={CAPTION_CODE_CLASS}>{symbol.declaredIn}</code>
       </p>
     </section>
   );

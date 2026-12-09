@@ -76,7 +76,7 @@ describe("extractPackage", () => {
 
   it("joins a type and a value of one name", () => {
     expect(symbolNamed("Shape")).toMatchObject({ kinds: ["interface", "const"] });
-    expect(symbolNamed("Shape").signature).toContain("declare const Shape: {");
+    expect(symbolNamed("Shape").signature).toMatch(/^interface Shape \{[^]*\}\ndeclare const Shape: \{/);
     expect(symbolNamed("area").signature).toBe("declare function area(square: Square): number;");
   });
 
@@ -116,6 +116,31 @@ describe("buildReference", () => {
     });
     expect(reference.pages[0]?.symbols[0]?.signatureHtml).toMatch(/^<pre>\d+<\/pre>$/);
     expect(reference.pages[1]?.symbols[0]).not.toHaveProperty("module");
+  });
+
+  it("lists a page's runtime values before its types in the overview, keeping page order", async () => {
+    const reference = await buildReference(
+      {
+        categories: [
+          {
+            pages: [
+              {
+                description: "All.",
+                exports: ["Named", "Square", "area"],
+                modules: ["shape"],
+                slug: "all",
+                title: "All",
+              },
+            ],
+            title: "Core",
+          },
+        ],
+      },
+      extracted,
+    );
+
+    expect(reference.index.categories[0]?.pages[0]?.exports).toEqual(["area", "Shape", "Named", "Square"]);
+    expect(reference.pages[0]?.symbols.map((symbol) => symbol.name)).toEqual(["Named", "Square", "area", "Shape"]);
   });
 
   it("names every unplaced, doubly placed or missing export", async () => {

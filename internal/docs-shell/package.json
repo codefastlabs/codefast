@@ -54,6 +54,11 @@
       "import": "./dist/api-loader.js"
     },
     "./client": "./client.d.ts",
+    "./code-styles": {
+      "source": "./src/code-styles.ts",
+      "types": "./dist/code-styles.d.ts",
+      "import": "./dist/code-styles.js"
+    },
     "./command-palette-store": {
       "source": "./src/command-palette-store.ts",
       "types": "./dist/command-palette-store.d.ts",
@@ -108,6 +113,11 @@
       "source": "./src/components/docs-breadcrumb.tsx",
       "types": "./dist/components/docs-breadcrumb.d.ts",
       "import": "./dist/components/docs-breadcrumb.js"
+    },
+    "./components/docs-frame": {
+      "source": "./src/components/docs-frame.tsx",
+      "types": "./dist/components/docs-frame.d.ts",
+      "import": "./dist/components/docs-frame.js"
     },
     "./components/docs-layout": {
       "source": "./src/components/docs-layout.tsx",

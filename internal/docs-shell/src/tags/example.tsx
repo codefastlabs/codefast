@@ -4,6 +4,7 @@ import { CheckIcon, FileCodeIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 
+import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { githubBlobUrl } from "#github";
 import { siteEntry } from "#site-config";
@@ -58,7 +59,7 @@ function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
   return (
     <pre
       aria-label="Captured output, scrollable"
-      className="overflow-x-auto p-4 font-mono text-[13px] leading-6"
+      className={CODE_PRE_CLASS}
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
       tabIndex={0}
     >
@@ -95,21 +96,21 @@ export function Example({ children, code, name, output, path, readme, region }: 
       <CodeBlock className="my-0" code={run} label="shell">
         <pre
           aria-label="Run command, scrollable"
-          className="overflow-x-auto p-4 font-mono text-[13px] leading-6"
+          className={CODE_PRE_CLASS}
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
           tabIndex={0}
         >
           <code>{run}</code>
         </pre>
       </CodeBlock>
-      <figure className="overflow-hidden rounded-xl border border-border bg-card" data-slot="example">
+      <figure className={CODE_FRAME_CLASS} data-slot="example">
         <Tabs
           value={panel}
           onValueChange={(value) => {
             setPanel(value === "code" ? "code" : "output");
           }}
         >
-          <div className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-2 pe-1.5 max-md:min-h-13">
+          <div className={`${CODE_HEAD_CLASS} ps-1`}>
             <TabsList aria-label={`Example ${name}`} variant="line">
               <TabsTrigger value="code">main.ts</TabsTrigger>
               <TabsTrigger value="output">Output</TabsTrigger>
@@ -135,23 +136,24 @@ export function Example({ children, code, name, output, path, readme, region }: 
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
         {panel === "code" ? (
           <span>
-            From <code className="font-mono">{fromPackage}/main.ts</code>
+            From <code className={CAPTION_CODE_CLASS}>{fromPackage}/main.ts</code>
             {region === undefined ? null : (
               <>
                 {" "}
-                · region <code className="font-mono">{region}</code>
+                · region <code className={CAPTION_CODE_CLASS}>{region}</code>
               </>
             )}
           </span>
         ) : (
           <span>
-            Captured from <code className="font-mono">{fromPackage}</code> · {packageName} {config.version} · exit 0
+            Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · {packageName} {config.version} ·
+            exit 0
           </span>
         )}
       </p>
       {readme === undefined ? null : (
         <a
-          className="flex flex-col items-start gap-1 rounded-xl p-4 ring-1 ring-foreground/10 hover:bg-muted/50 hover:ring-foreground/20"
+          className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"
           href={githubBlobUrl(config.ref, readme)}
         >
           <span className="text-xs font-medium text-muted-foreground">
