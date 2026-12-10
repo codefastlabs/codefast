@@ -55,7 +55,7 @@ apps/
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `packages/<pkg>/docs/`  | The package site's home and its user-facing pages (Diátaxis tutorials, how-to guides, and explanation no `DECISIONS.md` or `ARCHITECTURE.md` owns), `meta.json` order, browser demos                                                  | Restate a decision, a spec or the API; hold code inside MDX    |
 | `internal/docs-content` | The tag vocabulary (Zod schemas), the remark guard, `@mdx-js/rollup` setup, Shiki at build time, `github-slugger` ids, TOC, nav tree from `meta.json`, Markdown out for `llms.txt`, search metadata                                   | Import React components; know which site it runs in            |
-| `internal/docs-shell`   | Layout and chrome from the design, one React component per vocabulary tag, the generated API page type, head/canonical helpers, the prerender config factory, the post-build page check, site decisions                               | Parse content; hold package-specific text                      |
+| `internal/docs-shell`   | Layout and chrome from the design, one React component per vocabulary tag, the generated API page type, head/canonical helpers, the prerender config factory, the page check after prerendering, site decisions                       | Parse content; hold package-specific text                      |
 | `internal/docs-api`     | Reading each `package.json#exports` `types` target from `dist/` with TypeScript 7's type-server API into JSON during a site build                                                                                                     | Run inside `@codefast/cli`; pull in a second TypeScript        |
 | `internal/docs-capture` | Running examples and CLI commands and writing their output beside them; writing the cli command reference from `describeCommands()` and the typescript-config preset reference from the preset JSON files; failing `--check` on drift | Normalize nondeterministic output; that is fixed in the source |
 | `apps/<site>`           | Its routes, site config (package, domain, which GitHub files it links to), Vercel project; the hub also its own pages                                                                                                                 | Read markdown outside `docs/`; define tags or styles           |
@@ -102,9 +102,10 @@ From [tanstack-start-docs-sites.md](../research/tanstack-start-docs-sites.md) an
   static chunks with no server call.
 - The renderer sits behind `docs-content`'s output, so moving to Start's React Server Components later replaces only the
   renderer.
-- Every route prerenders with Nitro's `vercel` preset. Canonical links are set only in leaf routes; the prerender
-  `filter` drops `?` and `#` paths; any paged list uses a path param; the sitemap is generated from the nav tree; a
-  post-build check fails when an expected page is missing, because a failed prerender can still exit 0.
+- Every route prerenders with Nitro's `vercel` preset. Canonical links are set only in leaf routes; prerendering lists
+  its pages instead of crawling, so no `?` or `#` path is written; any paged list uses a path param; the sitemap is
+  generated from the nav tree; a check after prerendering fails when an expected page is missing, because Start's queue
+  does not propagate a failed page.
 - Demos render as real components with their source shown from the same file
   ([live-code-and-demos.md](../research/live-code-and-demos.md)). A below-the-fold demo may use `<Hydrate>`, which is
   experimental, only after it is tested under the appearance provider.
@@ -182,7 +183,7 @@ subdomains needs each index served with CORS for every site's origin.
 | `tsc` over `docs/demos`                              | A demo that does not type-check (needs the tsconfig change above)    |
 | `oxfmt` regression test for tags                     | A formatter change that alters an MDX tree                           |
 | `docs-capture --check`                               | Captured output that differs from a fresh run                        |
-| Post-build page check                                | A page in the nav tree with no prerendered file                      |
+| Page check after prerendering                        | A page in the nav tree with no prerendered file                      |
 | `audit:docs` and `audit:links` over `.mdx`           | History phrasing, figures and broken links in `docs/**/*.mdx`        |
 | Import rule for `apps/*`                             | A site importing markdown from outside `packages/*/docs/` or its own |
 

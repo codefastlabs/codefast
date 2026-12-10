@@ -25,7 +25,7 @@
     },
     "build": {
       "dependsOn": ["^build"],
-      "env": ["SITE_URL", "VITE_GA4_MEASUREMENT_ID", "VITE_RELEASE_REF", "VITE_SITE_URL_*"],
+      "env": ["VITE_GA4_MEASUREMENT_ID", "VITE_RELEASE_REF", "VITE_SITE_URL_*"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
       "outputLogs": "new-only"

@@ -23,13 +23,21 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 - No double assertions (`x as unknown as T`) in source or tests; keep a deliberate one with
   `// codefast-allow-double-assertion: <reason>` → `pnpm cli:audit:assertions`.
 
-## Fast-moving dependencies (verify, don't recall)
+## Dependencies (verify, don't recall)
 
-`react`, `@tanstack/react-start`/`@tanstack/react-router`, `zod` and `typescript` are pinned at or near latest in
-`pnpm-workspace.yaml` catalog, so trained knowledge of their APIs may be stale. Before calling an API current,
-deprecated or missing: read the pin from the catalog, compare it with `npm view <pkg> version`, and read the installed
-`.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`. For TanStack Start (`apps/web`), also follow the
-verification steps in [.claude/rules/web.md](.claude/rules/web.md) and [apps/web/CLAUDE.md](apps/web/CLAUDE.md).
+The `pnpm-workspace.yaml` catalog pins dependencies at or near latest, so trained knowledge of any of them may be stale.
+Before calling an API current, deprecated or missing, read sources that match the installed version, in this order:
+
+1. The skill the package ships: `pnpm install` links it into `.claude/skills/pnpm-*` once `pnpm approve` grants it, and
+   `pnpm permissions` lists what is granted or waiting.
+2. The docs the package ships, through the library's own skill (`turborepo` reads `node_modules/turbo/docs/`).
+3. The installed `.d.ts` or source under `node_modules/.pnpm/<pkg>@<version>/`, after comparing the catalog pin with
+   `npm view <pkg> version`.
+
+Library knowledge never goes in a hand-written skill: `.claude/skills/` holds this repo's own workflows and standards,
+plus a library's official skill copied from its repository when the package does not ship it. For TanStack Start
+(`apps/web`), also follow the verification steps in [.claude/rules/web.md](.claude/rules/web.md) and
+[apps/web/CLAUDE.md](apps/web/CLAUDE.md).
 
 Answer a "should we use X?" question about a library, tool or platform API from current sources, not recall. When the
 owner wants the answer kept, the `researcher` agent (`/research`) writes it as a

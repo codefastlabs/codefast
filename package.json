@@ -30,7 +30,7 @@
     "cli:audit:since-versions": "pnpm run codefast audit:since-versions",
     "cli:audit:tailwind-rtl": "pnpm run codefast audit:tailwind-rtl",
     "cli:exports:generate": "pnpm run codefast exports:generate",
-    "codefast": "node ./packages/cli/dist/bin.js",
+    "codefast": "turbo run build --filter=@codefast/cli --output-logs=errors-only && node ./packages/cli/dist/bin.js",
     "deps:install": "pnpm install && pnpm build:packages",
     "deps:outdated": "pnpm outdated --recursive",
     "deps:reinstall": "pnpm clean && pnpm clean:modules && pnpm install && pnpm build:packages",

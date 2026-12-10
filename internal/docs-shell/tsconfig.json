@@ -4,7 +4,7 @@
     // `outDir` sits here, not only in tsconfig.build.json: knip derives its dist → src mapping from this file.
     "outDir": "./dist",
     "customConditions": ["source"],
-    // The shell renders in the browser and its `node/` modules run in the site build and the post-build check.
+    // The shell renders in the browser and its `node/` modules run in the site build.
     "types": ["node", "vite/client", "vitest/globals", "@internal/docs-content/client", "@internal/docs-api/client"]
   },
   "include": ["**/*.ts", "**/*.tsx"],

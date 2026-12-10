@@ -11,44 +11,61 @@ export interface DocsPrerenderOptions {
 }
 
 /**
- * What {@link docsPrerender} returns: the `pages`, `prerender` and `sitemap` keys of `tanstackStart()`'s options.
+ * The `pages` and `prerender` keys of `tanstackStart()`'s options.
  */
-export interface DocsPrerenderConfig {
+export interface DocsPrerenderStartOptions {
   pages: Array<{ path: string }>;
   prerender: {
     autoStaticPathsDiscovery: boolean;
     crawlLinks: boolean;
     enabled: boolean;
     failOnError: boolean;
-    filter: (page: { path: string }) => boolean;
-    retryCount: number;
+    onSuccess: (result: { page: { path: string } }) => void;
   };
-  sitemap: { enabled: boolean; outputPath: string };
 }
 
 /**
- * The prerender settings every docs site uses: every authored page, listed rather than crawled.
+ * A site's prerender plan: what Start is told to render, and which of those pages it has written so far.
+ */
+export interface DocsPrerender {
+  /** Every URL path the site prerenders: the authored pages, then the API pages. */
+  readonly paths: ReadonlyArray<string>;
+  /** Spread into `tanstackStart()`'s options. */
+  readonly startOptions: DocsPrerenderStartOptions;
+  /** The paths Start has not written yet; after its build, the ones it failed to. */
+  unrendered(): Array<string>;
+}
+
+/**
+ * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
  *
  * @remarks
- * - Pages come from the docs folder and the API outline, so a page that fails to render fails the build instead of going missing.
- * - `crawlLinks` is off: the list is complete, and crawling would follow links into other sites' paths.
- * - The filter drops any path with `?` or `#`, which Start writes to odd file names.
- * - `retryCount: 0` and `failOnError` make a broken page fail fast; the post-build check then confirms every page landed.
- * - Start's sitemap is off; the post-build step writes it from the same page list with production URLs.
+ * - Pages come from the docs folder and the API outline, so the list is complete; crawling and Start's own path
+ *   discovery are off, since crawling would follow links into other sites' paths.
+ * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
+ *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
+ *   the page without any error. {@link DocsPrerender.unrendered} lets the build fail on the list itself instead.
+ * - Start's sitemap stays off (no `sitemap` key); the site build writes it from {@link DocsPrerender.paths}.
  */
-export function docsPrerender(options: DocsPrerenderOptions): DocsPrerenderConfig {
+export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
   const { pages } = collectDocs({ docsDir: options.docsDir });
+  const paths = [...pages.map((page) => page.url), ...apiPaths(options.docsDir)];
+  const rendered = new Set<string>();
 
   return {
-    pages: [...pages.map((page) => page.url), ...apiPaths(options.docsDir)].map((url) => ({ path: url })),
-    prerender: {
-      autoStaticPathsDiscovery: false,
-      crawlLinks: false,
-      enabled: true,
-      failOnError: true,
-      filter: (page) => !/[?#]/.test(page.path),
-      retryCount: 0,
+    paths,
+    startOptions: {
+      pages: paths.map((path) => ({ path })),
+      prerender: {
+        autoStaticPathsDiscovery: false,
+        crawlLinks: false,
+        enabled: true,
+        failOnError: true,
+        onSuccess: ({ page }) => {
+          rendered.add(page.path);
+        },
+      },
     },
-    sitemap: { enabled: false, outputPath: "sitemap.xml" },
+    unrendered: () => paths.filter((path) => !rendered.has(path)),
   };
 }
