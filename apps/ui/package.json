@@ -1,0 +1,43 @@
+{
+  "name": "@apps/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*": [
+      "./src/*",
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*/index.ts",
+      "./src/*/index.tsx"
+    ]
+  },
+  "scripts": {
+    "build": "vite build && docs-shell-postbuild --docs ../../packages/ui/docs --output .vercel/output/static --site-url ${SITE_URL:-https://ui.codefastlabs.com}",
+    "check-types": "tsc --noEmit",
+    "dev": "vite dev --port 3011"
+  },
+  "dependencies": {
+    "@codefast/theme": "workspace:*",
+    "@codefast/tracking": "workspace:*",
+    "@codefast/ui": "workspace:*",
+    "@internal/docs-content": "workspace:*",
+    "@internal/docs-shell": "workspace:*",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "devDependencies": {
+    "@codefast/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  },
+  "engines": {
+    "node": "26.x"
+  }
+}

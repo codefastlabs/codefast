@@ -10,7 +10,8 @@ export class DiscordNotificationSender implements NotificationSender {
   readonly channel = "discord";
 
   async send(recipient: string, message: string): Promise<void> {
-    await new Promise((resolve) => setTimeout(resolve, 4));
+    // One asynchronous hop stands in for the network; senders run together, so a timer would let load reorder them.
+    await Promise.resolve();
     console.log(`    [discord→${recipient}] ${message}`);
   }
 }

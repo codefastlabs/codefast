@@ -114,17 +114,17 @@ The root `@codefast/tracking` is the **client entry**: the isomorphic core plus 
 runtime, React bindings, and the Google Analytics, Meta, TikTok and Microsoft UET destinations. Server lanes are never
 re-exported from it. Every module is also its own subpath; [`package.json`](./package.json) `exports` is the full list.
 
-| Subpath                                            | Lane        | Modules                                                                                                                                                                                                                                           |
-| -------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@codefast/tracking/core/*`                        | isomorphic  | `consent`, `consent-config`, `consent-receipt`, `cookie`, `destination`, `event-catalog`, `event-id`, `tracked-event`                                                                                                                             |
-| `@codefast/tracking/client/*`                      | client      | `ad-framework-consent`, `browser-cookie`, `consent-runtime`, `consent-storage`, `consent-withdrawal`, `cookie-anonymous-id`, `create-client-tracker`, `effective-consent-reader`, `gpc`, `initial-consent-store`, `server-persisted-anonymous-id` |
-| `@codefast/tracking/react/*`                       | client      | `consent-banner`, `gtag-consent-bootstrap`, `use-consent`, `use-google-consent-sync`, `use-initial-consent`                                                                                                                                       |
-| `@codefast/tracking/destinations/*`                | client      | `ad-consent`, `google-analytics`, `google-consent`, `meta`, `microsoft-uet`, `shared`, `tiktok`                                                                                                                                                   |
-| `@codefast/tracking/destinations/vercel-analytics` | client      | Off the root, so the `@vercel/analytics` peer is only pulled in when used                                                                                                                                                                         |
-| `@codefast/tracking/server/*`                      | server-only | `anonymous-id-cookie`, `consent-receipt`, `consent-receipt-store`, `initial-consent`, `measurement-protocol`, `region`, `user-deletion`                                                                                                           |
-| `@codefast/tracking/adapters/tanstack-start`       | server-only | Request/response glue over `@tanstack/react-start/server`                                                                                                                                                                                         |
-| `@codefast/tracking/tooling/import-protection`     | build       | `SERVER_ONLY_SUBPATHS`, the deny-list for client bundles                                                                                                                                                                                          |
-| `@codefast/tracking/css/consent.css`               | client      | Optional plain-CSS theme for the consent banner                                                                                                                                                                                                   |
+| Subpath                                            | Lane        | Modules                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@codefast/tracking/core/*`                        | isomorphic  | `consent`, `consent-config`, `consent-receipt`, `cookie`, `destination`, `event-catalog`, `event-id`, `tracked-event`                                                                                                                                                       |
+| `@codefast/tracking/client/*`                      | client      | `ad-framework-consent`, `browser-cookie`, `consent-runtime`, `consent-storage`, `consent-withdrawal`, `cookie-anonymous-id`, `cookie-consent-storage`, `create-client-tracker`, `effective-consent-reader`, `gpc`, `initial-consent-store`, `server-persisted-anonymous-id` |
+| `@codefast/tracking/react/*`                       | client      | `consent-banner`, `gtag-consent-bootstrap`, `use-consent`, `use-google-consent-sync`, `use-initial-consent`                                                                                                                                                                 |
+| `@codefast/tracking/destinations/*`                | client      | `ad-consent`, `google-analytics`, `google-consent`, `meta`, `microsoft-uet`, `shared`, `tiktok`                                                                                                                                                                             |
+| `@codefast/tracking/destinations/vercel-analytics` | client      | Off the root, so the `@vercel/analytics` peer is only pulled in when used                                                                                                                                                                                                   |
+| `@codefast/tracking/server/*`                      | server-only | `anonymous-id-cookie`, `consent-receipt`, `consent-receipt-store`, `initial-consent`, `measurement-protocol`, `region`, `user-deletion`                                                                                                                                     |
+| `@codefast/tracking/adapters/tanstack-start`       | server-only | Request/response glue over `@tanstack/react-start/server`                                                                                                                                                                                                                   |
+| `@codefast/tracking/tooling/import-protection`     | build       | `SERVER_ONLY_SUBPATHS`, the deny-list for client bundles                                                                                                                                                                                                                    |
+| `@codefast/tracking/css/consent.css`               | client      | Optional plain-CSS theme for the consent banner                                                                                                                                                                                                                             |
 
 Server code imports the core it needs from `@codefast/tracking/core/*`, never from the client root. There is no
 server-side tracker; the server half is consent resolution, cookie persistence, consent receipts, and the GA4
@@ -169,6 +169,14 @@ export function useAppConsent() {
   that clears first-party identifiers when analytics is denied. Call `tracker.erase(id)` on withdrawal as well, so each
   destination's `onErasure` clears its cookies and stops sending
   ([data-subject rights](./spec/spec-data-subject-rights.md)).
+
+### Sharing the decision across subdomains
+
+`createConsentRuntime` keeps the record in `localStorage` unless you pass `storage`: give it
+`createCookieConsentStorage({ cookieName, domain, maxAgeDays })` (`@codefast/tracking/client/cookie-consent-storage`) to
+share one decision across subdomains, and set `maxDecisionAgeDays` so an old decision is asked again
+([spec-consent](./spec/spec-consent.md#the-consent-record-and-storage)). `GtagConsentBootstrap` reads only
+`localStorage`, so such a site loads gtag.js once analytics is granted instead.
 
 ## The ISR lane
 

@@ -67,6 +67,7 @@ class App {
 
 // ── Modules ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region modules
 // CoreModule: shared primitives (config + logger) — can be imported by others
 const CoreModule = Module.create("modules:Core", (builder) => {
   builder.bind(ConfigToken).toConstantValue({
@@ -101,6 +102,7 @@ const AppModule = Module.create("modules:App", (builder) => {
 // ── Bootstrap ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const container = Container.fromModules(AppModule);
+// #endregion
 
 const app = container.resolve(AppToken);
 const jwtToken = app.register("user-1", "alice@example.com");

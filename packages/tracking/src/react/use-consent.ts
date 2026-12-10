@@ -52,7 +52,7 @@ export interface UseConsentResult {
  */
 export function useConsent(options: UseConsentOptions): UseConsentResult {
   const { mode, onDecision, storage } = options;
-  const { policyVersion, requestedCategories } = options.config;
+  const { maxDecisionAgeDays, policyVersion, requestedCategories } = options.config;
   const hasGlobalPrivacyControlSignal = options.hasGlobalPrivacyControlSignal ?? false;
 
   // useSyncExternalStore needs a referentially stable snapshot, but JSON-backed storages
@@ -64,7 +64,7 @@ export function useConsent(options: UseConsentOptions): UseConsentResult {
     (): ConsentDecision | undefined => {
       // Only a well-formed decision under the current policy version counts — the store
       // is tamperable plain JSON, and a garbage value must re-prompt, not silently deny.
-      const stored = readStoredDecision(storage, policyVersion);
+      const stored = readStoredDecision(storage, policyVersion, maxDecisionAgeDays);
 
       if (stored === undefined) {
         cachedDecision.current = undefined;

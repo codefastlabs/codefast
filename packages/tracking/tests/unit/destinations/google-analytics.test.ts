@@ -307,6 +307,65 @@ describe("buildGtagConsentBootstrapScript", () => {
     expect(consentDefaultParams().analytics_storage).toBe("denied");
   });
 
+  describe("maxDecisionAgeDays (spec-consent V10)", () => {
+    const DAY_MS = 86_400_000;
+    const NOW = Date.UTC(2026, 0, 1);
+
+    function runWithStoredAge(ageMs: number, maxDecisionAgeDays: number | undefined): void {
+      window.localStorage.setItem(
+        "k",
+        JSON.stringify({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: NOW - ageMs }),
+      );
+      vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+
+      try {
+        runScript(
+          buildGtagConsentBootstrapScript({
+            config: maxDecisionAgeDays === undefined ? BOOTSTRAP_CONFIG : { ...BOOTSTRAP_CONFIG, maxDecisionAgeDays },
+            defaultConsent: { ads: false, analytics: false },
+            gaMeasurementId: "G-TEST123",
+          }),
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    }
+
+    it("applies a stored decision exactly maxDecisionAgeDays old", () => {
+      runWithStoredAge(180 * DAY_MS, 180);
+
+      expect(consentDefaultParams().analytics_storage).toBe("granted");
+    });
+
+    it("falls back to defaultConsent for a decision one millisecond older", () => {
+      runWithStoredAge(180 * DAY_MS + 1, 180);
+
+      expect(consentDefaultParams().analytics_storage).toBe("denied");
+    });
+
+    it("falls back to defaultConsent for a record without a numeric timestamp", () => {
+      window.localStorage.setItem(
+        "k",
+        JSON.stringify({ decision: { ads: false, analytics: true }, policyVersion: "1", timestamp: "0" }),
+      );
+      runScript(
+        buildGtagConsentBootstrapScript({
+          config: { ...BOOTSTRAP_CONFIG, maxDecisionAgeDays: 180 },
+          defaultConsent: { ads: false, analytics: false },
+          gaMeasurementId: "G-TEST123",
+        }),
+      );
+
+      expect(consentDefaultParams().analytics_storage).toBe("denied");
+    });
+
+    it("applies a record of any age when no maximum is configured", () => {
+      runWithStoredAge(10_000 * DAY_MS, undefined);
+
+      expect(consentDefaultParams().analytics_storage).toBe("granted");
+    });
+  });
+
   it("queues onto a custom dataLayerName and passes l= to gtag.js", () => {
     const script = buildGtagConsentBootstrapScript({
       config: BOOTSTRAP_CONFIG,
@@ -366,11 +425,50 @@ describe("buildGtagConsentBootstrapScript", () => {
 });
 
 describe("clearGoogleAnalyticsCookies", () => {
-  afterEach(() => {
-    for (const name of ["_ga", "_ga_TEST123", "other"]) {
-      document.cookie = `${name}=; path=/; max-age=0`;
-      document.cookie = `${name}=; path=/; max-age=0; domain=.${globalThis.location.hostname}`;
+  const originalUrl = globalThis.location.href;
+
+  /** Moves the jsdom document to `url`, so its cookie jar applies that host's domain rules. */
+  function visit(url: string): void {
+    const dom: unknown = Reflect.get(globalThis, "jsdom");
+    const reconfigure: unknown = typeof dom === "object" && dom !== null ? Reflect.get(dom, "reconfigure") : undefined;
+
+    if (typeof reconfigure !== "function") {
+      throw new TypeError("the jsdom environment exposes no reconfigurable instance");
     }
+
+    Reflect.apply(reconfigure, dom, [{ url }]);
+  }
+
+  /** Records every `document.cookie` write the call under test makes. */
+  function recordCookieWrites(): Array<string> {
+    const writes: Array<string> = [];
+
+    vi.spyOn(document, "cookie", "set").mockImplementation((value: string) => {
+      writes.push(value);
+      // The prototype's own setter, run on `document`, still applies the write to the jar.
+      Reflect.set(Document.prototype, "cookie", value, document);
+    });
+
+    return writes;
+  }
+
+  function expireAll(): void {
+    for (const cookie of document.cookie.split("; ")) {
+      const name = cookie.split("=")[0];
+      const labels = globalThis.location.hostname.split(".");
+
+      document.cookie = `${name}=; path=/; max-age=0`;
+
+      for (let index = 0; index < labels.length; index += 1) {
+        document.cookie = `${name}=; path=/; max-age=0; domain=${labels.slice(index).join(".")}`;
+      }
+    }
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    expireAll();
+    visit(originalUrl);
   });
 
   it("expires _ga and _ga_* cookies and leaves unrelated cookies alone", () => {
@@ -383,6 +481,66 @@ describe("clearGoogleAnalyticsCookies", () => {
     expect(document.cookie.includes("_ga=")).toBe(false);
     expect(document.cookie.includes("_ga_TEST123=")).toBe(false);
     expect(document.cookie.includes("other=keep")).toBe(true);
+  });
+
+  it("expires the registrable-domain cookies GA4 writes from a subdomain", () => {
+    visit("https://docs.hub.codefastlabs.com/");
+    document.cookie = "_ga=GA1.1.1; path=/; domain=codefastlabs.com";
+    document.cookie = "_ga_TEST123=GS1.1.1; path=/; domain=codefastlabs.com";
+    document.cookie = "_ga_OTHER=GS1.1.2; path=/; domain=hub.codefastlabs.com";
+    document.cookie = "other=keep; path=/; domain=codefastlabs.com";
+
+    clearGoogleAnalyticsCookies();
+
+    expect(document.cookie).toBe("other=keep");
+  });
+
+  it("expires both the host-only and the domain cookie on an apex host", () => {
+    visit("https://codefastlabs.com/");
+    document.cookie = "_ga=GA1.1.1; path=/; domain=codefastlabs.com";
+    document.cookie = "_ga_TEST123=GS1.1.1; path=/";
+
+    clearGoogleAnalyticsCookies();
+
+    expect(document.cookie).toBe("");
+  });
+
+  it("expires the host-only cookies GA4 writes on localhost", () => {
+    visit("http://localhost:3000/");
+    document.cookie = "_ga=GA1.1.1; path=/";
+
+    clearGoogleAnalyticsCookies();
+
+    expect(document.cookie).toBe("");
+  });
+
+  it("expires a preview host's cookies without ever setting one on its public suffix", () => {
+    visit("https://my-app-git-feature.vercel.app/");
+    document.cookie = "_ga=GA1.1.1; path=/; domain=my-app-git-feature.vercel.app";
+    document.cookie = "_ga_TEST123=GS1.1.1; path=/";
+    // The cookie jar refuses a public-suffix domain, as a browser does.
+    document.cookie = "_ga_SUFFIX=GS1.1.1; path=/; domain=vercel.app";
+    expect(document.cookie).not.toContain("_ga_SUFFIX");
+
+    const writes = recordCookieWrites();
+
+    clearGoogleAnalyticsCookies();
+
+    expect(document.cookie).toBe("");
+    expect(writes.length).toBeGreaterThan(0);
+    expect(writes.every((write) => write.includes("max-age=0"))).toBe(true);
+  });
+
+  it.each(["http://127.0.0.1:3000/", "http://[::1]:3000/"])("writes only the host-only expiry on IP host %s", (url) => {
+    visit(url);
+    document.cookie = "_ga=GA1.1.1; path=/";
+
+    const writes = recordCookieWrites();
+
+    clearGoogleAnalyticsCookies();
+
+    expect(document.cookie).toBe("");
+    expect(writes).toEqual(["_ga=; path=/; max-age=0"]);
   });
 });
 

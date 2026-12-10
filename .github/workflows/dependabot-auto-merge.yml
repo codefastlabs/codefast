@@ -3,14 +3,13 @@ name: Dependabot auto-merge
 # Flags Dependabot PRs for auto-merge; GitHub merges once the required "Verify"
 # check passes (no merge queue — a GITHUB_TOKEN-created merge group would never
 # trigger merge_group CI). Majors are left for manual review.
-# A bump whose lockfile needs `pnpm dedupe` gets it from dependabot-dedupe.yml,
-# whose dispatched CI run then lets the armed auto-merge complete.
+# A bump whose lockfile needs `pnpm dedupe` fails Verify and waits: push the
+# deduped lockfile to its branch and the armed auto-merge completes.
 # pull_request, not pull_request_target: GitHub blocks the latter on public repositories, and a run Dependabot starts
 # may raise its token through `permissions` while a fork's run stays read-only.
 on:
   pull_request:
-    # Armed auto-merge survives later pushes; a synchronize from the dedupe bot's push would only queue a run that waits
-    # for approval under pull_request.
+    # Armed auto-merge survives later pushes, so a synchronize (a rebase, a hand-pushed dedupe) needs no rerun.
     types: [opened, reopened]
 
 permissions:

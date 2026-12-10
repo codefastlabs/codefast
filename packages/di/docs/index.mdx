@@ -1,0 +1,54 @@
+---
+title: Dependency injection the compiler checks.
+description:
+  Typed tokens, standard decorators, zero dependencies. No reflect-metadata and no experimentalDecorators — describe
+  each service once, and resolve returns it fully wired.
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-container" label="Get started" variant="primary" />
+  <Action href="#start-from-what-you-are-building" label="Browse examples" />
+  <InstallCommand package="@codefast/di" />
+  <Requirements />
+  <Example name="01-basic-tokens" region="setup" />
+</Hero>
+
+<Section title="Start from what you are building" href="/examples" label="All examples">
+  Runnable examples, each type-checked in the repository, with its output captured beside it. Pick a way in:
+
+  <Paths>
+    <Path title="New to dependency injection" description="Short programs, one idea each.">
+      <PathPage href="/examples/basics/01-basic-tokens" />
+      <PathPage href="/examples/basics/02-decorators" />
+      <PathPage href="/examples/basics/03-scopes-and-child-containers" />
+      <PathPage href="/examples/basics/04-modules" />
+    </Path>
+    <Path title="A web server" description="One container for the process, one child per request.">
+      <PathPage href="/examples/lifecycle/22-per-request-scope" />
+      <PathPage href="/examples/lifecycle/05-async-lifecycle" />
+      <PathPage href="/examples/real-world/07-real-world-web-app" />
+    </Path>
+    <Path title="A large codebase" description="Ports and adapters, plugins, and finding out what is wired.">
+      <PathPage href="/examples/architecture/20-explicit-architecture" />
+      <PathPage href="/examples/real-world/10-plugin-architecture" />
+      <PathPage href="/examples/diagnostics/15-inspection-graph" />
+    </Path>
+  </Paths>
+</Section>
+
+<Section title="What it asks of you">
+  <FeatureGrid variant="list">
+    <Feature
+      title="A toolchain that lowers standard decorators"
+      description="tsx as it is; esbuild with a target below `esnext`; Vite and Vitest through Babel. Without one, wire with `toResolved` and modules, which need no decorators."
+    />
+    <Feature
+      title="The Node.js and TypeScript floors"
+      description="The ones every `@codefast/*` package shares, listed under the install command."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export, with its signature and TSDoc: the container, the binding chain, decorators, introspection and the error classes." />
+</Section>

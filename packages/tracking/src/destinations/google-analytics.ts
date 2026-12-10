@@ -154,9 +154,25 @@ export function loadGtagScript(options: LoadGtagScriptOptions): void {
 }
 
 /**
- * Expires Google's `_ga` / `_ga_*` cookies on `path=/` and the current host's parent
- * domain. Consent Mode stops using them once denied but never removes them — call from
- * a consent-withdrawal handler so a revoke does not leave identifier cookies behind.
+ * The `Domain` values a cookie visible on `hostname` can carry: the host itself and each of its parents up to the
+ * top-level label. An IP address has no parents, so it gets none.
+ */
+function cookieDomainCandidates(hostname: string): Array<string> {
+  const labels = hostname.split(".");
+  const isIpAddress = hostname.includes(":") || /^[\d.]+$/.test(hostname);
+
+  return isIpAddress ? [] : labels.map((_, index) => labels.slice(index).join("."));
+}
+
+/**
+ * Expires Google's `_ga` / `_ga_*` cookies on `path=/`, host-only and at every domain level of the current host.
+ * Consent Mode stops using them once denied but never removes them — call from a consent-withdrawal handler so a
+ * revoke does not leave identifier cookies behind.
+ *
+ * @remarks
+ * GA4 writes on the registrable domain (`hub.example.com` → `example.com`), which only a public-suffix list can
+ * name. Every write here is an expiry, and the browser refuses a `Domain` that is a public suffix or above the
+ * registrable domain, so trying each level reaches GA4's cookie without a list and never sets one anywhere.
  *
  * @since 0.5.0-canary.6
  */
@@ -165,15 +181,17 @@ export function clearGoogleAnalyticsCookies(): void {
     return;
   }
 
-  const { hostname } = globalThis.location;
+  const domains = cookieDomainCandidates(globalThis.location.hostname);
 
   for (const cookie of document.cookie.split("; ")) {
     const name = cookie.split("=")[0];
 
     if (name !== undefined && (name === "_ga" || name.startsWith("_ga_"))) {
-      // GA sets its cookies on the broadest domain it can reach — expire both variants.
       document.cookie = `${name}=; path=/; max-age=0`;
-      document.cookie = `${name}=; path=/; max-age=0; domain=.${hostname}`;
+
+      for (const domain of domains) {
+        document.cookie = `${name}=; path=/; max-age=0; domain=${domain}`;
+      }
     }
   }
 }
@@ -195,7 +213,7 @@ export function updateGoogleConsent(decision: ConsentDecision, options: EnsureGt
  * @since 0.5.0-canary.6
  */
 export interface GtagConsentBootstrapOptions {
-  /** The same object `useConsent` receives — the bootstrap reads its `storageKey` and `policyVersion`. */
+  /** The same object `useConsent` receives — the bootstrap reads its `storageKey`, `policyVersion` and `maxDecisionAgeDays`. */
   config: ConsentConfig;
   /**
    * Name of the queue array on `window`. Defaults to `"dataLayer"`. Must match
@@ -249,6 +267,7 @@ export function buildGtagConsentBootstrapScript(options: GtagConsentBootstrapOpt
     consentStorageKey: config.storageKey,
     dataLayerName,
     defaultConsent,
+    maxDecisionAgeDays: config.maxDecisionAgeDays,
     policyVersion: config.policyVersion,
   });
 

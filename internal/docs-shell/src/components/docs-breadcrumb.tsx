@@ -1,0 +1,61 @@
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@codefast/ui/breadcrumb";
+import type { ManifestPage } from "@internal/docs-content/manifest";
+import { Link } from "@tanstack/react-router";
+import type { JSX } from "react";
+import { Fragment } from "react";
+
+import { siteEntry } from "#site-config";
+import { useSite } from "#site-context";
+
+/**
+ * Props for {@link DocsBreadcrumb}.
+ */
+export interface DocsBreadcrumbProps {
+  readonly className?: string | undefined;
+  /** The page's folder titles and its own title; an API page passes its category under "API". */
+  readonly page: Pick<ManifestPage, "section" | "title">;
+  /** Leaves out the site's short name, as the phone bar does under the package bar that already names it. */
+  readonly withoutRoot?: boolean | undefined;
+}
+
+/**
+ * The site's short name, then the page's folders, then the page itself, joined by slashes.
+ */
+export function DocsBreadcrumb({ className, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
+  const { config } = useSite();
+  const site = siteEntry(config.id);
+  const separator = <BreadcrumbSeparator>/</BreadcrumbSeparator>;
+
+  return (
+    <Breadcrumb className={className}>
+      <BreadcrumbList>
+        {withoutRoot ? null : (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/">{config.id === "hub" ? "Home" : site.name}</Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            {separator}
+          </>
+        )}
+        {page.section.map((title) => (
+          <Fragment key={title}>
+            <BreadcrumbItem>{title}</BreadcrumbItem>
+            {separator}
+          </Fragment>
+        ))}
+        <BreadcrumbItem>
+          <BreadcrumbPage>{page.title}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}

@@ -1,0 +1,30 @@
+
+▸ 1. whenParentIs / whenNoParentIs
+[verbose] processing order
+[silent] processing billing
+
+▸ 2. whenAnyAncestorIs / whenNoAncestorIs
+[audit] scoring risk
+Fraud result: low
+[standard] building invoice
+Invoice: INV-001
+
+▸ 3. whenParentNamed / whenAnyAncestorNamed
+[primary-logger] connected
+[replica-logger] connected
+[replica-logger] connected
+query executed on replica
+[datasource-primary-logger] connected
+[archive-primary-logger] connected
+[primary-audit] health ok
+[replica-audit] health ok
+
+▸ 4. whenParentTagged / whenParentTaggedAll
+SessionStore using redis-eu
+ProductCache using memcached
+
+▸ 5. whenAnyAncestorTagged / whenAnyAncestorTaggedAll
+  · Enterprise tenant
+[ENTERPRISE AUDIT] report.generated
+  · Starter tenant
+[starter audit] report.generated

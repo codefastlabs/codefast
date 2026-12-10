@@ -144,6 +144,7 @@ container.resolve(AnalyticsToken);
 
 // ── 1. inspect(container) — full snapshot of the container state ─────────────────────────────────────────────────────
 
+// #region snapshot
 section("ContainerSnapshot");
 const snapshot = inspect(container);
 
@@ -170,6 +171,7 @@ const loggerBindings = lookupBindings(container, LoggerToken);
 for (const binding of loggerBindings) {
   console.log(`  kind=${binding.kind}, scope=${binding.scope}, id=${binding.id}`);
 }
+// #endregion
 
 // ── 3. container.has() / hasOwn() — existence checks ─────────────────────────────────────────────────────────────────
 

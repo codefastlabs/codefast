@@ -1,0 +1,22 @@
+---
+title: Open a request scope
+description: Give each request its own child container, bind the request to it, and dispose it when the handler ends.
+apis:
+  - createChild
+  - scoped
+  - await using
+  - validate
+---
+
+A service that holds request state is bound once on the root with `.scoped()`. Each request then opens a child of the
+root, binds the request to it, and resolves from it; `await using` disposes the child when the handler returns or
+throws.
+
+## Open the scope in the handler
+
+<Example name="22-per-request-scope" region="handle" />
+
+## Check the graph at boot
+
+Call `validate(container)` once the root is wired. It rejects a singleton that depends on a scoped service — a singleton
+would keep the first request's instance for its whole life — before any request arrives.

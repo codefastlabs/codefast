@@ -28,14 +28,24 @@ const config = {
         "./css/*": "./src/css/*",
       },
     },
+    // The ambient types for the docs-content Vite plugin's virtual modules sit beside dist/, not in it.
+    "@internal/docs-content": {
+      exports: {
+        "./client": "./client.d.ts",
+      },
+    },
+    // The shell's stylesheet is imported from source: Tailwind scans the shell's `src` from it.
+    "@internal/docs-shell": {
+      exports: {
+        "./client": "./client.d.ts",
+        "./styles.css": "./src/styles.css",
+      },
+    },
     "@apps/*": false,
     "@codefast/cli": false,
-    // Node lane is tsc; the browser app is a Vite bundle whose hashed chunks in
-    // dist/app must not be turned into package exports — exports are hand-kept.
-    "@internal/benchmark-viewer": false,
     // A build script, not a library: its dist/ is the design-system artifact's files.
     "@internal/design-system": false,
-    "@benchmark/tailwind-variants": false,
+    "@benchmark/tv": false,
     "@codefast/typescript-config": false,
   },
 
@@ -76,11 +86,9 @@ const config = {
         },
       },
     },
-    // Growth past the budget against `--base` passes in CI only on a PR labelled `docs-growth`.
     docs: {
       rootClaudeMdMaxLines: 150,
       nestedClaudeMdMaxLines: 40,
-      growthBudgetLines: 40,
     },
     tailwindRtl: {
       target: "packages/ui/src",

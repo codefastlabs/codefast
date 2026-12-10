@@ -1,0 +1,43 @@
+---
+title: Error handling
+description: The errors the container throws, the code each one carries, and how to recover from each.
+apis:
+  - TokenNotBoundError
+  - NoMatchingBindingError
+  - CircularDependencyError
+  - ScopeViolationError
+  - resolveOptional
+---
+
+## What it shows
+
+Each failure is provoked on its own container and caught. Every error is a subclass the caller can test with
+`instanceof`, and it carries a stable `code` such as `TOKEN_NOT_BOUND` next to its message. A miss deep in the graph
+reports the `path` from the requested token down to the unbound one, and a cycle reports its `cycle`. Where a fix exists
+the code applies it: `resolveOptional` returns `undefined` instead of throwing, `resolveAsync` resolves an async factory
+that `resolve` rejects, `rebind` with `toDynamic` repairs a class that lacks `@injectable`, and `loadAsync` loads the
+async module that `load` refuses.
+
+`validate()` finds the captive dependency, a singleton that depends on a scoped binding, without resolving anything, so
+the mistake surfaces at boot rather than on the first request.
+
+## Run it
+
+From `packages/di`. The program triggers each error in turn and prints its code and message.
+
+<Example name="09-error-handling" region="token-not-bound" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Inspection and graph"
+    description="Snapshots, binding lookups, existence checks and the dependency graph."
+    href="/examples/diagnostics/15-inspection-graph"
+  />
+  <Feature
+    title="Per-request scope"
+    description="A child container per request, with validate() rejecting a captive dependency."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+</FeatureGrid>

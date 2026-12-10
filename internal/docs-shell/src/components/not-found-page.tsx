@@ -1,0 +1,67 @@
+import { Button } from "@codefast/ui/button";
+import { Kbd } from "@codefast/ui/kbd";
+import { Link } from "@tanstack/react-router";
+import type { JSX } from "react";
+
+import { setCommandPaletteOpen } from "#command-palette-store";
+import { useSearchShortcut } from "#components/search-trigger";
+import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
+import { useSite } from "#site-context";
+
+/**
+ * The 404, centred: what happened, the way back to this site's start, its search, and every other package as a chip.
+ */
+export function NotFoundPage(): JSX.Element {
+  const { config } = useSite();
+  const shortcut = useSearchShortcut();
+  const isHub = config.id === "hub";
+  const site = siteEntry(config.id);
+  const search = searchLabel(config.id);
+
+  return (
+    <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 px-4 pt-16 pb-12 text-center md:px-6 md:pt-28">
+      <p className="font-mono text-xs font-medium text-muted-foreground">404</p>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">No page at this address</h1>
+      <p className="text-lg text-muted-foreground">
+        {isHub
+          ? `${site.name} has no page here. Search every package, or start from the home page.`
+          : `The ${site.name} docs have no page here. Search them, or start from the overview.`}
+      </p>
+      <div className="mt-2 flex flex-wrap justify-center gap-2">
+        <Button asChild className="max-md:min-h-11">
+          <Link to="/">{isHub ? "Go to the home page" : "Go to the overview"}</Link>
+        </Button>
+        <Button
+          aria-keyshortcuts={shortcut.keys}
+          className="max-md:min-h-11"
+          variant="outline"
+          onClick={() => {
+            setCommandPaletteOpen(true);
+          }}
+        >
+          {search}
+          <Kbd aria-hidden className="max-md:hidden">
+            {shortcut.label}
+          </Kbd>
+        </Button>
+      </div>
+      <nav
+        aria-labelledby="not-found-packages"
+        className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-80" : ""}`}
+      >
+        <h2 className="text-xs font-medium text-muted-foreground" id="not-found-packages">
+          {isHub ? "Or open a package" : "Looking for another package?"}
+        </h2>
+        <ul className="flex flex-wrap justify-center gap-1.5">
+          {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (
+            <li key={entry.id}>
+              <Button asChild className="rounded-full max-md:min-h-11" size="sm" variant="outline">
+                <a href={siteHref(entry.id)}>{entry.name}</a>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}

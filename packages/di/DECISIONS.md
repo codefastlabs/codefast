@@ -241,6 +241,24 @@ another shape.
 | `getAll(id, { chained: true })`                       | The parent chain is always walked                               |
 | `new Container({ autobind })`, `container.register()` | Not offered                                                     |
 
+## Examples are deterministic
+
+**Status:** Accepted
+
+**Context.** The docs site shows each example beside its output, captured into a generated file and checked for drift
+([docs sites architecture](../../docs/proposals/docs-sites-architecture.md#generated-content)). Examples that read the
+wall clock, mint random ids or race real timers print something new on every run, so a capture could never be checked.
+
+**Decision.** An example reads time and mints ids only through dependencies it injects: `ClockToken`, bound to a
+`SimulatedClock` that starts at a fixed instant and moves only when the earliest pending sleep wakes, and
+`IdSourceToken`, bound to a `SeededIdSource`, both from `examples/support/`. Concurrent simulated work sleeps on that
+clock, never on a real timer. A layered example may keep a system adapter behind its own port as long as nothing it
+prints depends on it. The output is never normalised after the run.
+
+**Consequences.** Every run prints the same bytes, so `docs-capture --check` can fail on any difference; an example that
+prints something new fails that check until its source is fixed. Examples on the simulated clock finish without waiting
+on the wall clock.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

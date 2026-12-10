@@ -373,6 +373,7 @@ class Platform {
     return callback(documentService);
   }
 
+  // #region hot-swap
   async hotSwapStoragePlugin(
     newPluginModule: Awaited<ReturnType<typeof Module.createAsync>>,
     newDescriptor: PluginDescriptor,
@@ -406,6 +407,7 @@ class Platform {
       `   Active plugins (${activePlugins.length}): ${activePlugins.map((pluginDescriptor) => pluginDescriptor.name).join(", ")}`,
     );
   }
+  // #endregion
 
   async flushAnalytics(): Promise<void> {
     const analyticsProvider = await this.#container.resolveAsync(AnalyticsProviderToken);

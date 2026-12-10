@@ -1,0 +1,61 @@
+# Decisions — `@internal/docs-api`
+
+## Charter
+
+**Problem.** An API page written by hand drifts from the package the moment a signature or a comment changes, and one
+generated from `src/` can show what the published build does not export. The
+[docs sites architecture](../../docs/proposals/docs-sites-architecture.md) asks for the API reference to be built from
+the `dist/` of the release being deployed, inside the site build.
+
+**Goals.**
+
+- Read each `package.json#exports` `types` target the outline names from `dist/` with TypeScript 7's type server, and
+  parse every comment with `@microsoft/tsdoc`.
+- Place every export on exactly one page of an authored outline (`docs/api.json`), and fail the build when one is
+  unplaced, placed twice, or named but not exported.
+- Serve the reference to the site build as virtual modules, one chunk per page; never write it to disk.
+
+**Non-goals.**
+
+- Rendering: the shell owns the API page and overview.
+- Reading `src/`: only `.d.ts.map` is read from beside `dist/`, to link a declaration to its source line.
+- A second TypeScript: the extractor uses the workspace's `typescript`.
+
+## The type server is imported from `typescript/unstable/sync`
+
+**Status:** Accepted
+
+**Context.** TypeScript 7.0 exposes its type-server API only under `typescript/unstable/*`; `typescript/sync` arrives
+with 7.1. The CLI's type-aware audits use the same API from `packages/cli/src/core/type-server.ts`.
+
+**Decision.** Import `typescript/unstable/sync` and `typescript/unstable/ast`, and move to `typescript/sync` in the same
+change that moves the CLI's type server to TypeScript 7.1.
+
+**Consequences.** A TypeScript minor can change the unstable API; `pnpm --filter @internal/docs-api test` reads a
+fixture package through it and fails when it does.
+
+## Exports are placed by module, and a named export overrides its module
+
+**Status:** Accepted
+
+**Context.** Listing every export by name in the outline repeats the package's index, and a new export would need an
+outline edit before the site builds. Placing only by module cannot split one module across pages.
+
+**Decision.** A page lists emitted modules (`container/container`), whose exports land on it, and may name exports,
+which land on it whatever module declares them. A page shows named exports first, then module exports in the order the
+entry exports them.
+
+**Consequences.** A new export in a listed module appears on its page with no outline edit; one in a new module fails
+the build until the outline places it.
+
+## Large interfaces show a collapsed signature
+
+**Status:** Accepted
+
+**Context.** An interface with many members repeats its member table in its signature block, which then pushes the table
+below the fold.
+
+**Decision.** An interface or class with more members than `COLLAPSE_MEMBERS` shows its heading with `{ … }`; the member
+table lists every member, own members first, then inherited ones with the interface that declares them.
+
+**Consequences.** The full declaration of a large interface is one click away, on GitHub, through the source link.

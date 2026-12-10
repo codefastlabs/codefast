@@ -1,0 +1,87 @@
+import path from "node:path";
+
+import { pageToMarkdown } from "#markdown";
+import type { DocsFixture } from "#tests/support/docs-fixture";
+import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
+
+let fixture: DocsFixture | undefined;
+
+afterEach(() => {
+  fixture?.remove();
+  fixture = undefined;
+});
+
+function markdownOf(body: string): string {
+  fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
+
+  return pageToMarkdown(
+    { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+    { demosDir: path.join(fixture.docsDir, "demos") },
+  );
+}
+
+describe("pageToMarkdown", () => {
+  it("reads props written as expressions the way the guard does", () => {
+    const markdown = markdownOf(
+      [
+        "<Callout type={'tip'} title={'Hi'}>\n  Inside.\n</Callout>",
+        '<ComponentPreview name={"button-demo"} />',
+        "<InstallCommand package={'@codefast/ui'} dev={true} />",
+      ].join("\n\n"),
+    );
+
+    expect(markdown).toContain("> [!TIP]\n>\n> **Hi**\n>\n> Inside.");
+    expect(markdown).toContain('```tsx\nexport default function ButtonDemo() {\n  return "demo";\n}\n```');
+    expect(markdown).toContain("```bash\npnpm add -D @codefast/ui\n```");
+  });
+
+  it("keeps a Callout's title and a Feature's link", () => {
+    const markdown = markdownOf(
+      [
+        '<Callout title="Heads up">\n  Inside.\n</Callout>',
+        '<FeatureGrid>\n  <Feature title="Guides" description="How to." href="/guides" />\n  <Feature title="Plain" description="No link." />\n</FeatureGrid>',
+      ].join("\n\n"),
+    );
+
+    expect(markdown).toContain("> [!NOTE]\n>\n> **Heads up**");
+    expect(markdown).toContain("- [**Guides**](/guides) — How to.");
+    expect(markdown).toContain("- **Plain** — No link.");
+  });
+
+  it("writes a home page's sections as headings and drops the tags that only draw package data", () => {
+    const markdown = markdownOf(
+      [
+        '<Hero>\n  <Action href="/guides" label="Get started" />\n  <Requirements />\n</Hero>',
+        '<Section title="Packages">\n  Install only what you need.\n\n  <PackageGrid />\n</Section>',
+        '<FeatureGrid variant="list">\n  <Feature title="Tokens" description="Bind a `token` once." />\n</FeatureGrid>',
+      ].join("\n\n"),
+    );
+
+    expect(markdown).toContain("[Get started](/guides)");
+    expect(markdown).toContain("## Packages\n\nInstall only what you need.");
+    expect(markdown).toContain("- **Tokens** — Bind a `token` once.");
+    expect(markdown).not.toContain("PackageGrid");
+    expect(markdown).not.toContain("Requirements");
+  });
+
+  it("writes each file of an example as its own fence, naming the path when there are several", () => {
+    fixture = writeDocsFixture({
+      "examples/01-one/main.ts": "const one = 1;\n",
+      "examples/01-one/output.txt": "one\n",
+      "examples/02-layers/composition/bootstrap.ts": "export {};\n",
+      "examples/02-layers/main.ts": 'import "./composition/bootstrap";\n',
+      "examples/02-layers/output.txt": "booted\n",
+      "index.mdx": page("Home", '<Example name="01-one" />\n\n<Example name="02-layers" />'),
+    });
+
+    const markdown = pageToMarkdown(
+      { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+      { demosDir: path.join(fixture.docsDir, "demos"), examplesDir: path.join(fixture.docsDir, "examples") },
+    );
+
+    expect(markdown).toContain("```ts\nconst one = 1;\n```");
+    expect(markdown).toContain('```ts main.ts\nimport "./composition/bootstrap";\n```');
+    expect(markdown).toContain("```ts composition/bootstrap.ts\nexport {};\n```");
+    expect(markdown).toContain("```text\nbooted\n```");
+  });
+});

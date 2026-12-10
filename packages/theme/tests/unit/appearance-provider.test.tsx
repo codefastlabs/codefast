@@ -5,7 +5,9 @@ import { renderToString } from "react-dom/server";
 
 import type { Appearance } from "#appearance";
 import { AppearanceProvider } from "#appearance-provider";
+import type { AppearanceStorage } from "#appearance-storage";
 import { DEFAULT_COLOR_SCHEME, STORAGE_KEY, SYNC_CHANNEL } from "#constants";
+import { clearCookies, recordCookieWrites } from "#tests/unit/support/cookies";
 import { createMockMediaQueryList, mockMatchMedia } from "#tests/unit/support/mocks";
 import { useAppearance } from "#use-appearance";
 
@@ -867,6 +869,254 @@ describe("AppearanceProvider", () => {
       });
 
       expect(screen.getByTestId("appearance-label")).toHaveTextContent("light");
+    });
+  });
+
+  describe("storage prop (shared cookie)", () => {
+    const cookieStorage: AppearanceStorage = {
+      type: "cookie",
+      name: "ui-appearance",
+      domain: "codefastlabs.com",
+      maxAgeDays: 400,
+      legacyLocalStorageKey: "legacy-appearance",
+    };
+
+    const Consumer = ({ next }: { readonly next: Appearance }): ReactElement => {
+      const { appearance, setAppearance } = useAppearance();
+
+      return (
+        <button
+          data-testid="toggle"
+          type="button"
+          onClick={() => {
+            void setAppearance(next);
+          }}
+        >
+          {appearance}
+        </button>
+      );
+    };
+
+    function setVisibility(state: DocumentVisibilityState): void {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }
+
+    beforeEach(() => {
+      clearCookies();
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "visibilityState");
+      Reflect.deleteProperty(window, "cookieStore");
+    });
+
+    test("restores the cookie in the initial render, ahead of the legacy key", () => {
+      document.cookie = "ui-appearance=dark; Path=/";
+      window.localStorage.setItem("legacy-appearance", "light");
+
+      render(
+        <AppearanceProvider storage={cookieStorage}>
+          <Consumer next="light" />
+        </AppearanceProvider>,
+      );
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+    });
+
+    test("migrates a legacy value: reads it, then removes it on the first write", async () => {
+      const user = userEvent.setup();
+      const { writes, restore } = recordCookieWrites();
+
+      window.localStorage.setItem("legacy-appearance", "light");
+
+      render(
+        <AppearanceProvider storage={cookieStorage}>
+          <Consumer next="dark" />
+        </AppearanceProvider>,
+      );
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("light");
+
+      await user.click(screen.getByTestId("toggle"));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+      });
+      restore();
+
+      // jsdom serves http://localhost, off the configured domain: host-only, no Secure.
+      expect(writes).toEqual(["ui-appearance=dark; Path=/; Max-Age=34560000; SameSite=Lax"]);
+      expect(window.localStorage.getItem("legacy-appearance")).toBeNull();
+    });
+
+    test("deletes the cookie when automatic is chosen", async () => {
+      const user = userEvent.setup();
+
+      document.cookie = "ui-appearance=dark; Path=/";
+      window.localStorage.setItem("legacy-appearance", "dark");
+
+      render(
+        <AppearanceProvider storage={cookieStorage}>
+          <Consumer next="automatic" />
+        </AppearanceProvider>,
+      );
+
+      await user.click(screen.getByTestId("toggle"));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+      });
+
+      expect(document.cookie).not.toContain("ui-appearance=");
+      expect(window.localStorage.getItem("legacy-appearance")).toBeNull();
+    });
+
+    test("re-reads the cookie another subdomain wrote when the tab becomes visible", async () => {
+      render(
+        <AppearanceProvider storage={cookieStorage}>
+          <Consumer next="light" />
+        </AppearanceProvider>,
+      );
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+
+      document.cookie = "ui-appearance=dark; Path=/";
+
+      await act(async () => {
+        setVisibility("hidden");
+      });
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+
+      await act(async () => {
+        setVisibility("visible");
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+      });
+
+      // A deletion elsewhere means automatic was chosen there.
+      clearCookies();
+
+      await act(async () => {
+        setVisibility("visible");
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+      });
+    });
+
+    test("re-reads on a Cookie Store change event for its cookie only", async () => {
+      const cookieStore = new EventTarget();
+
+      Object.defineProperty(window, "cookieStore", { configurable: true, value: cookieStore });
+
+      const changeEvent = (name: string): Event => {
+        const event = new Event("change");
+
+        Object.defineProperties(event, { changed: { value: [{ name }] }, deleted: { value: [] } });
+
+        return event;
+      };
+
+      render(
+        <AppearanceProvider storage={cookieStorage}>
+          <Consumer next="light" />
+        </AppearanceProvider>,
+      );
+
+      document.cookie = "ui-appearance=dark; Path=/";
+
+      await act(async () => {
+        cookieStore.dispatchEvent(changeEvent("unrelated"));
+      });
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+
+      await act(async () => {
+        cookieStore.dispatchEvent(changeEvent("ui-appearance"));
+      });
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+      });
+    });
+
+    test("keeps a persistAppearance choice that never writes the cookie when the tab becomes visible", async () => {
+      const user = userEvent.setup();
+      const persistAppearance = vi.fn(async (): Promise<void> => {});
+
+      render(
+        <AppearanceProvider persistAppearance={persistAppearance} storage={cookieStorage}>
+          <Consumer next="dark" />
+        </AppearanceProvider>,
+      );
+
+      await user.click(screen.getByTestId("toggle"));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+      });
+
+      await act(async () => {
+        setVisibility("hidden");
+        setVisibility("visible");
+      });
+
+      expect(persistAppearance).toHaveBeenCalledWith("dark");
+      expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+    });
+
+    test("keeps automatic when its own cookie deletion fires a Cookie Store change", async () => {
+      const user = userEvent.setup();
+      const cookieStore = new EventTarget();
+
+      Object.defineProperty(window, "cookieStore", { configurable: true, value: cookieStore });
+      document.cookie = "ui-appearance=dark; Path=/";
+
+      render(
+        <AppearanceProvider appearance="light" storage={cookieStorage}>
+          <Consumer next="automatic" />
+        </AppearanceProvider>,
+      );
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("dark");
+
+      await user.click(screen.getByTestId("toggle"));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+      });
+
+      const deletion = new Event("change");
+
+      Object.defineProperties(deletion, { changed: { value: [] }, deleted: { value: [{ name: "ui-appearance" }] } });
+
+      await act(async () => {
+        cookieStore.dispatchEvent(deletion);
+        setVisibility("visible");
+      });
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("automatic");
+    });
+
+    test("does not re-read on visibilitychange with localStorage storage", async () => {
+      render(
+        <AppearanceProvider appearance="light">
+          <Consumer next="dark" />
+        </AppearanceProvider>,
+      );
+
+      window.localStorage.setItem(STORAGE_KEY, "dark");
+
+      await act(async () => {
+        setVisibility("visible");
+      });
+
+      expect(screen.getByTestId("toggle")).toHaveTextContent("light");
     });
   });
 });

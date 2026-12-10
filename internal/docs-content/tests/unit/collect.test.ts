@@ -1,0 +1,108 @@
+import { collectDocs } from "#collect";
+import type { DocsFixture } from "#tests/support/docs-fixture";
+import { meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+
+let fixture: DocsFixture | undefined;
+
+function collect(files: Readonly<Record<string, string>>): ReturnType<typeof collectDocs> {
+  fixture = writeDocsFixture(files);
+
+  return collectDocs({ docsDir: fixture.docsDir });
+}
+
+afterEach(() => {
+  fixture?.remove();
+  fixture = undefined;
+});
+
+describe("collectDocs", () => {
+  it("lists the home page first, then pages in meta.json order, and the demo names", () => {
+    const collection = collect({
+      "demos/button-demo.tsx": "",
+      "guides/meta.json": meta(["second", "first"], "Guides"),
+      "guides/first.mdx": page("First"),
+      "guides/second.mdx": page("Second"),
+      "index.mdx": page("Home"),
+      "meta.json": meta(["guides"]),
+    });
+
+    expect(collection.pages.map((entry) => entry.url)).toEqual(["/", "/guides/second", "/guides/first"]);
+    expect([...collection.demoNames]).toEqual(["button-demo"]);
+  });
+
+  it("gives a section index one TOC entry per group, after the headings above it", () => {
+    const collection = collect({
+      "examples/basics/a.mdx": page("A"),
+      "examples/basics/meta.json": meta(["a"], "Basics"),
+      "examples/index.mdx": page("Examples", "## Before\n\n<SectionIndex />"),
+      "examples/lifecycle/b.mdx": page("B"),
+      "examples/lifecycle/meta.json": meta(["b"], "Lifecycle"),
+      "examples/loose.mdx": page("Loose"),
+      "examples/meta.json": meta(["loose", "lifecycle", "basics"], "Examples"),
+      "meta.json": meta(["examples"]),
+    });
+
+    expect(collection.pages.find((entry) => entry.url === "/examples")?.toc).toEqual([
+      { depth: 2, id: "before", title: "Before" },
+      { depth: 2, id: "lifecycle", title: "Lifecycle" },
+      { depth: 2, id: "basics", title: "Basics" },
+    ]);
+  });
+
+  it("adds no group entries for a SectionIndex outside a section's index page", () => {
+    const collection = collect({
+      "examples/basics/a.mdx": page("A"),
+      "examples/basics/meta.json": meta(["a"], "Basics"),
+      "examples/index.mdx": page("Examples"),
+      "examples/meta.json": meta(["overview", "basics"], "Examples"),
+      "examples/overview.mdx": page("Overview", "## Before\n\n<SectionIndex />"),
+      "meta.json": meta(["examples"]),
+    });
+
+    expect(collection.pages.find((entry) => entry.url === "/examples/overview")?.toc).toEqual([
+      { depth: 2, id: "before", title: "Before" },
+    ]);
+  });
+
+  it.each([
+    [
+      "a folder without meta.json",
+      { "guides/first.mdx": page("First"), "meta.json": meta(["guides"]) },
+      /has a meta\.json/,
+    ],
+    [
+      "a page left out of pages",
+      { "a.mdx": page("A"), "extra.mdx": page("Extra"), "meta.json": meta(["a"]) },
+      /page "extra\.mdx" is not listed/,
+    ],
+    [
+      "a folder left out of pages",
+      {
+        "a.mdx": page("A"),
+        "guides/a.mdx": page("A"),
+        "guides/meta.json": meta(["a"], "Guides"),
+        "meta.json": meta(["a"]),
+      },
+      /folder "guides" is not listed/,
+    ],
+    ["a name with no page or folder", { "meta.json": meta(["missing"]) }, /"missing" names no page or folder/],
+    [
+      "index listed in pages",
+      { "index.mdx": page("Home"), "meta.json": meta(["index"]) },
+      /"index" is the folder's own page/,
+    ],
+    [
+      "a folder meta.json without a title",
+      { "guides/a.mdx": page("A"), "guides/meta.json": meta(["a"]), "meta.json": meta(["guides"]) },
+      /a folder's meta\.json has a "title"/,
+    ],
+    ["an invalid meta.json", { "meta.json": JSON.stringify({ pages: "nope" }) }, /meta\.json:/],
+    [
+      "frontmatter that fails its schema",
+      { "a.mdx": "---\ntitle: A\n---\n\nBody.\n", "meta.json": meta(["a"]) },
+      /Frontmatter/,
+    ],
+  ])("rejects %s", (_case, files, message) => {
+    expect(() => collect(files)).toThrow(message);
+  });
+});

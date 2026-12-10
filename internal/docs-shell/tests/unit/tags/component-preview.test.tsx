@@ -1,0 +1,150 @@
+import type { Appearance } from "@codefast/theme";
+import { AppearanceProvider, useAppearance } from "@codefast/theme";
+import { act, fireEvent, screen } from "@testing-library/react";
+import type { JSX } from "react";
+import { useEffect, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+
+import { demoModule } from "#page-loader";
+import { ComponentPreview } from "#tags/component-preview";
+
+function CounterDemo(): JSX.Element {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setCount((value) => value + 1);
+      }}
+    >
+      Clicked {count}
+    </button>
+  );
+}
+
+vi.mock("virtual:docs-content/pages", () => ({
+  demos: { "counter-demo": () => Promise.resolve({ default: CounterDemo }) },
+  manifest: { pages: [], tree: [] },
+  pages: {},
+}));
+
+const observers: Array<IntersectionObserverCallback> = [];
+
+class ManualIntersectionObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    observers.push(callback);
+  }
+
+  disconnect(): void {}
+  observe(): void {}
+  takeRecords(): Array<IntersectionObserverEntry> {
+    return [];
+  }
+  unobserve(): void {}
+}
+
+function scrollIntoView(): void {
+  for (const callback of observers.splice(0)) {
+    callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+  }
+}
+
+let setAppearance: ((value: Appearance) => Promise<void>) | undefined;
+
+function AppearanceHandle(): null {
+  const { setAppearance: set } = useAppearance();
+
+  useEffect(() => {
+    setAppearance = set;
+  }, [set]);
+
+  return null;
+}
+
+function Page(): JSX.Element {
+  return (
+    <AppearanceProvider>
+      <AppearanceHandle />
+      <ComponentPreview code="" name="counter-demo" />
+    </AppearanceProvider>
+  );
+}
+
+async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyArray<unknown>> {
+  await demoModule("counter-demo");
+
+  // `<Hydrate>` takes its server branch where `window` is undefined, as during prerendering.
+  vi.stubGlobal("window", undefined);
+  const html = renderToString(<Page />);
+  vi.unstubAllGlobals();
+  stubBrowserGlobals(prefersDark);
+
+  const container = document.createElement("div");
+  const recoverableErrors: Array<unknown> = [];
+
+  container.innerHTML = html;
+  document.body.append(container);
+
+  await act(async () => {
+    hydrateRoot(container, <Page />, {
+      onRecoverableError: (error) => {
+        recoverableErrors.push(error);
+      },
+    });
+  });
+
+  return recoverableErrors;
+}
+
+function stubBrowserGlobals(prefersDark = false): void {
+  vi.stubGlobal("IntersectionObserver", ManualIntersectionObserver);
+  vi.stubGlobal(
+    "matchMedia",
+    (query: string): Pick<MediaQueryList, "addEventListener" | "matches" | "media" | "removeEventListener"> => ({
+      addEventListener: () => {},
+      matches: prefersDark,
+      media: query,
+      removeEventListener: () => {},
+    }),
+  );
+}
+
+beforeEach(() => {
+  stubBrowserGlobals();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  observers.length = 0;
+  document.body.innerHTML = "";
+  localStorage.clear();
+});
+
+describe("ComponentPreview", () => {
+  // The server renders the default color scheme (dark), so a visitor who prefers light is the case that once dropped it.
+  it.each([
+    ["light", false],
+    ["dark", true],
+  ])(
+    "keeps its demo's server HTML until it scrolls into view, for a visitor who prefers %s",
+    async (_scheme, prefersDark) => {
+      const errors = await serverRenderThenHydrate(prefersDark);
+
+      fireEvent.click(screen.getByRole("button", { name: "Clicked 0" }));
+      expect(screen.getByRole("button", { name: "Clicked 0" })).toBeTruthy();
+
+      await act(async () => {
+        scrollIntoView();
+      });
+      await act(async () => {
+        await setAppearance?.("dark");
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Clicked 0" }));
+
+      expect(screen.getByRole("button", { name: "Clicked 1" })).toBeTruthy();
+      expect(errors).toEqual([]);
+    },
+  );
+});

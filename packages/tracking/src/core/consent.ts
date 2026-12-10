@@ -1,3 +1,5 @@
+const MILLISECONDS_PER_DAY = 86_400_000;
+
 /**
  * The privacy-law region a visitor's consent defaults are resolved for.
  *
@@ -251,15 +253,24 @@ export interface ConsentStorage {
 
 /**
  * The stored decision if one exists under the current `policyVersion`, normalized to drop
- * any tampered extra keys — `undefined` if there is none yet, the record is malformed, or
- * it was recorded under a superseded policy version.
+ * any tampered extra keys — `undefined` if there is none yet, the record is malformed, it
+ * was recorded under a superseded policy version, or it is older than `maxDecisionAgeDays`.
  *
  * @since 0.5.0-canary.6
  */
-export function readStoredDecision(storage: ConsentStorage, policyVersion: string): ConsentDecision | undefined {
+export function readStoredDecision(
+  storage: ConsentStorage,
+  policyVersion: string,
+  maxDecisionAgeDays?: number,
+): ConsentDecision | undefined {
   const record = storage.load();
 
   if (record?.policyVersion !== policyVersion || !isConsentDecision(record.decision)) {
+    return undefined;
+  }
+
+  // A grant and a refusal expire alike, so the visitor is asked again on the same clock either way.
+  if (maxDecisionAgeDays !== undefined && Date.now() - record.timestamp > maxDecisionAgeDays * MILLISECONDS_PER_DAY) {
     return undefined;
   }
 

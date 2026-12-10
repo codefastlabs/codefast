@@ -1,18 +1,17 @@
-import { use } from "react";
+import { use, useSyncExternalStore } from "react";
 
-import type { AppearanceContextValue } from "#appearance";
+import type { AppearanceState } from "#appearance";
 import { AppearanceContext } from "#appearance-context";
 
 // ── Hook ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * Hook to access appearance context.
+ * Hook that subscribes to the appearance state of the nearest `AppearanceProvider`.
  *
- * Uses React 19's `use()` API for context consumption, enabling:
- * - Conditional context reading
- * - Better Suspense boundary integration
+ * @remarks During hydration it returns what the server rendered, then the visitor's state, so hydration never
+ * mismatches and only the components that call it re-render.
  *
- * @returns Appearance context with `appearance`, `colorScheme`, `setAppearance`, and `isPending`
+ * @returns Appearance state with `appearance`, `colorScheme`, `setAppearance`, and `isPending`
  * @throws Error if called outside of AppearanceProvider
  *
  * @example
@@ -33,12 +32,12 @@ import { AppearanceContext } from "#appearance-context";
  *
  * @since 0.5.0-canary.2
  */
-export function useAppearance(): AppearanceContextValue {
-  const value = use(AppearanceContext);
+export function useAppearance(): AppearanceState {
+  const store = use(AppearanceContext);
 
-  if (!value) {
+  if (!store) {
     throw new Error("useAppearance must be used within an AppearanceProvider");
   }
 
-  return value;
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
 }

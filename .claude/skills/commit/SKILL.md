@@ -34,10 +34,9 @@ per group.
      remains. The deleted hunks stay unstaged and are picked up by a later group.
 
 3. **Quality check before committing (REQUIRED)**
-   - Run `pnpm check`. Do not run `pnpm cli:audit` or `pnpm cli:exports:generate --check` yourself: the `PreToolUse`
-     hook runs both on every `git commit` and blocks it with their findings.
-   - If `pnpm check` fails or the hook blocks a commit: read the output, fix the code, and rerun until clean. Do NOT
-     commit while checks fail.
+   - Run `pnpm check`. When the change touches any `src/` or `.md` file, also run `pnpm cli:audit`, and
+     `pnpm cli:exports:generate --check` after `pnpm build:packages`; CI runs both after a fresh build.
+   - If a check fails: read the output, fix the code, and rerun until clean. Do NOT commit while checks fail.
    - If changes touch `packages/*/src/`, check `.claude/skills/release/SKILL.md` to see whether a `.changeset/*.md` is
      needed.
    - After fixing (if any), re-survey `git status` since new changes may have appeared that need grouping.
@@ -62,6 +61,6 @@ per group.
 - Do NOT use `git add -A` / `git add .` for everything at once — always stage exactly the files of each group.
 - Interactive git is unavailable here — no `git add -p`, `git add -i`, or `git rebase -i`. Hunk-level staging goes
   through the `git apply --cached` patch route.
-- Do NOT edit code just to "make grouping look nicer"; only edit when a check or the commit hook reports an error.
+- Do NOT edit code just to "make grouping look nicer"; only edit when a check reports an error.
 - Each commit should compile/type-check independently where possible (don't split commits in a way that breaks
   type-check midway when the changes depend on each other — in that case, put them in the same group).

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createConsentDecision,
@@ -149,6 +149,49 @@ describe("readStoredDecision", () => {
     });
 
     expect(readStoredDecision(storage, "1")).toBeUndefined();
+  });
+
+  describe("with a maximum decision age", () => {
+    const DAY_MS = 86_400_000;
+    const NOW = Date.UTC(2026, 6, 1);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(NOW);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("keeps a decision up to exactly the maximum age", () => {
+      const storage = createMemoryConsentStorage({
+        decision: { ads: false, analytics: true },
+        policyVersion: "1",
+        timestamp: NOW - 180 * DAY_MS,
+      });
+
+      expect(readStoredDecision(storage, "1", 180)).toEqual({ ads: false, analytics: true });
+    });
+
+    it.each([
+      ["grant", { ads: false, analytics: true }],
+      ["refusal", { ads: false, analytics: false }],
+    ] as const)("expires a %s older than the maximum age", (_kind, decision) => {
+      const storage = createMemoryConsentStorage({ decision, policyVersion: "1", timestamp: NOW - 180 * DAY_MS - 1 });
+
+      expect(readStoredDecision(storage, "1", 180)).toBeUndefined();
+    });
+
+    it("never expires a decision when no maximum age is given", () => {
+      const storage = createMemoryConsentStorage({
+        decision: { ads: false, analytics: true },
+        policyVersion: "1",
+        timestamp: 0,
+      });
+
+      expect(readStoredDecision(storage, "1")).toEqual({ ads: false, analytics: true });
+    });
   });
 });
 

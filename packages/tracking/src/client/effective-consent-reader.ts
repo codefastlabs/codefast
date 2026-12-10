@@ -36,6 +36,6 @@ export function createEffectiveConsentReader(options: EffectiveConsentReaderOpti
       hasGlobalPrivacyControlSignal: readGpc(),
       mode: getMode(),
       requestedCategories: config.requestedCategories,
-      storedDecision: readStoredDecision(storage, config.policyVersion),
+      storedDecision: readStoredDecision(storage, config.policyVersion, config.maxDecisionAgeDays),
     });
 }

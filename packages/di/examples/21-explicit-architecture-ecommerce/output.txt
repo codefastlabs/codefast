@@ -1,0 +1,92 @@
+
+════════════════════════════════════════════════════════════
+  Example 21 — NeonCart: Black Friday, the 47-second window
+════════════════════════════════════════════════════════════
+
+▸ Composition root — validate the wiring
+  ✓ validate(container) passed — every port has a compatible adapter
+
+▸ Seed the drop — only 3 pairs of Void Runner X exist worldwide
+  · catalog seeded — Void Runner X stock: 3
+
+▸ Wire HTTP routes onto the server
+  ✓ catalog + checkout routes registered
+
+▸ Browse the drop over HTTP
+  GET /products → status: 200
+  GET /products/void_runner_x → body: {"id":"void_runner_x","name":"Void Runner X","price":"USD 2400.00","stock":3}
+
+▸ Shopper A buys 1 over HTTP — success fans out to email + SMS + Discord
+    [stripe] charge USD 2400.00 for order_000001
+    [email→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
+    [sms→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
+    [discord→aria@shopper.example] Order order_000001 is paid — total USD 2400.00
+  POST /checkout → status: 201
+  POST /checkout → body: {"orderId":"order_000001","total":"USD 2400.00","paymentId":"pi_stripe_000001","status":"paid"}
+
+▸ Warehouse holds the last 2 for a VIP — the SAME use case, over the CLI
+    [stripe] charge USD 4800.00 for order_000002
+    [email→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
+    [sms→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
+    [discord→vip-desk@neoncart.internal] Order order_000002 is paid — total USD 4800.00
+    [cli] order order_000002 → paid (USD 4800.00, payment pi_stripe_000002)
+  · Void Runner X stock is now 0
+
+▸ Shopper B is 47 seconds too late — the DOMAIN refuses the oversell, mapped to 422
+  POST /checkout → status: 422
+  POST /checkout → body: {"code":"OUT_OF_STOCK","message":"Product void_runner_x: requested 1, only 0 in stock"}
+
+▸ A yen order no configured gateway can settle — UNSUPPORTED_CURRENCY, mapped to 422
+  POST /checkout → status: 422
+  POST /checkout → body: {"code":"UNSUPPORTED_CURRENCY","message":"No payment gateway supports JPY"}
+
+▸ Incident replay — the acquirer starts declining; rebind swaps the gateway, nothing else moves
+    [declining-acquirer] refused USD 120.00 for order_000001
+  POST /checkout → status: 422
+  POST /checkout → body: {"code":"PAYMENT_DECLINED","message":"Payment was declined for order order_000001"}
+
+▸ Who took the last pair? — one correlation id per request, for the audit trail
+  shopper A's request: req_000004
+  shopper B's request: req_000005
+
+▸ The dependency rule, made visible
+  · Decorated classes import @codefast/di, but the domain ring never does. Prove it:
+  · grep -rl "@codefast/di" domain   # → no matches
+  · Dependency graph as Graphviz DOT:
+digraph DI {
+  rankdir=TB;
+  "1" [label="explicit-architecture-ecommerce:Clock\n[class/singleton]"];
+  "2" [label="explicit-architecture-ecommerce:IdGenerator\n[class/singleton]"];
+  "3" [label="explicit-architecture-ecommerce:UnitOfWork\n[class/singleton]"];
+  "4" [label="explicit-architecture-ecommerce:ProductRepository\n[class/singleton]"];
+  "5" [label="explicit-architecture-ecommerce:OrderRepository\n[class/singleton]"];
+  "11" [label="explicit-architecture-ecommerce:RequestContext\n[dynamic/scoped]"];
+  "12" [label="explicit-architecture-ecommerce:GetProduct\n[class/singleton]"];
+  "13" [label="explicit-architecture-ecommerce:ListProducts\n[class/singleton]"];
+  "14" [label="explicit-architecture-ecommerce:PlaceOrder\n[class/singleton]"];
+  "15" [label="explicit-architecture-ecommerce:HttpServer\n[class/singleton]"];
+  "16" [label="explicit-architecture-ecommerce:CatalogController\n[class/singleton]"];
+  "17" [label="explicit-architecture-ecommerce:CheckoutController\n[class/singleton]"];
+  "18" [label="explicit-architecture-ecommerce:PlaceOrderCommandCli\n[class/singleton]"];
+  "6" [label="explicit-architecture-ecommerce:PaymentGateway\n[constant/singleton]"];
+  "7" [label="explicit-architecture-ecommerce:PaymentGateway\n[constant/singleton]"];
+  "8" [label="explicit-architecture-ecommerce:NotificationSender\n[class/singleton]"];
+  "9" [label="explicit-architecture-ecommerce:NotificationSender\n[class/singleton]"];
+  "10" [label="explicit-architecture-ecommerce:NotificationSender\n[class/singleton]"];
+  "12" -> "4" [label="[0]"];
+  "13" -> "4" [label="[0]"];
+  "14" -> "4" [label="[0]"];
+  "14" -> "5" [label="[1]"];
+  "14" -> "6" [label="name:stripe"];
+  "14" -> "7" [label="name:paypal"];
+  "14" -> "8" [label="name:email"];
+  "14" -> "9" [label="name:sms"];
+  "14" -> "10" [label="name:discord"];
+  "14" -> "1" [label="[4]"];
+  "14" -> "2" [label="[5]"];
+  "14" -> "3" [label="[6]"];
+  "16" -> "12" [label="[0]"];
+  "16" -> "13" [label="[1]"];
+  "17" -> "14" [label="[0]"];
+  "18" -> "14" [label="[0]"];
+}

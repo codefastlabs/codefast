@@ -42,14 +42,80 @@ describe("walkSourceFiles", () => {
     expect(found.has(path.normalize(path.join(root, "readme.md")))).toBe(false);
     expect(found.has(path.normalize(path.join(root, "node_modules", "pkg", "index.ts")))).toBe(false);
   });
+
+  it("skips a nested checkout, such as a git worktree below the root", () => {
+    const root = path.join(path.sep, "repo");
+    const worktree = path.join(root, ".claude", "worktrees", "feature");
+    const fs = createWalkFilesystem([
+      path.join(root, ".git", "HEAD"),
+      path.join(root, "src", "button.tsx"),
+      path.join(worktree, ".git"),
+      path.join(worktree, "src", "button.tsx"),
+    ]);
+
+    const found = walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath));
+
+    expect(found).toEqual([path.normalize(path.join(root, "src", "button.tsx"))]);
+  });
+
+  it("judges a file root by the predicate alone", () => {
+    const root = path.join(path.sep, "repo");
+    const source = path.join(root, "src", "button.tsx");
+    const readme = path.join(root, "readme.md");
+    const fs = createWalkFilesystem([source, readme]);
+
+    expect(walkSourceFiles(source, fs)).toEqual([source]);
+    expect(walkSourceFiles(readme, fs)).toEqual([]);
+  });
+
+  it("does not follow a symlink", () => {
+    const root = path.join(path.sep, "repo");
+    const linked = path.join(root, ".claude", "skills", "pnpm-skill");
+    const fs = createWalkFilesystem([path.join(root, "src", "button.tsx"), path.join(linked, "example.tsx")], {
+      [linked]: path.join(root, "node_modules", ".pnpm", "skill"),
+    });
+
+    expect(walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath))).toEqual([
+      path.normalize(path.join(root, "src", "button.tsx")),
+    ]);
+  });
+
+  it("walks the files under a root reached through a symlink", () => {
+    const root = path.join(path.sep, "tmp", "repo");
+    const fs = createWalkFilesystem([path.join(root, "src", "button.tsx")], {
+      [root]: path.join(path.sep, "private", "tmp", "repo"),
+    });
+
+    expect(walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath))).toEqual([
+      path.normalize(path.join(root, "src", "button.tsx")),
+    ]);
+  });
+
+  it("walks a root that is itself a checkout", () => {
+    const root = path.join(path.sep, "worktree");
+    const fs = createWalkFilesystem([path.join(root, ".git"), path.join(root, "src", "button.tsx")]);
+
+    expect(walkSourceFiles(root, fs).map((filePath) => path.normalize(filePath))).toEqual([
+      path.normalize(path.join(root, "src", "button.tsx")),
+    ]);
+  });
 });
 
-function createWalkFilesystem(filePaths: Array<string>): Filesystem {
+/** A walk filesystem over `filePaths`; `links` maps a symlink's path to its target, which every path below the link resolves through. */
+function createWalkFilesystem(filePaths: Array<string>, links: Readonly<Record<string, string>> = {}): Filesystem {
   const files = new Set(filePaths.map((filePath) => path.normalize(filePath)));
 
   return {
     existsSync: (filePath) => files.has(path.normalize(filePath)),
-    canonicalPathSync: (inputPath) => path.normalize(inputPath),
+    canonicalPathSync: (inputPath) => {
+      const normalized = path.normalize(inputPath);
+      for (const [link, target] of Object.entries(links)) {
+        if (normalized === link || normalized.startsWith(link + path.sep)) {
+          return target + normalized.slice(link.length);
+        }
+      }
+      return normalized;
+    },
     globSync: () => [],
     statSync: (filePath) => {
       const normalized = path.normalize(filePath);

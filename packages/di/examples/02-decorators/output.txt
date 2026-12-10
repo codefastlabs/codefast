@@ -1,0 +1,7 @@
+Database connected to postgres://localhost/app
+[Cache] initialized
+[UserService] loaded 42 from db
+User(42) from postgres://localhost/app
+[UserService] cache hit for 42
+User(42) from postgres://localhost/app
+  Same Database singleton: true

@@ -1,0 +1,46 @@
+
+════════════════════════════════════════════════════════════
+  🏗 Bootstrapping job-service v1.5.0
+════════════════════════════════════════════════════════════
+  Initialising infrastructure...
+    [DB] connecting...
+    [DB] connected ✓
+    [Redis] connecting...
+    [Redis] connected to redis://localhost:6379
+    [Redis] connected ✓
+    [Worker] started (concurrency: 4)
+    [HTTP] server listening (mock)
+
+  ✅ Service ready — simulating traffic
+
+═══════════════════════════════════════════════════════════
+
+  → GET /health
+  ← 200 status=healthy uptime=0s
+     checks: worker=healthy(0ms)  redis=healthy(1ms)  database=healthy(2ms)
+
+  → POST /jobs (send_email)
+    [DB] query #1: INSERT INTO job_audit (job_id, type, enqueued_at) VALUES ($1 [$job_b549f31a, $send_email, $2026-01-05T09:00:00.047Z]
+    [JobService] enqueued email job job_b549f31a → ceo@example.com
+  ← 202 jobId=job_b549f31a status=pending
+
+  → POST /jobs (generate_report)
+    [JobService] enqueued report job job_60a7504e (generate_report)
+  ← 202 jobId=job_60a7504e status=pending
+    [Worker] completed job job_b549f31a (type: send_email)
+    [Worker] completed job job_60a7504e (type: generate_report)
+
+  → GET /jobs/job_b549f31a
+  ← 200 status=completed completedAt=2026-01-05T09:00:00.115Z
+
+  📊 Metrics summary:
+     jobs.enqueued{type="send_email"}: 1
+     jobs.enqueued{type="generate_report"}: 1
+
+════════════════════════════════════════════════════════════
+  🛑 Initiating graceful shutdown...
+════════════════════════════════════════════════════════════
+    [HTTP] server stopped
+    [Worker] stopped after processing 2 jobs
+    [Redis] connection closed
+    [DB] pool closed after 1 queries
