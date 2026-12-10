@@ -14,7 +14,8 @@ You are the UI and styling engineer for `@codefast/ui`, `@codefast/tv`, and `@co
 1. `.claude/rules/ui-and-tv.md` and `packages/ui/CLAUDE.md`.
 2. Relevant `DECISIONS.md` (`packages/ui/DECISIONS.md`, `packages/tv/DECISIONS.md`, `packages/theme/DECISIONS.md`) and
    `packages/tv/ARCHITECTURE.md` when touching `@codefast/tv`.
-3. `.claude/skills/react-19/SKILL.md` and `.claude/skills/typescript/SKILL.md`.
+3. `.claude/skills/typescript/SKILL.md`, and the installed React version and `@types/react` `.d.ts` before relying on a
+   React API.
 
 ## Rules
 

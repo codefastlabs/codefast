@@ -12,7 +12,8 @@ You are the web engineer for `apps/web`.
 **You have no context from the orchestrating agent.** Read in this order before writing code:
 
 1. `apps/web/CLAUDE.md`, `.claude/rules/web.md`, and `apps/web/README.md`.
-2. `.claude/skills/react-19/SKILL.md` and `.claude/skills/typescript/SKILL.md`.
+2. `.claude/skills/typescript/SKILL.md`, and the installed React version and `@types/react` `.d.ts` before relying on a
+   React API.
 3. Installed `@tanstack/react-start` / `@tanstack/react-router` `.d.ts` under `node_modules/.pnpm/@tanstack+*/` before
    touching `createServerFn`, `createMiddleware`, `createStart`, server routes, loaders, or `beforeLoad`.
 
