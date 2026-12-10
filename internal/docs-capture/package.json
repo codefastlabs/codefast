@@ -29,7 +29,9 @@
       "source": [
         "./src/*",
         "./src/*.ts",
-        "./src/*/index.ts"
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
       ],
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
