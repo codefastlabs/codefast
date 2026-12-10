@@ -85,9 +85,10 @@ undone once versioned, so ask first. What a changeset says, and how CI versions 
 pnpm verify
 ```
 
-It builds the packages, fixes lint and format, then runs the type check, tests with coverage, knip and the benchmark
-checks. `pnpm check` is the fix-free static subset. If you edited files from a script rather than an editor, run
-`pnpm format` and `pnpm lint:fix` by hand — no hook formats them.
+It builds the packages, fixes lint and format, then runs the type check, tests with coverage, knip, the docs capture and
+benchmark checks, the audits and the exports check. `pnpm check` is the fix-free static subset. The pre-commit hook runs
+`oxlint --fix` and `oxfmt` on the staged files only, so after editing files from a script run `pnpm format` and
+`pnpm lint:fix` before `pnpm check`.
 
 Changed a public API surface? Verify the **production** build of a consumer, not just `dev` — client import-protection
 and prerendering only surface at build time:

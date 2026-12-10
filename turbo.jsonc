@@ -7,35 +7,33 @@
   "globalPassThroughEnv": ["SKIP_INSTALL_SIMPLE_GIT_HOOKS"],
   "tasks": {
     "//#format": {
-      "cache": false
+      "cache": false,
     },
     "//#format:check": {},
     "//#knip": {},
     "//#lint": {},
     "//#lint:fix": {
-      "cache": false
+      "cache": false,
     },
     "bench": {
       "dependsOn": ["^build"],
-      "cache": false
+      "cache": false,
     },
     "bench:check": {
       "dependsOn": ["^build"],
-      "cache": false
+      "cache": false,
     },
     "build": {
       "dependsOn": ["^build"],
-      "env": ["VITE_GA4_MEASUREMENT_ID", "VITE_RELEASE_REF", "VITE_SITE_URL_*"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
-      "outputLogs": "new-only"
+      "outputLogs": "new-only",
     },
     "check-types": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"]
+      "inputs": ["$TURBO_DEFAULT$", "tsconfig.json", "tsconfig.*.json"],
     },
     "clean": {
-      "cache": false
+      "cache": false,
     },
     "design-system": {
       "dependsOn": ["^build"],
@@ -43,50 +41,51 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/apps/web/public/brand/**",
         "$TURBO_ROOT$/apps/web/src/registry/**",
-        "$TURBO_ROOT$/apps/web/src/styles.css"
+        "$TURBO_ROOT$/apps/web/src/styles.css",
       ],
       "outputs": ["dist/**"],
-      "outputLogs": "new-only"
+      "outputLogs": "new-only",
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
     },
     "docs-capture:check": {
-      "cache": false
+      // Why it is never cached: internal/docs-capture/DECISIONS.md, "The check is never cached".
+      "cache": false,
     },
     "preview": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"]
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
     },
     "test:coverage": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**"],
     },
     "test:e2e": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"]
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
     },
     "test:integration": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"]
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
     },
     "test:type": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"]
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
     },
     "test:unit": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"]
+      "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],
     },
     "test:watch": {
       "cache": false,
-      "persistent": true
-    }
-  }
+      "persistent": true,
+    },
+  },
 }

@@ -1,6 +1,6 @@
 # Step order: type-aware oxlint needs built `dist` typings for workspace `package.json` exports.
-# Sequence — build packages, then repo-wide lint + format check and per-package check-types, then
-# (heavy lane only) tests with coverage.
+# Sequence — lockfile dedupe check, build packages, generated exports check, then repo-wide lint + format check and
+# per-package check-types, source audits, benchmark checks, then (heavy lane only) tests with coverage.
 
 name: Reusable verify packages
 
@@ -56,7 +56,7 @@ jobs:
       - name: Verify Generated Package Exports
         run: pnpm cli:exports:generate --check
 
-      # `lint` and `format:check` are root-workspace tasks in turbo.json (`//#lint`, `//#format:check`),
+      # `lint` and `format:check` are root-workspace tasks in turbo.jsonc (`//#lint`, `//#format:check`),
       # so a `--filter="./packages/**"` drops both without failing — this step once ran neither, and
       # a file committed unformatted stayed green. Both root scripts already scan the whole repo, and
       # calling them directly cannot silently resolve to zero tasks. Only `check-types` is per-package.

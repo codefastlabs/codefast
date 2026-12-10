@@ -15,8 +15,6 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "./coverage",
     },
-    /** Empty test tree is valid during refactors; `verify` must not fail. */
-    passWithNoTests: true,
     projects: [
       {
         // Standard decorators for the home page's live `@codefast/di` demos, as the app build compiles them.
@@ -35,7 +33,7 @@ export default defineConfig({
           environment: "jsdom",
           // Babel and React transforms dominate this run, so persist them across runs.
           fsModuleCache: true,
-          include: ["tests/{unit,integration,types}/**/*.test.ts?(x)"],
+          include: ["tests/{unit,integration}/**/*.test.ts?(x)"],
           // gtag.js loads once per document, so a window shared across files skips the load under test.
           isolate: true,
           name: "unit",

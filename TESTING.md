@@ -2,8 +2,8 @@
 
 Every test in `packages/*`, `internal/*` and `apps/*` lives under exactly one of four category directories. Each
 `vitest.config.ts` includes only `tests/{unit,integration,e2e,types}/**/*.test.ts` (plus `.test.tsx` in React packages;
-`apps/web` has no `e2e`), so a test anywhere else — under `src/`, directly under `tests/`, in another directory, or
-named `*.spec.*` — is never run, and nothing reports it. Placement is the only guard.
+`apps/web` includes only `unit` and `integration`), so a test anywhere else — under `src/`, directly under `tests/`, in
+another directory, or named `*.spec.*` — is never run, and nothing reports it. Placement is the only guard.
 
 ## Categories
 
@@ -23,25 +23,28 @@ no browser-mode Vitest — so a test that needs a real browser needs that runner
 - A test of a multi-module flow takes a flow name instead (`tests/integration/decorators.test.ts`), with no
   `.integration.` or `.e2e.` infix — the directory carries the category.
 - Helpers and fixtures live under a category, in `tests/<category>/support/**` or `tests/<category>/fixtures/**`, and
-  never match `*.test.*`. There is no top-level `tests/support/` or `tests/fixtures/`.
+  never match `*.test.*`. A helper shared by more than one category lives in `tests/support/**`
+  (`internal/docs-capture`, `internal/docs-content`); there is no top-level `tests/fixtures/`.
 - Production code is imported through `#…` subpath imports, helpers through `#tests/…`.
 
 ## Scripts
 
-Every package and app with a `vitest.config.ts` exposes the same scripts; an empty category passes
-(`passWithNoTests: true`), so adding the first test of a category needs no config change.
+Every package and app with a `vitest.config.ts` has `test`, `test:unit`, `test:coverage` and `test:watch`, and a
+`test:<category>` script only for a category it has tests in (`test:type` runs `tests/types/**`). A category run that
+finds no test fails rather than passing: there is no `passWithNoTests`, so a green run always ran something.
 
 ```sh
 pnpm --filter <pkg> test               # every category
 pnpm --filter <pkg> test:unit          # tests/unit/**
-pnpm --filter <pkg> test:integration   # tests/integration/**
-pnpm --filter <pkg> test:e2e           # tests/e2e/**
-pnpm --filter <pkg> test:type          # tests/types/**
+pnpm --filter <pkg> test:integration   # tests/integration/**, where the package has it
+pnpm --filter <pkg> test:e2e           # tests/e2e/**, where the package has it
+pnpm --filter <pkg> test:type          # tests/types/**, where the package has it
 pnpm --filter <pkg> test:coverage      # coverage (apps/web: its unit project only)
 pnpm --filter <pkg> test:watch         # interactive watch
 ```
 
-The root scripts of the same names (`pnpm test`, `pnpm test:unit`, …) run the task in every workspace through Turbo.
+The root scripts of the same names (`pnpm test`, `pnpm test:unit`, …) run the task through Turbo in every workspace that
+declares it.
 
 ## CI
 
@@ -51,5 +54,6 @@ The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds, typ
 ## Adding a test
 
 1. Pick the category.
-2. Put the file at `tests/<category>/<mirrored path>.test.ts`.
+2. Put the file at `tests/<category>/<mirrored path>.test.ts`. The first test of a category in a package also adds its
+   `test:<category>` script, copied from a package that has one.
 3. Run `pnpm --filter <pkg> test:<category>`, then `pnpm verify` before pushing.

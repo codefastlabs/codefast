@@ -74,10 +74,11 @@ Internal code uses the `#…` alias (see `package.json#imports`): `#core/…`, `
 
 ## Testing
 
-Tests live under [`tests/`](tests/) only, in the workspace's four categories. A unit test drives a run over
-[`createMemoryFilesystem`](tests/unit/support/memory-filesystem.ts) through the same `loadWorkspace` and `resolveTarget`
-the pipeline uses ([`createCommandContext`](tests/unit/support/command-context.ts)); what needs a real disk — a JS
-config, the type server, the built binary — is an integration or e2e test over a temporary directory.
+Tests live under [`tests/`](tests/) only, in three of the workspace's categories (`unit`, `integration`, `e2e`). A unit
+test drives a run over [`createMemoryFilesystem`](tests/unit/support/memory-filesystem.ts) through the same
+`loadWorkspace` and `resolveTarget` the pipeline uses ([`createCommandContext`](tests/unit/support/command-context.ts));
+what needs a real disk — a JS config, the type server, the built binary — is an integration or e2e test over a temporary
+directory.
 
 ## License
 

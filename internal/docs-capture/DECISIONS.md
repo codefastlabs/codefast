@@ -51,7 +51,8 @@ they are. Examples run against workspace source, so capturing needs no build.
 
 ## The check is never cached
 
-**Status:** Accepted
+**Status:** Accepted; where the reason is kept is superseded by
+[The cache exemption is explained beside its task](#the-cache-exemption-is-explained-beside-its-task)
 
 **Context.** `docs-capture:check` runs examples from across the repository, and their output depends on the packages
 they import, so no input list of the task's own could be complete. The root `turbo.json` is read as plain JSON by other
@@ -60,3 +61,16 @@ tests, so the reason cannot live there as a comment.
 **Decision.** The root `turbo.json` sets `cache: false` on `docs-capture:check`.
 
 **Consequences.** Every `pnpm check` reruns every example, twice.
+
+## The cache exemption is explained beside its task
+
+**Status:** Accepted
+
+**Context.** The root Turbo config is `turbo.jsonc`, which Turbo reads with comments, and no code in the repository
+parses it as plain JSON. A reader who meets `cache: false` there should not have to know this file exists to learn why.
+
+**Decision.** The root `turbo.jsonc` sets `cache: false` on `docs-capture:check`, with a comment beside it linking to
+[The check is never cached](#the-check-is-never-cached).
+
+**Consequences.** Every `pnpm check` still reruns every example, twice. The reason stays here; the config only points to
+it.
