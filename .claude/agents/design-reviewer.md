@@ -47,9 +47,9 @@ Scope: the boards named in the prompt, or every board on one canvas page. For ea
   benchmark figures, or breaks a Non-goal.
 - **Inconsistency.** The same part drawn differently across pages or package canvases: header, tabs, hero, section
   order, link labels or states.
-- **UX and accessibility.** Missing states (empty, loading, error, focus, disabled); touch targets under 44px; contrast
-  under 4.5:1 for text; controls that are not real buttons, links or inputs; a phone or dark board that is missing or
-  disagrees with its desktop board.
+- **UX and accessibility.** Missing states (empty, loading, error, focus, disabled); touch targets under 24px (WCAG 2.2
+  AA, 2.5.8); contrast under 4.5:1 for text; controls that are not real buttons, links or inputs; a phone or dark board
+  that is missing or disagrees with its desktop board.
 - **Stale notes.** A sticky note that git history or the code now contradicts.
 
 ## Gate 2: accept the implementation
@@ -63,9 +63,14 @@ board exercised. Read the rendered page; do not judge from source alone. Compare
 - what a control changes, and over what scope (the whole page or one part);
 - states, phone layout and dark mode.
 
-Every difference that is not a computed number is **blocking**. A `DECISIONS.md` entry that records a deviation does not
-make it pass. List it as **needs the owner**, quoting the entry, because only the owner accepts a deviation from the
-design. Also list each board the change claims to follow but the site does not have yet.
+Every difference that is not a computed number is **blocking**, unless a `DECISIONS.md` entry records it:
+
+- An entry the change under review adds or edits does not make it pass, because only the owner accepts a deviation from
+  the design. List it as **needs the owner**, quoting the entry.
+- An entry already on the base branch is a deviation the owner accepted. List it as a **note**, citing the entry's
+  heading, and check that the site still matches what the entry says.
+
+Also list each board the change claims to follow but the site does not have yet.
 
 If the browser tools are not available, say so, review the code against the board, and mark every rendered-only item as
 not verified.
