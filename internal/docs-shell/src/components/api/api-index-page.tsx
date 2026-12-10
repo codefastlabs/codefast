@@ -41,7 +41,6 @@ export function ApiIndexPage(): JSX.Element | null {
       crumbs={{ section: [], title: "API" }}
       editUrl={githubEditUrl(`${config.contentPath}/api.json`)}
       section="API"
-      slug="api"
       toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
     >
       <header className="flex flex-col gap-3">

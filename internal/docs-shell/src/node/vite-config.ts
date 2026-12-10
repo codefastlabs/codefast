@@ -10,8 +10,10 @@ import { defaultClientConditions } from "vite";
 
 import { packageMetadata } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
+import { docsSiteOutput } from "#node/site-output";
 import { siteSources } from "#node/site-sources";
 import { PACKAGE_IDS } from "#package-ids";
+import type { SiteId } from "#site-origin";
 
 /**
  * Options for {@link docsSiteConfig}.
@@ -23,11 +25,13 @@ export interface DocsSiteConfigOptions {
   readonly docsDir: string;
   /** Absolute path of the repository root, which shown file paths are relative to. */
   readonly repoRoot: string;
+  /** The site being built, whose origin the sitemap, `robots.txt` and `llms.txt` name. */
+  readonly site: SiteId;
 }
 
 /**
  * The Vite config every docs site builds with: Tailwind, the docs compiler, the API reference, TanStack Start
- * prerendering every page, Nitro for Vercel, and React.
+ * prerendering every page, Nitro for Vercel, React, and the files written beside the prerendered pages.
  *
  * @remarks
  * - A package with `docs/api.json` gets an API tab built from its `dist/`, and one with `examples/` may show them.
@@ -38,6 +42,7 @@ export interface DocsSiteConfigOptions {
 export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";
   const sources = siteSources(options.docsDir);
+  const prerender = docsPrerender({ docsDir: options.docsDir });
 
   return {
     plugins: [
@@ -56,7 +61,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
       packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
-        ...docsPrerender({ docsDir: options.docsDir }),
+        ...prerender.startOptions,
       }),
       nitro({
         exportConditions: isDev ? ["source", "module"] : ["module"],
@@ -68,6 +73,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         vercel: { immutableStaticFiles: true },
       }),
       viteReact(),
+      docsSiteOutput({ docsDir: options.docsDir, prerender, site: options.site }),
     ],
     resolve: {
       conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],

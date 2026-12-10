@@ -17,15 +17,13 @@ export interface DocsFrameProps {
   readonly editUrl: string;
   /** The search section the page is indexed under, when it has one. */
   readonly section?: string | undefined;
-  /** The page id postbuild checks the prerendered HTML for. */
-  readonly slug: string;
   readonly toc: ReadonlyArray<TocEntry>;
 }
 
 /**
  * The frame of every docs page: the phone bar, the 720px article under its breadcrumb, and the TOC rail.
  */
-export function DocsFrame({ children, crumbs, editUrl, section, slug, toc }: DocsFrameProps): JSX.Element {
+export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrameProps): JSX.Element {
   const { config } = useSite();
 
   return (
@@ -41,7 +39,6 @@ export function DocsFrame({ children, crumbs, editUrl, section, slug, toc }: Doc
       <div className="flex min-w-0 flex-1">
         <article
           className="flex min-w-0 flex-1 justify-center px-4 pt-6 pb-12 md:px-12 md:pt-8 md:pb-18"
-          data-page-slug={slug}
           data-pagefind-body=""
           data-pagefind-meta={`site:${config.id}`}
         >

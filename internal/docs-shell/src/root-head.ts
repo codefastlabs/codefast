@@ -1,5 +1,5 @@
 import { siteEntry } from "#site-config";
-import type { SiteId } from "#site-config";
+import type { SiteId } from "#site-origin";
 
 /**
  * Options for {@link rootHead}.

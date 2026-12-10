@@ -44,7 +44,7 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
   const slash = (source?.path.lastIndexOf("/") ?? -1) + 1;
 
   return (
-    <DocsFrame crumbs={crumbs} editUrl={editUrl} section="API" slug={`api/${slug}`} toc={toc}>
+    <DocsFrame crumbs={crumbs} editUrl={editUrl} section="API" toc={toc}>
       <header className="flex flex-col gap-3">
         <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
           API reference

@@ -11,8 +11,8 @@ its authored pages in.
 
 - One component for each tag in the `@internal/docs-content` vocabulary, typed so a tag without a component fails `tsc`.
 - The whole document a site renders: chrome, the docs frame, the 404, ⌘K search, the consent banner and analytics.
-- The site build: a Vite config factory that prerenders every authored page, and a post-build step that checks they all
-  landed and writes what Start cannot.
+- The site build: a Vite config factory that prerenders every authored page, confirms they all landed and writes what
+  Start cannot beside them.
 - One set of visitor preferences across every codefastlabs.com site.
 
 **Non-goals.**
@@ -81,7 +81,7 @@ and the menu sheet reopen it.
 
 ## Every authored page is listed for prerendering, then checked
 
-**Status:** Accepted
+**Status:** Superseded by [The site build finishes inside Vite](#the-site-build-finishes-inside-vite)
 
 **Context.** Start can skip a page without failing the build, and its crawler would follow links into other sites.
 
@@ -159,8 +159,9 @@ re-runs that test.
 
 ## A package site adds an API tab and examples by convention
 
-**Status:** Accepted; which files `<Example>` shows is superseded by
-[An example shows every code file in its folder](#an-example-shows-every-code-file-in-its-folder)
+**Status:** Accepted; how API pages are checked is superseded by
+[The site build finishes inside Vite](#the-site-build-finishes-inside-vite); which files `<Example>` shows is superseded
+by [An example shows every code file in its folder](#an-example-shows-every-code-file-in-its-folder)
 
 **Context.** The di site needs an API reference generated from the package and runnable examples with their output,
 while a site renders only its package's `docs/` and data from the generator that owns it.
@@ -287,3 +288,22 @@ hand-kept text or facts no source in the repository holds.
 
 **Consequences.** Each item above is a known difference when the boards are compared with the sites; a change to the
 boards that removes one should remove it here.
+
+## The site build finishes inside Vite
+
+**Status:** Accepted
+
+**Context.** Start prerenders inside Vite's `buildApp`, into the client environment's `build.outDir`, which Nitro's
+preset chooses. A separate command run after `vite build` needed its own built binary, named the output folder and the
+origin a second time, and re-read every page's HTML to learn what Start already knew. Start's queue does not propagate a
+failed page: the error reaches the build only as an unhandled rejection, and a retry drops the page silently.
+
+**Decision.** `docsSiteConfig` takes the site's id and adds a plugin that runs in `buildApp` after Start's post-build
+hook. Start reports each written page through `prerender.onSuccess`; the plugin fails unless every listed page reported,
+then writes the `.md` twins, `llms.txt`, `sitemap.xml`, `robots.txt` and the Pagefind index into that `outDir`. Their
+origin comes from the same rule and the same Vite env as the links between sites. A site's `build` script is
+`vite build`.
+
+**Consequences.** Changing Nitro's preset moves these files with the pages. A preview origin is set once, with
+`VITE_SITE_URL_<ID>`. Files written after Nitro's build are served by Vercel's static routing; Nitro's node-server
+preset does not serve them.

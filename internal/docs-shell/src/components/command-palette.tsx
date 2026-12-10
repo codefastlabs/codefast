@@ -25,9 +25,9 @@ import { useSearchShortcut } from "#components/search-trigger";
 import { pageWhere } from "#page-kind";
 import type { SearchHit } from "#search";
 import { searchSites } from "#search";
-import type { SiteId } from "#site-config";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
+import type { SiteId } from "#site-origin";
 
 /**
  * The last answer from the full-text index, for the query it answers.

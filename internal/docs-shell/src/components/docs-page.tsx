@@ -32,7 +32,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
   const isSectionIndex = page.sourcePath.endsWith("/index");
 
   return (
-    <DocsFrame crumbs={page} editUrl={editUrl} section={page.section[0]} slug={page.slug} toc={module.toc}>
+    <DocsFrame crumbs={page} editUrl={editUrl} section={page.section[0]} toc={module.toc}>
       <header className="flex flex-col gap-3">
         {eyebrow === undefined ? null : (
           <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">

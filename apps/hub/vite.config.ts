@@ -11,5 +11,6 @@ export default defineConfig(({ command }) =>
     command,
     docsDir: path.resolve(appDir, "docs"),
     repoRoot: path.resolve(appDir, "../.."),
+    site: "hub",
   }),
 );

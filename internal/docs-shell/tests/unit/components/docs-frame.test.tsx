@@ -15,13 +15,7 @@ afterEach(() => {
 function metaOf(section?: string): Array<string | null> {
   const { container } = render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <DocsFrame
-        crumbs={{ section: [], title: "Page" }}
-        editUrl="https://example.com"
-        section={section}
-        slug="page"
-        toc={[]}
-      >
+      <DocsFrame crumbs={{ section: [], title: "Page" }} editUrl="https://example.com" section={section} toc={[]}>
         <p>Body</p>
       </DocsFrame>
     </TestSite>,

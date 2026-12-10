@@ -38,7 +38,7 @@ export default defineConfig({
   resolve: {
     conditions: ["source", ...defaultClientConditions],
   },
-  // Node-environment tests (the post-build step) resolve through the SSR pipeline: gate `#` on `source` there too.
+  // Node-environment tests (the site build steps) resolve through the SSR pipeline: gate `#` on `source` there too.
   ssr: {
     resolve: {
       conditions: ["source", ...defaultServerConditions],
