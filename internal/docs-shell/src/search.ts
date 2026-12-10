@@ -1,5 +1,5 @@
-import type { SiteId } from "#site-config";
 import { SITES, siteEntry, siteOrigin } from "#site-config";
+import type { SiteId } from "#site-origin";
 
 function isSiteId(value: string | undefined): value is SiteId {
   return SITES.some((site) => site.id === value);

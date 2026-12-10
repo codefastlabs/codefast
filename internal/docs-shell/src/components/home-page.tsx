@@ -26,7 +26,6 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
     <PageLayoutContext value={{ layout: "home", page }}>
       <article
         className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
-        data-page-slug={page.slug}
         data-pagefind-body=""
         data-pagefind-meta={`site:${config.id}`}
       >
@@ -48,7 +47,6 @@ export function StandalonePage({ page }: HomePageProps): JSX.Element {
     <PageLayoutContext value={{ layout: "page", page }}>
       <article
         className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-6 pt-16 pb-24 max-md:px-4"
-        data-page-slug={page.slug}
         data-pagefind-body=""
         data-pagefind-meta={`site:${config.id}`}
       >

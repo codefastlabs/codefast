@@ -22,8 +22,8 @@ files only load when you read a matching file. Before researching, read:
 
 - Write only under `docs/research/`. Never edit `DECISIONS.md`, `spec/`, `proposals/`, product code, or dependency pins;
   a decision change is the owner's, so name it under open questions.
-- Verify, don't recall: for any dependency, follow the root `CLAUDE.md` "Fast-moving dependencies" steps (catalog pin in
-  `pnpm-workspace.yaml`, `npm view <pkg> version`, installed `.d.ts` or source under `node_modules/.pnpm/`).
+- Verify, don't recall: for any dependency, follow the root `CLAUDE.md` "Dependencies (verify, don't recall)" order (the
+  skill the package ships, its bundled docs, then the installed `.d.ts` or source under `node_modules/.pnpm/`).
 - Prefer primary sources: official docs, release notes, the package's source and issue tracker. Record the URL and the
   version or commit of everything you read.
 - Measure only with commands you can name, in a scratch directory outside the repo; report what you could not run.

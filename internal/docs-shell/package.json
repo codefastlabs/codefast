@@ -2,16 +2,13 @@
   "name": "@internal/docs-shell",
   "version": "0.0.0",
   "private": true,
-  "description": "React shell for the Codefast docs sites: layout and chrome, the components behind each MDX tag, head and prerender helpers, preference cookies and the post-build page check",
+  "description": "React shell for the Codefast docs sites: layout and chrome, the components behind each MDX tag, head helpers, the site build (prerendering every page, then the files beside them) and preference cookies",
   "license": "MIT",
   "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/codefastlabs/codefast.git",
     "directory": "internal/docs-shell"
-  },
-  "bin": {
-    "docs-shell-postbuild": "./dist/node/postbuild-cli.js"
   },
   "files": [
     "client.d.ts",
@@ -239,20 +236,15 @@
       "types": "./dist/node/package-metadata.d.ts",
       "import": "./dist/node/package-metadata.js"
     },
-    "./node/postbuild": {
-      "source": "./src/node/postbuild.ts",
-      "types": "./dist/node/postbuild.d.ts",
-      "import": "./dist/node/postbuild.js"
-    },
-    "./node/postbuild-cli": {
-      "source": "./src/node/postbuild-cli.ts",
-      "types": "./dist/node/postbuild-cli.d.ts",
-      "import": "./dist/node/postbuild-cli.js"
-    },
     "./node/prerender": {
       "source": "./src/node/prerender.ts",
       "types": "./dist/node/prerender.d.ts",
       "import": "./dist/node/prerender.js"
+    },
+    "./node/site-output": {
+      "source": "./src/node/site-output.ts",
+      "types": "./dist/node/site-output.d.ts",
+      "import": "./dist/node/site-output.js"
     },
     "./node/site-sources": {
       "source": "./src/node/site-sources.ts",
@@ -323,6 +315,11 @@
       "source": "./src/site-context.tsx",
       "types": "./dist/site-context.d.ts",
       "import": "./dist/site-context.js"
+    },
+    "./site-origin": {
+      "source": "./src/site-origin.ts",
+      "types": "./dist/site-origin.d.ts",
+      "import": "./dist/site-origin.js"
     },
     "./styles.css": "./src/styles.css",
     "./tags/baseline": {

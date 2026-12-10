@@ -2,11 +2,8 @@ import { packages } from "virtual:docs-shell/packages";
 
 import type { PackageId, PackageMetadata } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
-
-/**
- * The id of a Codefast site: the hub or a published package's subdomain.
- */
-export type SiteId = PackageId | "hub";
+import type { SiteId } from "#site-origin";
+import { productionOrigin, resolveSiteOrigin } from "#site-origin";
 
 /**
  * One entry of the site directory the switcher, footer, 404 and hub home list.
@@ -189,7 +186,7 @@ function packageEntry(id: PackageId): SiteEntry {
     monogram: PACKAGE_SITES[id].monogram,
     name: id,
     packageName: `@codefast/${id}`,
-    url: `https://${id}.codefastlabs.com`,
+    url: productionOrigin(id),
     version: metadata.version,
   };
 }
@@ -203,7 +200,7 @@ export const SITES: ReadonlyArray<SiteEntry> = [
     id: "hub",
     live: true,
     name: "codefastlabs.com",
-    url: "https://codefastlabs.com",
+    url: productionOrigin("hub"),
   },
   ...PACKAGE_IDS.map(packageEntry),
 ];
@@ -230,9 +227,7 @@ export function siteEntry(id: SiteId): SiteEntry {
  * The origin a site is reached at in this build: a `VITE_SITE_URL_<ID>` override (preview builds), else production.
  */
 export function siteOrigin(id: SiteId): string {
-  const override = import.meta.env[`VITE_SITE_URL_${id.toUpperCase().replaceAll("-", "_")}`] as unknown;
-
-  return typeof override === "string" && override !== "" ? override.replace(/\/$/, "") : siteEntry(id).url;
+  return resolveSiteOrigin(id, import.meta.env);
 }
 
 /**
