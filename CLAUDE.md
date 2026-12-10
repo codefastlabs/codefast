@@ -15,8 +15,8 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 - Lint and format are Oxc — `oxlint` (type-aware, `--deny-warnings`) and `oxfmt` — not ESLint/Prettier.
 - One TypeScript, native TypeScript 7 (`tsc`), type-checks and builds everything; it is also every package's consumer
   floor ([SUPPORT.md](SUPPORT.md#typescript)), so a `typescript` major bump raises that floor in the same PR.
-- Libraries build with plain `tsc` (`tsconfig.build.json`) to per-file `dist/*.js` + `.d.ts`; Vite is only for browser
-  bundles (`apps/web`). `pnpm cli:exports:generate` writes `exports` from `dist/`.
+- Libraries build with plain `tsc` (`tsconfig.build.json`) to per-file `dist/*.js` + `.d.ts`; Vite is only for the
+  browser bundles of `apps/*`. `pnpm cli:exports:generate` writes `exports` from `dist/`.
 - A build loads only its runtime's ambient types: `types: ["node"]` only where the code runs on Node, and explicit
   resource management only in `di` and `di-testing`; copy a build config from a package in the same lane.
 - `exactOptionalPropertyTypes` is on: an optional property that may receive `undefined` is typed `?: T | undefined`.
@@ -49,14 +49,16 @@ owner wants the answer kept, the `researcher` agent (`/research`) writes it as a
 pnpm build:packages   # build packages/* and internal/*; once on a fresh clone and after editing package src
 pnpm dev              # every app and package in watch mode; builds nothing first
 pnpm check-types      # tsc --noEmit across the repo
-pnpm check            # check-types + format:check + knip, then lint; fixes nothing
+pnpm check            # check-types + format:check + knip + docs-capture:check, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
 pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
-pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip, bench, audits, exports
+pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip, docs-capture:check,
+                      # bench:check, audits, exports
 ```
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
-`pnpm lint` and `pnpm --filter <pkg> …` do not, and `apps/*`, `benchmarks/*` and type-aware lint read the built `dist/`.
+`pnpm lint` and `pnpm --filter <pkg> …` do not, and `apps/web`, `benchmarks/*`, every production build and type-aware
+lint read the built `dist/` (the docs sites `apps/{di,hub,ui}` resolve `source` in type-checking and dev).
 
 ## Tests
 

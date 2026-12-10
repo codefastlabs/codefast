@@ -4,8 +4,8 @@
 
 Every published `@codefast/*` package declares the same Node.js floor in `engines.node`: **Node.js 24.15**. The packages
 are built to work together, and an app that installs several of them runs on the highest floor any of them declares, so
-a lower floor on one package would promise nothing a consumer could use. 24.15 is the first release every tool the
-packages build and test with runs on — jsdom, which the component tests render in, sets it — and a floor counts only
+a lower floor on one package would promise nothing a consumer could use. 24.15 is the first Node 24 release every tool
+the packages build and test with runs on — jsdom, which the component tests render in, sets it — and a floor counts only
 once CI has run the full test suite on that very release.
 
 | Line    | Role            | Status               |

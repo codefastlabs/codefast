@@ -9,4 +9,4 @@ single package. A document about one package lives in that package (its `DECISIO
 | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
 | [`github-project-board.md`](github-project-board.md) | The issue board: its model, fields, rhythm, and how to change its setup        |
 | [`research/`](research/README.md)                    | Sourced adoption research: one dated verdict per library, tool or API question |
-| [`proposals/`](proposals/)                           | Cross-package goals not yet built, each with a status                          |
+| [`proposals/`](proposals/)                           | Cross-package goals, each with a status, and the rollout that tracks one       |

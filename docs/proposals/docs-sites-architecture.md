@@ -1,6 +1,6 @@
 # Proposal — Docs Sites Architecture
 
-**Status:** Proposed
+**Status:** In progress — [the rollout](docs-sites-rollout.md) tracks each step
 
 The docs sites are rebuilt from scratch: a hub at `codefastlabs.com` and one subdomain per published package, drawn in
 the "Codefast sites" design. This proposal fixes the parts, the boundary each one owns, the data that flows between
@@ -169,8 +169,8 @@ subdomains needs each index served with CORS for every site's origin.
 ## Deploy
 
 - One Vercel project per site; Git deploys off on `main`, kept for pull-request previews.
-- The release workflow reads `changesets/action`'s published packages, skips any prerelease version, and runs
-  `vercel build --prod` and `vercel deploy --prebuilt --prod` for each published package's site.
+- The release workflow reads `changesets/action`'s published packages, skips any prerelease version, and builds each
+  published package's site with `turbo run build` and runs `vercel deploy --prebuilt --prod` for it.
 - A shell-only change redeploys every site with the shell from `main` and each package's `docs/` from its newest stable
   tag, so content always matches the version badge; the workflow fetches tags for that.
 
@@ -187,8 +187,9 @@ subdomains needs each index served with CORS for every site's origin.
 | `audit:docs` and `audit:links` over `.mdx`           | History phrasing, figures and broken links in `docs/**/*.mdx`        |
 | Import rule for `apps/*`                             | A site importing markdown from outside `packages/*/docs/` or its own |
 
-None exists yet. The two audits read only `.md` today and need a CLI change; the docs rule's scope extends to `**/*.mdx`
-with it. Each check joins `pnpm check` and CI when it lands, and only then is it called enforced.
+[The rollout](docs-sites-rollout.md) lists the ones that do not exist yet. The two audits read only `.md` today and need
+a CLI change; the docs rule's scope extends to `**/*.mdx` with it. Each check joins `pnpm check` and CI when it lands,
+and only then is it called enforced.
 
 ## Decisions to record
 
@@ -216,7 +217,7 @@ Where each step stands, what is left and the PRs behind it: [docs-sites-rollout.
    index location settled, deploy from a test release tag.
 4. `internal/docs-api` and `internal/docs-capture` with `describeCommands()`, then the remaining package sites.
 5. Remove `apps/web` once the hub replaces it, with every reference to it: root `CLAUDE.md` and `README.md`,
-   `.claude/rules/web.md`, the agents and commands that name it, `.claude/launch.json`, `knip.json`, `turbo.json`, and
+   `.claude/rules/web.md`, the agents and commands that name it, `.claude/launch.json`, `knip.json`, `turbo.jsonc`, and
    tracking's `DECISIONS.md` call-site record.
 
 The `_ga` withdrawal bug in `@codefast/tracking` (host cleared, parent domain left) is a shipped spec violation, fixed

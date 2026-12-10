@@ -2,8 +2,8 @@
 
 Every test in `packages/*`, `internal/*` and `apps/*` lives under exactly one of four category directories. Each
 `vitest.config.ts` includes only `tests/{unit,integration,e2e,types}/**/*.test.ts` (plus `.test.tsx` in React packages;
-`apps/web` has no `e2e`), so a test anywhere else — under `src/`, directly under `tests/`, in another directory, or
-named `*.spec.*` — is never run, and nothing reports it. Placement is the only guard.
+`apps/web` includes only `unit` and `integration`), so a test anywhere else — under `src/`, directly under `tests/`, in
+another directory, or named `*.spec.*` — is never run, and nothing reports it. Placement is the only guard.
 
 ## Categories
 
@@ -23,7 +23,8 @@ no browser-mode Vitest — so a test that needs a real browser needs that runner
 - A test of a multi-module flow takes a flow name instead (`tests/integration/decorators.test.ts`), with no
   `.integration.` or `.e2e.` infix — the directory carries the category.
 - Helpers and fixtures live under a category, in `tests/<category>/support/**` or `tests/<category>/fixtures/**`, and
-  never match `*.test.*`. There is no top-level `tests/support/` or `tests/fixtures/`.
+  never match `*.test.*`. A helper shared by more than one category lives in `tests/support/**`
+  (`internal/docs-capture`, `internal/docs-content`); there is no top-level `tests/fixtures/`.
 - Production code is imported through `#…` subpath imports, helpers through `#tests/…`.
 
 ## Scripts
