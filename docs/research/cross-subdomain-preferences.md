@@ -7,16 +7,16 @@ package's published contract? Three follow-ups: when a stored consent decision m
 cookie gets, and whether a server may re-issue the consent cookie. The sites ask consent for first-party analytics only;
 GPC denies ads only.
 
-**Status:** Wait (reviewed 2026-12-08)
+**Status:** Adopt (reviewed 2026-12-10)
 
 - The mechanism is ready to adopt: one first-party cookie per value with
   `Domain=codefastlabs.com; Path=/; Secure; SameSite=Lax`, never `HttpOnly`, read synchronously by the existing inline
   `<head>` scripts before paint. All subdomains are same-site, so no third-party cookie rule applies, and the values are
   far below every size limit [docs] [inference].
-- It waits on the owner, not on the platform: `@codefast/theme`'s Charter lists "with no cookies" as a goal and its
-  decision "The preference lives in `localStorage`" fixes the backend; `@codefast/tracking`'s spec requires the record
-  to persist "as plain JSON" and has no time-based expiry. Each needs a recorded decision before the code changes
-  [source].
+- It waited on the owner, not on the platform, and the owner has decided: `@codefast/theme`'s "The preference may live
+  in a shared first-party cookie" and `@codefast/tracking`'s "The consent record can be a cookie shared across
+  subdomains" record it, and `ui.codefastlabs.com` and `di.codefastlabs.com` run it live
+  ([rollout](../proposals/docs-sites-rollout.md)) [source].
 - Re-asking: a wording-only change bumps `noticeVersion` and re-asks nobody; a new purpose, controller or recipient, or
   a scope wider than the banner states, bumps `policyVersion` and re-asks everyone; time expiry re-asks after six
   months, on the same clock for acceptance and refusal. A new subdomain re-asks nobody if the banner names the domain,

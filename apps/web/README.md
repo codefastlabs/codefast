@@ -74,8 +74,8 @@ pnpm --filter @apps/web generate:brand # regenerate the raster brand assets and 
 
 ## Testing
 
-Vitest runs a single **unit** project under jsdom that covers `tests/unit/**`, `tests/integration/**`, and
-`tests/types/**`. The taxonomy is the repo's — see [`TESTING.md`](../../TESTING.md).
+Vitest runs a single **unit** project under jsdom that covers `tests/unit/**` and `tests/integration/**`. The taxonomy
+is the repo's — see [`TESTING.md`](../../TESTING.md).
 
 ```bash
 pnpm --filter @apps/web test:unit          # tests/unit
@@ -124,9 +124,10 @@ anonymous-id cookie). `@codefast/tracking` ships no storage names — every one 
 The app deploys to Vercel through Nitro's `vercel` preset (`vite.config.ts`). Rendering is split per route, because a
 prerendered file and a server function are mutually exclusive on Vercel:
 
-- **Prerendered at build time** — the entry pages (`/`, `/docs`, `/privacy`, `/ui`, `/ui/about`, `/ui/components`) via
-  `autoStaticPathsDiscovery`, plus every `/docs/<pkg>[/<kind>[/<page>]]` page, listed from the Markdown under
-  `packages/*`. `crawlLinks` stays off so the gallery never drags the component pages into the static set.
+- **Prerendered at build time** — the entry pages (`/`, `/brand`, `/docs`, `/privacy`, `/ui`, `/ui/about`,
+  `/ui/components`) via `autoStaticPathsDiscovery`, plus every `/docs/<pkg>[/<kind>[/<page>]]` page, listed from the
+  Markdown under `packages/*`. `crawlLinks` stays off so the gallery never drags the component pages into the static
+  set.
 - **ISR** — each `/ui/components/<slug>` page is server-rendered on demand and CDN-cached under its route's `headers()`
   (`Cache-Control` + `CDN-Cache-Control`, from `src/lib/cache.ts`).
 

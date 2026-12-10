@@ -66,6 +66,8 @@ default. `codefast audit:publish` reports a `#/` specifier before it ships.
 
 **Status:** Accepted; for a benchmark run on Node's own type stripping, its candidate list is superseded by
 [A benchmark on Node's type stripping maps `#*` to one `.ts` target](#a-benchmark-on-nodes-type-stripping-maps--to-one-ts-target)
+and which apps set a custom condition is superseded by
+[A docs site type-checks against workspace source](#a-docs-site-type-checks-against-workspace-source)
 
 **Context.** `tsc`, Vite, Vitest and `tsx` all resolve `#` through the `imports` field, and the field is what a
 consumer's tools read once the package leaves the repo; a `paths` mapping would be a second statement of the same map.
@@ -159,6 +161,20 @@ would hand that source to every consumer: `next dev` fails with `Unknown module 
 **Decision.** The condition that points at `src` is `source`, which no tool enables unless asked.
 
 **Consequences.** Consumers resolve `dist` in every mode; only a toolchain that opts into `source` reads `src`.
+
+## A docs site type-checks against workspace source
+
+**Status:** Accepted
+
+**Context.** The docs sites `apps/{di,hub,ui}` run in dev with the `source` condition (`internal/docs-shell`'s Vite
+config adds it), so a package edit shows without a build. Type-checking them against `dist/*.d.ts` would check a
+different program from the one dev runs, and would need a build first.
+
+**Decision.** The `apps/{di,hub,ui}` tsconfigs set `customConditions: ["source"]`, as `packages/*` do. Their production
+build resolves the default conditions and reads `dist/`.
+
+**Consequences.** Type-checking a docs site needs no prior build; its production build does. `apps/web` and
+`benchmarks/*` set no custom condition and type-check against `dist/`.
 
 ## License
 

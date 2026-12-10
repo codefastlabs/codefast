@@ -33,7 +33,7 @@ export default defineConfig({
           environment: "jsdom",
           // Babel and React transforms dominate this run, so persist them across runs.
           fsModuleCache: true,
-          include: ["tests/{unit,integration,types}/**/*.test.ts?(x)"],
+          include: ["tests/{unit,integration}/**/*.test.ts?(x)"],
           // gtag.js loads once per document, so a window shared across files skips the load under test.
           isolate: true,
           name: "unit",

@@ -12,8 +12,8 @@ description:
 
 - **Each package versions on its own track.** `.changeset/config.json` declares no `fixed` group, so a changeset bumps
   only the packages it names plus their dependents (`updateInternalDependencies: "patch"`), and a version number
-  describes the package carrying it. `privatePackages.version: true` versions and changelogs the private benchmark
-  packages too; `@apps/*` is in `ignore` and never needs a changeset.
+  describes the package carrying it. `privatePackages.version: true` versions and changelogs every private workspace
+  package too (`@internal/*`, `@benchmark/*`); `@apps/*` is in `ignore` and never needs a changeset.
 - **While a package is on 0.x, a breaking change is a `minor`.** A `major` is that one package's own call, taking it to
   1.0 when its API is worth committing to — none is scheduled and none ruled out. **Ask before writing one.**
 - **A bump is irreversible once versioned**: editing changesets cannot undo what is baked into `package.json` (and
@@ -71,8 +71,8 @@ One sentence a reader upgrading the package needs.
 
 1. Lower the incorrect changesets from `major` to `minor`.
 2. Reset the `package.json` of every package the wrong bump reached — `git diff` is the authoritative list, not the
-   changeset's, since `updateInternalDependencies` drags dependents along, including the two under `benchmarks/*`
-   (`@benchmark/di`, `@benchmark/tv`).
+   changeset's, since `updateInternalDependencies` drags dependents along, private ones included (`@internal/*`,
+   `@benchmark/*`).
 3. Set each one back to the **most recently published** canary of the line you want to continue (e.g. `0.5.0-canary.5`)
    so CI computes the next as `.6` — the counter is that package's max published prerelease + 1, so avoid numbers
    already published.
@@ -107,7 +107,7 @@ so this surfaces as a local mistake far more often than a CI failure.
 ## Canary
 
 ```bash
-pnpm run release:canary:enter   # changeset pre enter canary — commits the .changeset/pre.json file
+pnpm run release:canary:enter   # changeset pre enter canary — writes .changeset/pre.json; commit it yourself
 # ... changesets from here on will version as x.y.z-canary.N
 pnpm run release:canary:exit    # changeset pre exit — leave canary mode
 ```

@@ -291,7 +291,7 @@ The configuration shape is the same — `base`, `variants`, `slots`, `defaultVar
 + import { tv, cn, cx } from "@codefast/tv";
 ```
 
-Resolution matches upstream `tailwind-variants` 4.0.0 — variant values, `extend`, compounds, slot props, `class` and
+Resolution matches upstream `tailwind-variants` 4.1.0 — variant values, `extend`, compounds, slot props, `class` and
 `className`, and `""` for no classes. The differences to check for are in what the package exports and returns:
 
 - `createTV` returns an object `{ tv, cn }` sharing the global options, rather than a bare `tv` function — destructure
