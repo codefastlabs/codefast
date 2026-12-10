@@ -10,7 +10,9 @@ to them and never restates them. Update it in the PR that changes a row.
 ## Rules the rollout holds to
 
 - **Canvas parity.** Every visible part matches the approved "Codefast sites" canvas, including its "Shared shell" page.
-  A deliberate deviation is recorded as a decision in `internal/docs-shell/DECISIONS.md`, never left silent.
+  A board is approved only after `/design-review design` and the owner's yes. A board's numbers are illustrative: the
+  site computes them from package facts and keeps the board's wording. Only the owner accepts a deviation; it is then
+  recorded as a decision in `internal/docs-shell/DECISIONS.md`, never left silent.
 - **Content sources.** A site renders only `packages/<pkg>/docs/` and data from the generator that owns it. `README`,
   `CHANGELOG`, `DECISIONS`, `ARCHITECTURE` and `spec/` are linked on GitHub. No site shows benchmark figures. Charts
   come from `@codefast/ui`'s `Chart`.
@@ -57,8 +59,9 @@ A package site is complete when each of these holds:
 1. **Content.** `packages/<pkg>/docs/` has the home (`index.mdx`), the guides it needs, and its reference tab:
    Components for ui, Examples for di, Commands for cli, Presets for typescript-config. Packages with a runtime API also
    get an API tab from `docs/api.json`.
-2. **Canvas parity.** Each of its pages is compared part by part with its canvas board at desktop and phone width, in
-   light and dark. Every deviation is fixed or recorded as a decision.
+2. **Canvas parity.** `/design-review site` returns ACCEPT for its pages: the independent `design-reviewer` agent
+   compares each one part by part with its board at desktop and phone width, in light and dark. Every deviation is
+   fixed, or the owner accepts it and it is recorded as a decision.
 3. **Checks.** `pnpm check`, `pnpm cli:audit`, the docs package tests and `pnpm --filter @apps/<pkg> build` pass,
    including the post-build page check.
 4. **Domain.** The Vercel project exists, `<pkg>.codefastlabs.com` is attached with the owner's yes, and the `live` flag
