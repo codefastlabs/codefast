@@ -35,7 +35,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-      pull-requests: read
     secrets: inherit
 
   release:
