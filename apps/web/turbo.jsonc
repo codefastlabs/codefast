@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  // Turbo detects this app as Nitro, not Vite, so it infers no VITE_* variable: the one the bundle inlines is listed.
+  "tasks": {
+    "build": {
+      "env": ["VITE_GA4_MEASUREMENT_ID"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+    },
+  },
+}

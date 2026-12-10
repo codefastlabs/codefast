@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  // A docs site: Turbo detects Vite here and hashes every VITE_* variable on its own (the analytics ID, the release ref
+  // and the VITE_SITE_URL_* origin overrides @internal/docs-shell reads), so the build lists no env.
+  // It also renders @codefast/ui's authored docs, which live in the package, not here.
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/packages/ui/docs/**"],
+    },
+  },
+}
