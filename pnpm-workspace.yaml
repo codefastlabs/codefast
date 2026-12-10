@@ -125,7 +125,7 @@ catalog:
   "@types/mdx": ^2.0.14
   estree-util-value-to-estree: ^3.5.0
   mdast-util-mdx: ^3.0.0
-  mdast-util-to-hast: ^13.2.1
+  mdast-util-to-hast: ^13.2.2
   mdast-util-to-string: ^4.0.0
   pagefind: ^1.6.0
   remark-frontmatter: ^5.0.0
