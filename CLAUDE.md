@@ -94,10 +94,12 @@ Workflow helpers in `.claude/`:
 - **Hooks** ([settings.json](.claude/settings.json)): `PostToolUse` formats edited files with `oxfmt`; `PreToolUse`
   reminds a `git commit` that touches `packages/*/src/` of a changeset. The audits and the exports check gate nothing
   locally: they run after a fresh build in `pnpm verify` and in CI.
-- **Agents** (`.claude/agents/`): read-only `auditor`, `researcher` (writes only `docs/research/`) plus lane specialists
-  (`di-dev`, `ui-dev`, `web-dev`, `bench-analyst`).
+- **Agents** (`.claude/agents/`): read-only `auditor`, `design-reviewer` (independent acceptance of the "Codefast sites"
+  canvas and of sites against it), `researcher` (writes only `docs/research/`) plus lane specialists (`di-dev`,
+  `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
-  `/bench-ab` (run a controlled `bench ab` comparison), `/research` (run `researcher`).
+  `/bench-ab` (run a controlled `bench ab` comparison), `/design-review` (run `design-reviewer`), `/research` (run
+  `researcher`).
 
 ## Reasoning and verification discipline
 
