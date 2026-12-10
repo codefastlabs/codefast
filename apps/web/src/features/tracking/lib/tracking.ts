@@ -54,7 +54,7 @@ export const catalog = defineEventCatalog({
   open_external: {
     schema: z.object({
       destination: z.enum(["github", "github-issues", "npm", "chatgpt", "claude", "component-markdown"]),
-      surface: z.enum(["header", "footer", "copy-page-menu", "home-benchmarks"]),
+      surface: z.enum(["header", "footer", "copy-page-menu"]),
       slug: z.optional(z.string()),
     }),
   },

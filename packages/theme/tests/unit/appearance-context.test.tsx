@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 
 import type { Appearance } from "#appearance";
 import { AppearanceContext } from "#appearance-context";
+import { staticAppearanceStore } from "#tests/unit/support/store";
 
 describe("AppearanceContext", () => {
   test("should be a valid React context", () => {
@@ -26,22 +27,22 @@ describe("AppearanceContext", () => {
     expect(screen.getByTestId("value")).toHaveTextContent("null");
   });
 
-  test("should provide value through Provider", () => {
-    const mockValue = {
+  test("should provide a store through Provider", () => {
+    const mockValue = staticAppearanceStore({
       isPending: false,
       colorScheme: "dark" as const,
       setAppearance: vi.fn(async (_value: Appearance) => {}),
       appearance: "dark" as const,
-    };
+    });
 
     const TestConsumer = (): ReactElement => {
       return (
         <AppearanceContext.Consumer>
           {(value) => (
             <>
-              <span data-testid="appearance">{value?.appearance}</span>
-              <span data-testid="resolved">{value?.colorScheme}</span>
-              <span data-testid="pending">{String(value?.isPending)}</span>
+              <span data-testid="appearance">{value?.getSnapshot().appearance}</span>
+              <span data-testid="resolved">{value?.getSnapshot().colorScheme}</span>
+              <span data-testid="pending">{String(value?.getSnapshot().isPending)}</span>
             </>
           )}
         </AppearanceContext.Consumer>

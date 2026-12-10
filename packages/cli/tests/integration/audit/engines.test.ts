@@ -104,6 +104,23 @@ describe("audit:engines", () => {
     expect((await audit()).violations).toEqual([{ kind: "unparsable-floor", packageName: "@x/lib", range: "^24.0.0" }]);
   });
 
+  it("reads a private package's N.x as its runtime line, held to .node-version's major and listed as no floor", async () => {
+    write(".node-version", "26.8.2\n");
+    writePackage("site", { name: "@x/site", private: true, engines: { node: "26.x" } });
+    writePackage("old", { name: "@x/old", private: true, engines: { node: "24.x" } });
+    writePackage("lib", { name: "@x/lib", engines: { node: "26.x" } });
+    writeLockfile({ site: "24.13.6" });
+
+    expect(await audit()).toEqual({
+      floors: [],
+      violations: [
+        { kind: "unparsable-floor", packageName: "@x/lib", range: "26.x" },
+        { kind: "pin-off-node-version", packageName: "@x/old", pin: "24.x", nodeVersion: "26.8.2" },
+      ],
+      checked: 3,
+    });
+  });
+
   it("flags a floor below a workspace dependency's, peers included", async () => {
     writePackage("core", { name: "@x/core", engines: { node: ">=24.0.0" } });
     writePackage("testing", {

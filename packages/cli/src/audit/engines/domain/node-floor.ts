@@ -11,6 +11,18 @@ const floorPattern = /^>=\s*(\d+)\.(\d+)\.(\d+)$/;
 
 const versionPattern = /^(\d+)\.(\d+)\.(\d+)/;
 
+const runtimePinPattern = /^(\d+)\.x$/;
+
+/**
+ * Parses an `engines.node` range written as `N.x`, the one line a deployed private package runs on, or returns `null`.
+ *
+ * @remarks A host such as Vercel resolves an open floor to its newest line, so a deployed app pins a line instead.
+ */
+export function parseNodeRuntimePin(range: string): number | null {
+  const match = runtimePinPattern.exec(range.trim());
+  return match === null ? null : Number(match[1]);
+}
+
 /**
  * Parses an `engines.node` range written as `>=X.Y.Z`, or returns `null` for any other form.
  *

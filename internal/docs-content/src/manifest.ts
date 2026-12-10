@@ -18,6 +18,7 @@ export interface PageModule {
  * A page as the site's routes, nav and sitemap see it, without its body.
  */
 export interface ManifestPage {
+  readonly apis?: ReadonlyArray<string> | undefined;
   /** The demos the page names; a route loads them with the page. */
   readonly demos: ReadonlyArray<string>;
   readonly description: string;

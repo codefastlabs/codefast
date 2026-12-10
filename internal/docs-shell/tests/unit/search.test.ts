@@ -13,10 +13,10 @@ describe("normalizePageUrl", () => {
 });
 
 describe("toSearchHits", () => {
-  it("lists a page once whatever its trailing slash, labelled with its site", () => {
+  it("lists a page once whatever its trailing slash, labelled with its site's short name and section", () => {
     const hits = toSearchHits(
       [
-        { excerpt: "a", meta: { site: "ui", title: "First" }, url: "/guides/first/" },
+        { excerpt: "a", meta: { section: "Guides", site: "ui", title: "First" }, url: "/guides/first/" },
         { excerpt: "b", meta: { site: "ui", title: "First" }, url: "/guides/first" },
         { excerpt: "c", meta: { site: "hub", title: "Privacy" }, url: "https://codefastlabs.com/privacy/" },
         { excerpt: "d", meta: {}, url: "/untitled/" },
@@ -25,9 +25,15 @@ describe("toSearchHits", () => {
     );
 
     expect(hits).toEqual([
-      { excerpt: "a", site: "@codefast/ui", title: "First", url: "/guides/first" },
-      { excerpt: "c", site: "Codefast", title: "Privacy", url: "https://codefastlabs.com/privacy" },
-      { excerpt: "d", site: "@codefast/ui", title: "/untitled", url: "/untitled" },
+      { excerpt: "a", section: "Guides", site: "ui", title: "First", url: "/guides/first" },
+      {
+        excerpt: "c",
+        section: "",
+        site: "codefastlabs.com",
+        title: "Privacy",
+        url: "https://codefastlabs.com/privacy",
+      },
+      { excerpt: "d", section: "", site: "ui", title: "/untitled", url: "/untitled" },
     ]);
   });
 });
@@ -48,9 +54,9 @@ describe("mergeLiveIndexes", () => {
       return origin !== "https://ui.codefastlabs.com";
     });
 
-    expect(probed).toEqual(["https://ui.codefastlabs.com"]);
-    expect(sites).toEqual([]);
-    expect(merged).toEqual([]);
+    expect(probed).toEqual(["https://ui.codefastlabs.com", "https://di.codefastlabs.com"]);
+    expect(sites).toEqual(["di"]);
+    expect(merged).toEqual(["https://di.codefastlabs.com/pagefind/"]);
   });
 
   it("merges a reachable site's bundle with its own origin as the base URL", async () => {
@@ -61,13 +67,16 @@ describe("mergeLiveIndexes", () => {
       },
     };
 
-    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui"]);
-    expect(calls).toEqual([["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/"]]);
+    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui", "di"]);
+    expect(calls).toEqual([
+      ["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/"],
+      ["https://di.codefastlabs.com/pagefind/", "https://di.codefastlabs.com/"],
+    ]);
   });
 
   it("never merges the site's own index", async () => {
     const index: MergeableIndex = { mergeIndex: vi.fn(async () => {}) };
 
-    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub"]);
+    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub", "di"]);
   });
 });

@@ -5,7 +5,7 @@
     "outDir": "./dist",
     "customConditions": ["source"],
     // The shell renders in the browser and its `node/` modules run in the site build and the post-build check.
-    "types": ["node", "vite/client", "vitest/globals", "@internal/docs-content/client"]
+    "types": ["node", "vite/client", "vitest/globals", "@internal/docs-content/client", "@internal/docs-api/client"]
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "dist", ".turbo", "coverage"]

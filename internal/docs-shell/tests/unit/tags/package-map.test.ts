@@ -1,0 +1,33 @@
+import { packageEdges } from "#package-facts";
+import type { PackageFacts } from "#site-config";
+import { layoutMap } from "#tags/package-map";
+
+const PACKAGES: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers" | "version">> = [
+  { dependencies: ["tv"], group: "Interface", id: "ui", peers: [], version: "0.4.0" },
+  { dependencies: [], group: "Interface", id: "tv", peers: [], version: "0.4.0" },
+  { dependencies: [], group: "Architecture", id: "di", peers: [], version: "0.16.0" },
+  { dependencies: [], group: "Tooling", id: "cli", peers: [], version: "0.4.0" },
+];
+
+describe("layoutMap", () => {
+  const map = layoutMap(PACKAGES, packageEdges(PACKAGES));
+
+  it("draws one panel per group but tooling, in the groups' order", () => {
+    expect(map.panels.map((panel) => panel.group)).toEqual(["Interface", "Architecture", "Analytics"]);
+  });
+
+  it("puts a package others depend on before the package that depends on it", () => {
+    const [tv, ui] = map.panels[0]?.boxes ?? [];
+
+    expect(tv?.id).toBe("tv");
+    expect(ui?.id).toBe("ui");
+    expect(ui?.x ?? 0).toBeGreaterThan(tv?.x ?? 0);
+  });
+
+  it("lays the panels side by side within the map's width", () => {
+    const [first, second] = map.panels;
+
+    expect(second?.x).toBeGreaterThan((first?.x ?? 0) + (first?.width ?? 0));
+    expect(map.width).toBeGreaterThanOrEqual(map.panels.reduce((sum, panel) => sum + panel.width, 0));
+  });
+});

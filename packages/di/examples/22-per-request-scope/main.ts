@@ -106,6 +106,7 @@ function createRoot(): Container {
 let sequence = 0;
 
 /** The whole pattern: open a child, bind the request, resolve, and let `await using` dispose it. */
+// #region handle
 async function handle(root: Container, userId: string, sku: string): Promise<{ status: number; body: string }> {
   sequence += 1;
 
@@ -118,6 +119,7 @@ async function handle(root: Container, userId: string, sku: string): Promise<{ s
     return { status: 400, body: error instanceof Error ? error.message : String(error) };
   }
 }
+// #endregion
 
 // ── Main ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

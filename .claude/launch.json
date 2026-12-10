@@ -16,16 +16,16 @@
       "autoPort": true
     },
     {
-      "name": "di-bench-viewer",
+      "name": "di",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["run", "di:bench:serve"],
-      "autoPort": true
+      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev", "--port", "3012"],
+      "port": 3012
     },
     {
-      "name": "tv-bench-viewer",
+      "name": "hub",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["run", "tv:bench:serve"],
-      "autoPort": true
+      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev", "--port", "3011"],
+      "port": 3011
     }
   ]
 }

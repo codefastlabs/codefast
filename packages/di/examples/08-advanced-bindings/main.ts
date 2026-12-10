@@ -69,6 +69,7 @@ class SmtpMailer implements Mailer {
 //    TypeScript infers factory param types from the deps array automatically.
 // ============================================================================
 
+// #region resolved-and-alias
 const container = Container.create();
 
 container.bind(LoggerToken).toConstantValue(new ConsoleLogger());
@@ -97,6 +98,7 @@ container.bind(AbstractLoggerToken).toAlias(LoggerToken);
 const concreteLogger = container.resolve(LoggerToken);
 const aliasedLogger = container.resolve(AbstractLoggerToken);
 item("toAlias — same instance", concreteLogger === aliasedLogger); // true
+// #endregion
 
 // ============================================================================
 // 3. Plain tokens in @injectable — no inject() wrapper required

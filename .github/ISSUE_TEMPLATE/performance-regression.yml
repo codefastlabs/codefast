@@ -7,7 +7,7 @@ body:
       value: |
         This form asks for the measurement, not the impression — because most reported regressions in this repo have turned out to be noise.
 
-        The benchmark suites publish their own reliability rules; the checkboxes at the bottom are those rules. Read [benchmarks/di/RESULTS.md § Reading the noise](https://github.com/codefastlabs/codefast/blob/main/benchmarks/di/RESULTS.md) first if you have not.
+        The benchmark harness publishes its own reliability rules; the checkboxes at the bottom are those rules. Read [internal/bench/README.md § How a figure is made](https://github.com/codefastlabs/codefast/blob/main/internal/bench/README.md#how-a-figure-is-made) first if you have not.
 
         For a slowdown you cannot yet measure this way, open a **Bug report** and say so — a hypothesis with a reproduction is still worth having.
 
@@ -37,7 +37,7 @@ body:
     attributes:
       label: Affected scenarios
       description: Scenario names from the suite output, or the operation if you measured your own.
-      placeholder: "realistic-graph-cold-resolve, transient-class-1-dep"
+      placeholder: "realistic-cold, transient"
     validations:
       required: true
 
@@ -45,8 +45,8 @@ body:
     id: command
     attributes:
       label: Command
-      description: "The exact invocation, including env vars and trial count."
-      placeholder: "BENCH_TRIALS=3 pnpm --filter @benchmark/di bench"
+      description: "The exact invocation, including its flags and round count."
+      placeholder: "pnpm --filter @benchmark/di bench ab realistic-cold,transient --base v0.16.0"
       render: shell
     validations:
       required: true
@@ -55,7 +55,7 @@ body:
     id: numbers
     attributes:
       label: Numbers
-      description: "Paste the affected rows from both sides, **including the IQR column**. A ratio without its IQR cannot be judged."
+      description: "Paste the affected rows as `bench ab` prints them, **including every round's ratio and the spread**. A ratio without its spread cannot be judged."
       render: text
     validations:
       required: true
@@ -78,12 +78,11 @@ body:
       label: Measurement methodology
       description: These are the suite's own rules. Unchecked boxes are fine — say which and why in the notes below; the report is still useful, just weaker.
       options:
-        - label: "Ran the isolated lane (`pnpm bench`, not `bench:fast`), so the numbers are order-independent."
-        - label: "At least 3 trials per side. Two cannot separate a real change from ambient noise."
-        - label: "The baseline was stashed and rebuilt on this same machine — not numbers carried over from an earlier session."
-        - label: "Compared the **best** run of each side rather than a single median. Ambient load only ever subtracts throughput."
-        - label: "Each library was measured in its **own process**. Loading two library builds into one process is worth ~30% on async chains."
-        - label: "I am not resting the claim on a single high-throughput row (above ~30M ops/s), which moves between runs whatever its IQR says."
+        - label: "Compared the two builds with `bench ab`, which alternates them per round on one machine, rather than two separate `bench` runs."
+        - label: "Ran the default round count, not `--quick`, whose single short round gives a direction, never a figure."
+        - label: "The ratio lies outside the spread of its own rounds that `bench ab` printed."
+        - label: "No figure the claim rests on is marked †, which means either side spread past the noise threshold."
+        - label: "The machine was otherwise idle for the whole run."
 
   - type: textarea
     id: notes

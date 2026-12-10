@@ -1,0 +1,9 @@
+Good day, Alice.
+Good day, Bob.
+  Same greeter instance: true
+  counterAlpha count: 1
+  counterBeta count: 0
+  Different counter instances: true
+  Optional unbound token: undefined
+  has MessageToken: true
+  has LogToken: false

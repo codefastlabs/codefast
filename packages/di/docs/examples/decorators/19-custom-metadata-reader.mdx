@@ -1,0 +1,50 @@
+---
+title: Custom metadata reader
+description: A MetadataReader that wires undecorated classes from lookup tables and falls back to decorators.
+apis:
+  - MetadataReader
+  - defaultMetadataReader
+  - MetadataReaderToken
+  - MissingMetadataError
+  - validate
+---
+
+## What it shows
+
+A class with no decorators stands in for third-party code. With the default reader, resolving it throws
+`MissingMetadataError`. A custom `MetadataReader` answers constructor and lifecycle metadata from plain `Map` tables —
+constructor parameters by index and token, and ordinary methods named as `postConstruct` and `preDestroy` hooks — and
+delegates every other class to `defaultMetadataReader`. The fallback is required: a container has one reader for every
+class it builds, so a table-only reader would break the decorated classes.
+
+The reader is passed as `Container.create({ metadataReader })`, because the container hands it to its resolver while
+being constructed. `validate()` and `generateDependencyGraph()` read the same reader, so they see the table-supplied
+dependencies. Child containers inherit it. Binding `MetadataReaderToken` works only on a parent of the container that
+uses it; bound on the same container it is too late and resolution still throws. On `disposeAsync()` the table's
+`preDestroy` method runs like a decorated one.
+
+## Run it
+
+From `packages/di`. The region is the metadata tables and the delegating reader.
+
+<Example name="19-custom-metadata-reader" region="reader" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Decorators"
+    description="@injectable, inject(), injectOptional() and binding classes with .to() or .toSelf()."
+    href="/examples/basics/02-decorators"
+  />
+  <Feature
+    title="Async lifecycle"
+    description="Activation and deactivation hooks, async factories and await using."
+    href="/examples/lifecycle/05-async-lifecycle"
+  />
+  <Feature
+    title="Inspection graph"
+    description="Read the bindings and the dependency graph a container builds."
+    href="/examples/diagnostics/15-inspection-graph"
+  />
+</FeatureGrid>

@@ -1,0 +1,9 @@
+[INFO] Issuing JWT for user-1
+[INFO] Sending "Welcome!" to alice@example.com via smtp.example.com
+JWT: jwt.user-1.supe
+[INFO] Sending "Welcome" to bob@example.com via smtp.example.com
+[INFO] Issuing JWT for user-2
+  Shared Logger: true
+  · Module loaded dynamically
+  · Module unloaded
+  Active binding count: 5

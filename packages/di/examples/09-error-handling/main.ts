@@ -16,6 +16,8 @@ import {
   validate,
 } from "@codefast/di";
 
+import { IdSourceToken, SeededIdSource } from "#examples/support/ids";
+import type { IdSource } from "#examples/support/ids";
 import { caughtError, item, ok, section } from "#examples/support/log";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -31,6 +33,7 @@ interface Logger {
 
 // ── 1. TokenNotBoundError ────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region token-not-bound
 section("1. TokenNotBoundError");
 
 const emptyContainer = Container.create();
@@ -61,6 +64,7 @@ try {
   caughtError("resolve a class whose dependency is unbound", error);
   item("path", error instanceof TokenNotBoundError ? error.path.join(" → ") : undefined); // AuditTrail → error-handling:Logger
 }
+// #endregion
 
 // ── 2. NoMatchingBindingError ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -181,9 +185,13 @@ section("6. ScopeViolationError — captive dependency");
 const ScopedServiceToken = token<ScopedService>("error-handling:ScopedService");
 const SingletonConsumerToken = token<SingletonConsumer>("error-handling:SingletonConsumer");
 
-@injectable()
+@injectable([inject(IdSourceToken)])
 class ScopedService {
-  readonly id = Math.random();
+  readonly id: string;
+
+  constructor(ids: IdSource) {
+    this.id = ids.next("scoped_");
+  }
 }
 
 @injectable([inject(ScopedServiceToken)])
@@ -192,6 +200,7 @@ class SingletonConsumer {
 }
 
 const scopeViolationContainer = Container.create();
+scopeViolationContainer.bind(IdSourceToken).toConstantValue(new SeededIdSource());
 scopeViolationContainer.bind(ScopedServiceToken).to(ScopedService).scoped();
 scopeViolationContainer.bind(SingletonConsumerToken).to(SingletonConsumer).singleton();
 

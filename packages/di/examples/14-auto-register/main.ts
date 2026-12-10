@@ -6,6 +6,8 @@
 import { Container, createAutoRegisterRegistry, inject, injectable, token } from "@codefast/di";
 import type { AutoRegisterRegistry } from "@codefast/di";
 
+import { ClockToken, SimulatedClock } from "#examples/support/clock";
+import type { Clock } from "#examples/support/clock";
 import { section } from "#examples/support/log";
 
 // ── Tokens ───────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -168,10 +170,13 @@ class UserManager implements UserService {
   }
 }
 
-@injectable([inject(OrderRepositoryToken), inject(UserServiceToken), inject(NotificationServiceToken)], {
-  autoRegister: applicationRegistry,
-  scope: "singleton",
-})
+@injectable(
+  [inject(OrderRepositoryToken), inject(UserServiceToken), inject(NotificationServiceToken), inject(ClockToken)],
+  {
+    autoRegister: applicationRegistry,
+    scope: "singleton",
+  },
+)
 class OrderProcessor implements OrderService {
   // The singleton holds the sequence, so ids stay unique even within one millisecond.
   #orderSeq = 0;
@@ -180,6 +185,7 @@ class OrderProcessor implements OrderService {
     private readonly orderRepository: OrderRepository,
     private readonly userService: UserService,
     private readonly notificationService: NotificationService,
+    private readonly clock: Clock,
   ) {}
 
   userOrders(userId: string): Array<{ id: string; userId: string; total: number }> {
@@ -191,7 +197,7 @@ class OrderProcessor implements OrderService {
     if (user === undefined) {
       throw new Error(`User ${userId} not found`);
     }
-    const order = { id: `ord-${Date.now()}-${(++this.#orderSeq).toString().padStart(4, "0")}`, userId, total };
+    const order = { id: `ord-${this.clock.now()}-${(++this.#orderSeq).toString().padStart(4, "0")}`, userId, total };
     this.orderRepository.save(order);
     this.notificationService.send(userId, `Order placed: $${total}`);
   }
@@ -218,11 +224,14 @@ class EmailNotificationService implements NotificationService {
 
 // ── Bootstrap ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+// #region bootstrap
 const container = Container.create();
 
 // Bind the stable infrastructure values that auto-register cannot produce
 // (these are plain values, not classes).
 container.bind(ConfigToken).to(AppConfig).singleton();
+// Order ids read this clock, so every run mints the same ids.
+container.bind(ClockToken).toConstantValue(new SimulatedClock());
 container.bind(LoggerToken).to(ConsoleLogger).singleton();
 container.bind(DatabaseToken).to(PostgresDatabase).singleton();
 
@@ -241,6 +250,7 @@ container.bind(OrderRepositoryToken).to(SqlOrderRepository).singleton();
 container.bind(UserServiceToken).to(UserManager).singleton();
 container.bind(OrderServiceToken).to(OrderProcessor).singleton();
 container.bind(NotificationServiceToken).to(EmailNotificationService).singleton();
+// #endregion
 
 // ── Usage ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

@@ -1,0 +1,43 @@
+---
+title: Inspection and graph
+description: Read a container's bindings and cache state, check what is bound, and render the dependency graph.
+apis:
+  - inspect
+  - lookupBindings
+  - generateDependencyGraph
+  - toDotGraph
+  - toCytoscapeGraph
+---
+
+## What it shows
+
+`inspect` returns a snapshot of a container: whether it has a parent, whether it is disposed, how many singletons are
+cached, and each own binding with its token name, kind, scope and slot. `lookupBindings` narrows that to one token.
+`has` answers whether a token, or a named slot of it, can be resolved, walking up to the parent; `hasOwn` looks only at
+the container itself, which the child container section makes visible.
+
+`generateDependencyGraph` turns the bindings into nodes and edges, with each edge labelled with the index of the
+constructor parameter it feeds. `toDotGraph` renders that graph as Graphviz DOT and `toCytoscapeGraph` as Cytoscape.js
+elements. A small startup audit uses `has` to report required tokens that nothing binds.
+
+## Run it
+
+From `packages/di`. The program resolves the services so their singletons are cached, then prints the snapshot, the
+existence checks, the DOT graph and a sample of the Cytoscape elements.
+
+<Example name="15-inspection-graph" region="snapshot" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Error handling"
+    description="The errors the container throws, their codes, and how to recover."
+    href="/examples/diagnostics/09-error-handling"
+  />
+  <Feature
+    title="Modules"
+    description="Module.create, imports, and loading modules into a container."
+    href="/examples/basics/04-modules"
+  />
+</FeatureGrid>

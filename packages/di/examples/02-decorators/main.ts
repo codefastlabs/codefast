@@ -63,6 +63,7 @@ class InMemoryCache implements Cache {
   }
 }
 
+// #region injectable
 // Multiple required dependencies
 @injectable([inject(Database), inject(CacheToken), injectOptional(LoggerToken)])
 class UserService {
@@ -97,6 +98,7 @@ container.bind(LoggerToken).toConstantValue({ log: (message) => console.log(mess
 container.bind(Database).toSelf().singleton();
 container.bind(CacheToken).to(InMemoryCache).singleton();
 container.bind(UserServiceToken).to(UserService);
+// #endregion
 
 // ── Usage ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

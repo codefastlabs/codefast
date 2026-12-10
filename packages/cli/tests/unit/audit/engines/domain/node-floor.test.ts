@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatNodeVersion, parseNodeFloor, parseNodeVersion, typesFitFloor } from "#audit/engines/domain/node-floor";
+import {
+  formatNodeVersion,
+  parseNodeFloor,
+  parseNodeRuntimePin,
+  parseNodeVersion,
+  typesFitFloor,
+} from "#audit/engines/domain/node-floor";
 
 describe("parseNodeFloor", () => {
   it("reads a >=X.Y.Z floor, with or without a space", () => {
@@ -10,6 +16,17 @@ describe("parseNodeFloor", () => {
 
   it.each(["^24.0.0", "24", ">=24", ">=24.0.0 <27", "*", "lts/*"])("refuses %s", (range) => {
     expect(parseNodeFloor(range)).toBeNull();
+  });
+});
+
+describe("parseNodeRuntimePin", () => {
+  it("reads an N.x line", () => {
+    expect(parseNodeRuntimePin("26.x")).toBe(26);
+    expect(parseNodeRuntimePin(" 24.x ")).toBe(24);
+  });
+
+  it.each([">=26.0.0", "^26.0.0", "26", "26.8.x", "26.X", "*"])("refuses %s", (range) => {
+    expect(parseNodeRuntimePin(range)).toBeNull();
   });
 });
 

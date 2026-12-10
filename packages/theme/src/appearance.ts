@@ -41,16 +41,14 @@ export function isAppearance(value: unknown): value is Appearance {
 }
 
 /**
- * Shape of the context value provided by AppearanceProvider.
+ * Appearance state that `useAppearance` returns.
  *
  * - `appearance` - Current appearance preference
  * - `colorScheme` - Color scheme actually applied (automatic resolved to light/dark)
  * - `setAppearance` - Async function to update the preference (triggers optimistic update)
  * - `isPending` - True while an appearance change is being persisted
- *
- * @since 0.5.0-canary.2
  */
-export type AppearanceContextValue = {
+export type AppearanceState = {
   readonly isPending: boolean;
   readonly colorScheme: ColorScheme;
   readonly setAppearance: (value: Appearance) => Promise<void>;

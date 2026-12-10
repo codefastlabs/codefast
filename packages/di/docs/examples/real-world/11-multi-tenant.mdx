@@ -1,0 +1,51 @@
+---
+title: Multi-tenant isolation
+description: One child container per tenant, with plan-specific services over shared root infrastructure.
+apis:
+  - createChild
+  - toConstantValue
+  - toDynamic
+  - scoped
+  - Module.createAsync
+---
+
+## What it shows
+
+The root container loads an async infrastructure module that holds the database pool, configuration, clock and id
+source; the pool is a singleton whose `onDeactivation` hook closes it. For each tenant, `createTenantContainer` opens a
+child of the root and binds the tenant's identity to it with `toConstantValue`. Every other tenant service is a
+`toDynamic` factory with `.scoped()` that reads that identity: the logger prefixes lines with the tenant and plan, the
+database wraps the shared pool with the tenant's schema, the cache namespaces keys by tenant, and the feature flags and
+rate limiter follow the plan. The user and invite services bind with `.to(...).scoped()` and inject only those tokens.
+
+The pool resolves once, asynchronously, before any tenant container exists, and is captured by the tenant factories as a
+plain value, so the tenant bindings stay synchronous. The free tenant's invite fails on its feature flag while the paid
+tenants succeed, and the isolation check shows that caches and services differ between tenants while a scoped service
+resolves to the same instance within one tenant. `await using` on the root closes the shared pool at the end.
+
+## Run it
+
+From `packages/di`. The program serves tenants on different plans, then compares instances across and within tenant
+containers.
+
+<Example name="11-multi-tenant" region="tenant-container" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Scopes"
+    description="The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs."
+    href="/examples/basics/03-scopes-and-child-containers"
+  />
+  <Feature
+    title="Per-request scope"
+    description="One child container per request, disposed with await using."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+  <Feature
+    title="Choosing a scope"
+    description="Singleton, scoped or transient: who owns each instance, and when it is torn down."
+    href="/guides/explanation/choosing-a-scope"
+  />
+</FeatureGrid>

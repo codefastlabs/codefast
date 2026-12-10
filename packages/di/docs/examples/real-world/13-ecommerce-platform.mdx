@@ -1,0 +1,52 @@
+---
+title: E-commerce platform
+description:
+  A multi-context shop backend that combines async modules, multi-bindings, lifecycle hooks and a request scope.
+apis:
+  - fromModulesAsync
+  - initializeAsync
+  - validate
+  - injectAll
+  - postConstruct
+---
+
+## What it shows
+
+Each bounded context — catalog, cart, orders, payments, users, notifications, analytics — is its own module, and a root
+module imports them. Infrastructure loads in a `Module.createAsync` module whose activation hooks connect the database
+and cache and whose deactivation hooks close them. Shipping carriers, payment gateways and notification channels are
+several named bindings on one token each; the services that use them take every implementation with `injectAll`, and the
+checkout orchestrator takes analytics with `injectOptional` so the integration can be left out.
+
+Bootstrap builds the root with `Container.fromModulesAsync`, then calls `initializeAsync()` so every singleton is
+created and its async `@postConstruct` hook has run before the first request, and `validate()` so a wiring mistake fails
+at startup. Each checkout request gets a child container that binds the caller's session and resolves the scoped
+orchestrator from it. At the end the program prints the size of the DOT dependency graph and an `inspect()` count of
+bindings by scope, then disposes the root through `await using`, which runs the `@preDestroy` hook and the deactivation
+hooks.
+
+## Run it
+
+From `packages/di`. The run serves concurrent checkouts for different users, searches the catalog, then shuts down.
+
+<Example name="13-ecommerce-platform" region="bootstrap" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Async lifecycle"
+    description="Async factories, activation and deactivation hooks, async modules and await using."
+    href="/examples/lifecycle/05-async-lifecycle"
+  />
+  <Feature
+    title="Constraints and multi-binding"
+    description="Several bindings per token, selected by name, tag or parent, or resolved all at once."
+    href="/examples/bindings/06-constraints-multi-binding"
+  />
+  <Feature
+    title="Per-request scope"
+    description="One child container per request, disposed with await using."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+</FeatureGrid>

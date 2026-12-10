@@ -1,0 +1,38 @@
+---
+title: Per-request scope
+description: One child container per request, opened with await using and validated at boot.
+apis:
+  - createChild
+  - await using
+  - scoped
+  - toConstantValue
+  - validate
+---
+
+## What it shows
+
+The handler opens a child of the root for each request, binds the request to it and resolves the order service from it.
+The block disposes the child when it exits, whether the handler returned or threw. The services that hold request state
+are declared once on the root with `.scoped()`.
+
+## Run it
+
+From `packages/di`. The program serves three requests, fails one on purpose, then shows `validate()` rejecting a
+singleton that captures request state.
+
+<Example name="22-per-request-scope" region="handle" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Scopes"
+    description="The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs."
+    href="/examples/basics/03-scopes-and-child-containers"
+  />
+  <Feature
+    title="Choosing a scope"
+    description="Singleton, scoped or transient: who owns each instance, and when it is torn down."
+    href="/guides/explanation/choosing-a-scope"
+  />
+</FeatureGrid>

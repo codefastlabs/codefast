@@ -1,0 +1,64 @@
+
+▸ ContainerSnapshot
+  hasParent: false
+  isDisposed: false
+  cachedSingletonCount: 5
+  ownBindings count: 6
+  · All bindings
+  inspection-graph:Logger kind=class      scope=singleton
+  inspection-graph:Config kind=constant   scope=singleton
+  inspection-graph:Cache kind=class      scope=singleton
+  inspection-graph:Database kind=class      scope=singleton
+  inspection-graph:UserService kind=class      scope=singleton
+  inspection-graph:Analytics kind=class      scope=singleton
+
+▸ lookupBindings for LoggerToken
+  kind=class, scope=singleton, id=1
+
+▸ has() / hasOwn()
+  has(LoggerToken): true
+  has(UnboundToken): false
+  hasOwn(LoggerToken): true
+  has(PluginToken, {name:'alpha'}): true
+  has(PluginToken, {name:'gamma'}): false
+
+▸ Child container inspection
+  child hasParent: true
+  child ownBindings count: 1
+  child.has(LoggerToken): true
+  child.hasOwn(LoggerToken): false
+  child.has(RequestScopedToken): true
+  child.hasOwn(RequestScopedToken): true
+
+▸ Dependency graph (DOT)
+Graph nodes: 8, edges: 6
+
+digraph DI {
+  rankdir=TB;
+  "1" [label="inspection-graph:Logger\n[class/singleton]"];
+  "2" [label="inspection-graph:Config\n[constant/singleton]"];
+  "3" [label="inspection-graph:Cache\n[class/singleton]"];
+  "4" [label="inspection-graph:Database\n[class/singleton]"];
+  "5" [label="inspection-graph:UserService\n[class/singleton]"];
+  "6" [label="inspection-graph:Analytics\n[class/singleton]"];
+  "7" [label="inspection-graph:Plugin\n[constant/singleton]"];
+  "8" [label="inspection-graph:Plugin\n[constant/singleton]"];
+  "3" -> "1" [label="[0]"];
+  "4" -> "1" [label="[0]"];
+  "4" -> "2" [label="[1]"];
+  "5" -> "4" [label="[0]"];
+  "5" -> "3" [label="[1]"];
+  "6" -> "1" [label="[0]"];
+}
+
+▸ Dependency graph (Cytoscape.js)
+Cytoscape nodes: 8, edges: 6
+
+Sample nodes:
+  id=1… label="inspection-graph:Logger" kind=class scope=singleton
+  id=2… label="inspection-graph:Config" kind=constant scope=singleton
+  id=3… label="inspection-graph:Cache" kind=class scope=singleton
+
+▸ Startup audit
+  ✓ All required tokens are bound
+Missing binding for token: inspection-graph:Unbound

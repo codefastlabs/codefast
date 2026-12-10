@@ -1,0 +1,41 @@
+---
+title: Async lifecycle
+description: Async factories, activation and deactivation hooks, an async module, and disposal with await using.
+apis:
+  - Module.createAsync
+  - toDynamicAsync
+  - onActivation
+  - onDeactivation
+  - Container.fromModulesAsync
+---
+
+## What it shows
+
+The configuration comes from an async module that awaits a simulated remote fetch before it binds anything. The database
+and the cache are built by async factories; each activation hook awaits the connection before the instance is handed
+out, and each deactivation hook closes it again.
+
+The container is opened with `await using`, so leaving `main` disposes it and runs the deactivation hooks in reverse
+order: the cache stops before the database disconnects. After `initializeAsync()` has built every singleton, two
+concurrent `resolveAsync` calls for the database return the same connected instance.
+
+## Run it
+
+From `packages/di`:
+
+<Example name="05-async-lifecycle" region="database" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Per-request scope"
+    description="The same await using disposal, applied to a child container per request."
+    href="/examples/lifecycle/22-per-request-scope"
+  />
+  <Feature
+    title="Web app"
+    description="Async infrastructure modules with lifecycle hooks, wired into a full application."
+    href="/examples/real-world/07-real-world-web-app"
+  />
+</FeatureGrid>

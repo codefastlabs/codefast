@@ -2,47 +2,93 @@ import { Button } from "@codefast/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
-import { SITES, siteHref } from "#site-config";
+import { BrandMark } from "#components/brand-mark";
+import { ExternalLinkLabel } from "#components/external-link-label";
+import { DAU_DESCRIPTION, DAU_URL, PACKAGE_ENTRIES, siteHref, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
+const ITEM_CLASS = "items-center gap-3";
+
+function Tile({ children, lang }: { readonly children: ReactNode; readonly lang?: string | undefined }): JSX.Element {
+  return (
+    <span
+      aria-hidden
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold text-muted-foreground ring-1 ring-foreground/10"
+      lang={lang}
+    >
+      {children}
+    </span>
+  );
+}
+
+function ItemText({ description, name }: { readonly description: ReactNode; readonly name: ReactNode }): JSX.Element {
+  return (
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="text-sm font-medium">{name}</span>
+      <span className="text-xs wrap-anywhere text-muted-foreground">{description}</span>
+    </span>
+  );
+}
+
 /**
- * The org bar's "Packages" menu: every package site, the current one checked.
+ * The org bar's "Packages" menu: the hub, every package site with its `package.json` description (the current one
+ * checked), and Dấu.
  */
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();
+  const hub = siteOrigin("hub");
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="text-muted-foreground" size="sm" variant="ghost">
+        <Button className="text-muted-foreground max-md:min-h-11" size="sm" variant="ghost">
           Packages
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" aria-label="Codefast packages" className="w-[min(24rem,calc(100vw-1rem))]">
-        <DropdownMenuLabel>Packages</DropdownMenuLabel>
-        {SITES.filter((site) => site.packageName !== undefined).map((site) => (
-          <DropdownMenuItem key={site.id} asChild>
-            <a
-              aria-current={site.id === config.id ? "page" : undefined}
-              className="flex items-start gap-3 py-2"
-              href={siteHref(site.id)}
-            >
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">{site.packageName}</span>
-                <span className="text-xs text-muted-foreground">{site.description}</span>
-              </span>
-              {site.id === config.id ? <CheckIcon aria-hidden className="mt-0.5" /> : null}
+      <DropdownMenuContent align="start" className="w-[calc(100vw-1rem)] md:w-96" collisionPadding={8}>
+        <DropdownMenuItem asChild className={ITEM_CLASS}>
+          <a href={hub}>
+            <BrandMark className="size-7 shrink-0" />
+            <ItemText description={new URL(hub).host} name="All packages" />
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Packages</DropdownMenuLabel>
+          {PACKAGE_ENTRIES.map((site) => (
+            <DropdownMenuItem key={site.id} asChild className={ITEM_CLASS}>
+              <a aria-current={site.id === config.id ? "page" : undefined} href={siteHref(site.id)}>
+                <Tile>{site.monogram}</Tile>
+                <ItemText description={site.description} name={site.name} />
+                {site.id === config.id ? <CheckIcon aria-hidden /> : null}
+              </a>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Apps</DropdownMenuLabel>
+          <DropdownMenuItem asChild className={ITEM_CLASS}>
+            <a href={DAU_URL}>
+              <Tile lang="vi">Đ</Tile>
+              <ItemText
+                description={`${DAU_DESCRIPTION} · ${new URL(DAU_URL).host}`}
+                name={<span lang="vi">Dấu</span>}
+              />
+              <ExternalLinkLabel />
             </a>
           </DropdownMenuItem>
-        ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

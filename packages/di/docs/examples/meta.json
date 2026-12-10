@@ -1,0 +1,4 @@
+{
+  "title": "Examples",
+  "pages": ["basics", "lifecycle", "bindings", "decorators", "diagnostics", "testing", "architecture", "real-world"]
+}

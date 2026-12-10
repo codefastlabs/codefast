@@ -23,11 +23,10 @@ Rules for working in this package; the repo-wide ones are in the root `CLAUDE.md
 
 ## Performance
 
-- A hot-path refactor is not free until measured: `pnpm di:bench` isolates every scenario; run at least three trials per
-  side against a baseline rebuilt on the same machine, and measure cold paths (construction, registration) too.
-- The method is in [`internal/benchmark-harness/GUIDE.md`](../../internal/benchmark-harness/GUIDE.md); results live only
-  in the generated [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md) — never in a source comment or
-  `ARCHITECTURE.md`.
+- A hot-path refactor is not free until measured: `pnpm --filter @benchmark/di bench ab <ids> --base <ref>` alternates
+  the two builds per round; read the ratio against its spread, and measure cold paths (the `boot` rows) too.
+- The method is in [`internal/bench/README.md`](../../internal/bench/README.md); results live only in the generated
+  [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md) — never in a source comment or `ARCHITECTURE.md`.
 
 ## Naming
 

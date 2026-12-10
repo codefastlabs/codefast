@@ -1,0 +1,43 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+
+import { NotFoundPage } from "#components/not-found-page";
+import { PACKAGE_ENTRIES } from "#site-config";
+import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
+}));
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("NotFoundPage", () => {
+  beforeEach(() => {
+    render(
+      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+        <NotFoundPage />
+      </TestSite>,
+    );
+  });
+
+  it("says which docs have no page and offers the overview and this site's search", () => {
+    expect(screen.getByText("The ui docs have no page here. Search them, or start from the overview.")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Go to the overview" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("button", { name: /^Search ui docs/ }).getAttribute("aria-keyshortcuts")).toBe("Control+K");
+  });
+
+  it("links every other package by short name", () => {
+    const others = screen.getByRole("navigation", { name: "Looking for another package?" });
+
+    expect(
+      within(others)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(PACKAGE_ENTRIES.filter((entry) => entry.id !== "ui").map((entry) => entry.name));
+    expect(within(others).getByRole("link", { name: "tv" }).getAttribute("href")).toBe(
+      "https://github.com/codefastlabs/codefast/tree/main/packages/tv",
+    );
+  });
+});

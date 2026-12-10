@@ -1,0 +1,44 @@
+---
+title: Testing patterns
+description: Ways to swap real services for stubs in tests, from a fresh container to child overrides and validate().
+apis:
+  - rebind
+  - createChild
+  - lookupBindings
+  - validate
+  - fromModules
+---
+
+## What it shows
+
+A small harness runs each pattern as a test against an order service whose dependencies are swapped for stubs. The first
+builds a fresh container per test and binds the stubs with `toConstantValue`, so no state is shared. The second loads
+the production module with `Container.fromModules` and replaces single bindings with `rebind()`, which drops every
+existing binding for the token before adding the new one; a factory helper packs the same steps into one call.
+
+The child-container pattern keeps one production container and gives each test a `createChild()` that shadows the tokens
+it stubs. The order service is bound again in the child, since the parent's singleton would take its dependencies from
+the parent; `lookupBindings` then confirms the parent still holds its real class binding. Two children of the same
+parent keep separate stubs. Last, `validate()` passes on the complete module and throws a `TokenNotBoundError` whose
+`path` leads from the singleton to the missing dependency when the graph is incomplete.
+
+## Run it
+
+From `packages/di`. The run prints one line per test and exits non-zero if any fails.
+
+<Example name="16-testing-patterns" region="child-override" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Scopes"
+    description="The singleton, transient and scoped lifetimes, and the child containers a scoped binding needs."
+    href="/examples/basics/03-scopes-and-child-containers"
+  />
+  <Feature
+    title="Error handling"
+    description="The errors the container throws and what they carry."
+    href="/examples/diagnostics/09-error-handling"
+  />
+</FeatureGrid>

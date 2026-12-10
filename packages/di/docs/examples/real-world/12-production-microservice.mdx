@@ -1,0 +1,45 @@
+---
+title: Production microservice
+description: A job service booted, health-checked and shut down gracefully through one container of async modules.
+apis:
+  - Container.fromModulesAsync
+  - initializeAsync
+  - onActivation
+  - onDeactivation
+  - validate
+---
+
+## What it shows
+
+Each piece of infrastructure lives in its own module: configuration, the database pool, the Redis client, the job queue
+and worker, metrics, health checks, the HTTP server and the job services. A module that imports an async module is async
+itself, and a factory that needs an async binding is a `toDynamicAsync` factory that calls `resolveAsync`. The worker
+and the HTTP server start in an `onActivation` hook and stop in an `onDeactivation` hook; the database and Redis
+bindings close their connections the same way.
+
+`bootstrap` builds the container from one app module with `Container.fromModulesAsync`, then calls `initializeAsync` so
+every singleton connects and starts before any traffic, and `validate` checks the scope rules. The program then sends
+requests through the mock server: a health check that runs each registered check, job submissions that the worker
+processes, and a status lookup. When `bootstrap` returns, `await using` disposes the container, and the deactivation
+hooks stop the server and the worker before closing Redis and the database.
+
+## Run it
+
+From `packages/di`. The program boots the service, simulates traffic, prints the metrics, then shuts down.
+
+<Example name="12-production-microservice" region="worker-module" />
+
+## Related
+
+<FeatureGrid>
+  <Feature
+    title="Async lifecycle"
+    description="Async factories, activation and deactivation hooks, and async modules."
+    href="/examples/lifecycle/05-async-lifecycle"
+  />
+  <Feature
+    title="Web app"
+    description="Async infrastructure modules, a scoped container per request and a middleware pipeline."
+    href="/examples/real-world/07-real-world-web-app"
+  />
+</FeatureGrid>

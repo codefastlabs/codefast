@@ -1,0 +1,171 @@
+# Decisions — `@internal/bench`
+
+## Charter
+
+**Problem.** Every `benchmarks/*` suite compares an `@codefast/*` package against upstream libraries. A comparison is
+only useful if anyone can re-run it in minutes, read its code in one sitting, and get a number they can trust: each
+library in its own idiom, drift spread evenly across the libraries, and the published figure re-readable from the
+repository.
+
+**Goals.**
+
+- A suite run is short enough to run before every hot-path change, not only before a release.
+- A scenario is declared once; a library supplies only its implementation of it.
+- Few concepts: scenario, library, round, result. Anything else has to earn its place with a decision here.
+- One file per run. The committed `results.json` is the published state, and `RESULTS.md` is rendered from it.
+- Two builds of the subject can be compared paired and alternating.
+
+**Non-goals.**
+
+- A history viewer. History is the git log of the committed `results.json`.
+- Per-scenario process isolation.
+- Tiers, feature matrices, within-library baselines, or validated prose notes.
+- A neutral verdict: the suites are first-party benchmarks, a re-runnable claim rather than an independent ruling.
+- Publishing to npm.
+
+## One subprocess per library per round
+
+**Status:** Accepted
+
+**Context.** Spawning one child per scenario per library multiplies the run's wall-clock by the scenario count, and it
+is the main reason a full pass is too slow to run routinely. Libraries still need their own process: their tsconfigs,
+decorator modes and heaps differ by construction.
+
+**Decision.** A run is a number of rounds. In each round the parent spawns one child per library, rotating which library
+starts, and each child measures every scenario it implements once, in an order shuffled from a seed the run records. A
+scenario's figure is the median over rounds.
+
+**Consequences.** Rows of one library share inline caches within a round, as they would in an application; the shuffle
+keeps that from favouring the same rows every round. Drift lands on every library equally because they alternate. A
+figure is only as stable as the number of rounds behind it, so the result records the round count.
+
+## A scenario is declared once
+
+**Status:** Accepted
+
+**Context.** Writing each row once per library spreads its id, batch factor and correctness check across many files, and
+lets them drift apart.
+
+**Decision.** A suite declares each scenario's id, group, batch factor, check and digest in one place. A library's child
+entry passes the harness a map from scenario id to a builder returning the timed function. A library that has no entry
+for a scenario reads `—` for it; there is no feature vocabulary.
+
+**Consequences.** Adding a competitor is one file of builders. A check failing on one library, or a digest differing
+from the subject's, drops that library's cell and the run reports it. Where libraries can share the scenario code itself
+(two implementations of one API), the builder takes the library as an argument.
+
+## Flags, not environment keys
+
+**Status:** Accepted
+
+**Context.** Configuration through `BENCH_*` environment keys needs a spec map, strict parsers, child stripping and a
+Turbo pass-through list.
+
+**Decision.** A run is configured by a subcommand (`check`, `ab`) and command-line flags (`--only`, `--library`,
+`--rounds`, `--quick`, `--save`, `--seed`, `--base`). The parent passes a child what it needs as arguments, the A/B
+redirect included.
+
+**Consequences.** Nothing has to be listed in `turbo.json`. Flags reach a suite as `pnpm <script> <flags>`; a `--` pnpm
+forwards is ignored wherever it was typed. A run's seed is printed and recorded, and `--seed` replays its scenario
+order.
+
+## The committed result is the published state
+
+**Status:** Accepted; `apps/web` drops its reader instead of moving to the new schema, by
+[The rebuilt suites replace the old ones](#the-rebuilt-suites-replace-the-old-ones).
+
+**Context.** A pipeline of committed baselines, notes, a facts file and a regenerated page makes accepting a new pass a
+multi-step chore, so it is done rarely.
+
+**Decision.** Every `bench` run writes one JSON file under the suite's git-ignored `bench-results/` and prints a console
+table. `--save` also writes the suite's committed `results.json` and renders `RESULTS.md` from it. Accepting a pass is
+committing those two files.
+
+**Consequences.** The diff of `results.json` in review is the change in the numbers. Any reader of the old results
+format, `apps/web`'s home page among them, moves to the new schema at cutover.
+
+## Correctness checks run without timing
+
+**Status:** Accepted
+
+**Context.** A ratio means nothing if one side did less work, and that has to be guarded in CI without paying for a
+benchmark run.
+
+**Decision.** A scenario may declare a digest of a call's output, which every library must produce identically, over as
+many calls as it takes to cover calls that differ. `check` runs every scenario's check and digest on every library,
+times nothing, and reports every failure and mismatch; it also fails when `RESULTS.md` is not the render of
+`results.json`. It replaces the separate parity and results lanes.
+
+**Consequences.** CI gets one cheap command per suite. A digest is the suite's to define, so it says what "the same
+output" means for that suite.
+
+## Paired A/B of two builds
+
+**Status:** Accepted
+
+**Context.** "Did my change make this faster?" compares two builds of the subject, and a cross-library ratio cannot
+answer it.
+
+**Decision.** `ab <ids> [--base <ref>]` builds the subject at the base ref and at the working tree, then runs the
+subject's child against each build, alternating which goes first, for the given rounds, and reports the ratio of medians
+with every round's ratio.
+
+**Consequences.** The working tree is never rewritten; the base build is extracted with `git archive` and cached per
+commit under the subject's own `node_modules/`, where it resolves its dependencies and tools as the working tree does.
+Only the subject itself differs between the sides: its workspace dependencies come from the current install on both.
+
+## The harness owns its timing loop
+
+**Status:** Accepted
+
+**Context.** [The timing-engine research note](../../docs/research/benchmark-timing-engine.md) found that neither
+tinybench nor mitata times every library on a scenario the same way: one times a single call per sample, the other picks
+its batch from a cold first call.
+
+**Decision.** The harness times with its own loop, from a loop compiled for each scenario alone. A child warms up every
+scenario before it samples any, so the state a row is timed in does not depend on the shuffled order it runs in. A
+sample is whole batches of the scenario's calls, as many as its warmup shows it needs to last a minimum duration, and
+sampling runs until both a minimum sample count and a time budget are reached. One loop serves sync and async calls, the
+latter awaiting each one. A cell's spread is the range of its rounds over their median; a ratio either of whose sides
+spreads past a threshold is marked as a direction, not a figure.
+
+**Consequences.** The loop is the harness's to keep correct across V8 and Node majors. A faster library takes more calls
+per sample than a slower one; every call still runs through the same loop, so a time per call compares. A scenario's
+batch is only the unit a sample repeats.
+
+## Built beside the suites it replaces
+
+**Status:** Accepted; carried out, except that `apps/web` drops its scoreboard instead of moving to the new schema and
+the tailwind-variants suite becomes `benchmarks/tv` rather than taking the old name, by
+[The rebuilt suites replace the old ones](#the-rebuilt-suites-replace-the-old-ones).
+
+**Context.** A rewrite needs the old harness running until the new one covers what it should, so the two can be read
+side by side.
+
+**Decision.** The new harness is `internal/bench` and the new suites are `benchmarks/di-next` and `benchmarks/tv-next`.
+At cutover the old harness, viewer and suites are deleted, the new suites take the old directory names, and `apps/web`
+and CI move to the new commands and schema in the same change.
+
+**Consequences.** Until cutover the repository carries both, and the old results stay the published ones.
+
+## The rebuilt suites replace the old ones
+
+**Status:** Accepted
+
+**Context.** The rebuilt suites cover what the old ones should, so carrying both only doubles the commands, the CI lanes
+and the docs a reader has to tell apart. A suite is named after its subject package, so the one measuring `@codefast/tv`
+is `tv`, as the one measuring `@codefast/di` is `di`.
+
+**Decision.** `internal/benchmark-harness`, `internal/benchmark-viewer` and the old suites are deleted.
+`benchmarks/di-next` becomes `benchmarks/di` (`@benchmark/di`) and `benchmarks/tv-next` becomes `benchmarks/tv`
+(`@benchmark/tv`), each keeping the package's changelog and version. A suite's `bench:check` script runs its
+`bench check`, the root `pnpm bench:check` runs every suite's, and CI runs that in place of the footprint, results and
+parity lanes. `apps/web`, which is to be retired, drops its home-page scoreboard instead of moving to this harness's
+schema, so nothing outside a suite reads its `results.json`.
+
+**Consequences.** The suites' committed results are the published ones. No lane budgets a subject's bundle any more;
+bringing one back is a decision of its own. A decision elsewhere that names a `-next` directory reads as its new name.
+
+## License
+
+Released under the [MIT License](../../LICENSE).

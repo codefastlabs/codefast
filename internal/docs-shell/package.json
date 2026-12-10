@@ -14,6 +14,7 @@
     "docs-shell-postbuild": "./dist/node/postbuild-cli.js"
   },
   "files": [
+    "client.d.ts",
     "dist",
     "src"
   ],
@@ -42,6 +43,27 @@
     }
   },
   "exports": {
+    "./api-anchors": {
+      "source": "./src/api-anchors.ts",
+      "types": "./dist/api-anchors.d.ts",
+      "import": "./dist/api-anchors.js"
+    },
+    "./api-loader": {
+      "source": "./src/api-loader.ts",
+      "types": "./dist/api-loader.d.ts",
+      "import": "./dist/api-loader.js"
+    },
+    "./brand": {
+      "source": "./src/brand.ts",
+      "types": "./dist/brand.d.ts",
+      "import": "./dist/brand.js"
+    },
+    "./client": "./client.d.ts",
+    "./code-styles": {
+      "source": "./src/code-styles.ts",
+      "types": "./dist/code-styles.d.ts",
+      "import": "./dist/code-styles.js"
+    },
     "./command-palette-store": {
       "source": "./src/command-palette-store.ts",
       "types": "./dist/command-palette-store.d.ts",
@@ -51,6 +73,26 @@
       "source": "./src/components/analytics.tsx",
       "types": "./dist/components/analytics.d.ts",
       "import": "./dist/components/analytics.js"
+    },
+    "./components/api/api-blocks": {
+      "source": "./src/components/api/api-blocks.tsx",
+      "types": "./dist/components/api/api-blocks.d.ts",
+      "import": "./dist/components/api/api-blocks.js"
+    },
+    "./components/api/api-index-page": {
+      "source": "./src/components/api/api-index-page.tsx",
+      "types": "./dist/components/api/api-index-page.d.ts",
+      "import": "./dist/components/api/api-index-page.js"
+    },
+    "./components/api/api-page": {
+      "source": "./src/components/api/api-page.tsx",
+      "types": "./dist/components/api/api-page.d.ts",
+      "import": "./dist/components/api/api-page.js"
+    },
+    "./components/api/api-symbol": {
+      "source": "./src/components/api/api-symbol.tsx",
+      "types": "./dist/components/api/api-symbol.d.ts",
+      "import": "./dist/components/api/api-symbol.js"
     },
     "./components/appearance-menu": {
       "source": "./src/components/appearance-menu.tsx",
@@ -77,6 +119,11 @@
       "types": "./dist/components/docs-breadcrumb.d.ts",
       "import": "./dist/components/docs-breadcrumb.js"
     },
+    "./components/docs-frame": {
+      "source": "./src/components/docs-frame.tsx",
+      "types": "./dist/components/docs-frame.d.ts",
+      "import": "./dist/components/docs-frame.js"
+    },
     "./components/docs-layout": {
       "source": "./src/components/docs-layout.tsx",
       "types": "./dist/components/docs-layout.d.ts",
@@ -102,6 +149,11 @@
       "types": "./dist/components/external-link-label.d.ts",
       "import": "./dist/components/external-link-label.js"
     },
+    "./components/filtered-index": {
+      "source": "./src/components/filtered-index.tsx",
+      "types": "./dist/components/filtered-index.d.ts",
+      "import": "./dist/components/filtered-index.js"
+    },
     "./components/github-icon": {
       "source": "./src/components/github-icon.tsx",
       "types": "./dist/components/github-icon.d.ts",
@@ -126,11 +178,6 @@
       "source": "./src/components/on-github.tsx",
       "types": "./dist/components/on-github.d.ts",
       "import": "./dist/components/on-github.js"
-    },
-    "./components/package-grid": {
-      "source": "./src/components/package-grid.tsx",
-      "types": "./dist/components/package-grid.d.ts",
-      "import": "./dist/components/package-grid.js"
     },
     "./components/package-switcher": {
       "source": "./src/components/package-switcher.tsx",
@@ -182,6 +229,16 @@
       "types": "./dist/head.d.ts",
       "import": "./dist/head.js"
     },
+    "./home-context": {
+      "source": "./src/home-context.ts",
+      "types": "./dist/home-context.d.ts",
+      "import": "./dist/home-context.js"
+    },
+    "./node/package-metadata": {
+      "source": "./src/node/package-metadata.ts",
+      "types": "./dist/node/package-metadata.d.ts",
+      "import": "./dist/node/package-metadata.js"
+    },
     "./node/postbuild": {
       "source": "./src/node/postbuild.ts",
       "types": "./dist/node/postbuild.d.ts",
@@ -197,10 +254,30 @@
       "types": "./dist/node/prerender.d.ts",
       "import": "./dist/node/prerender.js"
     },
+    "./node/site-sources": {
+      "source": "./src/node/site-sources.ts",
+      "types": "./dist/node/site-sources.d.ts",
+      "import": "./dist/node/site-sources.js"
+    },
     "./node/vite-config": {
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
+    },
+    "./package-facts": {
+      "source": "./src/package-facts.ts",
+      "types": "./dist/package-facts.d.ts",
+      "import": "./dist/package-facts.js"
+    },
+    "./package-ids": {
+      "source": "./src/package-ids.ts",
+      "types": "./dist/package-ids.d.ts",
+      "import": "./dist/package-ids.js"
+    },
+    "./page-kind": {
+      "source": "./src/page-kind.ts",
+      "types": "./dist/page-kind.d.ts",
+      "import": "./dist/page-kind.js"
     },
     "./page-loader": {
       "source": "./src/page-loader.ts",
@@ -248,6 +325,16 @@
       "import": "./dist/site-context.js"
     },
     "./styles.css": "./src/styles.css",
+    "./tags/baseline": {
+      "source": "./src/tags/baseline.tsx",
+      "types": "./dist/tags/baseline.d.ts",
+      "import": "./dist/tags/baseline.js"
+    },
+    "./tags/brand": {
+      "source": "./src/tags/brand.tsx",
+      "types": "./dist/tags/brand.d.ts",
+      "import": "./dist/tags/brand.js"
+    },
     "./tags/callout": {
       "source": "./src/tags/callout.tsx",
       "types": "./dist/tags/callout.d.ts",
@@ -273,6 +360,11 @@
       "types": "./dist/tags/copy-button.d.ts",
       "import": "./dist/tags/copy-button.js"
     },
+    "./tags/example": {
+      "source": "./src/tags/example.tsx",
+      "types": "./dist/tags/example.d.ts",
+      "import": "./dist/tags/example.js"
+    },
     "./tags/feature": {
       "source": "./src/tags/feature.tsx",
       "types": "./dist/tags/feature.d.ts",
@@ -283,6 +375,11 @@
       "types": "./dist/tags/feature-grid.d.ts",
       "import": "./dist/tags/feature-grid.js"
     },
+    "./tags/hero": {
+      "source": "./src/tags/hero.tsx",
+      "types": "./dist/tags/hero.d.ts",
+      "import": "./dist/tags/hero.js"
+    },
     "./tags/install-command": {
       "source": "./src/tags/install-command.tsx",
       "types": "./dist/tags/install-command.d.ts",
@@ -292,6 +389,46 @@
       "source": "./src/tags/mdx-components.tsx",
       "types": "./dist/tags/mdx-components.d.ts",
       "import": "./dist/tags/mdx-components.js"
+    },
+    "./tags/package-grid": {
+      "source": "./src/tags/package-grid.tsx",
+      "types": "./dist/tags/package-grid.d.ts",
+      "import": "./dist/tags/package-grid.js"
+    },
+    "./tags/package-map": {
+      "source": "./src/tags/package-map.tsx",
+      "types": "./dist/tags/package-map.d.ts",
+      "import": "./dist/tags/package-map.js"
+    },
+    "./tags/paths": {
+      "source": "./src/tags/paths.tsx",
+      "types": "./dist/tags/paths.d.ts",
+      "import": "./dist/tags/paths.js"
+    },
+    "./tags/promo": {
+      "source": "./src/tags/promo.tsx",
+      "types": "./dist/tags/promo.d.ts",
+      "import": "./dist/tags/promo.js"
+    },
+    "./tags/reference": {
+      "source": "./src/tags/reference.tsx",
+      "types": "./dist/tags/reference.d.ts",
+      "import": "./dist/tags/reference.js"
+    },
+    "./tags/releases": {
+      "source": "./src/tags/releases.tsx",
+      "types": "./dist/tags/releases.d.ts",
+      "import": "./dist/tags/releases.js"
+    },
+    "./tags/section": {
+      "source": "./src/tags/section.tsx",
+      "types": "./dist/tags/section.d.ts",
+      "import": "./dist/tags/section.js"
+    },
+    "./tags/section-index": {
+      "source": "./src/tags/section-index.tsx",
+      "types": "./dist/tags/section-index.d.ts",
+      "import": "./dist/tags/section-index.js"
     },
     "./tags/steps": {
       "source": "./src/tags/steps.tsx",
@@ -327,10 +464,12 @@
     "@codefast/tracking": "workspace:*",
     "@codefast/ui": "workspace:*",
     "@fontsource-variable/inter": "catalog:",
+    "@internal/docs-api": "workspace:*",
     "@internal/docs-content": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "github-slugger": "catalog:",
     "lucide-react": "catalog:",
     "nitro": "catalog:",
     "pagefind": "catalog:"

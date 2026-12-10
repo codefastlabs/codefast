@@ -16,7 +16,7 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 - One TypeScript, native TypeScript 7 (`tsc`), type-checks and builds everything; it is also every package's consumer
   floor ([SUPPORT.md](SUPPORT.md#typescript)), so a `typescript` major bump raises that floor in the same PR.
 - Libraries build with plain `tsc` (`tsconfig.build.json`) to per-file `dist/*.js` + `.d.ts`; Vite is only for browser
-  bundles (`apps/web`, the benchmark viewer's browser lane). `pnpm cli:exports:generate` writes `exports` from `dist/`.
+  bundles (`apps/web`). `pnpm cli:exports:generate` writes `exports` from `dist/`.
 - A build loads only its runtime's ambient types: `types: ["node"]` only where the code runs on Node, and explicit
   resource management only in `di` and `di-testing`; copy a build config from a package in the same lane.
 - `exactOptionalPropertyTypes` is on: an optional property that may receive `undefined` is typed `?: T | undefined`.
@@ -44,7 +44,7 @@ pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
 pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
-pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip and the bench checks
+pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip, bench, audits, exports
 ```
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
@@ -63,9 +63,10 @@ one category with `pnpm --filter <pkg> test:unit`, one file with
   declares `paths`, and no Vite or Vitest config sets `resolve.tsconfigPaths`.
 - The prefix is a bare `#`, never `#/`: the shipped `dist/` keeps it verbatim, and Node below 24.14 rejects `#/` →
   `pnpm cli:audit:publish`.
-- Each `#*` target lists `./src/*` first, then its extension candidates; `packages/*` tsconfigs set
-  `customConditions: ["source"]`; the `types` and `default` lanes are single `dist/` strings and never point at `src`;
-  never rename `source` to `development`, which bundlers enable in every consumer's dev build. Why each holds:
+- Each `#*` target lists `./src/*` first, then its extension candidates (a benchmark on Node's type stripping maps it to
+  `./src/*.ts` alone); `packages/*` tsconfigs set `customConditions: ["source"]`; the `types` and `default` lanes are
+  single `dist/` strings and never point at `src`; never rename `source` to `development`, which bundlers enable in
+  every consumer's dev build. Why each holds:
   [packages/typescript-config/DECISIONS.md](packages/typescript-config/DECISIONS.md).
 - Keep `import type` separate from value imports; React imports are named only, Zod is a namespace import
   (`import * as z from "zod"`) → `pnpm cli:audit:imports`.
@@ -85,17 +86,18 @@ matching rule explicitly when working from search output) and reload after `/com
   (`packages/{ui,tv,theme}/**`).
 - [.claude/rules/web.md](.claude/rules/web.md) — TanStack Start checks, prerendering and `*.server.*` boundary
   (`apps/web/**`).
-- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — Flat `src/`, A/B baseline discipline and generated
-  `RESULTS.md` (`benchmarks/**`).
+- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — The `internal/bench` method, `bench ab` discipline and
+  generated `RESULTS.md` (`benchmarks/**`).
 
 Workflow helpers in `.claude/`:
 
 - **Hooks** ([settings.json](.claude/settings.json)): `PostToolUse` formats edited files with `oxfmt`; `PreToolUse`
-  gates `git commit` on `codefast audit` and `codefast exports:generate --check`.
+  reminds a `git commit` that touches `packages/*/src/` of a changeset. The audits and the exports check gate nothing
+  locally: they run after a fresh build in `pnpm verify` and in CI.
 - **Agents** (`.claude/agents/`): read-only `auditor`, `researcher` (writes only `docs/research/`) plus lane specialists
   (`di-dev`, `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
-  `/bench-ab` (run controlled baseline comparisons), `/research` (run `researcher`).
+  `/bench-ab` (run a controlled `bench ab` comparison), `/research` (run `researcher`).
 
 ## Reasoning and verification discipline
 

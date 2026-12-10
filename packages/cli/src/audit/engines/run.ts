@@ -9,6 +9,7 @@ import {
   compareNodeVersions,
   formatNodeVersion,
   parseNodeFloor,
+  parseNodeRuntimePin,
   parseNodeVersion,
   typesFitFloor,
 } from "#audit/engines/domain/node-floor";
@@ -117,6 +118,15 @@ export function inspectEngines(
     if (range === undefined) {
       if (manifest.private !== true) {
         violations.push({ kind: "missing-floor", packageName });
+      }
+      continue;
+    }
+    const pin = manifest.private === true ? parseNodeRuntimePin(range) : null;
+    if (pin !== null) {
+      // A pin is where a deployed package runs, not a floor it promises; the root floor already judges its dependencies.
+      if (testedNewest !== null && testedNewest[0] !== pin) {
+        const nodeVersion = formatNodeVersion(testedNewest);
+        violations.push({ kind: "pin-off-node-version", packageName, pin: range.trim(), nodeVersion });
       }
       continue;
     }

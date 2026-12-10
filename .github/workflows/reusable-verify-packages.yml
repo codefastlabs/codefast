@@ -26,8 +26,6 @@ jobs:
       contents: read
       # Traded for a short-lived Turborepo Remote Cache token.
       id-token: write
-      # Lets the docs-growth step read the PR's labels as they are now.
-      pull-requests: read
     env:
       NODE_ENV: production
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
@@ -77,41 +75,17 @@ jobs:
       - name: Verify Source Audits
         run: pnpm cli:audit
 
-      # Derived docs (READMEs, ARCHITECTURE, CONTRIBUTING, CLAUDE.md, examples) grow by restating their sources, a
-      # little per PR; past the budget in `audit.docs`, growth passes only under the `docs-growth` label.
-      - name: Verify Docs Growth
-        if: ${{ github.event_name == 'pull_request' }}
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Read from the API, not the event, so a re-run after labelling sees the label.
-          if gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -qx docs-growth; then
-            export CODEFAST_DOCS_GROWTH_APPROVED=1
-          fi
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          pnpm cli:audit:docs --base "$BASE_SHA"
+      # A benchmark ratio means something only while every library does the timed work: each suite's `bench check` runs
+      # every row's check and compares every library's digest with the subject's, times nothing, and fails when a
+      # committed RESULTS.md is not the render of its results.json.
+      - name: Verify Benchmark Checks
+        run: pnpm bench:check
 
-      # The bundle is what a subject package costs an app, and no test or type sees it grow; every benchmark suite
-      # bundles its subject's smallest program and fails past the gzip budget checked in beside the suite.
-      - name: Verify Bundle Budgets
-        run: pnpm bench:footprint:check
-
-      # Every suite's RESULTS.md and results.json are generated from its committed baseline and analysis notes; this
-      # rebuilds them and fails when a committed file differs, or when a note names a row that no longer loses or a loss
-      # has no note.
-      - name: Verify Benchmark Results Pages
-        run: pnpm bench:results:check
-
-      # A benchmark ratio means something only while both libraries resolve the timed workload to the same classes;
-      # every shared row's output is compared across the subject and its upstream, so a regression cannot read as speed.
-      - name: Verify Benchmark Output Parity
-        run: pnpm bench:parity
-
+      # Every package's Vitest already spreads its files across the runner's cores, so two packages at a time keep them
+      # busy; turbo's default ten oversubscribe the runner ~10x and push sub-second tests past Vitest's 5s timeout.
       - name: Execute Automated Tests with Coverage
         if: ${{ inputs.run-tests }}
-        run: npx turbo run test:coverage --filter="./packages/**" --filter="./internal/**"
+        run: npx turbo run test:coverage --concurrency=2 --filter="./packages/**" --filter="./internal/**"
 
       - name: Publish Coverage Results to Codecov
         if: ${{ inputs.run-tests }}

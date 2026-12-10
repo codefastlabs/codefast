@@ -9,7 +9,7 @@ export default defineConfig({
 
   // ── Plugins & categories ───────────────────────────────────────────────────────────────────────────────────────────
   // Built-in plugins relevant to this monorepo: TypeScript libraries (di,
-  // tv, cli), React 19 UI packages (ui, theme, benchmark-viewer),
+  // tv, cli), React 19 UI packages (ui, theme),
   // the TanStack Start app (apps/web), and vitest test suites.
   plugins: ["import", "jsx-a11y", "node", "oxc", "promise", "react", "typescript", "unicorn", "vitest"],
   // Correctness only (oxlint's recommended default scope) — broader categories
@@ -85,11 +85,11 @@ export default defineConfig({
       },
     },
     {
-      // UI primitives, docs, and viewer components use intentional ARIA roles
+      // UI primitives and docs components use intentional ARIA roles
       // (role="group", role="progressbar", role="status", role="list") that have
       // no semantic-equivalent HTML tag in these contexts — e.g. role="progressbar"
       // on <svg>, role="group" on layout divs, role="status" live regions.
-      files: ["{apps/web,internal/benchmark-viewer,packages/ui}/src/**/*.{ts,tsx}"],
+      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off",
       },
@@ -100,16 +100,6 @@ export default defineConfig({
       files: ["packages/{di,tv}/src/**/*.ts"],
       rules: {
         "unicorn/no-new-array": "off",
-      },
-    },
-    {
-      // Command palette uses combobox + listbox ARIA roles (not native
-      // <select>/<datalist>/<dialog>). The input carries aria-expanded as part
-      // of the combobox pattern (textbox + popup).
-      files: ["internal/benchmark-viewer/src/app/components/palette.tsx"],
-      rules: {
-        "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
-        "jsx-a11y/role-supports-aria-props": "off",
       },
     },
   ],

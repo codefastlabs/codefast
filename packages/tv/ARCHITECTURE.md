@@ -229,10 +229,9 @@ two.
 ## Measuring a change
 
 Resolution is a hot path and layout-sensitive, so an edit under `resolve/`, or a reshape of `compileVariantPlan`, is a
-performance change judged by a paired A/B. The method is in
-[the benchmark guide](../../internal/benchmark-harness/GUIDE.md#comparing-two-builds-paired-alternating-best-of); the
-scenarios, the `bench:ab` driver and which rows answer which question are in
-[the suite's README](../../benchmarks/tailwind-variants/README.md#what-it-measures).
+performance change judged by a paired A/B, the suite's `bench ab <ids> --base <ref>`. The method is in
+[the harness README](../../internal/bench/README.md#how-a-figure-is-made); the scenarios and which rows answer which
+question are in [the suite's README](../../benchmarks/tv/README.md#what-it-measures).
 
 ## License
 

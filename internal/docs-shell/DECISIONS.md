@@ -103,9 +103,29 @@ directory, after a fetch of its entry file succeeds. A site not yet live is link
 
 **Consequences.** Marking a site live is one line in the directory, in the change that deploys it.
 
-## Demos hydrate with the page
+## Package sites deploy from CI, per release
 
 **Status:** Accepted
+
+**Context.** A package site documents one release: its pages, API reference and version badge come from that release.
+The sites were deployed by hand with the Vercel CLI, and Vercel's Git integration would deploy every push to `main`,
+ahead of any release.
+
+**Decision.** `.github/workflows/deploy-sites.yml` builds a package site and deploys it prebuilt to its Vercel project's
+production domain. The release workflow calls it after publishing, from `main`, for each stable package it published
+that has a site; a prerelease deploys nothing. A run by hand redeploys the sites it names, for a shell-only change: each
+takes its package's folder from the package's newest stable tag and everything else from the commit it runs on.
+Production builds set no `VITE_SITE_URL_*`, so links and search indexes use the production origins in the site
+directory. The projects keep no Git connection. The hub joins the workflow when it serves `codefastlabs.com`; until then
+it is a preview deployed by hand with its own origin overridden.
+
+**Consequences.** Nothing reaches a production domain between releases unless someone runs the workflow. The workflow
+needs a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID` variable in the repository. Pull requests get no Vercel
+preview; a preview is a CLI deploy with the `VITE_SITE_URL_*` overrides.
+
+## Demos hydrate with the page
+
+**Status:** Superseded by [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view)
 
 **Context.** The [docs sites architecture](../../docs/proposals/docs-sites-architecture.md) lets a below-the-fold demo
 defer its hydration with `<Hydrate when={visible()}>`, which is experimental, once it passes a test under the appearance
@@ -119,3 +139,151 @@ demos can be reconsidered.
 
 **Consequences.** Every demo's JavaScript runs at page load. Pages with many heavy demos would need either a fix
 upstream or an appearance provider whose context value never changes, with consumers subscribing to a store instead.
+
+## Demos hydrate when they scroll into view
+
+**Status:** Accepted
+
+**Context.** `@codefast/theme`'s provider now carries a store that never changes
+([decision](../../packages/theme/DECISIONS.md#the-context-carries-a-store-that-never-changes)), so nothing above a demo
+re-renders after hydration, whatever the visitor's color scheme.
+
+**Decision.** `ComponentPreview` wraps its demo in `<Hydrate split={false} when={visible()}>`. The route loader still
+loads the demo's chunk, so the prerendered HTML holds no pending boundary and there is nothing to split off; what waits
+is the demo's hydration. `tests/unit/tags/component-preview.test.tsx` checks that the server HTML stays, inert, until
+the demo scrolls into view, for a visitor who prefers either color scheme.
+
+**Consequences.** A page hydrates only the demos on screen; one below the fold stays static HTML until reached. The
+demos' JavaScript still loads with the page. `<Hydrate>` is experimental in `@tanstack/react-start`, so an upgrade
+re-runs that test.
+
+## A package site adds an API tab and examples by convention
+
+**Status:** Accepted; which files `<Example>` shows is superseded by
+[An example shows every code file in its folder](#an-example-shows-every-code-file-in-its-folder)
+
+**Context.** The di site needs an API reference generated from the package and runnable examples with their output,
+while a site renders only its package's `docs/` and data from the generator that owns it.
+
+**Decision.** `docsSiteConfig` looks beside `docs/`: a `docs/api.json` outline turns on the `docs-api` plugin, which
+reads the package's built `dist/*.d.ts` during the site build, and an `examples/` folder lets pages show
+`<Example name>`, which reads `main.ts` and the `output.txt` that `docs-capture` keeps checked. API pages are
+prerendered from the outline's slugs and checked by `postbuild` like authored pages. The reference JSON is never
+committed.
+
+**Consequences.** A site needs no option to opt in; adding `api.json` is enough. API pages have no Markdown twin and no
+page actions — their source is the declarations, not a file under `docs/` — and they are left out of `llms.txt`.
+
+## Deviations from the shared shell canvas for the di boards
+
+**Status:** Accepted
+
+**Context.** The "Shared shell" canvas draws the di home, API, example and index boards with content the site cannot
+render under its rules: hand-written counts, an interactive container, and output run at build.
+
+**Decision.** The site departs from the boards as follows.
+
+- **Home hero.** It shows a captured example region, not a dedicated `demos/checkout.ts`; the interactive "Ask the
+  container why" section is not built, since it would need a live container in the page.
+- **Captured output.** The caption reads "Captured from …", because output is captured and checked for drift in the
+  repository, not run during the site build.
+- **Walkthrough.** An example's README is a card linking GitHub inside the example block, with no heading of its own:
+  READMEs are never rendered on a site.
+- **Examples index.** It lists the example pages from their front matter in `meta.json` order, not all 22 examples from
+  their opening comments: only examples with a page are listed.
+- **API pages.** They carry no page actions (above); a symbol's static members get their own section rather than a
+  second table under the interface. Index pages (`/guides`, `/examples`) keep their page actions.
+- **Counts.** Descriptions never state a hand-kept count, such as the number of error classes.
+
+**Consequences.** Each item above is a known difference when the boards are compared with the site; a change to the
+boards that removes one should remove it here.
+
+## Further deviations from the di boards
+
+**Status:** Accepted
+
+**Context.** Comparing the deployed di site with the "Shared shell" boards part by part found four more differences
+where matching the board would be wrong or would cost more than it shows.
+
+**Decision.** The site departs from the boards as follows.
+
+- **Plain-text descriptions.** A page's lead and its index summary are its front matter `description`, which also feeds
+  the meta description, search and `llms.txt`, so they carry no inline code where the boards draw some.
+- **API overview source.** Its "Edit on GitHub" opens `docs/api.json`, the outline its rows and categories come from,
+  not the package's `src/index.ts`.
+- **Member order.** A members table lists the interface's own members in declaration order, then the inherited ones,
+  each marked with its base; the board interleaves them.
+- **Filter placeholder.** Every section index suggests the same API ("Title or API, like scoped"); the boards pick one
+  per index.
+
+**Consequences.** These join the [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) as
+known differences; a change to the boards that removes one should remove it here.
+
+## An example shows every code file in its folder
+
+**Status:** Accepted
+
+**Context.** Some examples keep their code in folders and leave `main.ts` a one-line call, so a page that shows only the
+entry shows almost none of the example. The "Example" board draws one file: a `main.ts` tab beside "Output" in one code
+block.
+
+**Decision.** `docs-capture` reads an example as its `.ts` files: `main.ts` first, then each folder's own files before
+its subfolders, by name. A region narrows only the entry. An example of one file keeps the board's `main.ts` tab; one of
+several names the tab "Code" and shows a file tree and the selected file's code in the same code block, opening on the
+entry. The tree takes a column of its own only when the block is at least 48rem wide; in a docs page's article column it
+sits above the code, so the code keeps the column's width. The caption, and what the copy button copies, follow the
+selected file.
+
+**Consequences.** Adding a file to an example adds it to its page with no change to the page. The tree is a departure
+from the board, which has no multi-file state; a board that draws one should replace this layout.
+
+## A home page is authored from layout tags over package facts
+
+**Status:** Accepted
+
+**Context.** The "HubHome", "HubBrand" and "DiHome" boards draw full-width home pages: a split hero, bordered sections,
+package cards, a dependency map, releases and a shared baseline. A page may take its copy only from its own `docs/`
+folder and its facts only from `package.json`, the changelog and release tags, so the shell cannot hard-code either.
+
+**Decision.** A home page is an MDX page made of layout tags: `Hero` (with `Action`, `LatestRelease` and one code
+child), `Section` (its first paragraph is the intro; a child tag may put an `intro` or a `headerEnd` in its header),
+`Paths`, `Reference`, `Requirements` and `Promo`. The package directory tags (`PackageGrid`, `PackageMap`,
+`ReleaseList`, `Baseline`) and the brand tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`, `TypeSpecimen`, `Downloads`)
+take no copy: they draw `virtual:docs-shell/packages`, which reads each package's `package.json`, the `**Breaking:**`
+marks of its current changelog entry and the date of its release tag. A package's group and whether it installs as a dev
+dependency live in `PACKAGE_SITES`. `HomePage` gives these tags the full-width home layout; `StandalonePage` (the hub's
+`/brand`) gives them a narrower page layout.
+
+**Consequences.** A release, a new package or a raised floor changes the hub with no edit to its pages. The data tags
+have no Markdown form, so `llms.txt` and "Copy page" carry the sections' headings and copy but not the drawn data.
+
+## Deviations from the hub and di home boards
+
+**Status:** Accepted
+
+**Context.** Comparing the hub, brand and di home pages with their boards found differences where the board carries
+hand-kept text or facts no source in the repository holds.
+
+**Decision.** The sites depart from the boards as follows.
+
+- **No counts or ranges in headings.** The hub's title does not count the packages, and its baseline section is "One
+  baseline", not "One 0.x baseline"; the version line is a baseline cell read from the packages' majors.
+- **Package map.** A box shows the package's version, not a hand-written role; the tooling strip names the tooling
+  packages without describing what each does.
+- **Package cards.** A package without a live site links to its folder on GitHub ("Package on GitHub").
+- **Releases.** The intro is computed from the newest release tag; the "Breaking" badge comes from the changelog.
+- **Requirements.** The di hero names the Node.js and TypeScript floors only; no `package.json` field holds browser
+  floors.
+- **di home.** It links no di-testing site, which is not live; "What it asks of you" states no figures; the hero example
+  is a region of `01-basic-tokens`, as the
+  [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) already record. Feature descriptions
+  may write inline code with backticks.
+- **Brand page.** Mark notes are a list with the title above its text; theme tokens show the `oklch()` values of
+  `@codefast/ui`'s sky theme, not palette names; a download's format is read from its file extension, so no size or
+  scale is named; the copy states no ratios, opacities or pixel sizes. Its assets are copies of `apps/web`'s until that
+  app is removed.
+- **Hub tabs.** The header lists Home and Brand; Privacy stays in the footer, which also links Brand.
+- **ui home.** Its install command and preview are wrapped in `Hero`, so every package home opens the same way.
+
+**Consequences.** Each item above is a known difference when the boards are compared with the sites; a change to the
+boards that removes one should remove it here.

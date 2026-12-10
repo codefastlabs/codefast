@@ -1,0 +1,33 @@
+
+▸ 1. Accessor injection via resolve()
+  email → [2026-08-01T09:00:00Z] deploy finished
+  sms   → deploy finished
+  clock accessor: 2026-08-01T09:00:00Z
+
+▸ 2. Who sees a context
+  at module scope: undefined
+  Stopwatch (constructor only): false
+  Notifier (accessor injection): true
+  Notifier during @postConstruct: false
+
+▸ 3. new Notifier() with no context
+  code: MISSING_CONTAINER_CONTEXT
+  className: Notifier
+  accessorName: clock
+  message: Class 'Notifier' has an @inject accessor 'clock' but was constructed outside a container context. Resolve it via container.resolve(Notifier), or open a synchronous context with runWithContainer() (the context does not survive an await).
+
+▸ 4. runWithContainer() bridge
+  email → [2026-08-01T09:00:00Z] built outside the container
+  sms   → built outside the container
+  @postConstruct ran: false
+
+▸ 5. Nested contexts
+  outer is root: true
+  inner is child: true
+  child resolves: req-42
+  restored to root: true
+  after the block: undefined
+
+▸ 6. Guarded ambient lookup
+  outside any context: no-request
+  inside the request: req-42

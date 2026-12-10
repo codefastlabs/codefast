@@ -1,0 +1,11 @@
+{
+  "extends": "@codefast/typescript-config/library.json",
+  "compilerOptions": {
+    // `outDir` sits here, not only in tsconfig.build.json: knip derives its dist → src mapping from this file.
+    "outDir": "./dist",
+    "customConditions": ["source"],
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist", ".turbo"]
+}
