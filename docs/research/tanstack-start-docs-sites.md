@@ -4,7 +4,7 @@ How should the rebuilt docs sites — the `codefastlabs.com` hub plus one subdom
 TanStack Start + TanStack Router (decided by the owner), hosted on Vercel, and deployed per package release from that
 release's git tag?
 
-**Status:** Adopt (reviewed 2026-12-08) — one thin Start app per site over a shared `internal/` shell package, every
+**Status:** Adopt (reviewed 2026-12-10) — one thin Start app per site over a shared `internal/` shell package, every
 page statically prerendered with the Nitro `vercel` preset, each page loaded as its own chunk that the route loader
 resolves, and each site deployed by the release workflow from its package's stable tag.
 
@@ -21,25 +21,27 @@ resolves, and each site deployed by the release workflow from its package's stab
   ([mdx-docs-on-tanstack-start.md](mdx-docs-on-tanstack-start.md)) [measured].
 - Five open upstream bugs shape the config: duplicate `<link rel="canonical">` from parent and child `head()`, `#hash`
   and `?query` links crawled as pages and listed in the sitemap, `?query` pages written over the plain page's file,
-  `retryCount` that never retries, and misses on Vercel always invoking the server function [measured] [source] [docs:
-  issues]. Each has a workaround below.
+  `retryCount` that drops a failed page instead of retrying it, and misses on Vercel always invoking the server function
+  [measured] [source] [docs: issues]. Each has a workaround below. A failed page also never fails the build through
+  Start itself: it surfaces only as an unhandled rejection, so the build confirms every page through
+  `prerender.onSuccess` [source] [measured].
 
 ## Versions verified
 
-| Package                  | Catalog pin                   | Installed in repo | Latest on npm |
-| ------------------------ | ----------------------------- | ----------------- | ------------- |
-| `@tanstack/react-start`  | `^1.170.0` (lockfile 1.170.0) | 1.170.0           | 1.170.1       |
-| `@tanstack/react-router` | `^1.170.46`                   | 1.170.46          | 1.171.0       |
-| `nitro`                  | catalog                       | 3.0.261029-rc     | 3.0.261103-rc |
-| `vite`                   | `^8.4.0`                      | 8.4.1             | 8.4.1         |
-| `typescript`             | `^7.0.2`                      | 7.0.2             | 7.0.2         |
-| `react`                  | `^19.3.1`                     | 19.3.1            | 19.3.1        |
-| `zod`                    | `^4.6.7`                      | —                 | 4.6.7         |
+| Package                  | Catalog pin     | Installed in repo | Latest on npm |
+| ------------------------ | --------------- | ----------------- | ------------- |
+| `@tanstack/react-start`  | `^1.170.1`      | 1.170.1           | 1.170.1       |
+| `@tanstack/react-router` | `^1.171.0`      | 1.171.0           | 1.171.0       |
+| `nitro`                  | `3.0.261103-rc` | 3.0.261103-rc     | 3.0.261103-rc |
+| `vite`                   | `^8.4.0`        | 8.4.1             | 8.4.1         |
+| `typescript`             | `^7.0.2`        | 7.0.2             | 7.0.2         |
+| `react`                  | `^19.3.1`       | 19.3.1            | 19.3.1        |
+| `zod`                    | `^4.6.7`        | —                 | 4.6.7         |
 
-The repo's installed Start matches its lockfile (`apps/web/node_modules/@tanstack/react-start` resolves to 1.170.0)
-[measured]. Source claims below were read from a scratch install of the latest versions: `@tanstack/start-plugin-core`
-1.173.1, `@tanstack/router-core` 1.172.0, `@tanstack/router-plugin` 1.170.1 [measured]. Start 1.170.1 peers
-`vite >=8.0.0`, `react >=18 || >=19` and declares `engines.node >=22.12.0` [source].
+`apps/di/node_modules/@tanstack/react-start` resolves to 1.170.1, which links `@tanstack/start-plugin-core` 1.173.1
+[measured: `readlink -f`]. The prerender, queue and post-build claims below were read from that installed copy; the
+Router claims from a scratch install of `@tanstack/router-core` 1.172.0 and `@tanstack/router-plugin` 1.170.1
+[measured]. Start 1.170.1 peers `vite >=8.0.0`, `react >=18 || >=19` and declares `engines.node >=22.12.0` [source].
 
 ## Rendering mode per page type
 
@@ -49,7 +51,9 @@ TanStack Start offers four modes [docs]:
   `tanstackStart({ prerender: { enabled, crawlLinks, filter, concurrency, failOnError, autoStaticPathsDiscovery, retryCount, retryDelay, maxRedirects, onSuccess, headers }, pages: [{ path, prerender, sitemap }] })`.
   Static routes are discovered automatically; `$param` routes, pathless `_layout` routes and routes without a component
   (server routes) are not, so they must be linked from a crawled page or listed in `pages` [docs] [source]. Prerendering
-  turns itself on when any `pages` entry enables it [source: `post-build.js`].
+  turns itself on when any `pages` entry enables it, unless `prerender.enabled` is set [source: `post-build.js`]. Start
+  writes its own `sitemap.xml` only when the config has a `sitemap` key, whose `enabled` then defaults to `true`
+  [source: `post-build.js`, `schema.js`].
 - **ISR** — Start has no ISR mechanism of its own: it is `Cache-Control` (`s-maxage`, `stale-while-revalidate`) set from
   a route's `headers()` on a server-rendered response, honoured by the CDN [docs]. Nitro's Vercel docs warn that a
   prerendered file is served before the ISR function runs, so `isr` and `prerender` on the same route never combine
@@ -193,19 +197,44 @@ boundary.
 
 ## Known issues that shape the config
 
-| Issue                                                                                                                  | Evidence                                                     | Workaround                                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Child `head().links` cannot override the parent's; two canonicals ship (#6719)                                         | [measured] both `<link rel="canonical">` in the HTML         | Set `canonical` only in leaf routes, never in `__root`                                                                      |
-| `/#x` and `?q=` links become crawl targets and sitemap entries; `filter` does not remove them from the sitemap (#8516) | [measured] [source: pages pushed before `filter`]            | `filter: ({ path }) => !/[?#]/.test(path)`, and generate `sitemap.xml` from the content list with `sitemap.enabled: false`  |
-| A `?query` page is written to the same file as the plain page (`split(/[?#]/)`)                                        | [source: `prerender.js`] [measured: both fetched]            | Never page or prerender by search param; any paged list takes a path param                                                  |
-| `retryCount` never retries; a failed page can exit 0 (#8120)                                                           | [source: `seen` check, un-awaited `queue.add`] [docs: issue] | `retryCount: 0`; a post-build check that every expected path has an `index.html`                                            |
-| Misses invoke `/__server` on Vercel (Nitro #5195)                                                                      | [measured: `config.json`] [docs: issue]                      | Accept, or `vercel-static` with the trade-offs above                                                                        |
-| `<Hydrate>` loses server HTML when a context above it changes before the gate opens (#8778)                            | [docs: issue]                                                | Test with the appearance provider, whose `useSyncExternalStore` value can change after hydration [source: `packages/theme`] |
-| `prerender` resolves against `process.cwd()` (#8825)                                                                   | [docs: issue]                                                | Build from the app directory                                                                                                |
-| pnpm symlinked layout: `createServerFn is not a function` in one Drizzle-shaped graph (#8139)                          | [docs: issue]                                                | Smoke-test the built function in CI                                                                                         |
-| Vite 8.4 `server.fs.allow: []` empties dev route CSS (#9000)                                                           | [docs: issue]                                                | Keep the default `allow` list                                                                                               |
-| TS7 needs `Register` augmented in both `router-core` and `react-router` for server request context (#8186)             | [docs: issue]                                                | Only if a typed request context is used                                                                                     |
-| Nitro `vercel` preset + prerender crash (#6562)                                                                        | [measured: does not reproduce on nitro 3.0.261103-rc]        | None needed                                                                                                                 |
+| Issue                                                                                                                                                      | Evidence                                                 | Workaround                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Child `head().links` cannot override the parent's; two canonicals ship (#6719)                                                                             | [measured] both `<link rel="canonical">` in the HTML     | Set `canonical` only in leaf routes, never in `__root`                                                                                                   |
+| `/#x` and `?q=` links become crawl targets and sitemap entries; `filter` does not remove them from the sitemap (#8516)                                     | [measured] [source: pages pushed before `filter`]        | `filter: ({ path }) => !/[?#]/.test(path)`, or list pages with `crawlLinks: false`; omit the `sitemap` key and generate `sitemap.xml` from the page list |
+| A `?query` page is written to the same file as the plain page (`split(/[?#]/)`)                                                                            | [source: `prerender.js`] [measured: both fetched]        | Never page or prerender by search param; any paged list takes a path param                                                                               |
+| `retryCount` never retries: the retry re-adds the page through the `seen` check, which drops it, so the failure is swallowed and the build exits 0 (#8120) | [source: `prerender.js`] [measured: probe] [docs: issue] | Leave `retryCount` at its default 0 and `failOnError` on; see [A failed page and the exit code](#a-failed-page-and-the-exit-code)                        |
+| Misses invoke `/__server` on Vercel (Nitro #5195)                                                                                                          | [measured: `config.json`] [docs: issue]                  | Accept, or `vercel-static` with the trade-offs above                                                                                                     |
+| `<Hydrate>` loses server HTML when a context above it changes before the gate opens (#8778)                                                                | [docs: issue]                                            | Test with the appearance provider, whose `useSyncExternalStore` value can change after hydration [source: `packages/theme`]                              |
+| `prerender` resolves against `process.cwd()` (#8825)                                                                                                       | [docs: issue]                                            | Build from the app directory                                                                                                                             |
+| pnpm symlinked layout: `createServerFn is not a function` in one Drizzle-shaped graph (#8139)                                                              | [docs: issue]                                            | Smoke-test the built function in CI                                                                                                                      |
+| Vite 8.4 `server.fs.allow: []` empties dev route CSS (#9000)                                                                                               | [docs: issue]                                            | Keep the default `allow` list                                                                                                                            |
+| TS7 needs `Register` augmented in both `router-core` and `react-router` for server request context (#8186)                                                 | [docs: issue]                                            | Only if a typed request context is used                                                                                                                  |
+| Nitro `vercel` preset + prerender crash (#6562)                                                                                                            | [measured: does not reproduce on nitro 3.0.261103-rc]    | None needed                                                                                                                                              |
+
+### A failed page and the exit code
+
+- **Retries swallow the error.** With `retryCount > 0`, a failed page logs `Encountered error, retrying`, waits
+  `retryDelay`, then calls `addCrawlPageTask(page)`, which returns at once because the path is already in `seen`; the
+  task does not throw, so the page is never requested again and never written [source: `prerender.js`]. A probe calling
+  the installed `prerender()` with a stub handler and `retryCount: 2` requested each failing path once, wrote only `/`,
+  and exited 0 [measured]. `failOnError: false` drops a failed page the same way [source].
+- **Without retries, the error escapes Start.** The task throws inside the promise `queue.add` returns, which
+  `prerenderPages` never awaits; `queue.start()` resolves when the queue settles and never rejects, so `prerender()`
+  resolves and its `try`/`catch` never sees the error [source: `prerender.js`, `queue.js`]. The error reaches Node only
+  as an unhandled rejection. Under Node's default, that kills the process: the same probe exited 1 [measured], as did
+  `npx vite build` in `apps/di` (vercel preset) with a nonexistent `/__probe-missing` added to `pages`
+  (`Error: Failed to fetch /__probe-missing`) [measured]. With any `unhandledRejection` listener installed, the probe
+  logged both failures and exited 0 [measured].
+- **A Nitro preset can install that listener.** Start prerenders against `vite.preview`, and Nitro's preview plugin
+  loads the built server entry in the build process (`startPreview` → srvx `loadServerEntry` → `import()`); the
+  `node-server`, `node-cluster`, `bun` and `deno` entries call `trapUnhandledErrors()` at module scope, which logs
+  `[unhandledRejection]` instead of crashing, and the `vercel` entry does not [source]. So under those presets a failed
+  page would log and the build exit 0 [inference: not built end to end].
+- **Mitigation.** Leave `retryCount` at 0 and `failOnError` on, record each page `prerender.onSuccess({ page, html })`
+  reports (it is called after the file is written), and fail a later `buildApp` plugin (`order: "post"`,
+  `enforce: "post"`, after Start's post-build plugin) when a listed page did not report [source: `schema.js`,
+  `vite/plugins.js`]. The repo does this:
+  [The site build finishes inside Vite](../../internal/docs-shell/DECISIONS.md#the-site-build-finishes-inside-vite).
 
 ## Open questions for the owner
 
@@ -230,11 +259,17 @@ boundary.
   `navigation` (each `.md`).
 - TanStack Markdown docs: `https://tanstack.com/markdown/latest/docs/core-concepts/syntax-profile.md`,
   `guides/docs-preset.md` (`@tanstack/markdown` 1.2.1).
-- Source read from a scratch npm install: `@tanstack/start-plugin-core` 1.173.1 (`dist/esm/` files `schema.js`,
-  `prerender.js`, `post-build.js`, `build-sitemap.js`, `queue.js`, and `vite/prerender.js`), `@tanstack/react-start`
-  1.170.1 (`package.json`, `dist/esm/index.d.ts`), `@tanstack/router-core` 1.172.0 (`router.d.ts`, `rewrite.d.ts`),
-  `@tanstack/start-client-core` (`createServerFn.d.ts`), `nitro` 3.0.261103-rc (`dist/_presets.mjs`),
-  `@content-collections/core` 0.15.5 and `@content-collections/vite` 0.3.2, `fumadocs-core` 16.20.0, `typescript` 7.0.2.
+- Source read from the repo's install (2026-12-10): `@tanstack/start-plugin-core` 1.173.1 under
+  `node_modules/.pnpm/@tanstack+start-plugin-core@1.173.1_…/`, `dist/esm/` files `schema.js`, `prerender.js`,
+  `queue.js`, `post-build.js`, `vite/plugins.js`, `vite/post-server-build.js` and `vite/prerender.js`; `nitro`
+  3.0.261103-rc (`dist/vite.mjs`, `dist/_chunks/nitro3.mjs`, `dist/runtime/internal/error/hooks.mjs`,
+  `dist/presets/node/runtime/node-server.mjs`, `dist/presets/vercel/runtime/vercel.node.mjs`) and its `srvx` 1.0.8
+  (`dist/loader.mjs`).
+- Source read from a scratch npm install (2026-12-08): `build-sitemap.js` from `@tanstack/start-plugin-core` 1.173.1,
+  `@tanstack/react-start` 1.170.1 (`package.json`, `dist/esm/index.d.ts`), `@tanstack/router-core` 1.172.0
+  (`router.d.ts`, `rewrite.d.ts`), `@tanstack/start-client-core` (`createServerFn.d.ts`), `nitro` 3.0.261103-rc
+  (`dist/_presets.mjs`), `@content-collections/core` 0.15.5 and `@content-collections/vite` 0.3.2, `fumadocs-core`
+  16.20.0, `typescript` 7.0.2.
 - Nitro Vercel provider: `https://nitro.build/deploy/providers/vercel` (nitrojs/nitro main at `a8929855`).
 - Vercel: `https://vercel.com/docs/frameworks/full-stack/tanstack-start` (page `last_updated` 2026-11-14),
   `https://vercel.com/docs/monorepos`, `https://vercel.com/docs/project-configuration/git-configuration`,
@@ -244,8 +279,8 @@ boundary.
   `de546fad` (the site returned a bot checkpoint). Fumadocs:
   `https://fumadocs.dev/docs/tanstack-start/manual-installation`, `/docs/mdx/vite`, `/docs/headless/search/orama`. Vite:
   `https://vite.dev/guide/features#glob-import` (8.4.1).
-- Issues (open, read 2026-12-08): TanStack/router #6562, #6719, #6787, #7580, #7630, #8031, #8120, #8139, #8186, #8514,
-  #8516, #8778, #8825, #9000; nitrojs/nitro #5195.
+- Issues (open, read 2026-12-08): TanStack/router #6562, #6719, #6787, #7580, #7630, #8031, #8139, #8186, #8514, #8516,
+  #8778, #8825, #9000; nitrojs/nitro #5195. TanStack/router #8120 still open by `gh issue view` (read 2026-12-10).
 - Repo: `pnpm-workspace.yaml` catalog, `pnpm-lock.yaml`, `.changeset/config.json`, `.github/workflows/release.yml`,
   `git tag`, `packages/theme/src/appearance-provider.tsx`, all at `8a1441ef5`.
 - Measured in a scratch directory outside the repo, Node 26.14.0: a minimal Start app (`__root`, index with `<Hydrate>`,
@@ -253,6 +288,10 @@ boundary.
   and `NITRO_PRESET=vercel-static npx vite build`, inspected with `find`, `grep` and `cat .vercel/output/config.json`;
   type-checked with `npx tsc -p .` (7.0.2). Not run: a real Vercel deployment, client-side navigation in a browser,
   `staticFunctionMiddleware`, or a `<Hydrate>` boundary under `@codefast/theme`.
+- Measured 2026-12-10, Node 26.14.0: a scratch script importing the installed `prerender.js` with a stub handler (`/`
+  ok, `/flaky` failing once, `/missing` always failing; `crawlLinks: false`), run as `node probe.mjs` with `retryCount`
+  0 and 2 and with an `unhandledRejection` listener, exit codes from `$?`. The `apps/di` build with `/__probe-missing`
+  was run by the requesting session, not re-run here. Not run: a build under Nitro's `node-server` preset.
 
 ## Revisit when
 
