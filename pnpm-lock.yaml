@@ -408,8 +408,8 @@ catalogs:
       specifier: ^7.93.0
       version: 7.93.0
     react-resizable-panels:
-      specifier: ^4.27.0
-      version: 4.27.0
+      specifier: ^4.27.1
+      version: 4.27.2
     recharts:
       specifier: ^3.11.3
       version: 3.11.3
@@ -1553,7 +1553,7 @@ importers:
         version: 7.93.0(@types/react@19.3.3)(react@19.3.1)
       react-resizable-panels:
         specifier: 'catalog:'
-        version: 4.27.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 4.27.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       recharts:
         specifier: 'catalog:'
         version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.0)(react@19.3.1)(redux@5.0.1)
@@ -6399,8 +6399,8 @@ packages:
       '@types/react':
         optional: true
 
-  react-resizable-panels@4.27.0:
-    resolution: {integrity: sha512-Vx1iV27gJ3P0yYTJPWMlrVw/k8DUGKGossvM+igzfr5Hia4zeVHoC9EalqU/v+BCmFYBxmIdDXbp6W84HX1q3w==}
+  react-resizable-panels@4.27.2:
+    resolution: {integrity: sha512-WpkTZZsBCbQxi9/gkBoKgb7QmJO6g4AYGyzm0b45DI0/zQmfinejFy7vIbPZmaDLUmcwRCPfPOQ+Lj869SNTng==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -11989,7 +11989,7 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.3
 
-  react-resizable-panels@4.27.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-resizable-panels@4.27.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
