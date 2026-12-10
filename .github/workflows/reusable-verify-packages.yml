@@ -56,7 +56,7 @@ jobs:
       - name: Verify Generated Package Exports
         run: pnpm cli:exports:generate --check
 
-      # `lint` and `format:check` are root-workspace tasks in turbo.json (`//#lint`, `//#format:check`),
+      # `lint` and `format:check` are root-workspace tasks in turbo.jsonc (`//#lint`, `//#format:check`),
       # so a `--filter="./packages/**"` drops both without failing — this step once ran neither, and
       # a file committed unformatted stayed green. Both root scripts already scan the whole repo, and
       # calling them directly cannot silently resolve to zero tasks. Only `check-types` is per-package.

@@ -54,8 +54,6 @@ export default defineConfig({
     fsModuleCache: false,
     globals: true,
     include: ["tests/{unit,integration,e2e,types}/**/*.test.ts"],
-    /** Empty test tree is valid during refactors; `verify` must not fail. */
-    passWithNoTests: true,
     pool: "threads",
   },
 });

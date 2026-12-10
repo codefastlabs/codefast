@@ -15,8 +15,6 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"],
       reportsDirectory: "./coverage",
     },
-    /** Empty test tree is valid during refactors; `verify` must not fail. */
-    passWithNoTests: true,
     projects: [
       {
         // Standard decorators for the home page's live `@codefast/di` demos, as the app build compiles them.
