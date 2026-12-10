@@ -80,7 +80,6 @@ Vitest runs a single **unit** project under jsdom that covers `tests/unit/**`, `
 ```bash
 pnpm --filter @apps/web test:unit          # tests/unit
 pnpm --filter @apps/web test:integration   # tests/integration
-pnpm --filter @apps/web test:type          # tests/types
 pnpm --filter @apps/web test:coverage      # V8 coverage for the unit project
 pnpm --filter @apps/web test:watch
 ```

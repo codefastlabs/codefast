@@ -24,7 +24,6 @@ export default defineConfig({
     include: ["tests/{unit,integration,e2e,types}/**/*.test.ts"],
     // Tests mock modules and stub the environment per file.
     isolate: true,
-    passWithNoTests: true,
     pool: "threads",
   },
 });

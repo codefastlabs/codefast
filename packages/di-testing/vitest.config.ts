@@ -42,7 +42,6 @@ export default defineConfig({
     fsModuleCache: true,
     globals: true,
     include: ["tests/{unit,integration,e2e,types}/**/*.test.ts"],
-    passWithNoTests: true,
     pool: "threads",
   },
 });
