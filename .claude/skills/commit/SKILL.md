@@ -10,6 +10,10 @@ allowed-tools:
   - Bash(git commit *)
   - Bash(pnpm check)
   - Bash(pnpm run check-types)
+  - Bash(pnpm cli:audit)
+  - Bash(pnpm build:packages)
+  - Bash(pnpm cli:exports:generate --check)
+  - Bash(git apply --cached *)
 ---
 
 # Commit related changes in groups

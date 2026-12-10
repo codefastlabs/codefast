@@ -12,14 +12,15 @@ large files) to turn the short request into a concrete execution brief.
 
 ## 1. Classify the scope and specialist
 
-| Scope                                                    | Read in addition                                                                         | Specialist agent |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------- |
-| `@codefast/di`, `@codefast/di-testing`                   | `packages/di/CLAUDE.md`, `packages/di/DECISIONS.md`, `spec/README.md`, `ARCHITECTURE.md` | `di-dev`         |
-| `@codefast/ui`, `@codefast/tv`, `@codefast/theme`        | `packages/ui/CLAUDE.md`, package `DECISIONS.md`, `packages/tv/ARCHITECTURE.md`           | `ui-dev`         |
-| `apps/web` (TanStack Start)                              | `apps/web/CLAUDE.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts`            | `web-dev`        |
-| `packages/cli`, `packages/tracking`, `typescript-config` | Package `DECISIONS.md` and `ARCHITECTURE.md` (when present)                              | main agent       |
-| `benchmarks/*`, `internal/bench`                         | `.claude/rules/benchmarks.md`, `internal/bench/README.md`, suite `RESULTS.md`            | `bench-analyst`  |
-| Adopting a library, tool, or platform/API behaviour      | `docs/research/` notes on it, `.claude/rules/docs.md#research-notes`                     | `researcher`     |
+| Scope                                                    | Read in addition                                                                            | Specialist agent |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------- |
+| `@codefast/di`, `@codefast/di-testing`                   | `packages/di/CLAUDE.md`, `packages/di/DECISIONS.md`, `spec/README.md`, `ARCHITECTURE.md`    | `di-dev`         |
+| `@codefast/ui`, `@codefast/tv`, `@codefast/theme`        | `packages/ui/CLAUDE.md`, package `DECISIONS.md`, `packages/tv/ARCHITECTURE.md`              | `ui-dev`         |
+| `apps/web` (TanStack Start)                              | `apps/web/CLAUDE.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts`               | `web-dev`        |
+| `apps/{di,hub,ui}`, `internal/docs-*` (docs sites)       | `internal/docs-shell/DECISIONS.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts` | main agent       |
+| `packages/cli`, `packages/tracking`, `typescript-config` | Package `DECISIONS.md` and `ARCHITECTURE.md` (when present)                                 | main agent       |
+| `benchmarks/*`, `internal/bench`                         | `.claude/rules/benchmarks.md`, `internal/bench/README.md`, suite `RESULTS.md`               | `bench-analyst`  |
+| Adopting a library, tool, or platform/API behaviour      | `docs/research/` notes on it, `.claude/rules/docs.md#research-notes`                        | `researcher`     |
 
 ## 2. Inspect state and constraints
 
