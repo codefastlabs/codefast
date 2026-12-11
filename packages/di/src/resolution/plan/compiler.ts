@@ -353,6 +353,8 @@ export class InstantiationPlanCompiler {
     }
     const factory = binding.factory;
     const tokenDisplayName = tokenName(binding.token);
+    // The caller asked for the root; an inlined factory below it is only the async source.
+    const rootDisplayName = ancestors.length === 0 ? tokenDisplayName : tokenName(ancestors[0]!.token);
     const deps = new Array<SyncNode>(binding.deps.length);
     const depAncestors = [...ancestors, binding];
     compileStack.add(binding.identifier);
@@ -370,7 +372,7 @@ export class InstantiationPlanCompiler {
     const runs = deps.map((dep) => dep.run);
     const settle = (factoryResult: unknown): unknown => {
       if (factoryResult instanceof Promise) {
-        throw new AsyncResolutionError(tokenDisplayName);
+        throw new AsyncResolutionError(rootDisplayName, tokenDisplayName);
       }
       return factoryResult;
     };
@@ -643,13 +645,18 @@ export class InstantiationPlanCompiler {
         node: { kind: "singleton", binding: singletonBinding, escape },
       };
     }
-    if (scope === "transient" && binding.kind === "class" && !compileStack.has(binding.identifier)) {
-      const inlined = this.#compileClassPlan(binding, compileStack, depth + 1, ancestors);
+    if (scope === "transient" && !compileStack.has(binding.identifier)) {
+      let inlined: SyncPlanCompileResult = null;
+      if (binding.kind === "class") {
+        inlined = this.#compileClassPlan(binding, compileStack, depth + 1, ancestors);
+      } else if (binding.kind === "resolved") {
+        inlined = this.#compileResolvedPlan(binding, compileStack, depth + 1, ancestors);
+      }
       if (inlined !== null) {
         return inlined;
       }
     }
-    // Anything opaque — a factory, a scoped binding, an activation hook, a class the compiler
+    // Anything opaque — a dynamic factory, a scoped binding, an activation hook, a node the compiler
     // declined — runs on the runtime path, seeded with this plan's ancestors.
     return this.#compileEscapeThunk(binding.token, ancestors, "single", options);
   }
