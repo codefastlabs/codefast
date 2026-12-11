@@ -239,6 +239,29 @@ mode that builds nothing.
 **Consequences.** A profile is a child per row, which the charter rules out for measurement; it is a diagnosis and
 produces no figure. The raw `.cpuprofile` stays under `bench-results/` for a profile viewer.
 
+## A profile compares two libraries by origin
+
+**Status:** Accepted; extends [Diagnosis is part of the harness](#diagnosis-is-part-of-the-harness).
+
+**Context.** A second usability trial asked fresh agents to explain a losing row. Each ran `profile` once per library
+and joined the two summaries by hand, and each had to read past the suite's adapter frames and the harness's sampling
+loop, which crowded the top of the list without saying anything about either library.
+
+**Decision.** `profile <id> --vs <name>` profiles the row on a second library after the first (`--library`, default the
+subject), one child each, and prints one `ProfileResult` with a side per library. Every frame's self time goes to one
+origin, decided by its script: `library` (an installed package, the subject's build, or code compiled at runtime with no
+URL), `runtime` (V8's own code and Node's `node:` modules), `suite` (the suite's files outside `node_modules/`) or
+`harness` (this package, and the sampling loop, which names itself with a `sourceURL`). A side lists only its `library`
+and `runtime` functions and reports every origin's share, so the suite's and the harness's frames are counted, not
+dropped. With two sides, `shared` pairs the functions both ran, the widest gap in share first. The summary's schema goes
+to 2.
+
+**Consequences.** Two sides are profiled one after the other, not alternated, so a profile stays a diagnosis and its
+shares, not its milliseconds, are what compare. V8 can charge an inlined callee's time to its caller, so an origin's
+share is a lead to confirm in the raw profile, not a verdict. Code a library compiles at runtime reads as the library's,
+which also claims a suite's or a dependency's generated code if one ever compiles any without a URL. A reader who needs
+the adapter's frames opens the raw `.cpuprofile`.
+
 ## License
 
 Released under the [MIT License](../../LICENSE).
