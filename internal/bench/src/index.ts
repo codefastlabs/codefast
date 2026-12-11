@@ -9,7 +9,15 @@ export { CHECK_SCHEMA } from "#check";
 export type { MachineDifference, RatioChange, ResultDiff, VersionChange } from "#diff";
 export type { Catalog, CatalogEntry } from "#list";
 export { CATALOG_SCHEMA } from "#list";
-export type { ProfileEntry, ProfileResult } from "#profile";
+export type {
+  FrameOrigin,
+  OriginShare,
+  ProfileEntry,
+  ProfileResult,
+  ProfileSide,
+  ProfileSummary,
+  SharedFrame,
+} from "#profile";
 export { PROFILE_SCHEMA } from "#profile";
 export type { Judgement, Verdict } from "#verdict";
 export type { Builder, Implementations, Scenario, Timed } from "#scenario";

@@ -13,7 +13,7 @@ import type { DiffInvocation, Invocation } from "#flags";
 import { parseFlags, USAGE } from "#flags";
 import { assertKnownScenarios, selectLibraries } from "#libraries";
 import { renderCatalog, runList } from "#list";
-import { renderProfile, runProfile } from "#profile";
+import { profileFailures, renderProfile, runProfile, validateProfile } from "#profile";
 import { renderConsoleReport } from "#report";
 import { runBench } from "#run";
 import type { SuiteConfig } from "#suite";
@@ -37,9 +37,7 @@ function validate(suite: SuiteConfig, invocation: Invocation): void {
       return;
     case "profile":
       assertKnownScenarios(suite, [invocation.id]);
-      if (invocation.library !== null) {
-        selectLibraries(suite, [invocation.library], { requireSubject: false });
-      }
+      validateProfile(suite, invocation);
       return;
     case "diff":
     case "list":
@@ -96,7 +94,8 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
     }
     case "profile": {
       const result = await runProfile(suite, invocation);
-      return { document: result, text: renderProfile(result), exitCode: result.failures.length > 0 ? 1 : 0 };
+      const failed = profileFailures(result).length > 0;
+      return { document: result, text: renderProfile(result), exitCode: failed ? 1 : 0 };
     }
   }
 }
