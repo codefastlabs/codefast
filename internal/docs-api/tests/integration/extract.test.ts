@@ -45,7 +45,7 @@ describe("extractPackage", () => {
     expect(symbolNamed("Square").comment).toMatchObject({ since: "1.1.0" });
   });
 
-  it("lists own members first, then inherited ones, and collapses a large interface", () => {
+  it("lists own members first, then inherited ones the package declares, and collapses a large interface", () => {
     const square = symbolNamed("Square");
 
     expect(square.members.map((member) => [member.name, member.inheritedFrom ?? null])).toEqual([
@@ -70,7 +70,7 @@ describe("extractPackage", () => {
       signature: "readonly name: string",
       summary: [{ content: [{ kind: "text", text: "The shape's name." }], kind: "paragraph" }],
     });
-    expect(square.signature).toBe("interface Square extends Named { … }");
+    expect(square.signature).toBe("interface Square extends Named, Iterable<number> { … }");
     expect(symbolNamed("Named").signature).toBe("interface Named {\n  readonly name: string;\n}");
   });
 

@@ -14,7 +14,7 @@ export interface Named {
  *
  * @since 1.1.0
  */
-export interface Square extends Named {
+export interface Square extends Named, Iterable<number> {
   side: number;
   label?: string;
   scale(factor: number): Square;
