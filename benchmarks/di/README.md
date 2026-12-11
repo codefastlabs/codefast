@@ -19,6 +19,7 @@ pnpm --filter @benchmark/di bench --quick         # one short round: a direction
 pnpm --filter @benchmark/di bench ab --base main  # the working tree against main, a verdict per row
 pnpm --filter @benchmark/di bench ab realistic-class --base main
 pnpm --filter @benchmark/di bench profile realistic-class  # where the subject spends that row's time
+pnpm --filter @benchmark/di bench profile tree --vs inversify  # that row's time on both, side by side
 pnpm --filter @benchmark/di bench diff            # the two newest runs, side by side
 ```
 

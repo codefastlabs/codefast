@@ -2,7 +2,7 @@
 import { parseArgs } from "node:util";
 
 /** The flags any command may take; each command accepts the subset its table entry lists. */
-export type FlagName = "only" | "library" | "rounds" | "quick" | "seed" | "base" | "show" | "json";
+export type FlagName = "only" | "library" | "rounds" | "quick" | "seed" | "base" | "show" | "vs" | "json";
 
 /** What one command takes: its positional argument, if any, and its flags. */
 export interface CommandSpec {
@@ -41,8 +41,10 @@ export const COMMANDS: Readonly<Record<Command, CommandSpec>> = {
   },
   profile: {
     positional: { name: "<id>", optional: false, max: 1 },
-    flags: ["library", "seed", "json"],
-    summary: "CPU-profile one row on one library (default: the subject) and list where its time goes",
+    flags: ["library", "vs", "seed", "json"],
+    summary:
+      "CPU-profile one row on one library (default: the subject), or beside a second with --vs, and list the library " +
+      "and runtime functions its time goes to",
   },
 };
 
@@ -107,6 +109,8 @@ export interface ProfileInvocation extends Common {
   readonly id: string;
   /** The library to profile, or `null` for the subject. */
   readonly library: string | null;
+  /** A second library to profile the row on beside the first, or `null` for one side. */
+  readonly vs: string | null;
   readonly seed: number;
 }
 
@@ -145,6 +149,7 @@ const VALUE_NAMES: Partial<Record<FlagName, string>> = {
   rounds: " <n>",
   seed: " <n>",
   base: " <ref>",
+  vs: " <name>",
 };
 
 /** The usage printed with a command-line error: every command, its arguments and its flags. */
@@ -198,6 +203,7 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
       seed: { type: "string" },
       base: { type: "string" },
       show: { type: "boolean" },
+      vs: { type: "string" },
       json: { type: "boolean" },
     },
   });
@@ -253,7 +259,11 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
       if (libraries !== null && libraries.length !== 1) {
         throw new Error("profile takes one library");
       }
-      return { command, id: positional as string, library: libraries?.[0] ?? null, seed, json };
+      const vs = list(values.vs);
+      if (vs !== null && vs.length !== 1) {
+        throw new Error("--vs takes one library");
+      }
+      return { command, id: positional as string, library: libraries?.[0] ?? null, vs: vs?.[0] ?? null, seed, json };
     }
   }
 }

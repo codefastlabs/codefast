@@ -81,10 +81,12 @@ describe("parseFlags", () => {
       command: "profile",
       id: "a",
       library: null,
+      vs: null,
       seed: 42,
       json: false,
     });
     expect(parseFlags(["profile", "a", "--library", "x"], seed)).toMatchObject({ library: "x" });
+    expect(parseFlags(["profile", "a", "--library", "x", "--vs", "y"], seed)).toMatchObject({ library: "x", vs: "y" });
   });
 
   it.each([
@@ -102,6 +104,8 @@ describe("parseFlags", () => {
     [["list", "--only", "a"], "--only does not apply to list"],
     [["profile"], "profile takes <id>"],
     [["profile", "a", "--library", "x,y"], "profile takes one library"],
+    [["profile", "a", "--vs", "x,y"], "--vs takes one library"],
+    [["--vs", "x"], "--vs does not apply to bench"],
     [["stray"], 'Unexpected argument "stray"'],
   ])("rejects %j", (argv, message) => {
     expect(() => parseFlags(argv, seed)).toThrow(message);

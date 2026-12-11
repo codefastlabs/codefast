@@ -32,14 +32,14 @@ usage of every command.
 | `bench`                           | Where does the subject stand?          | Builds the subject, runs every library for each round, writes `bench-results/run-<time>.json`                                  |
 | `bench ab [<ids>]`                | Did my change make the subject faster? | Times the subject's working tree against its build at `--base` (default `HEAD`), alternating per round, with a verdict per row |
 | `bench diff [<before> [<after>]]` | What changed between two runs?         | Compares two run files (default: the two newest): machine, versions, rows, and ratios that moved                               |
-| `bench profile <id>`              | Where does a row spend its time?       | CPU-profiles one row on one library (default: the subject) and lists the functions with the most self time                     |
+| `bench profile <id>`              | Where does a row spend its time?       | CPU-profiles one row on one library (default: the subject), or on two with `--vs`, and lists its heaviest library frames       |
 
 Flags: `--only <ids>`, `--library <names>` (must include the subject, except for `profile`, which takes one name),
 `--rounds <n>` (by default the fewest rounds at or above `DEFAULT_ROUNDS` that let every library start equally often,
 and `AB_ROUNDS` for `ab`), `--quick` (short sampling, and one round for a bench: a direction, never a figure),
-`--seed <n>` (replays a run's scenario order), `--base <ref>` (any git ref: a branch, a commit, or a release tag such as
-`@codefast/di@0.16.0`), `--show` (with `check`: every library's digest of every row) and `--json`. A `--` that pnpm
-forwards is ignored.
+`--seed <n>` (replays a run's scenario order), `--vs <name>` (with `profile`: a second library to profile the row on),
+`--base <ref>` (any git ref: a branch, a commit, or a release tag such as `@codefast/di@0.16.0`), `--show` (with
+`check`: every library's digest of every row) and `--json`. A `--` that pnpm forwards is ignored.
 
 ### Output
 
@@ -51,7 +51,8 @@ forwards is ignored.
   could not measure on both sides) or could not run, 2 when the command line was wrong. A verdict of `slower` is a
   finding, not a failure.
 - **Files** under the git-ignored `bench-results/`: `run-<time>.json` per bench, `ab-<time>.json` per `ab`, and
-  `profiles/<time>/` per profile, holding the raw `.cpuprofile` for Chrome DevTools or an editor.
+  `profiles/<time>/<n>-<library>/` per side of a profile, holding the raw `.cpuprofile` for Chrome DevTools or an
+  editor.
 
 ## How a figure is made
 
@@ -90,6 +91,24 @@ No suite commits a result: a figure is what a run on the machine at hand measure
 then does not compare. Then come library versions, rows added or dropped, the subject's median throughput change, and
 every subject-over-competitor ratio that moved past `DRIFT_THRESHOLD` with both sides quiet in both runs. Separate runs
 move ratios on their own, so nothing a diff lists is a claim about the subject: confirm one with `ab`.
+
+## How `profile` reads a profile
+
+`profile <id>` runs the row alone in a child under V8's CPU profiler; `--vs <name>` runs it again on a second library
+and puts both in one `ProfileResult`, `--library` first (default: the subject). Every frame's self time goes to one
+origin:
+
+- `library`: an installed package, the subject's build, or code compiled at runtime with no URL, listed as
+  `(generated)`.
+- `runtime`: V8's own code, listed as `(native)`, and Node's `node:` modules.
+- `suite`: the suite's own files, such as its adapters.
+- `harness`: this package, and the sampling loop it compiles, which names itself `bench:sampler`.
+
+Each side reports the four origins' shares and its heaviest `library` and `runtime` functions; `suite` and `harness`
+frames count only toward their share. A large `suite` share points at the adapter, but V8 can charge an inlined library
+function to its caller, so confirm it in the raw profile. With two sides, `shared` lists the functions both ran, such as
+the garbage collector, the widest gap in share first. Compare shares, not milliseconds: each side samples for a fixed
+time, not a fixed amount of work.
 
 ## Contributing
 

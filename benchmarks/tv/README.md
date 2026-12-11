@@ -19,6 +19,7 @@ pnpm --filter @benchmark/tv bench --quick         # one short round: a direction
 pnpm --filter @benchmark/tv bench ab --base main  # the working tree against main, a verdict per row
 pnpm --filter @benchmark/tv bench ab simple-with-merge --base main
 pnpm --filter @benchmark/tv bench profile simple-with-merge  # where the subject spends that row's time
+pnpm --filter @benchmark/tv bench profile simple-with-merge --vs tailwind-variants  # that row's time on both
 pnpm --filter @benchmark/tv bench diff            # the two newest runs, side by side
 ```
 

@@ -35,6 +35,12 @@ type AsyncSampler = (run: () => unknown, now: () => bigint, calls: number) => Pr
 /** Holds every result the loop produces, so no call is dead code to the compiler. */
 const sink: { value: unknown } = { value: undefined };
 
+/**
+ * The script URL every compiled sampling loop names itself by, so a CPU profile attributes the loop's own frames to the
+ * harness rather than to anonymous generated code.
+ */
+export const SAMPLER_URL = "bench:sampler";
+
 /** Numbers each compiled loop, so no two share source text. */
 let compiled = 0;
 
@@ -53,7 +59,8 @@ function compileSampler(isAsync: boolean): SyncSampler | AsyncSampler {
     const start = now();
     for (let index = 0; index < calls; index += 1) { ${call} }
     return now() - start;
-  };`;
+  };
+  //# sourceURL=${SAMPLER_URL}`;
   // The loop has to be new code per scenario; a closure would share one call site across every row.
   // eslint-disable-next-line typescript/no-implied-eval
   return new Function("sink", body)(sink) as SyncSampler | AsyncSampler;
