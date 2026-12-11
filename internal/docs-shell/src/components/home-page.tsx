@@ -9,6 +9,8 @@ import { mdxComponents } from "#tags/mdx-components";
 
 /**
  * Props for {@link HomePage} and {@link StandalonePage}.
+ *
+ * @since 0.0.1
  */
 export interface HomePageProps {
   readonly page: ManifestPage;
@@ -17,6 +19,8 @@ export interface HomePageProps {
 /**
  * A site's home: its authored `index.mdx` across the page's full width, a `Hero` titled with the page's front matter,
  * then `Section`s divided by rules.
+ *
+ * @since 0.0.1
  */
 export function HomePage({ page }: HomePageProps): JSX.Element {
   const { config } = useSite();
@@ -38,6 +42,8 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
 /**
  * A page of its own outside the docs frame, such as the hub's brand page: its title and description, then its
  * `Section`s stacked in a 1120px column.
+ *
+ * @since 0.0.1
  */
 export function StandalonePage({ page }: HomePageProps): JSX.Element {
   const { config } = useSite();

@@ -10,6 +10,8 @@ import { useSite } from "#site-context";
 
 /**
  * The 404, centred: what happened, the way back to this site's start, its search, and every other package as a chip.
+ *
+ * @since 0.0.1
  */
 export function NotFoundPage(): JSX.Element {
   const { config } = useSite();

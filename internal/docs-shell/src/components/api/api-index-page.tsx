@@ -16,6 +16,8 @@ const CHIPS_PER_ROW = 4;
 /**
  * The API overview: every API page by category, each with the exports it leads with, and a filter; its outline is
  * the categories, and "Edit on GitHub" opens `docs/api.json`, the file the rows come from.
+ *
+ * @since 0.0.1
  */
 export function ApiIndexPage(): JSX.Element | null {
   const { config } = useSite();

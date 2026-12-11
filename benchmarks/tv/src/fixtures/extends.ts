@@ -1,5 +1,7 @@
 /**
  * Base and extension configs, with prop selections, for the `extends` scenarios.
+ *
+ * @since 0.11.2
  */
 
 export const base = {
@@ -35,6 +37,9 @@ export const base = {
   },
 };
 
+/**
+ * @since 0.11.2
+ */
 export const extension = {
   base: "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ring-offset-background transform-gpu",
   defaultVariants: {
@@ -93,6 +98,9 @@ export const extension = {
   },
 };
 
+/**
+ * @since 0.11.2
+ */
 export const calls = [
   {},
   { variant: "destructive" },

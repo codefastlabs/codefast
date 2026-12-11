@@ -16,10 +16,18 @@ import type { SuiteConfig } from "#suite";
 import type { Judgement, Verdict } from "#verdict";
 import { judge, MIN_EFFECT, SIGNIFICANCE } from "#verdict";
 
-/** The schema version an `ab` file carries; bumped when a reader would misread the new shape. */
+/**
+ * The schema version an `ab` file carries; bumped when a reader would misread the new shape.
+ *
+ * @since 0.0.0
+ */
 export const AB_SCHEMA = 1;
 
-/** One scenario's A/B outcome: the figures of both sides, every round's ratio, and the verdict on them. */
+/**
+ * One scenario's A/B outcome: the figures of both sides, every round's ratio, and the verdict on them.
+ *
+ * @since 0.0.0
+ */
 export interface AbRow extends Judgement {
   readonly id: string;
   /** The median over rounds of each side's round figure. */
@@ -29,12 +37,20 @@ export interface AbRow extends Judgement {
   readonly roundRatios: ReadonlyArray<number>;
 }
 
-/** A scenario that failed on one side. */
+/**
+ * A scenario that failed on one side.
+ *
+ * @since 0.0.0
+ */
 export interface AbFailure extends ScenarioFailure {
   readonly side: "base" | "new";
 }
 
-/** Everything an `ab` run produced: the document `--json` prints and `bench-results/ab-<time>.json` holds. */
+/**
+ * Everything an `ab` run produced: the document `--json` prints and `bench-results/ab-<time>.json` holds.
+ *
+ * @since 0.0.0
+ */
 export interface AbResult {
   readonly schema: typeof AB_SCHEMA;
   readonly title: string;
@@ -61,7 +77,11 @@ function figures(response: ChildResponse): Map<string, number> {
   return new Map(response.samples.map(({ id, opsPerSecond }) => [id, median(opsPerSecond)]));
 }
 
-/** Pairs each round's base and new figures into one judged row per scenario both sides measured. */
+/**
+ * Pairs each round's base and new figures into one judged row per scenario both sides measured.
+ *
+ * @since 0.0.0
+ */
 export function pairRounds(
   ids: ReadonlyArray<string>,
   rounds: ReadonlyArray<readonly [base: ChildResponse, next: ChildResponse]>,
@@ -89,7 +109,11 @@ export function pairRounds(
   });
 }
 
-/** Counts the rows that reached each verdict. */
+/**
+ * Counts the rows that reached each verdict.
+ *
+ * @since 0.0.0
+ */
 export function summarizeVerdicts(rows: ReadonlyArray<AbRow>): Record<Verdict, number> {
   const summary: Record<Verdict, number> = { faster: 0, slower: 0, unchanged: 0, inconclusive: 0 };
   for (const row of rows) {
@@ -104,13 +128,21 @@ function redirectModuleUrl(): string {
   return new URL(`./ab-redirect${extname(here)}`, import.meta.url).href;
 }
 
-/** The two builds `ab` alternates: the base commit, and the redirect that swaps its `dist/` in for the working tree's. */
+/**
+ * The two builds `ab` alternates: the base commit, and the redirect that swaps its `dist/` in for the working tree's.
+ *
+ * @since 0.0.0
+ */
 export interface AbBuilds {
   readonly commit: string;
   readonly redirect: Redirect;
 }
 
-/** Builds the subject at the invocation's base ref and from the working tree, and returns the redirect between them. */
+/**
+ * Builds the subject at the invocation's base ref and from the working tree, and returns the redirect between them.
+ *
+ * @since 0.0.0
+ */
 export function buildAbSides(suite: SuiteConfig, invocation: AbInvocation): AbBuilds {
   const packageDirectory = resolve(suite.directory, suite.subjectPackage.directory);
   console.error(`Building ${suite.subjectPackage.name} at ${invocation.base}…`);
@@ -131,6 +163,8 @@ export function buildAbSides(suite: SuiteConfig, invocation: AbInvocation): AbBu
  * Times the two builds, alternating which goes first, and returns the judged result.
  *
  * @throws Error when the redirect did not swap the base build in, or swapped it into the new side.
+ *
+ * @since 0.0.0
  */
 export async function runAb(suite: SuiteConfig, invocation: AbInvocation, builds: AbBuilds): Promise<AbResult> {
   const { commit, redirect } = builds;
@@ -195,7 +229,11 @@ function formatRange(row: AbRow): string {
   return `${row.low.toFixed(2)}–${row.high.toFixed(2)}×`;
 }
 
-/** Renders an `ab` result for the terminal: one judged row per scenario, then the tally and anything that went wrong. */
+/**
+ * Renders an `ab` result for the terminal: one judged row per scenario, then the tally and anything that went wrong.
+ *
+ * @since 0.0.0
+ */
 export function renderAbReport(result: AbResult): string {
   const { summary } = result;
   const sections = [

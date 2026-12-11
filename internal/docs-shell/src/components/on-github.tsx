@@ -10,6 +10,8 @@ const ORDER: ReadonlyArray<GithubFileKind> = ["readme", "decisions", "architectu
 
 /**
  * Where `file` lives on GitHub at `ref`.
+ *
+ * @since 0.0.1
  */
 export function githubFileUrl(ref: string, file: GithubFile): string {
   return file.kind === "spec" ? githubTreeUrl(ref, file.path) : githubBlobUrl(ref, file.path);
@@ -17,6 +19,8 @@ export function githubFileUrl(ref: string, file: GithubFile): string {
 
 /**
  * The name a file is listed under: its file name as GitHub shows it (`README.md`), a folder with a trailing slash.
+ *
+ * @since 0.0.1
  */
 export function githubFileLabel(file: GithubFile): string {
   const name = file.path.split("/").at(-1) ?? file.path;
@@ -26,6 +30,8 @@ export function githubFileLabel(file: GithubFile): string {
 
 /**
  * The CHANGELOG on `main`, which the version badge links to; `undefined` when the site lists none.
+ *
+ * @since 0.0.1
  */
 export function useChangelogUrl(): string | undefined {
   const { config } = useSite();
@@ -36,6 +42,8 @@ export function useChangelogUrl(): string | undefined {
 
 /**
  * Props for {@link OnGithub}.
+ *
+ * @since 0.0.1
  */
 export interface OnGithubProps {
   readonly className?: string | undefined;
@@ -46,6 +54,8 @@ export interface OnGithubProps {
 /**
  * Links to the package's own records on GitHub (README, decisions, architecture, spec, changelog), at the release tag
  * the site was built from; the site lists only the ones its package has.
+ *
+ * @since 0.0.1
  */
 export function OnGithub({ className, variant }: OnGithubProps): JSX.Element | null {
   const { config } = useSite();

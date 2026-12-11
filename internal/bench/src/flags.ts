@@ -1,10 +1,18 @@
 /** The command line every suite's bench script accepts: one table of commands, each with the flags it takes. */
 import { parseArgs } from "node:util";
 
-/** The flags any command may take; each command accepts the subset its table entry lists. */
+/**
+ * The flags any command may take; each command accepts the subset its table entry lists.
+ *
+ * @since 0.0.0
+ */
 export type FlagName = "only" | "library" | "rounds" | "quick" | "seed" | "base" | "show" | "vs" | "json";
 
-/** What one command takes: its positional argument, if any, and its flags. */
+/**
+ * What one command takes: its positional argument, if any, and its flags.
+ *
+ * @since 0.0.0
+ */
 export interface CommandSpec {
   /** The positional arguments' name in the usage line, whether they may be left out, and how many it takes. */
   readonly positional?: { readonly name: string; readonly optional: boolean; readonly max: number } | undefined;
@@ -12,10 +20,18 @@ export interface CommandSpec {
   readonly summary: string;
 }
 
-/** A command's name. */
+/**
+ * A command's name.
+ *
+ * @since 0.0.0
+ */
 export type Command = "bench" | "check" | "ab" | "diff" | "list" | "profile";
 
-/** Every command, by name; `bench` is the default when the first argument names none. */
+/**
+ * Every command, by name; `bench` is the default when the first argument names none.
+ *
+ * @since 0.0.0
+ */
 export const COMMANDS: Readonly<Record<Command, CommandSpec>> = {
   bench: {
     flags: ["only", "library", "rounds", "quick", "seed", "json"],
@@ -54,7 +70,11 @@ interface Common {
   readonly json: boolean;
 }
 
-/** `bench`: time every library. */
+/**
+ * `bench`: time every library.
+ *
+ * @since 0.0.0
+ */
 export interface BenchInvocation extends Common {
   readonly command: "bench";
   /** Scenario ids to run, or `null` for all. */
@@ -67,7 +87,11 @@ export interface BenchInvocation extends Common {
   readonly seed: number;
 }
 
-/** `check`: verify without timing. */
+/**
+ * `check`: verify without timing.
+ *
+ * @since 0.0.0
+ */
 export interface CheckInvocation extends Common {
   readonly command: "check";
   readonly only: ReadonlyArray<string> | null;
@@ -77,7 +101,11 @@ export interface CheckInvocation extends Common {
   readonly seed: number;
 }
 
-/** `ab`: the subject's working tree against a git ref. */
+/**
+ * `ab`: the subject's working tree against a git ref.
+ *
+ * @since 0.0.0
+ */
 export interface AbInvocation extends Common {
   readonly command: "ab";
   /** Scenario ids to compare, or `null` for every row the subject implements. */
@@ -89,7 +117,11 @@ export interface AbInvocation extends Common {
   readonly base: string;
 }
 
-/** `diff`: one bench run against another. */
+/**
+ * `diff`: one bench run against another.
+ *
+ * @since 0.0.0
+ */
 export interface DiffInvocation extends Common {
   readonly command: "diff";
   /** The earlier run file, or `null` for the second newest under `bench-results/`. */
@@ -98,12 +130,20 @@ export interface DiffInvocation extends Common {
   readonly after: string | null;
 }
 
-/** `list`: the suite's scenarios and who implements them. */
+/**
+ * `list`: the suite's scenarios and who implements them.
+ *
+ * @since 0.0.0
+ */
 export interface ListInvocation extends Common {
   readonly command: "list";
 }
 
-/** `profile`: one row on one library under the CPU profiler. */
+/**
+ * `profile`: one row on one library under the CPU profiler.
+ *
+ * @since 0.0.0
+ */
 export interface ProfileInvocation extends Common {
   readonly command: "profile";
   readonly id: string;
@@ -114,7 +154,11 @@ export interface ProfileInvocation extends Common {
   readonly seed: number;
 }
 
-/** A parsed command line. */
+/**
+ * A parsed command line.
+ *
+ * @since 0.0.0
+ */
 export type Invocation =
   | BenchInvocation
   | CheckInvocation
@@ -123,13 +167,25 @@ export type Invocation =
   | ListInvocation
   | ProfileInvocation;
 
-/** The fewest rounds a bench takes when `--rounds` is not given. */
+/**
+ * The fewest rounds a bench takes when `--rounds` is not given.
+ *
+ * @since 0.0.0
+ */
 export const DEFAULT_ROUNDS = 5;
 
-/** Rounds `ab` takes when `--rounds` is not given: even, so each side goes first equally often. */
+/**
+ * Rounds `ab` takes when `--rounds` is not given: even, so each side goes first equally often.
+ *
+ * @since 0.0.0
+ */
 export const AB_ROUNDS = 6;
 
-/** Rounds a quick bench takes when `--rounds` is not given. */
+/**
+ * Rounds a quick bench takes when `--rounds` is not given.
+ *
+ * @since 0.0.0
+ */
 export const QUICK_ROUNDS = 1;
 
 function usageOf(name: Command, spec: CommandSpec): string {
@@ -152,7 +208,11 @@ const VALUE_NAMES: Partial<Record<FlagName, string>> = {
   vs: " <name>",
 };
 
-/** The usage printed with a command-line error: every command, its arguments and its flags. */
+/**
+ * The usage printed with a command-line error: every command, its arguments and its flags.
+ *
+ * @since 0.0.0
+ */
 export const USAGE: string = [
   "usage:",
   ...Object.entries(COMMANDS).flatMap(([name, spec]) => [usageOf(name as Command, spec), `      ${spec.summary}`]),
@@ -161,7 +221,11 @@ export const USAGE: string = [
   "one document, as JSON with --json; exit code 0 is success, 1 a failure found, 2 a wrong command line.",
 ].join("\n");
 
-/** Whether the command line asks for the usage: `--help`, `-h` or `help`, anywhere before a `--`. */
+/**
+ * Whether the command line asks for the usage: `--help`, `-h` or `help`, anywhere before a `--`.
+ *
+ * @since 0.0.0
+ */
 export function asksForHelp(argv: ReadonlyArray<string>): boolean {
   const end = argv.indexOf("--");
   return (end === -1 ? argv : argv.slice(0, end)).some((arg) => arg === "--help" || arg === "-h" || arg === "help");
@@ -197,6 +261,8 @@ function isCommand(value: string | undefined): value is Command {
  *
  * @throws Error on an unknown flag, a malformed value, a flag the command does not take, or a missing or extra
  * argument.
+ *
+ * @since 0.0.0
  */
 export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number = defaultSeed): Invocation {
   const { values, positionals } = parseArgs({
@@ -281,6 +347,8 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
  * Returns the rounds a run takes over `libraryCount` libraries: `--rounds` when given; otherwise one for a quick bench,
  * and for a full bench the fewest at or above `DEFAULT_ROUNDS` that let every library start equally often. `ab`
  * alternates two sides, so its default is `AB_ROUNDS` even when quick.
+ *
+ * @since 0.0.0
  */
 export function resolveRounds(invocation: BenchInvocation | AbInvocation, libraryCount: number): number {
   if (invocation.rounds !== null) {

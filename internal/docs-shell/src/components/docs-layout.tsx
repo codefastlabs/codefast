@@ -4,6 +4,8 @@ import { DocsNav } from "#components/docs-nav";
 
 /**
  * The docs frame: from 1024px a full-height sidebar column on ui's Sidebar surface, and the page beside it.
+ *
+ * @since 0.0.1
  */
 export function DocsLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (

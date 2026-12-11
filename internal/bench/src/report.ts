@@ -3,7 +3,11 @@ import type { Fingerprint } from "#protocol";
 import type { RunResult, ScenarioRow } from "#result";
 import { isNoisyCell, NOISY_SPREAD, ratioOf } from "#result";
 
-/** Formats a throughput compactly: `1.23M`, `456k`, `78.9`. */
+/**
+ * Formats a throughput compactly: `1.23M`, `456k`, `78.9`.
+ *
+ * @since 0.0.0
+ */
 export function formatOps(value: number): string {
   const units: ReadonlyArray<[number, string]> = [
     [1e9, "G"],
@@ -20,7 +24,11 @@ export function formatOps(value: number): string {
   return value.toPrecision(3);
 }
 
-/** Formats a subject-over-competitor ratio: `1.42×`, `—` when there is none. */
+/**
+ * Formats a subject-over-competitor ratio: `1.42×`, `—` when there is none.
+ *
+ * @since 0.0.0
+ */
 export function formatRatio(ratio: number | null): string {
   return ratio === null ? "—" : `${ratio.toFixed(2)}×`;
 }
@@ -32,7 +40,11 @@ function formatSpread(spread: number): string {
   return `±${Math.round(spread * 100)}%`;
 }
 
-/** A table the text and Markdown reports render. */
+/**
+ * A table the text and Markdown reports render.
+ *
+ * @since 0.0.0
+ */
 export type Table = {
   readonly headers: ReadonlyArray<string>;
   readonly rows: ReadonlyArray<ReadonlyArray<string>>;
@@ -40,7 +52,11 @@ export type Table = {
   readonly figuresFrom?: number | undefined;
 };
 
-/** Renders `table` as aligned plain text. */
+/**
+ * Renders `table` as aligned plain text.
+ *
+ * @since 0.0.0
+ */
 export function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
   const widths = headers.map((header, column) =>
     Math.max(header.length, ...rows.map((row) => (row[column] ?? "").length)),
@@ -101,7 +117,11 @@ function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<s
   return libraries.some((name) => isNoisyCell(result.rounds, row.cells[name]?.spread ?? 0));
 }
 
-/** Describes the runtime a figure was measured on, in one line. */
+/**
+ * Describes the runtime a figure was measured on, in one line.
+ *
+ * @since 0.0.0
+ */
 export function fingerprintLine(fingerprint: Fingerprint): string {
   return `Node ${fingerprint.node} · ${fingerprint.platform}/${fingerprint.arch} · ${fingerprint.cpu} ×${String(fingerprint.cpuCount)}`;
 }
@@ -111,7 +131,11 @@ function runLine(result: RunResult): string {
   return `${fingerprintLine(result.fingerprint)} · ${String(result.rounds)} rounds · ${profile} profile · seed ${String(result.seed)}`;
 }
 
-/** Renders a result for the terminal: every scenario, then the summary and any failures. */
+/**
+ * Renders a result for the terminal: every scenario, then the summary and any failures.
+ *
+ * @since 0.0.0
+ */
 export function renderConsoleReport(result: RunResult): string {
   const sections = [`${result.title}`, runLine(result), "", renderText(scenarioTable(result, result.scenarios))];
   if (result.summary.length > 0) {

@@ -8,6 +8,8 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link DocsFrame}.
+ *
+ * @since 0.0.1
  */
 export interface DocsFrameProps {
   /** The article's body, under the breadcrumb. */
@@ -22,6 +24,8 @@ export interface DocsFrameProps {
 
 /**
  * The frame of every docs page: the phone bar, the 720px article under its breadcrumb, and the TOC rail.
+ *
+ * @since 0.0.1
  */
 export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrameProps): JSX.Element {
   const { config } = useSite();

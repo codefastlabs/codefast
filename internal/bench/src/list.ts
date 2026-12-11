@@ -6,10 +6,18 @@ import { renderText } from "#report";
 import { runChildProcess } from "#spawn";
 import type { SuiteConfig } from "#suite";
 
-/** The schema version a catalog carries; bumped when a reader would misread the new shape. */
+/**
+ * The schema version a catalog carries; bumped when a reader would misread the new shape.
+ *
+ * @since 0.0.0
+ */
 export const CATALOG_SCHEMA = 1;
 
-/** One scenario as the suite declares it, and the libraries that implement it. */
+/**
+ * One scenario as the suite declares it, and the libraries that implement it.
+ *
+ * @since 0.0.0
+ */
 export interface CatalogEntry {
   readonly id: string;
   readonly group: string;
@@ -18,7 +26,11 @@ export interface CatalogEntry {
   readonly libraries: ReadonlyArray<string>;
 }
 
-/** A suite's catalog: the document `list --json` prints. */
+/**
+ * A suite's catalog: the document `list --json` prints.
+ *
+ * @since 0.0.0
+ */
 export interface Catalog {
   readonly schema: typeof CATALOG_SCHEMA;
   readonly title: string;
@@ -29,7 +41,11 @@ export interface Catalog {
   readonly estimatedSeconds: EstimatedSeconds;
 }
 
-/** Roughly how long a whole-suite command takes, in seconds. */
+/**
+ * Roughly how long a whole-suite command takes, in seconds.
+ *
+ * @since 0.0.0
+ */
 export interface EstimatedSeconds {
   readonly bench: number;
   readonly quick: number;
@@ -47,6 +63,8 @@ function cellSeconds(sampling: SamplingProfile): number {
 /**
  * Estimates each command's duration from its sampling budget: every round runs every implemented cell for its warmup
  * and sampling time, and starts every library's child.
+ *
+ * @since 0.0.0
  */
 export function estimateSeconds(
   scenarios: ReadonlyArray<CatalogEntry>,
@@ -65,7 +83,11 @@ export function estimateSeconds(
   };
 }
 
-/** Asks every library's child which scenarios it implements; builds and times nothing. */
+/**
+ * Asks every library's child which scenarios it implements; builds and times nothing.
+ *
+ * @since 0.0.0
+ */
 export async function runList(suite: SuiteConfig): Promise<Catalog> {
   const libraries = [suite.subject, ...suite.competitors];
   const request = { mode: "list", only: null, seed: 1, sampling: "quick" } as const;
@@ -92,7 +114,11 @@ export async function runList(suite: SuiteConfig): Promise<Catalog> {
   };
 }
 
-/** Renders a catalog for the terminal: one row per scenario, how many libraries run it, and what it does. */
+/**
+ * Renders a catalog for the terminal: one row per scenario, how many libraries run it, and what it does.
+ *
+ * @since 0.0.0
+ */
 export function renderCatalog(catalog: Catalog): string {
   const total = 1 + catalog.competitors.length;
   return [

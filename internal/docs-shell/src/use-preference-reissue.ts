@@ -27,6 +27,8 @@ function reissue(): void {
  * @remarks
  * A cookie set by a same-origin response escapes Safari's seven-day cap on script-written cookies, so the preferences
  * last as long as their stated lifetimes.
+ *
+ * @since 0.0.1
  */
 export function usePreferenceReissue(): void {
   const { consent } = useSite();

@@ -1,15 +1,21 @@
 /**
  * Every published package that has (or will have) a docs site, in the order the switcher, footer and hub list them.
+ *
+ * @since 0.0.1
  */
 export const PACKAGE_IDS = ["ui", "tv", "theme", "di", "di-testing", "tracking", "cli", "typescript-config"] as const;
 
 /**
  * The id of a published package: its folder under `packages/` and its site's subdomain.
+ *
+ * @since 0.0.1
  */
 export type PackageId = (typeof PACKAGE_IDS)[number];
 
 /**
  * The release a package's current version came out in, read from its release tag and changelog.
+ *
+ * @since 0.0.1
  */
 export interface PackageRelease {
   /** Whether the version's changelog entry marks a change `**Breaking:**`. */
@@ -20,6 +26,8 @@ export interface PackageRelease {
 
 /**
  * What the shell shows of a package's own `package.json`, and of the release its version came out in.
+ *
+ * @since 0.0.1
  */
 export interface PackageMetadata {
   /** The other `@codefast/*` packages in `dependencies`, by folder name: installed with this one. */

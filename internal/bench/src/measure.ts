@@ -5,7 +5,11 @@
 
 import type { SamplingProfile } from "#protocol";
 
-/** How long to warm up and sample one scenario. */
+/**
+ * How long to warm up and sample one scenario.
+ *
+ * @since 0.0.0
+ */
 export interface SamplingOptions {
   readonly warmupMs: number;
   /** Sampling stops once both this much time has passed and `minSamples` were taken. */
@@ -16,6 +20,8 @@ export interface SamplingOptions {
 /**
  * Each sampling profile's budget: `default` for a figure, `quick` for a smoke run that shows a direction and never a
  * figure, and `profile` for a CPU profile, long enough that the row's own frames outweigh setup.
+ *
+ * @since 0.0.0
  */
 export const SAMPLING: Readonly<Record<SamplingProfile, SamplingOptions>> = {
   default: { warmupMs: 50, timeMs: 100, minSamples: 10 },
@@ -26,6 +32,8 @@ export const SAMPLING: Readonly<Record<SamplingProfile, SamplingOptions>> = {
 /**
  * The shortest a sample may run. A sample repeats whole batches until it reaches this, so scheduler and clock jitter
  * stay small against it whatever a library's speed.
+ *
+ * @since 0.0.0
  */
 export const MIN_SAMPLE_NS = 100_000;
 
@@ -38,6 +46,8 @@ const sink: { value: unknown } = { value: undefined };
 /**
  * The script URL every compiled sampling loop names itself by, so a CPU profile attributes the loop's own frames to the
  * harness rather than to anonymous generated code.
+ *
+ * @since 0.0.0
  */
 export const SAMPLER_URL = "bench:sampler";
 
@@ -74,7 +84,11 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
   return typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
 }
 
-/** One scenario's timing, split so every scenario in a child can warm up before any is sampled. */
+/**
+ * One scenario's timing, split so every scenario in a child can warm up before any is sampled.
+ *
+ * @since 0.0.0
+ */
 export interface Timer {
   /** Runs whole batches for `ms`, and learns how many a sample needs to reach {@link MIN_SAMPLE_NS}. */
   warm(ms: number): Promise<void>;
@@ -88,6 +102,8 @@ export interface Timer {
  * @remarks A function whose first call returns a thenable is awaited on every call, so each call also pays one
  * microtask turn. A sample takes as many batches as its warmup showed it needs to last {@link MIN_SAMPLE_NS}, so a
  * faster library takes more calls per sample, never fewer than one batch.
+ *
+ * @since 0.0.0
  */
 export async function createTimer(run: () => unknown, batch: number): Promise<Timer> {
   const first = run();

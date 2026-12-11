@@ -9,6 +9,8 @@ import { isAppearance } from "#appearance";
  * It is data, not a function, because the pre-paint script serializes it into inline source. A cookie holds only an
  * explicit `light` or `dark` choice, is deleted when the user picks `automatic`, and `domain` shares it across
  * subdomains whenever the page's host sits under that domain.
+ *
+ * @since 0.13.0
  */
 export type AppearanceStorage =
   | { readonly type: "local-storage"; readonly key: string }
@@ -23,12 +25,16 @@ export type AppearanceStorage =
 /**
  * The cookie variant of {@link AppearanceStorage}.
  * @internal
+ *
+ * @since 0.13.0
  */
 export type AppearanceCookieStorage = Extract<AppearanceStorage, { readonly type: "cookie" }>;
 
 /**
  * The parts of `location` that decide a cookie's `Domain` and `Secure` attributes.
  * @internal
+ *
+ * @since 0.13.0
  */
 export type AppearanceCookieLocation = {
   readonly hostname: string;
@@ -51,6 +57,8 @@ function isColorScheme(value: unknown): value is ColorScheme {
  *
  * @throws TypeError when the cookie name, domain or lifetime is malformed.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function resolveAppearanceStorage(
   storage: AppearanceStorage | undefined,
@@ -82,6 +90,8 @@ export function resolveAppearanceStorage(
 /**
  * Regular-expression source that captures the cookie's value from `document.cookie`, shared with the inline script.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function appearanceCookiePattern(name: string): string {
   return `(?:^|;\\s*)${name}=([^;]*)`;
@@ -92,6 +102,8 @@ export function appearanceCookiePattern(name: string): string {
  *
  * `Domain` is added only when the host sits under it, so preview hosts and `localhost` fall back to a host-only cookie.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function serializeAppearanceCookie(
   storage: AppearanceCookieStorage,
@@ -129,6 +141,8 @@ function readLocalStorage(key: string): string | null {
 /**
  * The appearance cookie's raw value, or `null` when it is absent, on the server or with cookies blocked.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function readAppearanceCookie(name: string): string | null {
   if (typeof globalThis.document === "undefined") {
@@ -147,6 +161,8 @@ export function readAppearanceCookie(name: string): string | null {
  * storage blocked, or when nothing valid is stored. A cookie that is present decides alone, so the legacy key is read only
  * when there is none.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function readStoredAppearance(storage: AppearanceStorage): Appearance | null {
   if (typeof globalThis.window === "undefined") {
@@ -178,6 +194,8 @@ export function readStoredAppearance(storage: AppearanceStorage): Appearance | n
  * Persists the preference; a cookie write also drops the legacy `localStorage` key so it can never resurface a stale
  * value. Blocked storage is swallowed, since the optimistic UI already shows the change.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function writeStoredAppearance(storage: AppearanceStorage, value: Appearance): void {
   if (typeof globalThis.window === "undefined") {

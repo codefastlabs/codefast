@@ -7,6 +7,8 @@ import type { SlotCall } from "#workload";
 
 /**
  * The card renders one timed iteration makes.
+ *
+ * @since 0.11.2
  */
 export const calls: ReadonlyArray<SlotCall> = [
   { classes: {}, props: {} },

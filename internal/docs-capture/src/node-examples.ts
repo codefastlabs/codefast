@@ -7,21 +7,29 @@ import type { CapturedFile, CaptureTarget } from "#capture";
 
 /**
  * The file an example runs from, inside its folder.
+ *
+ * @since 0.0.0
  */
 export const EXAMPLE_ENTRY = "main.ts";
 
 /**
  * The captured output beside an example's entry: everything it printed to stdout and stderr, in order.
+ *
+ * @since 0.0.0
  */
 export const EXAMPLE_OUTPUT = "output.txt";
 
 /**
  * Whether a folder under `examples/` is an example: a numbered name such as `07-real-world-web-app`.
+ *
+ * @since 0.0.0
  */
 export const EXAMPLE_NAME: RegExp = /^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Options for {@link nodeExamples}.
+ *
+ * @since 0.0.0
  */
 export interface NodeExamplesOptions {
   /** The folder of examples, from the repository root, such as `packages/di/examples`. */
@@ -33,6 +41,8 @@ export interface NodeExamplesOptions {
 
 /**
  * Lists the examples in a folder, in numeric order.
+ *
+ * @since 0.0.0
  */
 export function listExamples(examplesDir: string): Array<string> {
   return readdirSync(examplesDir, { withFileTypes: true })
@@ -48,6 +58,8 @@ export function listExamples(examplesDir: string): Array<string> {
  * @remarks
  * Examples run under the `source` condition, so workspace packages resolve to their `src/` and need no build, with
  * colour off. stdout and stderr share one file descriptor, so their lines keep the order they were written in.
+ *
+ * @since 0.0.0
  */
 export function nodeExamples(options: NodeExamplesOptions): CaptureTarget {
   return {
@@ -73,6 +85,8 @@ export function nodeExamples(options: NodeExamplesOptions): CaptureTarget {
  * Runs one example and returns what it printed.
  *
  * @throws When the example exits with a non-zero code or a signal.
+ *
+ * @since 0.0.0
  */
 export async function runExample(packageDir: string, exampleDir: string): Promise<string> {
   const scratch = mkdtempSync(path.join(tmpdir(), "docs-capture-"));
@@ -139,11 +153,15 @@ async function mapWithLimit<Item, Result>(
 
 /**
  * The extension of the files an example's code is written in; its other files (`output.txt`, `README.md`) are not code.
+ *
+ * @since 0.0.0
  */
 export const EXAMPLE_SOURCE_EXTENSION = ".ts";
 
 /**
  * One file of an example's code.
+ *
+ * @since 0.0.0
  */
 export interface ExampleSourceFile {
   /** The file's path inside the example's folder, with `/` separators, such as `composition/bootstrap.ts`. */
@@ -153,6 +171,8 @@ export interface ExampleSourceFile {
 
 /**
  * An example as a docs page shows it: the files of its code and its captured output.
+ *
+ * @since 0.0.0
  */
 export interface CapturedExample {
   /** The entry first, then the rest in the order {@link listExampleFiles} gives. */
@@ -168,6 +188,8 @@ export interface CapturedExample {
  *
  * @remarks
  * Names compare by code unit, not locale, so the order is the same on every machine.
+ *
+ * @since 0.0.0
  */
 export function listExampleFiles(exampleDir: string): Array<string> {
   const files: Array<string> = [];
@@ -207,6 +229,8 @@ function compareCodeUnits(left: string, right: string): number {
  * Reads an example's code files and its committed output.
  *
  * @throws When the example has no entry, or no output yet: run `docs-capture` to write it.
+ *
+ * @since 0.0.0
  */
 export function readCapturedExample(examplesDir: string, name: string, displayRoot: string): CapturedExample {
   const exampleDir = path.join(examplesDir, name);

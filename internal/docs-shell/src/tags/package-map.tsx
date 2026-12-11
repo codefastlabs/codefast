@@ -37,6 +37,8 @@ interface Panel {
 /**
  * Where each group's panel and each package's box go: one panel per group, side by side; in a panel, the packages that
  * others depend on in the start column and the ones that depend on them in the end column, each column centered.
+ *
+ * @since 0.0.1
  */
 export function layoutMap(
   packages: ReadonlyArray<Pick<PackageFacts, "group" | "id" | "version">>,
@@ -142,6 +144,8 @@ function legendLine(dashed: boolean): JSX.Element {
 /**
  * How the packages relate, from each `package.json`: a dependency installs with its package, a peer is the reader's to
  * pin. Drawn from 768px as one panel per group with the tooling strip under them; on a phone, one sentence per group.
+ *
+ * @since 0.0.1
  */
 export function PackageMap(): JSX.Element {
   const packages = allPackageFacts();

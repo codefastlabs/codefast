@@ -4,6 +4,8 @@
  * One run of inline comment content.
  *
  * @remarks A `link` names its target as written: a symbol name the shell resolves to an API anchor, or a URL.
+ *
+ * @since 0.0.0
  */
 export type ApiInline =
   | { readonly kind: "code"; readonly text: string }
@@ -12,6 +14,8 @@ export type ApiInline =
 
 /**
  * A block of comment prose: paragraphs of inline runs, and fenced code kept apart from them.
+ *
+ * @since 0.0.0
  */
 export type ApiBlock =
   | { readonly code: string; readonly kind: "code"; readonly language: string }
@@ -19,6 +23,8 @@ export type ApiBlock =
 
 /**
  * A documentation comment, parsed with TSDoc into the parts the API page shows.
+ *
+ * @since 0.0.0
  */
 export interface ApiComment {
   readonly deprecated?: ReadonlyArray<ApiBlock> | undefined;
@@ -34,11 +40,15 @@ export interface ApiComment {
 
 /**
  * What a declaration is; an export with a type and a value of one name carries two.
+ *
+ * @since 0.0.0
  */
 export type ApiKind = "class" | "const" | "enum" | "function" | "interface" | "namespace" | "type";
 
 /**
  * A property, method or call signature of an interface or class.
+ *
+ * @since 0.0.0
  */
 export interface ApiMember {
   /** The interface or class the member is declared on, when that is not the symbol shown. */
@@ -60,6 +70,8 @@ export interface ApiMember {
 
 /**
  * Where a declaration's emitted text came from in the package's sources.
+ *
+ * @since 0.0.0
  */
 export interface ApiSourceLocation {
   /** 1-based line in the source file. */
@@ -70,6 +82,8 @@ export interface ApiSourceLocation {
 
 /**
  * One exported name, with every declaration it carries.
+ *
+ * @since 0.0.0
  */
 export interface ApiSymbol {
   readonly comment: ApiComment;
@@ -87,6 +101,8 @@ export interface ApiSymbol {
 
 /**
  * One API page: a group of exports the outline places together.
+ *
+ * @since 0.0.0
  */
 export interface ApiPage {
   readonly category: string;
@@ -98,6 +114,8 @@ export interface ApiPage {
 
 /**
  * A page as the API overview lists it, without its symbols.
+ *
+ * @since 0.0.0
  */
 export interface ApiPageSummary {
   readonly description: string;
@@ -109,6 +127,8 @@ export interface ApiPageSummary {
 
 /**
  * The API overview: every page, by category, in outline order.
+ *
+ * @since 0.0.0
  */
 export interface ApiIndex {
   readonly categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiPageSummary>; readonly title: string }>;

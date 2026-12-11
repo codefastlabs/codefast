@@ -4,6 +4,8 @@
  * Returns the median of `values`.
  *
  * @throws Error when `values` is empty.
+ *
+ * @since 0.0.0
  */
 export function median(values: ReadonlyArray<number>): number {
   if (values.length === 0) {
@@ -20,6 +22,8 @@ export function median(values: ReadonlyArray<number>): number {
  * Returns the geometric mean of positive `values`.
  *
  * @throws Error when `values` is empty.
+ *
+ * @since 0.0.0
  */
 export function geomean(values: ReadonlyArray<number>): number {
   if (values.length === 0) {
@@ -28,7 +32,11 @@ export function geomean(values: ReadonlyArray<number>): number {
   return Math.exp(values.reduce((sum, value) => sum + Math.log(value), 0) / values.length);
 }
 
-/** Returns `(max - min) / median`: how far apart the rounds landed, as a fraction of the figure. */
+/**
+ * Returns `(max - min) / median`: how far apart the rounds landed, as a fraction of the figure.
+ *
+ * @since 0.0.0
+ */
 export function spread(values: ReadonlyArray<number>): number {
   if (values.length < 2) {
     return 0;

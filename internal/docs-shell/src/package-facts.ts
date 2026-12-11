@@ -3,6 +3,8 @@ import type { PackageFacts, PackageGroup } from "#site-config";
 /**
  * The lowest version a `>=` range accepts, as a reader says it: `>=24.15.0` → `24.15`, `>=7.0.0` → `7`; any other range
  * as written.
+ *
+ * @since 0.0.1
  */
 export function floorOf(range: string): string {
   const match = /^>=\s*(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(range.trim());
@@ -37,6 +39,8 @@ function compareVersions(left: string, right: string): number {
 
 /**
  * The highest of several floors, so a reader who meets it meets every package's.
+ *
+ * @since 0.0.1
  */
 export function highestFloor(floors: ReadonlyArray<string>): string | undefined {
   return floors.toSorted(compareVersions).at(-1);
@@ -44,6 +48,8 @@ export function highestFloor(floors: ReadonlyArray<string>): string | undefined 
 
 /**
  * The Node.js floor every package shares: the highest `engines.node` any of them declares.
+ *
+ * @since 0.0.1
  */
 export function nodeFloor(packages: ReadonlyArray<Pick<PackageFacts, "node">>): string | undefined {
   return highestFloor(packages.map((facts) => floorOf(facts.node)));
@@ -51,6 +57,8 @@ export function nodeFloor(packages: ReadonlyArray<Pick<PackageFacts, "node">>): 
 
 /**
  * The floor of a peer across packages: the highest range any package declares for `name`.
+ *
+ * @since 0.0.1
  */
 export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, name: string): string | undefined {
   return highestFloor(
@@ -60,6 +68,8 @@ export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, 
 
 /**
  * Joins names the way a sentence lists them: `a`, `a and b`, `a, b and c`.
+ *
+ * @since 0.0.1
  */
 export function listOf(names: ReadonlyArray<string>): string {
   return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
@@ -67,6 +77,8 @@ export function listOf(names: ReadonlyArray<string>): string {
 
 /**
  * A `YYYY-MM-DD` day in the reader-facing form: `6 December 2026`, or `6 Dec 2026` when `short`.
+ *
+ * @since 0.0.1
  */
 export function formatDay(day: string, short = false): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -79,6 +91,8 @@ export function formatDay(day: string, short = false): string {
 
 /**
  * The newest release: its day, and the packages whose current version came out on it.
+ *
+ * @since 0.0.1
  */
 export interface LatestRelease {
   readonly day: string;
@@ -88,6 +102,8 @@ export interface LatestRelease {
 /**
  * The newest day any package's current version was tagged, and which packages it moved; `undefined` when no current
  * version is tagged in this clone.
+ *
+ * @since 0.0.1
  */
 export function latestRelease(
   packages: ReadonlyArray<Pick<PackageFacts, "id" | "release">>,
@@ -104,6 +120,8 @@ export function latestRelease(
 
 /**
  * One edge between two packages: `from` depends on `to`, installed with it, or takes it as a peer.
+ *
+ * @since 0.0.1
  */
 export interface PackageEdge {
   readonly from: string;
@@ -113,6 +131,8 @@ export interface PackageEdge {
 
 /**
  * Every edge between the listed packages, from `dependencies` and `peerDependencies`.
+ *
+ * @since 0.0.1
  */
 export function packageEdges(
   packages: ReadonlyArray<Pick<PackageFacts, "dependencies" | "id" | "peers">>,
@@ -132,6 +152,8 @@ export function packageEdges(
 /**
  * How one group's packages relate, in one sentence each: "ui depends on tv, installed with it, and takes theme as a
  * peer." A package no edge touches "stands alone".
+ *
+ * @since 0.0.1
  */
 export function groupSentences(
   group: PackageGroup,

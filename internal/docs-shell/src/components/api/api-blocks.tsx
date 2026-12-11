@@ -8,6 +8,8 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 
 /**
  * One run of comment text: plain, `code`, or a `{@link}` to an export's heading or to another site.
+ *
+ * @since 0.0.1
  */
 export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
   if (inline.kind === "text") {
@@ -40,6 +42,8 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
 
 /**
  * Comment prose: each paragraph, and fenced code from an `@example` as a plain block.
+ *
+ * @since 0.0.1
  */
 export function ApiBlocks({
   blocks,
