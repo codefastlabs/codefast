@@ -565,8 +565,8 @@ not frozen ([the specification → Public API](./spec/README.md#public-api)).
 ## Benchmarks
 
 A first-party benchmark suite lives in the monorepo, at [`benchmarks/di`](../../benchmarks/di/README.md). It runs the
-same workloads through `@codefast/di` and other containers, and its generated `RESULTS.md` records the numbers alongside
-the method that produced them.
+same workloads through `@codefast/di` and other containers; it commits the method, and a run of it reports the numbers
+on the machine that runs it.
 
 ## Documentation
 

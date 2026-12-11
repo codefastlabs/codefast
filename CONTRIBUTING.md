@@ -64,8 +64,8 @@ pnpm --filter @benchmark/di bench ab [<ids>] --base main
 ```
 
 How a figure is made, and how `ab` decides a row is faster, slower or only noise, is in the
-[harness README](internal/bench/README.md#how-ab-reaches-a-verdict). Figures live only in each suite's generated
-`RESULTS.md` ([`benchmarks/di`](benchmarks/di/RESULTS.md), [`benchmarks/tv`](benchmarks/tv/RESULTS.md)).
+[harness README](internal/bench/README.md#how-ab-reaches-a-verdict). No doc or source comment quotes a figure: a run of
+the suite reports it.
 
 ## Changesets
 

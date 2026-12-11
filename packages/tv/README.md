@@ -314,7 +314,7 @@ Resolution matches upstream `tailwind-variants` 4.1.0 — variant values, `exten
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — the compile-then-resolve design and the invariants it depends on
 - [DECISIONS.md](./DECISIONS.md) — why the package exists and the choices that fix its API
 - [Benchmark suite](../../benchmarks/tv) — the same workloads against `tailwind-variants` and
-  `class-variance-authority`; its generated `RESULTS.md` holds the figures
+  `class-variance-authority`; run it to see the figures
 - [CHANGELOG.md](./CHANGELOG.md) — release history
 
 ## Contributing

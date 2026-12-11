@@ -96,8 +96,8 @@ matching rule explicitly when working from search output) and reload after `/com
   (`packages/{ui,tv,theme}/**`).
 - [.claude/rules/web.md](.claude/rules/web.md) — TanStack Start checks, prerendering and `*.server.*` boundary
   (`apps/web/**`).
-- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — The `internal/bench` method, `bench ab` discipline and
-  generated `RESULTS.md` (`benchmarks/**`).
+- [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — The `internal/bench` method, `bench ab` verdicts and
+  diagnosis (`benchmarks/**`).
 
 Workflow helpers in `.claude/`:
 

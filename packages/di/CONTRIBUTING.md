@@ -57,8 +57,7 @@ pnpm --filter @benchmark/di bench ab [<ids>] --base main
 - Claim only the rows `ab` judges `faster` or `slower`; rerun an `inconclusive` one with more rounds.
 - Measure cold paths too: container construction and registration (the `boot` rows) are invisible to the warm rows.
 - Validate a performance idea by building the variant, measuring it and deleting it.
-- Results live only in the generated [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md), never in a source
-  comment or a doc.
+- A figure lives only in a run of [`benchmarks/di`](../../benchmarks/di/README.md), never in a source comment or a doc.
 
 ## Verify consumers
 
