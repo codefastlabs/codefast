@@ -6,7 +6,6 @@ import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildWorkingTree } from "#build";
 import { fileStamp, RUNS_DIRECTORY } from "#files";
 import type { ProfileInvocation } from "#flags";
 import { selectLibraries } from "#libraries";
@@ -316,7 +315,7 @@ async function profileSide(
   );
   const failures: Array<ScenarioFailure> = [...response.failures];
   if (!response.implemented.includes(invocation.id)) {
-    failures.push({ id: invocation.id, message: `${library.name} does not implement it` });
+    failures.push({ id: invocation.id, message: "the library does not implement it" });
   }
   const file = readdirSync(directory).find((name) => name.endsWith(".cpuprofile"));
   const profilePath = file === undefined ? null : join(directory, file);
@@ -333,14 +332,12 @@ async function profileSide(
  * Profiles one row on one library, or on two one after the other, and summarizes where each spent its time.
  *
  * @remarks Each child runs the row alone, sampling long enough that its own frames outweigh building and checking it.
- * The subject is rebuilt first, as for every run.
+ * The caller builds the subject first, as for every run.
  *
  * @throws Error when a library is unknown, or `--vs` names the library already profiled.
  */
 export async function runProfile(suite: SuiteConfig, invocation: ProfileInvocation): Promise<ProfileResult> {
   const libraries = profiledLibraries(suite, invocation);
-  console.error(`Building ${suite.subjectPackage.name}…`);
-  buildWorkingTree(suite.subjectPackage.name, suite.directory);
   const createdAt = new Date().toISOString();
   const directory = join(suite.directory, RUNS_DIRECTORY, "profiles", fileStamp(createdAt));
   const runs: Array<{ readonly side: ProfileSide; readonly profile: CpuProfile | null }> = [];

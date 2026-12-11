@@ -93,6 +93,8 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
       return { document: catalog, text: renderCatalog(catalog), exitCode: 0 };
     }
     case "profile": {
+      console.error(`Building ${suite.subjectPackage.name}…`);
+      buildWorkingTree(suite.subjectPackage.name, suite.directory);
       const result = await runProfile(suite, invocation);
       const failed = profileFailures(result).length > 0;
       return { document: result, text: renderProfile(result), exitCode: failed ? 1 : 0 };

@@ -1,4 +1,7 @@
-/** Runs the list, check, bench and ab commands over a fixture suite in real child processes; `pnpm build` first. */
+/**
+ * Runs the list, check, bench, ab and profile commands over a fixture suite in real child processes; `pnpm build`
+ * first.
+ */
 import { existsSync, mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +14,7 @@ import { runCheck } from "#check";
 import { readResult, runFiles } from "#files";
 import { parseFlags } from "#flags";
 import { runList } from "#list";
+import { profileFailures, renderProfile, runProfile } from "#profile";
 import { runBench } from "#run";
 import type { SuiteConfig } from "#suite";
 
@@ -98,5 +102,34 @@ describe("the commands over a fixture suite", () => {
     await expect(
       runAb(fixture, invocation, { commit: "abc123", redirect: { from: nowhere, to: nowhere } }),
     ).rejects.toThrow("The base build was not swapped in");
+  });
+
+  it("profiles one row on two libraries into one document", { timeout: 60_000 }, async () => {
+    const invocation = parseFlags(["profile", "value", "--vs", "them"], () => 1);
+    if (invocation.command !== "profile") {
+      throw new Error("parsed a profile");
+    }
+    const result = await runProfile(suite("a"), invocation);
+    expect(profileFailures(result)).toEqual([]);
+    expect(result.sides.map((side) => side.library)).toEqual(["me", "them"]);
+    for (const side of result.sides) {
+      expect(side.profilePath).toMatch(/\.cpuprofile$/);
+      expect(side.top.every((entry) => entry.origin === "library" || entry.origin === "runtime")).toBe(true);
+      const shares = Object.values(side.origins).reduce((sum, origin) => sum + origin.selfPercent, 0);
+      expect(shares).toBeCloseTo(100, 6);
+      expect(side.origins.harness.selfMs).toBeGreaterThan(0);
+    }
+    expect(result.shared?.length).toBeGreaterThan(0);
+    expect(renderProfile(result)).toContain("value on me vs them");
+  });
+
+  it("reports a library that does not implement the row", { timeout: 60_000 }, async () => {
+    const invocation = parseFlags(["profile", "missing"], () => 1);
+    if (invocation.command !== "profile") {
+      throw new Error("parsed a profile");
+    }
+    const result = await runProfile(suite("a"), invocation);
+    expect(result.shared).toBeNull();
+    expect(profileFailures(result)).toContainEqual({ id: "missing", message: "me: the library does not implement it" });
   });
 });
