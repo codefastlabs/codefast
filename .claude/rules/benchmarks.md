@@ -17,9 +17,6 @@ paths:
   `faster` or `slower` is a finding, `unchanged` is none, and `inconclusive` means rerun with more rounds, never a
   claim. Never draw one from a `--quick` run, a single round, or two separate `bench` runs.
 - Explain a losing row with `bench profile <id>` (and `--library <name>` for a competitor) before reading engine code.
-- Never hand-edit `RESULTS.md` ([benchmarks/di/RESULTS.md](../../benchmarks/di/RESULTS.md),
-  [benchmarks/tv/RESULTS.md](../../benchmarks/tv/RESULTS.md)): `bench --save` rewrites `results.json` and renders it.
-  Read the comparison it prints first — a different machine means its absolute numbers do not compare — and leave the
-  choice of machine to the maintainer.
-- `bench check` (every suite: `pnpm bench:check`) fails on a check, a digest mismatch, a page that is not the render of
-  its result, or a committed result that does not cover the suite, so a new row ships with its saved result.
+- No suite commits a figure: to learn where the subject stands, run `bench --json` on the machine at hand. Compare two
+  runs with `bench diff`, and name any machine or runtime change it reports before reading its ratios.
+- `bench check` (every suite: `pnpm bench:check`) fails on a check or a digest that differs from the subject's.

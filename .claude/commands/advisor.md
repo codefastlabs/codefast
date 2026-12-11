@@ -19,7 +19,7 @@ large files) to turn the short request into a concrete execution brief.
 | `apps/web` (TanStack Start)                              | `apps/web/CLAUDE.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts`               | `web-dev`        |
 | `apps/{di,hub,ui}`, `internal/docs-*` (docs sites)       | `internal/docs-shell/DECISIONS.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts` | main agent       |
 | `packages/cli`, `packages/tracking`, `typescript-config` | Package `DECISIONS.md` and `ARCHITECTURE.md` (when present)                                 | main agent       |
-| `benchmarks/*`, `internal/bench`                         | `.claude/rules/benchmarks.md`, `internal/bench/README.md`, suite `RESULTS.md`               | `bench-analyst`  |
+| `benchmarks/*`, `internal/bench`                         | `.claude/rules/benchmarks.md`, `internal/bench/README.md`, suite `README.md`                | `bench-analyst`  |
 | Adopting a library, tool, or platform/API behaviour      | `docs/research/` notes on it, `.claude/rules/docs.md#research-notes`                        | `researcher`     |
 
 ## 2. Inspect state and constraints
@@ -31,7 +31,7 @@ large files) to turn the short request into a concrete execution brief.
 3. Check `git status --short` and `git log --oneline -20` plus `.changeset/` pre-release state
    (`test -f .changeset/pre.json && echo "pre mode" || echo "normal mode"`).
 4. Identify which derived docs (`README.md`, `ARCHITECTURE.md`, `CLAUDE.md`) or generated outputs
-   (`package.json#exports`, `RESULTS.md`) would need updating in the same change.
+   (`package.json#exports`) would need updating in the same change.
 
 ## 3. Output the brief and wait
 

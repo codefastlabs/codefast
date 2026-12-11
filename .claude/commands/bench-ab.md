@@ -14,4 +14,3 @@ Run a controlled A/B benchmark for **$ARGUMENTS** following `.claude/rules/bench
 4. Run `pnpm --filter <suite> bench ab [<ids>] --base <ref> --json` (default base `HEAD`), forwarding any extra flags.
 5. Report the verdict tally, then every `faster`, `slower` and `inconclusive` row with its ratio and round range, and
    whether the builds were byte-identical. Rerun `inconclusive` rows with `--rounds 10` before calling them either way.
-   Rewrite `results.json` and `RESULTS.md` only with `bench --save`, and only when updating the committed results.
