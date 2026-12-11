@@ -1,4 +1,4 @@
-import type { NavNode } from "@internal/docs-content/collect";
+import type { NavNode } from "@internal/docs-content/manifest";
 
 import { navGroups } from "#components/docs-nav";
 

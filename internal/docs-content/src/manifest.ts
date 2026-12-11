@@ -1,9 +1,53 @@
 import type { MDXContent } from "mdx/types";
 
-import type { NavNode } from "#collect";
 import type { Frontmatter } from "#frontmatter";
-import type { TocEntry } from "#headings";
-import type { SearchRecord } from "#search";
+
+/**
+ * One entry of a page's table of contents.
+ */
+export interface TocEntry {
+  readonly depth: 2 | 3;
+  readonly id: string;
+  readonly title: string;
+}
+
+/**
+ * A page in the nav tree.
+ */
+export interface NavPage {
+  readonly title: string;
+  readonly type: "page";
+  readonly url: string;
+}
+
+/**
+ * A folder in the nav tree; `url` is set when the folder has an `index.mdx`.
+ */
+export interface NavFolder {
+  readonly children: ReadonlyArray<NavNode>;
+  readonly description?: string | undefined;
+  readonly name: string;
+  readonly title: string;
+  readonly type: "folder";
+  readonly url?: string | undefined;
+}
+
+/**
+ * A node of the nav tree.
+ */
+export type NavNode = NavFolder | NavPage;
+
+/**
+ * What the command palette lists for a page before the full-text index loads.
+ */
+export interface SearchRecord {
+  readonly description: string;
+  readonly headings: ReadonlyArray<{ readonly id: string; readonly title: string }>;
+  /** Folder titles above the page, joined for display. */
+  readonly section: string;
+  readonly title: string;
+  readonly url: string;
+}
 
 /**
  * A compiled page module: the MDX component plus the data the compiler exports beside it.
