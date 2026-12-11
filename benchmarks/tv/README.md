@@ -44,8 +44,8 @@ Rows fall into groups by what the resolver's caches already hold, since that, mo
 - `merge` is the `simple-miss` stream with the merge turned off, so the pair prices the merge where nothing caches it;
 - `composition` renders through a resolver built from another before timing (`extends`, and `create-tv`, which renders
   the `simple` button through the factory so the pair against `simple-hit` prices the factory alone);
-- `call-site` prices what each render passes in: `cn()`, a caller's `className`, a slot's own `className` or variant, a
-  long stream of table cells that repeat, and a `className` no earlier call passed.
+- `call-site` prices what each render passes in: a caller's `className`, a slot's own `className` or variant, a long
+  stream of table cells that repeat, and a `className` no earlier call passed.
 
 Every library runs its default configuration, merging wherever a row merges. Their caches differ, which is what the
 groups expose:
@@ -61,8 +61,12 @@ resolve itself. `data-cells` walks more distinct calls than some libraries' sele
 partly as cache size. The bounds are each library's own source; `src/fixtures/distinct.ts` sizes the `miss` streams past
 all of them.
 
-`class-variance-authority` has no slots, no extends and no factory, so it runs the flat rows and `cn` and reads `—` on
-the rest; where a row merges, it calls `tailwind-merge` after `cva()`.
+No row times `cn()` alone. `@codefast/tv` re-exports the `cn` package's, and `tailwind-variants` bundles a merge engine
+of the same design, so such a row would compare one engine with itself; the rows that merge price the merge where a
+component uses it.
+
+`class-variance-authority` has no slots, no extends and no factory, so it runs the flat rows and reads `—` on the rest;
+where a row merges, it calls `tailwind-merge` after `cva()`.
 
 **Parity.** Every row's digest is each render's class tokens, deduplicated and sorted; a row whose passes differ — a
 `miss` row or `data-cells` walking its stream, `unique-class` minting classNames — digests enough passes to cover them.

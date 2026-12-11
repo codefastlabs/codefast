@@ -1,20 +1,16 @@
 /** Every row of the suite, declared once: what it renders, whether it merges, and the digest all sides must match. */
 import { defineScenarios } from "@internal/bench/scenario";
 
-import * as cn from "#fixtures/cn";
 import * as complex from "#fixtures/complex";
 import * as compoundSlots from "#fixtures/compound-slots";
 import * as dataCells from "#fixtures/data-cells";
 import { distinctSelections, MISS_STREAM_LENGTH } from "#fixtures/distinct";
 import * as extendsFixture from "#fixtures/extends";
-import * as extreme from "#fixtures/extreme";
-import * as extremeSlots from "#fixtures/extreme-slots";
 import * as override from "#fixtures/override";
 import * as simple from "#fixtures/simple";
 import * as slotClass from "#fixtures/slot-class";
 import * as slotOverride from "#fixtures/slot-override";
 import * as slots from "#fixtures/slots";
-import * as wideSlots from "#fixtures/wide-slots";
 import type { Workload } from "#workload";
 import { classDigest } from "#workload";
 
@@ -65,26 +61,11 @@ export const ROWS: ReadonlyArray<Row> = [
     config: complex.config,
     calls: complex.calls,
   }),
-  hit("extreme-hit", "A deliberately oversized variant matrix", {
-    kind: "flat",
-    config: extreme.config,
-    calls: extreme.calls,
-  }),
   hit("slots-hit", "A card's slots, every slot rendered", { kind: "slots", config: slots.config, calls: slots.calls }),
   hit("compound-slots-hit", "Compound variants that target slots, every slot rendered", {
     kind: "slots",
     config: compoundSlots.config,
     calls: compoundSlots.calls,
-  }),
-  hit("extreme-slots-hit", "An oversized variant matrix over many slots", {
-    kind: "slots",
-    config: extremeSlots.config,
-    calls: extremeSlots.calls,
-  }),
-  hit("wide-slots-hit", "Many slots and compound-tested variants, every slot rendered", {
-    kind: "slots",
-    config: wideSlots.config,
-    calls: wideSlots.calls,
   }),
   {
     id: "simple-miss",
@@ -142,13 +123,6 @@ export const ROWS: ReadonlyArray<Row> = [
     group: "composition",
     description: "The button from the createTV factory, its selections repeated",
     workload: { kind: "create-tv", config: simple.config, calls: simple.calls },
-    merge: true,
-  },
-  {
-    id: "cn",
-    group: "call-site",
-    description: "cn() over a static class list with the caller's usually absent className",
-    workload: { kind: "cn", calls: cn.calls },
     merge: true,
   },
   {

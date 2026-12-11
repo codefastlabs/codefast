@@ -42,7 +42,6 @@ export type Workload =
       readonly calls: ReadonlyArray<Props>;
     }
   | { readonly kind: "create-tv"; readonly config: object; readonly calls: ReadonlyArray<Props> }
-  | { readonly kind: "cn"; readonly calls: ReadonlyArray<ReadonlyArray<unknown>> }
   | {
       readonly kind: "unique-class";
       readonly config: object;
@@ -114,8 +113,6 @@ export function builderFor(
       const { createTv } = library;
       return createTv === undefined ? undefined : () => renderFlat(createTv(merge)(workload.config), workload.calls);
     }
-    case "cn":
-      return () => () => workload.calls.map((call) => library.cn(...call));
     case "unique-class":
       return () => {
         const resolve = library.flat(workload.config, merge);
