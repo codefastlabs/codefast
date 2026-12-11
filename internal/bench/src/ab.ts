@@ -104,22 +104,36 @@ function redirectModuleUrl(): string {
   return new URL(`./ab-redirect${extname(here)}`, import.meta.url).href;
 }
 
-/**
- * Builds both sides and times them, alternating which goes first, and returns the judged result.
- *
- * @throws Error when the redirect did not swap the base build in, or swapped it into the new side.
- */
-export async function runAb(suite: SuiteConfig, invocation: AbInvocation): Promise<AbResult> {
+/** The two builds `ab` alternates: the base commit, and the redirect that swaps its `dist/` in for the working tree's. */
+export interface AbBuilds {
+  readonly commit: string;
+  readonly redirect: Redirect;
+}
+
+/** Builds the subject at the invocation's base ref and from the working tree, and returns the redirect between them. */
+export function buildAbSides(suite: SuiteConfig, invocation: AbInvocation): AbBuilds {
   const packageDirectory = resolve(suite.directory, suite.subjectPackage.directory);
   console.error(`Building ${suite.subjectPackage.name} at ${invocation.base}…`);
   const base = buildRef(packageDirectory, invocation.base);
   console.error(`Building ${suite.subjectPackage.name} from the working tree…`);
   buildWorkingTree(suite.subjectPackage.name, suite.directory);
   // Node resolves modules to real paths, so the redirect matches on them too.
-  const redirect: Redirect = {
-    from: realpathSync(resolve(packageDirectory, "dist")),
-    to: realpathSync(resolve(base.directory, "dist")),
+  return {
+    commit: base.commit,
+    redirect: {
+      from: realpathSync(resolve(packageDirectory, "dist")),
+      to: realpathSync(resolve(base.directory, "dist")),
+    },
   };
+}
+
+/**
+ * Times the two builds, alternating which goes first, and returns the judged result.
+ *
+ * @throws Error when the redirect did not swap the base build in, or swapped it into the new side.
+ */
+export async function runAb(suite: SuiteConfig, invocation: AbInvocation, builds: AbBuilds): Promise<AbResult> {
+  const { commit, redirect } = builds;
   const identicalBuilds = hashDirectory(redirect.from) === hashDirectory(redirect.to);
   const baseOverrides = {
     execArgv: ["--import", redirectModuleUrl()],
@@ -163,7 +177,7 @@ export async function runAb(suite: SuiteConfig, invocation: AbInvocation): Promi
     title: suite.title,
     createdAt: new Date().toISOString(),
     subject: suite.subject.name,
-    base: { ref: invocation.base, commit: base.commit },
+    base: { ref: invocation.base, commit },
     identicalBuilds,
     rounds: roundCount,
     seed: invocation.seed,

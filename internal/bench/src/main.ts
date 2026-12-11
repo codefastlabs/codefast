@@ -4,7 +4,7 @@
  */
 import { resolve } from "node:path";
 
-import { renderAbReport, runAb } from "#ab";
+import { buildAbSides, renderAbReport, runAb } from "#ab";
 import { buildWorkingTree } from "#build";
 import { renderCheck, runCheck } from "#check";
 import { compareResults, renderDiff } from "#diff";
@@ -80,7 +80,7 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
       return { document: result, text: renderCheck(result), exitCode: result.failures.length > 0 ? 1 : 0 };
     }
     case "ab": {
-      const result = await runAb(suite, invocation);
+      const result = await runAb(suite, invocation, buildAbSides(suite, invocation));
       const failed = result.failures.length > 0 || result.missing.length > 0;
       return { document: result, text: renderAbReport(result), exitCode: failed ? 1 : 0 };
     }
