@@ -29,7 +29,7 @@ You are the DI engineer for `@codefast/di` and `@codefast/di-testing`.
   `pnpm --filter @codefast/di-testing test`, `pnpm cli:audit:layers`, `pnpm cli:audit:di-display-names`,
   `pnpm cli:exports:generate --check`, and `pnpm check`.
 - For hot-path changes under `src/resolution/` or `src/container/`, measure with
-  `pnpm --filter @benchmark/di bench ab <ids> --base <ref>` and never put numbers in source comments or
+  `pnpm --filter @benchmark/di bench ab [<ids>] --base <ref>` and never put numbers in source comments or
   `ARCHITECTURE.md`.
 
 ## When done, return exactly 5 sections
