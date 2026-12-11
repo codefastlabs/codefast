@@ -186,6 +186,11 @@
       "types": "./dist/components/page-actions.d.ts",
       "import": "./dist/components/page-actions.js"
     },
+    "./components/scroll-region": {
+      "source": "./src/components/scroll-region.tsx",
+      "types": "./dist/components/scroll-region.d.ts",
+      "import": "./dist/components/scroll-region.js"
+    },
     "./components/search-trigger": {
       "source": "./src/components/search-trigger.tsx",
       "types": "./dist/components/search-trigger.d.ts",

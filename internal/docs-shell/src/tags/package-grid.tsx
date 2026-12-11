@@ -3,6 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
+import { ScrollRegion } from "#components/scroll-region";
 import type { PackageFacts, PackageGroup } from "#site-config";
 import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
 import { CopyButton } from "#tags/copy-button";
@@ -100,13 +101,12 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
         <span aria-hidden className="text-muted-foreground select-none">
           $
         </span>
-        <code
+        <ScrollRegion
+          as="code"
           className="min-w-0 flex-auto [scrollbar-width:none] overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-12px),transparent)] pe-3 whitespace-nowrap outline-none rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-12px),transparent)] [&::-webkit-scrollbar]:hidden"
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-          tabIndex={0}
         >
           {facts.install}
-        </code>
+        </ScrollRegion>
         <CopyButton label={`Copy install command for ${facts.id}`} text={facts.install} onStatus={setStatus} />
         <output aria-live="polite" className="sr-only">
           {status}

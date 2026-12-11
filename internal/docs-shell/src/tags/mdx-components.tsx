@@ -4,6 +4,7 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { ScrollRegion } from "#components/scroll-region";
 import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
 import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
@@ -106,17 +107,16 @@ function Anchor({ children, className, href = "", ...props }: ComponentProps<"a"
 
 function Table(props: ComponentProps<"table">): JSX.Element {
   return (
-    <section
+    <ScrollRegion
+      as="section"
       aria-label="Table, scrolls sideways"
       className="not-prose my-6 overflow-x-auto rounded-xl border border-border"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
-      tabIndex={0}
     >
       <table
         className="w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium"
         {...props}
       />
-    </section>
+    </ScrollRegion>
   );
 }
 

@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
 import { CODE_FRAME_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { ScrollRegion } from "#components/scroll-region";
 import { defaultPalette, pascalName } from "#package-facts";
 import { ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
@@ -15,14 +16,9 @@ function Step({ children, label }: { readonly children: ReactNode; readonly labe
     <li className="flex min-w-0 flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <figure className={`m-0 ${CODE_FRAME_CLASS}`}>
-        <pre
-          aria-label="Code, scrollable"
-          className={CODE_PRE_CLASS}
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-          tabIndex={0}
-        >
+        <ScrollRegion as="pre" aria-label="Code, scrollable" className={CODE_PRE_CLASS}>
           <code>{children}</code>
-        </pre>
+        </ScrollRegion>
       </figure>
     </li>
   );

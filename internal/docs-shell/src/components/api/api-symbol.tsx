@@ -4,6 +4,7 @@ import type { JSX, ReactNode } from "react";
 
 import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
+import { ScrollRegion } from "#components/scroll-region";
 import { CodeBlock } from "#tags/code-block";
 
 const TABLE_CLASS =
@@ -17,14 +18,13 @@ function MobileLabel({ children }: { readonly children: ReactNode }): JSX.Elemen
 
 function TableFrame({ children, label }: { readonly children: ReactNode; readonly label: string }): JSX.Element {
   return (
-    <section
+    <ScrollRegion
+      as="section"
       aria-label={`${label}, scrolls sideways`}
       className="overflow-x-auto rounded-lg border border-border"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
-      tabIndex={0}
     >
       <table className={TABLE_CLASS}>{children}</table>
-    </section>
+    </ScrollRegion>
   );
 }
 
@@ -173,14 +173,9 @@ export function ApiSymbolSection({
       <ApiBlocks blocks={comment.summary} className="leading-7 text-pretty" />
       <CodeBlock className="my-0" code={symbol.signature} label="ts">
         {symbol.signatureHtml === undefined ? (
-          <pre
-            aria-label={`${symbol.name} signature, scrollable code`}
-            className={CODE_PRE_CLASS}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-            tabIndex={0}
-          >
+          <ScrollRegion as="pre" aria-label={`${symbol.name} signature, scrollable code`} className={CODE_PRE_CLASS}>
             <code>{symbol.signature}</code>
-          </pre>
+          </ScrollRegion>
         ) : (
           <div
             className="[&_pre]:overflow-x-auto [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-6"

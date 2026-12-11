@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { ScrollRegion } from "#components/scroll-region";
 import { installPackages } from "#package-facts";
 import { allPackageFacts, siteEntry } from "#site-config";
 import { CopyButton } from "#tags/copy-button";
@@ -90,19 +91,14 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
         </div>
         {MANAGERS.map((candidate) => (
           <TabsContent key={candidate} value={candidate}>
-            <pre
-              aria-label={`${candidate} install command`}
-              className={CODE_PRE_CLASS}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-              tabIndex={0}
-            >
+            <ScrollRegion as="pre" aria-label={`${candidate} install command`} className={CODE_PRE_CLASS}>
               <code>
                 <span aria-hidden className="text-muted-foreground select-none">
                   ${" "}
                 </span>
                 {command(candidate, packages, dev)}
               </code>
-            </pre>
+            </ScrollRegion>
           </TabsContent>
         ))}
       </Tabs>
