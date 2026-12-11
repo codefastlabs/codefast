@@ -88,15 +88,9 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
         slotted(container.bind(own), node).toConstantValue(value);
       });
     } else if (node.async === true) {
+      const factory = async (...resolved: Array<Instance>): Promise<Instance> => instance(node.id, resolved);
       registrations.set(node.id, (container) => {
-        scoped(
-          slotted(container.bind(own), node).toResolvedAsync(
-            async (...resolved: Array<Instance>) => instance(node.id, resolved),
-            deps,
-          ),
-          node,
-          onTeardown,
-        );
+        scoped(slotted(container.bind(own), node).toResolvedAsync(factory, deps), node, onTeardown);
       });
     } else if (style === "class") {
       const NodeClass = instanceClass(node.id);
@@ -105,15 +99,9 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
         scoped(slotted(container.bind(own), node).to(NodeClass), node, onTeardown);
       });
     } else {
+      const factory = (...resolved: Array<Instance>): Instance => instance(node.id, resolved);
       registrations.set(node.id, (container) => {
-        scoped(
-          slotted(container.bind(own), node).toResolved(
-            (...resolved: Array<Instance>) => instance(node.id, resolved),
-            deps,
-          ),
-          node,
-          onTeardown,
-        );
+        scoped(slotted(container.bind(own), node).toResolved(factory, deps), node, onTeardown);
       });
     }
   }

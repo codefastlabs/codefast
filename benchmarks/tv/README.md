@@ -35,10 +35,11 @@ one pass, with a fresh props object per render as a component makes on every ren
 stripping, with no loader in the timed process.
 
 Rows fall into four groups by where their cost comes from: `flat` and `slots` resolve a configuration, `composition`
-builds one resolver from another (`extends`, and `create-tv`, which renders the `simple` button through the factory so
-the pair prices the factory alone), and `call-site` prices what each render passes in — `cn()`, a caller's `className`,
-a slot's own `className`, a long stream of distinct table cells, and a `className` no earlier call passed. Configuration
-rows run twice, merging and not, so the cost of the merge reads off the pair; `call-site` rows merge only.
+renders through a resolver built from another before timing (`extends`, and `create-tv`, which renders the `simple`
+button through the factory so the pair prices the factory alone), and `call-site` prices what each render passes in —
+`cn()`, a caller's `className`, a slot's own `className`, a long stream of distinct table cells, and a `className` no
+earlier call passed. Configuration rows run twice, merging and not, so the cost of the merge reads off the pair;
+`call-site` rows merge only.
 
 `class-variance-authority` has no slots, no extends and no factory, so it runs the flat rows and `cn` and reads `—` on
 the rest; where a row merges, it calls `tailwind-merge` after `cva()`.

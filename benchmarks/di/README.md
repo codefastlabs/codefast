@@ -37,15 +37,17 @@ declares them at module load. The suite runs on Node's own type stripping, with 
 
 Rows fall into groups by where their cost comes from: `resolve` from a container built before timing, `select` an
 optional, named or tagged resolve, `boot` a container and its registrations per call, `request` a child container per
-request, `async` resolves, a `collection` of members on one token, `lifecycle` hooks — activation, and teardown of what
-a container built — and `failure`, a token nothing registered or a cycle. Graphs are bound as factories handed their
-dependencies, and where a row says so as constructor-injected classes. A row whose digest must show transient instances
-built afresh and shared ones reused resolves its entry twice in one call.
+request, dropped afterwards as every library can, `async` resolves, a `collection` of members on one token, `lifecycle`
+hooks — activation, and the end of a container or a request's child — and `failure`, a token nothing registered or a
+cycle. Graphs are bound as factories handed their dependencies, and where a row says so as constructor-injected classes.
+A row whose digest must show transient instances built afresh and shared ones reused resolves its entry twice in one
+call.
 
-A container or a request's child is ended in each library's own idiom, and a teardown that returns a promise is timed
-until it settles. So the `request` rows compare unlike ends: `@codefast/di`'s `disposeAsync()`, `tsyringe`'s and
-`awilix`'s asynchronous `dispose()`, `ditox`'s synchronous `removeAll()`, `inversify`'s `unbindAll()`, and `brandi` and
-`injection-js`, which have no teardown and only drop the child.
+A `request` row drops each child, so every library does the same work. Ending one is priced apart, by the `lifecycle`
+rows `empty-child-end` and `request-handler-end`, in each library's own idiom, timed until a returned promise settles:
+`@codefast/di`'s `disposeAsync()`, `tsyringe`'s and `awilix`'s asynchronous `dispose()`, `ditox`'s synchronous
+`removeAll()` and `inversify`'s `unbindAll()`. `brandi` and `injection-js` have no teardown, so they read `—` there
+rather than time less work.
 
 Node's type stripping runs no decorators, so a class is decorated the way a compiler lowers it: the legacy decorators of
 `inversify`, `tsyringe` and `injection-js` are called on the class and its parameters, and `@codefast/di`'s standard
