@@ -69,7 +69,7 @@ describe("buildRunResult", () => {
   it("drops the cell of a row a library failed, and summarizes the rows both sides measured", () => {
     expect(result.scenarios[1]?.cells["them"]).toBeNull();
     expect(result.summary).toEqual([
-      { library: "them", compared: 1, wins: 1, losses: 0, geomeanRatio: 2.1, medianRatio: 2.1 },
+      { library: "them", compared: 1, wins: 1, losses: 0, behind: [], geomeanRatio: 2.1, medianRatio: 2.1 },
     ]);
   });
 
@@ -92,6 +92,29 @@ describe("buildRunResult", () => {
     expect(mismatched.scenarios[0]?.cells["them"]).toBeNull();
     expect(mismatched.failures).toEqual([{ library: "them", id: "fast", message: "output differs from me's" }]);
     expect(mismatched.summary[0]?.compared).toBe(0);
+  });
+
+  it("lists the rows the subject loses, furthest behind first, marking a noisy side", () => {
+    const behind = buildRunResult({
+      title: "x",
+      createdAt: "x",
+      seed: 1,
+      quick: false,
+      libraries: [
+        { name: "me", version: "1", role: "subject" },
+        { name: "them", version: "1", role: "competitor" },
+      ],
+      scenarios: ["a", "b", "c"].map((id) => ({ id, group: "g", description: "d", batch: 1 })),
+      responses: new Map([
+        ["me", [response({ a: [9], b: [5], c: [20] }), response({ a: [9], b: [5], c: [20] })]],
+        ["them", [response({ a: [10], b: [10], c: [10] }), response({ a: [10], b: [20], c: [10] })]],
+      ]),
+    });
+    expect(behind.summary[0]?.behind).toEqual([
+      { id: "b", ratio: 1 / 3, noisy: true },
+      { id: "a", ratio: 0.9, noisy: false },
+    ]);
+    expect(renderConsoleReport(behind)).toContain("them: b 0.33×†, a 0.90×");
   });
 
   it("reports each failure once", () => {

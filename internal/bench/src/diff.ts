@@ -3,7 +3,8 @@
  * moved further than two separate runs move on their own.
  */
 import type { Fingerprint } from "#protocol";
-import { fingerprintLine, formatRatio, isNoisyCell, renderText } from "#report";
+import { fingerprintLine, formatRatio, renderText } from "#report";
+import { isNoisyCell } from "#result";
 import type { RunResult } from "#result";
 import { ratioOf } from "#result";
 import { median } from "#stats";

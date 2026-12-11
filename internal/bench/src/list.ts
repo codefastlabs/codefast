@@ -1,5 +1,7 @@
 /** `list`: the suite's scenarios, and which library implements each. */
-import type { ChildResponse } from "#protocol";
+import { AB_ROUNDS, DEFAULT_ROUNDS, QUICK_ROUNDS } from "#flags";
+import { SAMPLING } from "#measure";
+import type { ChildResponse, SamplingProfile } from "#protocol";
 import { renderText } from "#report";
 import { runChildProcess } from "#spawn";
 import type { SuiteConfig } from "#suite";
@@ -23,6 +25,44 @@ export interface Catalog {
   readonly subject: string;
   readonly competitors: ReadonlyArray<string>;
   readonly scenarios: ReadonlyArray<CatalogEntry>;
+  /** Roughly how long each whole-suite command takes at its defaults, building the subject aside. */
+  readonly estimatedSeconds: EstimatedSeconds;
+}
+
+/** Roughly how long a whole-suite command takes, in seconds. */
+export interface EstimatedSeconds {
+  readonly bench: number;
+  readonly quick: number;
+  readonly ab: number;
+}
+
+/** What starting one library's child process costs, beside the rows it samples. */
+const CHILD_START_SECONDS = 0.3;
+
+function cellSeconds(sampling: SamplingProfile): number {
+  const { warmupMs, timeMs } = SAMPLING[sampling];
+  return (warmupMs + timeMs) / 1000;
+}
+
+/**
+ * Estimates each command's duration from its sampling budget: every round runs every implemented cell for its warmup
+ * and sampling time, and starts every library's child.
+ */
+export function estimateSeconds(
+  scenarios: ReadonlyArray<CatalogEntry>,
+  subject: string,
+  libraryCount: number,
+): EstimatedSeconds {
+  const cells = scenarios.reduce((sum, entry) => sum + entry.libraries.length, 0);
+  const subjectRows = scenarios.filter((entry) => entry.libraries.includes(subject)).length;
+  const round = (count: number, sampling: SamplingProfile, children: number): number =>
+    count * (cells * cellSeconds(sampling) + children * CHILD_START_SECONDS);
+  const benchRounds = Math.ceil(DEFAULT_ROUNDS / libraryCount) * libraryCount;
+  return {
+    bench: Math.round(round(benchRounds, "default", libraryCount)),
+    quick: Math.round(round(QUICK_ROUNDS, "quick", libraryCount)),
+    ab: Math.round(AB_ROUNDS * 2 * (subjectRows * cellSeconds("default") + CHILD_START_SECONDS)),
+  };
 }
 
 /** Asks every library's child which scenarios it implements; builds and times nothing. */
@@ -33,20 +73,22 @@ export async function runList(suite: SuiteConfig): Promise<Catalog> {
   for (const library of libraries) {
     responses.push(await runChildProcess(suite.directory, library, request));
   }
+  const scenarios = suite.scenarios.map((scenario) => ({
+    id: scenario.id,
+    group: scenario.group,
+    description: scenario.description,
+    batch: scenario.batch,
+    libraries: libraries
+      .filter((_, index) => responses[index]?.implemented.includes(scenario.id) === true)
+      .map((library) => library.name),
+  }));
   return {
     schema: CATALOG_SCHEMA,
     title: suite.title,
     subject: suite.subject.name,
     competitors: suite.competitors.map((library) => library.name),
-    scenarios: suite.scenarios.map((scenario) => ({
-      id: scenario.id,
-      group: scenario.group,
-      description: scenario.description,
-      batch: scenario.batch,
-      libraries: libraries
-        .filter((_, index) => responses[index]?.implemented.includes(scenario.id) === true)
-        .map((library) => library.name),
-    })),
+    scenarios,
+    estimatedSeconds: estimateSeconds(scenarios, suite.subject.name, libraries.length),
   };
 }
 
@@ -66,5 +108,9 @@ export function renderCatalog(catalog: Catalog): string {
       ]),
       figuresFrom: 4,
     }),
+    "",
+    `Roughly, building the subject aside: bench ${String(catalog.estimatedSeconds.bench)}s · ` +
+      `bench --quick ${String(catalog.estimatedSeconds.quick)}s · bench ab ${String(catalog.estimatedSeconds.ab)}s. ` +
+      "Give a command that long a timeout, or run it in the background.",
   ].join("\n");
 }

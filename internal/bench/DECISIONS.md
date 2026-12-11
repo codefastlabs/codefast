@@ -262,6 +262,28 @@ share is a lead to confirm in the raw profile, not a verdict. Code a library com
 which also claims a suite's or a dependency's generated code if one ever compiles any without a URL. A reader who needs
 the adapter's frames opens the raw `.cpuprofile`.
 
+## A suite answers an agent's first questions
+
+**Status:** Accepted; extends [Every command prints one document](#every-command-prints-one-document).
+
+**Context.** An agent starting on a suite asks, before anything else, what the suite measures, how long a command will
+take, and where the subject is behind. Without help it guesses a flag, picks a timeout shorter than a full run, and
+works out the losing rows from every cell by hand. It also took a ratio at face value on rows where one library ended
+its child container asynchronously and another did not end it at all.
+
+**Decision.**
+
+- `--help`, `-h` or `help` prints the usage and exits 0.
+- `list` estimates how long `bench`, `bench --quick` and `bench ab` take, in each round, from every implemented cell's
+  sampling budget and a fixed cost to start each child.
+- A run's summary lists, per competitor, the rows the subject loses, furthest first, each marked noisy or not.
+- A row compares the same work on every library that implements it. A library that cannot do that work reads `—`. Doing
+  less, such as dropping a container where the row ends it, does not count as implementing the row.
+
+**Consequences.** An agent sizes its timeout from `list` and reads the gaps from `summary[].behind` without recomputing
+them. A suite splits a row whose libraries would do unlike work. In `benchmarks/di`, the request rows drop their child,
+and ending a child is a `lifecycle` row of its own.
+
 ## License
 
 Released under the [MIT License](../../LICENSE).

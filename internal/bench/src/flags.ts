@@ -23,7 +23,7 @@ export const COMMANDS: Readonly<Record<Command, CommandSpec>> = {
   },
   check: {
     flags: ["only", "library", "show", "json"],
-    summary: "check every row on every library, compare digests, and check the committed result; times nothing",
+    summary: "check every row on every library and compare digests with the subject's; times nothing",
   },
   ab: {
     positional: { name: "<id>[,<id>…]", optional: true, max: 1 },
@@ -156,7 +156,16 @@ const VALUE_NAMES: Partial<Record<FlagName, string>> = {
 export const USAGE: string = [
   "usage:",
   ...Object.entries(COMMANDS).flatMap(([name, spec]) => [usageOf(name as Command, spec), `      ${spec.summary}`]),
+  "",
+  "Start with `bench list`: it names every row and says roughly how long each command takes. Every command prints",
+  "one document, as JSON with --json; exit code 0 is success, 1 a failure found, 2 a wrong command line.",
 ].join("\n");
+
+/** Whether the command line asks for the usage: `--help`, `-h` or `help`, anywhere before a `--`. */
+export function asksForHelp(argv: ReadonlyArray<string>): boolean {
+  const end = argv.indexOf("--");
+  return (end === -1 ? argv : argv.slice(0, end)).some((arg) => arg === "--help" || arg === "-h" || arg === "help");
+}
 
 function list(value: string | undefined): ReadonlyArray<string> | null {
   if (value === undefined) {
