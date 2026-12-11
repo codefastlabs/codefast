@@ -1,4 +1,7 @@
-/** Services built by async factories: one singleton, and a transient chain each awaiting the next. */
+/**
+ * Services built by async factories: one singleton, a transient chain each awaiting the next, and a fan-out awaiting
+ * independent leaves.
+ */
 import type { Graph, Node } from "#graph";
 
 export const singleton: Graph = [
@@ -18,4 +21,15 @@ export function chain(length: number): Graph {
     });
   }
   return nodes;
+}
+
+/** A transient async `Gateway` over `width` independent transient async leaves, which nothing orders. */
+export function fanOut(width: number): Graph {
+  const leaves: Array<Node> = Array.from({ length: width }, (_, index) => ({
+    id: `Leaf${String(index)}`,
+    lifetime: "transient",
+    deps: [],
+    async: true,
+  }));
+  return [...leaves, { id: "Gateway", lifetime: "transient", deps: leaves.map((leaf) => leaf.id), async: true }];
 }

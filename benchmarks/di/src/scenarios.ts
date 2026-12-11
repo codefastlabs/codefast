@@ -3,6 +3,7 @@ import { defineScenarios } from "@internal/bench/scenario";
 
 import * as app from "#fixtures/app";
 import * as asyncGraphs from "#fixtures/async";
+import * as contextual from "#fixtures/contextual";
 import * as failure from "#fixtures/failure";
 import * as micro from "#fixtures/micro";
 import * as realistic from "#fixtures/realistic";
@@ -127,6 +128,13 @@ export const ROWS: ReadonlyArray<Row> = [
     batch: 2000,
   },
   {
+    id: "constrained-parent",
+    group: "select",
+    description: "Two services each handed the registration on one token bound for its parent alone, twice",
+    workload: { kind: "resolve", graph: contextual.parents, style: "factory", entries: twice("App"), cold: false },
+    batch: 500,
+  },
+  {
     id: "empty-container",
     group: "boot",
     description: "Create a container with nothing registered",
@@ -170,22 +178,36 @@ export const ROWS: ReadonlyArray<Row> = [
   {
     id: "empty-child",
     group: "request",
-    description: "Create a child of an application container with nothing registered in it, and end it",
-    workload: { kind: "request", graph: request.app, request: [], entries: [], requests: 1 },
+    description: "Create a child of an application container with nothing registered in it, and drop it",
+    workload: { kind: "request", graph: request.app, request: [], entries: [], requests: 1, end: false },
     batch: 500,
   },
   {
     id: "request-handler",
     group: "request",
-    description: "A request's child: register a trace id, an auth context and a handler, resolve the handler, end it",
-    workload: { kind: "request", graph: request.app, request: request.request, entries: ["Handler"], requests: 1 },
+    description: "A request's child: register a trace id, an auth context and a handler, resolve the handler, drop it",
+    workload: {
+      kind: "request",
+      graph: request.app,
+      request: request.request,
+      entries: ["Handler"],
+      requests: 1,
+      end: false,
+    },
     batch: 50,
   },
   {
     id: "scoped-per-child",
     group: "request",
-    description: "Two requests' children, each resolving a child-scoped session twice",
-    workload: { kind: "request", graph: request.scoped, request: [], entries: twice("Session"), requests: 2 },
+    description: "Two requests' children, each resolving a child-scoped session twice, then dropped",
+    workload: {
+      kind: "request",
+      graph: request.scoped,
+      request: [],
+      entries: twice("Session"),
+      requests: 2,
+      end: false,
+    },
     batch: 100,
   },
   {
@@ -200,6 +222,13 @@ export const ROWS: ReadonlyArray<Row> = [
     group: "async",
     description: "Resolve a chain of 8 transient async services asynchronously, twice",
     workload: { kind: "async", graph: asyncGraphs.chain(8), entries: twice("Step0") },
+    batch: 50,
+  },
+  {
+    id: "async-fan-out",
+    group: "async",
+    description: "Resolve a transient async service over 8 independent transient async ones asynchronously, twice",
+    workload: { kind: "async", graph: asyncGraphs.fanOut(8), entries: twice("Gateway") },
     batch: 50,
   },
   {
@@ -229,7 +258,7 @@ export const ROWS: ReadonlyArray<Row> = [
   {
     id: "activation",
     group: "lifecycle",
-    description: "A transient class with one transient dependency, twice, through an activation hook on its token",
+    description: "A transient service with one transient dependency, twice, through an activation hook on its token",
     workload: { kind: "activation", graph: micro.transient, entries: twice("Service") },
     batch: 500,
   },
@@ -239,6 +268,27 @@ export const ROWS: ReadonlyArray<Row> = [
     description: "Create a container, build 100 singletons with a teardown hook each, then end the container",
     workload: { kind: "teardown", graph: registry(100, "singleton") },
     batch: 2,
+  },
+  {
+    id: "empty-child-end",
+    group: "lifecycle",
+    description: "Create an empty child of an application container and end it in the library's idiom",
+    workload: { kind: "request", graph: request.app, request: [], entries: [], requests: 1, end: true },
+    batch: 500,
+  },
+  {
+    id: "request-handler-end",
+    group: "lifecycle",
+    description: "The request-handler request, then its child ended in the library's idiom",
+    workload: {
+      kind: "request",
+      graph: request.app,
+      request: request.request,
+      entries: ["Handler"],
+      requests: 1,
+      end: true,
+    },
+    batch: 50,
   },
   {
     id: "missing",

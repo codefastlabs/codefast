@@ -51,6 +51,8 @@ export interface DiLibrary<Plan, Container, Key> {
   readonly activate?: ((container: Container, key: Key, hook: (instance: Instance) => void) => void) | undefined;
   /** A new child of `parent` with the nodes of `graph` registered in it. */
   readonly child?: ((parent: Container, plan: Plan, graph: Graph) => Container) | undefined;
+  /** Whether the library can register a node for one parent's dependency alone, which a `parent` node asks for. */
+  readonly constrainsParent?: boolean | undefined;
   /** Ends a container in the library's own idiom, tearing down what it built; a returned promise is awaited. */
   readonly dispose?: ((container: Container) => void | Promise<void>) | undefined;
 }
@@ -58,6 +60,11 @@ export interface DiLibrary<Plan, Container, Key> {
 /** Whether `graph` has a node an application builds with an async factory. */
 export function hasAsync(graph: Graph): boolean {
   return graph.some((node) => node.async === true);
+}
+
+/** Whether a node of `graph` answers only one parent's dependency on its token. */
+export function hasParentConstraint(graph: Graph): boolean {
+  return graph.some((node) => node.parent !== undefined);
 }
 
 /** Whether a transient node of `graph` is another node's dependency, which a per-injector cache cannot express. */

@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import type { AbInvocation, BenchInvocation } from "#flags";
-import { AB_ROUNDS, COMMANDS, DEFAULT_ROUNDS, parseFlags, QUICK_ROUNDS, resolveRounds, USAGE } from "#flags";
+import {
+  AB_ROUNDS,
+  asksForHelp,
+  COMMANDS,
+  DEFAULT_ROUNDS,
+  parseFlags,
+  QUICK_ROUNDS,
+  resolveRounds,
+  USAGE,
+} from "#flags";
 
 const seed = (): number => 42;
 
@@ -109,6 +118,16 @@ describe("parseFlags", () => {
     [["stray"], 'Unexpected argument "stray"'],
   ])("rejects %j", (argv, message) => {
     expect(() => parseFlags(argv, seed)).toThrow(message);
+  });
+});
+
+describe("asksForHelp", () => {
+  it("finds --help, -h or help before any --", () => {
+    expect(asksForHelp(["--help"])).toBe(true);
+    expect(asksForHelp(["ab", "-h"])).toBe(true);
+    expect(asksForHelp(["help"])).toBe(true);
+    expect(asksForHelp(["--only", "a"])).toBe(false);
+    expect(asksForHelp(["--", "--help"])).toBe(false);
   });
 });
 

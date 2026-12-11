@@ -3,7 +3,7 @@
  * `.to()`; Node's type stripping runs no decorators, so each class is decorated as a compiler lowers it.
  */
 import type { BindingBuilder, BindToBuilder, Container, ResolveOptions, Token } from "@codefast/di";
-import { Container as Containers, injectable, tag, token } from "@codefast/di";
+import { Container as Containers, injectable, tag, token, whenParentIs } from "@codefast/di";
 
 import type { Graph, Instance, Node } from "#graph";
 import { instance, instanceClass } from "#graph";
@@ -55,8 +55,15 @@ function scoped<Value>(builder: BindingBuilder<Value>, node: Node, onTeardown: P
   }
 }
 
-/** Places a node's binding in its slot — a collection member, a name, a tag value — before its `to*()` step. */
-function slotted(builder: BindToBuilder<Instance>, node: Node): BindToBuilder<Instance> {
+/**
+ * Places a node's binding in its slot — a collection member, a name, a tag value, one parent's dependency — before its
+ * `to*()` step.
+ */
+function slotted(
+  builder: BindToBuilder<Instance>,
+  node: Node,
+  tokenOf: (id: string) => Token<Instance>,
+): BindToBuilder<Instance> {
   if (node.many === true) {
     return builder.many();
   }
@@ -65,6 +72,9 @@ function slotted(builder: BindToBuilder<Instance>, node: Node): BindToBuilder<In
   }
   if (node.tag !== undefined) {
     builder.whenTagged(ENV.of(node.tag));
+  }
+  if (node.parent !== undefined) {
+    builder.when(whenParentIs(tokenOf(node.parent)));
   }
   return builder;
 }
@@ -85,35 +95,23 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
     if (node.lifetime === "constant") {
       const value = instance(node.id, []);
       registrations.set(node.id, (container) => {
-        slotted(container.bind(own), node).toConstantValue(value);
+        slotted(container.bind(own), node, tokenOf).toConstantValue(value);
       });
     } else if (node.async === true) {
+      const factory = async (...resolved: Array<Instance>): Promise<Instance> => instance(node.id, resolved);
       registrations.set(node.id, (container) => {
-        scoped(
-          slotted(container.bind(own), node).toResolvedAsync(
-            async (...resolved: Array<Instance>) => instance(node.id, resolved),
-            deps,
-          ),
-          node,
-          onTeardown,
-        );
+        scoped(slotted(container.bind(own), node, tokenOf).toResolvedAsync(factory, deps), node, onTeardown);
       });
     } else if (style === "class") {
       const NodeClass = instanceClass(node.id);
       decorate(NodeClass, deps);
       registrations.set(node.id, (container) => {
-        scoped(slotted(container.bind(own), node).to(NodeClass), node, onTeardown);
+        scoped(slotted(container.bind(own), node, tokenOf).to(NodeClass), node, onTeardown);
       });
     } else {
+      const factory = (...resolved: Array<Instance>): Instance => instance(node.id, resolved);
       registrations.set(node.id, (container) => {
-        scoped(
-          slotted(container.bind(own), node).toResolved(
-            (...resolved: Array<Instance>) => instance(node.id, resolved),
-            deps,
-          ),
-          node,
-          onTeardown,
-        );
+        scoped(slotted(container.bind(own), node, tokenOf).toResolved(factory, deps), node, onTeardown);
       });
     }
   }
@@ -129,6 +127,7 @@ function register(container: Container, { registrations }: Plan, graph: Graph): 
 
 await runLibrary({
   plan,
+  constrainsParent: true,
   key: ({ tokens }, id) => tokens.get(id) ?? token<Instance>(id),
   create: (built, graph) => register(Containers.create(), built, graph),
   resolve: (container, key) => container.resolve(key),

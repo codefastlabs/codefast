@@ -30,6 +30,24 @@ export interface ScenarioRow {
   readonly cells: Readonly<Record<string, Cell | null>>;
 }
 
+/** A spread above this, on either side of a ratio, marks the ratio as a direction rather than a figure. */
+export const NOISY_SPREAD = 0.2;
+
+/** Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it. */
+export function isNoisyCell(rounds: number, spread: number): boolean {
+  // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
+  return rounds >= 2 && Math.round(spread * 100) > Math.round(NOISY_SPREAD * 100);
+}
+
+/** A row where the subject is slower than one competitor. */
+export interface BehindRow {
+  readonly id: string;
+  /** Subject throughput over the competitor's, below 1. */
+  readonly ratio: number;
+  /** Whether either side spread past {@link NOISY_SPREAD}: a direction, not a figure. */
+  readonly noisy: boolean;
+}
+
 /** The subject against one competitor, over the scenarios both have a figure for. */
 export interface CompetitorSummary {
   readonly library: string;
@@ -37,6 +55,8 @@ export interface CompetitorSummary {
   /** Scenarios where the subject is faster. */
   readonly wins: number;
   readonly losses: number;
+  /** Every scenario the subject loses, furthest behind first. */
+  readonly behind: ReadonlyArray<BehindRow>;
   /** Geometric mean of subject throughput over competitor throughput; `null` when nothing was compared. */
   readonly geomeanRatio: number | null;
   readonly medianRatio: number | null;
@@ -90,12 +110,17 @@ function roundFigures(responses: ReadonlyArray<ChildResponse>): Map<string, Arra
   return figures;
 }
 
-function summarize(library: string, ratios: ReadonlyArray<number>): CompetitorSummary {
+function summarize(
+  library: string,
+  ratios: ReadonlyArray<number>,
+  behind: ReadonlyArray<BehindRow>,
+): CompetitorSummary {
   return {
     library,
     compared: ratios.length,
     wins: ratios.filter((ratio) => ratio > 1).length,
     losses: ratios.filter((ratio) => ratio < 1).length,
+    behind,
     geomeanRatio: ratios.length === 0 ? null : geomean(ratios),
     medianRatio: ratios.length === 0 ? null : median(ratios),
   };
@@ -186,10 +211,26 @@ export function buildRunResult(input: RunInput): RunResult {
     };
   });
   const summary = competitors.map((competitor) => {
-    const ratios = scenarios
-      .map((row) => ratioOf(row, subject.name, competitor.name))
-      .filter((ratio) => ratio !== null);
-    return summarize(competitor.name, ratios);
+    const compared = scenarios.flatMap((row) => {
+      const mine = row.cells[subject.name];
+      const theirs = row.cells[competitor.name];
+      return mine == null || theirs == null
+        ? []
+        : [{ id: row.id, ratio: mine.opsPerSecond / theirs.opsPerSecond, sides: [mine, theirs] }];
+    });
+    const behind = compared
+      .filter(({ ratio }) => ratio < 1)
+      .sort((left, right) => left.ratio - right.ratio)
+      .map(({ id, ratio, sides }) => ({
+        id,
+        ratio,
+        noisy: sides.some((cell) => isNoisyCell(rounds, cell.spread)),
+      }));
+    return summarize(
+      competitor.name,
+      compared.map(({ ratio }) => ratio),
+      behind,
+    );
   });
   return {
     schema: RESULT_SCHEMA,

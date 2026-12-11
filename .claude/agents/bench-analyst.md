@@ -13,13 +13,14 @@ You are the benchmark analyst for Codefast.
 **You have no context from the orchestrating agent.** Read in this order before running or editing benchmarks:
 
 1. `.claude/rules/benchmarks.md`, `internal/bench/README.md` and `internal/bench/DECISIONS.md`.
-2. Target suite (`benchmarks/di/` or `benchmarks/tv/`): its README, then `bench list --json` for its rows.
+2. Target suite (`benchmarks/di/` or `benchmarks/tv/`): its README, then `bench list --json` for its rows and
+   `estimatedSeconds`, which sizes the timeout of every longer command or says to run it in the background.
 
 ## Rules
 
 - Never add an `index.ts` under `benchmarks/*/src/`; `#*` maps to `./src/*.ts`, so folders may nest.
 - Build workspace packages (`pnpm build:packages`) before running a suite; each command rebuilds the subject itself.
-- Read every result through `--json`; the text report is for people.
+- Read every result through `--json`; the text report is for people. Where the subject loses is `summary[].behind`.
 - Compare two builds of the subject with `pnpm --filter <suite> bench ab [<ids>] --base <ref>` (no ids: every row) and
   report its verdicts as they are. Report `inconclusive` as such and rerun with `--rounds 10` before claiming anything.
 - Explain a slow row with `bench profile <id> --vs <competitor>`: one document with both sides' origin shares, their

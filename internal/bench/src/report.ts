@@ -1,7 +1,7 @@
 /** Renders a result for the terminal. */
 import type { Fingerprint } from "#protocol";
 import type { RunResult, ScenarioRow } from "#result";
-import { ratioOf } from "#result";
+import { isNoisyCell, NOISY_SPREAD, ratioOf } from "#result";
 
 /** Formats a throughput compactly: `1.23M`, `456k`, `78.9`. */
 export function formatOps(value: number): string {
@@ -24,9 +24,6 @@ export function formatOps(value: number): string {
 export function formatRatio(ratio: number | null): string {
   return ratio === null ? "—" : `${ratio.toFixed(2)}×`;
 }
-
-/** A spread above this, on either side of a ratio, marks the ratio as a direction rather than a figure. */
-export const NOISY_SPREAD = 0.2;
 
 /** The mark a ratio carries when either side's rounds spread past {@link NOISY_SPREAD}. */
 const NOISY_MARK = "†";
@@ -100,12 +97,6 @@ function scenarioTable(result: RunResult, rows: ReadonlyArray<ScenarioRow>): Tab
   };
 }
 
-/** Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it. */
-export function isNoisyCell(rounds: number, spread: number): boolean {
-  // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
-  return rounds >= 2 && Math.round(spread * 100) > Math.round(NOISY_SPREAD * 100);
-}
-
 function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
   return libraries.some((name) => isNoisyCell(result.rounds, row.cells[name]?.spread ?? 0));
 }
@@ -133,6 +124,14 @@ export function renderConsoleReport(result: RunResult): string {
   if (result.summary.length > 0) {
     sections.push("", `Ratios are ${subjectName(result)} throughput over each competitor's.`, "");
     sections.push(renderText(summaryTable(result)));
+    const behind = result.summary.filter((entry) => entry.behind.length > 0);
+    if (behind.length > 0) {
+      sections.push("", `Where ${subjectName(result)} is behind, furthest first:`);
+      for (const entry of behind) {
+        const rows = entry.behind.map((row) => `${row.id} ${formatRatio(row.ratio)}${row.noisy ? NOISY_MARK : ""}`);
+        sections.push(`  ${entry.library}: ${rows.join(", ")}`);
+      }
+    }
   }
   if (result.failures.length > 0) {
     sections.push("", "Failures:", ...result.failures.map((f) => `  ${f.library} · ${f.id}: ${f.message}`));

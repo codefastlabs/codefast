@@ -12,7 +12,10 @@ paths:
   `index.ts`.
 - Run a suite through its own `bench` script (`pnpm --filter @benchmark/di bench …`) after `pnpm build:packages`, which
   builds the harness's `dist/`; every command that runs the subject rebuilds it first.
-- Read results from a command's `--json` document, never by parsing its text table; find rows with `bench list`.
+- Start with `bench list`: it names the rows and estimates each command's duration. Give a longer command that timeout,
+  or run it in the background.
+- Read results from a command's `--json` document, never by parsing its text table. A run's `summary[].behind` lists
+  where the subject loses. A row compares like work on every library; one that can only do less reads `—`.
 - A claim that the subject got faster or slower comes only from `bench ab [<ids>] --base <ref>` and only as its verdict:
   `faster` or `slower` is a finding, `unchanged` is none, and `inconclusive` means rerun with more rounds, never a
   claim. Never draw one from a `--quick` run, a single round, or two separate `bench` runs.

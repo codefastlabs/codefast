@@ -2,7 +2,7 @@
  * `class-variance-authority`'s child entry. It has no slots, no extends and no factory, so it runs only the flat rows;
  * where a row merges it calls `tailwind-merge` after `cva()`, the usual production pairing.
  */
-import { cva, cx } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
 
 import type { FlatResolver, Props } from "#library";
@@ -19,7 +19,6 @@ interface FlatConfig {
 }
 
 await runLibrary({
-  cn: (...classes) => twMerge(cx(...(classes as Parameters<typeof cx>))),
   flat: (config: FlatConfig, merge) => {
     const { base, ...rest } = config;
     const resolve = widened(base, rest);

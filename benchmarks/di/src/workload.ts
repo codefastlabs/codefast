@@ -4,7 +4,7 @@ import type { Builder } from "@internal/bench/scenario";
 import type { Graph, Instance } from "#graph";
 import { GraphModel, instancesDigest, teardownDigest } from "#graph";
 import type { DiLibrary, Selector, Style } from "#library";
-import { hasAsync } from "#library";
+import { hasAsync, hasParentConstraint } from "#library";
 
 /** What one scenario does; one timed call runs it once and returns what it resolved. */
 export type Workload =
@@ -19,13 +19,15 @@ export type Workload =
   | {
       /**
        * Serves `requests` requests from a container built before timing: each creates a child, registers `request` in
-       * it, resolves `entries` from it and ends it, awaiting the end where the library's teardown is asynchronous.
+       * it and resolves `entries` from it. With `end`, each child is then ended in the library's idiom, awaited where
+       * that is asynchronous; without it, the child is dropped, which every library does alike.
        */
       readonly kind: "request";
       readonly graph: Graph;
       readonly request: Graph;
       readonly entries: ReadonlyArray<string>;
       readonly requests: number;
+      readonly end: boolean;
     }
   | {
       /** Resolves `entries` asynchronously from one container built before timing, awaiting each. */
@@ -123,6 +125,9 @@ export function builderFor<Plan, Container, Key>(
   if (library.expresses !== undefined && !graphs.every((graph) => library.expresses?.(graph) === true)) {
     return undefined;
   }
+  if (library.constrainsParent !== true && graphs.some(hasParentConstraint)) {
+    return undefined;
+  }
   if (workload.kind !== "async" && hasAsync(workload.graph)) {
     return undefined;
   }
@@ -130,8 +135,10 @@ export function builderFor<Plan, Container, Key>(
     case "resolve":
       return builderForResolve(library, workload);
     case "request": {
-      const { child, dispose } = library;
-      if (child === undefined) {
+      const { child } = library;
+      // A row that ends its children reads `—` for a library with no teardown, rather than timing less work.
+      const dispose = workload.end ? library.dispose : undefined;
+      if (child === undefined || (workload.end && dispose === undefined)) {
         return undefined;
       }
       return () => {

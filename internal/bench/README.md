@@ -22,8 +22,10 @@ turns over several rounds, and every command prints one document — a text repo
 
 ## Commands
 
-A suite's `bench` script takes one command; an unknown command, flag or id fails before anything runs and prints the
-usage of every command.
+A suite's `bench` script takes one command; `--help` prints the usage of every command, and an unknown command, flag or
+id fails before anything runs and prints the same. Start with `bench list`: beside the rows, it estimates how long
+`bench`, `bench --quick` and `bench ab` take on the suite, so a caller with a time limit knows to raise it or run the
+command in the background.
 
 | Command                           | Answers                                | Does                                                                                                                           |
 | --------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -47,6 +49,8 @@ and `AB_ROUNDS` for `ab`), `--quick` (short sampling, and one round for a bench:
   `CheckResult`, `AbResult`, `ResultDiff`, `Catalog` or `ProfileResult`, each exported with its schema version from
   `@internal/bench`).
 - **stderr** carries progress and notices: rounds, builds, and the files written.
+- **Where the subject is behind**: a run's `summary` gives, per competitor, every row the subject loses as `behind`,
+  furthest first, each marked `noisy` when either side spread past `NOISY_SPREAD`; the text report lists the same.
 - **Exit code** 0 when the command succeeded, 1 when it found a failure (a failed check, a differing digest, a row `ab`
   could not measure on both sides) or could not run, 2 when the command line was wrong. A verdict of `slower` is a
   finding, not a failure.

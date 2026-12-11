@@ -1,13 +1,13 @@
 /** `@internal/bench`: declare a suite and run it; a library's child entry imports `@internal/bench/child`. */
 export { runSuiteMain } from "#main";
-export type { RunResult, ScenarioRow, CompetitorSummary, Cell, LibraryEntry, Failure } from "#result";
+export type { RunResult, ScenarioRow, CompetitorSummary, BehindRow, Cell, LibraryEntry, Failure } from "#result";
 export { RESULT_SCHEMA } from "#result";
 export type { AbFailure, AbResult, AbRow } from "#ab";
 export { AB_SCHEMA } from "#ab";
 export type { CheckResult, CheckRow, Mark } from "#check";
 export { CHECK_SCHEMA } from "#check";
 export type { MachineDifference, RatioChange, ResultDiff, VersionChange } from "#diff";
-export type { Catalog, CatalogEntry } from "#list";
+export type { Catalog, CatalogEntry, EstimatedSeconds } from "#list";
 export { CATALOG_SCHEMA } from "#list";
 export type {
   FrameOrigin,

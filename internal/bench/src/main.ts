@@ -10,7 +10,7 @@ import { renderCheck, runCheck } from "#check";
 import { compareResults, renderDiff } from "#diff";
 import { readResult, runFiles } from "#files";
 import type { DiffInvocation, Invocation } from "#flags";
-import { parseFlags, USAGE } from "#flags";
+import { asksForHelp, parseFlags, USAGE } from "#flags";
 import { assertKnownScenarios, selectLibraries } from "#libraries";
 import { renderCatalog, runList } from "#list";
 import { profileFailures, renderProfile, runProfile, validateProfile } from "#profile";
@@ -115,6 +115,10 @@ export async function runSuiteMain(
   suite: SuiteConfig,
   argv: ReadonlyArray<string> = process.argv.slice(2),
 ): Promise<void> {
+  if (asksForHelp(argv)) {
+    console.log(USAGE);
+    return;
+  }
   let invocation: Invocation;
   try {
     invocation = parseFlags(argv);
