@@ -6,10 +6,10 @@ import { resolve } from "node:path";
 
 import { renderAbReport, runAb } from "#ab";
 import { buildWorkingTree } from "#build";
-import { checkPassed, renderCheck, runCheck } from "#check";
+import { renderCheck, runCheck } from "#check";
 import { compareResults, renderDiff } from "#diff";
-import { newestRunFile, readCommittedResult, readResult } from "#files";
-import type { Invocation } from "#flags";
+import { readResult, runFiles } from "#files";
+import type { DiffInvocation, Invocation } from "#flags";
 import { parseFlags, USAGE } from "#flags";
 import { assertKnownScenarios, selectLibraries } from "#libraries";
 import { renderCatalog, runList } from "#list";
@@ -47,6 +47,22 @@ function validate(suite: SuiteConfig, invocation: Invocation): void {
   }
 }
 
+/**
+ * Returns the two run files a diff compares, earlier first: the two newest when none are named, or the one named
+ * against the newest.
+ *
+ * @throws Error when there are not two runs to compare.
+ */
+function diffFiles(suite: SuiteConfig, invocation: DiffInvocation): readonly [string, string] {
+  const runs = runFiles(suite.directory);
+  const after = invocation.after === null ? runs.at(-1) : resolve(invocation.after);
+  const before = invocation.before === null ? runs.at(-2) : resolve(invocation.before);
+  if (before === undefined || after === undefined || before === after) {
+    throw new Error("diff needs two bench runs: run bench twice, or name the run files to compare");
+  }
+  return [before, after];
+}
+
 async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outcome> {
   switch (invocation.command) {
     case "bench": {
@@ -54,21 +70,14 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
       buildWorkingTree(suite.subjectPackage.name, suite.directory);
       const outcome = await runBench(suite, invocation, selectLibraries(suite, invocation.libraries));
       console.error(`Wrote ${outcome.runFile}`);
-      const sections = [renderConsoleReport(outcome.result)];
-      if (outcome.replaced !== null) {
-        sections.push("", "Against the committed result it replaces:", "", renderDiff(outcome.replaced));
-      }
-      if (outcome.saved !== null) {
-        console.error(`Saved ${outcome.saved.join(" and ")}`);
-      }
       const failed = outcome.result.failures.length > 0;
-      return { document: outcome.result, text: sections.join("\n"), exitCode: failed ? 1 : 0 };
+      return { document: outcome.result, text: renderConsoleReport(outcome.result), exitCode: failed ? 1 : 0 };
     }
     case "check": {
       console.error(`Building ${suite.subjectPackage.name}…`);
       buildWorkingTree(suite.subjectPackage.name, suite.directory);
       const result = await runCheck(suite, invocation, selectLibraries(suite, invocation.libraries));
-      return { document: result, text: renderCheck(result), exitCode: checkPassed(result) ? 0 : 1 };
+      return { document: result, text: renderCheck(result), exitCode: result.failures.length > 0 ? 1 : 0 };
     }
     case "ab": {
       const result = await runAb(suite, invocation);
@@ -76,16 +85,9 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
       return { document: result, text: renderAbReport(result), exitCode: failed ? 1 : 0 };
     }
     case "diff": {
-      const committed = readCommittedResult(suite.directory);
-      if (committed === null) {
-        throw new Error("The suite has no committed results.json to compare with; run bench --save first");
-      }
-      const path = invocation.run === null ? newestRunFile(suite.directory) : resolve(invocation.run);
-      if (path === null) {
-        throw new Error("No run under bench-results/ to compare; run bench first, or name a run file");
-      }
-      console.error(`Comparing ${path} with the committed results.json`);
-      const diff = compareResults(committed, readResult(path));
+      const [before, after] = diffFiles(suite, invocation);
+      console.error(`Comparing ${after} with ${before}`);
+      const diff = compareResults(readResult(before), readResult(after));
       return { document: diff, text: renderDiff(diff), exitCode: 0 };
     }
     case "list": {
@@ -101,7 +103,7 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
 
 /**
  * Runs a suite from its command line and sets the process exit code: 0 when the command succeeded, 1 when it found a
- * failure, 2 when the command line was wrong.
+ * failure or could not run, 2 when the command line was wrong.
  *
  * @example
  * ```ts
@@ -122,7 +124,14 @@ export async function runSuiteMain(
     process.exitCode = 2;
     return;
   }
-  const outcome = await execute(suite, invocation);
+  let outcome: Outcome;
+  try {
+    outcome = await execute(suite, invocation);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+    return;
+  }
   console.log(invocation.json ? JSON.stringify(outcome.document, null, 2) : outcome.text);
   process.exitCode = outcome.exitCode;
 }

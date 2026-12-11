@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CheckResult } from "#check";
-import { CHECK_SCHEMA, checkPassed, checkRows, renderCheck } from "#check";
+import { CHECK_SCHEMA, checkRows, renderCheck } from "#check";
 import type { ChildResponse } from "#protocol";
 import type { SuiteConfig } from "#suite";
 
@@ -57,25 +57,17 @@ describe("checkRows", () => {
   });
 });
 
-describe("renderCheck and checkPassed", () => {
+describe("renderCheck", () => {
   const result: CheckResult = {
     schema: CHECK_SCHEMA,
     libraries: ["me", "x"],
     rows: [{ id: "a", marks: { me: "pass", x: "fail" }, digests: { me: "one\ntwo" } }],
     failures: [{ library: "x", id: "a", message: "output differs from me's" }],
-    committed: ["results.json has no row for a; rerun bench --save"],
   };
 
-  it("prints the marks, the digests, the failures and the committed result's problems", () => {
+  it("prints the marks, the digests and the failures", () => {
     const text = renderCheck(result);
     expect(text).toContain("scenario · me · x\na · ✓ · ✗\n    me:\n      one\n      two");
     expect(text).toContain("x · a: output differs from me's");
-    expect(text).toContain("results.json has no row for a");
-  });
-
-  it("fails on a failed row or a committed-result problem", () => {
-    expect(checkPassed(result)).toBe(false);
-    expect(checkPassed({ ...result, failures: [] })).toBe(false);
-    expect(checkPassed({ ...result, failures: [], committed: [] })).toBe(true);
   });
 });

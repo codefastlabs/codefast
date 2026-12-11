@@ -2,12 +2,12 @@
 import { parseArgs } from "node:util";
 
 /** The flags any command may take; each command accepts the subset its table entry lists. */
-export type FlagName = "only" | "library" | "rounds" | "quick" | "save" | "seed" | "base" | "show" | "json";
+export type FlagName = "only" | "library" | "rounds" | "quick" | "seed" | "base" | "show" | "json";
 
 /** What one command takes: its positional argument, if any, and its flags. */
 export interface CommandSpec {
-  /** The positional argument's name in the usage line, and whether it may be left out. */
-  readonly positional?: { readonly name: string; readonly optional: boolean } | undefined;
+  /** The positional arguments' name in the usage line, whether they may be left out, and how many it takes. */
+  readonly positional?: { readonly name: string; readonly optional: boolean; readonly max: number } | undefined;
   readonly flags: ReadonlyArray<FlagName>;
   readonly summary: string;
 }
@@ -18,29 +18,29 @@ export type Command = "bench" | "check" | "ab" | "diff" | "list" | "profile";
 /** Every command, by name; `bench` is the default when the first argument names none. */
 export const COMMANDS: Readonly<Record<Command, CommandSpec>> = {
   bench: {
-    flags: ["only", "library", "rounds", "quick", "save", "seed", "json"],
-    summary: "time every library over several rounds and write a run file; --save also commits the result",
+    flags: ["only", "library", "rounds", "quick", "seed", "json"],
+    summary: "time every library over several rounds and write a run file under bench-results/",
   },
   check: {
     flags: ["only", "library", "show", "json"],
     summary: "check every row on every library, compare digests, and check the committed result; times nothing",
   },
   ab: {
-    positional: { name: "<id>[,<id>…]", optional: true },
+    positional: { name: "<id>[,<id>…]", optional: true, max: 1 },
     flags: ["rounds", "quick", "seed", "base", "json"],
     summary: "time the subject's working tree against its build at --base, alternating, with a verdict per row",
   },
   diff: {
-    positional: { name: "<run-file>", optional: true },
+    positional: { name: "<before-file> [<after-file>]", optional: true, max: 2 },
     flags: ["json"],
-    summary: "compare a run file (default: the newest) with the committed result",
+    summary: "compare two bench runs (default: the two newest): machine, versions, rows, and ratios that moved",
   },
   list: {
     flags: ["json"],
     summary: "list every scenario and the libraries that implement it",
   },
   profile: {
-    positional: { name: "<id>", optional: false },
+    positional: { name: "<id>", optional: false, max: 1 },
     flags: ["library", "seed", "json"],
     summary: "CPU-profile one row on one library (default: the subject) and list where its time goes",
   },
@@ -62,7 +62,6 @@ export interface BenchInvocation extends Common {
   /** `--rounds`, or `null` for the default; `resolveRounds` settles it. */
   readonly rounds: number | null;
   readonly quick: boolean;
-  readonly save: boolean;
   readonly seed: number;
 }
 
@@ -88,11 +87,13 @@ export interface AbInvocation extends Common {
   readonly base: string;
 }
 
-/** `diff`: a run file against the committed result. */
+/** `diff`: one bench run against another. */
 export interface DiffInvocation extends Common {
   readonly command: "diff";
-  /** The run file to compare, or `null` for the newest under `bench-results/`. */
-  readonly run: string | null;
+  /** The earlier run file, or `null` for the second newest under `bench-results/`. */
+  readonly before: string | null;
+  /** The later run file, or `null` for the newest under `bench-results/`. */
+  readonly after: string | null;
 }
 
 /** `list`: the suite's scenarios and who implements them. */
@@ -194,7 +195,6 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
       library: { type: "string" },
       rounds: { type: "string" },
       quick: { type: "boolean" },
-      save: { type: "boolean" },
       seed: { type: "string" },
       base: { type: "string" },
       show: { type: "boolean" },
@@ -210,7 +210,7 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
       throw new Error(`--${flag} does not apply to ${command}`);
     }
   }
-  const allowed = spec.positional === undefined ? 0 : 1;
+  const allowed = spec.positional?.max ?? 0;
   if (extra.length > allowed) {
     throw new Error(`Unexpected argument "${String(extra[allowed])}"`);
   }
@@ -223,22 +223,16 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
   const rounds = values.rounds === undefined ? null : positiveInteger("rounds", values.rounds);
   const quick = values.quick ?? false;
   switch (command) {
-    case "bench": {
-      const save = values.save ?? false;
-      if (save && (values.only !== undefined || values.library !== undefined || quick)) {
-        throw new Error("--save needs a whole-suite run: it refuses --only, --library and --quick");
-      }
+    case "bench":
       return {
         command,
         only: list(values.only),
         libraries: list(values.library),
         rounds,
         quick,
-        save,
         seed,
         json,
       };
-    }
     case "check":
       return {
         command,
@@ -251,7 +245,7 @@ export function parseFlags(argv: ReadonlyArray<string>, randomSeed: () => number
     case "ab":
       return { command, only: list(positional), rounds, quick, seed, base: values.base ?? "HEAD", json };
     case "diff":
-      return { command, run: positional ?? null, json };
+      return { command, before: extra[0] ?? null, after: extra[1] ?? null, json };
     case "list":
       return { command, json };
     case "profile": {

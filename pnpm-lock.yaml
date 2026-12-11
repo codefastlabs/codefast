@@ -912,10 +912,6 @@ importers:
         version: 7.0.2
 
   internal/bench:
-    dependencies:
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.81.0
     devDependencies:
       '@codefast/typescript-config':
         specifier: workspace:*

@@ -168,9 +168,6 @@
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest"
   },
-  "dependencies": {
-    "oxfmt": "catalog:"
-  },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
     "@types/node": "catalog:",

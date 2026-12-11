@@ -1,6 +1,6 @@
 /**
- * A run against the committed result: whether the two are comparable at all, what changed in the suite, and which
- * ratios moved further than two separate runs move on their own.
+ * One bench run against another: whether the two are comparable at all, what changed in the suite, and which ratios
+ * moved further than two separate runs move on their own.
  */
 import type { Fingerprint } from "#protocol";
 import { fingerprintLine, formatRatio, isNoisyCell, renderText } from "#report";
@@ -71,7 +71,7 @@ function subjectOf(result: RunResult): string | undefined {
   return result.libraries.find((library) => library.role === "subject")?.name;
 }
 
-/** Compares `after`, usually a fresh run, with `before`, usually the committed result. */
+/** Compares the run `after` with the earlier run `before`. */
 export function compareResults(before: RunResult, after: RunResult): ResultDiff {
   const subject = subjectOf(after) ?? subjectOf(before) ?? "";
   const beforeIds = new Set(before.scenarios.map((row) => row.id));
@@ -124,39 +124,6 @@ export function compareResults(before: RunResult, after: RunResult): ResultDiff 
     ratioChanges,
     threshold: DRIFT_THRESHOLD,
   };
-}
-
-/**
- * Returns why `result` does not cover the suite as it stands: scenarios or libraries the suite has and the result
- * lacks, or the reverse. Empty when it covers exactly the suite.
- */
-export function coverageGaps(
-  result: RunResult,
-  scenarioIds: ReadonlyArray<string>,
-  libraryNames: ReadonlyArray<string>,
-): Array<string> {
-  const rows = result.scenarios.map((row) => row.id);
-  const libraries = result.libraries.map((library) => library.name);
-  const gaps: Array<string> = [];
-  const absent = (from: ReadonlyArray<string>, to: ReadonlyArray<string>): Array<string> =>
-    from.filter((item) => !to.includes(item));
-  const noRow = absent(scenarioIds, rows);
-  const oldRow = absent(rows, scenarioIds);
-  const noLibrary = absent(libraryNames, libraries);
-  const oldLibrary = absent(libraries, libraryNames);
-  if (noRow.length > 0) {
-    gaps.push(`results.json has no row for ${noRow.join(", ")}`);
-  }
-  if (oldRow.length > 0) {
-    gaps.push(`results.json has rows the suite no longer declares: ${oldRow.join(", ")}`);
-  }
-  if (noLibrary.length > 0) {
-    gaps.push(`results.json has no figures for ${noLibrary.join(", ")}`);
-  }
-  if (oldLibrary.length > 0) {
-    gaps.push(`results.json has libraries the suite no longer runs: ${oldLibrary.join(", ")}`);
-  }
-  return gaps;
 }
 
 function formatChange(change: number): string {

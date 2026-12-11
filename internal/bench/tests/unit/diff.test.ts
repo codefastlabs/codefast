@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { compareResults, coverageGaps, machineDifferences, renderDiff } from "#diff";
+import { compareResults, machineDifferences, renderDiff } from "#diff";
 import type { RunResult } from "#result";
 
 const fingerprint = { node: "24.15.0", v8: "13", platform: "darwin", arch: "arm64", cpu: "M3", cpuCount: 14 };
@@ -98,16 +98,5 @@ describe("compareResults", () => {
   it("says when nothing moved", () => {
     expect(renderDiff(compareResults(before, before))).toContain("No ratio moved past +25% or -20%");
     expect(machineDifferences(fingerprint, fingerprint)).toEqual([]);
-  });
-});
-
-describe("coverageGaps", () => {
-  it("names rows and libraries the committed result lacks or no longer needs", () => {
-    expect(coverageGaps(before, ["steady", "moved", "noisy", "dropped"], ["me", "them"])).toEqual([]);
-    expect(coverageGaps(before, ["steady", "moved", "noisy", "fresh"], ["me", "them", "new"])).toEqual([
-      "results.json has no row for fresh",
-      "results.json has rows the suite no longer declares: dropped",
-      "results.json has no figures for new",
-    ]);
   });
 });

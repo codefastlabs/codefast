@@ -1,6 +1,4 @@
-/** `check`: every row's check and digest on every library, and the committed result against the suite; times nothing. */
-import { coverageGaps } from "#diff";
-import { checkSavedPage, readCommittedResult } from "#files";
+/** `check`: every row's check and digest on every library; times nothing. */
 import type { CheckInvocation } from "#flags";
 import type { ChildResponse } from "#protocol";
 import type { Failure } from "#result";
@@ -27,15 +25,8 @@ export interface CheckResult {
   readonly schema: typeof CHECK_SCHEMA;
   readonly libraries: ReadonlyArray<string>;
   readonly rows: ReadonlyArray<CheckRow>;
-  /** Every failed check and every digest that differs from the subject's. */
+  /** Every failed check and every digest that differs from the subject's; empty when the check passed. */
   readonly failures: ReadonlyArray<Failure>;
-  /** Why the committed `results.json` and `RESULTS.md` are not the published state of this suite; empty when they are. */
-  readonly committed: ReadonlyArray<string>;
-}
-
-/** Whether a check passed: no row failed and the committed result covers the suite. */
-export function checkPassed(result: CheckResult): boolean {
-  return result.failures.length === 0 && result.committed.length === 0;
 }
 
 /** Builds a check's rows from every library's response, failures and digest mismatches marked. */
@@ -65,7 +56,7 @@ export function checkRows(
     });
 }
 
-/** Runs every selected row's check on every selected library, then checks the committed result. */
+/** Runs every selected row's check on every selected library. */
 export async function runCheck(
   suite: SuiteConfig,
   invocation: CheckInvocation,
@@ -83,27 +74,11 @@ export async function runCheck(
     ),
     ...digestMismatches(names, responses),
   ];
-  const committed: Array<string> = [];
-  const page = await checkSavedPage(suite.directory);
-  if (page !== null) {
-    committed.push(page);
-  }
-  const saved = readCommittedResult(suite.directory);
-  if (saved !== null) {
-    committed.push(
-      ...coverageGaps(
-        saved,
-        suite.scenarios.map((scenario) => scenario.id),
-        [suite.subject, ...suite.competitors].map((library) => library.name),
-      ).map((gap) => `${gap}; rerun bench --save`),
-    );
-  }
   return {
     schema: CHECK_SCHEMA,
     libraries: names,
     rows: checkRows(suite, invocation, libraries, responses, failures),
     failures,
-    committed,
   };
 }
 
@@ -128,9 +103,6 @@ export function renderCheck(result: CheckResult): string {
   lines.push("", "✓ checked, and its digest matches the subject's · ✗ failed or differs · — not implemented");
   if (result.failures.length > 0) {
     lines.push("", "Failures:", ...result.failures.map((f) => `  ${f.library} · ${f.id}: ${f.message}`));
-  }
-  if (result.committed.length > 0) {
-    lines.push("", "Committed result:", ...result.committed.map((problem) => `  ${problem}`));
   }
   return lines.join("\n");
 }

@@ -25,23 +25,21 @@ turns over several rounds, and every command prints one document — a text repo
 A suite's `bench` script takes one command; an unknown command, flag or id fails before anything runs and prints the
 usage of every command.
 
-| Command               | Answers                                  | Does                                                                                                                                 |
-| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `bench list`          | What does the suite measure?             | Every scenario, its group and description, and which libraries implement it; runs nothing                                            |
-| `bench check`         | Does every library do the same work?     | Runs every check, compares every digest with the subject's, and checks the committed result covers the suite; times nothing          |
-| `bench`               | How does the subject compare?            | Builds the subject, runs every library for each round, writes `bench-results/run-<time>.json`                                        |
-| `bench --save`        | What are the published numbers?          | The same, then compares the run with the committed result, and writes `results.json` and renders `RESULTS.md` unless anything failed |
-| `bench ab [<ids>]`    | Did my change make the subject faster?   | Times the subject's working tree against its build at `--base` (default `HEAD`), alternating per round, with a verdict per row       |
-| `bench diff [<file>]` | What changed since the committed result? | Compares a run file (default: the newest) with `results.json`: machine, versions, rows, and ratios that moved                        |
-| `bench profile <id>`  | Where does a row spend its time?         | CPU-profiles one row on one library (default: the subject) and lists the functions with the most self time                           |
+| Command                           | Answers                                | Does                                                                                                                           |
+| --------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `bench list`                      | What does the suite measure?           | Every scenario, its group and description, and which libraries implement it; runs nothing                                      |
+| `bench check`                     | Does every library do the same work?   | Runs every check and compares every digest with the subject's; times nothing                                                   |
+| `bench`                           | Where does the subject stand?          | Builds the subject, runs every library for each round, writes `bench-results/run-<time>.json`                                  |
+| `bench ab [<ids>]`                | Did my change make the subject faster? | Times the subject's working tree against its build at `--base` (default `HEAD`), alternating per round, with a verdict per row |
+| `bench diff [<before> [<after>]]` | What changed between two runs?         | Compares two run files (default: the two newest): machine, versions, rows, and ratios that moved                               |
+| `bench profile <id>`              | Where does a row spend its time?       | CPU-profiles one row on one library (default: the subject) and lists the functions with the most self time                     |
 
 Flags: `--only <ids>`, `--library <names>` (must include the subject, except for `profile`, which takes one name),
 `--rounds <n>` (by default the fewest rounds at or above `DEFAULT_ROUNDS` that let every library start equally often,
 and `AB_ROUNDS` for `ab`), `--quick` (short sampling, and one round for a bench: a direction, never a figure),
 `--seed <n>` (replays a run's scenario order), `--base <ref>` (any git ref: a branch, a commit, or a release tag such as
-`@codefast/di@0.16.0`), `--show` (with `check`: every library's digest of every row) and `--json`. `--save` refuses
-`--only`, `--library` and `--quick`, since the committed result covers the whole suite. A `--` that pnpm forwards is
-ignored.
+`@codefast/di@0.16.0`), `--show` (with `check`: every library's digest of every row) and `--json`. A `--` that pnpm
+forwards is ignored.
 
 ### Output
 
@@ -49,9 +47,9 @@ ignored.
   `CheckResult`, `AbResult`, `ResultDiff`, `Catalog` or `ProfileResult`, each exported with its schema version from
   `@internal/bench`).
 - **stderr** carries progress and notices: rounds, builds, and the files written.
-- **Exit code** 0 when the command succeeded, 1 when it found a failure (a failed check, a differing digest, a stale
-  committed result, a row `ab` could not measure on both sides), 2 when the command line was wrong. A verdict of
-  `slower` is a finding, not a failure.
+- **Exit code** 0 when the command succeeded, 1 when it found a failure (a failed check, a differing digest, a row `ab`
+  could not measure on both sides) or could not run, 2 when the command line was wrong. A verdict of `slower` is a
+  finding, not a failure.
 - **Files** under the git-ignored `bench-results/`: `run-<time>.json` per bench, `ab-<time>.json` per `ab`, and
   `profiles/<time>/` per profile, holding the raw `.cpuprofile` for Chrome DevTools or an editor.
 
@@ -85,16 +83,13 @@ base. Each row of an `AbResult` carries that `ratio`, its `roundRatios`, their l
 - **inconclusive**: the ratio clears `MIN_EFFECT` but the rounds disagree on its direction; rerun with more rounds
   before claiming anything.
 
-## Comparing with the committed result
+## Comparing two runs
 
-`diff`, and `--save` before it overwrites anything, compare a run with the committed `results.json`. A different machine
-or runtime is named first, since absolute throughput then does not compare. Then come library versions, rows added or
-dropped, the subject's median throughput change, and every subject-over-competitor ratio that moved past
-`DRIFT_THRESHOLD` with both sides quiet in both runs. Separate runs move ratios on their own, so nothing a diff lists is
-a claim about the subject: confirm one with `ab`.
-
-`check` fails when the committed `results.json` lacks a row or a library the suite has, or has one it no longer
-declares, as well as when `RESULTS.md` is not its render: adding a row means saving a new result in the same change.
+No suite commits a result: a figure is what a run on the machine at hand measures, and every run keeps its file under
+`bench-results/`. `diff` compares two of them. A different machine or runtime is named first, since absolute throughput
+then does not compare. Then come library versions, rows added or dropped, the subject's median throughput change, and
+every subject-over-competitor ratio that moved past `DRIFT_THRESHOLD` with both sides quiet in both runs. Separate runs
+move ratios on their own, so nothing a diff lists is a claim about the subject: confirm one with `ab`.
 
 ## Contributing
 

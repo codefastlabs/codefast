@@ -29,7 +29,6 @@ describe("parseFlags", () => {
       libraries: null,
       rounds: null,
       quick: false,
-      save: false,
       seed: 42,
       json: false,
     });
@@ -70,8 +69,13 @@ describe("parseFlags", () => {
 
   it("parses check, diff, list and profile", () => {
     expect(parseFlags(["check", "--show"], seed)).toMatchObject({ command: "check", show: true });
-    expect(parseFlags(["diff"], seed)).toEqual({ command: "diff", run: null, json: false });
-    expect(parseFlags(["diff", "x.json", "--json"], seed)).toEqual({ command: "diff", run: "x.json", json: true });
+    expect(parseFlags(["diff"], seed)).toEqual({ command: "diff", before: null, after: null, json: false });
+    expect(parseFlags(["diff", "a.json", "b.json", "--json"], seed)).toEqual({
+      command: "diff",
+      before: "a.json",
+      after: "b.json",
+      json: true,
+    });
     expect(parseFlags(["list"], seed)).toEqual({ command: "list", json: false });
     expect(parseFlags(["profile", "a"], seed)).toEqual({
       command: "profile",
@@ -91,16 +95,14 @@ describe("parseFlags", () => {
     [["ab", "a", "b"], 'Unexpected argument "b"'],
     [["ab", "a", "--only", "b"], "--only does not apply to ab"],
     [["ab", "a", "--library", "x"], "--library does not apply to ab"],
-    [["check", "--save"], "--save does not apply to check"],
+    [["--save"], "Unknown option '--save'"],
+    [["diff", "a", "b", "c"], 'Unexpected argument "c"'],
     [["--base", "main"], "--base does not apply to bench"],
     [["--show"], "--show does not apply to bench"],
     [["list", "--only", "a"], "--only does not apply to list"],
     [["profile"], "profile takes <id>"],
     [["profile", "a", "--library", "x,y"], "profile takes one library"],
     [["stray"], 'Unexpected argument "stray"'],
-    [["--save", "--only", "a"], "--save needs a whole-suite run"],
-    [["--save", "--library", "x"], "--save needs a whole-suite run"],
-    [["--save", "--quick"], "--save needs a whole-suite run"],
   ])("rejects %j", (argv, message) => {
     expect(() => parseFlags(argv, seed)).toThrow(message);
   });

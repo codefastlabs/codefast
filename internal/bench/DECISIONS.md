@@ -4,20 +4,19 @@
 
 **Problem.** Every `benchmarks/*` suite compares an `@codefast/*` package against upstream libraries. A comparison is
 only useful if anyone can re-run it in minutes, read its code in one sitting, and get a number they can trust: each
-library in its own idiom, drift spread evenly across the libraries, and the published figure re-readable from the
-repository.
+library in its own idiom, drift spread evenly across the libraries, and the figure measured on the machine that asks.
 
 **Goals.**
 
 - A suite run is short enough to run before every hot-path change, not only before a release.
 - A scenario is declared once; a library supplies only its implementation of it.
 - Few concepts: scenario, library, round, result. Anything else has to earn its place with a decision here.
-- One file per run. The committed `results.json` is the published state, and `RESULTS.md` is rendered from it.
+- One file per run, under the suite's git-ignored `bench-results/`; the repository commits the method, never a figure.
 - Two builds of the subject can be compared paired and alternating.
 
 **Non-goals.**
 
-- A history viewer. History is the git log of the committed `results.json`.
+- A history viewer. History is the run files on the machine that made them, which `diff` compares.
 - Per-scenario process isolation.
 - Tiers, feature matrices, within-library baselines, or validated prose notes.
 - A neutral verdict: the suites are first-party benchmarks, a re-runnable claim rather than an independent ruling.
@@ -71,7 +70,8 @@ order.
 
 ## The committed result is the published state
 
-**Status:** Accepted; `apps/web` drops its reader instead of moving to the new schema, by
+**Status:** Superseded by [Results are run, not committed](#results-are-run-not-committed); `apps/web` drops its reader
+instead of moving to the new schema, by
 [The rebuilt suites replace the old ones](#the-rebuilt-suites-replace-the-old-ones).
 
 **Context.** A pipeline of committed baselines, notes, a facts file and a regenerated page makes accepting a new pass a
@@ -86,7 +86,8 @@ format, `apps/web`'s home page among them, moves to the new schema at cutover.
 
 ## Correctness checks run without timing
 
-**Status:** Accepted
+**Status:** Accepted; `check` compares no page with a result, by
+[Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** A ratio means nothing if one side did less work, and that has to be guarded in CI without paying for a
 benchmark run.
@@ -151,7 +152,7 @@ and CI move to the new commands and schema in the same change.
 
 ## The rebuilt suites replace the old ones
 
-**Status:** Accepted
+**Status:** Accepted; the suites commit no results, by [Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** The rebuilt suites cover what the old ones should, so carrying both only doubles the commands, the CI lanes
 and the docs a reader has to tell apart. A suite is named after its subject package, so the one measuring `@codefast/tv`
@@ -203,21 +204,25 @@ builds are byte-identical.
 cannot flip a verdict alone. With the default rounds a verdict needs every round to agree; more rounds tolerate dissent.
 A change smaller than `MIN_EFFECT` is never claimed by one run.
 
-## The committed result is compared before it is replaced
+## Results are run, not committed
 
-**Status:** Accepted
+**Status:** Accepted; supersedes
+[The committed result is the published state](#the-committed-result-is-the-published-state).
 
-**Context.** `--save` overwrote a result measured on another machine without a word, so a reviewer could not tell a
-change in the subject from a change in the hardware; and `check` passed while the committed result lacked rows the suite
-had gained.
+**Context.** The suites exist for agents and maintainers to learn where the subject stands against its competitors, and
+nothing renders a committed figure: the sites show no benchmark results, and the package READMEs only pointed at
+`RESULTS.md`. A committed result aged between refreshes, came from whichever machine last saved it, and misled the
+agents that read it as current. Keeping it meant choosing a canonical machine, saving a full run for every new row, and
+reviewing number churn. A run answers the same question on the machine that asks, and `ab` answers whether the subject
+changed more precisely than any figure kept in git.
 
-**Decision.** `diff` compares a run with the committed `results.json`, and `--save` prints that comparison before it
-writes: machine and runtime differences first, then library versions, rows added and dropped, and ratios that moved past
-`DRIFT_THRESHOLD` with both sides quiet in both runs. `check` fails when the committed result does not cover exactly the
-suite's scenarios and libraries.
+**Decision.** No suite commits `results.json` or `RESULTS.md`, and `bench` has no `--save`. Every run writes its file
+under the git-ignored `bench-results/`. `diff` compares two runs, by default the two newest, naming a machine or runtime
+difference first, then library versions, rows added and dropped, and ratios that moved past `DRIFT_THRESHOLD` with both
+sides quiet in both runs. `check` checks the rows on every library and nothing else.
 
-**Consequences.** A row is added in the same change as the saved result that measures it. Which machine publishes the
-numbers stays the maintainer's call; the diff only makes a change of machine impossible to miss.
+**Consequences.** A reader who wants a figure runs the suite. No doc quotes a figure, and a package's README names its
+suite instead. A row is added without a saved result. A change of machine between two runs is named, never hidden.
 
 ## Diagnosis is part of the harness
 

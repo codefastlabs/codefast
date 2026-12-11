@@ -15,9 +15,8 @@ import type { Workload } from "#workload";
 import { digestFor, expectedDigest, freshIds } from "#workload";
 
 /**
- * Where a row's cost comes from, and its section in `RESULTS.md`: a resolve from a warm container, one that selects
- * among registrations, building a container, serving a request from a child, an asynchronous resolve, a collection,
- * a lifecycle hook, or failing.
+ * Where a row's cost comes from: a resolve from a warm container, one that selects among registrations, building a
+ * container, serving a request from a child, an asynchronous resolve, a collection, a lifecycle hook, or failing.
  */
 type Group = "resolve" | "select" | "boot" | "request" | "async" | "collection" | "lifecycle" | "failure";
 

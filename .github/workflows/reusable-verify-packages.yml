@@ -76,8 +76,7 @@ jobs:
         run: pnpm cli:audit
 
       # A benchmark ratio means something only while every library does the timed work: each suite's `bench check` runs
-      # every row's check and compares every library's digest with the subject's, times nothing, and fails when a
-      # committed RESULTS.md is not the render of its results.json.
+      # every row's check and compares every library's digest with the subject's, and times nothing.
       - name: Verify Benchmark Checks
         run: pnpm bench:check
 

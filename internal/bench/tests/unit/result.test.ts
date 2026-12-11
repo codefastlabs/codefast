@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChildResponse } from "#protocol";
-import { renderConsoleReport, renderMarkdownReport, formatOps, formatRatio } from "#report";
+import { renderConsoleReport, formatOps, formatRatio } from "#report";
 import { buildRunResult, digestMismatches, RESULT_SCHEMA } from "#result";
 
 const fingerprint = { node: "24.15.0", v8: "13", platform: "darwin", arch: "arm64", cpu: "M1", cpuCount: 8 };
@@ -156,18 +156,14 @@ describe("reports", () => {
     expect(text).toContain("them · slow: check: boom");
   });
 
-  it("renders RESULTS.md grouped, with the environment", () => {
-    const page = renderMarkdownReport(result);
-    expect(page).toMatch(/^# Suite\n/);
-    expect(page).toContain("### micro");
-    expect(page).toContain("### extra");
-    expect(page).toContain("| them | 2.0.0 | competitor |");
-    expect(page).toContain("Node 24.15.0");
-    expect(page).toContain("| Library | Version | Role |\n| --- | --- | --- |");
+  it("names the environment and explains spread and the noise mark", () => {
+    const text = renderConsoleReport(result);
+    expect(text).toContain("Node 24.15.0 · darwin/arm64 · M1 ×8 · 2 rounds · default profile · seed 5");
+    expect(text).toContain("† marks a ratio either of whose sides spread past ±20%");
   });
 
-  it("marks a ratio whose either side spreads past the threshold, and explains the mark once", () => {
-    expect(renderMarkdownReport(result)).not.toContain("†");
+  it("marks a ratio whose either side spreads past the threshold", () => {
+    expect(renderConsoleReport(result)).not.toContain("2.10×†");
     const [fast, ...rest] = result.scenarios;
     if (fast === undefined) {
       throw new Error("fixture has a fast row");
@@ -176,15 +172,11 @@ describe("reports", () => {
       ...result,
       scenarios: [{ ...fast, cells: { ...fast.cells, them: { opsPerSecond: 100, spread: 0.3 } } }, ...rest],
     };
-    const page = renderMarkdownReport(noisy);
-    expect(page).toContain("| fast | 210 | ±10% | 2.10×† |");
-    expect(page.match(/^† /gm)).toHaveLength(1);
-    expect(renderConsoleReport(noisy)).toContain("2.10×†");
-    expect(renderMarkdownReport({ ...noisy, rounds: 1 })).not.toContain("†");
+    expect(renderConsoleReport(noisy)).toMatch(/fast\s+210\s+±10%\s+2\.10×†/);
+    expect(renderConsoleReport({ ...noisy, rounds: 1 })).not.toContain("2.10×†");
   });
 
   it("shows no spread for a single round", () => {
-    const single = { ...result, rounds: 1 };
-    expect(renderMarkdownReport(single)).toContain("| fast | 210 | — |");
+    expect(renderConsoleReport({ ...result, rounds: 1 })).toMatch(/fast\s+210\s+—/);
   });
 });
