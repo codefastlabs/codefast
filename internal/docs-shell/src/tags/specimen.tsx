@@ -4,6 +4,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { CSSProperties, JSX } from "react";
 import { use, useId, useState } from "react";
 
+import { defaultPalette } from "#package-facts";
 import type { Palette } from "#package-ids";
 import { demoModule } from "#page-loader";
 import { ownPackageFacts, siteEntry } from "#site-config";
@@ -13,11 +14,6 @@ import { useSite } from "#site-context";
  * Props for {@link Specimen}.
  */
 export type SpecimenProps = TagProps<"Specimen">;
-
-/**
- * The palette a specimen opens in: the one this shell's own stylesheet uses, when the package ships it.
- */
-const DEFAULT_PALETTE = "sky";
 
 const DIRECTIONS = ["ltr", "rtl"] as const;
 
@@ -128,9 +124,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
   const { config } = useSite();
   const headingId = useId();
   const palettes = ownPackageFacts(config.id)?.palettes ?? [];
-  const [paletteId, setPaletteId] = useState(
-    () => (palettes.find((palette) => palette.id === DEFAULT_PALETTE) ?? palettes[0])?.id ?? "",
-  );
+  const [paletteId, setPaletteId] = useState(() => defaultPalette(palettes)?.id ?? "");
   const [direction, setDirection] = useState<Direction>("ltr");
   const palette = palettes.find((candidate) => candidate.id === paletteId);
   const entry = siteEntry(config.id);
@@ -142,7 +136,12 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <h2 className="text-sm font-medium" id={headingId}>
-          Components, in <span className="font-mono">{paletteId}</span>
+          Components
+          {palette === undefined ? null : (
+            <>
+              , in <span className="font-mono">{palette.id}</span>
+            </>
+          )}
         </h2>
         <RadioRow
           className="inline-flex rounded-lg bg-muted p-0.5"

@@ -1,13 +1,9 @@
 import type { JSX, ReactNode } from "react";
 
 import { CODE_FRAME_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { defaultPalette, pascalName } from "#package-facts";
 import { ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
-
-/**
- * The palette the setup imports: the one this shell's own stylesheet uses, when the package ships it.
- */
-const DEFAULT_PALETTE = "sky";
 
 /**
  * The component the second step imports, when the package exports it.
@@ -43,8 +39,7 @@ export function Setup(): JSX.Element | null {
   const { config } = useSite();
   const own = ownPackageFacts(config.id);
   const packageName = siteEntry(config.id).packageName;
-  const palettes = own?.palettes ?? [];
-  const palette = palettes.find((candidate) => candidate.id === DEFAULT_PALETTE) ?? palettes[0];
+  const palette = defaultPalette(own?.palettes ?? []);
 
   if (own === undefined || packageName === undefined || palette === undefined) {
     return null;
@@ -61,7 +56,7 @@ export function Setup(): JSX.Element | null {
     <ol className="not-prose m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0">
       <Step label="1 · Import the styles, in this order">{styles}</Step>
       {component === undefined ? null : (
-        <Step label="2 · Import a component">{`import { Button } from "${packageName}/${component}";`}</Step>
+        <Step label="2 · Import a component">{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>
       )}
     </ol>
   );

@@ -51,8 +51,8 @@ function isElementOf(child: unknown, types: ReadonlyArray<unknown>): child is Re
 
 /**
  * A home's opening: the page's title and description, the `Action`s under them, and whatever else the page puts there
- * (an install command, a note). A code tag (`Example`, `ComponentPreview`, `ComponentSource`, `Specimen`) moves beside them, which
- * splits the hero in two columns from 928px; a `LatestRelease` sits above the title.
+ * (an install command, a note). A code tag (`Example`, `ComponentPreview`, `ComponentSource`, `Specimen`) moves beside
+ * them, which splits the hero in two columns from 928px; a `LatestRelease` sits above the title.
  */
 export function Hero({ children }: { readonly children?: ReactNode }): JSX.Element {
   const { page } = usePageLayout("Hero");

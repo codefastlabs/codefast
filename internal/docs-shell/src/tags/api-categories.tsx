@@ -22,6 +22,7 @@ const NAMED_PAGES = 4;
  */
 export function ApiCategories(): JSX.Element | null {
   const { config } = useSite();
+  // The tab's own `url`, not `API_PATH`: a link typed as `/api` fails `tsc` in a site, like the hub, with no API route.
   const apiTab = config.tabs.find((tab) => tab.url === API_PATH);
 
   if (apiIndex === null || apiTab === undefined) {

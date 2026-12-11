@@ -83,6 +83,7 @@ function BuildingBlocksBody(): JSX.Element | null {
  */
 function BuildingBlocksLink(): JSX.Element | null {
   const { config } = useSite();
+  // The tab's own `url`, not `API_PATH`: a link typed as `/api` fails `tsc` in a site, like the hub, with no API route.
   const apiTab = config.tabs.find((tab) => tab.url === API_PATH);
 
   return apiTab === undefined ? null : (
