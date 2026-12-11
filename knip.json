@@ -36,10 +36,6 @@
     "internal/docs-capture": {
       "ignore": ["tests/integration/fixtures/**"]
     },
-    "internal/design-system": {
-      "entry": ["src/preview-frame.tsx"],
-      "ignoreDependencies": ["@fontsource-variable/inter", "recharts", "tailwindcss"]
-    },
     "packages/di": {
       "entry": ["examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
