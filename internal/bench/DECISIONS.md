@@ -55,7 +55,7 @@ from the subject's, drops that library's cell and the run reports it. Where libr
 
 ## Flags, not environment keys
 
-**Status:** Accepted
+**Status:** Accepted; `bench` has no `--save`, by [Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** Configuration through `BENCH_*` environment keys needs a spec map, strict parsers, child stripping and a
 Turbo pass-through list.
