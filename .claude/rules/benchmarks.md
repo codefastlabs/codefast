@@ -16,7 +16,8 @@ paths:
 - A claim that the subject got faster or slower comes only from `bench ab [<ids>] --base <ref>` and only as its verdict:
   `faster` or `slower` is a finding, `unchanged` is none, and `inconclusive` means rerun with more rounds, never a
   claim. Never draw one from a `--quick` run, a single round, or two separate `bench` runs.
-- Explain a losing row with `bench profile <id>` (and `--library <name>` for a competitor) before reading engine code.
+- Explain a losing row with `bench profile <id> --vs <competitor>` before reading engine code. Read each side's origin
+  shares first: a large `suite` share points at the adapter, so check it in the raw profile before blaming a library.
 - No suite commits a figure: to learn where the subject stands, run `bench --json` on the machine at hand. Compare two
   runs with `bench diff`, and name any machine or runtime change it reports before reading its ratios.
 - `bench check` (every suite: `pnpm bench:check`) fails on a check or a digest that differs from the subject's.

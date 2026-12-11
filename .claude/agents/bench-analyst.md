@@ -22,7 +22,9 @@ You are the benchmark analyst for Codefast.
 - Read every result through `--json`; the text report is for people.
 - Compare two builds of the subject with `pnpm --filter <suite> bench ab [<ids>] --base <ref>` (no ids: every row) and
   report its verdicts as they are. Report `inconclusive` as such and rerun with `--rounds 10` before claiming anything.
-- Explain a slow row with `bench profile <id>`, and the competitor's side with `--library <name>`.
+- Explain a slow row with `bench profile <id> --vs <competitor>`: one document with both sides' origin shares, their
+  heaviest library and runtime functions, and the functions both ran. Check a large `suite` share in the raw profile and
+  report it as an adapter lead before blaming either library.
 - No suite commits a figure, and none goes in a source comment, `ARCHITECTURE.md` or any doc: report figures from a run
   you made, with its machine, round count and command. Compare two runs with `bench diff` and name any machine change it
   reports.
