@@ -1,5 +1,5 @@
 /** Where a run's files go: one JSON per run, and the committed pair `--save` writes. */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { format } from "oxfmt";
@@ -23,13 +23,53 @@ async function formatted(fileName: string, source: string): Promise<string> {
   return result.code;
 }
 
-/** Writes the run's result under `bench-results/` and returns the file's path. */
-export function writeRunFile(suiteDirectory: string, result: RunResult): string {
+/** What a file under `bench-results/` holds, and the prefix of its name. */
+export type RunFileKind = "run" | "ab";
+
+/** A file name's timestamp, from an ISO time, safe on every file system. */
+export function fileStamp(createdAt: string): string {
+  return createdAt.replaceAll(":", "-");
+}
+
+/** Writes `document` as `bench-results/<kind>-<time>.json` and returns the file's path. */
+export function writeRunFile(
+  suiteDirectory: string,
+  kind: RunFileKind,
+  document: { readonly createdAt: string },
+): string {
   const directory = join(suiteDirectory, RUNS_DIRECTORY);
   mkdirSync(directory, { recursive: true });
-  const path = join(directory, `${result.createdAt.replaceAll(":", "-")}.json`);
-  writeFileSync(path, `${JSON.stringify(result)}\n`);
+  const path = join(directory, `${kind}-${fileStamp(document.createdAt)}.json`);
+  writeFileSync(path, `${JSON.stringify(document)}\n`);
   return path;
+}
+
+/** A bench run's file: `run-<time>.json`, or the bare `<time>.json` runs were written as before kinds had prefixes. */
+const RUN_FILE = /^(?:run-)?\d{4}-\d{2}-\d{2}T[\d-]+(?:\.\d+)?Z\.json$/;
+
+/** Returns the path of the newest bench run under `bench-results/`, or `null` when there is none. */
+export function newestRunFile(suiteDirectory: string): string | null {
+  const directory = join(suiteDirectory, RUNS_DIRECTORY);
+  if (!existsSync(directory)) {
+    return null;
+  }
+  const stamp = (name: string): string => name.replace(/^run-/, "");
+  const newest = readdirSync(directory)
+    .filter((name) => RUN_FILE.test(name))
+    .sort((left, right) => stamp(left).localeCompare(stamp(right)))
+    .at(-1);
+  return newest === undefined ? null : join(directory, newest);
+}
+
+/** Reads a result file: the committed `results.json` or a run under `bench-results/`. */
+export function readResult(path: string): RunResult {
+  return JSON.parse(readFileSync(path, "utf8")) as RunResult;
+}
+
+/** Reads the suite's committed result, or `null` when it has saved none. */
+export function readCommittedResult(suiteDirectory: string): RunResult | null {
+  const path = join(suiteDirectory, RESULT_FILE);
+  return existsSync(path) ? readResult(path) : null;
 }
 
 /**
@@ -41,7 +81,7 @@ export async function checkSavedPage(suiteDirectory: string): Promise<string | n
   if (!existsSync(resultPath)) {
     return null;
   }
-  const result = JSON.parse(readFileSync(resultPath, "utf8")) as RunResult;
+  const result = readResult(resultPath);
   const expected = await formatted(PAGE_FILE, renderMarkdownReport(result));
   const pagePath = join(suiteDirectory, PAGE_FILE);
   const actual = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : "";

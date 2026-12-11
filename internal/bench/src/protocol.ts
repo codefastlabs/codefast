@@ -1,7 +1,16 @@
 /** The messages between the parent and a library's child process. */
 
-/** `measure` checks then times every selected scenario; `check` only checks them. */
-export type ChildMode = "measure" | "check";
+/**
+ * `measure` checks then times every selected scenario; `check` only checks them; `list` only reports which scenarios
+ * the library implements, building none.
+ */
+export type ChildMode = "measure" | "check" | "list";
+
+/**
+ * How long a `measure` child samples: `default` for a figure, `quick` for a direction, `profile` long enough for a CPU
+ * profile to see the row and little else.
+ */
+export type SamplingProfile = "default" | "quick" | "profile";
 
 /** What the parent asks one child to do, passed as a single argument. */
 export interface ChildRequest {
@@ -10,8 +19,7 @@ export interface ChildRequest {
   readonly only: ReadonlyArray<string> | null;
   /** Seeds the order the child runs its scenarios in. */
   readonly seed: number;
-  /** Shorter sampling, for a smoke run. */
-  readonly quick: boolean;
+  readonly sampling: SamplingProfile;
 }
 
 /** The runtime one child measured on. */

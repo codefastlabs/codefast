@@ -3,6 +3,8 @@
  * so every library on a scenario is timed with the same batch, which an auto-batching engine does not guarantee.
  */
 
+import type { SamplingProfile } from "#protocol";
+
 /** How long to warm up and sample one scenario. */
 export interface SamplingOptions {
   readonly warmupMs: number;
@@ -11,11 +13,15 @@ export interface SamplingOptions {
   readonly minSamples: number;
 }
 
-/** The sampling a run uses unless it is quick. */
-export const DEFAULT_SAMPLING: SamplingOptions = { warmupMs: 50, timeMs: 100, minSamples: 10 };
-
-/** The sampling of a smoke run: enough to see a direction, never a figure. */
-export const QUICK_SAMPLING: SamplingOptions = { warmupMs: 10, timeMs: 20, minSamples: 5 };
+/**
+ * Each sampling profile's budget: `default` for a figure, `quick` for a smoke run that shows a direction and never a
+ * figure, and `profile` for a CPU profile, long enough that the row's own frames outweigh setup.
+ */
+export const SAMPLING: Readonly<Record<SamplingProfile, SamplingOptions>> = {
+  default: { warmupMs: 50, timeMs: 100, minSamples: 10 },
+  quick: { warmupMs: 10, timeMs: 20, minSamples: 5 },
+  profile: { warmupMs: 200, timeMs: 3000, minSamples: 10 },
+};
 
 /**
  * The shortest a sample may run. A sample repeats whole batches until it reaches this, so scheduler and clock jitter

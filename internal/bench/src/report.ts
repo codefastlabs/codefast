@@ -1,4 +1,5 @@
 /** Renders a result for the terminal and as `RESULTS.md`. */
+import type { Fingerprint } from "#protocol";
 import type { RunResult, ScenarioRow } from "#result";
 import { ratioOf } from "#result";
 
@@ -34,14 +35,16 @@ function formatSpread(spread: number): string {
   return `±${Math.round(spread * 100)}%`;
 }
 
-type Table = {
+/** A table the text and Markdown reports render. */
+export type Table = {
   readonly headers: ReadonlyArray<string>;
   readonly rows: ReadonlyArray<ReadonlyArray<string>>;
   /** Columns from this index on hold figures and align right; text columns before it align left. */
   readonly figuresFrom?: number | undefined;
 };
 
-function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
+/** Renders `table` as aligned plain text. */
+export function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
   const widths = headers.map((header, column) =>
     Math.max(header.length, ...rows.map((row) => (row[column] ?? "").length)),
   );
@@ -103,12 +106,14 @@ function scenarioTable(result: RunResult, rows: ReadonlyArray<ScenarioRow>): Tab
   };
 }
 
-function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
+/** Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it. */
+export function isNoisyCell(rounds: number, spread: number): boolean {
   // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
-  return (
-    result.rounds >= 2 &&
-    libraries.some((name) => Math.round((row.cells[name]?.spread ?? 0) * 100) > Math.round(NOISY_SPREAD * 100))
-  );
+  return rounds >= 2 && Math.round(spread * 100) > Math.round(NOISY_SPREAD * 100);
+}
+
+function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
+  return libraries.some((name) => isNoisyCell(result.rounds, row.cells[name]?.spread ?? 0));
 }
 
 function noisyNote(result: RunResult): string | null {
@@ -131,21 +136,25 @@ function groups(result: RunResult): Map<string, Array<ScenarioRow>> {
   return byGroup;
 }
 
+/** Describes the runtime a figure was measured on, in one line. */
+export function fingerprintLine(fingerprint: Fingerprint): string {
+  return `Node ${fingerprint.node} · ${fingerprint.platform}/${fingerprint.arch} · ${fingerprint.cpu} ×${String(fingerprint.cpuCount)}`;
+}
+
 function runLine(result: RunResult): string {
-  const { fingerprint } = result;
   const profile = result.quick ? "quick" : "default";
-  return (
-    `Node ${fingerprint.node} · ${fingerprint.platform}/${fingerprint.arch} · ${fingerprint.cpu} ×${String(fingerprint.cpuCount)}` +
-    ` · ${String(result.rounds)} rounds · ${profile} profile · seed ${String(result.seed)}`
-  );
+  return `${fingerprintLine(result.fingerprint)} · ${String(result.rounds)} rounds · ${profile} profile · seed ${String(result.seed)}`;
 }
 
 /** Renders a result for the terminal: every scenario, then the summary and any failures. */
 export function renderConsoleReport(result: RunResult): string {
   const sections = [`${result.title}`, runLine(result), "", renderText(scenarioTable(result, result.scenarios))];
-  const note = noisyNote(result);
-  if (note !== null) {
-    sections.push("", note);
+  if (result.summary.length > 0) {
+    sections.push(
+      "",
+      `Spread is how far the subject's rounds landed apart. ${NOISY_MARK} marks a ratio either of whose sides spread ` +
+        `past ±${String(NOISY_SPREAD * 100)}%: a direction, not a figure. Every library's spread is in the run file.`,
+    );
   }
   if (result.summary.length > 0) {
     sections.push("", `Ratios are ${subjectName(result)} throughput over each competitor's.`, "");

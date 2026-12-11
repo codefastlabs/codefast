@@ -10,7 +10,7 @@ import { runChildProcess } from "#spawn";
 const fixtures = fileURLToPath(new URL("./fixtures", import.meta.url));
 const redirectModule = new URL("../../dist/ab-redirect.js", import.meta.url);
 const library = { name: "fixture", packageName: "fixture", entry: "child.ts" };
-const request = { mode: "measure", only: null, seed: 1, quick: true } as const;
+const request = { mode: "measure", only: null, seed: 1, sampling: "quick" } as const;
 
 if (!existsSync(fileURLToPath(redirectModule))) {
   throw new Error("The child-process tests run the built dist/: run `pnpm --filter @internal/bench build` first");

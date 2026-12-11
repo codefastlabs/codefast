@@ -1,10 +1,20 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { checkSavedPage, PAGE_FILE, readInstalledVersion, RESULT_FILE, saveResult } from "#files";
+import {
+  checkSavedPage,
+  newestRunFile,
+  PAGE_FILE,
+  readCommittedResult,
+  readInstalledVersion,
+  RESULT_FILE,
+  RUNS_DIRECTORY,
+  saveResult,
+  writeRunFile,
+} from "#files";
 import type { RunResult } from "#result";
 
 const result: RunResult = {
@@ -37,5 +47,24 @@ describe("readInstalledVersion", () => {
   it("reads the manifest up the node_modules chain, or says unknown", () => {
     expect(readInstalledVersion(process.cwd(), "vitest")).toMatch(/^\d+\.\d+\.\d+/);
     expect(readInstalledVersion(process.cwd(), "no-such-package-anywhere")).toBe("unknown");
+  });
+});
+
+describe("writeRunFile and newestRunFile", () => {
+  it("names a file by kind and time, and finds the newest bench run among older names and other kinds", () => {
+    const directory = mkdtempSync(join(tmpdir(), "bench-runs-"));
+    expect(newestRunFile(directory)).toBeNull();
+    expect(readCommittedResult(directory)).toBeNull();
+    const path = writeRunFile(directory, "run", result);
+    expect(path).toBe(join(directory, RUNS_DIRECTORY, "run-2026-12-08T00-00-00.000Z.json"));
+    expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(result);
+    const runs = join(directory, RUNS_DIRECTORY);
+    mkdirSync(join(runs, "profiles"), { recursive: true });
+    writeFileSync(join(runs, "2026-12-09T00-00-00.000Z.json"), "{}");
+    writeFileSync(join(runs, "ab-2026-12-10T00-00-00.000Z.json"), "{}");
+    writeFileSync(join(runs, "latest.json"), "{}");
+    expect(newestRunFile(directory)).toBe(join(runs, "2026-12-09T00-00-00.000Z.json"));
+    writeRunFile(directory, "run", { createdAt: "2026-12-11T00:00:00.000Z" });
+    expect(newestRunFile(directory)).toBe(join(runs, "run-2026-12-11T00-00-00.000Z.json"));
   });
 });
