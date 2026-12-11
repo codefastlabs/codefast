@@ -212,16 +212,19 @@ export function buildRunResult(input: RunInput): RunResult {
   });
   const summary = competitors.map((competitor) => {
     const compared = scenarios.flatMap((row) => {
-      const ratio = ratioOf(row, subject.name, competitor.name);
-      return ratio === null ? [] : [{ row, ratio }];
+      const mine = row.cells[subject.name];
+      const theirs = row.cells[competitor.name];
+      return mine == null || theirs == null
+        ? []
+        : [{ id: row.id, ratio: mine.opsPerSecond / theirs.opsPerSecond, sides: [mine, theirs] }];
     });
     const behind = compared
       .filter(({ ratio }) => ratio < 1)
       .sort((left, right) => left.ratio - right.ratio)
-      .map(({ row, ratio }) => ({
-        id: row.id,
+      .map(({ id, ratio, sides }) => ({
+        id,
         ratio,
-        noisy: [subject.name, competitor.name].some((name) => isNoisyCell(rounds, row.cells[name]?.spread ?? 0)),
+        noisy: sides.some((cell) => isNoisyCell(rounds, cell.spread)),
       }));
     return summarize(
       competitor.name,
