@@ -15,6 +15,8 @@ import { useSite } from "#site-context";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
+ *
+ * @since 0.0.1
  */
 export interface IndexItem {
   readonly chips: ReadonlyArray<string>;
@@ -27,6 +29,8 @@ export interface IndexItem {
 
 /**
  * A titled block of rows; the untitled group holds a section's loose pages.
+ *
+ * @since 0.0.1
  */
 export interface IndexGroup {
   readonly description?: string | undefined;
@@ -37,6 +41,8 @@ export interface IndexGroup {
 
 /**
  * Props for {@link FilteredIndex}.
+ *
+ * @since 0.0.1
  */
 export interface FilteredIndexProps {
   /** What the rows come from, shown in the source caption above the filter. */
@@ -64,6 +70,8 @@ function matches(item: IndexItem, query: string): boolean {
  * @remarks
  * One row design for every index: the title and summary span the row, and the API chips, when a row has any, wrap
  * under the summary.
+ *
+ * @since 0.0.1
  */
 export function FilteredIndex({ caption, groups, label, noun, placeholder }: FilteredIndexProps): JSX.Element {
   const { config } = useSite();

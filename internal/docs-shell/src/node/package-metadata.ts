@@ -11,6 +11,8 @@ import type { PackageId, PackageMetadata, PackageRelease } from "#package-ids";
 
 /**
  * The module the shell imports each package's description and version from.
+ *
+ * @since 0.0.1
  */
 export const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
 
@@ -34,6 +36,8 @@ function stringRecord(value: unknown): Record<string, string> {
 
 /**
  * Whether the `## <version>` entry of a changesets changelog marks a change `**Breaking:**`.
+ *
+ * @since 0.0.1
  */
 export function changelogMarksBreaking(changelog: string, version: string): boolean {
   const lines = changelog.split("\n");
@@ -76,6 +80,8 @@ function readRelease(repoRoot: string, id: PackageId, version: string): PackageR
 /**
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, and the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog.
+ *
+ * @since 0.0.1
  */
 export function readPackageMetadata(
   repoRoot: string,
@@ -126,6 +132,8 @@ export function readPackageMetadata(
 
 /**
  * Options for {@link packageMetadata}.
+ *
+ * @since 0.0.1
  */
 export interface PackageMetadataOptions {
   /** The packages to read, normally `PACKAGE_IDS`. */
@@ -137,6 +145,8 @@ export interface PackageMetadataOptions {
 /**
  * Serves `virtual:docs-shell/packages`: each package's `package.json` facts and its current release, read at build
  * time, so `package.json`, the release tags and the changelogs stay the one source of them.
+ *
+ * @since 0.0.1
  */
 export function packageMetadata(options: PackageMetadataOptions): Plugin {
   return {

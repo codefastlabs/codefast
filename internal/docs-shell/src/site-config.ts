@@ -7,6 +7,8 @@ import { productionOrigin, resolveSiteOrigin } from "#site-origin";
 
 /**
  * One entry of the site directory the switcher, footer, 404 and hub home list.
+ *
+ * @since 0.0.1
  */
 export interface SiteEntry {
   /** For a package, its `package.json#description`, verbatim. */
@@ -28,6 +30,8 @@ export interface SiteEntry {
 
 /**
  * A tab in a package site's package bar.
+ *
+ * @since 0.0.1
  */
 export interface SiteTab {
   readonly label: string;
@@ -39,6 +43,8 @@ export interface SiteTab {
 
 /**
  * Whether `tab` is current at `pathname`: its section and everything under it.
+ *
+ * @since 0.0.1
  */
 export function isTabCurrent(tab: SiteTab, pathname: string): boolean {
   const section = (tab.section ?? tab.url).replace(/\/$/, "");
@@ -48,11 +54,15 @@ export function isTabCurrent(tab: SiteTab, pathname: string): boolean {
 
 /**
  * The package records the "On GitHub" block can link to; `spec` is a folder, the rest are files.
+ *
+ * @since 0.0.1
  */
 export type GithubFileKind = "architecture" | "changelog" | "decisions" | "readme" | "spec";
 
 /**
  * A package record the "On GitHub" block links to, at the deployed release tag.
+ *
+ * @since 0.0.1
  */
 export interface GithubFile {
   readonly kind: GithubFileKind;
@@ -62,6 +72,8 @@ export interface GithubFile {
 
 /**
  * Everything a site tells the shell about itself.
+ *
+ * @since 0.0.1
  */
 export interface SiteConfig {
   /** Folder of the site's authored pages, from the repository root, for "Edit on GitHub". */
@@ -79,26 +91,36 @@ export interface SiteConfig {
 
 /**
  * The repository every GitHub link points into.
+ *
+ * @since 0.0.1
  */
 export const GITHUB_REPOSITORY = "https://github.com/codefastlabs/codefast";
 
 /**
  * Dấu, the hub's external sibling app.
+ *
+ * @since 0.0.1
  */
 export const DAU_URL = "https://dau.codefastlabs.com";
 
 /**
  * What the package menu says Dấu is.
+ *
+ * @since 0.0.1
  */
 export const DAU_DESCRIPTION = "Vietnamese input for macOS";
 
 /**
  * The groups the hub sorts packages into, in its filter's order.
+ *
+ * @since 0.0.1
  */
 export const PACKAGE_GROUPS = ["Interface", "Architecture", "Analytics", "Tooling"] as const;
 
 /**
  * A group of packages on the hub.
+ *
+ * @since 0.0.1
  */
 export type PackageGroup = (typeof PACKAGE_GROUPS)[number];
 
@@ -128,6 +150,8 @@ const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
 /**
  * Everything the hub shows of one package: its `package.json` facts and current release, its group, and the command
  * that installs it.
+ *
+ * @since 0.0.1
  */
 export interface PackageFacts extends PackageMetadata {
   readonly group: PackageGroup;
@@ -142,6 +166,8 @@ const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
 /**
  * The command that installs a package: a dev dependency alone, since its peers are the project's own; anything else
  * with its required peers, apart from React's.
+ *
+ * @since 0.0.1
  */
 export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "peers">, dev: boolean): string {
   const peers = dev ? [] : metadata.peers.filter((peer) => !peer.optional && !HOST_PEER.test(peer.name));
@@ -161,6 +187,8 @@ function metadataOf(id: PackageId): PackageMetadata {
 
 /**
  * The hub's facts about one package.
+ *
+ * @since 0.0.1
  */
 export function packageFacts(id: PackageId): PackageFacts {
   const metadata = metadataOf(id);
@@ -171,6 +199,8 @@ export function packageFacts(id: PackageId): PackageFacts {
 
 /**
  * Every package's facts, in the switcher's order.
+ *
+ * @since 0.0.1
  */
 export function allPackageFacts(): ReadonlyArray<PackageFacts> {
   return PACKAGE_IDS.map(packageFacts);
@@ -193,6 +223,8 @@ function packageEntry(id: PackageId): SiteEntry {
 
 /**
  * Every Codefast site, hub first, then the packages in the switcher's order.
+ *
+ * @since 0.0.1
  */
 export const SITES: ReadonlyArray<SiteEntry> = [
   {
@@ -207,11 +239,15 @@ export const SITES: ReadonlyArray<SiteEntry> = [
 
 /**
  * The package sites, in the switcher's order.
+ *
+ * @since 0.0.1
  */
 export const PACKAGE_ENTRIES: ReadonlyArray<SiteEntry> = SITES.filter((site) => site.packageName !== undefined);
 
 /**
  * Finds a site in the directory.
+ *
+ * @since 0.0.1
  */
 export function siteEntry(id: SiteId): SiteEntry {
   const entry = SITES.find((candidate) => candidate.id === id);
@@ -225,6 +261,8 @@ export function siteEntry(id: SiteId): SiteEntry {
 
 /**
  * The origin a site is reached at in this build: a `VITE_SITE_URL_<ID>` override (preview builds), else production.
+ *
+ * @since 0.0.1
  */
 export function siteOrigin(id: SiteId): string {
   return resolveSiteOrigin(id, import.meta.env);
@@ -232,6 +270,8 @@ export function siteOrigin(id: SiteId): string {
 
 /**
  * A package's folder on GitHub, on `main`.
+ *
+ * @since 0.0.1
  */
 export function packageGithubUrl(id: PackageId): string {
   return `${GITHUB_REPOSITORY}/tree/main/packages/${id}`;
@@ -239,6 +279,8 @@ export function packageGithubUrl(id: PackageId): string {
 
 /**
  * Where a link to a site goes: the site itself once it is live, its package folder on GitHub until then.
+ *
+ * @since 0.0.1
  */
 export function siteHref(id: SiteId): string {
   return siteEntry(id).live || id === "hub" ? siteOrigin(id) : packageGithubUrl(id);
@@ -246,6 +288,8 @@ export function siteHref(id: SiteId): string {
 
 /**
  * The label of a site's search field, ⌘K placeholder and 404 search button.
+ *
+ * @since 0.0.1
  */
 export function searchLabel(id: SiteId): string {
   return id === "hub" ? "Search every package" : `Search ${siteEntry(id).name} docs`;

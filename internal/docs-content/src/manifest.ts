@@ -7,6 +7,8 @@ import type { SearchRecord } from "#search";
 
 /**
  * A compiled page module: the MDX component plus the data the compiler exports beside it.
+ *
+ * @since 0.0.0
  */
 export interface PageModule {
   readonly default: MDXContent;
@@ -16,6 +18,8 @@ export interface PageModule {
 
 /**
  * A page as the site's routes, nav and sitemap see it, without its body.
+ *
+ * @since 0.0.0
  */
 export interface ManifestPage {
   readonly apis?: ReadonlyArray<string> | undefined;
@@ -32,6 +36,8 @@ export interface ManifestPage {
 
 /**
  * Everything a site knows about its docs at runtime: pages in nav order, search metadata and the nav tree.
+ *
+ * @since 0.0.0
  */
 export interface DocsManifest {
   readonly pages: ReadonlyArray<ManifestPage>;
@@ -41,5 +47,7 @@ export interface DocsManifest {
 
 /**
  * A lazy import of one module, so each page and each demo is its own chunk.
+ *
+ * @since 0.0.0
  */
 export type ModuleLoader<Module> = () => Promise<Module>;

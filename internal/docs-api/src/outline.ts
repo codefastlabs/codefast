@@ -8,6 +8,8 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * One API page in the outline.
+ *
+ * @since 0.0.0
  */
 export interface ApiOutlinePage {
   readonly description: string;
@@ -21,6 +23,8 @@ export interface ApiOutlinePage {
 
 /**
  * A parsed `docs/api.json`.
+ *
+ * @since 0.0.0
  */
 export interface ApiOutline {
   readonly $schema?: string | undefined;
@@ -39,6 +43,8 @@ const outlinePage = z.strictObject({
 
 /**
  * The schema of a package's `docs/api.json`.
+ *
+ * @since 0.0.0
  */
 export const apiOutlineSchema: z.ZodType<ApiOutline> = z.strictObject({
   $schema: z.string().optional(),
@@ -50,6 +56,8 @@ export const apiOutlineSchema: z.ZodType<ApiOutline> = z.strictObject({
  * Reads and validates an outline file.
  *
  * @throws Error naming the file and every schema problem when the outline is invalid.
+ *
+ * @since 0.0.0
  */
 export function readOutline(file: string): ApiOutline {
   const parsed = apiOutlineSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));

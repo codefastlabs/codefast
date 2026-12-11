@@ -45,6 +45,8 @@ function VersionBadge({ version }: { readonly version: string }): JSX.Element {
 
 /**
  * The org bar every site shares, and on package sites the package bar beneath it.
+ *
+ * @since 0.0.1
  */
 export function SiteHeader(): JSX.Element {
   const { config } = useSite();

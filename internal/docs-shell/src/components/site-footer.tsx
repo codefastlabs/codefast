@@ -39,6 +39,8 @@ function FooterColumn({
 /**
  * The footer every site shares: the packages by short name, this package's (or the hub's) resources, Codefast Labs
  * links and Privacy choices.
+ *
+ * @since 0.0.1
  */
 export function SiteFooter(): JSX.Element {
   const { config } = useSite();

@@ -20,6 +20,8 @@ import { mdxComponents } from "#tags/mdx-components";
  * @remarks
  * The route loader has already awaited the page chunk (see `loadDocsPage`), so `use()` reads it without suspending and
  * the prerendered HTML holds the whole article.
+ *
+ * @since 0.0.1
  */
 export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();

@@ -2,6 +2,8 @@ import type { JSX, ReactNode } from "react";
 
 /**
  * Props for {@link Steps}.
+ *
+ * @since 0.0.1
  */
 export interface StepsProps {
   readonly children?: ReactNode;
@@ -9,6 +11,8 @@ export interface StepsProps {
 
 /**
  * Numbers each `###` heading inside it as a step, with a rail joining them.
+ *
+ * @since 0.0.1
  */
 export function Steps({ children }: StepsProps): JSX.Element {
   return (

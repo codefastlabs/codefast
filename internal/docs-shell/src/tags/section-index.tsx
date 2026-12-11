@@ -53,6 +53,8 @@ function pagesUnder(nodes: ReadonlyArray<NavNode>, byUrl: ReadonlyMap<string, Ma
 
 /**
  * The rows of a section's index: its loose pages first, then one group per subfolder, in `meta.json` order.
+ *
+ * @since 0.0.1
  */
 export function sectionGroups(folder: NavFolder, pages: ReadonlyArray<ManifestPage>): Array<IndexGroup> {
   const byUrl = new Map(pages.map((page) => [page.url, page]));
@@ -77,6 +79,8 @@ export function sectionGroups(folder: NavFolder, pages: ReadonlyArray<ManifestPa
  *
  * @remarks
  * Rows come from each page's front matter through the manifest, so the index cannot drift from the pages it lists.
+ *
+ * @since 0.0.1
  */
 export function SectionIndex(): JSX.Element | null {
   const { pathname } = useLocation();

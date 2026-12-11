@@ -9,6 +9,8 @@ import { FeatureGridVariantContext } from "#tags/feature-grid";
 
 /**
  * Props for {@link Feature}.
+ *
+ * @since 0.0.1
  */
 export type FeatureProps = TagProps<"Feature">;
 
@@ -16,6 +18,8 @@ const CARD_CLASS = "flex w-full flex-col gap-1 rounded-xl bg-card p-3 shadow-xs 
 
 /**
  * A feature's description with each `backtick` span set as inline code.
+ *
+ * @since 0.0.1
  */
 export function withInlineCode(text: string): Array<ReactNode> {
   return text.split("`").flatMap((part, index): Array<ReactNode> => {
@@ -36,6 +40,8 @@ export function withInlineCode(text: string): Array<ReactNode> {
 /**
  * One card of a {@link FeatureGrid}; with `href` the whole card links to the page that explains it, and names that
  * page's kind ("Example 03", "Explanation", "API") above its title.
+ *
+ * @since 0.0.1
  */
 export function Feature({ description, href, title }: FeatureProps): JSX.Element {
   const variant = use(FeatureGridVariantContext);

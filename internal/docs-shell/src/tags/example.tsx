@@ -18,6 +18,8 @@ type InjectedExampleProps = InjectedTagProps["Example"];
 /**
  * Props for {@link Example}: what the page wrote, what the compiler injected, and the highlighted code as children, one
  * per file in the order of `files`.
+ *
+ * @since 0.0.1
  */
 export interface ExampleProps extends TagProps<"Example">, InjectedExampleProps {
   readonly children?: ReactNode;
@@ -192,6 +194,8 @@ function ExampleFiles({
  * The code is the example's files, `main.ts` first, and the output its committed `output.txt`, which `pnpm check` keeps
  * in step with a fresh run; neither is written into the page. An example of one file shows it under a tab named after
  * it; one of several shows a file tree beside the selected file under a "Code" tab.
+ *
+ * @since 0.0.1
  */
 export function Example({ children, files, name, output, path, readme, region }: ExampleProps): JSX.Element {
   const { config } = useSite();

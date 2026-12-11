@@ -7,6 +7,8 @@ import { CONSENT_CONFIG, CONSENT_STORAGE_OPTIONS, INITIAL_CONSENT_SESSION_KEY } 
 
 /**
  * Options for {@link createSiteConsent}.
+ *
+ * @since 0.0.1
  */
 export interface SiteConsentOptions {
   /** The site's server function that resolves the visitor's region default from the request. */
@@ -15,6 +17,8 @@ export interface SiteConsentOptions {
 
 /**
  * Creates a site's one consent runtime over the shared consent cookie; create it once at module scope.
+ *
+ * @since 0.0.1
  */
 export function createSiteConsent(options: SiteConsentOptions): ConsentRuntime {
   return createConsentRuntime({

@@ -23,11 +23,15 @@ import type { LineMapper } from "#source-map";
 
 /**
  * An interface or class with more members than this shows `{ … }` in its signature; the member table lists them.
+ *
+ * @since 0.0.0
  */
 export const COLLAPSE_MEMBERS = 4;
 
 /**
  * Options for {@link extractPackage}.
+ *
+ * @since 0.0.0
  */
 export interface ExtractOptions {
   /** `package.json#exports` keys whose `types` targets are read; defaults to the root entry. */
@@ -40,6 +44,8 @@ export interface ExtractOptions {
 
 /**
  * An exported symbol, with the emitted module it is declared in.
+ *
+ * @since 0.0.0
  */
 export interface ExtractedSymbol extends ApiSymbol {
   /** The emitted module, relative to the package's declaration root and without extension (`container/container`). */
@@ -48,6 +54,8 @@ export interface ExtractedSymbol extends ApiSymbol {
 
 /**
  * What {@link extractPackage} reads from a package.
+ *
+ * @since 0.0.0
  */
 export interface ExtractedPackage {
   readonly name: string;
@@ -70,6 +78,8 @@ interface PackageJson {
  * resolves: the `types` targets in `dist/`, never `src/`.
  *
  * @throws Error when an entry is missing from `package.json#exports` or its declaration file was not built.
+ *
+ * @since 0.0.0
  */
 export function extractPackage(options: ExtractOptions): ExtractedPackage {
   const packageDir = realpathSync(options.packageDir);
@@ -343,6 +353,8 @@ function signatureOf(declaration: Declaration, collapse: boolean): string {
 
 /**
  * Removes the doc comments a declaration's text carries for its members, with the lines they sat on.
+ *
+ * @since 0.0.0
  */
 export function stripComments(text: string): string {
   return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");

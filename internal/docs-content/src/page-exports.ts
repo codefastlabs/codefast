@@ -10,6 +10,8 @@ import { readFrontmatter } from "#frontmatter";
  *
  * @remarks
  * Runs last: the guard has already rejected authored `export`, so these are the only exports a page has.
+ *
+ * @since 0.0.0
  */
 export function remarkPageExports() {
   return (tree: Root, file: VFile): void => {

@@ -23,6 +23,8 @@ function PreferenceReissue(): null {
 
 /**
  * Props for {@link SiteDocument}.
+ *
+ * @since 0.0.1
  */
 export interface SiteDocumentProps {
   readonly children: ReactNode;
@@ -37,6 +39,8 @@ export interface SiteDocumentProps {
  * @remarks
  * Prerendered HTML cannot know the visitor's appearance, so it renders the defaults; `AppearanceScript` reads the
  * shared cookie and applies the color scheme before first paint, and `suppressHydrationWarning` absorbs the difference.
+ *
+ * @since 0.0.1
  */
 export function SiteDocument({ children, config, consent }: SiteDocumentProps): JSX.Element {
   return (

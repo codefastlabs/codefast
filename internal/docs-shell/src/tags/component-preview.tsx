@@ -13,6 +13,8 @@ type InjectedComponentPreviewProps = InjectedTagProps["ComponentPreview"];
 
 /**
  * Props for {@link ComponentPreview}: the authored props plus the source the compiler adds.
+ *
+ * @since 0.0.1
  */
 export interface ComponentPreviewProps extends TagProps<"ComponentPreview">, InjectedComponentPreviewProps {
   readonly children?: ReactNode;
@@ -31,6 +33,8 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
  * The demo is prerendered in full, and its module was loaded with the page, so the server HTML holds no pending
  * boundary. It hydrates once it scrolls into view and keeps its server HTML until then, because nothing above it
  * re-renders after hydration ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
+ *
+ * @since 0.0.1
  */
 export function ComponentPreview({ align = "center", children, code, name }: ComponentPreviewProps): JSX.Element {
   return (

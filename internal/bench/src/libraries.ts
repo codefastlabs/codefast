@@ -9,6 +9,8 @@ import type { LibraryConfig, SuiteConfig } from "#suite";
  * @param options - `requireSubject`: whether a list must name the subject, as every run that prices ratios against it
  * must; true when left out.
  * @throws Error when `names` names an unknown library, or leaves the subject out when it is required.
+ *
+ * @since 0.0.0
  */
 export function selectLibraries(
   suite: SuiteConfig,
@@ -33,6 +35,8 @@ export function selectLibraries(
  * Checks that every id a command line names is a scenario of the suite.
  *
  * @throws Error naming the unknown ids and listing the known ones.
+ *
+ * @since 0.0.0
  */
 export function assertKnownScenarios(suite: SuiteConfig, ids: ReadonlyArray<string> | null): void {
   const unknown = (ids ?? []).filter((id) => !suite.scenarios.some((scenario) => scenario.id === id));

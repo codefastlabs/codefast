@@ -17,6 +17,8 @@ const runtimePinPattern = /^(\d+)\.x$/;
  * Parses an `engines.node` range written as `N.x`, the one line a deployed private package runs on, or returns `null`.
  *
  * @remarks A host such as Vercel resolves an open floor to its newest line, so a deployed app pins a line instead.
+ *
+ * @since 0.17.1
  */
 export function parseNodeRuntimePin(range: string): number | null {
   const match = runtimePinPattern.exec(range.trim());

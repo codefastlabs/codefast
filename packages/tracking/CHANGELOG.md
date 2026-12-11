@@ -1,5 +1,19 @@
 # @codefast/tracking
 
+## 0.12.0
+
+### Minor Changes
+
+- [#1307](https://github.com/codefastlabs/codefast/pull/1307) Add `createCookieConsentStorage` (`@codefast/tracking/client/cookie-consent-storage`), which keeps the consent record in
+  a cookie shared across subdomains, plus `encodeConsentCookieValue` and `parseConsentCookieValue`. `createConsentRuntime`
+  accepts a `storage` option, and `ConsentConfig.maxDecisionAgeDays` asks again, in the gtag bootstrap too, once a stored
+  decision is older.
+
+### Patch Changes
+
+- [#1309](https://github.com/codefastlabs/codefast/pull/1309) `clearGoogleAnalyticsCookies` now also expires the `_ga` and `_ga_*` cookies GA4 writes on the registrable domain, so
+  withdrawing consent on a subdomain such as `hub.example.com` removes the cookies set on `example.com`.
+
 ## 0.11.0
 
 ### Minor Changes

@@ -7,6 +7,8 @@ import { CopyButton } from "#tags/copy-button";
 
 /**
  * What a tag puts in the header of the code blocks inside it.
+ *
+ * @since 0.0.1
  */
 export interface CodeBlockHeader {
   readonly code?: string | undefined;
@@ -15,6 +17,8 @@ export interface CodeBlockHeader {
 
 /**
  * The header a tag gives the code blocks inside it, such as a demo's file path; MDX's own fences use their language.
+ *
+ * @since 0.0.1
  */
 export const CodeBlockHeaderContext: Context<CodeBlockHeader | undefined> = createContext<CodeBlockHeader | undefined>(
   undefined,
@@ -22,11 +26,15 @@ export const CodeBlockHeaderContext: Context<CodeBlockHeader | undefined> = crea
 
 /**
  * Set by a tag that frames its own code, such as `Example`'s tabs, so MDX's `<pre>` inside it renders without a block.
+ *
+ * @since 0.0.1
  */
 export const BareCodeContext: Context<boolean> = createContext(false);
 
 /**
  * Props for {@link CodeBlock}.
+ *
+ * @since 0.0.1
  */
 export interface CodeBlockProps extends ComponentProps<"figure"> {
   /** The raw code, for copying; read from the highlighted `<pre>` when omitted. */
@@ -37,6 +45,8 @@ export interface CodeBlockProps extends ComponentProps<"figure"> {
 
 /**
  * A highlighted code block with a header, a copy button and one live region for the copy outcome.
+ *
+ * @since 0.0.1
  */
 export function CodeBlock({ children, className, code, label, ...props }: CodeBlockProps): JSX.Element {
   const [status, setStatus] = useState("");
@@ -58,6 +68,8 @@ export function CodeBlock({ children, className, code, label, ...props }: CodeBl
 
 /**
  * Renders MDX's `<pre>`: Shiki's highlighted markup inside a {@link CodeBlock}, scrolling in its own focusable region.
+ *
+ * @since 0.0.1
  */
 export function Pre({ children, className, ...props }: ComponentProps<"pre">): JSX.Element {
   const language = (props as Record<string, unknown>)["data-language"];

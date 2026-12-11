@@ -16,6 +16,8 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link DocsBreadcrumb}.
+ *
+ * @since 0.0.1
  */
 export interface DocsBreadcrumbProps {
   readonly className?: string | undefined;
@@ -27,6 +29,8 @@ export interface DocsBreadcrumbProps {
 
 /**
  * The site's short name, then the page's folders, then the page itself, joined by slashes.
+ *
+ * @since 0.0.1
  */
 export function DocsBreadcrumb({ className, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
   const { config } = useSite();

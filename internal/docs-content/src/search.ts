@@ -2,6 +2,8 @@ import type { DocPage } from "#collect";
 
 /**
  * What the command palette lists for a page before the full-text index loads.
+ *
+ * @since 0.0.0
  */
 export interface SearchRecord {
   readonly description: string;
@@ -14,6 +16,8 @@ export interface SearchRecord {
 
 /**
  * Builds the search metadata for a site's pages, in nav order.
+ *
+ * @since 0.0.0
  */
 export function buildSearchRecords(pages: ReadonlyArray<DocPage>): Array<SearchRecord> {
   return pages.map((page) => ({

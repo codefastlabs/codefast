@@ -21,7 +21,11 @@ function run(command: string, args: ReadonlyArray<string>, cwd: string, input?: 
   return result.stdout;
 }
 
-/** Builds the subject's working tree with its own `build` script. */
+/**
+ * Builds the subject's working tree with its own `build` script.
+ *
+ * @since 0.0.0
+ */
 export function buildWorkingTree(packageName: string, cwd: string): void {
   run("pnpm", ["--filter", packageName, "build"], cwd);
 }
@@ -32,6 +36,8 @@ export function buildWorkingTree(packageName: string, cwd: string): void {
  *
  * @remarks The copy lives under the subject's own `node_modules/`, which every tool already ignores, so the build
  * resolves its dependencies and its tools exactly as the working tree does, and nothing tracked is touched.
+ *
+ * @since 0.0.0
  */
 export function buildRef(
   packageDirectory: string,
@@ -65,6 +71,8 @@ export function buildRef(
 /**
  * Returns a digest of every file under `directory`, by relative path and content, so two builds can be told apart
  * without diffing them.
+ *
+ * @since 0.0.0
  */
 export function hashDirectory(directory: string): string {
   const hash = createHash("sha256");

@@ -1,6 +1,6 @@
 {
   "name": "@internal/docs-shell",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "React shell for the Codefast docs sites: layout and chrome, the components behind each MDX tag, head helpers, the site build (prerendering every page, then the files beside them) and preference cookies",
   "license": "MIT",

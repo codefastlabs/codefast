@@ -5,7 +5,11 @@
 
 import type { SlotCall } from "#workload";
 
-/** The card renders one timed iteration makes. */
+/**
+ * The card renders one timed iteration makes.
+ *
+ * @since 0.11.2
+ */
 export const calls: ReadonlyArray<SlotCall> = [
   { props: {}, slotProps: { title: { size: "lg" } } },
   { props: { variant: "destructive" }, slotProps: { badge: { variant: "default" } } },

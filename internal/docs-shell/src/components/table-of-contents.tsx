@@ -130,6 +130,8 @@ function AsideLinks({
 
 /**
  * Props for {@link TableOfContentsRail}.
+ *
+ * @since 0.0.1
  */
 export interface TableOfContentsProps {
   /** "Edit on GitHub" target for this page's source. */
@@ -139,6 +141,8 @@ export interface TableOfContentsProps {
 
 /**
  * The page's headings as a rail at 1280px and up, with Edit on GitHub, Back to top and the On GitHub links beneath.
+ *
+ * @since 0.0.1
  */
 export function TableOfContentsRail({ editUrl, toc }: TableOfContentsProps): JSX.Element {
   const current = useCurrentHeading(toc);
@@ -163,6 +167,8 @@ export function TableOfContentsRail({ editUrl, toc }: TableOfContentsProps): JSX
 /**
  * The same outline in a disclosure popover below 1280px; below 768px it also carries the On GitHub links the hidden
  * rail holds on wide screens.
+ *
+ * @since 0.0.1
  */
 export function TableOfContentsPopover({ editUrl, toc }: TableOfContentsProps): JSX.Element {
   const { config } = useSite();

@@ -15,6 +15,8 @@ function isApple(): boolean {
  *
  * @remarks
  * Prerendered HTML assumes an Apple platform; the client corrects it after hydration.
+ *
+ * @since 0.0.1
  */
 export function useSearchShortcut(): { readonly keys: string; readonly label: string } {
   const apple = useSyncExternalStore(
@@ -28,6 +30,8 @@ export function useSearchShortcut(): { readonly keys: string; readonly label: st
 
 /**
  * The org bar's search field on wide screens and its icon button below 768px; both open ⌘K.
+ *
+ * @since 0.0.1
  */
 export function SearchTrigger({ label }: { readonly label: string }): JSX.Element {
   const shortcut = useSearchShortcut();

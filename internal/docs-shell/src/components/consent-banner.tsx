@@ -33,6 +33,8 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "min-w-24 max-md
  * decision is shared by every codefastlabs.com site, so asking once is worth more than staying quiet in opt-out regions.
  * Privacy choices in the footer or menu reopen it, focused, with Close and Escape keeping the current choice. After a
  * choice, a status line in the same place says what was saved and where to change it, then clears.
+ *
+ * @since 0.0.1
  */
 export function ConsentBanner(): JSX.Element | null {
   const { consent, isResolved } = useSiteConsent();

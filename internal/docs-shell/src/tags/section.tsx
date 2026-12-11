@@ -10,6 +10,8 @@ import { usePageLayout } from "#home-context";
 
 /**
  * Props for {@link Section}.
+ *
+ * @since 0.0.1
  */
 export interface SectionProps extends TagProps<"Section"> {
   readonly children?: ReactNode;
@@ -18,6 +20,8 @@ export interface SectionProps extends TagProps<"Section"> {
 /**
  * What a tag inside a `Section` may add to the section's header: a line of the intro drawn from data, or a control at
  * the header's end, such as a filter.
+ *
+ * @since 0.0.1
  */
 export interface SectionParts {
   readonly headerEnd?: ComponentType | undefined;
@@ -40,6 +44,8 @@ function partsOf(child: ReactNode): SectionParts {
 
 /**
  * The id a section's heading takes: its title as GitHub slugs it, so a page links it as `#<slug>`.
+ *
+ * @since 0.0.1
  */
 export function sectionId(title: string): string {
   return slug(title);
@@ -51,6 +57,8 @@ export function sectionId(title: string): string {
  *
  * @remarks
  * On a home, sections are divided by a rule; on a standalone page they stack in its column.
+ *
+ * @since 0.0.1
  */
 export function Section({ children, href, label, title }: SectionProps): JSX.Element {
   const { layout } = usePageLayout("Section");

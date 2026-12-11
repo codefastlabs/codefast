@@ -13,6 +13,8 @@ import * as z from "zod";
 
 /**
  * One entry of a page's table of contents.
+ *
+ * @since 0.0.0
  */
 export interface TocEntry {
   readonly depth: 2 | 3;
@@ -25,6 +27,8 @@ export interface TocEntry {
  *
  * @remarks
  * One slugger per page, so `#anchor` links resolve the same on the site and on GitHub.
+ *
+ * @since 0.0.0
  */
 export function remarkHeadingIds() {
   return (tree: Root, file: VFile): void => {
@@ -37,6 +41,8 @@ export function remarkHeadingIds() {
  *
  * @param tree - The page's mdast, whose headings get their ids.
  * @param file - The page's `.mdx` path; with it, a `<SectionIndex />` adds one entry per group it draws.
+ *
+ * @since 0.0.0
  */
 export function collectHeadings(tree: Root, file?: string): Array<TocEntry> {
   const slugger = new GithubSlugger();
@@ -76,6 +82,8 @@ const folderMetaSchema = z.object({ pages: z.array(z.string()), title: z.string(
  *
  * @remarks
  * Only a folder's own `index.mdx` lists the folder; on any other page the tag draws nothing, so it adds no entry.
+ *
+ * @since 0.0.0
  */
 export function sectionIndexToc(file: string): Array<TocEntry> {
   if (path.basename(file) !== "index.mdx") {

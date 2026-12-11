@@ -13,12 +13,16 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link Reference}.
+ *
+ * @since 0.0.1
  */
 export type ReferenceProps = TagProps<"Reference">;
 
 /**
  * A package home's way into its reference: a card that opens the API tab, when the site has one, beside the package's
  * records on GitHub.
+ *
+ * @since 0.0.1
  */
 export function Reference({ description }: ReferenceProps): JSX.Element {
   const { config } = useSite();
@@ -57,6 +61,8 @@ function isPackageId(id: string): id is PackageId {
 /**
  * The floors a reader needs to install the site's package: its `engines.node`, and the TypeScript every package is
  * built and checked with, from the `typescript` peer the tooling packages declare.
+ *
+ * @since 0.0.1
  */
 export function Requirements(): JSX.Element | null {
   const { config } = useSite();

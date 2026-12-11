@@ -141,6 +141,8 @@ function Labelled({ children, label }: { readonly children: ReactNode; readonly 
 
 /**
  * One export on an API page: its name, kinds and version, summary, signature, members, and the rest of its TSDoc.
+ *
+ * @since 0.0.1
  */
 export function ApiSymbolSection({
   anchor,

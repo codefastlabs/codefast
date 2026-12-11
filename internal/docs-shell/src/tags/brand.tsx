@@ -39,11 +39,15 @@ const DARK_TILE_CLASS = `${TILE_CLASS} ring-1 ring-foreground/10`;
 
 /**
  * Props for {@link MarkSpecimen}.
+ *
+ * @since 0.0.1
  */
 export type MarkSpecimenProps = TagProps<"MarkSpecimen">;
 
 /**
  * The mark, or the lockup of mark and wordmark, on a light tile and a dark one, in the colors of the downloadable files.
+ *
+ * @since 0.0.1
  */
 export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Element {
   if (variant === "lockup") {
@@ -82,6 +86,8 @@ export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Eleme
 
 /**
  * The mark's colors, one swatch card each.
+ *
+ * @since 0.0.1
  */
 export function MarkColors(): JSX.Element {
   return (
@@ -122,6 +128,8 @@ function Swatch({ value }: { readonly value: string | undefined }): JSX.Element 
 
 /**
  * Props for {@link ThemeToken}.
+ *
+ * @since 0.0.1
  */
 export type ThemeTokenProps = TagProps<"ThemeToken">;
 
@@ -131,6 +139,8 @@ const CELL_CLASS =
 /**
  * One row of {@link ThemeTokens}: the token, the role the page gives it, and its light and dark values from the theme
  * file the sites load.
+ *
+ * @since 0.0.1
  */
 export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
   const values = tokenValues(name);
@@ -156,6 +166,8 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
 /**
  * The interface tokens the brand rests on, with the values `@codefast/ui`'s sky theme gives them; on a phone each row
  * stacks into a card.
+ *
+ * @since 0.0.1
  */
 export function ThemeTokens({ children }: { readonly children?: ReactNode }): JSX.Element {
   return (
@@ -184,6 +196,8 @@ export function ThemeTokens({ children }: { readonly children?: ReactNode }): JS
 
 /**
  * Props for {@link TypeSpecimen}.
+ *
+ * @since 0.0.1
  */
 export interface TypeSpecimenProps extends TagProps<"TypeSpecimen"> {
   readonly children?: ReactNode;
@@ -191,6 +205,8 @@ export interface TypeSpecimenProps extends TagProps<"TypeSpecimen"> {
 
 /**
  * The typeface: a large specimen beside its name, the page's notes on it and the weights the interface sets.
+ *
+ * @since 0.0.1
  */
 export function TypeSpecimen({ children, family }: TypeSpecimenProps): JSX.Element {
   return (
@@ -215,11 +231,15 @@ export function TypeSpecimen({ children, family }: TypeSpecimenProps): JSX.Eleme
 
 /**
  * Props for {@link Download}.
+ *
+ * @since 0.0.1
  */
 export type DownloadProps = TagProps<"Download">;
 
 /**
  * One file of {@link Downloads}: what it is, its format from its extension, and a button that saves it.
+ *
+ * @since 0.0.1
  */
 export function Download({ file, label, note }: DownloadProps): JSX.Element {
   const format = (file.split(".").at(-1) ?? "").toUpperCase();
@@ -245,6 +265,8 @@ export function Download({ file, label, note }: DownloadProps): JSX.Element {
 
 /**
  * The files the site serves for others to use, one row each.
+ *
+ * @since 0.0.1
  */
 export function Downloads({ children }: { readonly children?: ReactNode }): JSX.Element {
   return <ul className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">{children}</ul>;

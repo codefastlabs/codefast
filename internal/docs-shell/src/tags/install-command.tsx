@@ -8,6 +8,8 @@ import { CopyButton } from "#tags/copy-button";
 
 /**
  * Props for {@link InstallCommand}.
+ *
+ * @since 0.0.1
  */
 export type InstallCommandProps = TagProps<"InstallCommand">;
 
@@ -56,6 +58,8 @@ function command(manager: PackageManager, packageName: string, dev: boolean): st
 
 /**
  * The install command in every package manager, one tab each; the choice is remembered across pages.
+ *
+ * @since 0.0.1
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);

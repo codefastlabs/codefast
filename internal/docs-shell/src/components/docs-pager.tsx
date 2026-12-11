@@ -11,6 +11,8 @@ const CARD_CLASS =
 
 /**
  * A neighbour the pager links to.
+ *
+ * @since 0.0.1
  */
 export interface PagerLink {
   readonly label: string;
@@ -19,6 +21,8 @@ export interface PagerLink {
 
 /**
  * Previous and next links as two cards side by side; a first page keeps Next in the second column.
+ *
+ * @since 0.0.1
  */
 export function Pager({
   next,
@@ -61,6 +65,8 @@ function linkTo(page: ManifestPage | undefined): PagerLink | undefined {
 
 /**
  * Previous and next pages in nav order.
+ *
+ * @since 0.0.1
  */
 export function DocsPager({ page }: { readonly page: ManifestPage }): JSX.Element | null {
   const index = manifest.pages.findIndex((candidate) => candidate.url === page.url);

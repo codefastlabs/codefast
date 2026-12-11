@@ -7,6 +7,8 @@ type CopyState = "copied" | "failed" | "idle";
 
 /**
  * Props for {@link CopyButton}.
+ *
+ * @since 0.0.1
  */
 export interface CopyButtonProps extends Omit<ComponentProps<typeof Button>, "children" | "onClick"> {
   /** Accessible name while idle, such as "Copy code". */
@@ -24,6 +26,8 @@ const STATUS: Record<Exclude<CopyState, "idle">, string> = {
 /**
  * Copies text and shows the outcome for two seconds; the block's live region announces it, the button only swaps its
  * icon and name.
+ *
+ * @since 0.0.1
  */
 export function CopyButton({ label = "Copy code", onStatus, text, ...props }: CopyButtonProps): JSX.Element {
   const [state, setState] = useState<CopyState>("idle");

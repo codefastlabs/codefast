@@ -53,6 +53,8 @@ function groupsOf(nodes: ReadonlyArray<NavNode>): Array<NavGroup> {
 /**
  * The groups the nav shows at `pathname`: the tree of the top-level folder (a package-bar tab such as Guides) the page
  * is in, led by that folder's own page ("All guides") when it has one; elsewhere, the whole tree.
+ *
+ * @since 0.0.1
  */
 export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string): Array<NavGroup> {
   const nodes = tree.filter((node) => node.type === "folder" || node.url !== "/");
@@ -71,6 +73,8 @@ export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string): Array
 
 /**
  * The API tab's groups: the overview, then each category's pages in outline order.
+ *
+ * @since 0.0.1
  */
 export function apiNavGroups(): Array<NavGroup> {
   const groups: Array<NavGroup> = [{ links: [{ title: "API overview", url: API_PATH }] }];
@@ -90,6 +94,8 @@ export function apiNavGroups(): Array<NavGroup> {
 
 /**
  * Props for {@link DocsNav}.
+ *
+ * @since 0.0.1
  */
 export interface DocsNavProps {
   readonly className?: string | undefined;
@@ -100,6 +106,8 @@ export interface DocsNavProps {
 /**
  * The docs tree from `meta.json` for the tab the reader is in, its folders as sentence-case headings; the site's home
  * page is left out, as the package bar's Overview tab already links it.
+ *
+ * @since 0.0.1
  */
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();

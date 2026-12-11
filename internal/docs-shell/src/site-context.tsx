@@ -6,6 +6,8 @@ import type { SiteConfig } from "#site-config";
 
 /**
  * What every shell part reads about the site it renders in.
+ *
+ * @since 0.0.1
  */
 export interface SiteContextValue {
   readonly config: SiteConfig;
@@ -16,6 +18,8 @@ const SiteContext = createContext<SiteContextValue | undefined>(undefined);
 
 /**
  * Props for {@link SiteProvider}.
+ *
+ * @since 0.0.1
  */
 export interface SiteProviderProps extends SiteContextValue {
   readonly children: ReactNode;
@@ -23,6 +27,8 @@ export interface SiteProviderProps extends SiteContextValue {
 
 /**
  * Provides the site's config and consent runtime to the shell.
+ *
+ * @since 0.0.1
  */
 export function SiteProvider({ children, config, consent }: SiteProviderProps): JSX.Element {
   return <SiteContext value={{ config, consent }}>{children}</SiteContext>;
@@ -30,6 +36,8 @@ export function SiteProvider({ children, config, consent }: SiteProviderProps): 
 
 /**
  * Reads the site the shell renders in.
+ *
+ * @since 0.0.1
  */
 export function useSite(): SiteContextValue {
   const value = use(SiteContext);

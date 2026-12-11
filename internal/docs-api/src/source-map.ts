@@ -7,6 +7,8 @@ const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
 
 /**
  * Maps a 0-based line of an emitted file to a source file and 1-based line, or `undefined` when nothing maps.
+ *
+ * @since 0.0.0
  */
 export type LineMapper = (line: number) => { readonly file: string; readonly line: number } | undefined;
 
@@ -14,6 +16,8 @@ export type LineMapper = (line: number) => { readonly file: string; readonly lin
  * Loads the declaration map beside an emitted `.d.ts`, or returns `undefined` when there is none.
  *
  * @param declarationFile - Absolute path of the `.d.ts` file.
+ *
+ * @since 0.0.0
  */
 export function loadDeclarationMap(declarationFile: string): LineMapper | undefined {
   const mapFile = `${declarationFile}.map`;
@@ -50,6 +54,8 @@ interface Segment {
 
 /**
  * Decodes the `mappings` field of a version 3 source map into the first source-bearing segments of each line.
+ *
+ * @since 0.0.0
  */
 export function decodeMappings(mappings: string): ReadonlyArray<ReadonlyArray<Segment>> {
   const lines: Array<Array<Segment>> = [];

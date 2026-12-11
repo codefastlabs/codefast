@@ -17,6 +17,8 @@ import type { SiteId } from "#site-origin";
 
 /**
  * Options for {@link docsSiteConfig}.
+ *
+ * @since 0.0.1
  */
 export interface DocsSiteConfigOptions {
   /** `serve` in dev, `build` otherwise: the `command` Vite passes to a config function. */
@@ -38,6 +40,8 @@ export interface DocsSiteConfigOptions {
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
+ *
+ * @since 0.0.1
  */
 export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";

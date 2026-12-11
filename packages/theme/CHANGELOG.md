@@ -1,5 +1,25 @@
 # @codefast/theme
 
+## 0.13.0
+
+### Minor Changes
+
+- [#1307](https://github.com/codefastlabs/codefast/pull/1307) `AppearanceProvider` and `AppearanceScript` accept a `storage` option that can keep the appearance in a cookie shared
+  across subdomains.
+
+  - The cookie holds only `light` or `dark`; choosing `automatic` deletes it.
+  - A `legacyLocalStorageKey` is read until the first write, so visitors keep an earlier choice.
+  - `storageKey` keeps working unchanged.
+
+- [#1310](https://github.com/codefastlabs/codefast/pull/1310) `AppearanceProvider` keeps one context value for its life, so a change re-renders only the components that call
+  `useAppearance`, and a lazily hydrated boundary beneath it keeps its server HTML.
+
+  - `useAppearance` hydrates with what the server rendered, then moves to the visitor's preference, so
+    preference-dependent markup no longer fails hydration and needs no mounted flag.
+  - Appearance changes apply synchronously instead of as transitions.
+  - **Breaking:** `AppearanceContext` now carries an `AppearanceStore` (`subscribe`, `getSnapshot`, `getServerSnapshot`)
+    instead of the state; a custom provider or test passes a store. `AppearanceContextValue` is renamed `AppearanceState`.
+
 ## 0.12.0
 
 ### Minor Changes

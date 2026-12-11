@@ -53,7 +53,11 @@ function cycle(calls: ReadonlyArray<unknown>): number {
 const simpleStream = distinctSelections(simple.config, MISS_STREAM_LENGTH);
 const slotsStream = distinctSelections(slots.config, MISS_STREAM_LENGTH / 2).map((props) => ({ props }));
 
-/** Each row's workload and merge flag, by id; the child entries build from this. */
+/**
+ * Each row's workload and merge flag, by id; the child entries build from this.
+ *
+ * @since 0.11.2
+ */
 export const ROWS: ReadonlyArray<Row> = [
   hit("simple-hit", "A button's variants", { kind: "flat", config: simple.config, calls: simple.calls }),
   hit("complex-hit", "Many variants with compound variants and booleans", {
@@ -175,7 +179,11 @@ export const ROWS: ReadonlyArray<Row> = [
   },
 ];
 
-/** The suite's scenarios; one timed call renders one pass of the row's workload. */
+/**
+ * The suite's scenarios; one timed call renders one pass of the row's workload.
+ *
+ * @since 0.11.2
+ */
 export const scenarios = defineScenarios(
   ROWS.map(({ id, group, description, checkCalls }) => ({
     id,
