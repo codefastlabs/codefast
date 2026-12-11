@@ -16,13 +16,13 @@ describe("the doc zones", () => {
     expect(
       [
         "packages/di/CHANGELOG.md",
-        "benchmarks/di/RESULTS.md",
         "benchmarks/di/bench-results/run/report.md",
         ".changeset/README.md",
         "packages/cli/tests/unit/fixtures/a.md",
       ].filter((file) => !isUnauditedDoc(file)),
     ).toStrictEqual([]);
     expect(isUnauditedDoc("packages/di/README.md")).toBe(false);
+    expect(isUnauditedDoc("benchmarks/di/RESULTS.md")).toBe(false);
   });
 
   it("lets decision records, proposals, changesets and GitHub templates narrate history", () => {

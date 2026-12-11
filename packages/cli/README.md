@@ -287,12 +287,12 @@ manifest; a file outside every package, or in one that declares no version, is n
 
 ### `audit:docs`
 
-_House style._ Markdown (not `CHANGELOG*`, `RESULTS.md`, baselines or fixtures) that restates history, quotes a
-performance figure or cites a `§` section number; a `CLAUDE.md` past its line cap; a spec `Rationale` callout; a
-decision or proposal without a `**Status:**` line; a changeset past its word cap. Keep one line past the prose checks
-with `<!-- codefast-allow-docs: <reason> -->` on it or the line above. `--base <ref>` also fails when derived docs grow
-past `audit.docs.growthBudgetLines` since that ref, unless `CODEFAST_DOCS_GROWTH_APPROVED=1`. The caps, the history
-patterns and the budget are set under `audit.docs`.
+_House style._ Markdown (not `CHANGELOG*`, baselines or fixtures) that restates history, quotes a performance figure or
+cites a `§` section number; a `CLAUDE.md` past its line cap; a spec `Rationale` callout; a decision or proposal without
+a `**Status:**` line; a changeset past its word cap. Keep one line past the prose checks with
+`<!-- codefast-allow-docs: <reason> -->` on it or the line above. `--base <ref>` also fails when derived docs grow past
+`audit.docs.growthBudgetLines` since that ref, unless `CODEFAST_DOCS_GROWTH_APPROVED=1`. The caps, the history patterns
+and the budget are set under `audit.docs`.
 
 ## Configuration
 
