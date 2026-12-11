@@ -22,6 +22,11 @@ export interface Node {
   readonly name?: string | undefined;
   /** The value of the `env` tag it is registered with on its token, which a resolve asks for. */
   readonly tag?: string | undefined;
+  /**
+   * The node whose dependency on its token it alone answers, as a binding constrained to one parent; the parent's own
+   * `deps` name this node's id.
+   */
+  readonly parent?: string | undefined;
 }
 
 /** A graph in registration order: every node's dependencies come before it. */

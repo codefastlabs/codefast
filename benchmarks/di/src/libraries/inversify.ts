@@ -26,24 +26,36 @@ const ENV = "env";
 /** A hoisted optional resolve, as an application passes it. */
 const OPTIONAL = { optional: true } as const;
 
-/** Places a node's binding in its slot, a name or a tag value. */
-function slotted(builder: BindWhenOnFluentSyntax<Instance>, node: Node): BindOnFluentSyntax<Instance> {
+/** Places a node's binding in its slot: a name, a tag value or one parent's dependency. */
+function slotted(
+  builder: BindWhenOnFluentSyntax<Instance>,
+  node: Node,
+  keyOf: (id: string) => symbol,
+): BindOnFluentSyntax<Instance> {
+  if (node.parent !== undefined) {
+    return builder.whenParentIs(keyOf(node.parent));
+  }
   if (node.name !== undefined) {
     return builder.whenNamed(node.name);
   }
   return node.tag === undefined ? builder : builder.whenTagged(ENV, node.tag);
 }
 
-function scoped(builder: BindInWhenOnFluentSyntax<Instance>, node: Node, onTeardown: PlanOptions["onTeardown"]): void {
+function scoped(
+  builder: BindInWhenOnFluentSyntax<Instance>,
+  node: Node,
+  keyOf: (id: string) => symbol,
+  onTeardown: PlanOptions["onTeardown"],
+): void {
   if (node.lifetime === "singleton") {
-    const singleton = slotted(builder.inSingletonScope(), node);
+    const singleton = slotted(builder.inSingletonScope(), node, keyOf);
     if (onTeardown !== undefined) {
       singleton.onDeactivation((value) => {
         onTeardown(value);
       });
     }
   } else {
-    slotted(builder.inTransientScope(), node);
+    slotted(builder.inTransientScope(), node, keyOf);
   }
 }
 
@@ -63,7 +75,7 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
     if (node.lifetime === "constant") {
       const value = instance(node.id, []);
       registrations.set(node.id, (container) => {
-        slotted(container.bind<Instance>(own).toConstantValue(value), node);
+        slotted(container.bind<Instance>(own).toConstantValue(value), node, keyOf);
       });
     } else if (style === "class") {
       const NodeClass = instanceClass(node.id);
@@ -72,7 +84,7 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
       });
       injectable()(NodeClass);
       registrations.set(node.id, (container) => {
-        scoped(container.bind<Instance>(own).to(NodeClass), node, onTeardown);
+        scoped(container.bind<Instance>(own).to(NodeClass), node, keyOf, onTeardown);
       });
     } else {
       const factory =
@@ -80,7 +92,7 @@ function plan(graph: Graph, { style, onTeardown }: PlanOptions): Plan {
           ? async (...resolved: Array<Instance>): Promise<Instance> => instance(node.id, resolved)
           : (...resolved: Array<Instance>): Instance => instance(node.id, resolved);
       registrations.set(node.id, (container) => {
-        scoped(container.bind<Instance>(own).toResolvedValue(factory, deps), node, onTeardown);
+        scoped(container.bind<Instance>(own).toResolvedValue(factory, deps), node, keyOf, onTeardown);
       });
     }
   }
@@ -97,6 +109,7 @@ function register(container: Container, { registrations }: Plan, graph: Graph): 
 await runLibrary({
   expresses: (graph) => !hasLifetime(graph, "scoped"),
   plan,
+  constrainsParent: true,
   key: ({ keys }, id) => keys.get(id) ?? Symbol(id),
   create: (built, graph) => register(new Container({ jitless: false }), built, graph),
   resolve: (container, key) => container.get<Instance>(key),

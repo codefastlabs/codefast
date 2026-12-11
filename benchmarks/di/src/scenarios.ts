@@ -3,6 +3,7 @@ import { defineScenarios } from "@internal/bench/scenario";
 
 import * as app from "#fixtures/app";
 import * as asyncGraphs from "#fixtures/async";
+import * as contextual from "#fixtures/contextual";
 import * as failure from "#fixtures/failure";
 import * as micro from "#fixtures/micro";
 import * as realistic from "#fixtures/realistic";
@@ -127,6 +128,13 @@ export const ROWS: ReadonlyArray<Row> = [
     batch: 2000,
   },
   {
+    id: "constrained-parent",
+    group: "select",
+    description: "Two services each handed the registration on one token bound for its parent alone, twice",
+    workload: { kind: "resolve", graph: contextual.parents, style: "factory", entries: twice("App"), cold: false },
+    batch: 500,
+  },
+  {
     id: "empty-container",
     group: "boot",
     description: "Create a container with nothing registered",
@@ -214,6 +222,13 @@ export const ROWS: ReadonlyArray<Row> = [
     group: "async",
     description: "Resolve a chain of 8 transient async services asynchronously, twice",
     workload: { kind: "async", graph: asyncGraphs.chain(8), entries: twice("Step0") },
+    batch: 50,
+  },
+  {
+    id: "async-fan-out",
+    group: "async",
+    description: "Resolve a transient async service over 8 independent transient async ones asynchronously, twice",
+    workload: { kind: "async", graph: asyncGraphs.fanOut(8), entries: twice("Gateway") },
     batch: 50,
   },
   {

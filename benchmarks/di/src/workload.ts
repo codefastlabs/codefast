@@ -4,7 +4,7 @@ import type { Builder } from "@internal/bench/scenario";
 import type { Graph, Instance } from "#graph";
 import { GraphModel, instancesDigest, teardownDigest } from "#graph";
 import type { DiLibrary, Selector, Style } from "#library";
-import { hasAsync } from "#library";
+import { hasAsync, hasParentConstraint } from "#library";
 
 /** What one scenario does; one timed call runs it once and returns what it resolved. */
 export type Workload =
@@ -123,6 +123,9 @@ export function builderFor<Plan, Container, Key>(
 ): Builder | undefined {
   const graphs = workload.kind === "request" ? [workload.graph, workload.request] : [workload.graph];
   if (library.expresses !== undefined && !graphs.every((graph) => library.expresses?.(graph) === true)) {
+    return undefined;
+  }
+  if (library.constrainsParent !== true && graphs.some(hasParentConstraint)) {
     return undefined;
   }
   if (workload.kind !== "async" && hasAsync(workload.graph)) {
