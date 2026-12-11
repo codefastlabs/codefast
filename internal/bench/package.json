@@ -56,10 +56,20 @@
       "types": "./dist/build.d.ts",
       "import": "./dist/build.js"
     },
+    "./check": {
+      "source": "./src/check.ts",
+      "types": "./dist/check.d.ts",
+      "import": "./dist/check.js"
+    },
     "./child": {
       "source": "./src/child.ts",
       "types": "./dist/child.d.ts",
       "import": "./dist/child.js"
+    },
+    "./diff": {
+      "source": "./src/diff.ts",
+      "types": "./dist/diff.d.ts",
+      "import": "./dist/diff.js"
     },
     "./files": {
       "source": "./src/files.ts",
@@ -71,6 +81,16 @@
       "types": "./dist/flags.d.ts",
       "import": "./dist/flags.js"
     },
+    "./libraries": {
+      "source": "./src/libraries.ts",
+      "types": "./dist/libraries.d.ts",
+      "import": "./dist/libraries.js"
+    },
+    "./list": {
+      "source": "./src/list.ts",
+      "types": "./dist/list.d.ts",
+      "import": "./dist/list.js"
+    },
     "./main": {
       "source": "./src/main.ts",
       "types": "./dist/main.d.ts",
@@ -80,6 +100,11 @@
       "source": "./src/measure.ts",
       "types": "./dist/measure.d.ts",
       "import": "./dist/measure.js"
+    },
+    "./profile": {
+      "source": "./src/profile.ts",
+      "types": "./dist/profile.d.ts",
+      "import": "./dist/profile.js"
     },
     "./protocol": {
       "source": "./src/protocol.ts",
@@ -101,6 +126,11 @@
       "types": "./dist/result.d.ts",
       "import": "./dist/result.js"
     },
+    "./run": {
+      "source": "./src/run.ts",
+      "types": "./dist/run.d.ts",
+      "import": "./dist/run.js"
+    },
     "./scenario": {
       "source": "./src/scenario.ts",
       "types": "./dist/scenario.d.ts",
@@ -121,6 +151,11 @@
       "types": "./dist/suite.d.ts",
       "import": "./dist/suite.js"
     },
+    "./verdict": {
+      "source": "./src/verdict.ts",
+      "types": "./dist/verdict.d.ts",
+      "import": "./dist/verdict.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -132,9 +167,6 @@
     "test:e2e": "vitest run tests/e2e",
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest"
-  },
-  "dependencies": {
-    "oxfmt": "catalog:"
   },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",

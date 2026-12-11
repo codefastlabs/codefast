@@ -10,8 +10,10 @@ await runChild(
       group: "g",
       description: "reads the subject's value",
       batch: 1000,
+      // Without an expected value, both builds pass, as the A/B tests need.
       check: (output: string) => {
-        if (output !== process.env["EXPECTED_VALUE"]) {
+        const expected = process.env["EXPECTED_VALUE"];
+        if (expected !== undefined && output !== expected) {
           throw new Error(`got ${String(output)}`);
         }
       },

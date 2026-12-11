@@ -23,8 +23,8 @@ const BATCH = 100;
 const DATA_CELLS_PER_PASS = 16;
 
 /**
- * Where a row's cost comes from, and its section in `RESULTS.md`: resolving a flat configuration, resolving slots,
- * building one resolver from another, or what each call site passes in.
+ * Where a row's cost comes from: resolving a flat configuration, resolving slots, building one resolver from another,
+ * or what each call site passes in.
  */
 type Group = "flat" | "slots" | "composition" | "call-site";
 

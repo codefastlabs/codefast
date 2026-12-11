@@ -16,7 +16,6 @@ describe("runDocsAudit", () => {
       "packages/kit/proposals/idea.md": "# Idea\n\n## Plan\n",
       ".changeset/kit.md": `---\n"kit": minor\n---\n\n${Array.from({ length: 61 }, () => "word").join(" ")}\n`,
       "packages/kit/CHANGELOG.md": "It was renamed; 12 ns.\n",
-      "benchmarks/kit/RESULTS.md": "1.4× faster\n",
     });
 
     const outcome = runDocsAudit(context);

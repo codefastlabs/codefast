@@ -2,7 +2,7 @@
 import { cpus } from "node:os";
 
 import type { Timer } from "#measure";
-import { createTimer, DEFAULT_SAMPLING, QUICK_SAMPLING } from "#measure";
+import { createTimer, SAMPLING } from "#measure";
 import type { ChildRequest, ChildResponse, Fingerprint, ScenarioFailure, ScenarioSamples } from "#protocol";
 import { REDIRECTED_KEY, REQUEST_ARGUMENT_PREFIX } from "#protocol";
 import { shuffled } from "#random";
@@ -52,6 +52,9 @@ export async function runScenarios(
   request: ChildRequest,
 ): Promise<Omit<ChildResponse, "fingerprint" | "redirected">> {
   const implemented = scenarios.filter((scenario) => implementations[scenario.id] !== undefined);
+  if (request.mode === "list") {
+    return { implemented: implemented.map((scenario) => scenario.id), samples: [], failures: [], digests: {} };
+  }
   const only = request.only === null ? null : new Set(request.only);
   const selected = shuffled(
     implemented.filter((scenario) => only === null || only.has(scenario.id)),
@@ -91,7 +94,7 @@ export async function runScenarios(
     }
   }
   if (request.mode === "measure") {
-    const sampling = request.quick ? QUICK_SAMPLING : DEFAULT_SAMPLING;
+    const sampling = SAMPLING[request.sampling];
     const timers: Array<[Scenario<never>, Timer]> = [];
     for (const [scenario, timed] of checked) {
       try {

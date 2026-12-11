@@ -46,7 +46,8 @@ export interface ProseRuleOptions {
 }
 
 const HISTORY_REASON = "narrates history — a living doc states what is; git and the PR keep what was";
-const FIGURE_REASON = "a performance figure — figures live in a benchmark's RESULTS.md, with the method behind them";
+const FIGURE_REASON =
+  "a performance figure — name the benchmark that measures it, and let a run of it report the figure";
 const SECTION_REASON = "a section number — link the heading instead, which the links audit keeps resolving";
 
 // A duration in nanoseconds or microseconds, or a cost per operation.

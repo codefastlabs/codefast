@@ -1,6 +1,7 @@
 /** Builds the subject: from the working tree before every run, and from a git ref for the base side of `ab`. */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 function run(command: string, args: ReadonlyArray<string>, cwd: string, input?: Buffer): Buffer {
@@ -59,4 +60,22 @@ export function buildRef(
     throw error;
   }
   return { commit, directory };
+}
+
+/**
+ * Returns a digest of every file under `directory`, by relative path and content, so two builds can be told apart
+ * without diffing them.
+ */
+export function hashDirectory(directory: string): string {
+  const hash = createHash("sha256");
+  const paths = readdirSync(directory, { recursive: true, encoding: "utf8" })
+    .filter((path) => statSync(join(directory, path)).isFile())
+    .map((path) => path.split(sep).join("/"))
+    .sort();
+  for (const path of paths) {
+    hash.update(`${path}\0`);
+    hash.update(readFileSync(join(directory, path)));
+    hash.update("\0");
+  }
+  return hash.digest("hex");
 }

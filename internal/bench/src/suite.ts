@@ -26,7 +26,7 @@ export interface SubjectPackage {
 /** Everything the parent needs to run a suite. */
 export interface SuiteConfig {
   readonly title: string;
-  /** The suite's root directory, holding `results.json` and `bench-results/`. */
+  /** The suite's root directory, holding its git-ignored `bench-results/`. */
   readonly directory: string;
   readonly scenarios: ReadonlyArray<Scenario<never>>;
   /** The library under test; every ratio is its throughput over a competitor's. */

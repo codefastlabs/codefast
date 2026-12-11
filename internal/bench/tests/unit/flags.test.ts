@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { AB_ROUNDS, DEFAULT_ROUNDS, parseFlags, QUICK_ROUNDS, resolveRounds } from "#flags";
+import type { AbInvocation, BenchInvocation } from "#flags";
+import { AB_ROUNDS, COMMANDS, DEFAULT_ROUNDS, parseFlags, QUICK_ROUNDS, resolveRounds, USAGE } from "#flags";
 
 const seed = (): number => 42;
+
+function bench(argv: ReadonlyArray<string>): BenchInvocation {
+  const invocation = parseFlags(argv, seed);
+  if (invocation.command !== "bench") {
+    throw new Error(`expected bench, got ${invocation.command}`);
+  }
+  return invocation;
+}
+
+function ab(argv: ReadonlyArray<string>): AbInvocation {
+  const invocation = parseFlags(["ab", ...argv], seed);
+  if (invocation.command !== "ab") {
+    throw new Error(`expected ab, got ${invocation.command}`);
+  }
+  return invocation;
+}
 
 describe("parseFlags", () => {
   it("defaults to a whole-suite bench", () => {
@@ -12,45 +29,62 @@ describe("parseFlags", () => {
       libraries: null,
       rounds: null,
       quick: false,
-      save: false,
       seed: 42,
-      base: "HEAD",
+      json: false,
     });
   });
 
-  it("reads lists, rounds and the seed", () => {
-    const flags = parseFlags(["--only", "a, b", "--library", "x", "--rounds", "3", "--seed", "9"], seed);
-    expect(flags).toMatchObject({ only: ["a", "b"], libraries: ["x"], rounds: 3, seed: 9 });
+  it("reads lists, rounds, the seed and --json", () => {
+    expect(bench(["--only", "a, b", "--library", "x", "--rounds", "3", "--seed", "9", "--json"])).toMatchObject({
+      only: ["a", "b"],
+      libraries: ["x"],
+      rounds: 3,
+      seed: 9,
+      json: true,
+    });
   });
 
   it("resolves default rounds per command and library count", () => {
-    expect(resolveRounds(parseFlags([], seed), 3)).toBe(6);
-    expect(resolveRounds(parseFlags([], seed), 7)).toBe(7);
-    expect(resolveRounds(parseFlags([], seed), 1)).toBe(DEFAULT_ROUNDS);
-    expect(resolveRounds(parseFlags(["--quick"], seed), 3)).toBe(QUICK_ROUNDS);
-    expect(resolveRounds(parseFlags(["--rounds", "4"], seed), 3)).toBe(4);
+    expect(resolveRounds(bench([]), 3)).toBe(6);
+    expect(resolveRounds(bench([]), 7)).toBe(7);
+    expect(resolveRounds(bench([]), 1)).toBe(DEFAULT_ROUNDS);
+    expect(resolveRounds(bench(["--quick"]), 3)).toBe(QUICK_ROUNDS);
+    expect(resolveRounds(bench(["--rounds", "4"]), 3)).toBe(4);
   });
 
-  it("takes ab's scenario ids as its argument", () => {
-    expect(parseFlags(["ab", "a,b", "--base", "main"], seed)).toMatchObject({
-      command: "ab",
-      only: ["a", "b"],
-      base: "main",
-    });
+  it("takes ab's scenario ids as its argument, and every row without one", () => {
+    expect(ab(["a,b", "--base", "main"])).toMatchObject({ only: ["a", "b"], base: "main" });
+    expect(ab([])).toMatchObject({ only: null, base: "HEAD" });
+  });
+
+  it("keeps ab's default rounds when quick, so its sides alternate", () => {
+    expect(resolveRounds(ab(["a", "--quick"]), 1)).toBe(AB_ROUNDS);
   });
 
   it("ignores the `--` pnpm forwards", () => {
     expect(parseFlags(["--", "check", "--only", "a"], seed)).toMatchObject({ command: "check", only: ["a"] });
     expect(parseFlags(["check", "--", "--only", "a"], seed)).toMatchObject({ command: "check", only: ["a"] });
-    expect(parseFlags(["ab", "a", "--", "--base", "main"], seed)).toMatchObject({ command: "ab", base: "main" });
+    expect(ab(["a", "--", "--base", "main"])).toMatchObject({ base: "main" });
   });
 
-  it("keeps ab's default rounds when quick, so its sides alternate", () => {
-    expect(resolveRounds(parseFlags(["ab", "a", "--quick"], seed), 1)).toBe(AB_ROUNDS);
-  });
-
-  it("parses check", () => {
-    expect(parseFlags(["check"], seed).command).toBe("check");
+  it("parses check, diff, list and profile", () => {
+    expect(parseFlags(["check", "--show"], seed)).toMatchObject({ command: "check", show: true });
+    expect(parseFlags(["diff"], seed)).toEqual({ command: "diff", before: null, after: null, json: false });
+    expect(parseFlags(["diff", "a.json", "b.json", "--json"], seed)).toEqual({
+      command: "diff",
+      before: "a.json",
+      after: "b.json",
+      json: true,
+    });
+    expect(parseFlags(["list"], seed)).toEqual({ command: "list", json: false });
+    expect(parseFlags(["profile", "a"], seed)).toEqual({
+      command: "profile",
+      id: "a",
+      library: null,
+      seed: 42,
+      json: false,
+    });
+    expect(parseFlags(["profile", "a", "--library", "x"], seed)).toMatchObject({ library: "x" });
   });
 
   it.each([
@@ -58,16 +92,28 @@ describe("parseFlags", () => {
     [["--rounds", "0"], "positive integer"],
     [["--rounds", "2x"], "positive integer"],
     [["--only", ","], "comma-separated list"],
-    [["ab"], "ab takes the scenario ids"],
-    [["ab", "a", "--only", "b"], "ab takes the scenario ids"],
-    [["check", "--save"], "--save only applies"],
-    [["--base", "main"], "--base only applies"],
-    [["stray"], "Unexpected argument"],
+    [["ab", "a", "b"], 'Unexpected argument "b"'],
+    [["ab", "a", "--only", "b"], "--only does not apply to ab"],
     [["ab", "a", "--library", "x"], "--library does not apply to ab"],
-    [["--save", "--only", "a"], "--save needs a whole-suite run"],
-    [["--save", "--library", "x"], "--save needs a whole-suite run"],
-    [["--save", "--quick"], "--save needs a whole-suite run"],
+    [["--save"], "Unknown option '--save'"],
+    [["diff", "a", "b", "c"], 'Unexpected argument "c"'],
+    [["--base", "main"], "--base does not apply to bench"],
+    [["--show"], "--show does not apply to bench"],
+    [["list", "--only", "a"], "--only does not apply to list"],
+    [["profile"], "profile takes <id>"],
+    [["profile", "a", "--library", "x,y"], "profile takes one library"],
+    [["stray"], 'Unexpected argument "stray"'],
   ])("rejects %j", (argv, message) => {
     expect(() => parseFlags(argv, seed)).toThrow(message);
+  });
+});
+
+describe("USAGE", () => {
+  it("lists every command with its arguments", () => {
+    for (const command of Object.keys(COMMANDS)) {
+      expect(USAGE).toContain(command === "bench" ? "  bench [--only <ids>]" : `  bench ${command}`);
+    }
+    expect(USAGE).toContain("bench ab [<id>[,<id>…]]");
+    expect(USAGE).toContain("bench profile <id>");
   });
 });

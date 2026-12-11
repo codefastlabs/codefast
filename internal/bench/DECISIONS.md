@@ -4,20 +4,19 @@
 
 **Problem.** Every `benchmarks/*` suite compares an `@codefast/*` package against upstream libraries. A comparison is
 only useful if anyone can re-run it in minutes, read its code in one sitting, and get a number they can trust: each
-library in its own idiom, drift spread evenly across the libraries, and the published figure re-readable from the
-repository.
+library in its own idiom, drift spread evenly across the libraries, and the figure measured on the machine that asks.
 
 **Goals.**
 
 - A suite run is short enough to run before every hot-path change, not only before a release.
 - A scenario is declared once; a library supplies only its implementation of it.
 - Few concepts: scenario, library, round, result. Anything else has to earn its place with a decision here.
-- One file per run. The committed `results.json` is the published state, and `RESULTS.md` is rendered from it.
+- One file per run, under the suite's git-ignored `bench-results/`; the repository commits the method, never a figure.
 - Two builds of the subject can be compared paired and alternating.
 
 **Non-goals.**
 
-- A history viewer. History is the git log of the committed `results.json`.
+- A history viewer. History is the run files on the machine that made them, which `diff` compares.
 - Per-scenario process isolation.
 - Tiers, feature matrices, within-library baselines, or validated prose notes.
 - A neutral verdict: the suites are first-party benchmarks, a re-runnable claim rather than an independent ruling.
@@ -56,7 +55,7 @@ from the subject's, drops that library's cell and the run reports it. Where libr
 
 ## Flags, not environment keys
 
-**Status:** Accepted
+**Status:** Accepted; `bench` has no `--save`, by [Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** Configuration through `BENCH_*` environment keys needs a spec map, strict parsers, child stripping and a
 Turbo pass-through list.
@@ -71,7 +70,8 @@ order.
 
 ## The committed result is the published state
 
-**Status:** Accepted; `apps/web` drops its reader instead of moving to the new schema, by
+**Status:** Superseded by [Results are run, not committed](#results-are-run-not-committed); `apps/web` drops its reader
+instead of moving to the new schema, by
 [The rebuilt suites replace the old ones](#the-rebuilt-suites-replace-the-old-ones).
 
 **Context.** A pipeline of committed baselines, notes, a facts file and a regenerated page makes accepting a new pass a
@@ -86,7 +86,8 @@ format, `apps/web`'s home page among them, moves to the new schema at cutover.
 
 ## Correctness checks run without timing
 
-**Status:** Accepted
+**Status:** Accepted; `check` compares no page with a result, by
+[Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** A ratio means nothing if one side did less work, and that has to be guarded in CI without paying for a
 benchmark run.
@@ -101,7 +102,8 @@ output" means for that suite.
 
 ## Paired A/B of two builds
 
-**Status:** Accepted
+**Status:** Accepted; its ratio is a median of round ratios, judged per row, by
+[A verdict is reached in code](#a-verdict-is-reached-in-code).
 
 **Context.** "Did my change make this faster?" compares two builds of the subject, and a cross-library ratio cannot
 answer it.
@@ -150,7 +152,7 @@ and CI move to the new commands and schema in the same change.
 
 ## The rebuilt suites replace the old ones
 
-**Status:** Accepted
+**Status:** Accepted; the suites commit no results, by [Results are run, not committed](#results-are-run-not-committed).
 
 **Context.** The rebuilt suites cover what the old ones should, so carrying both only doubles the commands, the CI lanes
 and the docs a reader has to tell apart. A suite is named after its subject package, so the one measuring `@codefast/tv`
@@ -165,6 +167,77 @@ schema, so nothing outside a suite reads its `results.json`.
 
 **Consequences.** The suites' committed results are the published ones. No lane budgets a subject's bundle any more;
 bringing one back is a decision of its own. A decision elsewhere that names a `-next` directory reads as its new name.
+
+## Every command prints one document
+
+**Status:** Accepted
+
+**Context.** Agents run the suites as often as people do. A usability trial gave four fresh agents a real task each — a
+regression check since a release, a new row, a losing row to explain, a refresh of the committed result — and every one
+reached a sound answer only by writing a script the harness lacked: scraping ids out of `scenarios.ts`, parsing `ab`'s
+text by eye, dumping each library's output, comparing old and new results by hand.
+
+**Decision.** Every command reduces its run to one typed document (`RunResult`, `CheckResult`, `AbResult`, `ResultDiff`,
+`Catalog`, `ProfileResult`), each with a schema version and exported from the package. The text report is one rendering
+of it; `--json` prints the document itself. The document goes to stdout, progress and notices to stderr, and the exit
+code says whether the command found a failure. Which flags a command takes, and its usage line, come from one table in
+`flags.ts`.
+
+**Consequences.** A reader never parses a table. A new command is a document, a renderer and a row in the table. `bench`
+names its run files `run-<time>.json`, beside `ab-<time>.json`, so a reader can tell them apart.
+
+## A verdict is reached in code
+
+**Status:** Accepted; supersedes the ratio of medians in [Paired A/B of two builds](#paired-ab-of-two-builds).
+
+**Context.** `ab` printed every round's ratio and left the call to the reader. The guidance to read a ratio against its
+rounds' spread was prose, so two readers of one run could disagree, and a single outlying round made a reader unsure
+whether to call a regression.
+
+**Decision.** `ab` judges each row from its round ratios. Its ratio is the median of the round ratios, which pairs each
+round's two sides. A row is `faster` or `slower` when that ratio is at least `MIN_EFFECT` from 1× and a two-sided sign
+test over the rounds puts its direction below `SIGNIFICANCE`; `unchanged` when it is within `MIN_EFFECT`; and
+`inconclusive` otherwise. `ab` with no ids judges every row the subject implements, and the result says whether the two
+builds are byte-identical.
+
+**Consequences.** The sign test reads only each round's direction, so one outlying round moves the ratio little and
+cannot flip a verdict alone. With the default rounds a verdict needs every round to agree; more rounds tolerate dissent.
+A change smaller than `MIN_EFFECT` is never claimed by one run.
+
+## Results are run, not committed
+
+**Status:** Accepted; supersedes
+[The committed result is the published state](#the-committed-result-is-the-published-state).
+
+**Context.** The suites exist for agents and maintainers to learn where the subject stands against its competitors, and
+nothing renders a committed figure: the sites show no benchmark results, and the package READMEs only pointed at
+`RESULTS.md`. A committed result aged between refreshes, came from whichever machine last saved it, and misled the
+agents that read it as current. Keeping it meant choosing a canonical machine, saving a full run for every new row, and
+reviewing number churn. A run answers the same question on the machine that asks, and `ab` answers whether the subject
+changed more precisely than any figure kept in git.
+
+**Decision.** No suite commits `results.json` or `RESULTS.md`, and `bench` has no `--save`. Every run writes its file
+under the git-ignored `bench-results/`. `diff` compares two runs, by default the two newest, naming a machine or runtime
+difference first, then library versions, rows added and dropped, and ratios that moved past `DRIFT_THRESHOLD` with both
+sides quiet in both runs. `check` checks the rows on every library and nothing else.
+
+**Consequences.** A reader who wants a figure runs the suite. No doc quotes a figure, and a package's README names its
+suite instead. A row is added without a saved result. A change of machine between two runs is named, never hidden.
+
+## Diagnosis is part of the harness
+
+**Status:** Accepted
+
+**Context.** "Why is this row slow?" and "what did each library actually return?" had no command, so answering them
+meant re-creating a scenario outside the harness and parsing a raw CPU profile.
+
+**Decision.** `profile <id>` runs one row on one library, in a child sampling long enough for the row's own frames to
+dominate, under V8's CPU profiler, and summarizes the functions with the most self time. `check --show` reports every
+library's digest of every row it checked. `list` reports every scenario and which libraries implement it, from a child
+mode that builds nothing.
+
+**Consequences.** A profile is a child per row, which the charter rules out for measurement; it is a diagnosis and
+produces no figure. The raw `.cpuprofile` stays under `bench-results/` for a profile viewer.
 
 ## License
 

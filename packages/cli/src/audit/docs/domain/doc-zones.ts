@@ -27,7 +27,6 @@ export function isUnauditedDoc(file: string): boolean {
   const name = baseNameOf(file);
   return (
     name.startsWith("CHANGELOG") ||
-    name === "RESULTS.md" ||
     file === ".changeset/README.md" ||
     segmentsOf(file).some(
       (segment) => segment === "fixtures" || segment === "__fixtures__" || segment === "bench-results",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readChildRequest, runScenarios } from "#child";
-import { createTimer, DEFAULT_SAMPLING, MIN_SAMPLE_NS } from "#measure";
+import { createTimer, SAMPLING, MIN_SAMPLE_NS } from "#measure";
 import { REQUEST_ARGUMENT_PREFIX } from "#protocol";
 
 const scenarios = [
@@ -32,7 +32,7 @@ describe("runScenarios", () => {
           throw new Error("no");
         },
       },
-      { mode: "measure", only: null, seed: 1, quick: true },
+      { mode: "measure", only: null, seed: 1, sampling: "quick" },
     );
     expect(result.implemented).toEqual(["sum", "async", "broken"]);
     expect(result.samples.map((sample) => sample.id).sort()).toEqual(["async", "sum"]);
@@ -45,7 +45,7 @@ describe("runScenarios", () => {
     const result = await runScenarios(
       scenarios,
       { sum: () => () => 7 },
-      { mode: "check", only: ["sum"], seed: 1, quick: true },
+      { mode: "check", only: ["sum"], seed: 1, sampling: "quick" },
     );
     expect(result.samples).toEqual([]);
     expect(result.failures).toEqual([{ id: "sum", message: "check: wrong sum" }]);
@@ -59,7 +59,7 @@ describe("warm-up order", () => {
     await runScenarios(
       [row("a"), row("b")],
       { a: () => () => calls.push("a"), b: () => () => calls.push("b") },
-      { mode: "measure", only: null, seed: 1, quick: true },
+      { mode: "measure", only: null, seed: 1, sampling: "quick" },
     );
     const runs = calls.filter((id, index) => id !== calls[index - 1]);
     // Check both, warm both, then sample both: six runs. Warming each just before its samples would give two.
@@ -82,15 +82,33 @@ describe("checkCalls", () => {
         },
       ],
       { counter: () => () => serial++ },
-      { mode: "check", only: null, seed: 1, quick: true },
+      { mode: "check", only: null, seed: 1, sampling: "quick" },
     );
     expect(result.digests).toEqual({ counter: "0\n1\n2" });
   });
 });
 
+describe("runScenarios in list mode", () => {
+  it("reports what the library implements and builds nothing", async () => {
+    let built = 0;
+    const result = await runScenarios(
+      scenarios,
+      {
+        sum: () => {
+          built += 1;
+          return () => 6;
+        },
+      },
+      { mode: "list", only: null, seed: 1, sampling: "quick" },
+    );
+    expect(result).toEqual({ implemented: ["sum"], samples: [], failures: [], digests: {} });
+    expect(built).toBe(0);
+  });
+});
+
 describe("readChildRequest", () => {
   it("reads the request argument", () => {
-    const request = { mode: "check", only: null, seed: 3, quick: true };
+    const request = { mode: "check", only: null, seed: 3, sampling: "quick" };
     expect(readChildRequest(["node", "x", `${REQUEST_ARGUMENT_PREFIX}${JSON.stringify(request)}`])).toEqual(request);
   });
 
@@ -121,7 +139,7 @@ describe("createTimer", () => {
 
   it("warms a one-call batch for the default warmup without running out of stack", async () => {
     const timer = await createTimer(() => 1, 1);
-    await expect(timer.warm(DEFAULT_SAMPLING.warmupMs)).resolves.toBeUndefined();
+    await expect(timer.warm(SAMPLING.default.warmupMs)).resolves.toBeUndefined();
   });
 
   it("awaits an async function's first call instead of dropping it", async () => {

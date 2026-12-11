@@ -15,7 +15,7 @@ how to use it, what changed. Each layer derives from the one above it and never 
 | Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | Anyone, in the change that alters it; the owner reviews |
 | Derived   | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, examples, agents | Agents may edit, in the change that alters the subject  |
 | Site      | `packages/<pkg>/docs/` — site home, tutorials, how-to, explanation  | Agents may edit, in the change that alters the subject  |
-| Generated | `CHANGELOG.md`, `RESULTS.md`, any list a command can produce        | A command, never by hand                                |
+| Generated | `CHANGELOG.md`, any list a command can produce                      | A command, never by hand                                |
 | Research  | `docs/research/*.md`                                                | The `researcher` agent; the owner acts on the verdict   |
 | Scratch   | PR description, commit body                                         | Anyone; never rendered, never cited                     |
 
@@ -26,7 +26,8 @@ how to use it, what changed. Each layer derives from the one above it and never 
 - One fact, one home: link to it, never restate it. A finding from a session goes in the PR, not a doc — unless it
   answers an adoption question, which is a [research note](#research-notes).
 - No history in a living doc (`used to`, `no longer`, `previously`, dated notes) — git keeps it.
-- No figures outside a benchmark's `RESULTS.md`; no hand-kept counts, versions or file lists — name the command.
+- No performance figures in any doc — name the benchmark that measures it; no hand-kept counts, versions or file lists —
+  name the command.
 - A spec states behaviour and links its _why_ to a `DECISIONS.md` heading; a spec change names its decision.
 - A decision is never edited once settled; a new one supersedes it. An unbuilt goal is a proposal with a status.
 - Call a rule enforced only when a named command fails on it. `pnpm cli:audit:docs` checks the mechanical part, and

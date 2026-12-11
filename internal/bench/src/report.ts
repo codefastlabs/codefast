@@ -1,4 +1,5 @@
-/** Renders a result for the terminal and as `RESULTS.md`. */
+/** Renders a result for the terminal. */
+import type { Fingerprint } from "#protocol";
 import type { RunResult, ScenarioRow } from "#result";
 import { ratioOf } from "#result";
 
@@ -34,14 +35,16 @@ function formatSpread(spread: number): string {
   return `±${Math.round(spread * 100)}%`;
 }
 
-type Table = {
+/** A table the text and Markdown reports render. */
+export type Table = {
   readonly headers: ReadonlyArray<string>;
   readonly rows: ReadonlyArray<ReadonlyArray<string>>;
   /** Columns from this index on hold figures and align right; text columns before it align left. */
   readonly figuresFrom?: number | undefined;
 };
 
-function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
+/** Renders `table` as aligned plain text. */
+export function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
   const widths = headers.map((header, column) =>
     Math.max(header.length, ...rows.map((row) => (row[column] ?? "").length)),
   );
@@ -53,12 +56,6 @@ function renderText({ headers, rows, figuresFrom = 1 }: Table): string {
       .join("  ")
       .trimEnd();
   return [line(headers), widths.map((width) => "─".repeat(width)).join("  "), ...rows.map(line)].join("\n");
-}
-
-function renderMarkdownTable({ headers, rows, figuresFrom = 1 }: Table): string {
-  const line = (cells: ReadonlyArray<string>): string => `| ${cells.join(" | ")} |`;
-  const divider = headers.map((_, column) => (column < figuresFrom ? "---" : "---:"));
-  return [line(headers), line(divider), ...rows.map(line)].join("\n");
 }
 
 function subjectName(result: RunResult): string {
@@ -103,49 +100,35 @@ function scenarioTable(result: RunResult, rows: ReadonlyArray<ScenarioRow>): Tab
   };
 }
 
-function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
+/** Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it. */
+export function isNoisyCell(rounds: number, spread: number): boolean {
   // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
-  return (
-    result.rounds >= 2 &&
-    libraries.some((name) => Math.round((row.cells[name]?.spread ?? 0) * 100) > Math.round(NOISY_SPREAD * 100))
-  );
+  return rounds >= 2 && Math.round(spread * 100) > Math.round(NOISY_SPREAD * 100);
 }
 
-function noisyNote(result: RunResult): string | null {
-  const subject = subjectName(result);
-  const anyNoisy = result.scenarios.some((row) =>
-    competitorNames(result).some(
-      (name) => ratioOf(row, subject, name) !== null && isNoisy(result, row, [subject, name]),
-    ),
-  );
-  return anyNoisy
-    ? `${NOISY_MARK} Either side's rounds spread past ±${String(NOISY_SPREAD * 100)}%: read the ratio as a direction, not a figure.`
-    : null;
+function isNoisy(result: RunResult, row: ScenarioRow, libraries: ReadonlyArray<string>): boolean {
+  return libraries.some((name) => isNoisyCell(result.rounds, row.cells[name]?.spread ?? 0));
 }
 
-function groups(result: RunResult): Map<string, Array<ScenarioRow>> {
-  const byGroup = new Map<string, Array<ScenarioRow>>();
-  for (const row of result.scenarios) {
-    byGroup.set(row.group, [...(byGroup.get(row.group) ?? []), row]);
-  }
-  return byGroup;
+/** Describes the runtime a figure was measured on, in one line. */
+export function fingerprintLine(fingerprint: Fingerprint): string {
+  return `Node ${fingerprint.node} · ${fingerprint.platform}/${fingerprint.arch} · ${fingerprint.cpu} ×${String(fingerprint.cpuCount)}`;
 }
 
 function runLine(result: RunResult): string {
-  const { fingerprint } = result;
   const profile = result.quick ? "quick" : "default";
-  return (
-    `Node ${fingerprint.node} · ${fingerprint.platform}/${fingerprint.arch} · ${fingerprint.cpu} ×${String(fingerprint.cpuCount)}` +
-    ` · ${String(result.rounds)} rounds · ${profile} profile · seed ${String(result.seed)}`
-  );
+  return `${fingerprintLine(result.fingerprint)} · ${String(result.rounds)} rounds · ${profile} profile · seed ${String(result.seed)}`;
 }
 
 /** Renders a result for the terminal: every scenario, then the summary and any failures. */
 export function renderConsoleReport(result: RunResult): string {
   const sections = [`${result.title}`, runLine(result), "", renderText(scenarioTable(result, result.scenarios))];
-  const note = noisyNote(result);
-  if (note !== null) {
-    sections.push("", note);
+  if (result.summary.length > 0) {
+    sections.push(
+      "",
+      `Spread is how far the subject's rounds landed apart. ${NOISY_MARK} marks a ratio either of whose sides spread ` +
+        `past ±${String(NOISY_SPREAD * 100)}%: a direction, not a figure. Every library's spread is in the run file.`,
+    );
   }
   if (result.summary.length > 0) {
     sections.push("", `Ratios are ${subjectName(result)} throughput over each competitor's.`, "");
@@ -155,39 +138,4 @@ export function renderConsoleReport(result: RunResult): string {
     sections.push("", "Failures:", ...result.failures.map((f) => `  ${f.library} · ${f.id}: ${f.message}`));
   }
   return sections.join("\n");
-}
-
-/** Renders `RESULTS.md`; the page is generated, and says so. */
-export function renderMarkdownReport(result: RunResult): string {
-  const subject = subjectName(result);
-  const sections = [
-    `# ${result.title}`,
-    "Generated by the suite's `bench --save` from `results.json`; never edit it by hand.",
-    `Every ratio is ${subject} throughput over the competitor's, so above 1× means ${subject} is faster.`,
-    "## Environment",
-    runLine(result),
-    renderMarkdownTable({
-      headers: ["Library", "Version", "Role"],
-      figuresFrom: 3,
-      rows: result.libraries.map((library) => [library.name, library.version, library.role]),
-    }),
-  ];
-  if (result.summary.length > 0) {
-    sections.push("## Summary", renderMarkdownTable(summaryTable(result)));
-  }
-  sections.push("## Scenarios");
-  const note = noisyNote(result);
-  if (note !== null) {
-    sections.push(note);
-  }
-  for (const [group, rows] of groups(result)) {
-    sections.push(`### ${group}`, renderMarkdownTable(scenarioTable(result, rows)));
-  }
-  if (result.failures.length > 0) {
-    sections.push(
-      "## Failures",
-      ...result.failures.map((failure) => `- ${failure.library} · \`${failure.id}\`: ${failure.message}`),
-    );
-  }
-  return `${sections.join("\n\n")}\n`;
 }

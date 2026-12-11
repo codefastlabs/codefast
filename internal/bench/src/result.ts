@@ -1,9 +1,9 @@
-/** A run's result: the one document a run writes, `--save` commits, and every report renders. */
+/** A run's result: the one document a bench run writes under `bench-results/` and every report renders. */
 import type { ChildResponse, Fingerprint } from "#protocol";
 import type { Scenario } from "#scenario";
 import { geomean, median, spread } from "#stats";
 
-/** The schema version `results.json` carries; bumped when a reader would misread the new shape. */
+/** The schema version a run file carries; bumped when a reader would misread the new shape. */
 export const RESULT_SCHEMA = 1;
 
 /** A library in the run. */

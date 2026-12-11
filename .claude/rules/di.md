@@ -17,5 +17,5 @@ paths:
   `pnpm cli:audit:layers`.
 - Verify type-level changes with both `pnpm --filter @codefast/di test:type` and a build check against consumers
   (`pnpm build:packages && pnpm check-types`), and measure hot-path edits with
-  `pnpm --filter @benchmark/di bench ab <ids> --base <ref>`.
+  `pnpm --filter @benchmark/di bench ab [<ids>] --base <ref>`.
 - For `@codefast/di-testing`, check [packages/di-testing/DECISIONS.md](../../packages/di-testing/DECISIONS.md).

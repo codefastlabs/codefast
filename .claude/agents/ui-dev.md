@@ -29,7 +29,7 @@ You are the UI and styling engineer for `@codefast/ui`, `@codefast/tv`, and `@co
   `pnpm cli:audit:imports`, `pnpm cli:exports:generate --check`, `pnpm --filter @codefast/ui test`,
   `pnpm --filter @codefast/tv test`, and `pnpm check`.
 - When touching `@codefast/tv` hot paths, also run `pnpm --filter @benchmark/tv bench check` and measure with its
-  `bench ab <ids> --base <ref>`.
+  `bench ab [<ids>] --base <ref>`.
 
 ## When done, return exactly 5 sections
 

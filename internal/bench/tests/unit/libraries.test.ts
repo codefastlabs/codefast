@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { assertKnownScenarios, renderCoverage, selectLibraries } from "#main";
-import type { ChildResponse } from "#protocol";
+import { assertKnownScenarios, selectLibraries } from "#libraries";
 import type { SuiteConfig } from "#suite";
 
 const library = (name: string) => ({ name, packageName: name, entry: `${name}.ts` });
@@ -27,9 +26,10 @@ describe("selectLibraries", () => {
     expect(selectLibraries(suite, ["y", "me"]).map((entry) => entry.name)).toEqual(["me", "y"]);
   });
 
-  it("refuses an unknown library and a list without the subject", () => {
+  it("refuses an unknown library and, unless told otherwise, a list without the subject", () => {
     expect(() => selectLibraries(suite, ["me", "z"])).toThrow("Unknown library: z");
     expect(() => selectLibraries(suite, ["x"])).toThrow("must include the subject");
+    expect(selectLibraries(suite, ["x"], { requireSubject: false }).map((entry) => entry.name)).toEqual(["x"]);
   });
 });
 
@@ -39,31 +39,7 @@ describe("assertKnownScenarios", () => {
     expect(() => assertKnownScenarios(suite, null)).not.toThrow();
   });
 
-  it("names the unknown ones", () => {
-    expect(() => assertKnownScenarios(suite, ["a", "c"])).toThrow("Unknown scenario: c");
-  });
-});
-
-describe("renderCoverage", () => {
-  const response = (implemented: Array<string>, failed: Array<string>): ChildResponse => ({
-    implemented,
-    samples: [],
-    failures: failed.map((id) => ({ id, message: "x" })),
-    digests: {},
-    fingerprint: { node: "24", v8: "13", platform: "darwin", arch: "arm64", cpu: "M1", cpuCount: 8 },
-    redirected: false,
-  });
-
-  it("lists only the scenarios the run selected, marking an absent library", () => {
-    const responses = [response(["a", "b"], []), response(["b"], [])];
-    expect(renderCoverage(suite, { only: ["a"] }, [library("me"), library("x")], responses)).toBe(
-      "scenario · me · x\na · ✓ · —",
-    );
-  });
-
-  it("marks a failed scenario", () => {
-    expect(renderCoverage(suite, { only: null }, [library("me")], [response(["a", "b"], ["b"])])).toBe(
-      "scenario · me\na · ✓\nb · ✗",
-    );
+  it("names the unknown ones and lists the known", () => {
+    expect(() => assertKnownScenarios(suite, ["a", "c"])).toThrow("Unknown scenario: c. Known: a, b");
   });
 });
