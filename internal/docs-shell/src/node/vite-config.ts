@@ -8,10 +8,11 @@ import { nitro } from "nitro/vite";
 import type { UserConfig } from "vite";
 import { defaultClientConditions } from "vite";
 
-import { packageMetadata } from "#node/package-metadata";
+import { packageMetadata, readPackagePeers } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { docsSiteOutput } from "#node/site-output";
-import { siteSources } from "#node/site-sources";
+import { apiPaths, siteSources } from "#node/site-sources";
+import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import type { SiteId } from "#site-origin";
 
@@ -43,6 +44,10 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";
   const sources = siteSources(options.docsDir);
   const prerender = docsPrerender({ docsDir: options.docsDir });
+  const peers = readPackagePeers(options.repoRoot, PACKAGE_IDS);
+  // The `.md` twins install a package as its `<InstallCommand>` does on the page.
+  const installs = (packageName: string, dev: boolean): Array<string> =>
+    installPackages(packageName, peers.get(packageName) ?? [], dev);
 
   return {
     plugins: [
@@ -50,8 +55,9 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
       docsContent({
         docsDir: options.docsDir,
         examplesDir: sources.examplesDir,
-        // The API overview is built from the outline, so a page may link it like one of its own.
-        generatedPages: sources.apiOutline === undefined ? [] : ["/api"],
+        // The API pages are built from the outline, so a page may link them like its own.
+        generatedPages: apiPaths(options.docsDir),
+        installPackages: installs,
         repoRoot: options.repoRoot,
       }),
       docsApi(
@@ -79,7 +85,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         vercel: { immutableStaticFiles: true },
       }),
       viteReact(),
-      docsSiteOutput({ docsDir: options.docsDir, prerender, site: options.site }),
+      docsSiteOutput({ docsDir: options.docsDir, installPackages: installs, prerender, site: options.site }),
     ],
     resolve: {
       conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],

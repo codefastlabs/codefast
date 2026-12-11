@@ -38,6 +38,17 @@ export interface Palette {
 }
 
 /**
+ * One `peerDependencies` entry of a package.
+ */
+export interface PackagePeer {
+  readonly name: string;
+  /** Whether `peerDependenciesMeta` makes the peer optional. */
+  readonly optional: boolean;
+  /** The range the package accepts, such as `>=19.0.0`. */
+  readonly range: string;
+}
+
+/**
  * What the shell shows of a package's own `package.json`, and of the release its version came out in.
  */
 export interface PackageMetadata {
@@ -45,16 +56,16 @@ export interface PackageMetadata {
   readonly dependencies: ReadonlyArray<string>;
   /** `package.json#description`, shown verbatim wherever the shell describes the package. */
   readonly description: string;
-  /** `package.json#license`. */
-  readonly license: string;
   /** `package.json#exports` keys in the order the manifest lists them, such as `./button` or `./hooks/use-latest`. */
   readonly exports: ReadonlyArray<string>;
+  /** `package.json#license`. */
+  readonly license: string;
   /** `package.json#engines.node`, such as `>=24.15.0`. */
   readonly node: string;
   /** The themes under `src/css/themes/`, by file name; empty for a package that ships none. */
   readonly palettes: ReadonlyArray<Palette>;
-  /** `peerDependencies` with their ranges; `optional` marks the ones `peerDependenciesMeta` makes optional. */
-  readonly peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>;
+  /** `peerDependencies` with their ranges. */
+  readonly peers: ReadonlyArray<PackagePeer>;
   readonly release: PackageRelease;
   /** `package.json#version`. */
   readonly version: string;

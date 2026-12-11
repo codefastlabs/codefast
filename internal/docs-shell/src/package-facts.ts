@@ -1,3 +1,4 @@
+import type { PackagePeer, Palette } from "#package-ids";
 import type { PackageFacts, PackageGroup } from "#site-config";
 
 /**
@@ -181,29 +182,48 @@ export function camelName(name: string): string {
 }
 
 /**
+ * A kebab-case export path as the component it exports: `button-group` → `ButtonGroup`.
+ */
+export function pascalName(name: string): string {
+  const camel = camelName(name);
+
+  return `${camel.charAt(0).toUpperCase()}${camel.slice(1)}`;
+}
+
+/**
+ * The palette a page shows first: `sky`, the one the shell's own stylesheet uses, when the package ships it; else the
+ * first by name; `undefined` for a package that ships none.
+ */
+export function defaultPalette(palettes: ReadonlyArray<Palette>): Palette | undefined {
+  return palettes.find((palette) => palette.id === "sky") ?? palettes[0];
+}
+
+/**
  * A kebab-case export path as a reader says it: `checkbox-group` → `checkbox group`.
  */
 export function spokenName(name: string): string {
   return name.replaceAll("-", " ");
 }
 
+/** Peers every React project already has, so an install command never lists them. */
+const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
+
 /**
- * The packages an install command adds, without the manager and its flags: `pnpm add @codefast/ui @codefast/theme` →
- * both names.
+ * The packages an install command adds: a dev dependency alone, since its peers are the project's own; anything else
+ * with its required peers, apart from React's: `@codefast/ui` → `@codefast/ui @codefast/theme`.
  */
-export function installedPackages(install: string): Array<string> {
-  return install
-    .split(/\s+/)
-    .filter((word) => word !== "" && word !== "pnpm" && word !== "add" && !word.startsWith("-"));
+export function installPackages(packageName: string, peers: ReadonlyArray<PackagePeer>, dev: boolean): Array<string> {
+  return [
+    packageName,
+    ...(dev ? [] : peers.filter((peer) => !peer.optional && !HOST_PEER.test(peer.name)).map((peer) => peer.name)),
+  ];
 }
 
 /**
  * The peers a reader installs or already has, as a sentence names them: React by its floor (`React 19`, with
  * `react-dom` folded into it), another package by name; type packages and optional peers are left out.
  */
-export function peerNames(
-  peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>,
-): Array<string> {
+export function peerNames(peers: ReadonlyArray<PackagePeer>): Array<string> {
   const named = peers.filter((peer) => !peer.optional && !peer.name.startsWith("@types/") && peer.name !== "react-dom");
   const react = named.filter((peer) => peer.name === "react").map((peer) => `React ${floorOf(peer.range)}`);
 

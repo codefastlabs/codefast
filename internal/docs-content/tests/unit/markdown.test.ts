@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { pageToMarkdown } from "#markdown";
+import type { PageToMarkdownOptions } from "#markdown";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
 
@@ -11,12 +12,12 @@ afterEach(() => {
   fixture = undefined;
 });
 
-function markdownOf(body: string): string {
+function markdownOf(body: string, options: Pick<PageToMarkdownOptions, "installPackages"> = {}): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
 
   return pageToMarkdown(
     { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
-    { demosDir: path.join(fixture.docsDir, "demos") },
+    { demosDir: path.join(fixture.docsDir, "demos"), ...options },
   );
 }
 
@@ -33,6 +34,14 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("> [!TIP]\n>\n> **Hi**\n>\n> Inside.");
     expect(markdown).toContain('```tsx\nexport default function ButtonDemo() {\n  return "demo";\n}\n```');
     expect(markdown).toContain("```bash\npnpm add -D @codefast/ui\n```");
+  });
+
+  it("installs a package with the packages the site adds to it", () => {
+    const markdown = markdownOf('<InstallCommand package="@codefast/ui" />', {
+      installPackages: (name, dev) => (dev ? [name] : [name, "@codefast/theme"]),
+    });
+
+    expect(markdown).toContain("```bash\npnpm add @codefast/ui @codefast/theme\n```");
   });
 
   it("keeps a Callout's title and a Feature's link", () => {

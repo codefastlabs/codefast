@@ -7,7 +7,7 @@ import type { Plugin } from "vite";
 // Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
 // so a value import here would resolve to this package's dist/ and fail before it is built
 // (tests/unit/vitest-config.test.ts fails on one).
-import type { PackageId, PackageMetadata, PackageRelease, Palette, PaletteColors } from "#package-ids";
+import type { PackageId, PackageMetadata, PackagePeer, PackageRelease, Palette, PaletteColors } from "#package-ids";
 
 /**
  * The module the shell imports each package's description and version from.
@@ -129,6 +129,42 @@ function readRelease(repoRoot: string, id: PackageId, version: string): PackageR
   return { breaking, date: tagDate(repoRoot, `${SCOPE}${id}@${version}`) };
 }
 
+function readFields(
+  repoRoot: string,
+  id: PackageId,
+): { readonly fields: Record<string, unknown>; readonly file: string } {
+  const file = path.join(packageDir(repoRoot, id), "package.json");
+  const json: unknown = JSON.parse(readFileSync(file, "utf8"));
+
+  return { fields: typeof json === "object" && json !== null ? { ...json } : {}, file };
+}
+
+function peersOf(fields: Readonly<Record<string, unknown>>): Array<PackagePeer> {
+  const meta = fields.peerDependenciesMeta;
+  const peerMeta: Record<string, unknown> = typeof meta === "object" && meta !== null ? { ...meta } : {};
+
+  return Object.entries(stringRecord(fields.peerDependencies)).map(([name, range]) => {
+    const entry = peerMeta[name];
+
+    return {
+      name,
+      optional: typeof entry === "object" && entry !== null && "optional" in entry && entry.optional === true,
+      range,
+    };
+  });
+}
+
+/**
+ * Reads each package's `peerDependencies` alone, by package name (`@codefast/<id>`), for build steps that need no
+ * release facts.
+ */
+export function readPackagePeers(
+  repoRoot: string,
+  ids: ReadonlyArray<PackageId>,
+): ReadonlyMap<string, ReadonlyArray<PackagePeer>> {
+  return new Map(ids.map((id) => [`${SCOPE}${id}`, peersOf(readFields(repoRoot, id).fields)]));
+}
+
 /**
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, and the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog.
@@ -138,9 +174,7 @@ export function readPackageMetadata(
   ids: ReadonlyArray<PackageId>,
 ): Record<PackageId, PackageMetadata> {
   const entries = ids.map((id): [PackageId, PackageMetadata] => {
-    const file = path.join(packageDir(repoRoot, id), "package.json");
-    const json: unknown = JSON.parse(readFileSync(file, "utf8"));
-    const fields: Record<string, unknown> = typeof json === "object" && json !== null ? { ...json } : {};
+    const { fields, file } = readFields(repoRoot, id);
     const { description, license, version } = fields;
     const node = stringRecord(fields.engines).node;
 
@@ -154,23 +188,10 @@ export function readPackageMetadata(
       throw new Error(`${file}: the docs shell needs a "description", "version", "license" and "engines.node"`);
     }
 
-    const peerMeta: Record<string, unknown> =
-      typeof fields.peerDependenciesMeta === "object" && fields.peerDependenciesMeta !== null
-        ? { ...fields.peerDependenciesMeta }
-        : {};
-    const peers = Object.entries(stringRecord(fields.peerDependencies)).map(([name, range]) => {
-      const meta = peerMeta[name];
-
-      return {
-        name,
-        optional: typeof meta === "object" && meta !== null && "optional" in meta && meta.optional === true,
-        range,
-      };
-    });
+    const peers = peersOf(fields);
     const dependencies = Object.keys(stringRecord(fields.dependencies))
       .filter((name) => name.startsWith(SCOPE))
       .map((name) => name.slice(SCOPE.length));
-
     const exports = typeof fields.exports === "object" && fields.exports !== null ? Object.keys(fields.exports) : [];
 
     return [

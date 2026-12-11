@@ -4,9 +4,8 @@ import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
-import { installedPackages } from "#package-facts";
-import { ownPackageFacts, siteEntry } from "#site-config";
-import { useSite } from "#site-context";
+import { installPackages } from "#package-facts";
+import { allPackageFacts, siteEntry } from "#site-config";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -58,17 +57,12 @@ function command(manager: PackageManager, packageName: string, dev: boolean): st
 }
 
 /**
- * The install command in every package manager, one tab each; the choice is remembered across pages. The site's own
- * package installs with its required peers apart from React's, as the hub's package cards list them.
+ * The install command in every package manager, one tab each; the choice is remembered across pages. A `@codefast/*`
+ * package installs with the peers {@link installPackages} adds, as its Markdown twin and the hub's cards list them.
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
-  const { config } = useSite();
-  const own = ownPackageFacts(config.id);
-  // The site's own package installs with the peers a project adds by hand, from its `package.json`.
-  const packages =
-    own !== undefined && packageName === siteEntry(config.id).packageName
-      ? installedPackages(own.install).join(" ")
-      : packageName;
+  const facts = allPackageFacts().find((candidate) => siteEntry(candidate.id).packageName === packageName);
+  const packages = installPackages(packageName, facts?.peers ?? [], dev).join(" ");
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
   const [status, setStatus] = useState("");
 

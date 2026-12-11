@@ -27,6 +27,11 @@ export interface PageToMarkdownOptions {
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /**
+   * The packages an `<InstallCommand>` adds for its `package`, with the peers the site installs it with; the package
+   * alone without this.
+   */
+  readonly installPackages?: ((packageName: string, dev: boolean) => ReadonlyArray<string>) | undefined;
   /** Every page of the site, for a `<SectionIndex>`. */
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
 }
@@ -121,14 +126,19 @@ const handlers = {
     ),
   ],
   Hero: (element) => element.children,
-  InstallCommand: (_element, { props }) => [
-    {
-      lang: "bash",
-      meta: null,
-      type: "code",
-      value: `pnpm add ${props.dev === true ? "-D " : ""}${String(props.package)}`,
-    },
-  ],
+  InstallCommand: (_element, { installPackages, props }) => {
+    const dev = props.dev === true;
+    const packageName = String(props.package);
+
+    return [
+      {
+        lang: "bash",
+        meta: null,
+        type: "code",
+        value: `pnpm add ${dev ? "-D " : ""}${(installPackages?.(packageName, dev) ?? [packageName]).join(" ")}`,
+      },
+    ];
+  },
   LatestRelease: () => [],
   MarkColors: () => [],
   MarkSpecimen: () => [],

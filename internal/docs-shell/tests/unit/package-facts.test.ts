@@ -4,11 +4,13 @@ import {
   formatDay,
   groupSentences,
   highestFloor,
-  installedPackages,
+  defaultPalette,
+  installPackages,
   latestRelease,
   listOf,
   nodeFloor,
   packageEdges,
+  pascalName,
   peerFloor,
   peerNames,
   spokenName,
@@ -142,10 +144,38 @@ describe("camelName and spokenName", () => {
   });
 });
 
-describe("installedPackages", () => {
-  it("keeps only the package names of an install command", () => {
-    expect(installedPackages("pnpm add @codefast/ui @codefast/theme")).toEqual(["@codefast/ui", "@codefast/theme"]);
-    expect(installedPackages("pnpm add -D @codefast/cli")).toEqual(["@codefast/cli"]);
+describe("installPackages", () => {
+  const peers = [
+    { name: "@codefast/theme", optional: false, range: "*" },
+    { name: "react", optional: false, range: ">=19.0.0" },
+    { name: "@types/react", optional: true, range: ">=19.0.0" },
+    { name: "typescript", optional: true, range: ">=7.0.0" },
+  ];
+
+  it("adds the required peers a React project does not already have", () => {
+    expect(installPackages("@codefast/ui", peers, false)).toEqual(["@codefast/ui", "@codefast/theme"]);
+  });
+
+  it("installs a dev dependency alone", () => {
+    expect(installPackages("@codefast/cli", peers, true)).toEqual(["@codefast/cli"]);
+  });
+});
+
+describe("pascalName", () => {
+  it("turns a kebab-case file name into a component name", () => {
+    expect(pascalName("button-group")).toBe("ButtonGroup");
+    expect(pascalName("button")).toBe("Button");
+  });
+});
+
+describe("defaultPalette", () => {
+  const colors = { primary: "a", primaryForeground: "b", ring: "c" };
+  const palette = (id: string) => ({ dark: colors, id, light: colors });
+
+  it("opens in sky when the package ships it, else in its first palette", () => {
+    expect(defaultPalette([palette("red"), palette("sky")])?.id).toBe("sky");
+    expect(defaultPalette([palette("red"), palette("teal")])?.id).toBe("red");
+    expect(defaultPalette([])).toBeUndefined();
   });
 });
 
