@@ -8,6 +8,6 @@
     "rewriteRelativeImportExtensions": true,
     "types": ["node"]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "dist", ".turbo"]
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "dist", ".turbo", "coverage"]
 }
