@@ -9,6 +9,10 @@ import { describe, expect, it } from "vitest";
 import { Container } from "#container/container";
 import { token } from "#core/token";
 import { injectable } from "#decorators/injectable";
+import { AsyncResolutionError } from "#errors";
+import type { DiagnosableContainer, ResolutionDiagnostics } from "#introspection/diagnostics";
+import { RESOLUTION_DIAGNOSTICS } from "#introspection/diagnostics";
+import { PLAN_CODEGEN_THRESHOLD } from "#resolution/plan/codegen";
 
 const WARM_ITERATIONS = 5;
 
@@ -16,6 +20,24 @@ function warm(resolveOnce: () => unknown): void {
   for (let index = 0; index < WARM_ITERATIONS; index += 1) {
     resolveOnce();
   }
+}
+
+function diagnose(container: unknown): ResolutionDiagnostics {
+  return (container as DiagnosableContainer)[RESOLUTION_DIAGNOSTICS]();
+}
+
+// A factory the runtime calls sits directly under its `#instantiateSync`; one a plan inlined does not.
+function callStack(): string {
+  return new Error("probe").stack ?? "";
+}
+
+function captureError(run: () => unknown): unknown {
+  try {
+    run();
+  } catch (error) {
+    return error;
+  }
+  throw new Error("expected the resolve to throw");
 }
 
 describe("compiled plan constructor arities", () => {
@@ -115,6 +137,123 @@ describe("toResolved plans", () => {
 
     expect(container.resolve(valueToken)).toBe(7);
     expect(factoryCalls).toBe(1);
+  });
+});
+
+describe("nested toResolved dependencies", () => {
+  it("inlines a transient toResolved dependency below a toResolved root", () => {
+    const leafToken = token<number>("nested-resolved-leaf");
+    const midToken = token<number>("nested-resolved-mid");
+    const rootToken = token<number>("nested-resolved-root");
+    let midStack = "";
+
+    const container = Container.create();
+    container.bind(leafToken).toConstantValue(1);
+    container.bind(midToken).toResolved(
+      (leaf: number) => {
+        midStack = callStack();
+        return leaf + 1;
+      },
+      [leafToken],
+    );
+    container.bind(rootToken).toResolved((mid: number) => mid * 10, [midToken]);
+
+    warm(() => container.resolve(rootToken));
+    midStack = "";
+
+    expect(container.resolve(rootToken)).toBe(20);
+    expect(midStack).not.toBe("");
+    expect(midStack).not.toContain("#instantiateSync");
+    expect(diagnose(container).compiledPlanCount).toBe(1);
+  });
+
+  it("inlines a transient toResolved dependency below a class root, in both tiers", () => {
+    const configToken = token<{ readonly url: string }>("nested-resolved-config");
+    let configStack = "";
+
+    @injectable([configToken])
+    class Client {
+      constructor(readonly config: { readonly url: string }) {}
+    }
+
+    const container = Container.create();
+    container.bind(configToken).toResolved(() => {
+      configStack = callStack();
+      return { url: "https://example.test" };
+    }, []);
+    container.bind(Client).toSelf().transient();
+
+    warm(() => container.resolve(Client));
+    configStack = "";
+    expect(container.resolve(Client).config.url).toBe("https://example.test");
+    expect(configStack).not.toContain("#instantiateSync");
+
+    for (let index = 0; index < PLAN_CODEGEN_THRESHOLD; index += 1) {
+      container.resolve(Client);
+    }
+    configStack = "";
+    const first = container.resolve(Client);
+    expect(diagnose(container).generatedPlanCount).toBe(1);
+    expect(configStack).not.toContain("#instantiateSync");
+    expect(container.resolve(Client).config).not.toBe(first.config);
+  });
+
+  it("names the root and the async source when an inlined toResolved returns a promise", () => {
+    const leafToken = token<number>("nested-async-leaf");
+    const midToken = token<number>("nested-async-mid");
+    const rootToken = token<number>("nested-async-root");
+
+    const container = Container.create();
+    container.bind(leafToken).toConstantValue(1);
+    // Typed as sync on purpose: only the runtime check can see the promise.
+    container.bind(midToken).toResolved((leaf: number) => Promise.resolve(leaf) as unknown as number, [leafToken]); // codefast-allow-double-assertion: a sync factory that returns a promise at runtime is the case under test
+    container.bind(rootToken).toResolved((mid: number) => mid, [midToken]);
+
+    const interpreted = captureError(() => container.resolve(rootToken));
+    for (let index = 0; index < PLAN_CODEGEN_THRESHOLD + 4; index += 1) {
+      const compiled = captureError(() => container.resolve(rootToken));
+      expect(compiled).toBeInstanceOf(AsyncResolutionError);
+      expect(compiled).toMatchObject({ tokenName: "nested-async-root", asyncSourceToken: "nested-async-mid" });
+      expect((compiled as Error).message).toBe((interpreted as Error).message);
+    }
+    expect(interpreted).toMatchObject({ tokenName: "nested-async-root", asyncSourceToken: "nested-async-mid" });
+    expect(diagnose(container).compiledPlanCount).toBe(1);
+    expect(diagnose(container).generatedPlanCount).toBe(1);
+  });
+
+  it("keeps the runtime path for a nested toResolved that carries an activation hook", () => {
+    const ownHookToken = token<number>("nested-activated-own");
+    const containerHookToken = token<number>("nested-activated-container");
+    const rootToken = token<number>("nested-activated-root");
+    const stacks: Array<string> = [];
+
+    const container = Container.create();
+    container
+      .bind(ownHookToken)
+      .toResolved(() => {
+        stacks.push(callStack());
+        return 3;
+      }, [])
+      .transient()
+      .onActivation((_ctx, value) => value * 2);
+    container.bind(containerHookToken).toResolved(() => {
+      stacks.push(callStack());
+      return 4;
+    }, []);
+    container.onActivation(containerHookToken, (_ctx, value: number) => value * 10);
+    container
+      .bind(rootToken)
+      .toResolved((own: number, fromContainer: number) => own + fromContainer, [ownHookToken, containerHookToken]);
+
+    warm(() => container.resolve(rootToken));
+    stacks.length = 0;
+
+    expect(container.resolve(rootToken)).toBe(46);
+    expect(diagnose(container).compiledPlanCount).toBe(1);
+    expect(stacks).toHaveLength(2);
+    for (const stack of stacks) {
+      expect(stack).toContain("#instantiateSync");
+    }
   });
 });
 

@@ -285,11 +285,16 @@ closure. The static subgraph is cycle-checked at compile time, so executing the 
 The first request for a root interprets and the request that repeats it compiles, so a container that resolves a root
 once never builds the compiler. The plan map holds a plan or "unplannable", with a set of roots asked once beside it.
 
-**An escape.** A dependency the compiler cannot see through — a factory, a scoped binding, an activation hook, a multi
-or optional param — compiles to an _escape_: a re-entry into the runtime resolver, seeded with exactly the ancestors the
-interpreted path would have pushed and dispatched through the resolve it would have called. Cycle detection, constraint
-contexts and errors are therefore those of the interpreted path, and one opaque dependency does not drop the whole graph
-from the plan.
+**An inlined dependency.** A transient `class` or `resolved` dependency compiles into its parent's plan, to any depth,
+so a `toResolved` chain is one plan as a class chain is. An inlined `resolved` node keeps the sync-only check: a promise
+from its factory throws `AsyncResolutionError` naming the plan's root as the token asked for and the node as the async
+source, as the interpreted path does.
+
+**An escape.** A dependency the compiler cannot see through — a `toDynamic` factory, a scoped binding, an activation
+hook, a multi or optional param — compiles to an _escape_: a re-entry into the runtime resolver, seeded with exactly the
+ancestors the interpreted path would have pushed and dispatched through the resolve it would have called. Cycle
+detection, constraint contexts and errors are therefore those of the interpreted path, and one opaque dependency does
+not drop the whole graph from the plan.
 
 > **Invariant.** An escape is behaviourally indistinguishable from the interpreted path: the same ancestors, the same
 > call. `tests/unit/resolution/plan/compiler-escapes.test.ts` pins it.
