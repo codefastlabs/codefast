@@ -3,16 +3,38 @@ import type { Builder } from "@internal/bench/scenario";
 
 import type { FlatResolver, Props, VariantLibrary } from "#library";
 
-/** A slot render: the selection, and the `className` each slot is called with. */
+/** A slot render: the selection, the `className` each slot is called with, and variants a slot overrides for itself. */
 export interface SlotCall {
   readonly props: Props;
   readonly classes?: Readonly<Record<string, string>> | undefined;
+  readonly slotProps?: Readonly<Record<string, Props>> | undefined;
 }
+
+/**
+ * How a configuration row renders its calls: a pass of every call against a resolver built before timing, a cursor
+ * that walks the calls `perPass` at a time so no pass repeats the last, or a resolver defined inside the timed call.
+ */
+type Render =
+  | { readonly mode: "pass" }
+  | { readonly mode: "walk"; readonly perPass: number }
+  | { readonly mode: "cold" };
+
+const PASS: Render = { mode: "pass" };
 
 /** What one scenario renders; one timed call renders one pass of it and returns every class string produced. */
 export type Workload =
-  | { readonly kind: "flat"; readonly config: object; readonly calls: ReadonlyArray<Props> }
-  | { readonly kind: "slots"; readonly config: { readonly slots: object }; readonly calls: ReadonlyArray<SlotCall> }
+  | {
+      readonly kind: "flat";
+      readonly config: object;
+      readonly calls: ReadonlyArray<Props>;
+      readonly render?: Render | undefined;
+    }
+  | {
+      readonly kind: "slots";
+      readonly config: { readonly slots: object };
+      readonly calls: ReadonlyArray<SlotCall>;
+      readonly render?: Render | undefined;
+    }
   | {
       readonly kind: "extends";
       readonly base: object;
@@ -21,13 +43,6 @@ export type Workload =
     }
   | { readonly kind: "create-tv"; readonly config: object; readonly calls: ReadonlyArray<Props> }
   | { readonly kind: "cn"; readonly calls: ReadonlyArray<ReadonlyArray<unknown>> }
-  | {
-      readonly kind: "stream";
-      readonly config: object;
-      readonly calls: ReadonlyArray<Props>;
-      /** Calls one pass takes from a cursor that walks the whole stream, so no pass repeats the last. */
-      readonly perPass: number;
-    }
   | {
       readonly kind: "unique-class";
       readonly config: object;
@@ -38,6 +53,37 @@ export type Workload =
 
 function renderFlat(resolve: FlatResolver, calls: ReadonlyArray<Props>): () => Array<string> {
   return () => calls.map((props) => resolve({ ...props }));
+}
+
+/** Times `render` over `calls` as `mode` says, building the resolver with `build`. */
+function rendered<Resolver, Call>(
+  build: () => Resolver,
+  calls: ReadonlyArray<Call>,
+  render: (resolve: Resolver, calls: ReadonlyArray<Call>) => Array<string>,
+  mode: Render,
+): Builder<Array<string>> {
+  switch (mode.mode) {
+    case "pass":
+      return () => {
+        const resolve = build();
+        return () => render(resolve, calls);
+      };
+    case "cold":
+      return () => () => render(build(), calls);
+    case "walk":
+      return () => {
+        const resolve = build();
+        let cursor = 0;
+        return () => {
+          const pass: Array<Call> = [];
+          for (let index = 0; index < mode.perPass; index += 1) {
+            pass.push(calls[cursor] as Call);
+            cursor = cursor + 1 === calls.length ? 0 : cursor + 1;
+          }
+          return render(resolve, pass);
+        };
+      };
+  }
 }
 
 /**
@@ -52,7 +98,12 @@ export function builderFor(
 ): Builder<Array<string>> | undefined {
   switch (workload.kind) {
     case "flat":
-      return () => renderFlat(library.flat(workload.config, merge), workload.calls);
+      return rendered(
+        () => library.flat(workload.config, merge),
+        workload.calls,
+        (resolve, calls) => calls.map((props) => resolve({ ...props })),
+        workload.render ?? PASS,
+      );
     case "extends": {
       const { extend } = library;
       return extend === undefined
@@ -65,20 +116,6 @@ export function builderFor(
     }
     case "cn":
       return () => () => workload.calls.map((call) => library.cn(...call));
-    case "stream":
-      return () => {
-        const resolve = library.flat(workload.config, merge);
-        const { calls, perPass } = workload;
-        let cursor = 0;
-        return () => {
-          const out: Array<string> = [];
-          for (let index = 0; index < perPass; index += 1) {
-            out.push(resolve({ ...calls[cursor] }));
-            cursor = cursor + 1 === calls.length ? 0 : cursor + 1;
-          }
-          return out;
-        };
-      };
     case "unique-class":
       return () => {
         const resolve = library.flat(workload.config, merge);
@@ -91,21 +128,28 @@ export function builderFor(
         return undefined;
       }
       const names = Object.keys(workload.config.slots);
-      return () => {
-        const resolve = slots(workload.config, merge);
-        return () => {
+      return rendered(
+        () => slots(workload.config, merge),
+        workload.calls,
+        (resolve, calls) => {
           const out: Array<string> = [];
-          for (const call of workload.calls) {
-            const rendered = resolve({ ...call.props });
+          for (const call of calls) {
+            const slotsOf = resolve({ ...call.props });
             for (const name of names) {
               const className = call.classes?.[name];
-              const slot = rendered[name];
-              out.push(`${name}: ${slot === undefined ? "" : className === undefined ? slot() : slot({ className })}`);
+              const own = call.slotProps?.[name];
+              const slot = slotsOf[name];
+              const props =
+                own === undefined && className === undefined
+                  ? undefined
+                  : { ...own, ...(className === undefined ? {} : { className }) };
+              out.push(`${name}: ${slot === undefined ? "" : props === undefined ? slot() : slot(props)}`);
             }
           }
           return out;
-        };
-      };
+        },
+        workload.render ?? PASS,
+      );
     }
   }
 }
