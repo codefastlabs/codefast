@@ -49,12 +49,12 @@ A change to the resolver, `src/resolution/` or the registry is not free until me
 [Performance changes](../../CONTRIBUTING.md#performance-changes):
 
 ```bash
-pnpm --filter @benchmark/di bench ab <ids> --base main
+pnpm --filter @benchmark/di bench ab [<ids>] --base main
 ```
 
 - Compare the two builds with `bench ab`, which alternates them per round on one machine, not against an earlier
   session's numbers.
-- Read a ratio against the spread of its own rounds; a ratio inside it is noise.
+- Claim only the rows `ab` judges `faster` or `slower`; rerun an `inconclusive` one with more rounds.
 - Measure cold paths too: container construction and registration (the `boot` rows) are invisible to the warm rows.
 - Validate a performance idea by building the variant, measuring it and deleting it.
 - Results live only in the generated [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md), never in a source

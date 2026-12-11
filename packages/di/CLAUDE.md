@@ -23,8 +23,9 @@ Rules for working in this package; the repo-wide ones are in the root `CLAUDE.md
 
 ## Performance
 
-- A hot-path refactor is not free until measured: `pnpm --filter @benchmark/di bench ab <ids> --base <ref>` alternates
-  the two builds per round; read the ratio against its spread, and measure cold paths (the `boot` rows) too.
+- A hot-path refactor is not free until measured: `pnpm --filter @benchmark/di bench ab [<ids>] --base <ref>` alternates
+  the two builds per round and judges each row; claim only its `faster` or `slower` verdicts, and measure cold paths
+  (the `boot` rows) too.
 - The method is in [`internal/bench/README.md`](../../internal/bench/README.md); results live only in the generated
   [`benchmarks/di/RESULTS.md`](../../benchmarks/di/RESULTS.md) — never in a source comment or `ARCHITECTURE.md`.
 

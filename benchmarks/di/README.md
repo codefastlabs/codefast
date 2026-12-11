@@ -11,12 +11,18 @@ claim, not a neutral verdict.
 ## Run it
 
 ```bash
+pnpm --filter @benchmark/di bench list            # every row, its group, and which libraries implement it
+pnpm --filter @benchmark/di bench check           # every row's output agrees with its graph; times nothing
 pnpm --filter @benchmark/di bench                 # every library, the default rounds
 pnpm --filter @benchmark/di bench --quick         # one short round: a direction, never a figure
-pnpm --filter @benchmark/di bench check           # every row's output agrees with its graph; times nothing
+pnpm --filter @benchmark/di bench ab --base main  # the working tree against main, a verdict per row
 pnpm --filter @benchmark/di bench ab realistic-class --base main
+pnpm --filter @benchmark/di bench profile realistic-class  # where the subject spends that row's time
+pnpm --filter @benchmark/di bench diff            # the newest run against the committed result
 pnpm --filter @benchmark/di bench --save          # rewrite results.json and RESULTS.md
 ```
+
+Every command takes `--json`; the [harness README](../../internal/bench/README.md#commands) says what each prints.
 
 ## What it measures
 
@@ -67,8 +73,21 @@ creates.
 **Left out.** Aliases, rebinding, introspection and modules, which few libraries share or which sit off the startup and
 request paths; `accessor` injection, whose syntax Node's type stripping rejects; a factory resolving mid-construction,
 since factories here take their dependencies; sweeps of child depth, since `empty-child` and `request-handler` price a
-child; and instrumentation of `@codefast/di`'s own engine tiers, which the harness's
-[Non-goals](../../internal/bench/DECISIONS.md#charter) rule out — `bench ab` on these rows times an engine change.
+child; and counters for `@codefast/di`'s own engine tiers, which the harness's
+[Non-goals](../../internal/bench/DECISIONS.md#charter) rule out. To see which tier a row runs on, `bench profile <id>`
+lists the functions its time goes to; `bench ab` on these rows times an engine change.
+
+## Add a row
+
+1. Describe its graph in a fixture under [`src/fixtures/`](./src/fixtures), or reuse one so the new row compares with an
+   existing one.
+2. Add it to `ROWS` in [`src/scenarios.ts`](./src/scenarios.ts): its group, the workload — what to do with the graph —
+   and a `batch` that keeps one sample of the fastest library well above the timer's resolution. A new workload kind is
+   a case in [`src/workload.ts`](./src/workload.ts) and, where a library needs a new method, one in
+   [`src/library.ts`](./src/library.ts).
+3. `bench check --only <ids> --show` prints every library's digest for the row: a library reads `—` where its API cannot
+   express it, and `✗` where it fails the graph's check or differs from the subject.
+4. `bench --save` in the same change: `bench check` fails while `results.json` lacks the row.
 
 ## License
 

@@ -23,12 +23,12 @@ import-protection and prerendering only surface there:
 
 ## Performance — delete unless a hot path changed
 
-Figures, the spread of their rounds, and the command that produced them, measured as the
-[harness README](../internal/bench/README.md#how-a-figure-is-made) describes; a ratio inside its own spread is noise. If
-an earlier claim in this PR turned out wrong, retract it here rather than editing it out.
+Each row's verdict, ratio and round range, and the command that produced them, measured as the
+[harness README](../internal/bench/README.md#how-ab-reaches-a-verdict) describes; claim only `faster` or `slower`. If an
+earlier claim in this PR turned out wrong, retract it here rather than editing it out.
 
 ```bash
-pnpm --filter @benchmark/di bench ab <ids> --base main
+pnpm --filter @benchmark/di bench ab [<ids>] --base main
 ```
 
 ## Checklist
