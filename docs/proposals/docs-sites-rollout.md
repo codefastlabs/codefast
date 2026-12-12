@@ -27,27 +27,27 @@ to them and never restates them. Update it in the PR that changes a row.
 
 The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of-work).
 
-| Step                                                         | State       | Landed in                                                                                                                 |
-| ------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1. Package groundwork (cookie decisions, deterministic `di`) | Done        | #1307 (theme and tracking cookie decisions), #1313 (deterministic `di` examples), #1309 (`_ga` cleared at every level)    |
-| 2. `docs-content`: vocabulary, guard, nav tree, Markdown out | Done        | #1307                                                                                                                     |
-| 3. `docs-shell`, hub and ui sites, previews                  | Done        | #1307, #1310 (stable appearance context for hydrated demos), #1312 (shell matches the canvas), #1319 (hub home, `/brand`) |
-| 4. `docs-api`, `docs-capture`, then the other package sites  | In progress | #1313, #1314, #1316, #1317 (the di site), #1322 (deploy per release)                                                      |
-| 5. Hub takes the apex; remove `apps/web`                     | Gated       | Waits for every package site (see [Rules](#rules-the-rollout-holds-to))                                                   |
+| Step                                                         | State       | Landed in                                                                                                                                                 |
+| ------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Package groundwork (cookie decisions, deterministic `di`) | Done        | #1307 (theme and tracking cookie decisions), #1313 (deterministic `di` examples), #1309 (`_ga` cleared at every level)                                    |
+| 2. `docs-content`: vocabulary, guard, nav tree, Markdown out | Done        | #1307                                                                                                                                                     |
+| 3. `docs-shell`, hub and ui sites, previews                  | Done        | #1307, #1310 (stable appearance context for hydrated demos), #1312 (shell matches the canvas), #1319 (hub home, `/brand`), #1336 (ui home from its board) |
+| 4. `docs-api`, `docs-capture`, then the other package sites  | In progress | #1313, #1314, #1316, #1317 (the di site), #1322 (deploy per release), #1339 (site build inside Vite)                                                      |
+| 5. Hub takes the apex; remove `apps/web`                     | Gated       | Waits for every package site (see [Rules](#rules-the-rollout-holds-to))                                                                                   |
 
 ## Sites
 
-| Site                | Content and canvas parity                                         | Domain                            | Deploy                                 |
-| ------------------- | ----------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
-| hub                 | Built; home and `/brand` match their boards (#1312, #1319)        | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
-| `ui`                | Built (#1307); shell matches (#1312); SectionIndex not compared   | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `di`                | Built, every example has a page, matches its boards (#1313–#1319) | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `tv`                | Not started                                                       | —                                 | —                                      |
-| `theme`             | Not started                                                       | —                                 | —                                      |
-| `tracking`          | Not started                                                       | —                                 | —                                      |
-| `di-testing`        | Not started                                                       | —                                 | —                                      |
-| `cli`               | Not started; needs `describeCommands()` first                     | —                                 | —                                      |
-| `typescript-config` | Not started; needs the preset reference in `docs-capture`         | —                                 | —                                      |
+| Site                | Content and canvas parity                                                                         | Domain                            | Deploy                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
+| hub                 | Built; home and `/brand` compared by hand with their boards (#1312, #1319); not reviewed          | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
+| `ui`                | Home built from its board (#1336); no Components tab yet; SectionIndex not compared; not reviewed | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `di`                | Built, every example has a page, compared by hand with its boards (#1313–#1319); not reviewed     | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `tv`                | Not started                                                                                       | —                                 | —                                      |
+| `theme`             | Not started                                                                                       | —                                 | —                                      |
+| `tracking`          | Not started                                                                                       | —                                 | —                                      |
+| `di-testing`        | Not started                                                                                       | —                                 | —                                      |
+| `cli`               | Not started; needs `describeCommands()` first                                                     | —                                 | —                                      |
+| `typescript-config` | Not started; needs the preset reference in `docs-capture`                                         | —                                 | —                                      |
 
 `internal/docs-shell/src/site-config.ts` holds each site's `live` flag, which the switcher and search read. A site is
 listed above as live only when its flag is set and its domain serves it.
@@ -63,7 +63,7 @@ A package site is complete when each of these holds:
    compares each one part by part with its board at desktop and phone width, in light and dark. Every deviation is
    fixed, or the owner accepts it and it is recorded as a decision.
 3. **Checks.** `pnpm check`, `pnpm cli:audit`, the docs package tests and `pnpm --filter @apps/<pkg> build` pass,
-   including the post-build page check.
+   including the page check that runs inside `vite build`.
 4. **Domain.** The Vercel project exists, `<pkg>.codefastlabs.com` is attached with the owner's yes, and the `live` flag
    is set in the same PR.
 5. **Deploy.** The site is in the per-release deploy workflow.
@@ -72,6 +72,9 @@ A package site is complete when each of these holds:
 
 ## Waiting on the owner
 
+- **Board approval.** No canvas page has passed `/design-review design` with the owner's yes, so every site built
+  follows boards that are not approved. "Not reviewed" in [Sites](#sites) marks a site that `/design-review site` has
+  not accepted.
 - **Repository secret and variable for the deploy workflow:** a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID`
   variable. Without them `deploy-sites.yml` fails at its deploy step, after the release has published.
 - **Vercel Web Analytics** is off on the `codefast-hub`, `codefast-ui` and `codefast-di` projects. Until it is turned on
@@ -130,3 +133,10 @@ Each line is one PR, in the order they landed.
 - #1323: this rollout page.
 - #1322: package sites deploy from CI per release. `ui.codefastlabs.com` and `di.codefastlabs.com` went live with the
   owner's approval, and the subdomain cookie, `_ga` withdrawal and cross-site search checks passed there.
+- #1324: this page marks the per-release deploy as landed.
+- #1339: each site's build is `vite build`; the page check and the `.md` twins, `llms.txt`, sitemap and search index are
+  written inside it, and `docs-shell-postbuild` is gone.
+- #1340: each site's Turborepo config declares the environment its build reads.
+- #1338: the `design-reviewer` agent, and the rule that a board is approved only after its review and the owner's yes.
+- #1336: the ui home is built from its board, an API page lists only the members a package declares, and the docs frame
+  spans the window.

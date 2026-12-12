@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 
+import { ScrollRegion } from "#components/scroll-region";
 import type { PackageEdge } from "#package-facts";
 import { groupSentences, listOf, packageEdges } from "#package-facts";
 import type { PackageFacts, PackageGroup } from "#site-config";
@@ -164,11 +165,10 @@ export function PackageMap(): JSX.Element {
 
   return (
     <figure className="m-0 flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-xs ring-1 ring-foreground/10">
-      <section
+      <ScrollRegion
+        as="section"
         aria-label="Package relationships, scrolls sideways"
         className="overflow-x-auto max-md:hidden"
-        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a figure wider than the page scrolls in a focusable region
-        tabIndex={0}
       >
         <svg
           aria-label={label}
@@ -270,7 +270,7 @@ export function PackageMap(): JSX.Element {
             </g>
           )}
         </svg>
-      </section>
+      </ScrollRegion>
       <dl className="m-0 flex flex-col gap-4 md:hidden">
         {sentences.map((sentence) => (
           <div key={sentence.group} className="flex flex-col gap-1">

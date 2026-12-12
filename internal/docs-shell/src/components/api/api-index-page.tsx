@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { API_PATH } from "#api-loader";
+import { API_PATH, apiCategoryId } from "#api-loader";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { DocsFrame } from "#components/docs-frame";
 import { FilteredIndex } from "#components/filtered-index";
@@ -25,7 +25,7 @@ export function ApiIndexPage(): JSX.Element | null {
   }
 
   const groups = apiIndex.categories.map((category) => ({
-    id: category.title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-"),
+    id: apiCategoryId(category.title),
     items: category.pages.map((page) => ({
       chips: page.exports.slice(0, CHIPS_PER_ROW),
       summary: page.description,

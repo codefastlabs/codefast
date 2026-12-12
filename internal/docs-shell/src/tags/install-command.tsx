@@ -4,6 +4,9 @@ import type { JSX } from "react";
 import { useState, useSyncExternalStore } from "react";
 
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { ScrollRegion } from "#components/scroll-region";
+import { installPackages } from "#package-facts";
+import { allPackageFacts, siteEntry } from "#site-config";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -55,9 +58,12 @@ function command(manager: PackageManager, packageName: string, dev: boolean): st
 }
 
 /**
- * The install command in every package manager, one tab each; the choice is remembered across pages.
+ * The install command in every package manager, one tab each; the choice is remembered across pages. A `@codefast/*`
+ * package installs with the peers {@link installPackages} adds, as its Markdown twin and the hub's cards list them.
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
+  const facts = allPackageFacts().find((candidate) => siteEntry(candidate.id).packageName === packageName);
+  const packages = installPackages(packageName, facts?.peers ?? [], dev).join(" ");
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
   const [status, setStatus] = useState("");
 
@@ -81,23 +87,18 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
               </TabsTrigger>
             ))}
           </TabsList>
-          <CopyButton label="Copy install command" text={command(manager, packageName, dev)} onStatus={setStatus} />
+          <CopyButton label="Copy install command" text={command(manager, packages, dev)} onStatus={setStatus} />
         </div>
         {MANAGERS.map((candidate) => (
           <TabsContent key={candidate} value={candidate}>
-            <pre
-              aria-label={`${candidate} install command`}
-              className={CODE_PRE_CLASS}
-              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-              tabIndex={0}
-            >
+            <ScrollRegion as="pre" aria-label={`${candidate} install command`} className={CODE_PRE_CLASS}>
               <code>
                 <span aria-hidden className="text-muted-foreground select-none">
                   ${" "}
                 </span>
-                {command(candidate, packageName, dev)}
+                {command(candidate, packages, dev)}
               </code>
-            </pre>
+            </ScrollRegion>
           </TabsContent>
         ))}
       </Tabs>

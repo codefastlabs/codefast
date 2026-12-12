@@ -1,0 +1,520 @@
+{
+  "entries": [
+    ".",
+    "./primitives/checkbox-group",
+    "./primitives/input",
+    "./primitives/input-number",
+    "./primitives/message-scroller",
+    "./primitives/progress-circle",
+    "./lib/utils",
+    "./lib/slot",
+    "./lib/use-render"
+  ],
+  "categories": [
+    {
+      "title": "Form",
+      "pages": [
+        {
+          "slug": "button",
+          "title": "Button",
+          "description": "A button in five variants and four sizes, or any element through asChild.",
+          "modules": ["components/button"]
+        },
+        {
+          "slug": "button-group",
+          "title": "Button group",
+          "description": "Buttons, inputs and selects joined into one control.",
+          "modules": ["components/button-group"]
+        },
+        {
+          "slug": "calendar",
+          "title": "Calendar",
+          "description": "A month grid for picking a day or a range, on react-day-picker.",
+          "modules": ["components/calendar"]
+        },
+        {
+          "slug": "checkbox",
+          "title": "Checkbox",
+          "description": "A checkbox with a checked, unchecked and indeterminate state.",
+          "modules": ["components/checkbox"]
+        },
+        {
+          "slug": "checkbox-cards",
+          "title": "Checkbox cards",
+          "description": "Checkboxes laid out as selectable cards.",
+          "modules": ["components/checkbox-cards"]
+        },
+        {
+          "slug": "checkbox-group",
+          "title": "Checkbox group",
+          "description": "Checkboxes that share one value array.",
+          "modules": ["components/checkbox-group"]
+        },
+        {
+          "slug": "field",
+          "title": "Field",
+          "description": "A label, control, description and error laid out as one form field.",
+          "modules": ["components/field"]
+        },
+        {
+          "slug": "form",
+          "title": "Form",
+          "description": "Form fields bound to react-hook-form, with their errors wired to ARIA.",
+          "modules": ["components/form"]
+        },
+        {
+          "slug": "input",
+          "title": "Input",
+          "description": "A text input.",
+          "modules": ["components/input"]
+        },
+        {
+          "slug": "input-group",
+          "title": "Input group",
+          "description": "An input with addons, buttons or text before and after it.",
+          "modules": ["components/input-group"]
+        },
+        {
+          "slug": "input-number",
+          "title": "Input number",
+          "description": "A number input with step buttons, bounds and formatting.",
+          "modules": ["components/input-number"]
+        },
+        {
+          "slug": "input-otp",
+          "title": "Input otp",
+          "description": "A one-time code input split into slots.",
+          "modules": ["components/input-otp"],
+          "exports": ["REGEXP_ONLY_CHARS", "REGEXP_ONLY_DIGITS", "REGEXP_ONLY_DIGITS_AND_CHARS"]
+        },
+        {
+          "slug": "input-password",
+          "title": "Input password",
+          "description": "A password input with a show and hide toggle.",
+          "modules": ["components/input-password"]
+        },
+        {
+          "slug": "input-search",
+          "title": "Input search",
+          "description": "A search input with a clear button.",
+          "modules": ["components/input-search"]
+        },
+        {
+          "slug": "label",
+          "title": "Label",
+          "description": "A label for a form control.",
+          "modules": ["components/label"]
+        },
+        {
+          "slug": "native-select",
+          "title": "Native select",
+          "description": "The platform select element, styled like the others.",
+          "modules": ["components/native-select"]
+        },
+        {
+          "slug": "radio",
+          "title": "Radio",
+          "description": "A single radio button.",
+          "modules": ["components/radio"]
+        },
+        {
+          "slug": "radio-cards",
+          "title": "Radio cards",
+          "description": "Radio buttons laid out as selectable cards.",
+          "modules": ["components/radio-cards"]
+        },
+        {
+          "slug": "radio-group",
+          "title": "Radio group",
+          "description": "Radio buttons that share one value.",
+          "modules": ["components/radio-group"]
+        },
+        {
+          "slug": "select",
+          "title": "Select",
+          "description": "A listbox that picks one value from a popup.",
+          "modules": ["components/select"]
+        },
+        {
+          "slug": "slider",
+          "title": "Slider",
+          "description": "A range input with one thumb or more.",
+          "modules": ["components/slider"]
+        },
+        {
+          "slug": "switch",
+          "title": "Switch",
+          "description": "An on and off toggle.",
+          "modules": ["components/switch"]
+        },
+        {
+          "slug": "textarea",
+          "title": "Textarea",
+          "description": "A multi-line text input that grows with its content.",
+          "modules": ["components/textarea"]
+        },
+        {
+          "slug": "toggle",
+          "title": "Toggle",
+          "description": "A two-state button.",
+          "modules": ["components/toggle"]
+        },
+        {
+          "slug": "toggle-group",
+          "title": "Toggle group",
+          "description": "Toggle buttons with one or several pressed at once.",
+          "modules": ["components/toggle-group"]
+        }
+      ]
+    },
+    {
+      "title": "Display",
+      "pages": [
+        {
+          "slug": "attachment",
+          "title": "Attachment",
+          "description": "A file attached to a message or a form, with its name, size and state.",
+          "modules": ["components/attachment"]
+        },
+        {
+          "slug": "avatar",
+          "title": "Avatar",
+          "description": "A picture of a person, with a fallback while it loads or when it fails.",
+          "modules": ["components/avatar"]
+        },
+        {
+          "slug": "badge",
+          "title": "Badge",
+          "description": "A short label for a status or a count.",
+          "modules": ["components/badge"]
+        },
+        {
+          "slug": "bubble",
+          "title": "Bubble",
+          "description": "A chat message bubble.",
+          "modules": ["components/bubble"]
+        },
+        {
+          "slug": "carousel",
+          "title": "Carousel",
+          "description": "Slides that scroll one at a time, on Embla.",
+          "modules": ["components/carousel"]
+        },
+        {
+          "slug": "chart",
+          "title": "Chart",
+          "description": "Recharts charts themed by the palette, with tooltip and legend parts.",
+          "modules": ["components/chart"]
+        },
+        {
+          "slug": "empty",
+          "title": "Empty",
+          "description": "The state shown when there is nothing to list.",
+          "modules": ["components/empty"]
+        },
+        {
+          "slug": "item",
+          "title": "Item",
+          "description": "A row with media, a title, a description and actions.",
+          "modules": ["components/item"]
+        },
+        {
+          "slug": "kbd",
+          "title": "Kbd",
+          "description": "A keyboard key or shortcut.",
+          "modules": ["components/kbd"]
+        },
+        {
+          "slug": "marker",
+          "title": "Marker",
+          "description": "A highlighted run of text.",
+          "modules": ["components/marker"]
+        },
+        {
+          "slug": "message",
+          "title": "Message",
+          "description": "A message in a conversation, with its author and actions.",
+          "modules": ["components/message"]
+        },
+        {
+          "slug": "message-scroller",
+          "title": "Message scroller",
+          "description": "A scrolling message list that keeps the newest message in view.",
+          "modules": ["components/message-scroller", "lib/message-scroller/types"]
+        },
+        {
+          "slug": "table",
+          "title": "Table",
+          "description": "A data table with header, body, footer and caption parts.",
+          "modules": ["components/table"]
+        }
+      ]
+    },
+    {
+      "title": "Overlay",
+      "pages": [
+        {
+          "slug": "alert-dialog",
+          "title": "Alert dialog",
+          "description": "A modal that asks to confirm an action before it runs.",
+          "modules": ["components/alert-dialog"]
+        },
+        {
+          "slug": "command",
+          "title": "Command",
+          "description": "A searchable list of commands, alone or in a dialog.",
+          "modules": ["components/command"]
+        },
+        {
+          "slug": "context-menu",
+          "title": "Context menu",
+          "description": "A menu opened by right-click or a long press.",
+          "modules": ["components/context-menu"]
+        },
+        {
+          "slug": "dialog",
+          "title": "Dialog",
+          "description": "A modal window over the page.",
+          "modules": ["components/dialog"]
+        },
+        {
+          "slug": "drawer",
+          "title": "Drawer",
+          "description": "A panel that slides up from an edge and can be dragged closed, on Vaul.",
+          "modules": ["components/drawer"]
+        },
+        {
+          "slug": "dropdown-menu",
+          "title": "Dropdown menu",
+          "description": "A menu opened from a button.",
+          "modules": ["components/dropdown-menu"]
+        },
+        {
+          "slug": "hover-card",
+          "title": "Hover card",
+          "description": "A preview card shown when a link is hovered or focused.",
+          "modules": ["components/hover-card"]
+        },
+        {
+          "slug": "popover",
+          "title": "Popover",
+          "description": "Floating content anchored to a trigger.",
+          "modules": ["components/popover"]
+        },
+        {
+          "slug": "sheet",
+          "title": "Sheet",
+          "description": "A dialog that slides in from a side of the screen.",
+          "modules": ["components/sheet"]
+        },
+        {
+          "slug": "tooltip",
+          "title": "Tooltip",
+          "description": "A short label shown on hover or focus.",
+          "modules": ["components/tooltip"]
+        }
+      ]
+    },
+    {
+      "title": "Layout",
+      "pages": [
+        {
+          "slug": "accordion",
+          "title": "Accordion",
+          "description": "Sections that expand and collapse, one at a time or several.",
+          "modules": ["components/accordion"]
+        },
+        {
+          "slug": "aspect-ratio",
+          "title": "Aspect ratio",
+          "description": "A box that keeps its width-to-height ratio.",
+          "modules": ["components/aspect-ratio"]
+        },
+        {
+          "slug": "card",
+          "title": "Card",
+          "description": "A surface that groups a header, content and footer.",
+          "modules": ["components/card"]
+        },
+        {
+          "slug": "collapsible",
+          "title": "Collapsible",
+          "description": "Content shown and hidden by a trigger.",
+          "modules": ["components/collapsible"]
+        },
+        {
+          "slug": "direction",
+          "title": "Direction",
+          "description": "Sets the reading direction for the components inside it.",
+          "modules": ["components/direction"]
+        },
+        {
+          "slug": "resizable",
+          "title": "Resizable",
+          "description": "Panels whose sizes the user drags.",
+          "modules": ["components/resizable"]
+        },
+        {
+          "slug": "scroll-area",
+          "title": "Scroll area",
+          "description": "A scrolling region with styled scrollbars.",
+          "modules": ["components/scroll-area"]
+        },
+        {
+          "slug": "separator",
+          "title": "Separator",
+          "description": "A line between content, across or down.",
+          "modules": ["components/separator"]
+        },
+        {
+          "slug": "sidebar",
+          "title": "Sidebar",
+          "description": "An application sidebar that collapses to icons or into a sheet on phones.",
+          "modules": ["components/sidebar"]
+        }
+      ]
+    },
+    {
+      "title": "Navigation",
+      "pages": [
+        {
+          "slug": "breadcrumb",
+          "title": "Breadcrumb",
+          "description": "The path from the root to the current page.",
+          "modules": ["components/breadcrumb"]
+        },
+        {
+          "slug": "menubar",
+          "title": "Menubar",
+          "description": "A row of menus like a desktop application's.",
+          "modules": ["components/menubar"]
+        },
+        {
+          "slug": "navigation-menu",
+          "title": "Navigation menu",
+          "description": "Site navigation links with dropdown panels.",
+          "modules": ["components/navigation-menu"]
+        },
+        {
+          "slug": "pagination",
+          "title": "Pagination",
+          "description": "Links to the pages of a long list.",
+          "modules": ["components/pagination"]
+        },
+        {
+          "slug": "tabs",
+          "title": "Tabs",
+          "description": "Panels switched by a row of tabs.",
+          "modules": ["components/tabs"]
+        }
+      ]
+    },
+    {
+      "title": "Feedback",
+      "pages": [
+        {
+          "slug": "alert",
+          "title": "Alert",
+          "description": "A message that calls attention to something on the page.",
+          "modules": ["components/alert"]
+        },
+        {
+          "slug": "progress",
+          "title": "Progress",
+          "description": "A bar that shows how far a task has come.",
+          "modules": ["components/progress"]
+        },
+        {
+          "slug": "progress-circle",
+          "title": "Progress circle",
+          "description": "A ring that shows how far a task has come.",
+          "modules": ["components/progress-circle"]
+        },
+        {
+          "slug": "skeleton",
+          "title": "Skeleton",
+          "description": "A placeholder shape shown while content loads.",
+          "modules": ["components/skeleton"]
+        },
+        {
+          "slug": "sonner",
+          "title": "Sonner",
+          "description": "The toast region, on Sonner.",
+          "modules": ["components/sonner"],
+          "exports": ["toast", "useSonner"]
+        },
+        {
+          "slug": "spinner",
+          "title": "Spinner",
+          "description": "A spinning indicator for work in progress.",
+          "modules": ["components/spinner"]
+        }
+      ]
+    },
+    {
+      "title": "Building blocks",
+      "pages": [
+        {
+          "slug": "hooks",
+          "title": "Hooks",
+          "description": "The React hooks the components are built with, for your own components.",
+          "modules": [
+            "hooks/use-animated-value",
+            "hooks/use-copy-to-clipboard",
+            "hooks/use-has-hydrated",
+            "hooks/use-is-mobile",
+            "hooks/use-latest",
+            "hooks/use-media-query",
+            "hooks/use-mutation-observer",
+            "hooks/use-pagination"
+          ]
+        },
+        {
+          "slug": "variants",
+          "title": "Variant functions",
+          "description": "The class recipes behind the components, to style your own elements like them.",
+          "modules": [
+            "variants/alert",
+            "variants/attachment",
+            "variants/badge",
+            "variants/bubble",
+            "variants/button",
+            "variants/button-group",
+            "variants/empty",
+            "variants/field",
+            "variants/input-group",
+            "variants/item",
+            "variants/marker",
+            "variants/navigation-menu",
+            "variants/progress-circle",
+            "variants/scroll-area",
+            "variants/separator",
+            "variants/sheet",
+            "variants/sidebar",
+            "variants/tabs",
+            "variants/toggle"
+          ]
+        },
+        {
+          "slug": "primitives",
+          "title": "Primitives",
+          "description": "Unstyled behaviour under the components, for controls the components do not cover.",
+          "modules": [
+            "primitives/checkbox-group",
+            "primitives/input",
+            "primitives/input-number",
+            "primitives/message-scroller",
+            "primitives/progress-circle"
+          ]
+        },
+        {
+          "slug": "utilities",
+          "title": "Utilities",
+          "description": "Class merging, slots and the render helper the components share.",
+          "modules": ["lib/slot", "lib/use-render"],
+          "exports": ["cn", "tv", "VariantProps"]
+        }
+      ]
+    }
+  ]
+}

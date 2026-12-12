@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from "react";
 
 import type { MarkTone } from "#brand";
 import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#brand";
+import { ScrollRegion } from "#components/scroll-region";
 
 import themeCss from "@codefast/ui/css/themes/sky.css?raw";
 
@@ -159,11 +160,10 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
  */
 export function ThemeTokens({ children }: { readonly children?: ReactNode }): JSX.Element {
   return (
-    <section
+    <ScrollRegion
+      as="section"
       aria-label="Interface tokens, scrolls sideways"
       className="overflow-x-auto rounded-xl border border-border max-md:rounded-none max-md:border-0"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
-      tabIndex={0}
     >
       <table className="w-full text-sm max-md:block">
         <caption className="sr-only">Interface tokens, light and dark</caption>
@@ -178,7 +178,7 @@ export function ThemeTokens({ children }: { readonly children?: ReactNode }): JS
         </thead>
         <tbody className="max-md:block">{children}</tbody>
       </table>
-    </section>
+    </ScrollRegion>
   );
 }
 

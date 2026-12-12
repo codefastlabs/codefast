@@ -1,16 +1,5 @@
 import type { DocPage } from "#collect";
-
-/**
- * What the command palette lists for a page before the full-text index loads.
- */
-export interface SearchRecord {
-  readonly description: string;
-  readonly headings: ReadonlyArray<{ readonly id: string; readonly title: string }>;
-  /** Folder titles above the page, joined for display. */
-  readonly section: string;
-  readonly title: string;
-  readonly url: string;
-}
+import type { SearchRecord } from "#manifest";
 
 /**
  * Builds the search metadata for a site's pages, in nav order.

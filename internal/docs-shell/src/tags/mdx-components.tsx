@@ -4,8 +4,11 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { ScrollRegion } from "#components/scroll-region";
+import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
 import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
+import { BuildingBlocks } from "#tags/building-blocks";
 import { Callout } from "#tags/callout";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
@@ -23,6 +26,8 @@ import { Reference, Requirements } from "#tags/reference";
 import { LatestRelease, ReleaseList } from "#tags/releases";
 import { Section } from "#tags/section";
 import { SectionIndex } from "#tags/section-index";
+import { Setup } from "#tags/setup";
+import { Specimen } from "#tags/specimen";
 import { Steps } from "#tags/steps";
 
 type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? InjectedTagProps[Name] : unknown;
@@ -39,7 +44,9 @@ export type TagComponents = {
  */
 export const tagComponents: TagComponents = {
   Action,
+  ApiCategories,
   Baseline,
+  BuildingBlocks,
   Callout,
   ComponentPreview,
   ComponentSource,
@@ -64,6 +71,8 @@ export const tagComponents: TagComponents = {
   Requirements,
   Section,
   SectionIndex,
+  Setup,
+  Specimen,
   Steps,
   ThemeToken,
   ThemeTokens,
@@ -98,17 +107,16 @@ function Anchor({ children, className, href = "", ...props }: ComponentProps<"a"
 
 function Table(props: ComponentProps<"table">): JSX.Element {
   return (
-    <section
+    <ScrollRegion
+      as="section"
       aria-label="Table, scrolls sideways"
       className="not-prose my-6 overflow-x-auto rounded-xl border border-border"
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a table wider than the page scrolls in a focusable region
-      tabIndex={0}
     >
       <table
         className="w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium"
         {...props}
       />
-    </section>
+    </ScrollRegion>
   );
 }
 

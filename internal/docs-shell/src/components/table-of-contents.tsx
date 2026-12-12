@@ -1,7 +1,7 @@
 import { Button } from "@codefast/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@codefast/ui/popover";
 import { Separator } from "@codefast/ui/separator";
-import type { TocEntry } from "@internal/docs-content/headings";
+import type { TocEntry } from "@internal/docs-content/manifest";
 import { ArrowUpIcon, ChevronDownIcon, PencilIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";

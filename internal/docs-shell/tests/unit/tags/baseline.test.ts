@@ -5,10 +5,12 @@ function facts(overrides: Partial<PackageFacts> & Pick<PackageFacts, "id">): Pac
   return {
     dependencies: [],
     description: "A package.",
+    exports: [],
     group: "Tooling",
     install: `pnpm add @codefast/${overrides.id}`,
     license: "MIT",
     node: ">=24.15.0",
+    palettes: [],
     peers: [],
     release: { breaking: false },
     version: "0.4.0",

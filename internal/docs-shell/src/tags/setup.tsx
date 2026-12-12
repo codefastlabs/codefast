@@ -1,0 +1,59 @@
+import type { JSX, ReactNode } from "react";
+
+import { CODE_FRAME_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { ScrollRegion } from "#components/scroll-region";
+import { defaultPalette, pascalName } from "#package-facts";
+import { ownPackageFacts, siteEntry } from "#site-config";
+import { useSite } from "#site-context";
+
+/**
+ * The component the second step imports, when the package exports it.
+ */
+const FIRST_COMPONENT = "button";
+
+function Step({ children, label }: { readonly children: ReactNode; readonly label: string }): JSX.Element {
+  return (
+    <li className="flex min-w-0 flex-col gap-2">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <figure className={`m-0 ${CODE_FRAME_CLASS}`}>
+        <ScrollRegion as="pre" aria-label="Code, scrollable" className={CODE_PRE_CLASS}>
+          <code>{children}</code>
+        </ScrollRegion>
+      </figure>
+    </li>
+  );
+}
+
+/**
+ * The two steps after installing a styled package: import Tailwind, a theme and the preset in that order, then import
+ * a component; nothing for a package that ships no themes.
+ *
+ * @remarks
+ * The theme and the component are ones the package's `package.json` and `src/css/themes/` show it ships.
+ */
+export function Setup(): JSX.Element | null {
+  const { config } = useSite();
+  const own = ownPackageFacts(config.id);
+  const packageName = siteEntry(config.id).packageName;
+  const palette = defaultPalette(own?.palettes ?? []);
+
+  if (own === undefined || packageName === undefined || palette === undefined) {
+    return null;
+  }
+
+  const component = own.exports.includes(`./${FIRST_COMPONENT}`) ? FIRST_COMPONENT : undefined;
+  const styles = [
+    `@import "tailwindcss";`,
+    `@import "${packageName}/css/themes/${palette.id}.css";`,
+    `@import "${packageName}/css/preset.css";`,
+  ].join("\n");
+
+  return (
+    <ol className="not-prose m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0">
+      <Step label="1 · Import the styles, in this order">{styles}</Step>
+      {component === undefined ? null : (
+        <Step label="2 · Import a component">{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>
+      )}
+    </ol>
+  );
+}

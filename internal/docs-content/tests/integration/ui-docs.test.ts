@@ -45,7 +45,7 @@ describe("packages/ui/docs", () => {
         url: undefined,
       },
     ]);
-    expect([...collection.demoNames].toSorted()).toEqual(["button-demo", "confirm-delete-demo"]);
+    expect([...collection.demoNames].toSorted()).toEqual(["confirm-delete-demo", "specimen"]);
   });
 
   it("passes the guard on every page", async () => {
@@ -57,7 +57,8 @@ describe("packages/ui/docs", () => {
         .use(remarkMdx)
         .use(remarkDocsGuard, {
           demoNames: collection.demoNames,
-          pageUrls: new Set(collection.pages.map((page) => page.url)),
+          // The site serves the API overview from docs/api.json, beside these pages.
+          pageUrls: new Set([...collection.pages.map((page) => page.url), "/api"]),
         });
       const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
 
@@ -89,12 +90,13 @@ describe("packages/ui/docs", () => {
     expect(markdown).not.toContain("---\ntitle:");
   });
 
-  it("serializes the home page's install command and feature grid", () => {
+  it("serializes the home page's actions, install command and reference link", () => {
     const page = collection.pages[0];
     const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
 
     expect(markdown).toContain("```bash\npnpm add @codefast/ui\n```");
-    expect(markdown).toMatch(/^- \*\*[^*]+\*\* — /m);
+    expect(markdown).toContain("[Browse components](/api)");
+    expect(markdown).toContain("[API reference](/api) — ");
     expect(markdown.replaceAll(/```[\s\S]*?```/g, "")).not.toMatch(/<[A-Z]\w+/);
   });
 

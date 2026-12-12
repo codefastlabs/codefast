@@ -1,4 +1,4 @@
-import type { TocEntry } from "@internal/docs-content/headings";
+import type { TocEntry } from "@internal/docs-content/manifest";
 import type { JSX, ReactNode } from "react";
 
 import type { DocsBreadcrumbProps } from "#components/docs-breadcrumb";

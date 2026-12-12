@@ -15,8 +15,9 @@ import * as z from "zod";
 import { readFrontmatter } from "#frontmatter";
 import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
-import type { TocEntry } from "#headings";
 import { stringProp } from "#literal-props";
+import type { NavNode, TocEntry } from "#manifest";
+import { DEMO_TAGS, isTagName } from "#vocabulary";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
@@ -61,32 +62,6 @@ export interface DocPage {
   /** The page's URL path on its site. */
   readonly url: string;
 }
-
-/**
- * A page in the nav tree.
- */
-export interface NavPage {
-  readonly title: string;
-  readonly type: "page";
-  readonly url: string;
-}
-
-/**
- * A folder in the nav tree; `url` is set when the folder has an `index.mdx`.
- */
-export interface NavFolder {
-  readonly children: ReadonlyArray<NavNode>;
-  readonly description?: string | undefined;
-  readonly name: string;
-  readonly title: string;
-  readonly type: "folder";
-  readonly url?: string | undefined;
-}
-
-/**
- * A node of the nav tree.
- */
-export type NavNode = NavFolder | NavPage;
 
 /**
  * What a site needs to know about its package's docs without compiling a page.
@@ -236,7 +211,7 @@ export function readPage(docsDir: string, file: string, section: ReadonlyArray<s
   visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
     const name = stringProp(element, "name");
 
-    if (name !== undefined && (element.name === "ComponentPreview" || element.name === "ComponentSource")) {
+    if (name !== undefined && isTagName(element.name) && DEMO_TAGS.includes(element.name)) {
       demos.add(name);
     }
   });

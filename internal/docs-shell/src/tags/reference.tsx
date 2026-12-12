@@ -5,10 +5,8 @@ import type { JSX } from "react";
 
 import { CAPTION_CODE_CLASS } from "#code-styles";
 import { OnGithub } from "#components/on-github";
-import { floorOf, nodeFloor, peerFloor } from "#package-facts";
-import type { PackageId } from "#package-ids";
-import { PACKAGE_IDS } from "#package-ids";
-import { allPackageFacts, siteEntry } from "#site-config";
+import { floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
+import { allPackageFacts, ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
 /**
@@ -50,21 +48,20 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
   );
 }
 
-function isPackageId(id: string): id is PackageId {
-  return (PACKAGE_IDS as ReadonlyArray<string>).includes(id);
-}
-
 /**
- * The floors a reader needs to install the site's package: its `engines.node`, and the TypeScript every package is
- * built and checked with, from the `typescript` peer the tooling packages declare.
+ * What a reader needs beside the site's package: the peers it takes (React by its floor, another package by name), its
+ * `engines.node`, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
+ * packages declare.
  */
 export function Requirements(): JSX.Element | null {
   const { config } = useSite();
   const packages = allPackageFacts();
-  const own = isPackageId(config.id) ? packages.find((facts) => facts.id === config.id) : undefined;
+  const own = ownPackageFacts(config.id);
   const node = own === undefined ? nodeFloor(packages) : floorOf(own.node);
   const typescript = peerFloor(packages, "typescript");
+  const peers = own === undefined ? [] : peerNames(own.peers).filter((name) => name !== "typescript");
   const parts = [
+    ...(peers.length === 0 ? [] : [`${listOf(peers)} as ${peers.length === 1 ? "a peer" : "peers"}`]),
     ...(node === undefined ? [] : [`Node.js ${node} or later`]),
     ...(typescript === undefined ? [] : [`TypeScript ${typescript} or later`]),
   ];

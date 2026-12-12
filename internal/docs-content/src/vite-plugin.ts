@@ -16,6 +16,7 @@ import { EXAMPLE_SOURCE_LANG, remarkExampleSources } from "#example-sources";
 import { remarkDocsGuard } from "#guard";
 import { remarkHeadingIds } from "#headings";
 import { pageToMarkdown } from "#markdown";
+import type { PageToMarkdownOptions } from "#markdown";
 import { remarkPageExports } from "#page-exports";
 import { buildSearchRecords } from "#search";
 
@@ -50,6 +51,10 @@ export interface DocsContentOptions {
   readonly docsDir: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
+  readonly generatedPages?: ReadonlyArray<string> | undefined;
+  /** What the Markdown twin of an `<InstallCommand>` installs: {@link PageToMarkdownOptions.installPackages}. */
+  readonly installPackages?: PageToMarkdownOptions["installPackages"];
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
@@ -83,6 +88,10 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
     for (const page of next.pages) {
       pageUrls.add(page.url);
+    }
+
+    for (const url of options.generatedPages ?? []) {
+      pageUrls.add(url);
     }
 
     return next;
@@ -165,7 +174,12 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
         const markdown = Object.fromEntries(
           collection.pages.map((page) => [
             page.slug,
-            pageToMarkdown(page, { demosDir, examplesDir, pages: collection.pages }),
+            pageToMarkdown(page, {
+              demosDir,
+              examplesDir,
+              installPackages: options.installPackages,
+              pages: collection.pages,
+            }),
           ]),
         );
 

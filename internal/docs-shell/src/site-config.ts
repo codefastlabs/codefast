@@ -1,5 +1,6 @@
 import { packages } from "virtual:docs-shell/packages";
 
+import { installPackages } from "#package-facts";
 import type { PackageId, PackageMetadata } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
 import type { SiteId } from "#site-origin";
@@ -136,17 +137,11 @@ export interface PackageFacts extends PackageMetadata {
   readonly install: string;
 }
 
-/** Peers every React project already has, so an install command never lists them. */
-const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
-
 /**
- * The command that installs a package: a dev dependency alone, since its peers are the project's own; anything else
- * with its required peers, apart from React's.
+ * The command that installs a package with {@link installPackages}'s peers; `-D` for a dev dependency.
  */
 export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "peers">, dev: boolean): string {
-  const peers = dev ? [] : metadata.peers.filter((peer) => !peer.optional && !HOST_PEER.test(peer.name));
-
-  return ["pnpm add", ...(dev ? ["-D"] : []), `@codefast/${id}`, ...peers.map((peer) => peer.name)].join(" ");
+  return ["pnpm add", ...(dev ? ["-D"] : []), ...installPackages(`@codefast/${id}`, metadata.peers, dev)].join(" ");
 }
 
 function metadataOf(id: PackageId): PackageMetadata {
@@ -174,6 +169,13 @@ export function packageFacts(id: PackageId): PackageFacts {
  */
 export function allPackageFacts(): ReadonlyArray<PackageFacts> {
   return PACKAGE_IDS.map(packageFacts);
+}
+
+/**
+ * The facts of the package a site documents; `undefined` on the hub.
+ */
+export function ownPackageFacts(id: SiteId): PackageFacts | undefined {
+  return id === "hub" ? undefined : packageFacts(id);
 }
 
 function packageEntry(id: PackageId): SiteEntry {

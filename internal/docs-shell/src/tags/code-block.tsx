@@ -3,6 +3,7 @@ import type { ComponentProps, Context, JSX, ReactNode } from "react";
 import { createContext, isValidElement, use, useState } from "react";
 
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { ScrollRegion } from "#components/scroll-region";
 import { CopyButton } from "#tags/copy-button";
 
 /**
@@ -64,19 +65,18 @@ export function Pre({ children, className, ...props }: ComponentProps<"pre">): J
   const header = use(CodeBlockHeaderContext);
   const bare = use(BareCodeContext);
   const pre = (
-    <pre
+    <ScrollRegion
+      as="pre"
       aria-label="Code, scrollable"
       className={cn(
         CODE_PRE_CLASS,
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         className,
       )}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-      tabIndex={0}
       {...props}
     >
       {children}
-    </pre>
+    </ScrollRegion>
   );
 
   if (bare) {

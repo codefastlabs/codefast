@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { collectDocs, DEMOS_FOLDER } from "@internal/docs-content/collect";
 import { buildLlmsTxt, pageToMarkdown } from "@internal/docs-content/markdown";
+import type { PageToMarkdownOptions } from "@internal/docs-content/markdown";
 import { markdownPath } from "@internal/docs-content/paths";
 import * as pagefind from "pagefind";
 import type { Plugin } from "vite";
@@ -18,6 +19,8 @@ import { resolveSiteOrigin } from "#site-origin";
 export interface SiteOutputOptions {
   /** The site's authored docs folder. */
   readonly docsDir: string;
+  /** What the `.md` twin of an `<InstallCommand>` installs. */
+  readonly installPackages?: PageToMarkdownOptions["installPackages"];
   /** The folder the prerendered pages are in: the client environment's `build.outDir`. */
   readonly outputDir: string;
   /** Every URL path the site prerendered, for the sitemap. */
@@ -59,7 +62,10 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
     const file = path.join(outputDir, markdownPath(page.slug));
 
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, pageToMarkdown(page, { demosDir, examplesDir, pages }));
+    writeFileSync(
+      file,
+      pageToMarkdown(page, { demosDir, examplesDir, installPackages: options.installPackages, pages }),
+    );
   }
 
   writeFileSync(
@@ -112,6 +118,8 @@ async function writeSearchIndex(outputDir: string): Promise<number> {
  */
 export interface DocsSiteOutputOptions {
   readonly docsDir: string;
+  /** What the `.md` twin of an `<InstallCommand>` installs. */
+  readonly installPackages?: PageToMarkdownOptions["installPackages"];
   /** The plan Start prerendered from, whose pages must all have been written. */
   readonly prerender: DocsPrerender;
   readonly site: SiteId;
@@ -149,6 +157,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
         const siteUrl = resolveSiteOrigin(options.site, builder.config.env);
         const report = await writeSiteOutput({
           docsDir: options.docsDir,
+          installPackages: options.installPackages,
           outputDir,
           paths: options.prerender.paths,
           siteUrl,

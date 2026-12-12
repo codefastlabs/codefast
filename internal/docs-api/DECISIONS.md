@@ -50,7 +50,8 @@ the build until the outline places it.
 
 ## Large interfaces show a collapsed signature
 
-**Status:** Accepted
+**Status:** Accepted; which members the table lists is superseded by
+[The member table lists what the package declares](#the-member-table-lists-what-the-package-declares)
 
 **Context.** An interface with many members repeats its member table in its signature block, which then pushes the table
 below the fold.
@@ -59,3 +60,16 @@ below the fold.
 table lists every member, own members first, then inherited ones with the interface that declares them.
 
 **Consequences.** The full declaration of a large interface is one click away, on GitHub, through the source link.
+
+## The member table lists what the package declares
+
+**Status:** Accepted
+
+**Context.** A component's props interface extends React's, so listing every inherited member put hundreds of DOM
+attributes and event handlers in its table, above nothing the package wrote about them.
+
+**Decision.** The member table lists a member only when its declaration is in the package's `dist/`. A member a
+dependency declares is left to the type the signature names in its `extends` clause.
+
+**Consequences.** A table shows what the package adds or overrides; `extends ComponentProps<"button">` in the signature
+stands for the rest. An interface whose members all come from a dependency has an empty table.

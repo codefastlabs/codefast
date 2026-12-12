@@ -11,6 +11,19 @@ import type { TrackedPromise } from "#page-loader";
 export const API_PATH = "/api";
 
 /**
+ * The API category that holds what a package exports beside its components: the home page's building-blocks section
+ * links it, so the category cards leave it out.
+ */
+export const BUILDING_BLOCKS_CATEGORY = "Building blocks";
+
+/**
+ * The id the API overview gives a category's group, so a page links it as `/api#<id>`.
+ */
+export function apiCategoryId(title: string): string {
+  return title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
+}
+
+/**
  * What an API page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
  */
 export interface ApiPageData {

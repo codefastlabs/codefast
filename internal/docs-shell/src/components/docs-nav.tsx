@@ -1,4 +1,4 @@
-import type { NavFolder, NavNode } from "@internal/docs-content/collect";
+import type { NavFolder, NavNode } from "@internal/docs-content/manifest";
 import { Link, useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
