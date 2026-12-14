@@ -237,7 +237,7 @@ class SymbolReader {
       for (const handle of property.declarations) {
         const node = handle.resolve(this.#project);
 
-        if (node === undefined) {
+        if (node === undefined || !this.#declaresHere(node)) {
           continue;
         }
 
@@ -267,6 +267,16 @@ class SymbolReader {
     }
 
     return [...own, ...inherited];
+  }
+
+  /**
+   * Whether the package's own declarations hold the node, so a member a dependency declares, such as every DOM
+   * attribute a component inherits from React, stays with its type in the signature instead of the member table.
+   */
+  #declaresHere(node: Node): boolean {
+    const relative = path.relative(this.#declarationRoot, node.getSourceFile().fileName);
+
+    return !relative.startsWith("..") && !path.isAbsolute(relative);
   }
 
   #sourceOf(statement: Node): ApiSymbol["source"] {

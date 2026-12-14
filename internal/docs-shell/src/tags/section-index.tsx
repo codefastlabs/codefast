@@ -1,4 +1,4 @@
-import type { NavFolder, NavNode } from "@internal/docs-content/collect";
+import type { NavFolder, NavNode } from "@internal/docs-content/manifest";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";

@@ -260,7 +260,8 @@ have no Markdown form, so `llms.txt` and "Copy page" carry the sections' heading
 
 ## Deviations from the hub and di home boards
 
-**Status:** Accepted
+**Status:** Accepted; the "Requirements" and "ui home" items are superseded by
+[The ui home follows its board from package facts](#the-ui-home-follows-its-board-from-package-facts)
 
 **Context.** Comparing the hub, brand and di home pages with their boards found differences where the board carries
 hand-kept text or facts no source in the repository holds.
@@ -307,3 +308,58 @@ origin comes from the same rule and the same Vite env as the links between sites
 **Consequences.** Changing Nitro's preset moves these files with the pages. A preview origin is set once, with
 `VITE_SITE_URL_<ID>`. Files written after Nitro's build are served by Vercel's static routing; Nitro's node-server
 preset does not serve them.
+
+## The ui home follows its board from package facts
+
+**Status:** Accepted
+
+**Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
+after the install, what the components are built from and the component categories; the "UiGallery" board draws the
+Components tab those categories open. The ui home was a hero with one button demo, which supersedes the "ui home" item
+of the [hub and di home board deviations](#deviations-from-the-hub-and-di-home-boards).
+
+**Decision.** The ui home draws the board's numbers from package facts, never from its own text.
+
+- **Facts in the page.** A page names a build-time fact as `{{name}}` in its frontmatter or a tag's string attribute;
+  the site computes `components` from `docs/api.json` and `palettes` from `src/css/themes/*.css`, and a name it does not
+  compute fails the build. The Markdown twin and `llms.txt` carry the filled-in text.
+- **Specimen.** It renders a demo with the palettes read from the themes (each theme's `--primary`,
+  `--primary-foreground` and `--ring` in light and dark) and a direction switch. A palette re-colors the whole page
+  through those tokens on `<body>`, and `Setup` imports the picked theme; leaving the page restores the site's theme.
+  The heading counts the components the demo module lists in `shows` against `{{components}}` ("Six of 68").
+- **Building blocks.** `BuildingBlocks` counts and names the hooks, variants and primitives from `package.json#exports`;
+  the page picks the hooks it names (the rest counted, "and four more") and orders the primitives, and a name the
+  package does not export fails the build. The package's note is the tag's children.
+- **Categories.** `ApiCategories` draws a card per component category of `docs/api.json`, leaving out the building
+  blocks, with the examples the page picks; a category or page the outline lacks fails the build. The board's Navigation
+  example "Sidebar" is "Pagination", because the outline puts Sidebar in Layout.
+- **Requirements** add the browser floor from [SUPPORT.md](../../SUPPORT.md#browsers) on every package home, the di
+  hero's included; a test keeps the two equal.
+- **On GitHub** links a record the release tag lacks, such as a `DECISIONS.md` added after it, at `main`: the release
+  metadata lists the package folder's entries at its tag with `git ls-tree`.
+
+The Components tab is a placeholder the owner accepted on 2026-12-14. `/components` and `/components/<category>` have
+the board's category rail, filter, first six cards with "Show all" and empty state, from `docs/api.json`; a card's
+thumbnail names the import path and the card opens the component's API page, because no component has a demo or a page
+of its own yet. `BUILDING_BLOCKS_CATEGORY`, the gallery path and the category ids live in `component-catalog`.
+
+**Consequences.** A new component, hook, variant or theme changes the home and the gallery with no edit to a page, and a
+renamed export fails the build instead of leaving a stale pick. Component pages and demo thumbnails, per the "UiDetail"
+board, replace the placeholder's cards in a later change, which removes the placeholder paragraph above. The data tags
+have no Markdown form beyond their children and a link to the gallery, as for the other data tags.
+
+## Each page frame renders its own main landmark
+
+**Status:** Accepted
+
+**Context.** The document wrapped every page in one `<main id="main">`, so the docs sidebar and the gallery's category
+rail sat inside it, while the boards place that navigation beside `<main>`. "Skip to content" then landed before the
+navigation it should skip.
+
+**Decision.** The document renders no landmark around the page. Each frame renders `PageMain`, the page's
+`<main id="main">`, around its content alone: `HomePage`, `StandalonePage` and `NotFoundPage` around the whole page,
+`DocsLayout` and the component gallery beside their sidebar or rail. "Skip to content" and "Back to top" link to
+`MAIN_ID`.
+
+**Consequences.** A new page frame must render `PageMain` once, around its content and not its navigation; a route that
+renders neither a frame nor `PageMain` has no main landmark.

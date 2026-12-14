@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { apiHref } from "#api-anchors";
 import { CODE_FRAME_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { ScrollRegion } from "#components/scroll-region";
 
 /**
  * One run of comment text: plain, `code`, or a `{@link}` to an export's heading or to another site.
@@ -58,15 +59,14 @@ export function ApiBlocks({
             ))}
           </p>
         ) : (
-          <pre
+          <ScrollRegion
+            as="pre"
             key={index}
             aria-label="Example code, scrollable"
             className={`${CODE_FRAME_CLASS} ${CODE_PRE_CLASS}`}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-            tabIndex={0}
           >
             <code>{block.code}</code>
-          </pre>
+          </ScrollRegion>
         ),
       )}
     </>

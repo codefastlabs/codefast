@@ -12,11 +12,14 @@ import { visit } from "unist-util-visit";
 import { VFile } from "vfile";
 import * as z from "zod";
 
+import { applyFacts } from "#facts";
+import type { DocsFacts } from "#facts";
 import { readFrontmatter } from "#frontmatter";
 import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
-import type { TocEntry } from "#headings";
 import { stringProp } from "#literal-props";
+import type { NavNode, TocEntry } from "#manifest";
+import { DEMO_TAGS, isTagName } from "#vocabulary";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
@@ -63,32 +66,6 @@ export interface DocPage {
 }
 
 /**
- * A page in the nav tree.
- */
-export interface NavPage {
-  readonly title: string;
-  readonly type: "page";
-  readonly url: string;
-}
-
-/**
- * A folder in the nav tree; `url` is set when the folder has an `index.mdx`.
- */
-export interface NavFolder {
-  readonly children: ReadonlyArray<NavNode>;
-  readonly description?: string | undefined;
-  readonly name: string;
-  readonly title: string;
-  readonly type: "folder";
-  readonly url?: string | undefined;
-}
-
-/**
- * A node of the nav tree.
- */
-export type NavNode = NavFolder | NavPage;
-
-/**
  * What a site needs to know about its package's docs without compiling a page.
  */
 export interface DocsCollection {
@@ -103,6 +80,8 @@ export interface DocsCollection {
 export interface CollectDocsOptions {
   /** Absolute path of a package's `docs/` folder. */
   readonly docsDir: string;
+  /** The `{{name}}` values a page's frontmatter and tag props may name: {@link DocsFacts}. */
+  readonly facts?: DocsFacts | undefined;
 }
 
 /**
@@ -113,8 +92,9 @@ export interface CollectDocsOptions {
  */
 export function collectDocs(options: CollectDocsOptions): DocsCollection {
   const { docsDir } = options;
+  const facts = options.facts ?? {};
   const pages: Array<DocPage> = [];
-  const tree = readFolder(docsDir, docsDir, [], pages);
+  const tree = readFolder(docsDir, docsDir, [], pages, facts);
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const demoNames = new Set(
     existsSync(demosDir)
@@ -132,6 +112,7 @@ function readFolder(
   folder: string,
   section: ReadonlyArray<string>,
   pages: Array<DocPage>,
+  facts: DocsFacts,
 ): Array<NavNode> {
   const meta = readFolderMeta(docsDir, folder);
   const entries = readdirSync(folder, { withFileTypes: true });
@@ -165,7 +146,7 @@ function readFolder(
 
   for (const name of meta.pages) {
     if (pageNames.has(name)) {
-      const page = readPage(docsDir, path.join(folder, `${name}.mdx`), section);
+      const page = readPage(docsDir, path.join(folder, `${name}.mdx`), section, facts);
 
       pages.push(page);
       nodes.push({ title: page.frontmatter.title, type: "page", url: page.url });
@@ -178,14 +159,14 @@ function readFolder(
       }
 
       const indexFile = path.join(child, "index.mdx");
-      const index = existsSync(indexFile) ? readPage(docsDir, indexFile, section) : undefined;
+      const index = existsSync(indexFile) ? readPage(docsDir, indexFile, section, facts) : undefined;
 
       if (index) {
         pages.push(index);
       }
 
       nodes.push({
-        children: readFolder(docsDir, child, [...section, childMeta.title], pages),
+        children: readFolder(docsDir, child, [...section, childMeta.title], pages, facts),
         description: childMeta.description,
         name,
         title: childMeta.title,
@@ -198,7 +179,7 @@ function readFolder(
   }
 
   if (folder === docsDir && pageNames.has("index")) {
-    pages.unshift(readPage(docsDir, path.join(folder, "index.mdx"), section));
+    pages.unshift(readPage(docsDir, path.join(folder, "index.mdx"), section, facts));
   }
 
   return nodes;
@@ -224,9 +205,16 @@ function readFolderMeta(docsDir: string, folder: string): FolderMeta {
 /**
  * Parses one page's frontmatter and headings, failing with the page's position on invalid frontmatter.
  */
-export function readPage(docsDir: string, file: string, section: ReadonlyArray<string>): DocPage {
+export function readPage(
+  docsDir: string,
+  file: string,
+  section: ReadonlyArray<string>,
+  facts: DocsFacts = {},
+): DocPage {
   const vfile = new VFile({ path: file, value: readFileSync(file, "utf8") });
   const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(vfile);
+
+  applyFacts(tree, vfile, facts);
   const frontmatter = readFrontmatter(tree, vfile);
   const sourcePath = path.relative(docsDir, file).split(path.sep).join("/").slice(0, -".mdx".length);
   const slug = sourcePath === "index" ? "" : sourcePath.replace(/\/index$/, "");
@@ -236,7 +224,7 @@ export function readPage(docsDir: string, file: string, section: ReadonlyArray<s
   visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
     const name = stringProp(element, "name");
 
-    if (name !== undefined && (element.name === "ComponentPreview" || element.name === "ComponentSource")) {
+    if (name !== undefined && isTagName(element.name) && DEMO_TAGS.includes(element.name)) {
       demos.add(name);
     }
   });

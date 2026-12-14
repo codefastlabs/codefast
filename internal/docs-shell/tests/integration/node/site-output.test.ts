@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { writeSiteOutput } from "#node/site-output";
+import { siteFacts } from "#node/site-sources";
 
 const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../../packages/ui/docs");
 
@@ -39,12 +40,14 @@ describe("writeSiteOutput", () => {
 
       const report = await writeSiteOutput({
         docsDir,
+        facts: siteFacts(docsDir),
         outputDir,
         paths: ["/", "/guides/how-to/confirm-a-destructive-action"],
         siteUrl: "https://ui.codefastlabs.com/",
       });
 
       expect(report.searchRecords).toBe(2);
+      expect(readFileSync(path.join(outputDir, "index.md"), "utf8")).toMatch(/^# \d+ components on Radix/);
       expect(readFileSync(path.join(outputDir, "guides/how-to/confirm-a-destructive-action.md"), "utf8")).toMatch(
         /^# Confirm a destructive action\n/,
       );

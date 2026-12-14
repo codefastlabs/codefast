@@ -6,6 +6,7 @@ import { Children, use, useState } from "react";
 
 import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { ScrollRegion } from "#components/scroll-region";
 import { githubBlobUrl } from "#github";
 import { HeroContext } from "#home-context";
 import { siteEntry } from "#site-config";
@@ -59,12 +60,7 @@ function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
   const lines = output.split("\n");
 
   return (
-    <pre
-      aria-label="Captured output, scrollable"
-      className={CODE_PRE_CLASS}
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-      tabIndex={0}
-    >
+    <ScrollRegion as="pre" aria-label="Captured output, scrollable" className={CODE_PRE_CLASS}>
       <code>
         {lines.map((line, index) => (
           <span key={index} className="block min-h-6">
@@ -72,7 +68,7 @@ function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
           </span>
         ))}
       </code>
-    </pre>
+    </ScrollRegion>
   );
 }
 
@@ -239,14 +235,9 @@ export function Example({ children, files, name, output, path, readme, region }:
   return (
     <div className="not-prose flex flex-col gap-5">
       <CodeBlock className="my-0" code={run} label="shell">
-        <pre
-          aria-label="Run command, scrollable"
-          className={CODE_PRE_CLASS}
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable by keyboard
-          tabIndex={0}
-        >
+        <ScrollRegion as="pre" aria-label="Run command, scrollable" className={CODE_PRE_CLASS}>
           <code>{run}</code>
-        </pre>
+        </ScrollRegion>
       </CodeBlock>
       <figure className={CODE_FRAME_CLASS} data-slot="example">
         <Tabs

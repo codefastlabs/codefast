@@ -1,4 +1,4 @@
-import type { NavFolder } from "@internal/docs-content/collect";
+import type { NavFolder } from "@internal/docs-content/manifest";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 
 import { sectionGroups } from "#tags/section-index";

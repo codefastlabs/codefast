@@ -10,6 +10,7 @@ export default defineConfig(({ command }) =>
   docsSiteConfig({
     command,
     docsDir: path.resolve(appDir, "../../packages/ui/docs"),
+    gallery: true,
     repoRoot: path.resolve(appDir, "../.."),
     site: "ui",
   }),

@@ -13,6 +13,8 @@ import { VFile } from "vfile";
 import type { DocPage } from "#collect";
 import { readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, readExample } from "#example-sources";
+import { applyFacts } from "#facts";
+import type { DocsFacts } from "#facts";
 import { readFrontmatter } from "#frontmatter";
 import { literalProps } from "#literal-props";
 import { markdownPath } from "#paths";
@@ -27,6 +29,13 @@ export interface PageToMarkdownOptions {
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /** The `{{name}}` values the page's frontmatter and tag props may name: {@link DocsFacts}. */
+  readonly facts?: DocsFacts | undefined;
+  /**
+   * The packages an `<InstallCommand>` adds for its `package`, with the peers the site installs it with; the package
+   * alone without this.
+   */
+  readonly installPackages?: ((packageName: string, dev: boolean) => ReadonlyArray<string>) | undefined;
   /** Every page of the site, for a `<SectionIndex>`. */
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
 }
@@ -50,7 +59,9 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
  */
 const handlers = {
   Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+  ApiCategories: () => [paragraph([link("/components", [text("Components, by category")])])],
   Baseline: () => [],
+  BuildingBlocks: (element) => element.children,
   Callout: (element, { props }) => [
     {
       children: [
@@ -119,14 +130,19 @@ const handlers = {
     ),
   ],
   Hero: (element) => element.children,
-  InstallCommand: (_element, { props }) => [
-    {
-      lang: "bash",
-      meta: null,
-      type: "code",
-      value: `pnpm add ${props.dev === true ? "-D " : ""}${String(props.package)}`,
-    },
-  ],
+  InstallCommand: (_element, { installPackages, props }) => {
+    const dev = props.dev === true;
+    const packageName = String(props.package);
+
+    return [
+      {
+        lang: "bash",
+        meta: null,
+        type: "code",
+        value: `pnpm add ${dev ? "-D " : ""}${(installPackages?.(packageName, dev) ?? [packageName]).join(" ")}`,
+      },
+    ];
+  },
   LatestRelease: () => [],
   MarkColors: () => [],
   MarkSpecimen: () => [],
@@ -195,6 +211,8 @@ const handlers = {
 
     return [list];
   },
+  Setup: () => [],
+  Specimen: () => [],
   Steps: (element) => element.children,
   ThemeToken: () => {
     throw new Error("<ThemeToken> is serialized by its <ThemeTokens>");
@@ -223,6 +241,9 @@ const handlers = {
 export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
   const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
   const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(file);
+
+  applyFacts(tree, file, options.facts ?? {});
+
   const frontmatter = readFrontmatter(tree, file);
   const body = transform(tree.children, { ...options, pageUrl: page.url });
   const document: Root = {

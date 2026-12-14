@@ -19,6 +19,8 @@ export const siteConfig: SiteConfig = {
   tabs: [
     { label: "Overview", url: "/" },
     { label: "Guides", section: "/guides", url: "/guides/how-to/confirm-a-destructive-action" },
+    { label: "Components", section: "/components", url: "/components" },
+    { label: "API", section: "/api", url: "/api" },
   ],
   version: packageJson.version,
 };

@@ -22,10 +22,17 @@ describe("NotFoundPage", () => {
     );
   });
 
+  it("puts the whole page in the main landmark", () => {
+    expect(screen.getByRole("main").getAttribute("id")).toBe("main");
+    expect(within(screen.getByRole("main")).getByRole("heading", { level: 1 })).toBeDefined();
+  });
+
   it("says which docs have no page and offers the overview and this site's search", () => {
     expect(screen.getByText("The ui docs have no page here. Search them, or start from the overview.")).toBeDefined();
     expect(screen.getByRole("link", { name: "Go to the overview" }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("button", { name: /^Search ui docs/ }).getAttribute("aria-keyshortcuts")).toBe("Control+K");
+    expect(screen.getByRole("button", { name: /^Search components/ }).getAttribute("aria-keyshortcuts")).toBe(
+      "Control+K",
+    );
   });
 
   it("links every other package by short name", () => {

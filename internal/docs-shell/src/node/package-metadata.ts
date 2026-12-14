@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Plugin } from "vite";
@@ -7,7 +7,7 @@ import type { Plugin } from "vite";
 // Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
 // so a value import here would resolve to this package's dist/ and fail before it is built
 // (tests/unit/vitest-config.test.ts fails on one).
-import type { PackageId, PackageMetadata, PackageRelease } from "#package-ids";
+import type { PackageId, PackageMetadata, PackagePeer, PackageRelease, Palette, PaletteColors } from "#package-ids";
 
 /**
  * The module the shell imports each package's description and version from.
@@ -30,6 +30,99 @@ function stringRecord(value: unknown): Record<string, string> {
   return Object.fromEntries(
     Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
   );
+}
+
+function themesDir(repoRoot: string, id: PackageId): string {
+  return path.join(packageDir(repoRoot, id), "src", "css", "themes");
+}
+
+/**
+ * The CSS without its `/* … *\/` comments; an unclosed comment runs to the end.
+ */
+function withoutComments(css: string): string {
+  let source = "";
+  let from = 0;
+
+  // One pass with indexOf: a lazy `/\*[\s\S]*?\*\//` backtracks polynomially on many unclosed `/*`.
+  while (from < css.length) {
+    const open = css.indexOf("/*", from);
+
+    if (open === -1) {
+      return source + css.slice(from);
+    }
+
+    source += css.slice(from, open);
+
+    const close = css.indexOf("*/", open + 2);
+
+    if (close === -1) {
+      return source;
+    }
+
+    from = close + 2;
+  }
+
+  return source;
+}
+
+/**
+ * The custom properties of a theme's top-level `selector {` rule: one that opens a line, so `:root.dark {` or
+ * `html:root {` is not taken for `:root {`, with comments dropped first, so a commented-out declaration or a note inside
+ * one is never read as a value.
+ */
+function declarationsOf(css: string, selector: string): Map<string, string> {
+  const source = withoutComments(css);
+  const opening = new RegExp(`^${RegExp.escape(selector)} \\{`, "m").exec(source);
+  const start = opening?.index ?? -1;
+  const end = start === -1 ? -1 : source.indexOf("}", start);
+  const block = start === -1 || end === -1 ? "" : source.slice(start, end);
+
+  return new Map(
+    [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match): [string, string] => [
+      match[1] ?? "",
+      (match[2] ?? "").trim(),
+    ]),
+  );
+}
+
+function paletteColors(tokens: ReadonlyMap<string, string>, fallback?: PaletteColors): PaletteColors | undefined {
+  const primary = tokens.get("--primary") ?? fallback?.primary;
+  const primaryForeground = tokens.get("--primary-foreground") ?? fallback?.primaryForeground;
+  const ring = tokens.get("--ring") ?? fallback?.ring;
+
+  return primary === undefined || primaryForeground === undefined || ring === undefined
+    ? undefined
+    : { primary, primaryForeground, ring };
+}
+
+/**
+ * Reads a theme file's hue tokens: `--primary`, `--primary-foreground` and `--ring` from its `:root` block for light,
+ * and its `.dark` block for dark, where a token the dark block omits keeps its light value. Both are top-level rules
+ * whose selector opens a line, as every theme under `src/css/themes/` writes them.
+ *
+ * @throws Error naming the theme when its `:root` block lacks one of the three tokens.
+ */
+export function readPalette(id: string, css: string): Palette {
+  const light = paletteColors(declarationsOf(css, ":root"));
+
+  if (light === undefined) {
+    throw new Error(`theme "${id}": :root needs --primary, --primary-foreground and --ring`);
+  }
+
+  return { dark: paletteColors(declarationsOf(css, ".dark"), light) ?? light, id, light };
+}
+
+function readPalettes(repoRoot: string, id: PackageId): Array<Palette> {
+  const dir = themesDir(repoRoot, id);
+
+  if (!existsSync(dir)) {
+    return [];
+  }
+
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".css"))
+    .toSorted()
+    .map((file) => readPalette(file.slice(0, -".css".length), readFileSync(path.join(dir, file), "utf8")));
 }
 
 /**
@@ -66,11 +159,66 @@ function tagDate(repoRoot: string, tag: string): string | undefined {
   }
 }
 
+/**
+ * The package folder's own entries at a release tag, as repository paths, or `undefined` when the tag is not in this
+ * clone; a GitHub link to a file the tag lacks must point at `main` instead.
+ */
+function tagPaths(repoRoot: string, tag: string, id: PackageId): Array<string> | undefined {
+  try {
+    const listing = execFileSync("git", ["ls-tree", "--name-only", `refs/tags/${tag}`, `packages/${id}/`], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+
+    return listing.split("\n").filter((line) => line !== "");
+  } catch {
+    return undefined;
+  }
+}
+
 function readRelease(repoRoot: string, id: PackageId, version: string): PackageRelease {
   const changelogFile = path.join(packageDir(repoRoot, id), "CHANGELOG.md");
   const breaking = existsSync(changelogFile) && changelogMarksBreaking(readFileSync(changelogFile, "utf8"), version);
+  const tag = `${SCOPE}${id}@${version}`;
 
-  return { breaking, date: tagDate(repoRoot, `${SCOPE}${id}@${version}`) };
+  return { breaking, date: tagDate(repoRoot, tag), paths: tagPaths(repoRoot, tag, id) };
+}
+
+function readFields(
+  repoRoot: string,
+  id: PackageId,
+): { readonly fields: Record<string, unknown>; readonly file: string } {
+  const file = path.join(packageDir(repoRoot, id), "package.json");
+  const json: unknown = JSON.parse(readFileSync(file, "utf8"));
+
+  return { fields: typeof json === "object" && json !== null ? { ...json } : {}, file };
+}
+
+function peersOf(fields: Readonly<Record<string, unknown>>): Array<PackagePeer> {
+  const meta = fields.peerDependenciesMeta;
+  const peerMeta: Record<string, unknown> = typeof meta === "object" && meta !== null ? { ...meta } : {};
+
+  return Object.entries(stringRecord(fields.peerDependencies)).map(([name, range]) => {
+    const entry = peerMeta[name];
+
+    return {
+      name,
+      optional: typeof entry === "object" && entry !== null && "optional" in entry && entry.optional === true,
+      range,
+    };
+  });
+}
+
+/**
+ * Reads each package's `peerDependencies` alone, by package name (`@codefast/<id>`), for build steps that need no
+ * release facts.
+ */
+export function readPackagePeers(
+  repoRoot: string,
+  ids: ReadonlyArray<PackageId>,
+): ReadonlyMap<string, ReadonlyArray<PackagePeer>> {
+  return new Map(ids.map((id) => [`${SCOPE}${id}`, peersOf(readFields(repoRoot, id).fields)]));
 }
 
 /**
@@ -82,9 +230,7 @@ export function readPackageMetadata(
   ids: ReadonlyArray<PackageId>,
 ): Record<PackageId, PackageMetadata> {
   const entries = ids.map((id): [PackageId, PackageMetadata] => {
-    const file = path.join(packageDir(repoRoot, id), "package.json");
-    const json: unknown = JSON.parse(readFileSync(file, "utf8"));
-    const fields: Record<string, unknown> = typeof json === "object" && json !== null ? { ...json } : {};
+    const { fields, file } = readFields(repoRoot, id);
     const { description, license, version } = fields;
     const node = stringRecord(fields.engines).node;
 
@@ -98,26 +244,25 @@ export function readPackageMetadata(
       throw new Error(`${file}: the docs shell needs a "description", "version", "license" and "engines.node"`);
     }
 
-    const peerMeta: Record<string, unknown> =
-      typeof fields.peerDependenciesMeta === "object" && fields.peerDependenciesMeta !== null
-        ? { ...fields.peerDependenciesMeta }
-        : {};
-    const peers = Object.entries(stringRecord(fields.peerDependencies)).map(([name, range]) => {
-      const meta = peerMeta[name];
-
-      return {
-        name,
-        optional: typeof meta === "object" && meta !== null && "optional" in meta && meta.optional === true,
-        range,
-      };
-    });
+    const peers = peersOf(fields);
     const dependencies = Object.keys(stringRecord(fields.dependencies))
       .filter((name) => name.startsWith(SCOPE))
       .map((name) => name.slice(SCOPE.length));
+    const exports = typeof fields.exports === "object" && fields.exports !== null ? Object.keys(fields.exports) : [];
 
     return [
       id,
-      { dependencies, description, license, node, peers, release: readRelease(repoRoot, id, version), version },
+      {
+        dependencies,
+        description,
+        exports,
+        license,
+        node,
+        palettes: readPalettes(repoRoot, id),
+        peers,
+        release: readRelease(repoRoot, id, version),
+        version,
+      },
     ];
   });
 
@@ -147,6 +292,13 @@ export function packageMetadata(options: PackageMetadataOptions): Plugin {
 
       for (const packageId of options.ids) {
         this.addWatchFile(path.join(packageDir(options.repoRoot, packageId), "package.json"));
+
+        const themes = themesDir(options.repoRoot, packageId);
+
+        // Each theme file, not the folder: a watched folder becomes an import Vite cannot resolve in dev.
+        for (const file of existsSync(themes) ? readdirSync(themes).filter((name) => name.endsWith(".css")) : []) {
+          this.addWatchFile(path.join(themes, file));
+        }
       }
 
       return `export const packages = ${JSON.stringify(readPackageMetadata(options.repoRoot, options.ids))};`;

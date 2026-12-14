@@ -1,6 +1,7 @@
 import type { ConsentDecision, ConsentRecord, ConsentStorage, InitialConsent } from "@codefast/tracking";
 import type { ConsentRuntime } from "@codefast/tracking/client/consent-runtime";
 import { createConsentRuntime } from "@codefast/tracking/client/consent-runtime";
+import { render } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
 
 import { CONSENT_CONFIG } from "#preferences";
@@ -108,4 +109,26 @@ export async function resolveRegion(runtime: ConsentRuntime): Promise<void> {
   await vi.waitFor(() => {
     expect(runtime.initialConsentStore.getSnapshot().isResolved).toBe(true);
   });
+}
+
+/**
+ * The ui site with an API tab, as the package-fact tags see it.
+ */
+export const UI_SITE: SiteConfig = {
+  ...TEST_SITE,
+  tabs: [
+    { label: "Overview", url: "/" },
+    { label: "API", section: "/api", url: "/api" },
+  ],
+};
+
+/**
+ * Renders `children` inside a site, the ui one with an API tab unless `config` names another.
+ */
+export function renderInSite(children: ReactNode, config: SiteConfig = UI_SITE): void {
+  render(
+    <TestSite config={config} consent={createTestRuntime(createMemoryConsentStorage())}>
+      {children}
+    </TestSite>,
+  );
 }

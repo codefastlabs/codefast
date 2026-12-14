@@ -2,6 +2,7 @@ import type { ApiPage, ApiPageSummary } from "@internal/docs-api/model";
 import { notFound } from "@tanstack/react-router";
 import { apiIndex, apiPages } from "virtual:docs-api/index";
 
+import { categoryId } from "#component-catalog";
 import { track } from "#page-loader";
 import type { TrackedPromise } from "#page-loader";
 
@@ -9,6 +10,13 @@ import type { TrackedPromise } from "#page-loader";
  * The URL path of the API overview; each API page sits under it at its outline slug.
  */
 export const API_PATH = "/api";
+
+/**
+ * The id the API overview gives a category's group, so a page links it as `/api#<id>`.
+ */
+export function apiCategoryId(title: string): string {
+  return categoryId(title);
+}
 
 /**
  * What an API page route's loader returns: serializable, so it dehydrates into the prerendered HTML.

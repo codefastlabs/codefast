@@ -8,6 +8,7 @@ import type { JSX, ReactNode } from "react";
 import { Analytics } from "#components/analytics";
 import { CommandPalette } from "#components/command-palette";
 import { ConsentBanner } from "#components/consent-banner";
+import { MAIN_ID } from "#components/page-main";
 import { SiteFooter } from "#components/site-footer";
 import { SiteHeader } from "#components/site-header";
 import { APPEARANCE_STORAGE } from "#preferences";
@@ -57,7 +58,7 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
         <a
           className="sr-only z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
-          href="#main"
+          href={`#${MAIN_ID}`}
         >
           Skip to content
         </a>
@@ -65,9 +66,8 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
           <AppearanceProvider storage={APPEARANCE_STORAGE}>
             <TooltipProvider>
               <SiteHeader />
-              <main className="flex flex-1 flex-col" id="main" tabIndex={-1}>
-                {children}
-              </main>
+              {/* Each page frame renders its own <main>, so its navigation stays outside the landmark. */}
+              <div className="flex flex-1 flex-col">{children}</div>
               <SiteFooter />
               <CommandPalette />
               <ConsentBanner />

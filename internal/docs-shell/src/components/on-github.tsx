@@ -3,6 +3,7 @@ import { ArrowUpRightIcon, FileTextIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { githubBlobUrl, githubTreeUrl } from "#github";
+import { ownPackageFacts } from "#site-config";
 import type { GithubFile, GithubFileKind } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -35,20 +36,31 @@ export function useChangelogUrl(): string | undefined {
 }
 
 /**
+ * The ref a file's link points at: the site's ref, or `main` when the site is built from a release tag that lacks the
+ * file, as a record added after that release does.
+ */
+export function githubFileRef(ref: string, file: GithubFile, tagged: ReadonlyArray<string> | undefined): string {
+  return ref !== "main" && tagged !== undefined && !tagged.includes(file.path) ? "main" : ref;
+}
+
+/**
  * Props for {@link OnGithub}.
  */
 export interface OnGithubProps {
   readonly className?: string | undefined;
+  /** The element the "On GitHub" title is: `h2` for `page`, a `p` otherwise unless a page's outline needs a heading. */
+  readonly heading?: "h2" | "h3" | "p" | undefined;
   /** `page` closes the home page; `rail` sits under the table of contents; `popover` ends the outline popover. */
   readonly variant: "page" | "popover" | "rail";
 }
 
 /**
  * Links to the package's own records on GitHub (README, decisions, architecture, spec, changelog), at the release tag
- * the site was built from; the site lists only the ones its package has.
+ * the site was built from, or at `main` for a record that tag lacks; the site lists only the ones its package has.
  */
-export function OnGithub({ className, variant }: OnGithubProps): JSX.Element | null {
+export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.Element | null {
   const { config } = useSite();
+  const tagged = ownPackageFacts(config.id)?.release.paths;
   const files = ORDER.flatMap((kind) => config.githubFiles.filter((file) => file.kind === kind));
 
   if (files.length === 0) {
@@ -56,7 +68,7 @@ export function OnGithub({ className, variant }: OnGithubProps): JSX.Element | n
   }
 
   const headingId = `on-github-${variant}`;
-  const Heading = variant === "page" ? "h2" : "p";
+  const Heading = heading ?? (variant === "page" ? "h2" : "p");
 
   return (
     <section aria-labelledby={headingId} className={cn("flex flex-col gap-2", className)} data-pagefind-ignore="">
@@ -71,7 +83,7 @@ export function OnGithub({ className, variant }: OnGithubProps): JSX.Element | n
           <li key={file.path}>
             <a
               className="flex min-h-8 items-center gap-2 rounded-md px-2 text-foreground hover:bg-muted max-md:min-h-11 dark:hover:bg-muted/50"
-              href={githubFileUrl(config.ref, file)}
+              href={githubFileUrl(githubFileRef(config.ref, file, tagged), file)}
             >
               <FileTextIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="flex-1 font-mono text-xs">{githubFileLabel(file)}</span>

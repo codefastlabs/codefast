@@ -1,13 +1,14 @@
 import { Button } from "@codefast/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@codefast/ui/popover";
 import { Separator } from "@codefast/ui/separator";
-import type { TocEntry } from "@internal/docs-content/headings";
+import type { TocEntry } from "@internal/docs-content/manifest";
 import { ArrowUpIcon, ChevronDownIcon, PencilIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { OnGithub } from "#components/on-github";
+import { MAIN_ID } from "#components/page-main";
 import { useSite } from "#site-context";
 
 /**
@@ -120,7 +121,7 @@ function AsideLinks({
         Edit on GitHub
         <ExternalLinkLabel />
       </a>
-      <a className={ASIDE_LINK_CLASS[variant]} href="#main" onClick={onNavigate}>
+      <a className={ASIDE_LINK_CLASS[variant]} href={`#${MAIN_ID}`} onClick={onNavigate}>
         <ArrowUpIcon aria-hidden className="size-3.5" />
         Back to top
       </a>

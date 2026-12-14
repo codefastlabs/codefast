@@ -2,6 +2,7 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
 import { use } from "react";
 
+import { PageMain } from "#components/page-main";
 import { PageLayoutContext } from "#home-context";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
@@ -24,13 +25,15 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
 
   return (
     <PageLayoutContext value={{ layout: "home", page }}>
-      <article
-        className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
-        data-pagefind-body=""
-        data-pagefind-meta={`site:${config.id}`}
-      >
-        <Content components={mdxComponents} />
-      </article>
+      <PageMain>
+        <article
+          className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
+          data-pagefind-body=""
+          data-pagefind-meta={`site:${config.id}`}
+        >
+          <Content components={mdxComponents} />
+        </article>
+      </PageMain>
     </PageLayoutContext>
   );
 }
@@ -45,17 +48,19 @@ export function StandalonePage({ page }: HomePageProps): JSX.Element {
 
   return (
     <PageLayoutContext value={{ layout: "page", page }}>
-      <article
-        className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-6 pt-16 pb-24 max-md:px-4"
-        data-pagefind-body=""
-        data-pagefind-meta={`site:${config.id}`}
-      >
-        <header className="flex flex-col gap-4">
-          <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
-          <p className="max-w-[600px] text-lg text-pretty text-muted-foreground">{page.description}</p>
-        </header>
-        <Content components={mdxComponents} />
-      </article>
+      <PageMain>
+        <article
+          className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-6 pt-16 pb-24 max-md:px-4"
+          data-pagefind-body=""
+          data-pagefind-meta={`site:${config.id}`}
+        >
+          <header className="flex flex-col gap-4">
+            <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
+            <p className="max-w-[600px] text-lg text-pretty text-muted-foreground">{page.description}</p>
+          </header>
+          <Content components={mdxComponents} />
+        </article>
+      </PageMain>
     </PageLayoutContext>
   );
 }

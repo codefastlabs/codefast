@@ -57,7 +57,7 @@ export function SiteHeader(): JSX.Element {
       data-site-header=""
       className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     >
-      <div className="mx-auto flex h-11 max-w-[1440px] items-center gap-1 px-3">
+      <div className="flex h-11 items-center gap-1 px-3">
         <Button asChild className="gap-2 px-2 max-md:min-h-11" size="sm" variant="ghost">
           <a aria-label="Codefast home" href={siteOrigin("hub")}>
             <BrandMark className="size-4" />
@@ -101,7 +101,7 @@ export function SiteHeader(): JSX.Element {
       </div>
       {isHub ? null : (
         <div className="border-t border-border">
-          <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-4 px-4 md:px-6">
+          <div className="flex h-12 items-center gap-4 px-4 md:px-6">
             <span className="flex shrink-0 items-center gap-2">
               <Link className="text-base font-semibold" to="/">
                 <span className="font-medium text-muted-foreground">@codefast/</span>

@@ -52,6 +52,11 @@
       "types": "./dist/example-sources.d.ts",
       "import": "./dist/example-sources.js"
     },
+    "./facts": {
+      "source": "./src/facts.ts",
+      "types": "./dist/facts.d.ts",
+      "import": "./dist/facts.js"
+    },
     "./frontmatter": {
       "source": "./src/frontmatter.ts",
       "types": "./dist/frontmatter.d.ts",

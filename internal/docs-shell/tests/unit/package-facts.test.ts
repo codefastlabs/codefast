@@ -1,13 +1,25 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import {
+  countWord,
+  BROWSER_FLOOR,
+  camelName,
   floorOf,
   formatDay,
   groupSentences,
   highestFloor,
+  defaultPalette,
+  installPackages,
   latestRelease,
   listOf,
   nodeFloor,
   packageEdges,
+  pascalName,
   peerFloor,
+  peerNames,
+  spokenName,
+  subpathNames,
 } from "#package-facts";
 import type { PackageFacts } from "#site-config";
 
@@ -47,6 +59,15 @@ describe("nodeFloor and peerFloor", () => {
 
   it("have no floor when no package declares one", () => {
     expect(peerFloor([{ peers: [] }], "typescript")).toBeUndefined();
+  });
+});
+
+describe("countWord", () => {
+  it("spells counts to ten and writes larger ones in digits", () => {
+    expect(countWord(0)).toBe("zero");
+    expect(countWord(4)).toBe("four");
+    expect(countWord(10)).toBe("ten");
+    expect(countWord(68)).toBe("68");
   });
 });
 
@@ -114,5 +135,83 @@ describe("packageEdges and groupSentences", () => {
       "ui depends on tv, installed with it, and takes theme as a peer.",
     ]);
     expect(groupSentences("Analytics", packages, edges)).toEqual(["tracking stands alone."]);
+  });
+});
+
+describe("subpathNames", () => {
+  it("names the direct subpaths under one folder, in manifest order", () => {
+    expect(
+      subpathNames(
+        [".", "./button", "./hooks/use-mobile", "./hooks/use-copy-to-clipboard", "./hooks/*", "./hooks/a/b", "./css/*"],
+        "hooks",
+      ),
+    ).toEqual(["use-mobile", "use-copy-to-clipboard"]);
+    expect(subpathNames(["."], "hooks")).toEqual([]);
+  });
+});
+
+describe("camelName and spokenName", () => {
+  it("turn a kebab-case file name into a symbol and into words", () => {
+    expect(camelName("use-copy-to-clipboard")).toBe("useCopyToClipboard");
+    expect(camelName("button")).toBe("button");
+    expect(spokenName("checkbox-group")).toBe("checkbox group");
+  });
+});
+
+describe("installPackages", () => {
+  const peers = [
+    { name: "@codefast/theme", optional: false, range: "*" },
+    { name: "react", optional: false, range: ">=19.0.0" },
+    { name: "@types/react", optional: true, range: ">=19.0.0" },
+    { name: "typescript", optional: true, range: ">=7.0.0" },
+  ];
+
+  it("adds the required peers a React project does not already have", () => {
+    expect(installPackages("@codefast/ui", peers, false)).toEqual(["@codefast/ui", "@codefast/theme"]);
+  });
+
+  it("installs a dev dependency alone", () => {
+    expect(installPackages("@codefast/cli", peers, true)).toEqual(["@codefast/cli"]);
+  });
+});
+
+describe("pascalName", () => {
+  it("turns a kebab-case file name into a component name", () => {
+    expect(pascalName("button-group")).toBe("ButtonGroup");
+    expect(pascalName("button")).toBe("Button");
+  });
+});
+
+describe("defaultPalette", () => {
+  const colors = { primary: "a", primaryForeground: "b", ring: "c" };
+  const palette = (id: string) => ({ dark: colors, id, light: colors });
+
+  it("opens in sky when the package ships it, else in its first palette", () => {
+    expect(defaultPalette([palette("red"), palette("sky")])?.id).toBe("sky");
+    expect(defaultPalette([palette("red"), palette("teal")])?.id).toBe("red");
+    expect(defaultPalette([])).toBeUndefined();
+  });
+});
+
+describe("peerNames", () => {
+  it("names React by its floor first and leaves out optional, type and renderer peers", () => {
+    expect(
+      peerNames([
+        { name: "@codefast/theme", optional: false, range: ">=0.3.0" },
+        { name: "@types/react", optional: true, range: ">=19.0.0" },
+        { name: "react", optional: false, range: ">=19.0.0" },
+        { name: "react-dom", optional: false, range: ">=19.0.0" },
+        { name: "zod", optional: true, range: ">=4.0.0" },
+      ]),
+    ).toEqual(["React 19", "@codefast/theme"]);
+  });
+});
+
+describe("BROWSER_FLOOR", () => {
+  it("restates the browser floor SUPPORT.md states", () => {
+    const support = readFileSync(path.resolve(import.meta.dirname, "../../../../SUPPORT.md"), "utf8");
+    const stated = /^Code that runs in a browser supports \*\*(.+?) or later\*\*/m.exec(support)?.[1];
+
+    expect(stated?.replace(/, and /, ", ").replace(/ \(macOS and iOS\)/, "")).toBe(BROWSER_FLOOR.join(", "));
   });
 });

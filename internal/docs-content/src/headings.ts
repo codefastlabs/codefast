@@ -11,14 +11,7 @@ import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 import * as z from "zod";
 
-/**
- * One entry of a page's table of contents.
- */
-export interface TocEntry {
-  readonly depth: 2 | 3;
-  readonly id: string;
-  readonly title: string;
-}
+import type { TocEntry } from "#manifest";
 
 /**
  * Gives every heading the id GitHub would, and records the `##` and `###` headings as the page's TOC.

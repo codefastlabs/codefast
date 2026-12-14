@@ -1,5 +1,4 @@
-import type { ManifestPage, PageModule } from "@internal/docs-content/manifest";
-import type { ComponentType } from "react";
+import type { DemoModule, ManifestPage, PageModule } from "@internal/docs-content/manifest";
 import { demos, manifest, pages } from "virtual:docs-content/pages";
 
 /**
@@ -19,7 +18,7 @@ export interface DocsPageData {
 }
 
 const pageModules = new Map<string, TrackedPromise<PageModule>>();
-const demoModules = new Map<string, TrackedPromise<{ default: ComponentType }>>();
+const demoModules = new Map<string, TrackedPromise<DemoModule>>();
 
 /**
  * Marks a promise so React's `use()` reads it synchronously once it has settled.
@@ -69,7 +68,7 @@ export function pageModule(slug: string): TrackedPromise<PageModule> {
 /**
  * Starts loading a demo's chunk, once.
  */
-export function demoModule(name: string): TrackedPromise<{ default: ComponentType }> {
+export function demoModule(name: string): TrackedPromise<DemoModule> {
   let module = demoModules.get(name);
 
   if (!module) {

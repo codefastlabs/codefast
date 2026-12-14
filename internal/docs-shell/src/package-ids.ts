@@ -16,6 +16,41 @@ export interface PackageRelease {
   readonly breaking: boolean;
   /** The day the `@codefast/<id>@<version>` tag was made, as `YYYY-MM-DD`; absent while the version is untagged. */
   readonly date?: string | undefined;
+  /**
+   * The paths, from the repository root, of the package folder's own entries at that tag (`packages/ui/README.md`,
+   * `packages/di/spec`); absent when the tag is not in the clone.
+   */
+  readonly paths?: ReadonlyArray<string> | undefined;
+}
+
+/**
+ * The colors a palette gives the tokens that carry its hue, in one color scheme.
+ */
+export interface PaletteColors {
+  readonly primary: string;
+  readonly primaryForeground: string;
+  readonly ring: string;
+}
+
+/**
+ * One theme a package ships under `src/css/themes/<id>.css`, with its hue tokens in light and dark.
+ */
+export interface Palette {
+  readonly dark: PaletteColors;
+  /** The theme's file name without `.css`, such as `sky`. */
+  readonly id: string;
+  readonly light: PaletteColors;
+}
+
+/**
+ * One `peerDependencies` entry of a package.
+ */
+export interface PackagePeer {
+  readonly name: string;
+  /** Whether `peerDependenciesMeta` makes the peer optional. */
+  readonly optional: boolean;
+  /** The range the package accepts, such as `>=19.0.0`. */
+  readonly range: string;
 }
 
 /**
@@ -26,12 +61,16 @@ export interface PackageMetadata {
   readonly dependencies: ReadonlyArray<string>;
   /** `package.json#description`, shown verbatim wherever the shell describes the package. */
   readonly description: string;
+  /** `package.json#exports` keys in the order the manifest lists them, such as `./button` or `./hooks/use-latest`. */
+  readonly exports: ReadonlyArray<string>;
   /** `package.json#license`. */
   readonly license: string;
   /** `package.json#engines.node`, such as `>=24.15.0`. */
   readonly node: string;
-  /** `peerDependencies` with their ranges; `optional` marks the ones `peerDependenciesMeta` makes optional. */
-  readonly peers: ReadonlyArray<{ readonly name: string; readonly optional: boolean; readonly range: string }>;
+  /** The themes under `src/css/themes/`, by file name; empty for a package that ships none. */
+  readonly palettes: ReadonlyArray<Palette>;
+  /** `peerDependencies` with their ranges. */
+  readonly peers: ReadonlyArray<PackagePeer>;
   readonly release: PackageRelease;
   /** `package.json#version`. */
   readonly version: string;
