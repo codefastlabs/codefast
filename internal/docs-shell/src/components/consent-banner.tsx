@@ -109,8 +109,8 @@ export function ConsentBanner(): JSX.Element | null {
           }}
         >
           <ConsentBannerDescription className="flex-[1_1_280px] max-md:flex-none">
-            We count page views with privacy-friendly analytics. Whether counting waits for your choice depends on your
-            region. Your choice applies to every codefastlabs.com site.{" "}
+            We count page views with Google Analytics and Vercel Web Analytics. Whether counting waits for your choice
+            depends on your region. Your choice applies to every codefastlabs.com site.{" "}
             <a
               className="font-medium text-primary underline underline-offset-4 hover:text-foreground"
               href={`${siteOrigin("hub")}/privacy`}
