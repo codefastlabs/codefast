@@ -28,13 +28,15 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * Home tags lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`,
  * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand
  * tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A
- * `Specimen` frames a demo with the package's palettes and a reading-direction switch.
+ * page may only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each
+ * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
+ * palettes and a reading-direction switch.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
-  ApiCategories: Record<string, never>;
+  ApiCategories: { examples?: string | undefined };
   Baseline: Record<string, never>;
-  BuildingBlocks: Record<string, never>;
+  BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; title?: string | undefined };
@@ -116,9 +118,12 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       variant: z.enum(["primary", "outline"]).default("outline"),
     }),
   },
-  ApiCategories: { children: "none", props: z.strictObject({}) },
+  ApiCategories: { children: "none", props: z.strictObject({ examples: z.string().min(1).optional() }) },
   Baseline: { children: "none", props: z.strictObject({}) },
-  BuildingBlocks: { children: "none", props: z.strictObject({}) },
+  BuildingBlocks: {
+    children: "markdown",
+    props: z.strictObject({ hooks: z.string().min(1).optional(), primitives: z.string().min(1).optional() }),
+  },
   Callout: {
     children: "markdown",
     props: z.strictObject({

@@ -1,4 +1,5 @@
 import type { MDXContent } from "mdx/types";
+import type { ComponentType } from "react";
 
 import type { Frontmatter } from "#frontmatter";
 
@@ -56,6 +57,15 @@ export interface PageModule {
   readonly default: MDXContent;
   readonly frontmatter: Frontmatter;
   readonly toc: ReadonlyArray<TocEntry>;
+}
+
+/**
+ * A demo module from `docs/demos/`: the component it renders and, optionally, `shows`, the import paths of the
+ * components it shows, which a tag counts.
+ */
+export interface DemoModule {
+  readonly default: ComponentType;
+  readonly shows?: ReadonlyArray<string> | undefined;
 }
 
 /**

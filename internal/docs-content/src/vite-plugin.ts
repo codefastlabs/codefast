@@ -13,6 +13,8 @@ import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANG, demoFile, remarkDemoSources } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, remarkExampleSources } from "#example-sources";
+import { remarkFacts } from "#facts";
+import type { DocsFacts } from "#facts";
 import { remarkDocsGuard } from "#guard";
 import { remarkHeadingIds } from "#headings";
 import { pageToMarkdown } from "#markdown";
@@ -51,6 +53,8 @@ export interface DocsContentOptions {
   readonly docsDir: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /** The `{{name}}` values a page's frontmatter and tag props may name: {@link DocsFacts}. */
+  readonly facts?: DocsFacts | undefined;
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
   /** What the Markdown twin of an `<InstallCommand>` installs: {@link PageToMarkdownOptions.installPackages}. */
@@ -68,6 +72,7 @@ export interface DocsContentOptions {
  */
 export function docsContent(options: DocsContentOptions): Array<Plugin> {
   const docsDir = path.resolve(options.docsDir);
+  const facts = options.facts ?? {};
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const examplesDir = options.examplesDir === undefined ? undefined : path.resolve(options.examplesDir);
   const exampleNames = new Set(examplesDir === undefined ? [] : listExamples(examplesDir));
@@ -77,7 +82,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
   const dependents = new Map<string, Set<string>>();
 
   function rescan(): DocsCollection {
-    const next = collectDocs({ docsDir });
+    const next = collectDocs({ docsDir, facts });
 
     demoNames.clear();
     pageUrls.clear();
@@ -127,6 +132,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
     remarkPlugins: [
       remarkFrontmatter,
       remarkGfm,
+      [remarkFacts, { facts }],
       [remarkDocsGuard, { demoNames, exampleNames, pageUrls }],
       [
         remarkDemoSources,
@@ -177,6 +183,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
             pageToMarkdown(page, {
               demosDir,
               examplesDir,
+              facts,
               installPackages: options.installPackages,
               pages: collection.pages,
             }),

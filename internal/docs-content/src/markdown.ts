@@ -13,6 +13,8 @@ import { VFile } from "vfile";
 import type { DocPage } from "#collect";
 import { readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, readExample } from "#example-sources";
+import { applyFacts } from "#facts";
+import type { DocsFacts } from "#facts";
 import { readFrontmatter } from "#frontmatter";
 import { literalProps } from "#literal-props";
 import { markdownPath } from "#paths";
@@ -27,6 +29,8 @@ export interface PageToMarkdownOptions {
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
+  /** The `{{name}}` values the page's frontmatter and tag props may name: {@link DocsFacts}. */
+  readonly facts?: DocsFacts | undefined;
   /**
    * The packages an `<InstallCommand>` adds for its `package`, with the peers the site installs it with; the package
    * alone without this.
@@ -55,9 +59,9 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
  */
 const handlers = {
   Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
-  ApiCategories: () => [paragraph([link("/api", [text("API reference, by category")])])],
+  ApiCategories: () => [paragraph([link("/components", [text("Components, by category")])])],
   Baseline: () => [],
-  BuildingBlocks: () => [],
+  BuildingBlocks: (element) => element.children,
   Callout: (element, { props }) => [
     {
       children: [
@@ -237,6 +241,9 @@ const handlers = {
 export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
   const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
   const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(file);
+
+  applyFacts(tree, file, options.facts ?? {});
+
   const frontmatter = readFrontmatter(tree, file);
   const body = transform(tree.children, { ...options, pageUrl: page.url });
   const document: Root = {
