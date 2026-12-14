@@ -37,17 +37,17 @@ The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of
 
 ## Sites
 
-| Site                | Content and canvas parity                                                                         | Domain                            | Deploy                                 |
-| ------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
-| hub                 | Built; home and `/brand` compared by hand with their boards (#1312, #1319); not reviewed          | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
-| `ui`                | Home built from its board (#1336); no Components tab yet; SectionIndex not compared; not reviewed | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `di`                | Built, every example has a page, compared by hand with its boards (#1313–#1319); not reviewed     | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `tv`                | Not started                                                                                       | —                                 | —                                      |
-| `theme`             | Not started                                                                                       | —                                 | —                                      |
-| `tracking`          | Not started                                                                                       | —                                 | —                                      |
-| `di-testing`        | Not started                                                                                       | —                                 | —                                      |
-| `cli`               | Not started; needs `describeCommands()` first                                                     | —                                 | —                                      |
-| `typescript-config` | Not started; needs the preset reference in `docs-capture`                                         | —                                 | —                                      |
+| Site                | Content and canvas parity                                                                                | Domain                            | Deploy                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
+| hub                 | Built; home and `/brand` compared by hand with their boards (#1312, #1319); not reviewed                 | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
+| `ui`                | Home built from its board (#1336); Components tab a placeholder; SectionIndex not compared; not reviewed | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `di`                | Built, every example has a page, compared by hand with its boards (#1313–#1319); not reviewed            | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `tv`                | Not started                                                                                              | —                                 | —                                      |
+| `theme`             | Not started                                                                                              | —                                 | —                                      |
+| `tracking`          | Not started                                                                                              | —                                 | —                                      |
+| `di-testing`        | Not started                                                                                              | —                                 | —                                      |
+| `cli`               | Not started; needs `describeCommands()` first                                                            | —                                 | —                                      |
+| `typescript-config` | Not started; needs the preset reference in `docs-capture`                                                | —                                 | —                                      |
 
 `internal/docs-shell/src/site-config.ts` holds each site's `live` flag, which the switcher and search read. A site is
 listed above as live only when its flag is set and its domain serves it.
@@ -97,6 +97,8 @@ A package site is complete when each of these holds:
   `pnpm build:packages` runs and the server restarts. #1320 tried two loaders and was closed. Its closing comment holds
   the root cause, and the question goes to a research note before any code change.
 - **ui inner pages.** The section index and an "All guides" page have not been compared with the SectionIndex board.
+- **ui component pages.** The Components tab's cards open the API pages and show the import path as their thumbnail;
+  each component's page and demo, per the UiDetail board, are still to come.
 
 ## For the apex move
 
@@ -138,5 +140,5 @@ Each line is one PR, in the order they landed.
   written inside it, and `docs-shell-postbuild` is gone.
 - #1340: each site's Turborepo config declares the environment its build reads.
 - #1338: the `design-reviewer` agent, and the rule that a board is approved only after its review and the owner's yes.
-- #1336: the ui home is built from its board, an API page lists only the members a package declares, and the docs frame
-  spans the window.
+- #1336: the ui home is built from its board with facts computed at build, the Components tab is a placeholder gallery,
+  an API page lists only the members a package declares, and the docs frame spans the window.
