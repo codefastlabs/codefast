@@ -1,8 +1,8 @@
 name: Deploy sites
 
 # Builds sites and deploys them prebuilt to their Vercel projects' production domains; no project keeps a Git connection.
-# The release workflow calls it with the packages it published, deploy-web.yml calls it for `web` when a push to main
-# affects apps/web, and a run by hand redeploys the named sites. The hub is not here until it serves codefastlabs.com.
+# The release workflow calls it with the packages it published, deploy-affected.yml with the sites a push to main
+# affects, and a run by hand redeploys the named sites. The hub is not here until it serves codefastlabs.com.
 on:
   workflow_call:
     inputs:

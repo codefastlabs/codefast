@@ -40,8 +40,8 @@ The steps are the proposal's [Order of work](docs-sites-architecture.md#order-of
 | Site                | Content and canvas parity                                                                                | Domain                            | Deploy                                 |
 | ------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------- | -------------------------------------- |
 | hub                 | Built; home and `/brand` compared by hand with their boards (#1312, #1319); not reviewed                 | Preview `codefast-hub.vercel.app` | CLI by hand; joins CI at the apex move |
-| `ui`                | Home built from its board (#1336); Components tab a placeholder; SectionIndex not compared; not reviewed | `ui.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
-| `di`                | Built, every example has a page, compared by hand with its boards (#1313–#1319); not reviewed            | `di.codefastlabs.com`, live       | CI per release (`deploy-sites.yml`)    |
+| `ui`                | Home built from its board (#1336); Components tab a placeholder; SectionIndex not compared; not reviewed | `ui.codefastlabs.com`, live       | CI when affected, and per release      |
+| `di`                | Built, every example has a page, compared by hand with its boards (#1313–#1319); not reviewed            | `di.codefastlabs.com`, live       | CI when affected, and per release      |
 | `tv`                | Not started                                                                                              | —                                 | —                                      |
 | `theme`             | Not started                                                                                              | —                                 | —                                      |
 | `tracking`          | Not started                                                                                              | —                                 | —                                      |
