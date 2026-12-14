@@ -288,8 +288,8 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     awilix:
-      specifier: ^14.0.1
-      version: 14.0.1
+      specifier: ^14.0.2
+      version: 14.0.2
     brandi:
       specifier: ^5.1.0
       version: 5.1.0
@@ -853,7 +853,7 @@ importers:
         version: link:../../internal/bench
       awilix:
         specifier: 'catalog:'
-        version: 14.0.1
+        version: 14.0.2
       brandi:
         specifier: 'catalog:'
         version: 5.1.0
@@ -5003,8 +5003,8 @@ packages:
     resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
     hasBin: true
 
-  awilix@14.0.1:
-    resolution: {integrity: sha512-aqAc8megBo21HXsvKNuho6i42k0JpmSO3I1A56Se5mv0QG8Yeu6L3FY7tSDDJnS/8q9d63nEF4U58LjIdDyekg==}
+  awilix@14.0.2:
+    resolution: {integrity: sha512-fJua7wjA37qlaIJq4FlbwBC1jqTUxhS4EDnIzk14g0dVCXOW41TN0k3b2tlU/VftVsP+QZNKhIRdKaRYqb0/5g==}
     engines: {node: '>=20.0.0'}
 
   axe-core@3.5.6:
@@ -10303,7 +10303,7 @@ snapshots:
 
   astring@1.9.0: {}
 
-  awilix@14.0.1:
+  awilix@14.0.2:
     dependencies:
       fast-glob: 3.3.3
 
