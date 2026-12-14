@@ -1,19 +1,25 @@
 name: Deploy sites
 
-# Builds package sites and deploys them prebuilt to their Vercel projects' production domains. The release workflow
-# calls it with the packages it published; a run by hand redeploys the named sites, for a shell-only change. The hub is
-# not here until it serves codefastlabs.com.
+# Builds sites and deploys them prebuilt to their Vercel projects' production domains; no project keeps a Git connection.
+# The release workflow calls it with the packages it published, deploy-web.yml calls it for `web` when a push to main
+# affects apps/web, and a run by hand redeploys the named sites. The hub is not here until it serves codefastlabs.com.
 on:
   workflow_call:
     inputs:
       published-packages:
-        description: "changesets/action's publishedPackages JSON"
-        required: true
+        description: "changesets/action's publishedPackages JSON; each stable package with a site deploys"
+        default: ""
+        required: false
+        type: string
+      sites:
+        description: "Comma-separated sites to deploy, instead of published-packages"
+        default: ""
+        required: false
         type: string
   workflow_dispatch:
     inputs:
       sites:
-        description: "Comma-separated package sites to redeploy (ui, di)"
+        description: "Comma-separated sites to redeploy (ui, di, web)"
         default: "ui,di"
         required: true
         type: string
@@ -22,9 +28,9 @@ permissions:
   contents: read
 
 env:
-  # One Vercel project per site. Ids are not secrets; the token is.
+  # One Vercel project per site; `web` is apps/web on codefastlabs.com. Ids are not secrets; the token is.
   VERCEL_ORG_ID: team_oxE4FRS3BrhWXPt2kz3yftGY
-  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2"}'
+  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2","web":"prj_mE6rVObUN5G30hhQjzORCOG3Nv8U"}'
 
 jobs:
   plan:
@@ -33,8 +39,8 @@ jobs:
     outputs:
       sites: ${{ steps.plan.outputs.sites }}
     steps:
-      # A release redeploys the site of each stable package it published; a prerelease changes no site. A run by hand
-      # redeploys exactly the sites it names.
+      # A release redeploys the site of each stable package it published; a prerelease changes no site. A caller or a
+      # run by hand that names sites deploys exactly those.
       - name: Resolve sites
         id: plan
         env:
@@ -89,8 +95,10 @@ jobs:
         uses: ./.github/actions/setup-environment
 
       # A package site documents its newest stable release: the package's folder comes from that tag, while the shell
-      # and the site come from this commit. On a release run the tag is this commit, so nothing changes.
+      # and the site come from this commit. On a release run the tag is this commit, so nothing changes. `web` is not a
+      # package site: it builds wholly from this commit.
       - name: Check out the released package
+        if: hashFiles(format('packages/{0}/package.json', matrix.site)) != ''
         run: |
           tag="$(git tag --list "@codefast/${SITE}@*" --sort=-v:refname | grep -v -e '-' | head -n 1)"
           if [ -z "$tag" ]; then
