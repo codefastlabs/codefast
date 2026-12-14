@@ -1,0 +1,103 @@
+name: Deploy affected sites
+
+# Deploys each site a push to main changed since the last successful run of this workflow, through deploy-sites.yml. No
+# Vercel project keeps a Git connection, which would build every pull request commit and every push. Turbo decides what a
+# change reaches: a site's own code, a workspace package it imports, the lockfile or a global input. A package site
+# builds its package's folder from the newest stable tag, so a change only inside `packages/<site>/` (or `.changeset/`)
+# waits for the release that deploys it. Measuring from the last success, not from the push's parent, keeps the changes
+# of a cancelled or failed run for the next one. The hub is not here until it serves codefastlabs.com.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# A newer push cancels a run still going; its range covers the cancelled one.
+concurrency:
+  group: deploy-affected
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SITES: web ui di
+
+jobs:
+  affected:
+    name: Find affected sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sites: ${{ steps.affected.outputs.sites }}
+    steps:
+      # Full history: the range starts at the last deployed commit, and with too shallow a clone Turbo calls everything
+      # affected.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-environment
+        with:
+          enable-remote-cache: false
+
+      - name: Resolve sites
+        id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          all="$(printf '%s\n' $SITES | paste -sd, -)"
+          finish() {
+            echo "sites=$1" >> "$GITHUB_OUTPUT"
+            echo "$2" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            finish "$all" "Run by hand: deploying ${all}."
+          fi
+
+          base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-affected.yml --branch main \
+            --status success --limit 1 --json headSha --jq '.[0].headSha // ""')"
+          if [ -z "$base" ] || ! git merge-base --is-ancestor "$base" "$GITHUB_SHA"; then
+            finish "$all" "No earlier successful deploy on this history: deploying ${all}."
+          fi
+
+          filters=()
+          for site in $SITES; do filters+=("--filter=@apps/${site}"); done
+          affected="$(TURBO_SCM_BASE="$base" TURBO_SCM_HEAD="$GITHUB_SHA" \
+            npx turbo ls --affected "${filters[@]}" --output=json | jq -r '.packages.items[].name | sub("^@apps/"; "")')"
+          changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
+
+          sites=()
+          for site in $affected; do
+            if [ -d "packages/${site}" ] \
+              && ! grep -qv -e "^packages/${site}/" -e '^\.changeset/' <<< "$changed"; then
+              echo "- ${site}: only its unreleased package changed; the release deploys it" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            sites+=("$site")
+          done
+
+          list="$(printf '%s\n' "${sites[@]}" | sed '/^$/d' | paste -sd, -)"
+          short="${base:0:7}..${GITHUB_SHA:0:7}"
+          finish "$list" "Changes ${short} affect: ${list:-no site}."
+
+  deploy:
+    name: Deploy
+    needs: affected
+    if: needs.affected.outputs.sites != ''
+    uses: ./.github/workflows/deploy-sites.yml
+    # A called workflow can only keep or drop the caller's permissions, so the OIDC grant starts here.
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      sites: ${{ needs.affected.outputs.sites }}
+    secrets: inherit

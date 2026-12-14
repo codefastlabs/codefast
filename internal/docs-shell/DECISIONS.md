@@ -105,7 +105,8 @@ directory, after a fetch of its entry file succeeds. A site not yet live is link
 
 ## Package sites deploy from CI, per release
 
-**Status:** Accepted
+**Status:** Superseded by
+[Sites deploy from CI when a push to main affects them](#sites-deploy-from-ci-when-a-push-to-main-affects-them)
 
 **Context.** A package site documents one release: its pages, API reference and version badge come from that release.
 The sites were deployed by hand with the Vercel CLI, and Vercel's Git integration would deploy every push to `main`,
@@ -363,3 +364,25 @@ navigation it should skip.
 
 **Consequences.** A new page frame must render `PageMain` once, around its content and not its navigation; a route that
 renders neither a frame nor `PageMain` has no main landmark.
+
+## Sites deploy from CI when a push to main affects them
+
+**Status:** Accepted
+
+**Context.** Deploying a package site only per release left every shell change off its production domain until the next
+release of that package or a run by hand; the ui home board stayed unshipped this way. `codefastlabs.com` deployed from
+Vercel's Git integration, which built every pull request commit and every push to `main`.
+
+**Decision.** `.github/workflows/deploy-affected.yml` runs on every push to `main` and deploys, through
+`.github/workflows/deploy-sites.yml`, each site that Turbo reports affected by the changes since its last successful
+run: `@apps/web`, `@apps/ui` and `@apps/di`. A package site still builds its package's folder from the package's newest
+stable tag, so a change only inside `packages/<site>/` or `.changeset/` deploys nothing to it; the release workflow
+deploys that site after publishing, as before. A newer push cancels a run still going, and the next run's range covers
+the cancelled one. A run by hand deploys every site. No Vercel project keeps a Git connection, and Production builds set
+no `VITE_SITE_URL_*`. The hub joins the list when it serves `codefastlabs.com`; until then it is a preview deployed by
+hand with its own origin overridden.
+
+**Consequences.** A merged shell or site change reaches production without a release, and a change that reaches no site
+builds none. A change to a package the shell imports from the commit, such as `@codefast/theme`, redeploys every site
+that imports it. The workflows need a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID` variable in the repository.
+Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SITE_URL_*` overrides.
