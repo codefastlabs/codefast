@@ -83,7 +83,7 @@ catalog:
   knip: ^6.53.0
   lint-staged: ^17.7.0
   marked: ^18.4.1
-  lucide-react: ^1.87.0
+  lucide-react: ^1.89.0
   mermaid: ^12.4.1
   nitro: 3.0.261103-rc
   oxfmt: ^0.81.0
