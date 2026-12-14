@@ -37,7 +37,12 @@ hand-drawn is a code deviation, not a fix.
 
 ## Gate 1: accept the design
 
-Scope: the boards named in the prompt, or every board on one canvas page. For each board, report:
+Scope: the boards named in the prompt, or every board on one canvas page. Read each board's source, then open each one
+rendered: the canvas opens in the Browser pane at its link, and the list beside the play button opens a board on its own
+(focused view). Never double-click a board on the canvas, which starts editing it. View each board at its own width
+(1440, 900 or 390), scroll its full height, and exercise every control a prototype draws. Count the boards you opened
+against the boards on the page; a board you did not open is listed as not verified, never passed. For each board,
+report:
 
 - **Invented content.** A concept, feature, page or claim that no package, `docs/` page or decision holds. For example,
   a component category or "recipes" the package does not ship. Cite the file you searched.
@@ -50,6 +55,8 @@ Scope: the boards named in the prompt, or every board on one canvas page. For ea
 - **UX and accessibility.** Missing states (empty, loading, error, focus, disabled); touch targets under 24px (WCAG 2.2
   AA, 2.5.8); contrast under 4.5:1 for text; controls that are not real buttons, links or inputs; a phone or dark board
   that is missing or disagrees with its desktop board.
+- **Rendered defects.** What only the render shows: clipping, overlap, overflow, broken layout, a control that does not
+  respond, or two boards of one part that look different.
 - **Stale notes.** A sticky note that git history or the code now contradicts.
 
 ## Gate 2: accept the implementation
