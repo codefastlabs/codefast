@@ -367,7 +367,7 @@ renders neither a frame nor `PageMain` has no main landmark.
 
 ## Sites deploy from CI when a push to main affects them
 
-**Status:** Accepted
+**Status:** Superseded by [Package sites build from main](#package-sites-build-from-main)
 
 **Context.** Deploying a package site only per release left every shell change off its production domain until the next
 release of that package or a run by hand; the ui home board stayed unshipped this way. `codefastlabs.com` deployed from
@@ -386,3 +386,26 @@ hand with its own origin overridden.
 builds none. A change to a package the shell imports from the commit, such as `@codefast/theme`, redeploys every site
 that imports it. The workflows need a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID` variable in the repository.
 Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SITE_URL_*` overrides.
+
+## Package sites build from main
+
+**Status:** Accepted
+
+**Context.** A package site built its package's folder from the newest stable tag so that its pages matched the version
+badge. The newest stable tags of `@codefast/ui` and `@codefast/di` predate `packages/<pkg>/docs/`, so neither site could
+build from its tag, and a package with no pending changeset would keep its site off production indefinitely.
+
+**Decision.** `.github/workflows/deploy-sites.yml` builds every site wholly from the commit it runs on, with its GitHub
+links pointing at that commit. `.github/workflows/deploy-affected.yml` deploys each site that Turbo reports affected by
+the changes on `main` since its last successful run, as decided in
+[Sites deploy from CI when a push to main affects them](#sites-deploy-from-ci-when-a-push-to-main-affects-them), a
+change inside `packages/<pkg>/` included. After publishing, the release workflow redeploys the site of each stable
+package it published, because a release date is read from its tag, which exists only then. A run by hand deploys every
+site. No Vercel project keeps a Git connection. The hub joins the list when it serves `codefastlabs.com`; until then it
+is a preview deployed by hand with its own origin overridden.
+
+**Consequences.** A merged change to a package's docs or code reaches its site before the release that ships it: until
+then the pages can describe behaviour newer than the version badge, which reads the last released `package.json`. A
+change that reaches no site builds none. The workflows need a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID`
+variable in the repository. Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SITE_URL_*`
+overrides.
