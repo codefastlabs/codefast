@@ -65,6 +65,12 @@ describe("readPalette", () => {
     expect(() => readPalette("sky", ":root { --primary: red; }")).toThrow(/theme "sky"/);
   });
 
+  it("drops an unclosed comment to the end in one pass, however many openers it holds", () => {
+    const palette = readPalette("sky", `${LIGHT}\n/*${"a/*".repeat(100_000)}`);
+
+    expect(palette.light.primary).toBe("oklch(0.5 0.2 240)");
+  });
+
   it("reads no value out of a comment", () => {
     const palette = readPalette(
       "sky",

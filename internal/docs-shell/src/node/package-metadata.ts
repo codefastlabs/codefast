@@ -37,12 +37,41 @@ function themesDir(repoRoot: string, id: PackageId): string {
 }
 
 /**
+ * The CSS without its `/* … *\/` comments; an unclosed comment runs to the end.
+ */
+function withoutComments(css: string): string {
+  let source = "";
+  let from = 0;
+
+  // One pass with indexOf: a lazy `/\*[\s\S]*?\*\//` backtracks polynomially on many unclosed `/*`.
+  while (from < css.length) {
+    const open = css.indexOf("/*", from);
+
+    if (open === -1) {
+      return source + css.slice(from);
+    }
+
+    source += css.slice(from, open);
+
+    const close = css.indexOf("*/", open + 2);
+
+    if (close === -1) {
+      return source;
+    }
+
+    from = close + 2;
+  }
+
+  return source;
+}
+
+/**
  * The custom properties of a theme's top-level `selector {` rule: one that opens a line, so `:root.dark {` or
  * `html:root {` is not taken for `:root {`, with comments dropped first, so a commented-out declaration or a note inside
  * one is never read as a value.
  */
 function declarationsOf(css: string, selector: string): Map<string, string> {
-  const source = css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
+  const source = withoutComments(css);
   const opening = new RegExp(`^${RegExp.escape(selector)} \\{`, "m").exec(source);
   const start = opening?.index ?? -1;
   const end = start === -1 ? -1 : source.indexOf("}", start);
