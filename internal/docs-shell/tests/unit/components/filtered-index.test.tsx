@@ -117,7 +117,7 @@ describe("FilteredIndex", () => {
     expect(screen.getByText("No guide matches “zzz”")).toBeDefined();
     expect(shownUrls()).toEqual([]);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Search ui docs/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Search components/ }));
     expect(screen.getByTestId("palette").textContent).toBe("open");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));

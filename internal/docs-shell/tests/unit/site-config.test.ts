@@ -61,8 +61,9 @@ describe("PACKAGE_ENTRIES", () => {
 });
 
 describe("searchLabel", () => {
-  it("names the site's own docs on a package site and every package on the hub", () => {
-    expect(searchLabel("ui")).toBe("Search ui docs");
+  it("names the site's own docs on a package site, components on ui and every package on the hub", () => {
+    expect(searchLabel("di")).toBe("Search di docs");
+    expect(searchLabel("ui")).toBe("Search components");
     expect(searchLabel("hub")).toBe("Search every package");
   });
 });

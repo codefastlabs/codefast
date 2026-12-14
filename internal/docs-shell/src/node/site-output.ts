@@ -19,6 +19,8 @@ import { resolveSiteOrigin } from "#site-origin";
 export interface SiteOutputOptions {
   /** The site's authored docs folder. */
   readonly docsDir: string;
+  /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
+  readonly facts?: Readonly<Record<string, string>> | undefined;
   /** What the `.md` twin of an `<InstallCommand>` installs. */
   readonly installPackages?: PageToMarkdownOptions["installPackages"];
   /** The folder the prerendered pages are in: the client environment's `build.outDir`. */
@@ -48,7 +50,7 @@ function escapeXml(value: string): string {
 export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteOutputReport> {
   const { docsDir, outputDir } = options;
   const siteUrl = options.siteUrl.replace(/\/$/, "");
-  const { pages } = collectDocs({ docsDir });
+  const { pages } = collectDocs({ docsDir, facts: options.facts });
   const home = pages.find((page) => page.slug === "");
 
   if (!home) {
@@ -64,7 +66,13 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(
       file,
-      pageToMarkdown(page, { demosDir, examplesDir, installPackages: options.installPackages, pages }),
+      pageToMarkdown(page, {
+        demosDir,
+        examplesDir,
+        facts: options.facts,
+        installPackages: options.installPackages,
+        pages,
+      }),
     );
   }
 
@@ -118,6 +126,8 @@ async function writeSearchIndex(outputDir: string): Promise<number> {
  */
 export interface DocsSiteOutputOptions {
   readonly docsDir: string;
+  /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
+  readonly facts?: Readonly<Record<string, string>> | undefined;
   /** What the `.md` twin of an `<InstallCommand>` installs. */
   readonly installPackages?: PageToMarkdownOptions["installPackages"];
   /** The plan Start prerendered from, whose pages must all have been written. */
@@ -157,6 +167,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
         const siteUrl = resolveSiteOrigin(options.site, builder.config.env);
         const report = await writeSiteOutput({
           docsDir: options.docsDir,
+          facts: options.facts,
           installPackages: options.installPackages,
           outputDir,
           paths: options.prerender.paths,

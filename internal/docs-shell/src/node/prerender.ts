@@ -1,6 +1,6 @@
 import { collectDocs } from "@internal/docs-content/collect";
 
-import { apiPaths } from "#node/site-sources";
+import { apiPaths, galleryPaths } from "#node/site-sources";
 
 /**
  * Options for {@link docsPrerender}.
@@ -8,6 +8,10 @@ import { apiPaths } from "#node/site-sources";
 export interface DocsPrerenderOptions {
   /** The site's authored docs folder. */
   readonly docsDir: string;
+  /** The `{{name}}` values its pages may name, so a page's title reads as it does on the page. */
+  readonly facts?: Readonly<Record<string, string>> | undefined;
+  /** Whether the site serves a component gallery under `/components`, whose pages are prerendered too. */
+  readonly gallery?: boolean | undefined;
 }
 
 /**
@@ -40,7 +44,8 @@ export interface DocsPrerender {
  * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
  *
  * @remarks
- * - Pages come from the docs folder and the API outline, so the list is complete; crawling and Start's own path
+ * - Pages come from the docs folder and the API outline (its API pages, and the gallery's on a site with one), so the
+ *   list is complete; crawling and Start's own path
  *   discovery are off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
@@ -48,8 +53,12 @@ export interface DocsPrerender {
  * - Start's sitemap stays off (no `sitemap` key); the site build writes it from {@link DocsPrerender.paths}.
  */
 export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
-  const { pages } = collectDocs({ docsDir: options.docsDir });
-  const paths = [...pages.map((page) => page.url), ...apiPaths(options.docsDir)];
+  const { pages } = collectDocs({ docsDir: options.docsDir, facts: options.facts });
+  const paths = [
+    ...pages.map((page) => page.url),
+    ...apiPaths(options.docsDir),
+    ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
+  ];
   const rendered = new Set<string>();
 
   return {

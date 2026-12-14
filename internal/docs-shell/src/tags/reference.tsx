@@ -5,7 +5,7 @@ import type { JSX } from "react";
 
 import { CAPTION_CODE_CLASS } from "#code-styles";
 import { OnGithub } from "#components/on-github";
-import { floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
+import { BROWSER_FLOOR, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
 import { allPackageFacts, ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -43,14 +43,14 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
           </p>
         </div>
       )}
-      <OnGithub className="max-w-xs" variant="rail" />
+      <OnGithub className="max-w-xs" heading="h3" variant="rail" />
     </div>
   );
 }
 
 /**
  * What a reader needs beside the site's package: the peers it takes (React by its floor, another package by name), its
- * `engines.node`, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
+ * `engines.node`, the browsers its browser code supports, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
  * packages declare.
  */
 export function Requirements(): JSX.Element | null {
@@ -63,6 +63,7 @@ export function Requirements(): JSX.Element | null {
   const parts = [
     ...(peers.length === 0 ? [] : [`${listOf(peers)} as ${peers.length === 1 ? "a peer" : "peers"}`]),
     ...(node === undefined ? [] : [`Node.js ${node} or later`]),
+    BROWSER_FLOOR.join(", "),
     ...(typescript === undefined ? [] : [`TypeScript ${typescript} or later`]),
   ];
 

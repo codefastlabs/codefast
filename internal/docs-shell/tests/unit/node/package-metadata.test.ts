@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { changelogMarksBreaking, readPalette } from "#node/package-metadata";
 
 const CHANGELOG = `# @codefast/example
@@ -60,5 +63,38 @@ describe("readPalette", () => {
 
   it("throws when the light block lacks a hue token", () => {
     expect(() => readPalette("sky", ":root { --primary: red; }")).toThrow(/theme "sky"/);
+  });
+
+  it("reads no value out of a comment", () => {
+    const palette = readPalette(
+      "sky",
+      ":root {\n  --primary: oklch(0.5 0.2 240) /* note */;\n  /* --primary: pink; */\n  --primary-foreground: oklch(0.98 0 0);\n  --ring: oklch(0.7 0.1 240);\n}",
+    );
+
+    expect(palette.light.primary).toBe("oklch(0.5 0.2 240)");
+  });
+
+  it("takes only a rule whose selector opens the line for :root and .dark", () => {
+    const palette = readPalette(
+      "sky",
+      `html:root {\n  --primary: pink;\n}\n:root.dark {\n  --primary: navy;\n}\n${LIGHT}\n.dark {\n  --primary: oklch(0.6 0.2 240);\n}`,
+    );
+
+    expect(palette.light.primary).toBe("oklch(0.5 0.2 240)");
+    expect(palette.dark.primary).toBe("oklch(0.6 0.2 240)");
+  });
+
+  it("reads every theme the ui package ships as oklch values", () => {
+    const dir = path.resolve(import.meta.dirname, "../../../../../packages/ui/src/css/themes");
+    const files = readdirSync(dir).filter((file) => file.endsWith(".css"));
+
+    const values = files.flatMap((file) => {
+      const { dark, light } = readPalette(file, readFileSync(path.join(dir, file), "utf8"));
+
+      return [...Object.values(light), ...Object.values(dark)].map((value) => ({ file, value }));
+    });
+
+    expect(files.length).toBeGreaterThan(0);
+    expect(values.filter(({ value }) => !/^oklch\([^)]*\)$/.test(value))).toEqual([]);
   });
 });

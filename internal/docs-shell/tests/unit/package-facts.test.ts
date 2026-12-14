@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import {
+  countWord,
+  BROWSER_FLOOR,
   camelName,
   floorOf,
   formatDay,
@@ -54,6 +59,15 @@ describe("nodeFloor and peerFloor", () => {
 
   it("have no floor when no package declares one", () => {
     expect(peerFloor([{ peers: [] }], "typescript")).toBeUndefined();
+  });
+});
+
+describe("countWord", () => {
+  it("spells counts to ten and writes larger ones in digits", () => {
+    expect(countWord(0)).toBe("zero");
+    expect(countWord(4)).toBe("four");
+    expect(countWord(10)).toBe("ten");
+    expect(countWord(68)).toBe("68");
   });
 });
 
@@ -190,5 +204,14 @@ describe("peerNames", () => {
         { name: "zod", optional: true, range: ">=4.0.0" },
       ]),
     ).toEqual(["React 19", "@codefast/theme"]);
+  });
+});
+
+describe("BROWSER_FLOOR", () => {
+  it("restates the browser floor SUPPORT.md states", () => {
+    const support = readFileSync(path.resolve(import.meta.dirname, "../../../../SUPPORT.md"), "utf8");
+    const stated = /^Code that runs in a browser supports \*\*(.+?) or later\*\*/m.exec(support)?.[1];
+
+    expect(stated?.replace(/, and /, ", ").replace(/ \(macOS and iOS\)/, "")).toBe(BROWSER_FLOOR.join(", "));
   });
 });

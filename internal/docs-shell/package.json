@@ -66,6 +66,11 @@
       "types": "./dist/command-palette-store.d.ts",
       "import": "./dist/command-palette-store.js"
     },
+    "./component-catalog": {
+      "source": "./src/component-catalog.ts",
+      "types": "./dist/component-catalog.d.ts",
+      "import": "./dist/component-catalog.js"
+    },
     "./components/analytics": {
       "source": "./src/components/analytics.tsx",
       "types": "./dist/components/analytics.d.ts",
@@ -105,6 +110,11 @@
       "source": "./src/components/command-palette.tsx",
       "types": "./dist/components/command-palette.d.ts",
       "import": "./dist/components/command-palette.js"
+    },
+    "./components/component-gallery": {
+      "source": "./src/components/component-gallery.tsx",
+      "types": "./dist/components/component-gallery.d.ts",
+      "import": "./dist/components/component-gallery.js"
     },
     "./components/consent-banner": {
       "source": "./src/components/consent-banner.tsx",
@@ -185,6 +195,11 @@
       "source": "./src/components/page-actions.tsx",
       "types": "./dist/components/page-actions.d.ts",
       "import": "./dist/components/page-actions.js"
+    },
+    "./components/page-main": {
+      "source": "./src/components/page-main.tsx",
+      "types": "./dist/components/page-main.d.ts",
+      "import": "./dist/components/page-main.js"
     },
     "./components/scroll-region": {
       "source": "./src/components/scroll-region.tsx",
@@ -285,6 +300,11 @@
       "source": "./src/page-route.ts",
       "types": "./dist/page-route.d.ts",
       "import": "./dist/page-route.js"
+    },
+    "./palette-store": {
+      "source": "./src/palette-store.ts",
+      "types": "./dist/palette-store.d.ts",
+      "import": "./dist/palette-store.js"
     },
     "./preferences": {
       "source": "./src/preferences.ts",

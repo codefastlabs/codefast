@@ -1,62 +1,162 @@
+import type { TagProps } from "@internal/docs-content/vocabulary";
 import { Link } from "@tanstack/react-router";
+import { ArrowRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { API_PATH, BUILDING_BLOCKS_CATEGORY, apiCategoryId } from "#api-loader";
+import { API_PATH, apiCategoryId } from "#api-loader";
 import { CAPTION_CODE_CLASS } from "#code-styles";
+import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
 import { listOf } from "#package-facts";
 import { useSite } from "#site-context";
+import type { SectionParts } from "#tags/section";
 
 /**
- * How many page titles a category card names before it stops.
+ * Props for {@link ApiCategories}.
+ */
+export type ApiCategoriesProps = TagProps<"ApiCategories">;
+
+/**
+ * How many page titles a category card names when the page picks none.
  */
 const NAMED_PAGES = 4;
 
 /**
- * A card per category of the API outline, with how many pages it holds and the first few by name, each opening its
- * group on the API overview; nothing on a site without an API tab.
+ * The examples a page picks for each category card, written `Form: Button, Input; Display: Badge`, each checked against
+ * the category's pages.
+ *
+ * @throws Error naming a category the outline lacks, or a page its category does not hold.
+ */
+export function pickExamples(
+  list: string,
+  categories: ReadonlyArray<{ readonly pages: ReadonlyArray<{ readonly title: string }>; readonly title: string }>,
+): Map<string, Array<string>> {
+  const picks = new Map<string, Array<string>>();
+
+  for (const entry of list.split(";")) {
+    const [title = "", names = ""] = entry.split(":").map((part) => part.trim());
+
+    if (title === "") {
+      continue;
+    }
+
+    const category = categories.find((candidate) => candidate.title === title);
+
+    if (category === undefined) {
+      throw new Error(`ApiCategories examples: no category "${title}"`);
+    }
+
+    const examples = names
+      .split(",")
+      .map((name) => name.trim())
+      .filter((name) => name !== "");
+    const unknown = examples.find((name) => !category.pages.some((page) => page.title === name));
+
+    if (unknown !== undefined) {
+      throw new Error(`ApiCategories examples: "${title}" holds no page "${unknown}"`);
+    }
+
+    picks.set(title, examples);
+  }
+
+  return picks;
+}
+
+/**
+ * Where a category card and the section's link lead: the component gallery on a site with a Components tab, else the
+ * API overview; `undefined` on a site with neither.
+ */
+function useCatalogTab(): { readonly gallery: boolean; readonly url: string } | undefined {
+  const { config } = useSite();
+  const components = config.tabs.find((tab) => tab.url === COMPONENTS_PATH);
+  // The tab's own `url`, not `API_PATH`: a link typed as `/api` fails `tsc` in a site, like the hub, with no API route.
+  const api = config.tabs.find((tab) => tab.url === API_PATH);
+
+  if (components !== undefined) {
+    return { gallery: true, url: components.url };
+  }
+
+  return api === undefined ? undefined : { gallery: false, url: api.url };
+}
+
+/**
+ * A card per component category of the API outline, with how many components it holds and the ones the page picks (the
+ * first few without a pick), each opening the category in the gallery; nothing on a site without an API tab.
  *
  * @remarks
- * Categories, counts and names come from `docs/api.json`, so the cards cannot drift from the reference they open. The
+ * Categories, counts and names come from `docs/api.json`, so the cards cannot drift from the reference. The
  * building-blocks category is left out: the home page's own section links it.
  */
-export function ApiCategories(): JSX.Element | null {
+function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null {
   const { config } = useSite();
-  // The tab's own `url`, not `API_PATH`: a link typed as `/api` fails `tsc` in a site, like the hub, with no API route.
-  const apiTab = config.tabs.find((tab) => tab.url === API_PATH);
+  const target = useCatalogTab();
 
-  if (apiIndex === null || apiTab === undefined) {
+  if (apiIndex === null || target === undefined) {
     return null;
   }
 
-  const categories = apiIndex.categories.filter((category) => category.title !== BUILDING_BLOCKS_CATEGORY);
-  const pageCount = categories.reduce((total, category) => total + category.pages.length, 0);
+  const categories = componentCategories(apiIndex.categories);
+  const picks = examples === undefined ? new Map<string, Array<string>>() : pickExamples(examples, categories);
 
   return (
     <div className="flex flex-col gap-4">
       <ul className="not-prose grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
-        {categories.map((category) => (
-          <li className="flex" key={category.title}>
-            <Link
-              className="flex w-full flex-col gap-1 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
-              hash={apiCategoryId(category.title)}
-              to={apiTab.url}
-            >
-              <span className="flex justify-between gap-2">
-                <span className="text-sm font-medium">{category.title}</span>
-                <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {listOf(category.pages.slice(0, NAMED_PAGES).map((page) => page.title))}
-              </span>
-            </Link>
-          </li>
-        ))}
+        {categories.map((category) => {
+          const named = picks.get(category.title) ?? category.pages.slice(0, NAMED_PAGES).map((page) => page.title);
+
+          return (
+            <li className="flex" key={category.title}>
+              <Link
+                className="flex w-full flex-col gap-1 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
+                {...(target.gallery
+                  ? { to: `${target.url}/${categoryId(category.title)}` }
+                  : { hash: apiCategoryId(category.title), to: target.url })}
+              >
+                <span className="flex justify-between gap-2">
+                  <span className="text-sm font-medium">{category.title}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {picks.has(category.title) ? named.join(", ") : listOf(named)}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
       <p className="text-xs font-medium text-muted-foreground">
-        From <code className={CAPTION_CODE_CLASS}>docs/api.json</code>: {pageCount} pages in {categories.length}{" "}
-        categories
+        From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}
+        {componentCount(apiIndex.categories)} components
       </p>
     </div>
   );
 }
+
+/**
+ * The section header's link to every component: the gallery's first page, or the API overview without one.
+ */
+function AllComponentsLink(): JSX.Element | null {
+  const target = useCatalogTab();
+
+  if (apiIndex === null || target === undefined) {
+    return null;
+  }
+
+  return (
+    <Link
+      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4 max-md:min-h-11"
+      to={target.url}
+    >
+      All {componentCount(apiIndex.categories)} components
+      <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+    </Link>
+  );
+}
+
+/**
+ * The component categories as cards, with a link to every component in the section's header.
+ */
+export const ApiCategories: ((props: ApiCategoriesProps) => JSX.Element | null) & SectionParts = Object.assign(
+  ApiCategoriesBody,
+  { headerEnd: AllComponentsLink },
+);

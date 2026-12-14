@@ -94,9 +94,9 @@ describe("CommandPalette", () => {
       setCommandPaletteOpen(true);
     });
 
-    const dialog = screen.getByRole("dialog", { name: "Search ui docs" });
+    const dialog = screen.getByRole("dialog", { name: "Search components" });
 
-    expect(screen.getByPlaceholderText("Search ui docs")).toBeDefined();
+    expect(screen.getByPlaceholderText("Search components")).toBeDefined();
     // jsdom is not an Apple platform, so the shortcut reads Ctrl K.
     expect(dialog.textContent).toContain("↑↓Move↵OpenEscCloseCtrl KOpen or close");
     expect(screen.getByRole("option", { name: /Confirm a destructive action/ }).textContent).toContain(

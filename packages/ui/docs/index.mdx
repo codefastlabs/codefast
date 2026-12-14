@@ -1,15 +1,15 @@
 ---
-title: Components on Radix and Tailwind CSS 4.
+title: "{{components}} components on Radix and Tailwind CSS 4."
 description:
-  Accessible primitives, one import path per component, styled entirely in CSS. Pick one of the palettes or bring your
-  own tokens.
+  Accessible primitives, one import path per component, styled entirely in CSS. Pick one of {{palettes}} palettes or
+  bring your own tokens.
 links:
   - label: Radix UI
     href: https://www.radix-ui.com/primitives
 ---
 
 <Hero>
-  <Action href="/api" label="Browse components" variant="primary" />
+  <Action href="/components" label="Browse components" variant="primary" />
   <Action href="#two-steps-after-the-install" label="Get started" />
   <InstallCommand package="@codefast/ui" />
   <Requirements />
@@ -26,14 +26,18 @@ links:
   The same hooks, primitives and variant functions are exported, each on its own path, for the parts of your UI no
   component covers.
 
-<BuildingBlocks />
-
-Every rendered element carries a `data-slot` naming the component that styles it, so you override by slot, not by class.
+<BuildingBlocks
+  hooks="usePagination, useMediaQuery, useCopyToClipboard, useHasHydrated"
+  primitives="input, input-number, checkbox-group, progress-circle, message-scroller"
+>
+  Every rendered element carries a `data-slot` naming the component that styles it, so you override by slot, not by
+  class.
+</BuildingBlocks>
 
 </Section>
 
-<Section title="Browse by category" href="/api" label="The whole API">
-  <ApiCategories />
+<Section title="Browse by category">
+  <ApiCategories examples="Form: Button, Input, Select, Field, Switch; Display: Badge, Avatar, Table, Chart, Message; Overlay: Dialog, Sheet, Popover, Command; Layout: Card, Accordion, Resizable; Navigation: Tabs, Breadcrumb, Pagination; Feedback: Progress, Skeleton, Sonner" />
 </Section>
 
 <Section title="Reference">

@@ -2,11 +2,14 @@ import { DirectionProvider } from "@codefast/ui/direction";
 import { cn } from "@codefast/ui/lib/utils";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { CSSProperties, JSX } from "react";
-import { use, useId, useState } from "react";
+import { use, useEffect, useId, useState } from "react";
+import { apiIndex } from "virtual:docs-api/index";
 
-import { defaultPalette } from "#package-facts";
+import { componentCount } from "#component-catalog";
+import { countWord, defaultPalette } from "#package-facts";
 import type { Palette } from "#package-ids";
 import { demoModule } from "#page-loader";
+import { pickPalette, usePickedPalette } from "#palette-store";
 import { ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -34,6 +37,7 @@ function RadioRow({
   onChange,
   options,
   renderOption,
+  style,
   value,
 }: {
   readonly className?: string | undefined;
@@ -41,12 +45,13 @@ function RadioRow({
   readonly onChange: (id: string) => void;
   readonly options: ReadonlyArray<RadioOption>;
   readonly renderOption: (option: RadioOption, checked: boolean) => JSX.Element;
+  readonly style?: CSSProperties | undefined;
   readonly value: string;
 }): JSX.Element {
   const name = useId();
 
   return (
-    <fieldset className={cn("m-0 min-w-0 border-0 p-0", className)}>
+    <fieldset className={cn("m-0 min-w-0 border-0 p-0", className)} style={style}>
       <legend className="sr-only">{label}</legend>
       {options.map((option) => {
         const checked = option.id === value;
@@ -76,6 +81,17 @@ function RadioRow({
 }
 
 /**
+ * The palette grid's column counts: two rows of swatches on a wide screen and four on a phone, whatever the number of
+ * palettes.
+ */
+export function paletteGridStyle(count: number): CSSProperties {
+  return {
+    "--palette-cols": Math.max(1, Math.ceil(count / 2)),
+    "--palette-cols-sm": Math.max(1, Math.ceil(count / 4)),
+  } as CSSProperties;
+}
+
+/**
  * The custom properties that re-color the specimen: each hue token in light and dark, which the classes below pick by
  * the page's color scheme.
  */
@@ -88,6 +104,48 @@ function paletteStyle(palette: Palette): CSSProperties {
     "--specimen-ring": palette.light.ring,
     "--specimen-ring-dark": palette.dark.ring,
   } as CSSProperties;
+}
+
+/**
+ * The classes that point the hue tokens at a palette's custom properties, light and dark.
+ */
+const PALETTE_CLASSES = [
+  "[--primary:var(--specimen-primary)]",
+  "[--primary-foreground:var(--specimen-primary-foreground)]",
+  "[--ring:var(--specimen-ring)]",
+  "dark:[--primary:var(--specimen-primary-dark)]",
+  "dark:[--primary-foreground:var(--specimen-primary-foreground-dark)]",
+  "dark:[--ring:var(--specimen-ring-dark)]",
+];
+
+/**
+ * Re-colors the whole page with `palette` while it is picked and differs from the default, and puts the page back when
+ * the pick changes or the specimen leaves.
+ */
+function usePagePalette(palette: Palette | undefined, isDefault: boolean): void {
+  useEffect(() => {
+    if (palette === undefined || isDefault) {
+      return undefined;
+    }
+
+    // The body, not `<html>`: the themes declare the hue tokens on `:root` and `.dark`, which would win there.
+    const root = document.body;
+    const style = paletteStyle(palette);
+
+    root.classList.add(...PALETTE_CLASSES);
+
+    for (const [name, value] of Object.entries(style)) {
+      root.style.setProperty(name, String(value));
+    }
+
+    return () => {
+      root.classList.remove(...PALETTE_CLASSES);
+
+      for (const name of Object.keys(style)) {
+        root.style.removeProperty(name);
+      }
+    };
+  }, [palette, isDefault]);
 }
 
 function Swatch({ checked, palette }: { readonly checked: boolean; readonly palette: Palette }): JSX.Element {
@@ -112,22 +170,44 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
 }
 
 /**
+ * The specimen's heading: how many of the package's components the demo shows, when the demo lists them in `shows`.
+ */
+function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
+  const { shows } = use(demoModule(name));
+  const total = apiIndex === null ? 0 : componentCount(apiIndex.categories);
+
+  if (shows === undefined || total === 0) {
+    return <>Components</>;
+  }
+
+  const word = countWord(shows.length);
+
+  return <>{`${word.charAt(0).toUpperCase()}${word.slice(1)} of ${String(total)}`}</>;
+}
+
+/**
  * A demo in a card with every palette the package ships and a reading-direction switch, so a reader sees the real
- * components in each theme and in right-to-left; the caption names the package version and the palette count, both
- * read at build.
+ * components in each theme and in right-to-left; the heading counts the components the demo shows against the
+ * package's, and the caption names the package version and the palette count, all read at build.
  *
  * @remarks
- * A palette re-colors only the tokens that carry its hue (`--primary`, `--primary-foreground`, `--ring`), read from
- * each theme's `:root` and `.dark` blocks, so the rest of the page keeps the site's theme.
+ * A picked palette re-colors the whole page through the tokens that carry its hue (`--primary`,
+ * `--primary-foreground`, `--ring`), read from each theme's `:root` and `.dark` blocks, and `Setup` imports its theme;
+ * the reading direction applies to the demo alone.
  */
 export function Specimen({ name }: SpecimenProps): JSX.Element {
   const { config } = useSite();
   const headingId = useId();
   const palettes = ownPackageFacts(config.id)?.palettes ?? [];
-  const [paletteId, setPaletteId] = useState(() => defaultPalette(palettes)?.id ?? "");
+  const fallback = defaultPalette(palettes)?.id ?? "";
+  const paletteId = usePickedPalette() ?? fallback;
   const [direction, setDirection] = useState<Direction>("ltr");
   const palette = palettes.find((candidate) => candidate.id === paletteId);
   const entry = siteEntry(config.id);
+
+  usePagePalette(palette, paletteId === fallback);
+  // The pick belongs to this page: leaving it puts the shared palette back.
+  useEffect(() => () => pickPalette(undefined), []);
 
   return (
     <section
@@ -136,7 +216,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <h2 className="text-sm font-medium" id={headingId}>
-          Components
+          <SpecimenTitle name={name} />
           {palette === undefined ? null : (
             <>
               , in <span className="font-mono">{palette.id}</span>
@@ -166,9 +246,10 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
       {palettes.length === 0 ? null : (
         <div className="overflow-x-auto px-3 pb-3">
           <RadioRow
-            className="grid w-max grid-cols-[repeat(11,28px)] gap-0.5 max-md:auto-rows-[44px] max-md:grid-cols-[repeat(6,44px)]"
+            className="grid w-max grid-cols-[repeat(var(--palette-cols),28px)] gap-0.5 max-md:auto-rows-[44px] max-md:grid-cols-[repeat(var(--palette-cols-sm),44px)]"
             label="Palette"
             options={palettes.map((candidate) => ({ id: candidate.id, label: candidate.id }))}
+            style={paletteGridStyle(palettes.length)}
             renderOption={(option, checked) => {
               const swatch = palettes.find((candidate) => candidate.id === option.id);
 
@@ -179,26 +260,18 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
               );
             }}
             value={paletteId}
-            onChange={setPaletteId}
+            onChange={pickPalette}
           />
         </div>
       )}
-      <div
-        className={cn(
-          palette !== undefined &&
-            "[--primary-foreground:var(--specimen-primary-foreground)] [--primary:var(--specimen-primary)] [--ring:var(--specimen-ring)] dark:[--primary-foreground:var(--specimen-primary-foreground-dark)] dark:[--primary:var(--specimen-primary-dark)] dark:[--ring:var(--specimen-ring-dark)]",
-        )}
-        data-specimen={name}
-        dir={direction}
-        style={palette === undefined ? undefined : paletteStyle(palette)}
-      >
+      <div data-specimen={name} dir={direction}>
         <DirectionProvider dir={direction}>
           <Demo name={name} />
         </DirectionProvider>
       </div>
       <p className="border-t border-border px-4 py-2 text-xs font-medium text-muted-foreground">
         Specimen renders {entry.packageName} {entry.version}
-        {palettes.length === 0 ? null : ` with its ${String(palettes.length)} palettes`}
+        {palettes.length === 0 ? null : ` with its ${String(palettes.length)} palettes`} · version from package.json
       </p>
     </section>
   );

@@ -51,12 +51,27 @@ export function nodeFloor(packages: ReadonlyArray<Pick<PackageFacts, "node">>): 
 }
 
 /**
+ * The browsers every package's browser code supports, as [SUPPORT.md](../../../SUPPORT.md#browsers) states them. No
+ * `package.json` field carries a browser floor, so this restates that page, and a unit test holds the two equal.
+ */
+export const BROWSER_FLOOR: ReadonlyArray<string> = ["Chrome and Edge 136", "Firefox 136", "Safari 18.4"];
+
+/**
  * The floor of a peer across packages: the highest range any package declares for `name`.
  */
 export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, name: string): string | undefined {
   return highestFloor(
     packages.flatMap((facts) => facts.peers.filter((peer) => peer.name === name).map((peer) => floorOf(peer.range))),
   );
+}
+
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/**
+ * A count as prose writes it: a word up to ten (`four`), digits above (`67`).
+ */
+export function countWord(count: number): string {
+  return COUNT_WORDS[count] ?? String(count);
 }
 
 /**

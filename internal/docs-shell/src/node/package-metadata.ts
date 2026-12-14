@@ -36,10 +36,17 @@ function themesDir(repoRoot: string, id: PackageId): string {
   return path.join(packageDir(repoRoot, id), "src", "css", "themes");
 }
 
+/**
+ * The custom properties of a theme's top-level `selector {` rule: one that opens a line, so `:root.dark {` or
+ * `html:root {` is not taken for `:root {`, with comments dropped first, so a commented-out declaration or a note inside
+ * one is never read as a value.
+ */
 function declarationsOf(css: string, selector: string): Map<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  const end = start === -1 ? -1 : css.indexOf("}", start);
-  const block = start === -1 || end === -1 ? "" : css.slice(start, end);
+  const source = css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
+  const opening = new RegExp(`^${RegExp.escape(selector)} \\{`, "m").exec(source);
+  const start = opening?.index ?? -1;
+  const end = start === -1 ? -1 : source.indexOf("}", start);
+  const block = start === -1 || end === -1 ? "" : source.slice(start, end);
 
   return new Map(
     [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((match): [string, string] => [
@@ -61,7 +68,8 @@ function paletteColors(tokens: ReadonlyMap<string, string>, fallback?: PaletteCo
 
 /**
  * Reads a theme file's hue tokens: `--primary`, `--primary-foreground` and `--ring` from its `:root` block for light,
- * and its `.dark` block for dark, where a token the dark block omits keeps its light value.
+ * and its `.dark` block for dark, where a token the dark block omits keeps its light value. Both are top-level rules
+ * whose selector opens a line, as every theme under `src/css/themes/` writes them.
  *
  * @throws Error naming the theme when its `:root` block lacks one of the three tokens.
  */
@@ -122,11 +130,30 @@ function tagDate(repoRoot: string, tag: string): string | undefined {
   }
 }
 
+/**
+ * The package folder's own entries at a release tag, as repository paths, or `undefined` when the tag is not in this
+ * clone; a GitHub link to a file the tag lacks must point at `main` instead.
+ */
+function tagPaths(repoRoot: string, tag: string, id: PackageId): Array<string> | undefined {
+  try {
+    const listing = execFileSync("git", ["ls-tree", "--name-only", `refs/tags/${tag}`, `packages/${id}/`], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+
+    return listing.split("\n").filter((line) => line !== "");
+  } catch {
+    return undefined;
+  }
+}
+
 function readRelease(repoRoot: string, id: PackageId, version: string): PackageRelease {
   const changelogFile = path.join(packageDir(repoRoot, id), "CHANGELOG.md");
   const breaking = existsSync(changelogFile) && changelogMarksBreaking(readFileSync(changelogFile, "utf8"), version);
+  const tag = `${SCOPE}${id}@${version}`;
 
-  return { breaking, date: tagDate(repoRoot, `${SCOPE}${id}@${version}`) };
+  return { breaking, date: tagDate(repoRoot, tag), paths: tagPaths(repoRoot, tag, id) };
 }
 
 function readFields(

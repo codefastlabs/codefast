@@ -16,6 +16,11 @@ export interface PackageRelease {
   readonly breaking: boolean;
   /** The day the `@codefast/<id>@<version>` tag was made, as `YYYY-MM-DD`; absent while the version is untagged. */
   readonly date?: string | undefined;
+  /**
+   * The paths, from the repository root, of the package folder's own entries at that tag (`packages/ui/README.md`,
+   * `packages/di/spec`); absent when the tag is not in the clone.
+   */
+  readonly paths?: ReadonlyArray<string> | undefined;
 }
 
 /**

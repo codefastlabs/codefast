@@ -1,7 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { readOutline } from "@internal/docs-api/outline";
+
+import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
 
 /**
  * The file name of a package's API outline, beside its pages in `docs/`.
@@ -48,4 +50,36 @@ export function apiPaths(docsDir: string): Array<string> {
   const slugs = readOutline(apiOutline).categories.flatMap((category) => category.pages.map((page) => page.slug));
 
   return ["/api", ...slugs.map((slug) => `/api/${slug}`)];
+}
+
+/**
+ * The URL paths of a component gallery: every component, then each component category, in outline order; empty
+ * without an outline.
+ */
+export function galleryPaths(docsDir: string): Array<string> {
+  const { apiOutline } = siteSources(docsDir);
+
+  if (apiOutline === undefined) {
+    return [];
+  }
+
+  const categories = componentCategories(readOutline(apiOutline).categories);
+
+  return [COMPONENTS_PATH, ...categories.map((category) => `${COMPONENTS_PATH}/${categoryId(category.title)}`)];
+}
+
+/**
+ * The facts a site's pages may name as `{{name}}`: `components`, how many components its API outline holds, and
+ * `palettes`, how many themes its package ships in `src/css/themes/`; each only when the package has them.
+ */
+export function siteFacts(docsDir: string): Record<string, string> {
+  const { apiOutline, packageDir } = siteSources(docsDir);
+  const themesDir = path.join(packageDir, "src", "css", "themes");
+  const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);
+  const palettes = existsSync(themesDir) ? readdirSync(themesDir).filter((file) => file.endsWith(".css")).length : 0;
+
+  return {
+    ...(components === 0 ? {} : { components: String(components) }),
+    ...(palettes === 0 ? {} : { palettes: String(palettes) }),
+  };
 }

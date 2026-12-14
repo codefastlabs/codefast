@@ -14,6 +14,8 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as ApiIndexRouteImport } from './routes/api/index'
 import { Route as ApiSlugRouteImport } from './routes/api/$slug'
 import { Route as ApiPreferencesRouteImport } from './routes/api/preferences'
+import { Route as ComponentsIndexRouteImport } from './routes/components/index'
+import { Route as ComponentsCategoryRouteImport } from './routes/components/$category'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,20 +42,34 @@ const ApiPreferencesRoute = ApiPreferencesRouteImport.update({
   path: '/api/preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComponentsIndexRoute = ComponentsIndexRouteImport.update({
+  id: '/components/',
+  path: '/components/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentsCategoryRoute = ComponentsCategoryRouteImport.update({
+  id: '/components/$category',
+  path: '/components/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
+  '/components/$category': typeof ComponentsCategoryRoute
   '/api/': typeof ApiIndexRoute
+  '/components/': typeof ComponentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
+  '/components/$category': typeof ComponentsCategoryRoute
   '/api': typeof ApiIndexRoute
+  '/components': typeof ComponentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,14 +77,38 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
+  '/components/$category': typeof ComponentsCategoryRoute
   '/api/': typeof ApiIndexRoute
+  '/components/': typeof ComponentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/api/$slug' | '/api/preferences' | '/api/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/api/$slug'
+    | '/api/preferences'
+    | '/components/$category'
+    | '/api/'
+    | '/components/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/api/$slug' | '/api/preferences' | '/api'
-  id: '__root__' | '/' | '/$' | '/api/$slug' | '/api/preferences' | '/api/'
+  to:
+    | '/'
+    | '/$'
+    | '/api/$slug'
+    | '/api/preferences'
+    | '/components/$category'
+    | '/api'
+    | '/components'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/api/$slug'
+    | '/api/preferences'
+    | '/components/$category'
+    | '/api/'
+    | '/components/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,7 +116,9 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   ApiSlugRoute: typeof ApiSlugRoute
   ApiPreferencesRoute: typeof ApiPreferencesRoute
+  ComponentsCategoryRoute: typeof ComponentsCategoryRoute
   ApiIndexRoute: typeof ApiIndexRoute
+  ComponentsIndexRoute: typeof ComponentsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +158,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/components/': {
+      id: '/components/'
+      path: '/components'
+      fullPath: '/components/'
+      preLoaderRoute: typeof ComponentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/components/$category': {
+      id: '/components/$category'
+      path: '/components/$category'
+      fullPath: '/components/$category'
+      preLoaderRoute: typeof ComponentsCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -124,7 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   ApiSlugRoute: ApiSlugRoute,
   ApiPreferencesRoute: ApiPreferencesRoute,
+  ComponentsCategoryRoute: ComponentsCategoryRoute,
   ApiIndexRoute: ApiIndexRoute,
+  ComponentsIndexRoute: ComponentsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

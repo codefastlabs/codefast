@@ -247,8 +247,13 @@ export function siteHref(id: SiteId): string {
 }
 
 /**
- * The label of a site's search field, ⌘K placeholder and 404 search button.
+ * The label of a site's search field, ⌘K placeholder and 404 search button: ui, whose pages are its components,
+ * searches components.
  */
 export function searchLabel(id: SiteId): string {
-  return id === "hub" ? "Search every package" : `Search ${siteEntry(id).name} docs`;
+  if (id === "hub") {
+    return "Search every package";
+  }
+
+  return id === "ui" ? "Search components" : `Search ${siteEntry(id).name} docs`;
 }

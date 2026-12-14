@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 import { CODE_FRAME_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ScrollRegion } from "#components/scroll-region";
 import { defaultPalette, pascalName } from "#package-facts";
+import { usePickedPalette } from "#palette-store";
 import { ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -29,13 +30,15 @@ function Step({ children, label }: { readonly children: ReactNode; readonly labe
  * a component; nothing for a package that ships no themes.
  *
  * @remarks
- * The theme and the component are ones the package's `package.json` and `src/css/themes/` show it ships.
+ * The theme and the component are ones the package's `package.json` and `src/css/themes/` show it ships; the theme is
+ * the palette picked in the page's `Specimen`, its default palette before a pick.
  */
 export function Setup(): JSX.Element | null {
   const { config } = useSite();
   const own = ownPackageFacts(config.id);
   const packageName = siteEntry(config.id).packageName;
-  const palette = defaultPalette(own?.palettes ?? []);
+  const picked = usePickedPalette();
+  const palette = own?.palettes.find((candidate) => candidate.id === picked) ?? defaultPalette(own?.palettes ?? []);
 
   if (own === undefined || packageName === undefined || palette === undefined) {
     return null;

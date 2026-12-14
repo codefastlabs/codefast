@@ -1,7 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { BuildingBlocks } from "#tags/building-blocks";
+import { BuildingBlocks, orderPrimitives, pickNames } from "#tags/building-blocks";
 import { UI_SITE, renderInSite } from "#tests/unit/support/site";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -54,5 +54,29 @@ describe("BuildingBlocks", () => {
     renderInSite(<BuildingBlocks />, { ...UI_SITE, id: "theme" });
 
     expect(screen.queryByRole("heading")).toBeNull();
+  });
+});
+
+describe("pickNames", () => {
+  it("reads a comma-separated pick of names the package exports", () => {
+    expect(pickNames("useA, useB", ["useA", "useB", "useC"], "hooks")).toEqual(["useA", "useB"]);
+  });
+
+  it("throws on a name the package does not export", () => {
+    expect(() => pickNames("useA, useZ", ["useA"], "hooks")).toThrow(
+      'BuildingBlocks hooks: the package exports no "useZ"',
+    );
+  });
+});
+
+describe("orderPrimitives", () => {
+  it("keeps the package's order without a pick and the page's order with one", () => {
+    expect(orderPrimitives(["a", "b"], undefined)).toEqual(["a", "b"]);
+    expect(orderPrimitives(["a", "b"], "b, a")).toEqual(["b", "a"]);
+  });
+
+  it("throws when the pick leaves one out or names one twice", () => {
+    expect(() => orderPrimitives(["a", "b"], "a")).toThrow(/name each of a, b once/);
+    expect(() => orderPrimitives(["a", "b"], "a, a")).toThrow(/name each of a, b once/);
   });
 });
