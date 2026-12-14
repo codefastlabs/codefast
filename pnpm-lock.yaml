@@ -186,8 +186,8 @@ catalogs:
       specifier: ^10.0.2
       version: 10.0.2
     '@expo-google-fonts/inter':
-      specifier: ^0.4.2
-      version: 0.4.2
+      specifier: ^0.4.3
+      version: 0.4.3
     '@fontsource-variable/inter':
       specifier: ^5.3.1
       version: 5.3.1
@@ -796,7 +796,7 @@ importers:
         version: link:../../packages/typescript-config
       '@expo-google-fonts/inter':
         specifier: 'catalog:'
-        version: 0.4.2
+        version: 0.4.3
       '@resvg/resvg-js':
         specifier: 'catalog:'
         version: 2.6.2
@@ -2116,8 +2116,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@expo-google-fonts/inter@0.4.2':
-    resolution: {integrity: sha512-syfiImMaDmq7cFi0of+waE2M4uSCyd16zgyWxdPOY7fN2VBmSLKEzkfbZgeOjJq61kSqPBNNtXjggiQiSD6gMQ==}
+  '@expo-google-fonts/inter@0.4.3':
+    resolution: {integrity: sha512-wXmsU0xo/mE4B6MblYXLa0QAXbSnkHXqqaX31sXVbI2ZH9A+dMX7zukR+a0UeU3s46GdUt9ehZtsqKsJoDoptw==}
 
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
@@ -7715,7 +7715,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@expo-google-fonts/inter@0.4.2': {}
+  '@expo-google-fonts/inter@0.4.3': {}
 
   '@floating-ui/core@1.8.0':
     dependencies:
