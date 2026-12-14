@@ -88,7 +88,7 @@ jobs:
           push-with-git-cli: true
           github-token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
 
-  # Package sites deploy per release, from main only: the site of each stable package published.
+  # The site of each stable package published redeploys from main once its tag exists, so it shows the release date.
   deploy-sites:
     name: Deploy sites
     needs:

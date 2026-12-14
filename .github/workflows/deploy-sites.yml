@@ -1,8 +1,9 @@
 name: Deploy sites
 
-# Builds sites and deploys them prebuilt to their Vercel projects' production domains; no project keeps a Git connection.
-# The release workflow calls it with the packages it published, deploy-affected.yml with the sites a push to main
-# affects, and a run by hand redeploys the named sites. The hub is not here until it serves codefastlabs.com.
+# Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
+# no project keeps a Git connection. deploy-affected.yml calls it with the sites a push to main affects, the release
+# workflow with the packages it published (their release dates exist only once the tags do), and a run by hand
+# redeploys the named sites. The hub is not here until it serves codefastlabs.com.
 on:
   workflow_call:
     inputs:
@@ -84,8 +85,10 @@ jobs:
       SITE: ${{ matrix.site }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
       VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
+      # A package site's GitHub links point at the commit it was built from.
+      VITE_RELEASE_REF: ${{ github.sha }}
     steps:
-      # Full history: a package site builds from its newest stable tag, and the shell dates each release from its tag.
+      # Full history: the shell dates each release from its tag.
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -93,20 +96,6 @@ jobs:
 
       - name: Setup environment
         uses: ./.github/actions/setup-environment
-
-      # A package site documents its newest stable release: the package's folder comes from that tag, while the shell
-      # and the site come from this commit. On a release run the tag is this commit, so nothing changes. `web` is not a
-      # package site: it builds wholly from this commit.
-      - name: Check out the released package
-        if: hashFiles(format('packages/{0}/package.json', matrix.site)) != ''
-        run: |
-          tag="$(git tag --list "@codefast/${SITE}@*" --sort=-v:refname | grep -v -e '-' | head -n 1)"
-          if [ -z "$tag" ]; then
-            echo "No stable release tag for @codefast/${SITE}" >&2
-            exit 1
-          fi
-          git restore --source="$tag" --staged --worktree -- "packages/${SITE}"
-          echo "VITE_RELEASE_REF=$tag" >> "$GITHUB_ENV"
 
       # `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
       - name: Build

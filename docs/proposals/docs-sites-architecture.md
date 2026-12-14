@@ -170,11 +170,9 @@ subdomains needs each index served with CORS for every site's origin.
 
 - One Vercel project per site, with no Git connection; pull requests get no Vercel preview.
 - A push to `main` deploys each site Turbo reports affected since the last successful deploy, and the release workflow
-  deploys each published stable package's site; both build with `turbo run build` and run
-  `vercel deploy --prebuilt --prod`
-  ([decision](../../internal/docs-shell/DECISIONS.md#sites-deploy-from-ci-when-a-push-to-main-affects-them)).
-- A package site takes the shell from the commit and its package's folder from the newest stable tag, so content always
-  matches the version badge; the workflow fetches tags for that.
+  redeploys each published stable package's site; both build from the commit with `turbo run build` and run
+  `vercel deploy --prebuilt --prod` ([decision](../../internal/docs-shell/DECISIONS.md#package-sites-build-from-main)).
+- The workflow fetches tags, from which the shell dates each release.
 
 ## Checks
 
