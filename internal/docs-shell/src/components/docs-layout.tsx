@@ -1,9 +1,11 @@
 import type { JSX, ReactNode } from "react";
 
 import { DocsNav } from "#components/docs-nav";
+import { PageMain } from "#components/page-main";
 
 /**
- * The docs frame: from 1024px a full-height sidebar column on ui's Sidebar surface, and the page beside it.
+ * The docs frame: from 1024px a full-height sidebar column on ui's Sidebar surface, and the page beside it in the
+ * `<main>` landmark.
  */
 export function DocsLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
@@ -13,7 +15,7 @@ export function DocsLayout({ children }: { readonly children: ReactNode }): JSX.
           <DocsNav />
         </div>
       </aside>
-      {children}
+      <PageMain>{children}</PageMain>
     </div>
   );
 }
