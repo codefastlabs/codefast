@@ -8,9 +8,9 @@ The work board is [`orgs/codefastlabs/projects/4`](https://github.com/orgs/codef
 **The board tracks issues, not pull requests.** An issue moves from `Inbox` to `Done` almost entirely automatically; a
 PR only changes the status of the issue it links to and never appears as a card.
 
-The `Auto-add to project` filter is `is:issue is:open -label:dependencies -label:github-actions`. Dependabot PRs, the
-Changesets release PR and a PR with no linked issue never reach the board. A project's auto-add filter does not support
-`author:`, so bots cannot be excluded by author; admitting issues only is what keeps them out.
+The `Auto-add to project` filter is `is:issue is:open -label:dependencies -label:github-actions`. The Changesets release
+PR and a PR with no linked issue never reach the board. A project's auto-add filter does not support `author:`, so bots
+cannot be excluded by author; admitting issues only is what keeps them out.
 
 Ideas and learning goals that serve the repo are **draft issues** (`Kind: idea` or `learn`, parked in `Someday`): they
 burn no issue number and notify no one, and **Convert to issue** hands them to the workflows when they ripen. Learning

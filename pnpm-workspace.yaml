@@ -51,7 +51,7 @@ catalog:
   "@testing-library/user-event": ^14.6.15
   "@types/jest-axe": ^3.5.9
   # The newest `@types/node` line that declares nothing the Node floor (24.15) lacks, so a newer API is a type error;
-  # Dependabot leaves it alone, and it moves with the floor.
+  # the tilde range takes patches only, and it moves with the floor.
   "@types/node": ~24.13.6
   "@types/picomatch": ^4.0.3
   "@types/react": ^19.3.3

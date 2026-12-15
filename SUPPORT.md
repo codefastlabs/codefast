@@ -20,8 +20,8 @@ the tests on. It is enforced mechanically rather than by convention:
 
 - **`@types/node`** is pinned in the default catalog to the newest line that declares nothing the floor lacks —
   `@types/node` publishes no 24.15 line, so it takes 24.13 — and an override holds every transitive `@types/node` to the
-  same line. A Node API newer than the floor is then a type error. Dependabot ignores its major and minor updates
-  (`.github/dependabot.yml`), so the pin moves only when the floor does.
+  same line. A Node API newer than the floor is then a type error. Its tilde range takes patch releases only, so the pin
+  moves only when the floor does.
 - **`lib` and `target`** are `ES2025` in the presets, the newest edition that both Node 24 and the
   [browser floor](#browsers) ship.
 - **Node types reach only code that runs on Node.** A package that runs on Node sets `types: ["node"]` in its build
