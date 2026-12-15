@@ -244,7 +244,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
         />
       </div>
       {palettes.length === 0 ? null : (
-        <div className="overflow-x-auto px-3 pb-3">
+        <div className="overflow-x-auto border-b border-border px-3 pb-3">
           <RadioRow
             className="grid w-max grid-cols-[repeat(var(--palette-cols),28px)] gap-0.5 max-md:auto-rows-[44px] max-md:grid-cols-[repeat(var(--palette-cols-sm),44px)]"
             label="Palette"
