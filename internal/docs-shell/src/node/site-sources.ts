@@ -69,17 +69,25 @@ export function galleryPaths(docsDir: string): Array<string> {
 }
 
 /**
- * The facts a site's pages may name as `{{name}}`: `components`, how many components its API outline holds, and
- * `palettes`, how many themes its package ships in `src/css/themes/`; each only when the package has them.
+ * The facts a site's pages may name as `{{name}}`: `components`, how many components its API outline holds;
+ * `palettes`, how many themes its package ships in `src/css/themes/`; and `examples`, how many numbered example folders
+ * its package keeps in `examples/`; each only when the package has them.
  */
 export function siteFacts(docsDir: string): Record<string, string> {
-  const { apiOutline, packageDir } = siteSources(docsDir);
+  const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
   const themesDir = path.join(packageDir, "src", "css", "themes");
   const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);
   const palettes = existsSync(themesDir) ? readdirSync(themesDir).filter((file) => file.endsWith(".css")).length : 0;
+  const examples =
+    examplesDir === undefined
+      ? 0
+      : readdirSync(examplesDir, { withFileTypes: true }).filter(
+          (entry) => entry.isDirectory() && /^\d+-/.test(entry.name),
+        ).length;
 
   return {
     ...(components === 0 ? {} : { components: String(components) }),
     ...(palettes === 0 ? {} : { palettes: String(palettes) }),
+    ...(examples === 0 ? {} : { examples: String(examples) }),
   };
 }

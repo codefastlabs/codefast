@@ -46,6 +46,8 @@ export interface FilteredIndexProps {
   readonly label: string;
   /** The row noun, singular then plural, for the count and the empty state. */
   readonly noun: readonly [string, string];
+  /** What the empty state's heading calls a row when it says more than `noun`, such as "API page". */
+  readonly emptyNoun?: string | undefined;
   readonly placeholder: string;
 }
 
@@ -65,7 +67,14 @@ function matches(item: IndexItem, query: string): boolean {
  * One row design for every index: the title and summary span the row, and the API chips, when a row has any, wrap
  * under the summary.
  */
-export function FilteredIndex({ caption, groups, label, noun, placeholder }: FilteredIndexProps): JSX.Element {
+export function FilteredIndex({
+  caption,
+  emptyNoun,
+  groups,
+  label,
+  noun,
+  placeholder,
+}: FilteredIndexProps): JSX.Element {
   const { config } = useSite();
   const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
@@ -105,7 +114,7 @@ export function FilteredIndex({ caption, groups, label, noun, placeholder }: Fil
       {count === 0 ? (
         <div className="flex flex-col items-start gap-2 rounded-xl bg-card p-6 shadow-xs ring-1 ring-foreground/10">
           <p className="font-medium">
-            No {noun[0]} matches “{query}”
+            No {emptyNoun ?? noun[0]} matches “{query}”
           </p>
           <p className="text-sm text-muted-foreground">
             The filter reads titles, summaries and the APIs each {noun[0]} names. Search every page, or clear the

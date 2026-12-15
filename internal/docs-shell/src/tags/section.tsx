@@ -3,7 +3,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import { Link } from "@tanstack/react-router";
 import { slug } from "github-slugger";
 import { ArrowRightIcon } from "lucide-react";
-import type { ComponentType, JSX, ReactNode } from "react";
+import type { ComponentType, JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
 import { usePageLayout } from "#home-context";
@@ -16,26 +16,35 @@ export interface SectionProps extends TagProps<"Section"> {
 }
 
 /**
- * What a tag inside a `Section` may add to the section's header: a line of the intro drawn from data, or a control at
- * the header's end, such as a filter.
+ * What a tag inside a `Section` may add to the section's header: a line of the intro drawn from data or from the tag's
+ * props, or a control at the header's end, such as a filter. Each part renders with the props the tag was given.
  */
-export interface SectionParts {
-  readonly headerEnd?: ComponentType | undefined;
-  readonly intro?: ComponentType | undefined;
+export interface SectionParts<Props extends object = Record<string, never>> {
+  readonly headerEnd?: ComponentType<Props> | undefined;
+  readonly intro?: ComponentType<Props> | undefined;
 }
 
-function partOf(type: object, key: keyof SectionParts): ComponentType | undefined {
-  const part: unknown = key in type ? Reflect.get(type, key) : undefined;
+function partOf(child: ReactElement<object>, key: keyof SectionParts): ComponentType | undefined {
+  const { props, type } = child;
+  const part: unknown = typeof type === "function" && key in type ? Reflect.get(type, key) : undefined;
 
-  return typeof part === "function" ? (part as ComponentType) : undefined;
+  if (typeof part !== "function") {
+    return undefined;
+  }
+
+  const Part = part as ComponentType<object>;
+
+  return function SectionPart(): ReactNode {
+    return <Part {...props} />;
+  };
 }
 
-function partsOf(child: ReactNode): SectionParts {
-  if (!isValidElement(child) || typeof child.type !== "function") {
+function partsOf(child: ReactNode): SectionParts<object> {
+  if (!isValidElement<object>(child)) {
     return {};
   }
 
-  return { headerEnd: partOf(child.type, "headerEnd"), intro: partOf(child.type, "intro") };
+  return { headerEnd: partOf(child, "headerEnd"), intro: partOf(child, "intro") };
 }
 
 /**

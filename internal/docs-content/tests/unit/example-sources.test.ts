@@ -110,4 +110,25 @@ describe("remarkExampleSources", () => {
     ]);
     expect(fences.map((fence) => fence.value)).toEqual(['import "./composition/bootstrap";', "export {};"]);
   });
+
+  it("marks the example quoted on every page but its own", () => {
+    const quotedOn = (pagePath: string): boolean => {
+      const element: MdxJsxFlowElement = {
+        attributes: [{ name: "name", type: "mdxJsxAttribute", value: "02-layers" }],
+        children: [],
+        name: "Example",
+        type: "mdxJsxFlowElement",
+      };
+
+      remarkExampleSources({ displayRoot: examplesDir, examplesDir })(
+        { children: [element], type: "root" },
+        new VFile({ path: pagePath }),
+      );
+
+      return element.attributes.some((attribute) => "name" in attribute && attribute.name === "quoted");
+    };
+
+    expect(quotedOn("/docs/examples/basics/02-layers.mdx")).toBe(false);
+    expect(quotedOn("/docs/guides/how-to/layers.mdx")).toBe(true);
+  });
 });

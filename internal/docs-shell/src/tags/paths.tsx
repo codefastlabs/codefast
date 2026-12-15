@@ -4,13 +4,30 @@ import type { JSX, ReactNode } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
 import { exampleNumber } from "#page-kind";
+import type { SectionParts } from "#tags/section";
 
 /**
- * Ways into a site's pages, side by side: one column per `Path`, as many 260px-wide columns as fit.
+ * Props for {@link Paths}.
  */
-export function Paths({ children }: { readonly children?: ReactNode }): JSX.Element {
+export interface PathsProps extends TagProps<"Paths"> {
+  readonly children?: ReactNode;
+}
+
+function PathsBody({ children }: PathsProps): JSX.Element {
   return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-6">{children}</div>;
 }
+
+function PathsIntro({ intro }: PathsProps): ReactNode {
+  return intro;
+}
+
+/**
+ * Ways into a site's pages, side by side: one column per `Path`, as many 260px-wide columns as fit. Its `intro` joins
+ * the section's header, where a page names the counts it leads into as facts.
+ */
+export const Paths: ((props: PathsProps) => JSX.Element) & SectionParts<PathsProps> = Object.assign(PathsBody, {
+  intro: PathsIntro,
+});
 
 /**
  * Props for {@link Path}.
@@ -38,9 +55,10 @@ export function Path({ children, description, title }: PathProps): JSX.Element {
 export type PathPageProps = TagProps<"PathPage">;
 
 /**
- * One step of a `Path`: the page's title from its front matter, after its example number when it is an example.
+ * One step of a `Path`: its label, or else the page's title from its front matter, after its example number when it is
+ * an example.
  */
-export function PathPage({ href }: PathPageProps): JSX.Element {
+export function PathPage({ href, label }: PathPageProps): JSX.Element {
   const page = manifest.pages.find((candidate) => candidate.url === href);
   const number = exampleNumber(href);
 
@@ -51,7 +69,7 @@ export function PathPage({ href }: PathPageProps): JSX.Element {
         to={href}
       >
         {number === undefined ? null : <span className="w-5 flex-none font-mono text-muted-foreground">{number}</span>}
-        <span>{page?.title ?? href}</span>
+        <span>{label ?? page?.title ?? href}</span>
       </Link>
     </li>
   );

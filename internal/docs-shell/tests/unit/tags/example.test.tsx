@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
+import { Pre } from "#tags/code-block";
 import { Example } from "#tags/example";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
@@ -9,7 +10,9 @@ afterEach(() => {
 
 const OUTPUT = ["════", "Example 01", "════", "▸ Section", "  ✓ kept", "  ✗ dropped", "plain"].join("\n");
 
-function renderExample(props: { readonly readme?: string; readonly region?: string } = {}): void {
+function renderExample(
+  props: { readonly quoted?: boolean; readonly readme?: string; readonly region?: string } = {},
+): void {
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
       <Example
@@ -19,9 +22,9 @@ function renderExample(props: { readonly readme?: string; readonly region?: stri
         path="packages/ui/examples/01-basic"
         {...props}
       >
-        <pre>
+        <Pre>
           <code>const a = 1;</code>
-        </pre>
+        </Pre>
       </Example>
     </TestSite>,
   );
@@ -53,9 +56,7 @@ describe("Example", () => {
 
     expect(screen.getByText("npx tsx examples/01-basic/main.ts")).toBeDefined();
     expect(screen.getByRole("tab", { name: "Output" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByText(/Captured from/).textContent).toBe(
-      "Captured from examples/01-basic · @codefast/ui 1.2.3 · exit 0",
-    );
+    expect(screen.getByText(/Captured from/).textContent).toBe("Captured from examples/01-basic · exit 0");
   });
 
   it("emphasises the banner title and sections, and reads each marker as words, not a glyph", () => {
@@ -67,9 +68,9 @@ describe("Example", () => {
     expect(screen.getByText("Example 01").tagName).toBe("STRONG");
     expect(screen.getByText("▸ Section").tagName).toBe("STRONG");
     expect(screen.getByText("plain").tagName).not.toBe("STRONG");
-    // The ✓ and ✗ become hidden icons, so what a screen reader hears is the word before the text.
-    expect(lines.map((line) => line.textContent?.trim())).toContain("Passed: kept");
-    expect(lines.map((line) => line.textContent?.trim())).toContain("Failed: dropped");
+    // The ✓ and ✗ become icons a screen reader names, before the line's text.
+    expect(lines.map((line) => line.textContent?.trim())).toContain("check mark kept");
+    expect(lines.map((line) => line.textContent?.trim())).toContain("cross mark dropped");
     expect(output.textContent).not.toMatch(/[✓✗]/);
     expect(output.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   });
@@ -80,9 +81,23 @@ describe("Example", () => {
     fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
 
     expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
+    expect(screen.getByLabelText("main.ts, region setup, scrollable code")).toBeDefined();
+    expect(screen.getByRole("tablist", { name: "Example 01" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Copy command" })).toBeDefined();
     expect(screen.getByRole("link", { name: /Full walkthrough on GitHub/ }).getAttribute("href")).toContain(
       "/blob/main/packages/ui/examples/01-basic/README.md",
     );
+  });
+
+  it("quotes only the entry's code and where it comes from on a page other than its own", () => {
+    renderExample({ quoted: true, readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
+
+    expect(screen.getByText("const a = 1;")).toBeDefined();
+    expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
+    expect(screen.getByLabelText("examples/01-basic/main.ts, region setup, scrollable code")).toBeDefined();
+    expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();
+    expect(screen.queryByRole("tab", { name: "Output" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Full walkthrough on GitHub/ })).toBeNull();
   });
 
   it("shows one file without a file tree", () => {

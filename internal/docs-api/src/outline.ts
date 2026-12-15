@@ -13,6 +13,10 @@ export interface ApiOutlinePage {
   readonly description: string;
   /** Export names placed on this page, whatever module declares them. */
   readonly exports?: ReadonlyArray<string> | undefined;
+  /**
+   * The page's exports the API overview names on its row, in order; without it, the first four, values before types.
+   */
+  readonly leading?: ReadonlyArray<string> | undefined;
   /** Emitted modules (`container/container`) whose exports land here unless an explicit `exports` places them. */
   readonly modules?: ReadonlyArray<string> | undefined;
   readonly slug: string;
@@ -32,6 +36,7 @@ export interface ApiOutline {
 const outlinePage = z.strictObject({
   description: z.string().min(1),
   exports: z.array(z.string().min(1)).optional(),
+  leading: z.array(z.string().min(1)).min(1).optional(),
   modules: z.array(z.string().min(1)).optional(),
   slug: z.string().regex(SLUG),
   title: z.string().min(1),

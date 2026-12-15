@@ -9,7 +9,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 describe("docsPrerender", () => {
   it("lists the authored pages, then the API pages, for Start to render without crawling", () => {
-    const plan = docsPrerender({ docsDir: path.join(repoRoot, "packages/di/docs") });
+    const docsDir = path.join(repoRoot, "packages/di/docs");
+    const plan = docsPrerender({ docsDir, facts: siteFacts(docsDir) });
 
     expect(plan.paths[0]).toBe("/");
     expect(plan.paths).toContain("/api");

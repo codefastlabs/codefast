@@ -26,6 +26,7 @@ const { CATEGORIES, page } = vi.hoisted(() => {
   const page = (title: string, description = `${title}.`, exports: Array<string> = [title]) => ({
     description,
     exports,
+    leading: exports,
     slug: title.toLowerCase(),
     title,
   });

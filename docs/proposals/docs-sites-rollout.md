@@ -142,3 +142,6 @@ Each line is one PR, in the order they landed.
 - #1338: the `design-reviewer` agent, and the rule that a board is approved only after its review and the owner's yes.
 - #1336: the ui home is built from its board with facts computed at build, the Components tab is a placeholder gallery,
   an API page lists only the members a package declares, and the docs frame spans the window.
+- #1371: the di site follows its boards after two `/design-review site` runs. Counts on the home are computed, examples
+  are quoted away from their own page, the API overview leads with picked exports, and the footer marks the links that
+  leave the site.

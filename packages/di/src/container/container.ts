@@ -35,7 +35,8 @@ import { DependencyResolver } from "#resolution/resolver";
 // ── Container interface ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The public surface: binding, resolving, modules, lifecycle hooks, child scopes, and disposal.
+ * The public surface: binding, resolving, modules, lifecycle hooks, child scopes, and disposal. Create one with the
+ * companion factory, empty or preloaded from modules.
  *
  * @since 0.3.16-canary.0
  */
@@ -84,11 +85,11 @@ export interface Container extends Resolver, Binder {
  */
 export interface ContainerOptions {
   /**
-   * Reader the resolver consults for class metadata, replacing the decorator reader.
+   * Reader the resolver consults for class metadata, replacing the decorator reader. Takes precedence over a
+   * {@link MetadataReaderToken} binding, and children inherit it.
    *
-   * @remarks Takes precedence over a {@link MetadataReaderToken} binding, and children inherit it.
-   * A resolver is handed its reader when it is built, so this is the only way to give the container
-   * you are creating a reader of your own.
+   * @remarks A resolver is handed its reader when it is built, so this is the only way to give the container you are
+   * creating a reader of your own.
    */
   readonly metadataReader?: MetadataReader | undefined;
 }

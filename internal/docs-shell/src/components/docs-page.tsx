@@ -26,10 +26,12 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
   const module = use(pageModule(page.slug));
   const Content = module.default;
   const sourceFile = `${config.contentPath}/${page.sourcePath}.mdx`;
-  const editUrl = githubEditUrl(sourceFile);
+  const isSectionIndex = page.sourcePath.endsWith("/index");
+  // A section's index lists its pages in `meta.json` order, so its edit opens that list, as the API overview's opens
+  // `api.json`.
+  const editUrl = githubEditUrl(isSectionIndex ? sourceFile.replace(/index\.mdx$/, "meta.json") : sourceFile);
   const eyebrow = pageEyebrow(page.url, page.section);
   const slash = sourceFile.lastIndexOf("/") + 1;
-  const isSectionIndex = page.sourcePath.endsWith("/index");
 
   return (
     <DocsFrame crumbs={page} editUrl={editUrl} section={page.section[0]} toc={module.toc}>

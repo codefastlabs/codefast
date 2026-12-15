@@ -51,6 +51,8 @@ export interface ApiMember {
   /** A method's parameter names, `?` on optional ones and `...` on a rest one: `token, options?`. */
   readonly parameters?: string | undefined;
   readonly readonly: boolean;
+  /** The member's `@remarks`, shown apart from its summary. */
+  readonly remarks?: ReadonlyArray<ApiBlock> | undefined;
   /** The member's declaration as emitted, without its comment. */
   readonly signature: string;
   readonly summary: ReadonlyArray<ApiBlock>;
@@ -103,6 +105,8 @@ export interface ApiPageSummary {
   readonly description: string;
   /** The page's export names, the runtime values (functions, classes, constants) before the types. */
   readonly exports: ReadonlyArray<string>;
+  /** The exports the overview names on the page's row: the outline's `leading`, else the first four of `exports`. */
+  readonly leading: ReadonlyArray<string>;
   readonly slug: string;
   readonly title: string;
 }
