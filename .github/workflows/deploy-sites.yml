@@ -35,7 +35,7 @@ env:
 
 jobs:
   plan:
-    name: Plan sites
+    name: Plan Sites
     runs-on: ubuntu-latest
     outputs:
       sites: ${{ steps.plan.outputs.sites }}

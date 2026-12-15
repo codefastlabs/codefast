@@ -24,7 +24,7 @@ env:
 
 jobs:
   affected:
-    name: Find affected sites
+    name: Find Affected Sites
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   verify-code:
-    name: Verify packages
+    name: Verify Packages
     uses: ./.github/workflows/reusable-verify-packages.yml
     # A called workflow can only keep or drop the caller's permissions, so the OIDC grant starts here.
     permissions:
@@ -38,7 +38,7 @@ jobs:
     secrets: inherit
 
   release:
-    name: Publish packages
+    name: Publish Packages
     runs-on: ubuntu-latest
     needs:
       - verify-code
@@ -90,7 +90,7 @@ jobs:
 
   # The site of each stable package published redeploys from main once its tag exists, so it shows the release date.
   deploy-sites:
-    name: Deploy sites
+    name: Deploy Sites
     needs:
       - release
     if: github.ref == 'refs/heads/main' && needs.release.outputs.published == 'true'
