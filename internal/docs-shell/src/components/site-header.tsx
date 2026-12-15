@@ -109,7 +109,7 @@ export function SiteHeader(): JSX.Element {
             </span>
             <nav
               aria-label={`${site.name} sections`}
-              className="flex h-full min-w-0 flex-1 items-stretch gap-1 overflow-x-auto max-md:hidden"
+              className="flex h-full min-w-0 flex-1 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] items-stretch gap-1 overflow-x-auto overflow-y-hidden max-md:hidden"
             >
               {config.tabs.map((tab) => (
                 <Link
