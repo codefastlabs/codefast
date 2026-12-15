@@ -1,4 +1,4 @@
-name: Deploy sites
+name: Deploy Sites
 
 # Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
 # no project keeps a Git connection. deploy-affected.yml calls it with the sites a push to main affects, the release
@@ -35,14 +35,14 @@ env:
 
 jobs:
   plan:
-    name: Plan sites
+    name: Plan Sites
     runs-on: ubuntu-latest
     outputs:
       sites: ${{ steps.plan.outputs.sites }}
     steps:
       # A release redeploys the site of each stable package it published; a prerelease changes no site. A caller or a
       # run by hand that names sites deploys exactly those.
-      - name: Resolve sites
+      - name: Resolve Sites
         id: plan
         env:
           PUBLISHED: ${{ inputs.published-packages }}
@@ -89,12 +89,12 @@ jobs:
       VITE_RELEASE_REF: ${{ github.sha }}
     steps:
       # Full history: the shell dates each release from its tag.
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup environment
+      - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
 
       # `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
