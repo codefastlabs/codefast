@@ -2,7 +2,7 @@
 # Sequence — lockfile dedupe check, build packages, generated exports check, then repo-wide lint + format check and
 # per-package check-types, source audits, benchmark checks, then (heavy lane only) tests with coverage.
 
-name: Reusable verify packages
+name: Reusable Verify Packages
 
 on:
   workflow_call:

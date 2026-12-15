@@ -1,4 +1,4 @@
-name: Deploy sites
+name: Deploy Sites
 
 # Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
 # no project keeps a Git connection. deploy-affected.yml calls it with the sites a push to main affects, the release

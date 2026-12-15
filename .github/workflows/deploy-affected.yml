@@ -1,4 +1,4 @@
-name: Deploy affected sites
+name: Deploy Affected Sites
 
 # Deploys each site a push to main changed since the last successful run of this workflow, through deploy-sites.yml. No
 # Vercel project keeps a Git connection, which would build every pull request commit and every push. Turbo decides what a
