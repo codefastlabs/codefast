@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
 
@@ -88,6 +88,101 @@ describe("toggle-group", () => {
       const tabStops = screen.getAllByRole("radio").filter((item) => item.tabIndex === 0);
 
       expect(tabStops).toEqual([screen.getByRole("radio", { name: "Interface" })]);
+    });
+
+    test.each([
+      ["{End}", "Runtime"],
+      ["{PageDown}", "Runtime"],
+      ["{Home}", "All"],
+      ["{PageUp}", "All"],
+    ])("%s moves focus to the end it names and checks that item", async (key, name) => {
+      const user = userEvent.setup();
+
+      render(<SingleFilter defaultValue="interface" />);
+      await user.click(screen.getByRole("button", { name: "Before" }));
+      await user.tab();
+      await user.keyboard(key);
+
+      const item = screen.getByRole("radio", { name });
+
+      expect(item).toHaveFocus();
+      expect(item).toHaveAttribute("aria-checked", "true");
+      expect(screen.getAllByRole("radio").filter((radio) => radio.tabIndex === 0)).toEqual([item]);
+    });
+
+    test("Tab returns to the item End checked", async () => {
+      const user = userEvent.setup();
+
+      render(<SingleFilter defaultValue="interface" />);
+      await user.click(screen.getByRole("button", { name: "Before" }));
+      await user.tab();
+      await user.keyboard("{End}");
+      await user.tab({ shift: true });
+      await user.tab();
+
+      expect(screen.getByRole("radio", { name: "Runtime" })).toHaveFocus();
+    });
+
+    test("only the checked item is a tab stop from the first render", () => {
+      render(<SingleFilter defaultValue="interface" />);
+
+      expect(screen.getAllByRole("radio").map((item) => item.tabIndex)).toEqual([-1, 0, -1, -1]);
+    });
+
+    test("the tab stop follows a value the owner changes", () => {
+      const { rerender } = render(
+        <ToggleGroup aria-label="Filter" type="single" value="all">
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="interface">Interface</ToggleGroupItem>
+        </ToggleGroup>,
+      );
+
+      rerender(
+        <ToggleGroup aria-label="Filter" type="single" value="interface">
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="interface">Interface</ToggleGroupItem>
+        </ToggleGroup>,
+      );
+
+      expect(screen.getAllByRole("radio").map((item) => item.tabIndex)).toEqual([-1, 0]);
+    });
+
+    test("with nothing checked, Tab lands on the first item", async () => {
+      const user = userEvent.setup();
+
+      render(<SingleFilter defaultValue="" />);
+      await user.click(screen.getByRole("button", { name: "Before" }));
+      await user.tab();
+
+      expect(screen.getByRole("radio", { name: "All" })).toHaveFocus();
+    });
+
+    test("keys pressed before their focus moves run still check where focus ends", () => {
+      vi.useFakeTimers();
+
+      try {
+        render(<SingleFilter defaultValue="interface" />);
+
+        const interfaceItem = screen.getByRole("radio", { name: "Interface" });
+
+        act(() => {
+          interfaceItem.focus();
+        });
+        // Both keys arrive before either roving-focus move runs, as when the main thread is busy.
+        fireEvent.keyDown(interfaceItem, { key: "ArrowRight" });
+        fireEvent.keyDown(interfaceItem, { key: "Home" });
+        act(() => {
+          vi.runAllTimers();
+        });
+
+        const all = screen.getByRole("radio", { name: "All" });
+
+        expect(all).toHaveFocus();
+        expect(all).toHaveAttribute("aria-checked", "true");
+        expect(screen.getAllByRole("radio").filter((item) => item.tabIndex === 0)).toEqual([all]);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     test("focus that no arrow key moved does not check the item", async () => {

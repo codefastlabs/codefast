@@ -83,23 +83,28 @@ resolves a floating element's `side` per reading direction already.
 **Consequences.** Converting a side-gated class to its logical form would flip it twice in a right-to-left layout.
 `pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
 
-## A single `ToggleGroup` checks the item an arrow key focuses
+## A single `ToggleGroup` checks the item a navigation key focuses
 
 **Status:** Accepted
 
 **Context.** The charter takes keyboard behaviour from Radix, but Radix's `ToggleGroup` with `type="single"` renders
-`role="radiogroup"` with `role="radio"` items while its roving focus only moves focus: an arrow key leaves the checked
-item where it was. The WAI-ARIA radio group pattern, and Radix's own `RadioGroup`, check the item an arrow key focuses,
-and the "Segmented control" spec in the "Codefast sites" canvas asks for the same: "Arrow keys move and check."
+`role="radiogroup"` with `role="radio"` items while its roving focus only moves focus: an arrow key, Home or End leaves
+the checked item where it was and hands the tab stop to an unchecked one. The WAI-ARIA radio group pattern, and Radix's
+own `RadioGroup` for arrows, check the item a key focuses, and the "Segmented control" spec in the "Codefast sites"
+canvas asks for the same: only the checked radio is the tab stop, and "Arrow keys move and check."
 
-**Decision.** `ToggleGroup` adds the radio behaviour on top of Radix for `type="single"` only. The root flags an arrow
-key on `keydown` and queues the flag's reset after the roving-focus move, and an item that receives focus while the flag
-is set and is not checked clicks itself. `type="multiple"` is a `toolbar`, whose arrows only move focus, and keeps
-Radix's behaviour unchanged.
+**Decision.** `ToggleGroup` adds the radio behaviour on top of Radix for `type="single"` only. Every key Radix's roving
+focus moves on — the arrows, Home, End, PageUp and PageDown — checks the item it lands on: the root counts such a key on
+`keydown` and queues the count's decrement after the roving-focus move, and an item that receives focus while a move is
+pending and is not checked clicks itself. A count rather than a flag, so keys that arrive faster than their moves run
+still check where focus ends. The root also holds the single value, controlled or not, so the checked item sets
+`tabindex="0"` and every other item `-1` from the first render; with nothing checked, Radix's roving tab stop stays.
+`type="multiple"` is a `toolbar`, whose keys only move focus, and keeps Radix's behaviour unchanged.
 
-**Consequences.** Arrowing through a single group calls `onValueChange` once per item it lands on, as a native radio
-group does; Space on the checked item still unchecks it, as before. A disabled item is skipped by roving focus and never
-checked. Tab still enters on the checked item.
+**Consequences.** Moving through a single group by keyboard calls `onValueChange` once per item it lands on, as a native
+radio group does, so the focused item, the checked item and the tab stop stay one item, and Tab lands on the checked
+item, as it does on a value the owner changes. Space on the checked item still unchecks it, as before. A disabled item
+is skipped by roving focus and never checked.
 
 ## License
 
