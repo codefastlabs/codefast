@@ -12,6 +12,9 @@ import { useSite } from "#site-context";
 
 /**
  * The 404, centred: what happened, the way back to this site's start, its search, and every other package as a chip.
+ *
+ * @remarks
+ * It draws no footer: its `data-not-found` marker hides the shared one, which the document renders around every page.
  */
 export function NotFoundPage(): JSX.Element {
   const { config } = useSite();
@@ -22,7 +25,10 @@ export function NotFoundPage(): JSX.Element {
 
   return (
     <PageMain>
-      <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 px-4 pt-16 pb-12 text-center md:px-6 md:pt-28">
+      <div
+        className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 px-4 pt-16 pb-12 text-center md:px-6 md:pt-28"
+        data-not-found=""
+      >
         <p className="font-mono text-xs font-medium text-muted-foreground">404</p>
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">No page at this address</h1>
         <p className="text-lg text-muted-foreground">

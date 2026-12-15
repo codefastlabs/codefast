@@ -32,7 +32,7 @@ export function Pager({
   }
 
   return (
-    <nav aria-label="Previous and next pages" className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6">
+    <nav aria-label="Pager" className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6">
       {previous ? (
         <Link className={CARD_CLASS} rel="prev" to={previous.url}>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">

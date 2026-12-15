@@ -37,8 +37,8 @@ function FooterColumn({
 }
 
 /**
- * The footer every site shares: the packages by short name, this package's (or the hub's) resources, Codefast Labs
- * links and Privacy choices.
+ * The footer every site shares: the packages by short name, each without a live site marked as opening GitHub, this
+ * package's (or the hub's) resources, Codefast Labs links and Privacy choices. The 404 page draws none.
  */
 export function SiteFooter(): JSX.Element {
   const { config } = useSite();
@@ -50,7 +50,7 @@ export function SiteFooter(): JSX.Element {
     : `https://www.npmjs.com/package/${siteEntry(config.id).packageName ?? ""}`;
 
   return (
-    <footer className="border-t border-border">
+    <footer className="border-t border-border [body:has([data-not-found])_&]:hidden">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 pt-10 pb-6 md:px-6">
         <div className="flex flex-wrap gap-x-12 gap-y-8">
           <div className="flex flex-[1_1_260px] flex-col gap-3">
@@ -70,6 +70,7 @@ export function SiteFooter(): JSX.Element {
                     href={siteHref(entry.id)}
                   >
                     {entry.name}
+                    {entry.live ? null : <ExternalLinkLabel />}
                   </a>
                 </li>
               ))}
