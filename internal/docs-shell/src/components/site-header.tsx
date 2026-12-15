@@ -67,19 +67,17 @@ export function SiteHeader(): JSX.Element {
         <PackageSwitcher />
         {isHub ? (
           <nav aria-label="Main" className="flex items-center gap-0.5 max-md:hidden">
-            {config.tabs
-              .filter((tab) => tab.url !== "/")
-              .map((tab) => (
-                <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
-                  <Link
-                    aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
-                    className="aria-[current=page]:text-foreground"
-                    to={tab.url}
-                  >
-                    {tab.label}
-                  </Link>
-                </Button>
-              ))}
+            {config.tabs.map((tab) => (
+              <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
+                <Link
+                  aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
+                  className="aria-[current=page]:text-foreground"
+                  to={tab.url}
+                >
+                  {tab.label}
+                </Link>
+              </Button>
+            ))}
             <Button asChild className="text-muted-foreground" size="sm" variant="ghost">
               <a href={DAU_URL}>
                 <span lang="vi">Dấu</span>

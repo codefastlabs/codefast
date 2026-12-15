@@ -35,16 +35,21 @@ describe("NotFoundPage", () => {
     );
   });
 
-  it("links every other package by short name", () => {
+  it("links every other package by short name, marking those without a live site as another site", () => {
     const others = screen.getByRole("navigation", { name: "Looking for another package?" });
 
     expect(
       within(others)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(PACKAGE_ENTRIES.filter((entry) => entry.id !== "ui").map((entry) => entry.name));
-    expect(within(others).getByRole("link", { name: "tv" }).getAttribute("href")).toBe(
+    ).toEqual(
+      PACKAGE_ENTRIES.filter((entry) => entry.id !== "ui").map((entry) =>
+        entry.live ? entry.name : `${entry.name}(opens another site)`,
+      ),
+    );
+    expect(within(others).getByRole("link", { name: /^tv\b/ }).getAttribute("href")).toBe(
       "https://github.com/codefastlabs/codefast/tree/main/packages/tv",
     );
+    expect(within(others).getByRole("link", { name: "di" }).getAttribute("href")).toBe("https://di.codefastlabs.com");
   });
 });
