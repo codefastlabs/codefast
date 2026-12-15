@@ -1,6 +1,7 @@
-import { Context } from "radix-ui/internal";
+import { composeEventHandlers, Context } from "radix-ui/internal";
 import * as ToggleGroupPrimitive from "radix-ui/toggle-group";
-import type { ComponentProps, CSSProperties, JSX } from "react";
+import type { ComponentProps, CSSProperties, JSX, RefObject } from "react";
+import { useRef } from "react";
 
 import type { VariantProps } from "#lib/utils";
 import { cn } from "#lib/utils";
@@ -21,10 +22,14 @@ const useToggleGroupScope = ToggleGroupPrimitive.createToggleGroupScope();
 
 const [ToggleGroupProvider, useToggleGroupContext] = createToggleGroupContext<
   VariantProps<typeof toggleVariants> & {
+    /** Set while an arrow key's roving-focus move is pending, so a single group's item checks on that focus. */
+    arrowKeyNavigationRef: RefObject<boolean>;
     orientation?: "horizontal" | "vertical";
     spacing?: number;
   }
 >(TOGGLE_GROUP_NAME);
+
+const ARROW_KEYS = new Set(["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp"]);
 
 // ── Component: ToggleGroup ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -50,12 +55,15 @@ function ToggleGroup({
   size,
   spacing = 2,
   variant,
+  onKeyDown,
   ...props
 }: ScopedProps<ToggleGroupProps>): JSX.Element {
   const toggleGroupScope = useToggleGroupScope(__scopeToggleGroup);
+  const arrowKeyNavigationRef = useRef(false);
 
   return (
     <ToggleGroupProvider
+      arrowKeyNavigationRef={arrowKeyNavigationRef}
       orientation={orientation}
       scope={__scopeToggleGroup}
       size={size}
@@ -75,6 +83,22 @@ function ToggleGroup({
         style={{ "--gap": spacing } as CSSProperties}
         {...toggleGroupScope}
         {...props}
+        // Owned: a single group is a radio group, so an arrow key moves focus and checks the item it lands on. The
+        // item's roving-focus handler queues that focus before this bubbled handler runs, so the reset queued here
+        // runs after it, and an arrow that moves nothing leaves no flag behind. That handler also prevents the
+        // arrow's default, so this one runs whether or not the event was prevented.
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+
+          if (props.type !== "single" || !ARROW_KEYS.has(event.key)) {
+            return;
+          }
+
+          arrowKeyNavigationRef.current = true;
+          setTimeout(() => {
+            arrowKeyNavigationRef.current = false;
+          });
+        }}
       >
         {children}
       </ToggleGroupPrimitive.Root>
@@ -100,6 +124,7 @@ function ToggleGroupItem({
   className,
   size = "default",
   variant = "default",
+  onFocus,
   ...props
 }: ToggleGroupItemProps): JSX.Element {
   const context = useToggleGroupContext(TOGGLE_GROUP_ITEM_NAME, __scopeToggleGroup);
@@ -121,6 +146,12 @@ function ToggleGroupItem({
       data-variant={context.variant ?? variant}
       {...toggleGroupScope}
       {...props}
+      // Owned: checks the item an arrow key focused in a single group; clicking a checked item would uncheck it.
+      onFocus={composeEventHandlers(onFocus, (event) => {
+        if (context.arrowKeyNavigationRef.current && event.currentTarget.getAttribute("aria-checked") === "false") {
+          event.currentTarget.click();
+        }
+      })}
     />
   );
 }

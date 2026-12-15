@@ -83,6 +83,24 @@ resolves a floating element's `side` per reading direction already.
 **Consequences.** Converting a side-gated class to its logical form would flip it twice in a right-to-left layout.
 `pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
 
+## A single `ToggleGroup` checks the item an arrow key focuses
+
+**Status:** Accepted
+
+**Context.** The charter takes keyboard behaviour from Radix, but Radix's `ToggleGroup` with `type="single"` renders
+`role="radiogroup"` with `role="radio"` items while its roving focus only moves focus: an arrow key leaves the checked
+item where it was. The WAI-ARIA radio group pattern, and Radix's own `RadioGroup`, check the item an arrow key focuses,
+and the "Segmented control" spec in the "Codefast sites" canvas asks for the same: "Arrow keys move and check."
+
+**Decision.** `ToggleGroup` adds the radio behaviour on top of Radix for `type="single"` only. The root flags an arrow
+key on `keydown` and queues the flag's reset after the roving-focus move, and an item that receives focus while the flag
+is set and is not checked clicks itself. `type="multiple"` is a `toolbar`, whose arrows only move focus, and keeps
+Radix's behaviour unchanged.
+
+**Consequences.** Arrowing through a single group calls `onValueChange` once per item it lands on, as a native radio
+group does; Space on the checked item still unchecks it, as before. A disabled item is skipped by roving focus and never
+checked. Tab still enters on the checked item.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
