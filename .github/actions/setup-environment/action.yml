@@ -37,7 +37,9 @@ inputs:
 
 outputs:
   turbo-cache-hit:
-    description: "Whether Turborepo cache was hit"
+    description:
+      "Whether the Actions cache for `.turbo` was hit; empty when the Remote Cache is connected and the step is
+      skipped"
     value: ${{ steps.turbo-cache.outputs.cache-hit }}
 
 runs:
@@ -65,8 +67,21 @@ runs:
         node-version-file: ${{ inputs.node-version == '' && inputs.node-version-file || '' }}
         cache: "pnpm"
 
+    # Trades the job's GitHub OIDC token for a short-lived Remote Cache token. The cache speeds CI up but must never
+    # fail it, so a run that cannot get an OIDC token, such as a fork's pull request, falls back to the Actions cache.
+    - name: "Connect Turborepo Remote Cache"
+      id: remote-cache
+      if: ${{ inputs.enable-remote-cache == 'true' && env.TURBO_TEAM != '' }}
+      continue-on-error: true
+      uses: vercel/setup-turborepo-remote-cache-action@v1.1.0
+      with:
+        team: ${{ env.TURBO_TEAM }}
+
+    # Only without the Remote Cache: with it, `.turbo` holds the same artifacts, and saving a copy per commit pushed the
+    # repository past its Actions cache quota.
     - name: "Set Up Turborepo Cache"
       id: turbo-cache
+      if: ${{ steps.remote-cache.outcome != 'success' }}
       uses: actions/cache@v6
       with:
         path: .turbo
@@ -81,12 +96,3 @@ runs:
       shell: bash
       if: ${{ inputs.install-dependencies == 'true' }}
       run: pnpm install ${{ inputs.install-options }}
-
-    # Trades the job's GitHub OIDC token for a short-lived Remote Cache token. The cache speeds CI up but must never
-    # fail it, so a run that cannot get an OIDC token, such as a fork's pull request, keeps the local cache only.
-    - name: "Connect Turborepo Remote Cache"
-      if: ${{ inputs.enable-remote-cache == 'true' && env.TURBO_TEAM != '' }}
-      continue-on-error: true
-      uses: vercel/setup-turborepo-remote-cache-action@v1.1.0
-      with:
-        team: ${{ env.TURBO_TEAM }}
