@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 
 import { setCommandPaletteOpen } from "#command-palette-store";
+import { ExternalLinkLabel } from "#components/external-link-label";
 import { PageMain } from "#components/page-main";
 import { useSearchShortcut } from "#components/search-trigger";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
@@ -49,7 +50,7 @@ export function NotFoundPage(): JSX.Element {
         </div>
         <nav
           aria-labelledby="not-found-packages"
-          className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-80" : ""}`}
+          className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-80" : "max-w-85"}`}
         >
           <h2 className="text-xs font-medium text-muted-foreground" id="not-found-packages">
             {isHub ? "Or open a package" : "Looking for another package?"}
@@ -58,7 +59,10 @@ export function NotFoundPage(): JSX.Element {
             {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (
               <li key={entry.id}>
                 <Button asChild className="rounded-full max-md:min-h-11" size="sm" variant="outline">
-                  <a href={siteHref(entry.id)}>{entry.name}</a>
+                  <a href={siteHref(entry.id)}>
+                    {entry.name}
+                    {entry.live ? null : <ExternalLinkLabel />}
+                  </a>
                 </Button>
               </li>
             ))}
