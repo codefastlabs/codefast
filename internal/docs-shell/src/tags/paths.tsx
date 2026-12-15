@@ -24,7 +24,7 @@ export interface PathProps extends TagProps<"Path"> {
  */
 export function Path({ children, description, title }: PathProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-3 border-t-2 border-foreground pt-4">
+    <div className="flex flex-col gap-3 border-t-2 border-foreground/15 pt-4">
       <h3 className="text-base leading-snug font-medium">{title}</h3>
       <p className="text-sm text-muted-foreground">{description}</p>
       <ol className="flex flex-col gap-0.5">{children}</ol>
