@@ -7,24 +7,28 @@
           "slug": "tokens",
           "title": "Tokens and tags",
           "description": "Typed tokens and the tags that tell bindings apart.",
+          "leading": ["token", "tag", "slotName"],
           "modules": ["core/token", "core/tag", "core/constructor-type"]
         },
         {
           "slug": "bindings",
           "title": "Bindings",
           "description": "The builders a bind() chain returns, binding declarations, and the types they are written in.",
+          "leading": ["binding", "BindToBuilder"],
           "modules": ["core/binding-builders", "core/binding-declaration", "core/types"]
         },
         {
           "slug": "container",
           "title": "Container",
           "description": "Create, bind, resolve, open child scopes and dispose, and check the graph before it serves.",
+          "leading": ["Container", "validate"],
           "exports": ["Container", "ContainerOptions", "ContainerStatic", "validate"]
         },
         {
           "slug": "modules",
           "title": "Modules",
           "description": "Group bindings and load them once.",
+          "leading": ["Module", "isSyncModule"],
           "modules": ["core/module"]
         }
       ]
@@ -36,24 +40,28 @@
           "slug": "decorators",
           "title": "Decorators",
           "description": "Class injection with standard decorators.",
+          "leading": ["injectable", "inject", "postConstruct", "preDestroy"],
           "modules": ["decorators/inject", "decorators/injectable", "decorators/lifecycle"]
         },
         {
           "slug": "inject-descriptors",
           "title": "Inject descriptors",
           "description": "Dependencies declared without decorators, and the slots they resolve through.",
+          "leading": ["injectAll", "injectOptional"],
           "modules": ["injection/descriptor", "injection/dependency-slot"]
         },
         {
           "slug": "constraints",
           "title": "Constraints",
           "description": "Select a binding by where it is resolved from.",
+          "leading": ["whenParentIs", "whenAnyAncestorIs"],
           "modules": ["resolution/select/constraints"]
         },
         {
           "slug": "metadata",
           "title": "Metadata",
           "description": "Readers that supply class metadata.",
+          "leading": ["MetadataReaderToken", "SymbolMetadataReader"],
           "modules": ["metadata/reader-token", "metadata/types", "metadata/symbol-reader"]
         }
       ]
@@ -65,6 +73,7 @@
           "slug": "introspection",
           "title": "Introspection",
           "description": "Look inside a container without resolving.",
+          "leading": ["inspect", "explain", "lookupBindings"],
           "modules": [
             "container/introspect",
             "introspection/inspector",
@@ -77,6 +86,7 @@
           "slug": "graph-adapters",
           "title": "Graph adapters",
           "description": "Render the dependency graph for other tools.",
+          "leading": ["toDotGraph", "toMermaidGraph", "toCytoscapeGraph", "toReactFlowGraph"],
           "modules": [
             "introspection/graph-adapters/dot",
             "introspection/graph-adapters/mermaid",
@@ -93,12 +103,14 @@
           "slug": "errors",
           "title": "Errors",
           "description": "DiError and the errors that extend it, each with a stable code.",
+          "leading": ["DiError", "ScopeViolationError"],
           "modules": ["errors"]
         },
         {
           "slug": "ambient-container",
           "title": "Ambient container",
           "description": "The container the current call runs with.",
+          "leading": ["runWithContainer", "getActiveContainer"],
           "modules": ["ambient-container"]
         }
       ]

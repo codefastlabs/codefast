@@ -64,7 +64,9 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
   if (symbol.members.some((member) => member.kind === "method")) {
     return (
       <TableFrame label={`${symbol.name} members`}>
-        <caption className="sr-only">Members of {owner}</caption>
+        <caption className="sr-only">
+          Members of the {symbol.name} {symbol.kinds.includes("class") ? "class" : "interface"}
+        </caption>
         <thead>
           <tr>
             <th>
@@ -94,39 +96,71 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
     );
   }
 
+  const remarked = symbol.members.filter((member) => member.remarks !== undefined);
+
   return (
-    <TableFrame label={`${symbol.name} properties`}>
-      <caption className="sr-only">Properties of {owner}</caption>
-      <thead>
-        <tr>
-          <th>Property</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        {symbol.members.map((member) => (
-          <tr key={member.name}>
-            <td>
-              <code className={CELL_CODE}>{member.name}</code>
-              {member.optional || member.readonly ? (
-                <span className="ms-1.5 text-xs text-muted-foreground">
-                  {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
-                </span>
-              ) : null}
-              <Inherited member={member} />
-            </td>
-            <td>
-              <MobileLabel>Type</MobileLabel>
-              <code className={CELL_CODE}>{member.type || "—"}</code>
-            </td>
-            <td className="text-muted-foreground">
-              <ApiBlocks blocks={member.summary} className="text-pretty" />
-            </td>
+    <>
+      <TableFrame label={`${symbol.name} properties`}>
+        <caption className="sr-only">Properties of {owner}</caption>
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Type</th>
+            <th>Description</th>
           </tr>
-        ))}
-      </tbody>
-    </TableFrame>
+        </thead>
+        <tbody>
+          {symbol.members.map((member) => (
+            <tr key={member.name}>
+              <td>
+                <code className={CELL_CODE}>{member.name}</code>
+                {member.optional || member.readonly ? (
+                  <span className="ms-1.5 text-xs text-muted-foreground">
+                    {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
+                  </span>
+                ) : null}
+                <Inherited member={member} />
+              </td>
+              <td>
+                <MobileLabel>Type</MobileLabel>
+                <code className={CELL_CODE}>{member.type || "—"}</code>
+              </td>
+              <td className="text-muted-foreground">
+                <ApiBlocks blocks={member.summary} className="text-pretty" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </TableFrame>
+      {remarked.map((member) => (
+        <Labelled
+          key={member.name}
+          label={remarked.length === 1 && symbol.members.length === 1 ? "Remarks" : `Remarks on ${member.name}`}
+        >
+          <ApiBlocks blocks={member.remarks ?? []} />
+        </Labelled>
+      ))}
+    </>
+  );
+}
+
+/**
+ * For a name declared both as an interface and as a constant, the companion pattern: what each half is, and the type of
+ * the constant, read from its declaration.
+ */
+function CompanionNote({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
+  const valueType = new RegExp(`declare const ${symbol.name}: ([^;=]+)`).exec(symbol.signature)?.[1]?.trim();
+
+  if (!symbol.kinds.includes("interface") || !symbol.kinds.includes("const") || valueType === undefined) {
+    return null;
+  }
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      The name is both an interface and a value: <code className={CELL_CODE}>interface {symbol.name}</code> is the
+      instance surface, and the <code className={CELL_CODE}>{symbol.name}</code> constant is the factory, typed{" "}
+      <code className={CELL_CODE}>{valueType}</code>.
+    </p>
   );
 }
 
@@ -234,6 +268,7 @@ export function ApiSymbolSection({
           ))}
         </Labelled>
       )}
+      <CompanionNote symbol={symbol} />
       <p className="text-xs text-muted-foreground">
         Declared in <code className={CAPTION_CODE_CLASS}>{symbol.declaredIn}</code>
       </p>

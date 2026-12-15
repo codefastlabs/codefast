@@ -74,8 +74,8 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
         <span>
-          Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · {packageName}{" "}
-          {config.version} · summaries and remarks from TSDoc
+          Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · summaries and remarks from
+          TSDoc
         </span>
       </p>
       <div className="flex flex-col gap-5">

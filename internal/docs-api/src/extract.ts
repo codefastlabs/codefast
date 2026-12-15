@@ -260,8 +260,9 @@ class SymbolReader {
           inheritedFrom,
           optional: (property.flags & SymbolFlags.Optional) !== 0,
           readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
+          remarks: comment.remarks,
           signature,
-          summary: [...comment.summary, ...(comment.remarks ?? [])],
+          summary: comment.summary,
         });
       }
     }

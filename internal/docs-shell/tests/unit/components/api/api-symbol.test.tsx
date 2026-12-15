@@ -81,7 +81,7 @@ describe("ApiSymbolSection", () => {
         member({ inheritedFrom: "Resolver", name: "isDisposed", readonly: true, type: "boolean" }),
       ],
     });
-    const table = within(section).getByRole("table", { name: "Members of interface Container" });
+    const table = within(section).getByRole("table", { name: "Members of the Container interface" });
     const [resolve, isDisposed] = within(table).getAllByRole("row").slice(1);
 
     expect(
@@ -121,6 +121,39 @@ describe("ApiSymbolSection", () => {
     // A declaration without a written type shows a dash, not an empty cell.
     expect(within(table).getByText("—")).toBeDefined();
     expect(within(table).getByText("Fail on a missing binding.")).toBeDefined();
+  });
+
+  it("explains a name that is both an interface and a constant, with the constant's type", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["interface", "const"],
+      signature: "interface Container {}\ndeclare const Container: ContainerStatic;",
+    });
+
+    expect(section.textContent).toContain(
+      "The name is both an interface and a value: interface Container is the instance surface, and the Container constant is the factory, typed ContainerStatic.",
+    );
+  });
+
+  it("shows a property's remarks under the table, apart from its description", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["interface"],
+      members: [
+        member({
+          name: "strict",
+          remarks: text("Children inherit it."),
+          summary: text("Fail on a missing binding."),
+          type: "boolean",
+        }),
+      ],
+      name: "ContainerOptions",
+    });
+    const table = within(section).getByRole("table", { name: "Properties of interface ContainerOptions" });
+
+    expect(within(table).queryByText("Children inherit it.")).toBeNull();
+    expect(within(section).getByText("Remarks")).toBeDefined();
+    expect(within(section).getByText("Children inherit it.")).toBeDefined();
   });
 
   it("shows the highlighted signature when the build supplies one, the plain text otherwise", () => {

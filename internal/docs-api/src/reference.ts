@@ -106,11 +106,19 @@ export async function buildReference(
         symbols,
         title: page.title,
       });
+      const exports = [...symbols.filter(isValue), ...symbols.filter((symbol) => !isValue(symbol))].map(
+        (symbol) => symbol.name,
+      );
+      const unknown = (page.leading ?? []).filter((name) => !exports.includes(name));
+
+      if (unknown.length > 0) {
+        throw new Error(`docs-api: page "${page.slug}" leads with ${unknown.join(", ")}, which it does not export`);
+      }
+
       summaries.push({
         description: page.description,
-        exports: [...symbols.filter(isValue), ...symbols.filter((symbol) => !isValue(symbol))].map(
-          (symbol) => symbol.name,
-        ),
+        exports,
+        leading: page.leading ?? exports.slice(0, LEADING_DEFAULT),
         slug: page.slug,
         title: page.title,
       });
@@ -121,6 +129,11 @@ export async function buildReference(
 
   return { index: { categories, packageName: extracted.name, version: extracted.version }, pages };
 }
+
+/**
+ * How many exports the overview names on a page's row when the outline does not pick them.
+ */
+const LEADING_DEFAULT = 4;
 
 /**
  * Whether an export is something a consumer calls or constructs, which the overview names before the types.

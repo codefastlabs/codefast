@@ -9,11 +9,6 @@ import { githubEditUrl } from "#github";
 import { useSite } from "#site-context";
 
 /**
- * How many of a page's exports its overview row shows; the filter still reads them all.
- */
-const CHIPS_PER_ROW = 4;
-
-/**
  * The API overview: every API page by category, each with the exports it leads with, and a filter; its outline is
  * the categories, and "Edit on GitHub" opens `docs/api.json`, the file the rows come from.
  */
@@ -27,7 +22,7 @@ export function ApiIndexPage(): JSX.Element | null {
   const groups = apiIndex.categories.map((category) => ({
     id: apiCategoryId(category.title),
     items: category.pages.map((page) => ({
-      chips: page.exports.slice(0, CHIPS_PER_ROW),
+      chips: page.leading,
       summary: page.description,
       summaryText: `${page.description} ${page.exports.join(" ")}`,
       title: page.title,
@@ -57,6 +52,7 @@ export function ApiIndexPage(): JSX.Element | null {
             {apiIndex.version}
           </>
         }
+        emptyNoun="API page"
         groups={groups}
         label="Filter the API"
         noun={["page", "pages"]}

@@ -140,7 +140,35 @@ describe("buildReference", () => {
     );
 
     expect(reference.index.categories[0]?.pages[0]?.exports).toEqual(["area", "Shape", "Named", "Square"]);
+    expect(reference.index.categories[0]?.pages[0]?.leading).toEqual(["area", "Shape", "Named", "Square"]);
     expect(reference.pages[0]?.symbols.map((symbol) => symbol.name)).toEqual(["Named", "Square", "area", "Shape"]);
+  });
+
+  it("leads a page's overview row with the exports the outline picks, and only with its own", async () => {
+    const outline = (leading: ReadonlyArray<string>) => ({
+      categories: [
+        {
+          pages: [
+            {
+              description: "All.",
+              exports: ["Named", "Square", "area"],
+              leading,
+              modules: ["shape"],
+              slug: "all",
+              title: "All",
+            },
+          ],
+          title: "Core",
+        },
+      ],
+    });
+
+    const reference = await buildReference(outline(["Square", "area"]), extracted);
+
+    expect(reference.index.categories[0]?.pages[0]?.leading).toEqual(["Square", "area"]);
+    await expect(buildReference(outline(["Circle"]), extracted)).rejects.toThrow(
+      'page "all" leads with Circle, which it does not export',
+    );
   });
 
   it("names every unplaced, doubly placed or missing export", async () => {
