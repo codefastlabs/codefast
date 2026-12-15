@@ -100,8 +100,16 @@ function regionOf(source: string, region: string, name: string): string {
 }
 
 /**
- * Adds each `<Example>`'s files, output and paths as props, and one fenced child per file, in the same order, that
- * Shiki highlights.
+ * Whether the page in `pageFile` quotes example `name` rather than presenting it: an example is presented, run and
+ * captured, only on its own page, the `.mdx` file named after its folder.
+ */
+export function quotesExample(pageFile: string, name: string): boolean {
+  return path.basename(pageFile, ".mdx") !== name;
+}
+
+/**
+ * Adds each `<Example>`'s files, output and paths as props, `quoted` on a page other than its own, and one fenced
+ * child per file, in the same order, that Shiki highlights.
  *
  * @remarks
  * Runs after the guard, so the shown code is always the checked files and the output always the committed capture.
@@ -119,6 +127,10 @@ export function remarkExampleSources(options: ExampleSourcesOptions) {
       options.onDependency?.(path.join(options.examplesDir, name), file.path);
 
       element.attributes.push(expressionAttribute("files", shown.files));
+
+      if (quotesExample(file.path, name)) {
+        element.attributes.push(expressionAttribute("quoted", true));
+      }
 
       for (const [prop, value] of Object.entries({
         output: shown.output,

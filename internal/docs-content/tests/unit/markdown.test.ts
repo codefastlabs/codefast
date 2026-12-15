@@ -73,24 +73,52 @@ describe("pageToMarkdown", () => {
     expect(markdown).not.toContain("Requirements");
   });
 
-  it("writes each file of an example as its own fence, naming the path when there are several", () => {
+  it("writes each file of an example on its own page as its own fence, naming the path when there are several", () => {
     fixture = writeDocsFixture({
       "examples/01-one/main.ts": "const one = 1;\n",
       "examples/01-one/output.txt": "one\n",
       "examples/02-layers/composition/bootstrap.ts": "export {};\n",
       "examples/02-layers/main.ts": 'import "./composition/bootstrap";\n',
       "examples/02-layers/output.txt": "booted\n",
-      "index.mdx": page("Home", '<Example name="01-one" />\n\n<Example name="02-layers" />'),
+      "01-one.mdx": page("One", '<Example name="01-one" />'),
+      "02-layers.mdx": page("Layers", '<Example name="02-layers" />'),
+    });
+
+    const options = {
+      demosDir: path.join(fixture.docsDir, "demos"),
+      examplesDir: path.join(fixture.docsDir, "examples"),
+    };
+    const one = pageToMarkdown(
+      { file: path.join(fixture.docsDir, "01-one.mdx"), url: "/examples/basics/01-one" },
+      options,
+    );
+    const layers = pageToMarkdown(
+      { file: path.join(fixture.docsDir, "02-layers.mdx"), url: "/examples/basics/02-layers" },
+      options,
+    );
+
+    expect(one).toContain("```ts\nconst one = 1;\n```");
+    expect(one).toContain("```text\none\n```");
+    expect(layers).toContain('```ts main.ts\nimport "./composition/bootstrap";\n```');
+    expect(layers).toContain("```ts composition/bootstrap.ts\nexport {};\n```");
+    expect(layers).toContain("```text\nbooted\n```");
+  });
+
+  it("quotes only an example's entry away from its own page", () => {
+    fixture = writeDocsFixture({
+      "examples/02-layers/composition/bootstrap.ts": "export {};\n",
+      "examples/02-layers/main.ts": 'import "./composition/bootstrap";\n',
+      "examples/02-layers/output.txt": "booted\n",
+      "index.mdx": page("Home", '<Example name="02-layers" />'),
     });
 
     const markdown = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+      { file: path.join(fixture.docsDir, "index.mdx"), url: "/guides/how-to/layers" },
       { demosDir: path.join(fixture.docsDir, "demos"), examplesDir: path.join(fixture.docsDir, "examples") },
     );
 
-    expect(markdown).toContain("```ts\nconst one = 1;\n```");
-    expect(markdown).toContain('```ts main.ts\nimport "./composition/bootstrap";\n```');
-    expect(markdown).toContain("```ts composition/bootstrap.ts\nexport {};\n```");
-    expect(markdown).toContain("```text\nbooted\n```");
+    expect(markdown).toContain('```ts\nimport "./composition/bootstrap";\n```');
+    expect(markdown).not.toContain("bootstrap.ts");
+    expect(markdown).not.toContain("booted");
   });
 });

@@ -267,9 +267,15 @@ export interface InjectedTagProps {
   ComponentSource: { code: string; path: string };
   /**
    * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
-   * from the repository root.
+   * from the repository root; `quoted` marks a page other than the example's own, which quotes its entry's code.
    */
-  Example: { files: ReadonlyArray<ExampleFile>; output: string; path: string; readme?: string | undefined };
+  Example: {
+    files: ReadonlyArray<ExampleFile>;
+    output: string;
+    path: string;
+    quoted?: boolean | undefined;
+    readme?: string | undefined;
+  };
 }
 
 /**

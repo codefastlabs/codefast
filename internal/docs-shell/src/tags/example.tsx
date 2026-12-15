@@ -9,9 +9,8 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 import { githubBlobUrl } from "#github";
 import { HeroContext } from "#home-context";
-import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
-import { BareCodeContext, CodeBlock } from "#tags/code-block";
+import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#tags/code-block";
 import { CopyButton } from "#tags/copy-button";
 
 type InjectedExampleProps = InjectedTagProps["Example"];
@@ -30,7 +29,7 @@ const RULE = /^═+$/;
 
 /**
  * One line of captured output as the console helper wrote it: banner titles and `▸` sections in bold, and the `✓`/`✗`
- * markers as icons with their meaning kept for screen readers.
+ * markers as icons a screen reader names as a check or cross mark.
  */
 function OutputLine({ line, title }: { readonly line: string; readonly title: boolean }): ReactNode {
   if (title || line.startsWith("▸ ")) {
@@ -51,7 +50,7 @@ function OutputLine({ line, title }: { readonly line: string; readonly title: bo
     <>
       {indent}
       <Icon aria-hidden className={`inline size-3.5 align-[-2px] ${passed ? "text-success" : "text-destructive"}`} />
-      <span className="sr-only">{passed ? "Passed:" : "Failed:"}</span> {rest}
+      <span className="sr-only">{passed ? "check mark" : "cross mark"}</span> {rest}
     </>
   );
 }
@@ -181,15 +180,16 @@ function ExampleFiles({
 }
 
 /**
- * A runnable example: the command that runs it, its code (or one region of its entry) beside the output captured from
- * it, where both come from, and its walkthrough on GitHub when it has one.
+ * A runnable example: on its own page, the command that runs it, its code (or one region of its entry) beside the
+ * output captured from it, where both come from, and its walkthrough on GitHub when it has one; anywhere else, an
+ * excerpt of its entry's code and where it comes from.
  *
  * @remarks
  * The code is the example's files, `main.ts` first, and the output its committed `output.txt`, which `pnpm check` keeps
  * in step with a fresh run; neither is written into the page. An example of one file shows it under a tab named after
  * it; one of several shows a file tree beside the selected file under a "Code" tab.
  */
-export function Example({ children, files, name, output, path, readme, region }: ExampleProps): JSX.Element {
+export function Example({ children, files, name, output, path, quoted, readme, region }: ExampleProps): JSX.Element {
   const { config } = useSite();
   const inHero = use(HeroContext);
   const [panel, setPanel] = useState<Panel>("output");
@@ -197,10 +197,12 @@ export function Example({ children, files, name, output, path, readme, region }:
   const [status, setStatus] = useState("");
   const file = files[selected] ?? files[0];
   const several = files.length > 1;
-  const packageName = siteEntry(config.id).packageName ?? "";
   // Paths are shown from the package folder, where the run command is typed.
   const fromPackage = path.replace(/^packages\/[^/]+\//, "");
   const run = `npx tsx ${fromPackage}/main.ts`;
+  const shownPath = file?.path ?? "main.ts";
+  const regionName = region === undefined || selected !== 0 ? "" : `, region ${region}`;
+  const number = /^(\d+)-/.exec(name)?.[1];
   const caption = (
     <span>
       From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${file?.path ?? "main.ts"}`}</code>
@@ -213,8 +215,8 @@ export function Example({ children, files, name, output, path, readme, region }:
     </span>
   );
 
-  // In a hero the example is a quick look: its entry's code under the file name, with no run command or output.
-  if (inHero) {
+  // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
+  if (inHero || quoted === true) {
     return (
       <div className="not-prose flex flex-col gap-2">
         <figure className={CODE_FRAME_CLASS} data-slot="example">
@@ -222,19 +224,34 @@ export function Example({ children, files, name, output, path, readme, region }:
             <span className="font-mono">{files[0]?.path ?? "main.ts"}</span>
             <CopyButton text={files[0]?.code ?? ""} onStatus={setStatus} />
           </figcaption>
-          <BareCodeContext value>{several ? Children.toArray(children)[0] : children}</BareCodeContext>
+          <CodeBlockHeaderContext
+            value={{
+              name: inHero
+                ? (files[0]?.path ?? "main.ts")
+                : `${fromPackage}/${files[0]?.path ?? "main.ts"}${region === undefined ? "" : `, region ${region}`}`,
+            }}
+          >
+            <BareCodeContext value>{several ? Children.toArray(children)[0] : children}</BareCodeContext>
+          </CodeBlockHeaderContext>
           <output aria-live="polite" className="sr-only">
             {status}
           </output>
         </figure>
-        <p className="text-xs text-muted-foreground">{caption}</p>
+        {inHero ? (
+          <p className="text-xs text-muted-foreground">{caption}</p>
+        ) : (
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+            {caption}
+          </p>
+        )}
       </div>
     );
   }
 
   return (
     <div className="not-prose flex flex-col gap-5">
-      <CodeBlock className="my-0" code={run} label="shell">
+      <CodeBlock className="my-0" code={run} copyLabel="Copy command" label="shell">
         <ScrollRegion as="pre" aria-label="Run command, scrollable" className={CODE_PRE_CLASS}>
           <code>{run}</code>
         </ScrollRegion>
@@ -247,7 +264,7 @@ export function Example({ children, files, name, output, path, readme, region }:
           }}
         >
           <div className={`${CODE_HEAD_CLASS} ps-1`}>
-            <TabsList aria-label={`Example ${name}`} variant="line">
+            <TabsList aria-label={`Example ${number ?? name}`} variant="line">
               <TabsTrigger value="code">{several ? "Code" : (file?.path ?? "main.ts")}</TabsTrigger>
               <TabsTrigger value="output">Output</TabsTrigger>
             </TabsList>
@@ -258,15 +275,17 @@ export function Example({ children, files, name, output, path, readme, region }:
             />
           </div>
           <TabsContent value="code">
-            <BareCodeContext value>
-              {several ? (
-                <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>
-                  {children}
-                </ExampleFiles>
-              ) : (
-                children
-              )}
-            </BareCodeContext>
+            <CodeBlockHeaderContext value={{ name: `${shownPath}${regionName}` }}>
+              <BareCodeContext value>
+                {several ? (
+                  <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>
+                    {children}
+                  </ExampleFiles>
+                ) : (
+                  children
+                )}
+              </BareCodeContext>
+            </CodeBlockHeaderContext>
           </TabsContent>
           <TabsContent value="output">
             <CapturedOutput output={output} />
@@ -282,8 +301,7 @@ export function Example({ children, files, name, output, path, readme, region }:
           caption
         ) : (
           <span>
-            Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · {packageName} {config.version} ·
-            exit 0
+            Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · exit 0
           </span>
         )}
       </p>
@@ -292,9 +310,7 @@ export function Example({ children, files, name, output, path, readme, region }:
           className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"
           href={githubBlobUrl(config.ref, readme)}
         >
-          <span className="text-xs font-medium text-muted-foreground">
-            On GitHub · {packageName} {config.version}
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">On GitHub</span>
           <span className="text-sm font-medium">
             Full walkthrough on GitHub
             <ExternalLinkLabel />

@@ -12,6 +12,8 @@ import { CopyButton } from "#tags/copy-button";
 export interface CodeBlockHeader {
   readonly code?: string | undefined;
   readonly label?: ReactNode;
+  /** What the code is, for the scrolling region's accessible name, such as a file path and region. */
+  readonly name?: string | undefined;
 }
 
 /**
@@ -34,12 +36,14 @@ export interface CodeBlockProps extends ComponentProps<"figure"> {
   readonly code?: string | undefined;
   /** What the header shows: a file name or the language. */
   readonly label?: ReactNode;
+  /** The copy button's accessible name while idle; "Copy code" by default. */
+  readonly copyLabel?: string | undefined;
 }
 
 /**
  * A highlighted code block with a header, a copy button and one live region for the copy outcome.
  */
-export function CodeBlock({ children, className, code, label, ...props }: CodeBlockProps): JSX.Element {
+export function CodeBlock({ children, className, code, copyLabel, label, ...props }: CodeBlockProps): JSX.Element {
   const [status, setStatus] = useState("");
   const text = code ?? textOf(children);
 
@@ -47,7 +51,7 @@ export function CodeBlock({ children, className, code, label, ...props }: CodeBl
     <figure className={cn("not-prose my-6", CODE_FRAME_CLASS, className)} data-slot="code-block" {...props}>
       <figcaption className={cn(CODE_HEAD_CLASS, "ps-3")}>
         <span className="truncate font-mono">{label}</span>
-        <CopyButton text={text} onStatus={setStatus} />
+        <CopyButton label={copyLabel} text={text} onStatus={setStatus} />
       </figcaption>
       {children}
       <output aria-live="polite" className="sr-only">
@@ -67,7 +71,7 @@ export function Pre({ children, className, ...props }: ComponentProps<"pre">): J
   const pre = (
     <ScrollRegion
       as="pre"
-      aria-label="Code, scrollable"
+      aria-label={header?.name === undefined ? "Code, scrollable" : `${header.name}, scrollable code`}
       className={cn(
         CODE_PRE_CLASS,
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
