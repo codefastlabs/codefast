@@ -9,8 +9,8 @@ Report privately through GitHub's private vulnerability reporting, which is enab
 Please do **not** open a public issue, discussion, or pull request for a vulnerability.
 
 Useful things to include: the affected package and version, whether it reproduces on the current `latest` release, and a
-minimal proof of concept. If the issue is in a dependency rather than in `@codefast/*` code, say so — those are usually
-handled by Dependabot and may already be in flight.
+minimal proof of concept. If the issue is in a dependency rather than in `@codefast/*` code, name the dependency:
+dependencies are upgraded by hand, so the report is what starts the bump.
 
 This is a small project without a staffed security rotation, so reports are handled on a best-effort basis rather than
 against a fixed response time. You will get an acknowledgement when the report is read, a decision once it has been
