@@ -1,6 +1,7 @@
-import { Context } from "radix-ui/internal";
+import { composeEventHandlers, Context, useControllableState } from "radix-ui/internal";
 import * as ToggleGroupPrimitive from "radix-ui/toggle-group";
-import type { ComponentProps, CSSProperties, JSX } from "react";
+import type { ComponentProps, CSSProperties, JSX, RefObject } from "react";
+import { useRef } from "react";
 
 import type { VariantProps } from "#lib/utils";
 import { cn } from "#lib/utils";
@@ -21,10 +22,26 @@ const useToggleGroupScope = ToggleGroupPrimitive.createToggleGroupScope();
 
 const [ToggleGroupProvider, useToggleGroupContext] = createToggleGroupContext<
   VariantProps<typeof toggleVariants> & {
+    /** A single group's checked value; `undefined` in a multiple group or while nothing is checked. */
+    checkedValue: string | undefined;
+    /** How many navigation keys' roving-focus moves are still queued; an item focused by one checks itself. */
+    pendingKeyboardMovesRef: RefObject<number>;
     orientation?: "horizontal" | "vertical";
     spacing?: number;
   }
 >(TOGGLE_GROUP_NAME);
+
+/** The keys Radix's roving focus moves focus on: arrows to a neighbour, Home and PageUp first, End and PageDown last. */
+const NAVIGATION_KEYS = new Set([
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "End",
+  "Home",
+  "PageDown",
+  "PageUp",
+]);
 
 // ── Component: ToggleGroup ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -50,12 +67,24 @@ function ToggleGroup({
   size,
   spacing = 2,
   variant,
+  onKeyDown,
   ...props
 }: ScopedProps<ToggleGroupProps>): JSX.Element {
   const toggleGroupScope = useToggleGroupScope(__scopeToggleGroup);
+  const pendingKeyboardMovesRef = useRef(0);
+  // A single group's value is held here, controlled or not, so each item knows whether it is the tab stop.
+  const [singleValue, setSingleValue] = useControllableState<string>({
+    caller: TOGGLE_GROUP_NAME,
+    defaultProp: props.type === "single" ? (props.defaultValue ?? "") : "",
+    onChange: props.type === "single" ? props.onValueChange : undefined,
+    prop: props.type === "single" ? props.value : undefined,
+  });
+  const rootProps = props.type === "single" ? { ...props, onValueChange: setSingleValue, value: singleValue } : props;
 
   return (
     <ToggleGroupProvider
+      checkedValue={props.type === "single" && singleValue !== "" ? singleValue : undefined}
+      pendingKeyboardMovesRef={pendingKeyboardMovesRef}
       orientation={orientation}
       scope={__scopeToggleGroup}
       size={size}
@@ -74,7 +103,24 @@ function ToggleGroup({
         data-variant={variant}
         style={{ "--gap": spacing } as CSSProperties}
         {...toggleGroupScope}
-        {...props}
+        {...rootProps}
+        // Owned: a single group is a radio group, so a key that moves focus also checks the item it lands on. The
+        // item's roving-focus handler queues that focus before this bubbled handler runs, so the decrement queued here
+        // runs after it. A count, not a flag: when keys arrive faster than their moves run, an earlier key's decrement
+        // must not cancel a later key's pending move. The roving handler prevents the key's default, so this one runs
+        // whether or not it was prevented.
+        onKeyDown={(event) => {
+          onKeyDown?.(event);
+
+          if (props.type !== "single" || !NAVIGATION_KEYS.has(event.key)) {
+            return;
+          }
+
+          pendingKeyboardMovesRef.current += 1;
+          setTimeout(() => {
+            pendingKeyboardMovesRef.current -= 1;
+          });
+        }}
       >
         {children}
       </ToggleGroupPrimitive.Root>
@@ -99,7 +145,9 @@ function ToggleGroupItem({
   __scopeToggleGroup,
   className,
   size = "default",
+  value,
   variant = "default",
+  onFocus,
   ...props
 }: ToggleGroupItemProps): JSX.Element {
   const context = useToggleGroupContext(TOGGLE_GROUP_ITEM_NAME, __scopeToggleGroup);
@@ -119,8 +167,20 @@ function ToggleGroupItem({
       data-slot="toggle-group-item"
       data-spacing={context.spacing}
       data-variant={context.variant ?? variant}
+      // Only a single group's checked item is the tab stop; with nothing checked, Radix's roving tab stop stays.
+      {...(context.checkedValue === undefined ? {} : { tabIndex: value === context.checkedValue ? 0 : -1 })}
+      value={value}
       {...toggleGroupScope}
       {...props}
+      // Owned: checks the item a navigation key focused in a single group; clicking a checked item would uncheck it.
+      onFocus={composeEventHandlers(onFocus, (event) => {
+        if (
+          context.pendingKeyboardMovesRef.current > 0 &&
+          event.currentTarget.getAttribute("aria-checked") === "false"
+        ) {
+          event.currentTarget.click();
+        }
+      })}
     />
   );
 }
