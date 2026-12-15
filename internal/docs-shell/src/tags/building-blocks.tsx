@@ -29,7 +29,7 @@ function Code({ children }: { readonly children: ReactNode }): JSX.Element {
 
 function Column({ children, title }: { readonly children: ReactNode; readonly title: string }): JSX.Element {
   return (
-    <div className="flex flex-col gap-2 border-t-2 border-foreground pt-4">
+    <div className="flex flex-col gap-2 border-t-2 border-foreground/15 pt-4">
       <h3 className="text-sm font-medium">{title}</h3>
       <p className="text-sm text-muted-foreground">{children}</p>
     </div>
