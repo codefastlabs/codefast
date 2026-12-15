@@ -3,7 +3,13 @@ import type { ReactNode } from "react";
 
 import { NotFoundPage } from "#components/not-found-page";
 import { PACKAGE_ENTRIES } from "#site-config";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
+import {
+  createMemoryConsentStorage,
+  createTestRuntime,
+  renderInSite,
+  TestSite,
+  UI_SITE,
+} from "#tests/unit/support/site";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
@@ -51,5 +57,16 @@ describe("NotFoundPage", () => {
       "https://github.com/codefastlabs/codefast/tree/main/packages/tv",
     );
     expect(within(others).getByRole("link", { name: "di" }).getAttribute("href")).toBe("https://di.codefastlabs.com");
+  });
+});
+
+describe("NotFoundPage on the hub", () => {
+  it("offers the home page and every package", () => {
+    renderInSite(<NotFoundPage />, { ...UI_SITE, id: "hub" });
+
+    expect(screen.getByRole("link", { name: "Go to the home page" }).getAttribute("href")).toBe("/");
+    const packages = screen.getByRole("navigation", { name: "Or open a package" });
+
+    expect(within(packages).getAllByRole("link")).toHaveLength(PACKAGE_ENTRIES.length);
   });
 });
