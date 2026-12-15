@@ -181,7 +181,7 @@ page actions — their source is the declarations, not a file under `docs/` — 
 **Status:** Accepted
 
 **Context.** The "Shared shell" canvas draws the di home, API, example and index boards with content the site cannot
-render under its rules: hand-written counts, an interactive container, and output run at build.
+render under its rules: an interactive container, and output run at build.
 
 **Decision.** The site departs from the boards as follows.
 
@@ -189,13 +189,10 @@ render under its rules: hand-written counts, an interactive container, and outpu
   container why" section is not built, since it would need a live container in the page.
 - **Captured output.** The caption reads "Captured from …", because output is captured and checked for drift in the
   repository, not run during the site build.
-- **Walkthrough.** An example's README is a card linking GitHub inside the example block, with no heading of its own:
-  READMEs are never rendered on a site.
-- **Examples index.** It lists the example pages from their front matter in `meta.json` order, not all 22 examples from
-  their opening comments: only examples with a page are listed.
+- **Examples index.** It lists the example pages from their front matter in `meta.json` order, not every example from
+  its opening comment: only examples with a page are listed.
 - **API pages.** They carry no page actions (above); a symbol's static members get their own section rather than a
   second table under the interface. Index pages (`/guides`, `/examples`) keep their page actions.
-- **Counts.** Descriptions never state a hand-kept count, such as the number of error classes.
 
 **Consequences.** Each item above is a known difference when the boards are compared with the site; a change to the
 boards that removes one should remove it here.
@@ -204,8 +201,8 @@ boards that removes one should remove it here.
 
 **Status:** Accepted
 
-**Context.** Comparing the deployed di site with the "Shared shell" boards part by part found four more differences
-where matching the board would be wrong or would cost more than it shows.
+**Context.** Comparing the deployed di site with the "Shared shell" boards part by part found more differences where
+matching the board would be wrong or would cost more than it shows.
 
 **Decision.** The site departs from the boards as follows.
 
@@ -215,8 +212,6 @@ where matching the board would be wrong or would cost more than it shows.
   not the package's `src/index.ts`.
 - **Member order.** A members table lists the interface's own members in declaration order, then the inherited ones,
   each marked with its base; the board interleaves them.
-- **Filter placeholder.** Every section index suggests the same API ("Title or API, like scoped"); the boards pick one
-  per index.
 
 **Consequences.** These join the [di board deviations](#deviations-from-the-shared-shell-canvas-for-the-di-boards) as
 known differences; a change to the boards that removes one should remove it here.
@@ -285,7 +280,6 @@ hand-kept text or facts no source in the repository holds.
   `@codefast/ui`'s sky theme, not palette names; a download's format is read from its file extension, so no size or
   scale is named; the copy states no ratios, opacities or pixel sizes. Its assets are copies of `apps/web`'s until that
   app is removed.
-- **Hub tabs.** The header lists Home and Brand; Privacy stays in the footer, which also links Brand.
 - **ui home.** Its install command and preview are wrapped in `Hero`, so every package home opens the same way.
 
 **Consequences.** Each item above is a known difference when the boards are compared with the sites; a change to the
