@@ -49,7 +49,7 @@ export function NotFoundPage(): JSX.Element {
         </div>
         <nav
           aria-labelledby="not-found-packages"
-          className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-80" : ""}`}
+          className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-80" : "max-w-85"}`}
         >
           <h2 className="text-xs font-medium text-muted-foreground" id="not-found-packages">
             {isHub ? "Or open a package" : "Looking for another package?"}
