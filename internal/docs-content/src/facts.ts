@@ -1,14 +1,38 @@
 import type { Root } from "mdast";
+import type { Node } from "unist";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in
  * its frontmatter or in a tag's string prop, so the page states a count without keeping it by hand.
+ *
+ * @remarks
+ * `{{Name}}`, capitalized, is the fact `name` with its first letter capitalized, for a count that opens a sentence.
  */
 export type DocsFacts = Readonly<Record<string, string>>;
 
 const FACT = /\{\{\s*([A-Za-z][\w]*)\s*\}\}/g;
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as const;
+
+/**
+ * A count as prose writes it: in words up to ten, in digits above.
+ */
+export function countWord(count: number): string {
+  return NUMBER_WORDS[count] ?? String(count);
+}
+
+function factOf(facts: DocsFacts, name: string): string | undefined {
+  if (Object.hasOwn(facts, name)) {
+    return facts[name];
+  }
+
+  const lower = `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
+  const value = lower !== name && Object.hasOwn(facts, lower) ? facts[lower] : undefined;
+
+  return value === undefined ? undefined : `${value.charAt(0).toUpperCase()}${value.slice(1)}`;
+}
 
 /**
  * `text` with each `{{name}}` replaced by its fact, or the name of the first fact `facts` lacks.
@@ -16,7 +40,7 @@ const FACT = /\{\{\s*([A-Za-z][\w]*)\s*\}\}/g;
 export function fillFacts(text: string, facts: DocsFacts): { readonly missing?: string; readonly text: string } {
   let missing: string | undefined;
   const filled = text.replaceAll(FACT, (token, name: string) => {
-    const value = Object.hasOwn(facts, name) ? facts[name] : undefined;
+    const value = factOf(facts, name);
 
     if (value === undefined) {
       missing ??= name;
@@ -30,39 +54,57 @@ export function fillFacts(text: string, facts: DocsFacts): { readonly missing?: 
   return missing === undefined ? { text: filled } : { missing, text: filled };
 }
 
+function childTagCount(
+  node: { readonly children: ReadonlyArray<{ readonly type: string; readonly name?: unknown }> },
+  tag: string,
+): number {
+  return node.children.filter((child) => child.type === "mdxJsxFlowElement" && child.name === tag).length;
+}
+
 /**
  * Fills the `{{name}}` facts of a page's frontmatter and of its tags' string props in place, failing the file at the
- * first fact the site does not compute.
+ * first fact neither the site nor the page holds.
  *
  * @remarks
+ * Besides the site's facts a page holds its own counts: `paths`, how many `Path`s it lays out, and, in a `Path`'s
+ * props, `steps`, how many `PathPage`s that path lists; both in words up to ten.
+ *
  * Runs right after parsing, before the frontmatter is read, so the page header, `<title>`, search and `llms.txt` all
  * show the filled text.
  */
 export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
+  let paths = 0;
+
+  visit(tree, (node) => {
+    if (node.type === "mdxJsxFlowElement" && node.name === "Path") {
+      paths += 1;
+    }
+  });
+
+  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths) };
+  const fill = (text: string, node: Node, scope: DocsFacts): string => {
+    const { missing, text: filled } = fillFacts(text, scope);
+
+    if (missing !== undefined) {
+      file.fail(`No fact "${missing}" for {{${missing}}}`, node, "docs-guard:facts");
+    }
+
+    return filled;
+  };
+
   visit(tree, (node) => {
     if (node.type === "yaml") {
-      const { missing, text } = fillFacts(node.value, facts);
-
-      if (missing !== undefined) {
-        file.fail(`No fact "${missing}" for {{${missing}}}`, node, "docs-guard:facts");
-      }
-
-      node.value = text;
+      node.value = fill(node.value, node, pageFacts);
     }
 
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+      const scope: DocsFacts =
+        node.name === "Path" ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage")) } : pageFacts;
+
       for (const attribute of node.attributes) {
-        if (attribute.type !== "mdxJsxAttribute" || typeof attribute.value !== "string") {
-          continue;
+        if (attribute.type === "mdxJsxAttribute" && typeof attribute.value === "string") {
+          attribute.value = fill(attribute.value, node, scope);
         }
-
-        const { missing, text } = fillFacts(attribute.value, facts);
-
-        if (missing !== undefined) {
-          file.fail(`No fact "${missing}" for {{${missing}}}`, node, "docs-guard:facts");
-        }
-
-        attribute.value = text;
       }
     }
   });

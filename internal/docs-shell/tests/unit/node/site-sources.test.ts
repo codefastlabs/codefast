@@ -17,6 +17,14 @@ describe("siteFacts", () => {
     expect(facts.palettes).toBe(String(themes.length));
   });
 
+  it("counts the di examples by their numbered folders", () => {
+    const folders = readdirSync(path.join(repoRoot, "packages/di/examples"), { withFileTypes: true }).filter(
+      (entry) => entry.isDirectory() && /^\d+-/.test(entry.name),
+    );
+
+    expect(siteFacts(path.join(repoRoot, "packages/di/docs")).examples).toBe(String(folders.length));
+  });
+
   it("holds no fact a package lacks", () => {
     expect(siteFacts(path.join(repoRoot, "packages/di/docs"))).not.toHaveProperty("palettes");
   });

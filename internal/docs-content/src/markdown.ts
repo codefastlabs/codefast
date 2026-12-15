@@ -154,8 +154,9 @@ const handlers = {
   PathPage: () => {
     throw new Error("<PathPage> is serialized by its <Paths>");
   },
-  Paths: (element, { pages = [] }) =>
-    element.children.flatMap((child): Array<RootContent> => {
+  Paths: (element, { pages = [], props: pathsProps }) => [
+    ...(typeof pathsProps.intro === "string" ? [paragraph([text(pathsProps.intro)])] : []),
+    ...element.children.flatMap((child): Array<RootContent> => {
       if (child.type !== "mdxJsxFlowElement") {
         return [];
       }
@@ -163,13 +164,17 @@ const handlers = {
       const props = literalProps(child);
       const steps = childTags(child).map((step) => {
         const href = String(step.href);
-        const title = pages.find((page) => page.url === href)?.frontmatter.title ?? href;
+        const title =
+          typeof step.label === "string"
+            ? step.label
+            : (pages.find((page) => page.url === href)?.frontmatter.title ?? href);
 
         return [link(href, [text(title)])];
       });
 
       return [heading(3, String(props.title)), paragraph([text(String(props.description))]), orderedList(steps)];
     }),
+  ],
   Promo: (element, { props }) => [
     heading(2, String(props.title)),
     ...(element.children as Array<RootContent>),

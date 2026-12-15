@@ -53,8 +53,8 @@ export interface TagPropsMap {
   PackageGrid: Record<string, never>;
   PackageMap: Record<string, never>;
   Path: { description: string; title: string };
-  PathPage: { href: string };
-  Paths: Record<string, never>;
+  PathPage: { href: string; label?: string | undefined };
+  Paths: { intro?: string | undefined };
   Promo: {
     eyebrow: string;
     href: string;
@@ -196,8 +196,12 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     parent: "Paths",
     props: z.strictObject({ description: z.string().min(1), title: z.string().min(1) }),
   },
-  PathPage: { children: "none", parent: "Path", props: z.strictObject({ href: sitePath }) },
-  Paths: { children: ["Path"], props: z.strictObject({}) },
+  PathPage: {
+    children: "none",
+    parent: "Path",
+    props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
+  },
+  Paths: { children: ["Path"], props: z.strictObject({ intro: z.string().min(1).optional() }) },
   Promo: {
     children: "markdown",
     props: z.strictObject({
