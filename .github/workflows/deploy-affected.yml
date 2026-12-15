@@ -35,18 +35,18 @@ jobs:
     steps:
       # Full history: the range starts at the last deployed commit, and with too shallow a clone Turbo calls everything
       # affected.
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup environment
+      - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
         with:
           enable-remote-cache: false
 
-      - name: Resolve sites
+      - name: Resolve Sites
         id: affected
         env:
           GH_TOKEN: ${{ github.token }}
