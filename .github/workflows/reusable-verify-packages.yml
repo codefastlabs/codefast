@@ -1,18 +1,11 @@
 # Step order: type-aware oxlint needs built `dist` typings for workspace `package.json` exports.
 # Sequence — lockfile dedupe check, build packages, generated exports check, then repo-wide lint + format check and
-# per-package check-types, source audits, benchmark checks, then (heavy lane only) tests with coverage.
+# per-package check-types, source audits, benchmark checks, then tests with coverage.
 
 name: Reusable Verify Packages
 
 on:
   workflow_call:
-    inputs:
-      run-tests:
-        description: >-
-          Run the heavy coverage suite. Pass false for fast lint/type-only
-          feedback when another lane already covers tests.
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -69,9 +62,10 @@ jobs:
           npx turbo run check-types --filter="./packages/**" --filter="./internal/**"
 
       # Every source audit in one run, so a PR sees each failing audit at once rather than only the first. They hold
-      # what oxlint and tsc cannot see: doc cross-references, comment and TSDoc form, `@since` versions, import policy,
-      # layering, double assertions, display names, props declarations, logical Tailwind directions, the publish
-      # surface (it reads `dist`, so it runs after the build) and Node floors. `codefast --help` says what each one reports.
+      # what oxlint and tsc cannot see: doc zones and prose, doc cross-references, comment and TSDoc form, `@since`
+      # versions, import policy, layering, double assertions, display names, props declarations, logical Tailwind
+      # directions, the publish surface (it reads `dist`, so it runs after the build) and Node floors. `codefast --help`
+      # says what each one reports.
       - name: Verify Source Audits
         run: pnpm cli:audit
 
@@ -83,11 +77,9 @@ jobs:
       # Every package's Vitest already spreads its files across the runner's cores, so two packages at a time keep them
       # busy; turbo's default ten oversubscribe the runner ~10x and push sub-second tests past Vitest's 5s timeout.
       - name: Execute Automated Tests with Coverage
-        if: ${{ inputs.run-tests }}
         run: npx turbo run test:coverage --concurrency=2 --filter="./packages/**" --filter="./internal/**"
 
       - name: Publish Coverage Results to Codecov
-        if: ${{ inputs.run-tests }}
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
