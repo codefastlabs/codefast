@@ -16,7 +16,7 @@ GPC denies ads only.
 - It waited on the owner, not on the platform, and the owner has decided: `@codefast/theme`'s "The preference may live
   in a shared first-party cookie" and `@codefast/tracking`'s "The consent record can be a cookie shared across
   subdomains" record it, and `ui.codefastlabs.com` and `di.codefastlabs.com` run it live
-  ([rollout](../proposals/docs-sites-rollout.md)) [source].
+  ([rollout](https://github.com/codefastlabs/codefast/issues/1374)) [source].
 - Re-asking: a wording-only change bumps `noticeVersion` and re-asks nobody; a new purpose, controller or recipient, or
   a scope wider than the banner states, bumps `policyVersion` and re-asks everyone; time expiry re-asks after six
   months, on the same clock for acceptance and refusal. A new subdomain re-asks nobody if the banner names the domain,
