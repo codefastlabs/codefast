@@ -8,7 +8,8 @@ disable-model-invocation: true
 Invoke the `design-reviewer` subagent (`.claude/agents/design-reviewer.md`) on **$ARGUMENTS**:
 
 - `design`: gate 1, accept the named boards or canvas page.
-- `site`: gate 2, accept the named PR or branch (default: `git diff main...HEAD`) against the boards it follows.
+- `site`: gate 2, accept the named PR or branch (default: `git diff main...HEAD`), against its boards where it builds
+  something new.
 
 If the canvas link is missing, ask the user for it before you invoke the agent. Pass the agent only the gate, the link
 and the scope. Do not pass your own reading, the designer's intent, or the implementer's reasons. The review is
@@ -19,5 +20,6 @@ Do not edit files, the canvas or `DECISIONS.md` during `/design-review`. When th
 1. Present its **ACCEPT** / **REJECT** verdict and its findings grouped by **blocking**, **needs the owner** and
    **note**.
 2. List what it verified (viewports, interactions, commands) and what it left unverified.
-3. For each **needs the owner** item, ask the owner to choose: change the board, or change the code. Never record a
-   deviation in `DECISIONS.md` without the owner's yes.
+3. Resolve each **needs the owner** item from
+   [The canvas designs what the sites lack](../../internal/docs-shell/DECISIONS.md#the-canvas-designs-what-the-sites-lack)
+   and the other decisions; ask the owner only when none settles it. No entry records a difference from a board.

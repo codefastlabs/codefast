@@ -178,7 +178,7 @@ page actions — their source is the declarations, not a file under `docs/` — 
 
 ## Deviations from the shared shell canvas for the di boards
 
-**Status:** Accepted
+**Status:** Superseded by [The canvas designs what the sites lack](#the-canvas-designs-what-the-sites-lack)
 
 **Context.** The "Shared shell" canvas draws the di home, API, example and index boards with content the site cannot
 render under its rules: an interactive container, and output run at build.
@@ -199,7 +199,7 @@ boards that removes one should remove it here.
 
 ## Further deviations from the di boards
 
-**Status:** Accepted
+**Status:** Superseded by [The canvas designs what the sites lack](#the-canvas-designs-what-the-sites-lack)
 
 **Context.** Comparing the deployed di site with the "Shared shell" boards part by part found more differences where
 matching the board would be wrong or would cost more than it shows.
@@ -256,7 +256,8 @@ have no Markdown form, so `llms.txt` and "Copy page" carry the sections' heading
 
 ## Deviations from the hub and di home boards
 
-**Status:** Accepted; the "Requirements" and "ui home" items are superseded by
+**Status:** Superseded by [The canvas designs what the sites lack](#the-canvas-designs-what-the-sites-lack); its
+"Requirements" and "ui home" items were first superseded by
 [The ui home follows its board from package facts](#the-ui-home-follows-its-board-from-package-facts)
 
 **Context.** Comparing the hub, brand and di home pages with their boards found differences where the board carries
@@ -403,3 +404,35 @@ then the pages can describe behaviour newer than the version badge, which reads 
 change that reaches no site builds none. The workflows need a `VERCEL_TOKEN` secret and a `VITE_GA4_MEASUREMENT_ID`
 variable in the repository. Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SITE_URL_*`
 overrides.
+
+## The canvas designs what the sites lack
+
+**Status:** Accepted
+
+**Context.** The "Codefast sites" canvas draws each page type once, with real content, and each site's home. The sites
+were compared with it board by board, so every place where a page's own content, a computed fact or a decision differed
+from the drawing became a recorded deviation, and the design review blocked until one was written. Three entries
+collected some twenty such items, and the canvas had to grow a board for every state a site met before the site could
+show it. The docs grow page by page; the canvas cannot follow every page, and need not.
+
+**Decision.** The canvas designs the parts of a site and the pages that exist once; it does not picture every page.
+
+- **What it designs.** Parts: the shell's chrome and overlays and each tag of the `TagPropsMap` vocabulary. Page types:
+  one board per frame, such as a how-to page, an example, an API page or an index. States: empty, loading, error and the
+  phone and dark versions. One-off pages: each site's home, the brand and privacy pages and the 404.
+- **What a board fixes.** Structure, behaviour, states, the shell's own labels and where links lead. The copy, code,
+  members and numbers drawn in it are sample content: a page takes its own from `docs/`, the declarations in `dist/`,
+  captured output or package facts. A number a fact holds is computed; content no source holds is left out, and the pull
+  request says so.
+- **When the canvas comes first.** A page that needs a frame, a tag or a home section the vocabulary lacks is drawn and
+  accepted before it is built. A new guide, example, component or command needs no board: it is an instance of its page
+  type.
+- **When the site leads.** Once a part, page type or home ships, the site is its reference. A state or layout its board
+  lacks, such as an example of several files, is built from the existing parts and tokens with no board and no entry
+  here. The canvas changes for a redesign, which starts there.
+- **Decisions win.** A board that a decision rules out, such as code run live in the page or a rendered `spec/`, is not
+  followed; the decision is the record.
+
+**Consequences.** No entry here records a difference from a board. The three deviation entries are superseded: what they
+list is how the sites behave, and a board drawing otherwise is sample content. The design review accepts a new part,
+page type or home against its board, and any other site change against the shipped site and the shared parts.
