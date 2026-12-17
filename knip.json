@@ -13,6 +13,10 @@
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
     },
+    "apps/tv": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/ui": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
@@ -42,6 +46,9 @@
     },
     "packages/di-testing": {
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
+    },
+    "packages/tv": {
+      "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/ui": {
       "entry": ["docs/demos/*.tsx"]

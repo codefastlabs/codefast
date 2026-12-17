@@ -1,0 +1,50 @@
+---
+title: Your first variant component
+description: Describe a button's variants once, call the typed function it returns, then add a boolean and a compound.
+apis:
+  - tv
+  - defaultVariants
+  - compoundVariants
+  - className
+---
+
+`tv()` takes a configuration and returns a function. You call that function with a component's props, and it returns the
+class string to put on the element. This tutorial builds a button, then a badge that adds a boolean variant and a
+compound.
+
+## Install
+
+`cn` is the merge engine that settles Tailwind conflicts. It is a peer dependency, so install it beside the package.
+
+<InstallCommand package="@codefast/tv" />
+
+## Describe the variants
+
+`base` holds the classes every button gets. Each key of `variants` is a prop, and each of its keys is a value that prop
+can take. `defaultVariants` names the value used when a call leaves the prop out.
+
+<ComponentSource name="button" />
+
+## Call the function
+
+`button()` returns the base classes followed by the default variant's and size's. `button({ variant: "outline" })` swaps
+the variant's classes and keeps the default size. The props are typed from the configuration, so a value it does not
+list, such as `variant: "ghost"`, is a type error.
+
+Every call also takes `className`. It is appended last, so it wins any Tailwind conflict with the configuration:
+`button({ className: "w-full" })` makes one button full width without a new variant.
+
+## Add a boolean and a compound
+
+A variant whose only key is `true` is a boolean prop. A `compoundVariants` entry applies its classes only when every
+prop it names has the value it gives.
+
+<ComponentSource name="badge" />
+
+`badge({ tone: "danger", outline: true })` returns the outline classes and then the compound's. Where they conflict with
+the tone's, such as `bg-transparent` against `bg-destructive`, `cn` keeps the later class and drops the earlier one.
+
+## Next
+
+- [Migrate from tailwind-variants](/guides/how-to/migrate-from-tailwind-variants) if a codebase already uses it.
+- The [API tab](/api) for every option `tv()` takes, slots and `extend` among them.

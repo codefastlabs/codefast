@@ -1,0 +1,40 @@
+---
+title: Tailwind variants, typed and fast.
+description:
+  "A drop-in replacement for tailwind-variants: the same configuration, a typed function from it, and resolution that
+  compiles itself once a component renders again."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-component" label="Get started" variant="primary" />
+  <Action href="#coming-from-tailwind-variants" label="Migrate from tailwind-variants" />
+  <InstallCommand package="@codefast/tv" />
+  <Requirements />
+  <ComponentSource name="button" />
+</Hero>
+
+<Section title="Props in, classes out">
+  The function above, called live. Pick the props and see the string it returns, each part traced to where it came
+  from.
+
+  <Demo name="props-in-classes-out" />
+</Section>
+
+<Section title="One call styles every part">
+  A component with slots returns one function per part. A variant can touch any of them, and the conflicting class it
+  replaces is dropped, not appended.
+
+  <Demo name="card-slots" source="card" />
+</Section>
+
+<Section title="Coming from tailwind-variants">
+  The configuration shape is the same and resolution matches upstream, so for most codebases the migration is the
+  import. [The migration guide](/guides/how-to/migrate-from-tailwind-variants) lists each difference in what the
+  package exports and returns, with the text to search for.
+
+  <ComponentSource name="migrate-import" />
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export: tv, createTV, the class utilities, and the configuration and resolver types, with their signatures and TSDoc." />
+</Section>
