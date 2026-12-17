@@ -29,7 +29,8 @@ how to use it, what changed. Each layer derives from the one above it and never 
 - No performance figures in any doc — name the benchmark that measures it; no hand-kept counts, versions or file lists —
   name the command.
 - A spec states behaviour and links its _why_ to a `DECISIONS.md` heading; a spec change names its decision.
-- A decision is never edited once settled; a new one supersedes it. An unbuilt goal is a proposal with a status.
+- A decision is never edited once settled; a new one supersedes it. An unbuilt goal is a proposal with a status; its
+  plan and progress live in a GitHub issue with a sub-issue per step, which the proposal links, never in a file.
 - Call a rule enforced only when a named command fails on it. `pnpm cli:audit:docs` checks the mechanical part, and
   `pnpm cli:audit:links` verifies every relative path and `#anchor`.
 - Caps: root [CLAUDE.md](../../CLAUDE.md) 150 lines, a nested `CLAUDE.md` 40, a changeset 60 words (150 for a breaking

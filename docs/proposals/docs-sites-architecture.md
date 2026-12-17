@@ -1,6 +1,6 @@
 # Proposal — Docs Sites Architecture
 
-**Status:** In progress — [the rollout](docs-sites-rollout.md) tracks each step
+**Status:** In progress — [the rollout issue](https://github.com/codefastlabs/codefast/issues/1374) tracks each step
 
 The docs sites are rebuilt from scratch: a hub at `codefastlabs.com` and one subdomain per published package, drawn in
 the "Codefast sites" design. This proposal fixes the parts, the boundary each one owns, the data that flows between
@@ -187,9 +187,9 @@ subdomains needs each index served with CORS for every site's origin.
 | `audit:docs` and `audit:links` over `.mdx`           | History phrasing, figures and broken links in `docs/**/*.mdx`        |
 | Import rule for `apps/*`                             | A site importing markdown from outside `packages/*/docs/` or its own |
 
-[The rollout](docs-sites-rollout.md) lists the ones that do not exist yet. The two audits read only `.md` today and need
-a CLI change; the docs rule's scope extends to `**/*.mdx` with it. Each check joins `pnpm check` and CI when it lands,
-and only then is it called enforced.
+[The rollout issue](https://github.com/codefastlabs/codefast/issues/1374) lists the ones that do not exist yet. The two
+audits read only `.md` today and need a CLI change; the docs rule's scope extends to `**/*.mdx` with it. Each check
+joins `pnpm check` and CI when it lands, and only then is it called enforced.
 
 ## Decisions to record
 
@@ -206,7 +206,8 @@ and only then is it called enforced.
 
 ## Order of work
 
-Where each step stands, what is left and the PRs behind it: [docs-sites-rollout.md](docs-sites-rollout.md).
+Where each step stands, what is left and the PRs behind it:
+[the rollout issue](https://github.com/codefastlabs/codefast/issues/1374).
 
 1. Package groundwork: deterministic `di` examples; the `theme` and `tracking` decisions recorded, with cookie lifetimes
    chosen.
