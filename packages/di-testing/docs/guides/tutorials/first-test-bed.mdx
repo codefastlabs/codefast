@@ -1,0 +1,53 @@
+---
+title: Your first test bed
+description: Unit-test an @injectable class with every collaborator mocked, then stub one and assert on another.
+apis:
+  - createTestBed
+  - solitary
+  - mock
+  - stub
+  - compile
+---
+
+A test bed builds the class under test through a real `@codefast/di` container and binds a mock for every dependency it
+declares. This tutorial tests an order processor on Vitest: one dependency stubbed to return a user, another asserted
+on.
+
+## Install
+
+The package is a dev dependency, and it takes `@codefast/di` as a peer. The test code needs the same decorator setup as
+the code under test.
+
+<InstallCommand package="@codefast/di-testing" dev />
+
+## The class under test
+
+`OrderProcessor` declares three dependencies, each through a token. It looks up a user, charges them and emails a
+confirmation.
+
+<ComponentSource name="order-processor" region="unit" />
+
+## Create the suite's entry point
+
+`createTestBed` takes the spy each mock is built from and returns the entry point every bed in the suite begins from.
+With `vi.fn()`, every mock carries Vitest's own surface, so `mockReturnValue` and `toHaveBeenCalledWith` type-check.
+Create it once, in a shared test-support module.
+
+<ComponentSource name="order-processor" region="entry" />
+
+## Write the test
+
+`TestBed.solitary(OrderProcessor)` begins a bed that mocks every dependency. `.mock(token).stub(...)` replaces one with
+a partial stub built from the same spy; members it does not list stay auto-mocked. `.compile()` builds the unit through
+the container, so `@postConstruct` and accessor injection run as they do in production.
+
+<ComponentSource name="order-processor" region="test" />
+
+`mocks.get(token)` returns the mock bound for a dependency, here the payment gateway the test never configured. A
+`.mock(...)` that names a token the class does not declare fails at `.compile()` with an `UndeclaredDependencyError`, so
+a typo cannot pass silently.
+
+## Next
+
+- [Keep collaborators real](/guides/how-to/keep-collaborators-real) to test a class over a small real subtree.
+- The [API tab](/api) for every override: `.using()`, `.absent()`, `.usingAll()` and slot-targeted mocks.

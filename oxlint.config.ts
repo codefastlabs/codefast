@@ -76,7 +76,8 @@ export default defineConfig({
   // ── Scoped exceptions ──────────────────────────────────────────────────────────────────────────────────────────────
   overrides: [
     {
-      files: ["**/*.test.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+      // di-testing's site demos are test code its pages show, so they read as tests do.
+      files: ["**/*.test.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", "packages/di-testing/docs/demos/*.ts"],
       rules: {
         // Type-level tests assert via expectTypeOf/assertType from expect-type.
         "vitest/expect-expect": ["warn", { assertFunctionNames: ["expect", "expectTypeOf", "assertType"] }],
