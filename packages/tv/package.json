@@ -83,8 +83,10 @@
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "cn": "catalog:",
+    "react": "catalog:",
     "tailwind-merge": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

@@ -4,6 +4,8 @@
     // `outDir` sits here, not only in tsconfig.build.json: knip derives its dist → src mapping from this file.
     "outDir": "./dist",
     "customConditions": ["source"],
+    // For the site's demos under docs/demos; the build config compiles src/ alone.
+    "jsx": "react-jsx",
     "types": ["node", "vitest/globals"]
   },
   "include": ["**/*.ts", "**/*.tsx"],

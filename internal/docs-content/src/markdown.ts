@@ -25,7 +25,7 @@ import type { TagName } from "#vocabulary";
  * Options for {@link pageToMarkdown}.
  */
 export interface PageToMarkdownOptions {
-  /** Absolute path of the folder that holds `<name>.tsx` demos. */
+  /** Absolute path of the folder that holds `<name>.tsx` and `<name>.ts` demos. */
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
@@ -83,6 +83,7 @@ const handlers = {
   ],
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
   ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
+  Demo: (_element, { demosDir, props }) => (typeof props.source === "string" ? [demoCode(demosDir, props.source)] : []),
   Download: () => {
     throw new Error("<Download> is serialized by its <Downloads>");
   },

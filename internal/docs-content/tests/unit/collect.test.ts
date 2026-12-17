@@ -30,6 +30,37 @@ describe("collectDocs", () => {
     expect([...collection.demoNames]).toEqual(["button-demo"]);
   });
 
+  it("names a demo by a component or a module file, never a declaration file", () => {
+    const collection = collect({
+      "demos/button-demo.tsx": "",
+      "demos/button.ts": "",
+      "demos/env.d.ts": "",
+      "guides/a.mdx": page("A"),
+      "guides/meta.json": meta(["a"], "Guides"),
+      "index.mdx": page("Home"),
+      "meta.json": meta(["guides"]),
+    });
+
+    expect([...collection.demoNames].toSorted()).toEqual(["button", "button-demo"]);
+  });
+
+  it("loads with a page only the demos it renders, not the files it shows the code of", () => {
+    const collection = collect({
+      "demos/button-demo.tsx": "",
+      "demos/button.ts": "",
+      "demos/card-demo.tsx": "",
+      "index.mdx": page(
+        "Home",
+        '<ComponentSource name="button" />\n\n<Demo name="card-demo" source="button" />\n\n<ComponentPreview name="button-demo" />',
+      ),
+      "guides/a.mdx": page("A"),
+      "guides/meta.json": meta(["a"], "Guides"),
+      "meta.json": meta(["guides"]),
+    });
+
+    expect(collection.pages[0]?.demos).toEqual(["card-demo", "button-demo"]);
+  });
+
   it("gives a section index one TOC entry per group, after the headings above it", () => {
     const collection = collect({
       "examples/basics/a.mdx": page("A"),

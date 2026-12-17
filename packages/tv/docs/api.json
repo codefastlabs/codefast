@@ -1,0 +1,43 @@
+{
+  "categories": [
+    {
+      "title": "Core",
+      "pages": [
+        {
+          "slug": "tv",
+          "title": "tv and createTV",
+          "description": "Turn a configuration into a typed function, and share merge options across every call.",
+          "leading": ["tv", "createTV"],
+          "modules": ["tv"]
+        },
+        {
+          "slug": "class-utilities",
+          "title": "Class utilities",
+          "description": "Join class values, with or without Tailwind conflict resolution.",
+          "leading": ["cn", "cx"],
+          "modules": ["class-names"],
+          "exports": ["ClassValue", "ClassMerger", "TailwindVariantsOptions"]
+        }
+      ]
+    },
+    {
+      "title": "Types",
+      "pages": [
+        {
+          "slug": "configuration",
+          "title": "Configuration",
+          "description": "The shapes a configuration is written in: variants, slots, compounds and extensions.",
+          "leading": ["VariantConfig", "SlotVariantConfig", "CompoundVariant"],
+          "modules": ["types/config"]
+        },
+        {
+          "slug": "resolvers",
+          "title": "Resolvers",
+          "description": "The functions tv returns, and the props they accept.",
+          "leading": ["VariantProps", "VariantResolver"],
+          "modules": ["types/resolver"]
+        }
+      ]
+    }
+  ]
+}

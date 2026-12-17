@@ -1,0 +1,47 @@
+---
+title: Migrate from tailwind-variants
+description:
+  For most codebases the migration is the import. Swap the packages, change the import, then check your code for the few
+  exports that differ.
+apis:
+  - tv
+  - createTV
+  - cn
+  - cx
+---
+
+The configuration shape is the same, and resolution matches upstream `tailwind-variants`, so your `tv()` calls stay as
+they are. What can differ is what the package exports and returns.
+
+<Steps>
+
+### Swap the packages
+
+`cn` is the merge engine and a peer dependency, so install it beside the package, then remove `tailwind-variants`.
+
+<InstallCommand package="@codefast/tv" />
+
+### Change the import
+
+Replace `"tailwind-variants"` with `"@codefast/tv"` in each import. `tv`, `cn` and `cx` keep their names, and the
+configuration and the calls stay as they are.
+
+<ComponentSource name="migrate-import" />
+
+### Check the differences
+
+The most common change is `createTV`, which returns an object sharing the global options rather than a bare `tv`:
+destructure it.
+
+<ComponentSource name="migrate-create-tv" />
+
+The README's
+[migration section](https://github.com/codefastlabs/codefast/blob/main/packages/tv/README.md#migrating-from-tailwind-variants)
+lists every other difference with the name to search your code for. No match means nothing to change.
+
+</Steps>
+
+<Callout type="note" title="A difference in output is a bug">
+  If a configuration resolves to different classes than upstream `tailwind-variants` gives, [open an
+  issue](https://github.com/codefastlabs/codefast/issues): matching upstream is the package's contract.
+</Callout>
