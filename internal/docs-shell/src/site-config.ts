@@ -121,7 +121,7 @@ const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
   "di-testing": { dev: true, group: "Architecture", live: false, monogram: "dt" },
   theme: { dev: false, group: "Interface", live: false, monogram: "th" },
   tracking: { dev: false, group: "Analytics", live: false, monogram: "tr" },
-  tv: { dev: false, group: "Interface", live: false, monogram: "tv" },
+  tv: { dev: false, group: "Interface", live: true, monogram: "tv" },
   "typescript-config": { dev: true, group: "Tooling", live: false, monogram: "ts" },
   ui: { dev: false, group: "Interface", live: true, monogram: "ui" },
 };

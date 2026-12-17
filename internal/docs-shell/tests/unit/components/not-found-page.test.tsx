@@ -53,9 +53,11 @@ describe("NotFoundPage", () => {
         entry.live ? entry.name : `${entry.name}(opens another site)`,
       ),
     );
-    expect(within(others).getByRole("link", { name: /^tv\b/ }).getAttribute("href")).toBe(
-      "https://github.com/codefastlabs/codefast/tree/main/packages/tv",
-    );
+    expect(
+      within(others)
+        .getByRole("link", { name: /^cli\b/ })
+        .getAttribute("href"),
+    ).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/cli");
     expect(within(others).getByRole("link", { name: "di" }).getAttribute("href")).toBe("https://di.codefastlabs.com");
   });
 });

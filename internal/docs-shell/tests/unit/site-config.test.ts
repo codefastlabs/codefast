@@ -32,7 +32,7 @@ describe("isTabCurrent", () => {
 describe("siteHref", () => {
   it("links a live site and sends a planned one to its package on GitHub", () => {
     expect(siteHref("ui")).toBe("https://ui.codefastlabs.com");
-    expect(siteHref("tv")).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/tv");
+    expect(siteHref("cli")).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/cli");
   });
 });
 
