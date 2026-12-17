@@ -17,7 +17,7 @@
         {
           "slug": "button",
           "title": "Button",
-          "description": "A button in a variant for each emphasis and a size for text or an icon, or any element through asChild.",
+          "description": "A button in six variants and eight sizes, four for a label and four for an icon alone, or any element through asChild.",
           "modules": ["components/button"]
         },
         {

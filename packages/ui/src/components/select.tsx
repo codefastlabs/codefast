@@ -13,6 +13,9 @@ import { cn } from "#lib/utils";
 type SelectProps = ComponentProps<typeof SelectPrimitive.Root>;
 
 /**
+ * The root that owns the value and the open state, controlled or not; with `name` it submits with a form like a
+ * native select.
+ *
  * @since 0.3.16-canary.0
  */
 function Select({ ...props }: SelectProps): JSX.Element {
@@ -27,6 +30,8 @@ function Select({ ...props }: SelectProps): JSX.Element {
 type SelectGroupProps = ComponentProps<typeof SelectPrimitive.Group>;
 
 /**
+ * A section of options that a screen reader announces under its {@link SelectLabel}.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectGroup({ className, ...props }: SelectGroupProps): JSX.Element {
@@ -47,6 +52,8 @@ function SelectGroup({ className, ...props }: SelectGroupProps): JSX.Element {
 type SelectValueProps = ComponentProps<typeof SelectPrimitive.Value>;
 
 /**
+ * The selected option's text inside the trigger, or `placeholder` while nothing is selected.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectValue({ ...props }: SelectValueProps): JSX.Element {
@@ -59,10 +66,13 @@ function SelectValue({ ...props }: SelectValueProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface SelectTriggerProps extends ComponentProps<typeof SelectPrimitive.Trigger> {
+  /** The trigger height: `sm` sits in a dense toolbar or table row. */
   size?: "default" | "sm";
 }
 
 /**
+ * The button that opens the list and shows the selected value, with a chevron after it.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectTrigger({ children, className, size = "default", ...props }: SelectTriggerProps): JSX.Element {
@@ -92,6 +102,8 @@ function SelectTrigger({ children, className, size = "default", ...props }: Sele
 type SelectScrollUpButtonProps = ComponentProps<typeof SelectPrimitive.ScrollUpButton>;
 
 /**
+ * The control that scrolls a long list up; {@link SelectContent} renders one, so import it only to replace it.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectScrollUpButton({ className, ...props }: SelectScrollUpButtonProps): JSX.Element {
@@ -117,6 +129,8 @@ function SelectScrollUpButton({ className, ...props }: SelectScrollUpButtonProps
 type SelectScrollDownButtonProps = ComponentProps<typeof SelectPrimitive.ScrollDownButton>;
 
 /**
+ * The control that scrolls a long list down; {@link SelectContent} renders one, so import it only to replace it.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectScrollDownButton({ className, ...props }: SelectScrollDownButtonProps): JSX.Element {
@@ -142,6 +156,9 @@ function SelectScrollDownButton({ className, ...props }: SelectScrollDownButtonP
 type SelectContentProps = ComponentProps<typeof SelectPrimitive.Content>;
 
 /**
+ * The popup list, rendered in a portal so a parent's `overflow: hidden` cannot clip it, with a scroll button at
+ * each end.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectContent({
@@ -187,6 +204,8 @@ function SelectContent({
 type SelectLabelProps = ComponentProps<typeof SelectPrimitive.Label>;
 
 /**
+ * The heading of a {@link SelectGroup}.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectLabel({ className, ...props }: SelectLabelProps): JSX.Element {
@@ -207,6 +226,8 @@ function SelectLabel({ className, ...props }: SelectLabelProps): JSX.Element {
 type SelectItemProps = ComponentProps<typeof SelectPrimitive.Item>;
 
 /**
+ * An option, with a check beside it while it is selected; `value` is what the root reports.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectItem({ children, className, ...props }: SelectItemProps): JSX.Element {
@@ -237,6 +258,8 @@ function SelectItem({ children, className, ...props }: SelectItemProps): JSX.Ele
 type SelectSeparatorProps = ComponentProps<typeof SelectPrimitive.Separator>;
 
 /**
+ * A rule between two groups of options.
+ *
  * @since 0.3.16-canary.0
  */
 function SelectSeparator({ className, ...props }: SelectSeparatorProps): JSX.Element {
