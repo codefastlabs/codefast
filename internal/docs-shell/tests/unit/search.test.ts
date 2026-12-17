@@ -54,9 +54,13 @@ describe("mergeLiveIndexes", () => {
       return origin !== "https://ui.codefastlabs.com";
     });
 
-    expect(probed).toEqual(["https://ui.codefastlabs.com", "https://di.codefastlabs.com"]);
-    expect(sites).toEqual(["di"]);
-    expect(merged).toEqual(["https://di.codefastlabs.com/pagefind/"]);
+    expect(probed).toEqual([
+      "https://ui.codefastlabs.com",
+      "https://tv.codefastlabs.com",
+      "https://di.codefastlabs.com",
+    ]);
+    expect(sites).toEqual(["tv", "di"]);
+    expect(merged).toEqual(["https://tv.codefastlabs.com/pagefind/", "https://di.codefastlabs.com/pagefind/"]);
   });
 
   it("merges a reachable site's bundle with its own origin as the base URL", async () => {
@@ -67,9 +71,10 @@ describe("mergeLiveIndexes", () => {
       },
     };
 
-    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui", "di"]);
+    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui", "tv", "di"]);
     expect(calls).toEqual([
       ["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/"],
+      ["https://tv.codefastlabs.com/pagefind/", "https://tv.codefastlabs.com/"],
       ["https://di.codefastlabs.com/pagefind/", "https://di.codefastlabs.com/"],
     ]);
   });
@@ -77,6 +82,6 @@ describe("mergeLiveIndexes", () => {
   it("never merges the site's own index", async () => {
     const index: MergeableIndex = { mergeIndex: vi.fn(async () => {}) };
 
-    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub", "di"]);
+    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub", "tv", "di"]);
   });
 });

@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  SITES: web ui di
+  SITES: web ui di tv
 
 jobs:
   affected:
