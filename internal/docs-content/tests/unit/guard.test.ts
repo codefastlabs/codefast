@@ -30,6 +30,7 @@ describe("remarkDocsGuard", () => {
           "{/* a comment */}",
           '<ComponentPreview name="button-demo" />',
           '<ComponentSource name={"button-demo"} />',
+          '<Demo name="button-demo" source="button-demo" />',
           '<Callout type="tip">\n  Inside.\n</Callout>',
           '<InstallCommand package="@codefast/ui" dev />',
           '<FeatureGrid>\n  <Feature title="A" description="B" href="/guides/first#intro" />\n</FeatureGrid>',
@@ -49,6 +50,7 @@ describe("remarkDocsGuard", () => {
     ["a non-literal prop", "<ComponentPreview name={demos.first} />", "docs-guard:prop-literal"],
     ["a spread prop", "<ComponentPreview {...props} />", "docs-guard:spread"],
     ["a demo with no file", '<ComponentPreview name="nope-demo" />', "docs-guard:demo"],
+    ["a demo source with no file", '<Demo name="button-demo" source="nope-demo" />', "docs-guard:demo"],
     ["a tag inside a paragraph", 'Text <InstallCommand package="x" /> more.', "docs-guard:inline-tag"],
     [
       "children on a self-closing tag",

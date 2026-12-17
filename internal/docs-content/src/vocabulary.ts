@@ -30,7 +30,8 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A
  * page may only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each
  * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
- * palettes and a reading-direction switch.
+ * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
+ * the demo file its `source` names.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
@@ -40,6 +41,7 @@ export interface TagPropsMap {
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; title?: string | undefined };
+  Demo: { name: string; source?: string | undefined };
   Download: { file: string; label: string; note: string };
   Downloads: Record<string, never>;
   Example: { name: string; region?: string | undefined };
@@ -144,6 +146,10 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       name: demoName,
       title: z.string().min(1).optional(),
     }),
+  },
+  Demo: {
+    children: "none",
+    props: z.strictObject({ name: demoName, source: demoName.optional() }),
   },
   Download: {
     children: "none",
@@ -265,6 +271,8 @@ export interface ExampleFile {
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
   ComponentSource: { code: string; path: string };
+  /** The `source` demo file's code and its path from the repository root, when the tag names one. */
+  Demo: { code?: string | undefined; path?: string | undefined };
   /**
    * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
    * from the repository root; `quoted` marks a page other than the example's own, which quotes its entry's code.
@@ -281,7 +289,13 @@ export interface InjectedTagProps {
 /**
  * The tags whose `name` prop must match a file under `docs/demos/`.
  */
-export const DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "ComponentSource", "Specimen"];
+export const DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "ComponentSource", "Demo", "Specimen"];
+
+/**
+ * The tags that render their demo as a component, so a route loads its module with the page; `ComponentSource` only
+ * shows a file's code.
+ */
+export const RENDERED_DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "Demo", "Specimen"];
 
 /**
  * Narrows a JSX element name to a tag of the vocabulary.

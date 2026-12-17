@@ -1,5 +1,5 @@
 import type { MDXContent } from "mdx/types";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 import type { Frontmatter } from "#frontmatter";
 
@@ -61,10 +61,10 @@ export interface PageModule {
 
 /**
  * A demo module from `docs/demos/`: the component it renders and, optionally, `shows`, the import paths of the
- * components it shows, which a tag counts.
+ * components it shows, which a tag counts. A `Demo` hands the component its `source` file's highlighted code to place.
  */
 export interface DemoModule {
-  readonly default: ComponentType;
+  readonly default: ComponentType<{ readonly source?: ReactNode }>;
   readonly shows?: ReadonlyArray<string> | undefined;
 }
 

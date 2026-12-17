@@ -436,3 +436,21 @@ show it. The docs grow page by page; the canvas cannot follow every page, and ne
 **Consequences.** No entry here records a difference from a board. The three deviation entries are superseded: what they
 list is how the sites behave, and a board drawing otherwise is sample content. The design review accepts a new part,
 page type or home against its board, and any other site change against the shipped site and the shared parts.
+
+## A home runs its interactive demos in place
+
+**Status:** Accepted
+
+**Context.** The "TvHome" board calls the quick-start function live under the hero and draws a card component's slots
+beside its configuration. `ComponentPreview` frames a demo in Preview and Code tabs, which those sections do not have,
+and a demo's code could only be a component file, while the configuration the hero shows is a plain module.
+
+**Decision.** `Demo` runs a demo from `docs/demos/` in place, with no frame of its own, and hydrates when it scrolls
+into view as `ComponentPreview` does. Its `source` names a demo file whose highlighted code the build hands the demo to
+place, so code beside a live demo is still the checked file. A demo file is a component (`.tsx`) or a module (`.ts`)
+that `ComponentSource` and `source` show; a route loads only the demos a page renders. The demos type-check with their
+package, so a package with demos takes React as a dev dependency, and the site's styles name the folder as a Tailwind
+source.
+
+**Consequences.** A demo that runs the package's own code, such as tv's, stays in step with each release with no edit.
+The Markdown twin and `llms.txt` carry a `Demo`'s source file, not the demo.

@@ -19,12 +19,17 @@ import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
 import { stringProp } from "#literal-props";
 import type { NavNode, TocEntry } from "#manifest";
-import { DEMO_TAGS, isTagName } from "#vocabulary";
+import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
  */
 export const DEMOS_FOLDER = "demos";
+
+/**
+ * A demo file: a component (`.tsx`) or a module a page shows the code of (`.ts`), never a declaration file.
+ */
+const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.tsx?$/;
 
 /**
  * A folder's `meta.json`.
@@ -99,8 +104,8 @@ export function collectDocs(options: CollectDocsOptions): DocsCollection {
   const demoNames = new Set(
     existsSync(demosDir)
       ? readdirSync(demosDir)
-          .filter((entry) => entry.endsWith(".tsx"))
-          .map((entry) => entry.slice(0, -".tsx".length))
+          .map((entry) => DEMO_FILE.exec(entry)?.[1])
+          .filter((name) => name !== undefined)
       : [],
   );
 
@@ -224,7 +229,7 @@ export function readPage(
   visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
     const name = stringProp(element, "name");
 
-    if (name !== undefined && isTagName(element.name) && DEMO_TAGS.includes(element.name)) {
+    if (name !== undefined && isTagName(element.name) && RENDERED_DEMO_TAGS.includes(element.name)) {
       demos.add(name);
     }
   });

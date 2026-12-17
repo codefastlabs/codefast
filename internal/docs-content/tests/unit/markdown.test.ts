@@ -36,6 +36,13 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("```bash\npnpm add -D @codefast/ui\n```");
   });
 
+  it("shows a Demo's source file, and nothing for a Demo that names none", () => {
+    expect(markdownOf('<Demo name="button-demo" source="button-demo" />')).toContain(
+      '```tsx\nexport default function ButtonDemo() {\n  return "demo";\n}\n```',
+    );
+    expect(markdownOf('<Demo name="button-demo" />')).not.toContain("```");
+  });
+
   it("installs a package with the packages the site adds to it", () => {
     const markdown = markdownOf('<InstallCommand package="@codefast/ui" />', {
       installPackages: (name, dev) => (dev ? [name] : [name, "@codefast/theme"]),

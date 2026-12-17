@@ -13,6 +13,7 @@ import { Callout } from "#tags/callout";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
+import { Demo } from "#tags/demo";
 import { Example } from "#tags/example";
 import { Feature } from "#tags/feature";
 import { FeatureGrid } from "#tags/feature-grid";
@@ -50,6 +51,7 @@ export const tagComponents: TagComponents = {
   Callout,
   ComponentPreview,
   ComponentSource,
+  Demo,
   Download,
   Downloads,
   Example,
