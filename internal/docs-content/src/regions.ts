@@ -1,0 +1,101 @@
+/** Reads the `// #region` spans a shown source file marks. */
+
+const REGION_START = /^\s*\/\/ #region\s+(\S.*?)\s*$/;
+const REGION_END = /^\s*\/\/ #endregion\b/;
+
+/**
+ * A source file split into what a page shows: the whole file without its markers, and each named region.
+ */
+export interface SourceRegions {
+  /** Each region's code, dedented, in the order its first span opens. */
+  readonly regions: ReadonlyMap<string, string>;
+  /** The whole file with every region marker line removed. */
+  readonly whole: string;
+}
+
+/**
+ * Splits `source` at its `// #region <name>…` and `// #endregion` markers.
+ *
+ * @remarks
+ * A marker may name several regions, so lines two excerpts share are written once, and a region may be marked in several
+ * spans; its code is its spans in file order, each dedented, joined by a blank line. Spans may nest.
+ *
+ * @throws Error when a marker is left unclosed or closes nothing.
+ */
+export function readRegions(source: string): SourceRegions {
+  const spans = new Map<string, Array<Array<string>>>();
+  const open: Array<ReadonlyArray<Array<string>>> = [];
+  const whole: Array<string> = [];
+
+  for (const line of source.split("\n")) {
+    const start = REGION_START.exec(line);
+
+    if (start !== null) {
+      const names = (start[1] ?? "").split(/\s+/);
+
+      open.push(
+        names.map((name) => {
+          const span: Array<string> = [];
+          const list = spans.get(name) ?? [];
+
+          list.push(span);
+          spans.set(name, list);
+
+          return span;
+        }),
+      );
+      continue;
+    }
+
+    if (REGION_END.test(line)) {
+      if (open.pop() === undefined) {
+        throw new Error("A // #endregion closes no // #region");
+      }
+
+      continue;
+    }
+
+    whole.push(line);
+
+    for (const group of open) {
+      for (const span of group) {
+        span.push(line);
+      }
+    }
+  }
+
+  if (open.length > 0) {
+    throw new Error("A // #region is never closed by a // #endregion");
+  }
+
+  return {
+    regions: new Map([...spans].map(([name, list]) => [name, list.map(dedent).join("\n\n")])),
+    whole: whole.join("\n").trimEnd(),
+  };
+}
+
+/**
+ * The code of one region of `source`.
+ *
+ * @throws Error naming `file` when the region is not marked.
+ */
+export function regionOf(source: string, region: string, file: string): string {
+  const code = readRegions(source).regions.get(region);
+
+  if (code === undefined) {
+    throw new Error(`${file} has no region "${region}" (// #region ${region} … // #endregion)`);
+  }
+
+  return code;
+}
+
+function dedent(lines: ReadonlyArray<string>): string {
+  const indent = Math.min(
+    ...lines.filter((line) => line.trim() !== "").map((line) => /^\s*/.exec(line)?.[0].length ?? 0),
+  );
+
+  return lines
+    .map((line) => line.slice(Number.isFinite(indent) ? indent : 0))
+    .join("\n")
+    .trim();
+}

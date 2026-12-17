@@ -109,6 +109,8 @@ interface PackageSite {
   readonly group: PackageGroup;
   readonly live: boolean;
   readonly monogram: string;
+  /** Whether any of the package's code runs in a browser, so the browser floor applies to it. */
+  readonly runsInBrowser: boolean;
 }
 
 /**
@@ -116,14 +118,14 @@ interface PackageSite {
  * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
  */
 const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
-  cli: { dev: true, group: "Tooling", live: false, monogram: ">_" },
-  di: { dev: false, group: "Architecture", live: true, monogram: "di" },
-  "di-testing": { dev: true, group: "Architecture", live: false, monogram: "dt" },
-  theme: { dev: false, group: "Interface", live: false, monogram: "th" },
-  tracking: { dev: false, group: "Analytics", live: false, monogram: "tr" },
-  tv: { dev: false, group: "Interface", live: true, monogram: "tv" },
-  "typescript-config": { dev: true, group: "Tooling", live: false, monogram: "ts" },
-  ui: { dev: false, group: "Interface", live: true, monogram: "ui" },
+  cli: { dev: true, group: "Tooling", live: false, monogram: ">_", runsInBrowser: false },
+  di: { dev: false, group: "Architecture", live: true, monogram: "di", runsInBrowser: true },
+  "di-testing": { dev: true, group: "Architecture", live: false, monogram: "dt", runsInBrowser: false },
+  theme: { dev: false, group: "Interface", live: false, monogram: "th", runsInBrowser: true },
+  tracking: { dev: false, group: "Analytics", live: false, monogram: "tr", runsInBrowser: true },
+  tv: { dev: false, group: "Interface", live: true, monogram: "tv", runsInBrowser: true },
+  "typescript-config": { dev: true, group: "Tooling", live: false, monogram: "ts", runsInBrowser: false },
+  ui: { dev: false, group: "Interface", live: true, monogram: "ui", runsInBrowser: true },
 };
 
 /**
@@ -135,6 +137,8 @@ export interface PackageFacts extends PackageMetadata {
   readonly id: PackageId;
   /** `pnpm add` with the package and the peers a project adds by hand; `-D` for a dev dependency. */
   readonly install: string;
+  /** Whether any of the package's code runs in a browser. */
+  readonly runsInBrowser: boolean;
 }
 
 /**
@@ -161,7 +165,13 @@ export function packageFacts(id: PackageId): PackageFacts {
   const metadata = metadataOf(id);
   const site = PACKAGE_SITES[id];
 
-  return { ...metadata, group: site.group, id, install: installCommand(id, metadata, site.dev) };
+  return {
+    ...metadata,
+    group: site.group,
+    id,
+    install: installCommand(id, metadata, site.dev),
+    runsInBrowser: site.runsInBrowser,
+  };
 }
 
 /**

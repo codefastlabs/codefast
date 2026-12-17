@@ -97,6 +97,11 @@
       "types": "./dist/paths.d.ts",
       "import": "./dist/paths.js"
     },
+    "./regions": {
+      "source": "./src/regions.ts",
+      "types": "./dist/regions.d.ts",
+      "import": "./dist/regions.js"
+    },
     "./search": {
       "source": "./src/search.ts",
       "types": "./dist/search.d.ts",

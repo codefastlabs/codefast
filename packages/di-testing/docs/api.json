@@ -1,0 +1,54 @@
+{
+  "categories": [
+    {
+      "title": "Test beds",
+      "pages": [
+        {
+          "slug": "test-bed",
+          "title": "createTestBed and TestBed",
+          "description": "Create a suite's entry point on its spy backend, or use the built-in spy.",
+          "leading": ["createTestBed", "TestBed"],
+          "modules": ["test-bed/test-bed"]
+        },
+        {
+          "slug": "builders",
+          "title": "Bed builders",
+          "description": "Record a bed's overrides and exposed classes, then compile the unit.",
+          "leading": ["SolitaryTestBedBuilder", "SociableTestBedBuilder", "MockOverrideBuilder"],
+          "modules": ["test-bed/bed-builder", "test-bed/solitary-builder", "test-bed/sociable-builder", "types"]
+        },
+        {
+          "slug": "unit-test-bed",
+          "title": "Compiled beds",
+          "description": "The unit, its mocks and exposed instances, and disposal.",
+          "leading": ["UnitTestBed", "SociableUnitTestBed"],
+          "modules": ["test-bed/unit-test-bed"]
+        }
+      ]
+    },
+    {
+      "title": "Mocking",
+      "pages": [
+        {
+          "slug": "mocks",
+          "title": "Mocks and spies",
+          "description": "The auto-mock and spy builders the beds use, and the mock factory contract.",
+          "leading": ["createAutoMock", "defaultMockFactory", "createSpy", "Mocked"],
+          "modules": ["mocking/auto-mock", "mocking/mock-factory", "mocking/spy"]
+        }
+      ]
+    },
+    {
+      "title": "Errors",
+      "pages": [
+        {
+          "slug": "errors",
+          "title": "Errors",
+          "description": "The errors a setup mistake raises at createTestBed() or .compile(), each with a stable code.",
+          "leading": ["TestingError", "UndeclaredDependencyError", "ExposureError"],
+          "modules": ["errors/errors"]
+        }
+      ]
+    }
+  ]
+}

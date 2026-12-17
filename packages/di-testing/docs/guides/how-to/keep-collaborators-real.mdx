@@ -1,0 +1,39 @@
+---
+title: Keep collaborators real
+description: Test a class over a small real subtree with a sociable bed, while every token stays mocked.
+apis:
+  - sociable
+  - expose
+  - exposed
+---
+
+A solitary bed mocks everything the unit depends on. When the logic worth testing spans a few classes, a sociable bed
+keeps the ones you expose real and mocks the rest.
+
+## Know the boundary
+
+Exposure follows class identity: a dependency declared as a class stays real when you expose it, and its own
+dependencies follow the same rule. A dependency declared through a token is always mocked, exposed or not.
+
+Here `CheckoutService` depends on the `PricingService` class, which depends on the `DiscountPolicy` class and a tax
+policy token. The payment gateway and the logger are tokens too.
+
+<ComponentSource name="sociable-bed" region="graph" />
+
+## Expose a collaborator
+
+`TestBed.sociable(CheckoutService)` returns only `.expose()`, because a sociable bed with nothing exposed is a solitary
+bed. Expose `PricingService` and stub the tax token; `DiscountPolicy` is not exposed, so it is mocked and can be stubbed
+like a token.
+
+<ComponentSource name="sociable-bed" region="mocked" />
+
+## Expose a whole subtree
+
+Expose `DiscountPolicy` as well and the whole pricing subtree is real. Exposed classes are singletons resolved through
+the container, so their lifecycle hooks run, and `bed.exposed(Class)` returns the instance the unit was built with.
+
+<ComponentSource name="sociable-bed" region="exposed" />
+
+Exposing the unit itself, or a class the unit never reaches through exposed collaborators, fails at `.compile()` with an
+`ExposureError`.

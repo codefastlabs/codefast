@@ -4,14 +4,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { readCapturedExample } from "@internal/docs-capture/node-examples";
-import type { Program } from "estree";
-import { valueToEstree } from "estree-util-value-to-estree";
 import type { Code, Root } from "mdast";
-import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx";
+import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
-import { stringProp } from "#literal-props";
+import { expressionAttribute, stringProp } from "#literal-props";
+import { readRegions, regionOf } from "#regions";
 import type { ExampleFile } from "#vocabulary";
 
 /**
@@ -57,7 +56,10 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
 
   return {
     files: captured.files.map((file, index) => ({
-      code: index === 0 && region !== undefined ? regionOf(file.source, region, name) : stripRegionMarkers(file.source),
+      code:
+        index === 0 && region !== undefined
+          ? regionOf(file.source, region, `Example "${name}"`)
+          : readRegions(file.source).whole,
       path: file.path,
     })),
     // The console helper opens with a blank line before its banner; a page starts the output at the banner.
@@ -66,37 +68,6 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
     readme: existsSync(readmeFile) ? path.relative(displayRoot, readmeFile).split(path.sep).join("/") : undefined,
     region,
   };
-}
-
-const REGION_START = /^\s*\/\/ #region (\S+)\s*$/;
-const REGION_END = /^\s*\/\/ #endregion\b/;
-
-function stripRegionMarkers(source: string): string {
-  return source
-    .split("\n")
-    .filter((line) => !REGION_START.test(line) && !REGION_END.test(line))
-    .join("\n")
-    .trimEnd();
-}
-
-function regionOf(source: string, region: string, name: string): string {
-  const lines = source.split("\n");
-  const start = lines.findIndex((line) => REGION_START.exec(line)?.[1] === region);
-  const end = lines.findIndex((line, index) => index > start && REGION_END.test(line));
-
-  if (start === -1 || end === -1) {
-    throw new Error(`Example "${name}" has no region "${region}" (// #region ${region} … // #endregion)`);
-  }
-
-  const body = lines.slice(start + 1, end);
-  const indent = Math.min(
-    ...body.filter((line) => line.trim() !== "").map((line) => /^\s*/.exec(line)?.[0].length ?? 0),
-  );
-
-  return body
-    .map((line) => line.slice(indent))
-    .join("\n")
-    .trim();
 }
 
 /**
@@ -149,22 +120,5 @@ export function remarkExampleSources(options: ExampleSourcesOptions) {
         value: shownFile.code,
       }));
     });
-  };
-}
-
-/**
- * A JSX attribute whose value is a JSON-like literal, written as the expression MDX compiles it from.
- */
-function expressionAttribute(name: string, value: unknown): MdxJsxAttribute {
-  const program: Program = {
-    body: [{ expression: valueToEstree(value), type: "ExpressionStatement" }],
-    sourceType: "module",
-    type: "Program",
-  };
-
-  return {
-    name,
-    type: "mdxJsxAttribute",
-    value: { data: { estree: program }, type: "mdxJsxAttributeValueExpression", value: JSON.stringify(value) },
   };
 }

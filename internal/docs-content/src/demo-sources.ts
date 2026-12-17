@@ -6,7 +6,9 @@ import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
-import { stringProp } from "#literal-props";
+import { expressionAttribute, stringProp } from "#literal-props";
+import { readRegions, regionOf } from "#regions";
+import type { ShownRegion } from "#vocabulary";
 
 /**
  * Options for {@link remarkDemoSources}.
@@ -21,10 +23,15 @@ export interface DemoSourcesOptions {
 }
 
 /**
- * Reads a demo's source from its file.
+ * Reads a demo's source from its file, without its region markers; with `region`, that region alone.
+ *
+ * @throws Error when the file marks no such region.
  */
-export function readDemoSource(demosDir: string, name: string): string {
-  return readFileSync(demoFile(demosDir, name), "utf8").trimEnd();
+export function readDemoSource(demosDir: string, name: string, region?: string): string {
+  const file = demoFile(demosDir, name);
+  const source = readFileSync(file, "utf8");
+
+  return region === undefined ? readRegions(source).whole : regionOf(source, region, `Demo file "${name}"`);
 }
 
 /**
@@ -43,7 +50,8 @@ export function demoFile(demosDir: string, name: string): string {
 
 /**
  * Adds each demo tag's source at build time: a `code` prop for copying, and a fenced child that Shiki highlights; a
- * `Demo` gets its `source` file's, and nothing when it names none.
+ * `ComponentSource` with `region` gets that region's, and a `Demo` its `source` file's, and nothing when it names none.
+ * A `Demo` also gets each region its source file marks, as a `regions` prop and one more fence per region, in order.
  *
  * @remarks
  * Runs after the guard, so the shown code is always the file `tsc` checks, never text written into the page.
@@ -63,7 +71,8 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
       }
 
       const sourceFile = demoFile(options.demosDir, name);
-      const code = readDemoSource(options.demosDir, name);
+      const region = element.name === "ComponentSource" ? stringProp(element, "region") : undefined;
+      const code = readDemoSource(options.demosDir, name, region);
 
       options.onDependency?.(sourceFile, file.path);
 
@@ -75,9 +84,22 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
         element.attributes.push({ name: "path", type: "mdxJsxAttribute", value: shown });
       }
 
-      const fence: Code = { lang: DEMO_SOURCE_LANG, meta: null, type: "code", value: code };
+      element.children = [fence(code)];
 
-      element.children = [fence];
+      if (element.name === "Demo") {
+        const regions: Array<ShownRegion> = [...readRegions(readFileSync(sourceFile, "utf8")).regions].map(
+          ([regionName, regionCode]) => ({ code: regionCode, name: regionName }),
+        );
+
+        if (regions.length > 0) {
+          element.attributes.push(expressionAttribute("regions", regions));
+          element.children.push(...regions.map((shown) => fence(shown.code)));
+        }
+      }
     });
   };
+}
+
+function fence(code: string): Code {
+  return { lang: DEMO_SOURCE_LANG, meta: null, type: "code", value: code };
 }

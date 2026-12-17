@@ -82,7 +82,9 @@ const handlers = {
     },
   ],
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
-  ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
+  ComponentSource: (_element, { demosDir, props }) => [
+    demoCode(demosDir, String(props.name), stringOrUndefined(props.region)),
+  ],
   Demo: (_element, { demosDir, props }) => (typeof props.source === "string" ? [demoCode(demosDir, props.source)] : []),
   Download: () => {
     throw new Error("<Download> is serialized by its <Downloads>");
@@ -132,6 +134,7 @@ const handlers = {
         const title: PhrasingContent = { children: [text(String(props.title))], type: "strong" };
 
         return [
+          ...(typeof props.problem === "string" ? [...inlineCode(props.problem), text(": ")] : []),
           typeof props.href === "string" ? link(props.href, [title]) : title,
           text(" — "),
           ...inlineCode(String(props.description)),
@@ -359,8 +362,8 @@ function calloutTitle(title: unknown): Array<Paragraph> {
     : [];
 }
 
-function demoCode(demosDir: string, name: string): Code {
-  return { lang: "tsx", meta: null, type: "code", value: readDemoSource(demosDir, name) };
+function demoCode(demosDir: string, name: string, region?: string): Code {
+  return { lang: "tsx", meta: null, type: "code", value: readDemoSource(demosDir, name, region) };
 }
 
 /**

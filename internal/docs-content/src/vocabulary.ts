@@ -13,6 +13,11 @@ export const exampleName: z.ZodString = z
   .regex(/^\d+-[a-z0-9]+(?:-[a-z0-9]+)*$/, "an example folder name, such as 01-basic-tokens");
 
 /**
+ * A region's name: what a `// #region` marker in a shown file names, in kebab-case.
+ */
+const regionName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case region name");
+
+/**
  * A path on this site: one leading `/`, never `//`.
  */
 const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site: one leading `/`, never `//`");
@@ -40,13 +45,13 @@ export interface TagPropsMap {
   BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
-  ComponentSource: { name: string; title?: string | undefined };
+  ComponentSource: { name: string; region?: string | undefined; title?: string | undefined };
   Demo: { name: string; source?: string | undefined };
   Download: { file: string; label: string; note: string };
   Downloads: Record<string, never>;
   Example: { name: string; region?: string | undefined };
-  Feature: { description: string; href?: string | undefined; title: string };
-  FeatureGrid: { variant?: "cards" | "list" | undefined };
+  Feature: { description: string; href?: string | undefined; problem?: string | undefined; title: string };
+  FeatureGrid: { variant?: "cards" | "list" | "pairs" | undefined };
   Hero: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
   LatestRelease: Record<string, never>;
@@ -144,6 +149,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({
       name: demoName,
+      region: regionName.optional(),
       title: z.string().min(1).optional(),
     }),
   },
@@ -165,10 +171,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({
       name: exampleName,
-      region: z
-        .string()
-        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case region name")
-        .optional(),
+      region: regionName.optional(),
     }),
   },
   Feature: {
@@ -177,12 +180,13 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     props: z.strictObject({
       description: z.string().min(1),
       href: sitePath.optional(),
+      problem: z.string().min(1).optional(),
       title: z.string().min(1),
     }),
   },
   FeatureGrid: {
     children: ["Feature"],
-    props: z.strictObject({ variant: z.enum(["cards", "list"]).default("cards") }),
+    props: z.strictObject({ variant: z.enum(["cards", "list", "pairs"]).default("cards") }),
   },
   Hero: { children: "markdown", props: z.strictObject({}) },
   InstallCommand: {
@@ -257,6 +261,14 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
 };
 
 /**
+ * One region of a demo file as a page shows it.
+ */
+export interface ShownRegion {
+  readonly code: string;
+  readonly name: string;
+}
+
+/**
  * One file of an example's code as a page shows it.
  */
 export interface ExampleFile {
@@ -271,8 +283,11 @@ export interface ExampleFile {
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
   ComponentSource: { code: string; path: string };
-  /** The `source` demo file's code and its path from the repository root, when the tag names one. */
-  Demo: { code?: string | undefined; path?: string | undefined };
+  /**
+   * The `source` demo file's code and its path from the repository root, when the tag names one, and each region it
+   * marks, in file order.
+   */
+  Demo: { code?: string | undefined; path?: string | undefined; regions?: ReadonlyArray<ShownRegion> | undefined };
   /**
    * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
    * from the repository root; `quoted` marks a page other than the example's own, which quotes its entry's code.

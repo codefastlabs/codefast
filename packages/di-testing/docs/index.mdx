@@ -1,0 +1,62 @@
+---
+title: Unit tests for di classes, with the mocks written for you.
+description:
+  "Test an @injectable class with every collaborator mocked, or keep chosen collaborators real. The unit is built
+  through a real container, so its lifecycle runs exactly as in production."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-test-bed" label="Get started" variant="primary" />
+  <Action href="https://di.codefastlabs.com" label="@codefast/di" />
+  <InstallCommand package="@codefast/di-testing" dev />
+  <Requirements />
+  <ComponentSource name="order-processor" region="hero" />
+</Hero>
+
+<Section title="Choose what stays real" href="/guides/how-to/keep-collaborators-real" label="Keep collaborators real">
+  A solitary bed mocks everything the unit depends on. A sociable bed keeps the classes you expose real and mocks the
+  rest. Tokens are always the boundary: a token-keyed dependency is mocked in both.
+
+  <Demo name="what-stays-real" source="sociable-bed" />
+</Section>
+
+<Section title="What it takes off your plate">
+  <FeatureGrid variant="pairs">
+    <Feature
+      problem="A `bind(…).toConstantValue(…)` for every collaborator"
+      title="Auto-mocking"
+      description="The bed reads the class's declared dependencies through di's own metadata reader and builds a mock for each."
+    />
+    <Feature
+      problem="Hand-built units that skip `@postConstruct` and `@preDestroy`"
+      title="A real container underneath"
+      description="The unit is constructed through a container, so lifecycle hooks and accessor injection run as in production."
+    />
+    <Feature
+      problem="Mocks typed as `any`, matchers you can't use"
+      title="Typed by your backend"
+      description="The mock factory's return type flows through every bed, so each mock carries your spy library's own surface."
+    />
+    <Feature
+      problem="A typo'd mock that binds nothing and passes"
+      title="It fails at .compile() instead"
+      description="Naming a token the unit does not declare is an `UndeclaredDependencyError`, and a failed compile disposes its container."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Your runner, your matchers">
+  State the spy backend once. Every mock in the suite is built from it and typed as it, so `mocks.get(Token).send`
+  carries that backend's own API, with no adapter package.
+
+  <ComponentSource name="runners" region="vitest" title="Vitest" />
+  <ComponentSource name="runners" region="built-in" title="No framework" />
+</Section>
+
+<Section title="Mistakes fail early, by name" href="/api/errors" label="Every error class">
+  A setup mistake fails at `createTestBed()` or `.compile()`, before a test runs, with an error you can match by name.
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export: createTestBed, TestBed, the bed builders, createAutoMock and the error classes, with their signatures and TSDoc." />
+</Section>

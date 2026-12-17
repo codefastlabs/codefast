@@ -60,11 +60,21 @@ export interface PageModule {
 }
 
 /**
+ * What a `Demo` hands its component: the highlighted code of the file its `source` names, that file's path from the
+ * repository root, and each region the file marks, highlighted, by name.
+ */
+export interface DemoComponentProps {
+  readonly path?: string | undefined;
+  readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
+  readonly source?: ReactNode;
+}
+
+/**
  * A demo module from `docs/demos/`: the component it renders and, optionally, `shows`, the import paths of the
- * components it shows, which a tag counts. A `Demo` hands the component its `source` file's highlighted code to place.
+ * components it shows, which a tag counts.
  */
 export interface DemoModule {
-  readonly default: ComponentType<{ readonly source?: ReactNode }>;
+  readonly default: ComponentType<DemoComponentProps>;
   readonly shows?: ReadonlyArray<string> | undefined;
 }
 

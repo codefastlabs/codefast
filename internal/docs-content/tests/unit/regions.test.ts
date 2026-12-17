@@ -1,0 +1,52 @@
+import { readRegions, regionOf } from "#regions";
+
+const SOURCE = [
+  'import { a } from "a";',
+  "// #region setup",
+  "const bed = a();",
+  "// #endregion",
+  "",
+  "// #region first second",
+  "  const shared = 1;",
+  "// #endregion",
+  "// #region first",
+  "it(1);",
+  "// #endregion",
+  "// #region second",
+  "it(2);",
+  "  // #region inner",
+  "  inner();",
+  "  // #endregion",
+  "// #endregion",
+].join("\n");
+
+describe("readRegions", () => {
+  it("gives the whole file without its markers", () => {
+    expect(readRegions(SOURCE).whole).not.toContain("#region");
+    expect(readRegions(SOURCE).whole).not.toContain("#endregion");
+    expect(readRegions(SOURCE).whole).toContain("inner();");
+  });
+
+  it("joins a region's spans with a blank line, a span shared by every region its marker names", () => {
+    const { regions } = readRegions(SOURCE);
+
+    expect(regions.get("first")).toBe("const shared = 1;\n\nit(1);");
+    expect(regions.get("second")).toBe("const shared = 1;\n\nit(2);\n  inner();");
+  });
+
+  it("lists regions in the order their first span opens, nested ones included", () => {
+    expect([...readRegions(SOURCE).regions.keys()]).toEqual(["setup", "first", "second", "inner"]);
+    expect(readRegions(SOURCE).regions.get("inner")).toBe("inner();");
+  });
+
+  it("fails on a marker left open or an end that closes nothing", () => {
+    expect(() => readRegions("// #region open\nx;")).toThrow(/never closed/);
+    expect(() => readRegions("x;\n// #endregion")).toThrow(/closes no/);
+  });
+});
+
+describe("regionOf", () => {
+  it("names the file and the region when the region is not marked", () => {
+    expect(() => regionOf(SOURCE, "missing", 'Demo file "x"')).toThrow(/Demo file "x" has no region "missing"/);
+  });
+});

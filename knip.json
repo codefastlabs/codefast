@@ -9,6 +9,10 @@
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
     },
+    "apps/di-testing": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/hub": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
@@ -45,6 +49,7 @@
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
     },
     "packages/di-testing": {
+      "entry": ["docs/demos/*.{ts,tsx}"],
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
     },
     "packages/tv": {

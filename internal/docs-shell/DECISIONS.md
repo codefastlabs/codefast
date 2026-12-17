@@ -459,3 +459,23 @@ the card shows the checked file with the new import alone while its intro names 
 
 **Consequences.** A demo that runs the package's own code, such as tv's, stays in step with each release with no edit.
 The Markdown twin and `llms.txt` carry a `Demo`'s source file, not the demo.
+
+## A demo file shows excerpts by region
+
+**Status:** Accepted
+
+**Context.** The "DiTestingHome" board quotes a hero excerpt, two tests that share their setup behind a toggle, and two
+runner setups side by side, each captioned with the file and region it comes from. A demo file could only be shown
+whole, and the di-testing demos are tests, which run nowhere in a page. Its requirements line also listed the browser
+floor, which does not apply to a package that runs only under a test runner.
+
+**Decision.** A demo file marks excerpts as examples do, with `// #region <name>` and `// #endregion`; one marker may
+name several regions, so lines two excerpts share are written once, and a region marked in several spans shows them
+joined by a blank line. `ComponentSource` takes a `region` and shows it under the file name with a "From … · region …"
+caption, and a `Demo` hands its component every region of its `source` file, highlighted, beside the whole file. On a
+home, a `Section` holding several code tags sets them side by side, and a `FeatureGrid` of `pairs` sets its cards two to
+a row, each opening with the `problem` it removes. `Requirements` names the browser floor only for a package marked as
+running in a browser, the packages `SUPPORT.md` lists under that floor.
+
+**Consequences.** A demo file that is test code is still type-checked with its package; it is linted as a test, and no
+runner executes it.
