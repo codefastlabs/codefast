@@ -46,7 +46,7 @@ describe("codefast binary", () => {
   it("lists its commands for --help", () => {
     const run = runBin(["--help"]);
     expect(run.status).toBe(0);
-    expect(run.stdout).toContain("Codefast monorepo developer CLI");
+    expect(run.stdout).toContain("Developer CLI for a pnpm workspace or a single TypeScript package");
     for (const command of ["audit", "audit:links", "exports:generate", "publish:prepare", "since:stamp"]) {
       expect(run.stdout).toContain(command);
     }

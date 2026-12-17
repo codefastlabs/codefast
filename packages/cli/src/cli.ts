@@ -42,7 +42,7 @@ export async function runCli(argv: Array<string>): Promise<number> {
   const program = new Command();
   program
     .name("codefast")
-    .description("Codefast monorepo developer CLI")
+    .description("Developer CLI for a pnpm workspace or a single TypeScript package")
     .version(readVersion())
     .option("--no-color", "Disable ANSI color output")
     // Required so options after a subcommand bind to that subcommand rather than
