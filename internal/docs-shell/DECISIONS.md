@@ -452,5 +452,10 @@ that `ComponentSource` and `source` show; a route loads only the demos a page re
 package, so a package with demos takes React as a dev dependency, and the site's styles name the folder as a Tailwind
 source.
 
+On a home, a `Section` whose only content is a code tag is drawn as the board's card: the title, intro and "more" link
+on one side and the code on the other, as `Hero` places its code tag. The board's migration card draws the import as a
+two-line diff; the removed line imports a package the repository does not install, so no checked file can hold it, and
+the card shows the checked file with the new import alone while its intro names the change.
+
 **Consequences.** A demo that runs the package's own code, such as tv's, stays in step with each release with no edit.
 The Markdown twin and `llms.txt` carry a `Demo`'s source file, not the demo.

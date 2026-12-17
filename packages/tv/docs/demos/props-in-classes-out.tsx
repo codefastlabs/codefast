@@ -18,17 +18,20 @@ function words(classes: string): ReadonlyArray<string> {
 
 function Trace({
   classes,
-  className,
   label,
+  mark,
+  tone = "text-muted-foreground",
 }: {
   readonly classes: string;
-  readonly className?: string | undefined;
   readonly label: string;
+  /** How the strings are underlined, so the source reads without color too. */
+  readonly mark?: string | undefined;
+  readonly tone?: string | undefined;
 }): JSX.Element {
   return (
     <>
-      <dt className={className ?? "text-xs text-muted-foreground"}>{label}</dt>
-      <dd className={`m-0 flex flex-wrap gap-x-[0.6em] font-mono ${className ?? "text-muted-foreground"}`}>
+      <dt className={cx("text-xs", tone)}>{label}</dt>
+      <dd className={cx("m-0 flex flex-wrap gap-x-[0.6em] font-mono", tone, mark)}>
         {words(classes).map((word) => (
           <span className="whitespace-nowrap" key={word}>
             {word}
@@ -68,12 +71,14 @@ export default function PropsInClassesOut(): JSX.Element {
             <Trace classes={cx(button.config.base)} label="base" />
             <Trace
               classes={cx(button.config.variants?.variant?.[variant])}
-              className="font-semibold text-primary underline underline-offset-4"
+              mark="underline underline-offset-4"
+              tone="font-semibold text-primary"
               label={`variant: ${variant}`}
             />
             <Trace
               classes={cx(button.config.variants?.size?.[size])}
-              className="font-semibold text-success underline decoration-dashed underline-offset-4"
+              mark="underline decoration-dashed underline-offset-4"
+              tone="font-semibold text-success"
               label={`size: ${size}`}
             />
           </dl>
