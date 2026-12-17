@@ -11,8 +11,15 @@ Invoke the `design-reviewer` subagent (`.claude/agents/design-reviewer.md`) on *
 - `site`: gate 2, accept the named PR or branch (default: `git diff main...HEAD`), against its boards where it builds
   something new.
 
-If the canvas link is missing, ask the user for it before you invoke the agent. Pass the agent only the gate, the link
-and the scope. Do not pass your own reading, the designer's intent, or the implementer's reasons. The review is
+If the canvas link is missing, ask the user for it before you invoke the agent.
+
+For `design`, first run the [canvas-check](../skills/canvas-check/SKILL.md) skill on every board in scope: its checks, a
+proof for each decision the boards answer, and every changed control tried by hand. A board that fails goes back to its
+fix, not to review.
+
+Pass the agent only the gate, the link, the scope and, on a re-review, the issue that holds the earlier verdicts. A
+re-review's scope is the boards changed since the last verdict and the parts they import, not the whole canvas page. Do
+not pass your own reading, the check output, the designer's intent, or the implementer's reasons. The review is
 independent only if the agent forms its own view.
 
 Do not edit files, the canvas or `DECISIONS.md` during `/design-review`. When the agent finishes:
