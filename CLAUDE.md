@@ -110,6 +110,8 @@ Workflow helpers in `.claude/`:
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
   `/bench-ab` (run a controlled `bench ab` comparison), `/design-review` (run `design-reviewer`), `/research` (run
   `researcher`).
+- **Skills** (`.claude/skills/`): `commit` (group and commit changes), `canvas-check` (render canvas boards locally and
+  check them before and during design review).
 
 ## Reasoning and verification discipline
 

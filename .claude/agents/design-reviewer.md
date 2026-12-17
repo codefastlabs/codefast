@@ -40,12 +40,14 @@ left out. Once a part, page type or home ships, the site is its reference.
 
 ## Gate 1: accept the design
 
-Scope: the boards named in the prompt, or every board on one canvas page. Read each board's source, then open each one
-rendered: the canvas opens in the Browser pane at its link, and the list beside the play button opens a board on its own
-(focused view). Never double-click a board on the canvas, which starts editing it. View each board at its own width
-(1440, 900 or 390), scroll its full height, and exercise every control a prototype draws. Count the boards you opened
-against the boards on the page; a board you did not open is listed as not verified, never passed. For each board,
-report:
+Scope: the boards named in the prompt, or every board on one canvas page. On a re-review the prompt names the issue with
+the earlier verdicts: read them, judge the boards in scope afresh, and do not reopen boards outside it. Read each
+board's source, then open each one rendered with the [canvas-check](../skills/canvas-check/SKILL.md) skill: the
+claude.ai canvas refuses clicks in the Browser pane, so the skill serves the boards locally with the type's runtime. Run
+its checks on every board in scope and report each failure as a rendered defect. Then view each board at its own width
+(1440, 900 or 390), scroll its full height, and exercise every control a prototype draws, by mouse and keyboard: the
+checks measure; they do not judge sources, decisions or behaviour. Count the boards you opened against the boards in
+scope; a board you did not open is listed as not verified, never passed. For each board, report:
 
 - **Invented content.** A concept, feature, page or claim that no package, `docs/` page or decision holds. For example,
   a component category or "recipes" the package does not ship. Cite the file you searched.
