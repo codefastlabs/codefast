@@ -18,5 +18,5 @@
     "target": "ES2025",
     "verbatimModuleSyntax": true
   },
-  "display": "Base configuration for monorepo packages"
+  "display": "Strict, bundler-first base configuration"
 }
