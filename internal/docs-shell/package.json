@@ -392,6 +392,11 @@
       "types": "./dist/tags/copy-button.d.ts",
       "import": "./dist/tags/copy-button.js"
     },
+    "./tags/demo": {
+      "source": "./src/tags/demo.tsx",
+      "types": "./dist/tags/demo.d.ts",
+      "import": "./dist/tags/demo.js"
+    },
     "./tags/example": {
       "source": "./src/tags/example.tsx",
       "types": "./dist/tags/example.d.ts",
