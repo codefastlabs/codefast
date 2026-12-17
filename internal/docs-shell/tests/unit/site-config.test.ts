@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { PACKAGE_ENTRIES, installCommand, isTabCurrent, searchLabel, siteHref } from "#site-config";
+import { PACKAGE_ENTRIES, allPackageFacts, installCommand, isTabCurrent, searchLabel, siteHref } from "#site-config";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -11,6 +11,21 @@ function packageJson(id: string): { description: string; version: string } {
     version: string;
   };
 }
+
+describe("allPackageFacts", () => {
+  it("marks as running in a browser exactly the packages SUPPORT.md puts under the browser floor", () => {
+    const support = readFileSync(path.join(REPO_ROOT, "SUPPORT.md"), "utf8");
+    const covered = /^That covers (.+?)\. These/ms.exec(support)?.[1] ?? "";
+    const named = [...covered.matchAll(/`@codefast\/([a-z-]+)`/g)].map((match) => match[1]);
+
+    expect(
+      allPackageFacts()
+        .filter((facts) => facts.runsInBrowser)
+        .map((facts) => facts.id)
+        .toSorted((a, b) => a.localeCompare(b)),
+    ).toEqual(named.toSorted((a = "", b = "") => a.localeCompare(b)));
+  });
+});
 
 describe("isTabCurrent", () => {
   it("matches the home tab on the home page only", () => {

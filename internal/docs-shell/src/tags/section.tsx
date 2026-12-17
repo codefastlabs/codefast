@@ -120,7 +120,8 @@ function CodeSection({
  * @remarks
  * On a home, sections are divided by a rule; on a standalone page they stack in its column. On a home, a section whose
  * only content is a code tag (`ComponentSource`, `Example`) is drawn as a card with the code beside its text and the
- * "more" link under the intro, as the `Hero` moves its code tag beside the title.
+ * "more" link under the intro, as the `Hero` moves its code tag beside the title; one whose content is several code tags
+ * sets them side by side, as many as fit.
  */
 export function Section({ children, href, label, title }: SectionProps): JSX.Element {
   const { layout } = usePageLayout("Section");
@@ -135,10 +136,11 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
     return <CodeSection code={only} href={href} id={id} intro={intro} label={label} title={title} />;
   }
 
+  const home = layout === "home";
+  const codes = home && rest.length > 1 && rest.every((item) => isValidElement(item) && CODE_TAGS.includes(item.type));
   const parts = rest.map(partsOf);
   const Intro = parts.find((part) => part.intro !== undefined)?.intro;
   const HeaderEnd = parts.find((part) => part.headerEnd !== undefined)?.headerEnd;
-  const home = layout === "home";
 
   return (
     <section
@@ -163,7 +165,13 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
         {HeaderEnd === undefined ? null : <HeaderEnd />}
         {href === undefined || label === undefined ? null : <MoreLink href={href} label={label} />}
       </div>
-      {rest}
+      {codes ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] items-start gap-4 *:data-[slot=code-block]:my-0">
+          {rest}
+        </div>
+      ) : (
+        rest
+      )}
     </section>
   );
 }

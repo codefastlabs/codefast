@@ -50,7 +50,7 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
 
 /**
  * What a reader needs beside the site's package: the peers it takes (React by its floor, another package by name), its
- * `engines.node`, the browsers its browser code supports, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
+ * `engines.node`, the browsers its browser code supports when it has any, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
  * packages declare.
  */
 export function Requirements(): JSX.Element | null {
@@ -63,7 +63,7 @@ export function Requirements(): JSX.Element | null {
   const parts = [
     ...(peers.length === 0 ? [] : [`${listOf(peers)} as ${peers.length === 1 ? "a peer" : "peers"}`]),
     ...(node === undefined ? [] : [`Node.js ${node} or later`]),
-    BROWSER_FLOOR.join(", "),
+    ...(own?.runsInBrowser === false ? [] : [BROWSER_FLOOR.join(", ")]),
     ...(typescript === undefined ? [] : [`TypeScript ${typescript} or later`]),
   ];
 

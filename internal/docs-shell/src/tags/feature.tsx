@@ -35,9 +35,9 @@ export function withInlineCode(text: string): Array<ReactNode> {
 
 /**
  * One card of a {@link FeatureGrid}; with `href` the whole card links to the page that explains it, and names that
- * page's kind ("Example 03", "Explanation", "API") above its title.
+ * page's kind ("Example 03", "Explanation", "API") above its title; with `problem`, the problem it removes opens the card.
  */
-export function Feature({ description, href, title }: FeatureProps): JSX.Element {
+export function Feature({ description, href, problem, title }: FeatureProps): JSX.Element {
   const variant = use(FeatureGridVariantContext);
 
   if (variant === "list") {
@@ -53,6 +53,7 @@ export function Feature({ description, href, title }: FeatureProps): JSX.Element
   const body = (
     <>
       {kind === undefined ? null : <span className="text-xs font-medium text-muted-foreground">{kind}</span>}
+      {problem === undefined ? null : <span className="text-sm text-muted-foreground">{withInlineCode(problem)}</span>}
       <span className="text-sm font-medium text-foreground">{title}</span>
       <span className="text-sm text-muted-foreground">{withInlineCode(description)}</span>
     </>

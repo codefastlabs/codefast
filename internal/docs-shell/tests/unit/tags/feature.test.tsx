@@ -51,4 +51,15 @@ describe("Feature", () => {
     expect(screen.queryByRole("link")).toBeNull();
     expect(item.textContent).toBe("TokensResolve by token.");
   });
+
+  it("opens the card with the problem it removes, inline code set as code", () => {
+    render(
+      <ul>
+        <Feature description="Built for you." problem="A `bind()` per collaborator" title="Auto-mocking" />
+      </ul>,
+    );
+
+    expect(screen.getByRole("listitem").textContent).toBe("A bind() per collaboratorAuto-mockingBuilt for you.");
+    expect(screen.getByText("bind()").tagName).toBe("CODE");
+  });
 });

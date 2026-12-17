@@ -1,6 +1,7 @@
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
+import { CAPTION_CODE_CLASS } from "#code-styles";
 import { CodeBlockHeaderContext } from "#tags/code-block";
 
 type InjectedComponentSourceProps = InjectedTagProps["ComponentSource"];
@@ -13,8 +14,25 @@ export interface ComponentSourceProps extends TagProps<"ComponentSource">, Injec
 }
 
 /**
- * A demo's whole file, highlighted at build time and headed by its path in the repository.
+ * A demo's whole file, highlighted at build time and headed by its path in the repository; with `region`, that region
+ * under the file's name, captioned with where it comes from.
  */
-export function ComponentSource({ children, code, path, title }: ComponentSourceProps): JSX.Element {
-  return <CodeBlockHeaderContext value={{ code, label: title ?? path }}>{children}</CodeBlockHeaderContext>;
+export function ComponentSource({ children, code, path, region, title }: ComponentSourceProps): JSX.Element {
+  if (region === undefined) {
+    return <CodeBlockHeaderContext value={{ code, label: title ?? path }}>{children}</CodeBlockHeaderContext>;
+  }
+
+  return (
+    <div className="not-prose flex min-w-0 flex-col gap-2 *:data-[slot=code-block]:my-0" data-slot="component-source">
+      <CodeBlockHeaderContext
+        value={{ code, label: title ?? path.slice(path.lastIndexOf("/") + 1), name: `${path}, region ${region}` }}
+      >
+        {children}
+      </CodeBlockHeaderContext>
+      <p className="text-xs text-muted-foreground">
+        From <code className={CAPTION_CODE_CLASS}>{path}</code> · region{" "}
+        <code className={CAPTION_CODE_CLASS}>{region}</code>
+      </p>
+    </div>
+  );
 }

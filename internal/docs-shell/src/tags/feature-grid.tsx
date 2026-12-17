@@ -10,13 +10,19 @@ export interface FeatureGridProps extends TagProps<"FeatureGrid"> {
 }
 
 /**
- * The variant of the grid a `Feature` sits in.
+ * How a grid lays out its features.
  */
-export const FeatureGridVariantContext: Context<"cards" | "list"> = createContext<"cards" | "list">("cards");
+export type FeatureGridVariant = NonNullable<TagProps<"FeatureGrid">["variant"]>;
 
 /**
- * A grid of features: link or feature cards, as many 320px-wide columns as fit, or as a `list` a description list of
- * terms, as many 280px-wide columns as fit.
+ * The variant of the grid a `Feature` sits in.
+ */
+export const FeatureGridVariantContext: Context<FeatureGridVariant> = createContext<FeatureGridVariant>("cards");
+
+/**
+ * A grid of features: link or feature cards, as many 320px-wide columns as fit, or two to a row as `pairs` for an
+ * even set such as problems and their fixes, or as a `list` a description list of terms, as many 280px-wide columns
+ * as fit.
  */
 export function FeatureGrid({ children, variant = "cards" }: FeatureGridProps): JSX.Element {
   return (
@@ -24,7 +30,15 @@ export function FeatureGrid({ children, variant = "cards" }: FeatureGridProps): 
       {variant === "list" ? (
         <dl className="not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-6">{children}</dl>
       ) : (
-        <ul className="not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">{children}</ul>
+        <ul
+          className={
+            variant === "pairs"
+              ? "not-prose grid gap-4 md:grid-cols-2"
+              : "not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4"
+          }
+        >
+          {children}
+        </ul>
       )}
     </FeatureGridVariantContext>
   );

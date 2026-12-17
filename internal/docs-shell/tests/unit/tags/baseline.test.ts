@@ -13,6 +13,7 @@ function facts(overrides: Partial<PackageFacts> & Pick<PackageFacts, "id">): Pac
     palettes: [],
     peers: [],
     release: { breaking: false },
+    runsInBrowser: false,
     version: "0.4.0",
     ...overrides,
   };

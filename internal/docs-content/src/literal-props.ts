@@ -1,4 +1,5 @@
-import type { Expression } from "estree";
+import type { Expression, Program } from "estree";
+import { valueToEstree } from "estree-util-value-to-estree";
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx";
 
 /**
@@ -68,4 +69,21 @@ export function stringProp(element: Pick<MdxJsxFlowElement, "attributes">, name:
   const value = literalProps(element)[name];
 
   return typeof value === "string" ? value : undefined;
+}
+
+/**
+ * A JSX attribute whose value is a JSON-like literal, written as the expression MDX compiles it from.
+ */
+export function expressionAttribute(name: string, value: unknown): MdxJsxAttribute {
+  const program: Program = {
+    body: [{ expression: valueToEstree(value), type: "ExpressionStatement" }],
+    sourceType: "module",
+    type: "Program",
+  };
+
+  return {
+    name,
+    type: "mdxJsxAttribute",
+    value: { data: { estree: program }, type: "mdxJsxAttributeValueExpression", value: JSON.stringify(value) },
+  };
 }

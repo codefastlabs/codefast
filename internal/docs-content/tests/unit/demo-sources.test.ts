@@ -19,7 +19,11 @@ afterEach(() => {
 });
 
 function demosDir(): string {
-  fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "demos/card.ts": "export const card = 1;\n" });
+  fixture = writeDocsFixture({
+    "demos/button-demo.tsx": BUTTON_DEMO,
+    "demos/card.ts": "export const card = 1;\n",
+    "demos/bed.ts": "// #region a b\nconst bed = 1;\n// #endregion\n// #region b\nbed;\n// #endregion\n",
+  });
 
   return path.join(fixture.docsDir, "demos");
 }
@@ -67,5 +71,36 @@ describe("remarkDemoSources", () => {
 
     expect(element.attributes).toHaveLength(1);
     expect(element.children).toEqual([]);
+  });
+});
+
+describe("remarkDemoSources with regions", () => {
+  it("gives a ComponentSource with a region that region's code alone", () => {
+    const element = compile(demosDir(), '<ComponentSource name="bed" region="b" />');
+
+    expect(attribute(element, "code")).toBe("const bed = 1;\n\nbed;");
+    expect(element.children).toEqual([{ lang: "tsx", meta: null, type: "code", value: "const bed = 1;\n\nbed;" }]);
+  });
+
+  it("gives a Demo its source without markers, then each region the source marks", () => {
+    const element = compile(demosDir(), '<Demo name="button-demo" source="bed" />');
+    const regions = element.attributes.find((entry) => entry.type === "mdxJsxAttribute" && entry.name === "regions");
+
+    expect(attribute(element, "code")).toBe("const bed = 1;\nbed;");
+    expect(typeof regions?.value === "object" ? regions.value?.value : undefined).toBe(
+      JSON.stringify([
+        { code: "const bed = 1;", name: "a" },
+        { code: "const bed = 1;\n\nbed;", name: "b" },
+      ]),
+    );
+    expect(element.children.map((child) => (child.type === "code" ? child.value : ""))).toEqual([
+      "const bed = 1;\nbed;",
+      "const bed = 1;",
+      "const bed = 1;\n\nbed;",
+    ]);
+  });
+
+  it("fails on a region the file does not mark", () => {
+    expect(() => compile(demosDir(), '<ComponentSource name="bed" region="c" />')).toThrow(/no region "c"/);
   });
 });
