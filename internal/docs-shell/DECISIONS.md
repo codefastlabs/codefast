@@ -479,3 +479,35 @@ running in a browser, the packages `SUPPORT.md` lists under that floor.
 
 **Consequences.** A demo file that is test code is still type-checked with its package; it is linted as a test, and no
 runner executes it.
+
+## A site can ship more languages, Vietnamese first
+
+**Status:** Accepted
+
+**Context.** Every site is English only, and the owner wants more languages, Vietnamese first. The canvas's Language
+boards draw the switcher and a page that has no translation yet. A translation needs an address, a place in the
+repository and a rule for the pages it does not cover before any site is built for it.
+
+**Decision.** A site shows the Language control only once it ships a second language; an English-only site is unchanged.
+Vietnamese is the first.
+
+- **Address.** English keeps its paths; every other language adds its prefix (`/vi/guides/…`), and each page is
+  prerendered in each language. The address alone decides the language: there is no cookie, so
+  [Preferences are two cookies on the shared domain](#preferences-are-two-cookies-on-the-shared-domain) stands, and no
+  redirect.
+- **Files.** A translated page is the file at the same path under `packages/<pkg>/docs/<lang>/`, inside the folder the
+  [Charter](#charter) names. The shell's own labels, screen-reader text included, come from one message table per
+  language, typed against English so a missing key fails `tsc`.
+- **Control.** On desktop the Language menu's items are menu radio items: picking one selects it and opens the same page
+  in that language. The phone menu sheet is a dialog, so there the same choices are links, the current one marked with
+  `aria-current`.
+- **Untranslated page.** Its prefixed address still exists. The shell speaks the chosen language; the page's own text is
+  the English one, marked `lang="en"`, under a note that links the English page, and its canonical is the English
+  address. The hreflang alternates, with `x-default` on English, list only the languages a page is translated into. API
+  pages, code and captured output stay English in every language.
+- **Consent.** A translated consent banner is a wording change, so `policyVersion` stays and no one is asked again.
+
+**Consequences.** docs-content reads each `docs/<lang>/` tree beside the English one, and the site build writes the
+canonical, the alternates, `sitemap.xml`, `llms.txt` and the `.md` twins for each language. ⌘K search per language is
+not decided here; the rollout step that builds Vietnamese decides it first. A right-to-left language needs only `dir` on
+`<html>`, since the shell uses logical properties.
