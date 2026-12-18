@@ -492,8 +492,9 @@ repository and a rule for the pages it does not cover before any site is built f
 Vietnamese is the first.
 
 - **Address.** English keeps its paths; every other language adds its prefix (`/vi/guides/…`), and each page is
-  prerendered in each language. The address alone decides the language: there is no cookie, so [Preferences are two
-  cookies on the shared domain](#preferences-are-two-cookies-on-the-shared-domain) stands, and no redirect.
+  prerendered in each language. The address alone decides the language: there is no cookie, so
+  [Preferences are two cookies on the shared domain](#preferences-are-two-cookies-on-the-shared-domain) stands, and no
+  redirect.
 - **Files.** A translated page is the file at the same path under `packages/<pkg>/docs/<lang>/`, inside the folder the
   [Charter](#charter) names. The shell's own labels, screen-reader text included, come from one message table per
   language, typed against English so a missing key fails `tsc`.
