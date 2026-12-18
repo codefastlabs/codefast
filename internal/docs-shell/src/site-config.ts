@@ -120,7 +120,7 @@ interface PackageSite {
 const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
   cli: { dev: true, group: "Tooling", live: false, monogram: ">_", runsInBrowser: false },
   di: { dev: false, group: "Architecture", live: true, monogram: "di", runsInBrowser: true },
-  "di-testing": { dev: true, group: "Architecture", live: false, monogram: "dt", runsInBrowser: false },
+  "di-testing": { dev: true, group: "Architecture", live: true, monogram: "dt", runsInBrowser: false },
   theme: { dev: false, group: "Interface", live: false, monogram: "th", runsInBrowser: true },
   tracking: { dev: false, group: "Analytics", live: false, monogram: "tr", runsInBrowser: true },
   tv: { dev: false, group: "Interface", live: true, monogram: "tv", runsInBrowser: true },
