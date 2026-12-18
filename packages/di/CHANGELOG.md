@@ -1,5 +1,16 @@
 # @codefast/di
 
+## 0.16.1
+
+### Patch Changes
+
+- [#1342](https://github.com/codefastlabs/codefast/pull/1342) A transient `toResolved` binding resolved as a dependency now compiles into its parent's plan instead of falling back to
+  the interpreted resolver, so deep `toResolved` graphs resolve as fast as class graphs. Errors, activation hooks and the
+  sync-only check behave as before.
+
+- [#1304](https://github.com/codefastlabs/codefast/pull/1304) Fix the `Token` and `tag()` TSDoc examples to declare `whenNamed`/`whenTagged` before `to()`, the order the binding
+  chain accepts.
+
 ## 0.16.0
 
 ### Minor Changes

@@ -15,6 +15,8 @@ import { useSite } from "#site-context";
  *
  * @remarks
  * It draws no footer: its `data-not-found` marker hides the shared one, which the document renders around every page.
+ *
+ * @since 0.0.1
  */
 export function NotFoundPage(): JSX.Element {
   const { config } = useSite();

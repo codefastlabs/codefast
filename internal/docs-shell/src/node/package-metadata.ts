@@ -11,6 +11,8 @@ import type { PackageId, PackageMetadata, PackagePeer, PackageRelease, Palette, 
 
 /**
  * The module the shell imports each package's description and version from.
+ *
+ * @since 0.0.1
  */
 export const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
 
@@ -101,6 +103,8 @@ function paletteColors(tokens: ReadonlyMap<string, string>, fallback?: PaletteCo
  * whose selector opens a line, as every theme under `src/css/themes/` writes them.
  *
  * @throws Error naming the theme when its `:root` block lacks one of the three tokens.
+ *
+ * @since 0.0.1
  */
 export function readPalette(id: string, css: string): Palette {
   const light = paletteColors(declarationsOf(css, ":root"));
@@ -127,6 +131,8 @@ function readPalettes(repoRoot: string, id: PackageId): Array<Palette> {
 
 /**
  * Whether the `## <version>` entry of a changesets changelog marks a change `**Breaking:**`.
+ *
+ * @since 0.0.1
  */
 export function changelogMarksBreaking(changelog: string, version: string): boolean {
   const lines = changelog.split("\n");
@@ -213,6 +219,8 @@ function peersOf(fields: Readonly<Record<string, unknown>>): Array<PackagePeer> 
 /**
  * Reads each package's `peerDependencies` alone, by package name (`@codefast/<id>`), for build steps that need no
  * release facts.
+ *
+ * @since 0.0.1
  */
 export function readPackagePeers(
   repoRoot: string,
@@ -224,6 +232,8 @@ export function readPackagePeers(
 /**
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, and the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog.
+ *
+ * @since 0.0.1
  */
 export function readPackageMetadata(
   repoRoot: string,
@@ -271,6 +281,8 @@ export function readPackageMetadata(
 
 /**
  * Options for {@link packageMetadata}.
+ *
+ * @since 0.0.1
  */
 export interface PackageMetadataOptions {
   /** The packages to read, normally `PACKAGE_IDS`. */
@@ -282,6 +294,8 @@ export interface PackageMetadataOptions {
 /**
  * Serves `virtual:docs-shell/packages`: each package's `package.json` facts and its current release, read at build
  * time, so `package.json`, the release tags and the changelogs stay the one source of them.
+ *
+ * @since 0.0.1
  */
 export function packageMetadata(options: PackageMetadataOptions): Plugin {
   return {

@@ -6,7 +6,11 @@ import type { VariantLibrary } from "#library";
 import { ROWS, scenarios } from "#scenarios";
 import { builderFor } from "#workload";
 
-/** Runs every row `library` can express in this child process; a library's entry calls this once. */
+/**
+ * Runs every row `library` can express in this child process; a library's entry calls this once.
+ *
+ * @since 0.11.2
+ */
 export async function runLibrary(library: VariantLibrary): Promise<void> {
   const implementations: Record<string, Builder<Array<string>>> = {};
   for (const row of ROWS) {

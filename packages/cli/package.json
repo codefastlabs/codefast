@@ -1,6 +1,6 @@
 {
   "name": "@codefast/cli",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Developer CLI for a pnpm workspace or a single TypeScript package (audit, exports:generate, publish:prepare, since:stamp)",
   "keywords": [
     "cli",

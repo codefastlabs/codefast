@@ -13,6 +13,8 @@ import type { SectionParts } from "#tags/section";
 
 /**
  * Props for {@link BuildingBlocks}.
+ *
+ * @since 0.0.1
  */
 export interface BuildingBlocksProps extends TagProps<"BuildingBlocks"> {
   readonly children?: ReactNode;
@@ -44,6 +46,8 @@ function plural(count: number, one: string, many: string): string {
  * The names a page lists in a comma-separated prop, each checked against the ones the package exports.
  *
  * @throws Error naming the prop and the first name the package does not export.
+ *
+ * @since 0.0.1
  */
 export function pickNames(list: string, known: ReadonlyArray<string>, prop: string): Array<string> {
   const names = list
@@ -76,6 +80,8 @@ function hookSeparator(index: number, shown: number, hidden: number): string {
  * package's order without a pick.
  *
  * @throws Error when the pick leaves a primitive out or names one twice.
+ *
+ * @since 0.0.1
  */
 export function orderPrimitives(primitives: ReadonlyArray<string>, pick: string | undefined): Array<string> {
   if (pick === undefined) {
@@ -179,6 +185,8 @@ function BuildingBlocksLink(): JSX.Element | null {
 /**
  * The building blocks a package exports beside its components, with a link to their group on the API overview in the
  * section's header.
+ *
+ * @since 0.0.1
  */
 export const BuildingBlocks: ((props: BuildingBlocksProps) => JSX.Element | null) & SectionParts = Object.assign(
   BuildingBlocksBody,

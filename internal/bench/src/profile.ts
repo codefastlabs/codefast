@@ -15,16 +15,32 @@ import { renderText } from "#report";
 import { runChildProcess } from "#spawn";
 import type { LibraryConfig, SuiteConfig } from "#suite";
 
-/** The schema version a profile summary carries; bumped when a reader would misread the new shape. */
+/**
+ * The schema version a profile summary carries; bumped when a reader would misread the new shape.
+ *
+ * @since 0.0.0
+ */
 export const PROFILE_SCHEMA = 2;
 
-/** How many functions a side's summary lists. */
+/**
+ * How many functions a side's summary lists.
+ *
+ * @since 0.0.0
+ */
 export const PROFILE_TOP = 25;
 
-/** How many functions a comparison lists among those both sides ran. */
+/**
+ * How many functions a comparison lists among those both sides ran.
+ *
+ * @since 0.0.0
+ */
 export const SHARED_TOP = 10;
 
-/** The parts of a `.cpuprofile` the summary reads. */
+/**
+ * The parts of a `.cpuprofile` the summary reads.
+ *
+ * @since 0.0.0
+ */
 export interface CpuProfile {
   readonly nodes: ReadonlyArray<{
     readonly id: number;
@@ -46,13 +62,23 @@ export interface CpuProfile {
  * Where a frame's code comes from: `library` (an installed package, the subject's build, or code compiled at runtime
  * from neither the suite nor the harness), `runtime` (V8 and Node), `suite` (the suite's own adapters and fixtures) or `harness` (`@internal/bench` and its
  * sampling loop).
+ *
+ * @since 0.0.0
  */
 export type FrameOrigin = "library" | "runtime" | "suite" | "harness";
 
-/** The origins a summary lists by function; `suite` and `harness` frames count only toward their origin's share. */
+/**
+ * The origins a summary lists by function; `suite` and `harness` frames count only toward their origin's share.
+ *
+ * @since 0.0.0
+ */
 export type ListedOrigin = Extract<FrameOrigin, "library" | "runtime">;
 
-/** The directories that decide a frame's origin. */
+/**
+ * The directories that decide a frame's origin.
+ *
+ * @since 0.0.0
+ */
 export interface FrameRoots {
   /** The suite's root directory; its files outside `node_modules/` are `suite` frames. */
   readonly suite: string;
@@ -60,7 +86,11 @@ export interface FrameRoots {
   readonly harness: string;
 }
 
-/** One function's own time: what it ran itself, not counting what it called. */
+/**
+ * One function's own time: what it ran itself, not counting what it called.
+ *
+ * @since 0.0.0
+ */
 export interface ProfileEntry {
   readonly function: string;
   /**
@@ -74,13 +104,21 @@ export interface ProfileEntry {
   readonly selfPercent: number;
 }
 
-/** One origin's share of a profile. */
+/**
+ * One origin's share of a profile.
+ *
+ * @since 0.0.0
+ */
 export interface OriginShare {
   readonly selfMs: number;
   readonly selfPercent: number;
 }
 
-/** What one library's profile of the row comes to. */
+/**
+ * What one library's profile of the row comes to.
+ *
+ * @since 0.0.0
+ */
 export interface ProfileSummary {
   /** Every sampled millisecond but idle time, setup and warmup included. */
   readonly totalMs: number;
@@ -90,7 +128,11 @@ export interface ProfileSummary {
   readonly top: ReadonlyArray<ProfileEntry>;
 }
 
-/** One library's side of a profile run. */
+/**
+ * One library's side of a profile run.
+ *
+ * @since 0.0.0
+ */
 export interface ProfileSide extends ProfileSummary {
   readonly library: string;
   /** The raw profile, for Chrome DevTools or an editor's profile viewer. */
@@ -98,7 +140,11 @@ export interface ProfileSide extends ProfileSummary {
   readonly failures: ReadonlyArray<ScenarioFailure>;
 }
 
-/** A function both sides spent self time in, such as the garbage collector or a Node built-in. */
+/**
+ * A function both sides spent self time in, such as the garbage collector or a Node built-in.
+ *
+ * @since 0.0.0
+ */
 export interface SharedFrame {
   readonly function: string;
   readonly location: string;
@@ -107,7 +153,11 @@ export interface SharedFrame {
   readonly selfPercent: readonly [number, number];
 }
 
-/** What a profile run produced: the document `profile --json` prints. */
+/**
+ * What a profile run produced: the document `profile --json` prints.
+ *
+ * @since 0.0.0
+ */
 export interface ProfileResult {
   readonly schema: typeof PROFILE_SCHEMA;
   readonly createdAt: string;
@@ -118,7 +168,11 @@ export interface ProfileResult {
   readonly shared: ReadonlyArray<SharedFrame> | null;
 }
 
-/** The harness's package directory, which its source and its build both sit one level below. */
+/**
+ * The harness's package directory, which its source and its build both sit one level below.
+ *
+ * @since 0.0.0
+ */
 export const HARNESS_DIRECTORY: string = fileURLToPath(new URL("..", import.meta.url));
 
 function pathOf(url: string): string {
@@ -136,6 +190,8 @@ const NATIVE_SCRIPT = "0";
 /**
  * Shortens a script URL to where a reader would look for it: a dependency by its package path, anything else relative
  * to `directory`. A frame with no URL is `(native)` in V8's own code and `(generated)` in a script compiled at runtime.
+ *
+ * @since 0.0.0
  */
 export function locate(url: string, line: number, directory: string, scriptId: string = NATIVE_SCRIPT): string {
   if (url === "") {
@@ -154,6 +210,8 @@ export function locate(url: string, line: number, directory: string, scriptId: s
 /**
  * Returns where a frame's code comes from, given the suite's and the harness's directories. Code compiled at runtime
  * with no URL counts as the library's: the harness names its own sampling loop, and a suite's adapters compile none.
+ *
+ * @since 0.0.0
  */
 export function classifyFrame(url: string, roots: FrameRoots, scriptId: string = NATIVE_SCRIPT): FrameOrigin {
   if (url === "") {
@@ -222,6 +280,8 @@ function percentOf(us: number, totalUs: number): number {
 /**
  * Sums each function's own time over the profile's samples, splits it by origin, and lists the heaviest `library` and
  * `runtime` functions, most first; the suite's and the harness's frames count only toward their origin's share.
+ *
+ * @since 0.0.0
  */
 export function summarizeProfile(profile: CpuProfile, roots: FrameRoots, limit: number = PROFILE_TOP): ProfileSummary {
   const { totalUs, frames } = tally(profile, roots);
@@ -254,6 +314,8 @@ export function summarizeProfile(profile: CpuProfile, roots: FrameRoots, limit: 
 /**
  * Returns the `library` and `runtime` functions both profiles spent self time in, with each side's share, the widest
  * gap first.
+ *
+ * @since 0.0.0
  */
 export function sharedFrames(
   left: CpuProfile,
@@ -294,6 +356,8 @@ function profiledLibraries(suite: SuiteConfig, invocation: ProfileInvocation): A
  * Checks a profile's command line against the suite.
  *
  * @throws Error when a library is unknown, or `--vs` names the library already profiled.
+ *
+ * @since 0.0.0
  */
 export function validateProfile(suite: SuiteConfig, invocation: ProfileInvocation): void {
   profiledLibraries(suite, invocation);
@@ -335,6 +399,8 @@ async function profileSide(
  * The caller builds the subject first, as for every run.
  *
  * @throws Error when a library is unknown, or `--vs` names the library already profiled.
+ *
+ * @since 0.0.0
  */
 export async function runProfile(suite: SuiteConfig, invocation: ProfileInvocation): Promise<ProfileResult> {
   const libraries = profiledLibraries(suite, invocation);
@@ -358,7 +424,11 @@ export async function runProfile(suite: SuiteConfig, invocation: ProfileInvocati
   return { schema: PROFILE_SCHEMA, createdAt, scenario: invocation.id, sides: [first.side, second.side], shared };
 }
 
-/** Every side's failures, each naming its library. */
+/**
+ * Every side's failures, each naming its library.
+ *
+ * @since 0.0.0
+ */
 export function profileFailures(result: ProfileResult): Array<ScenarioFailure> {
   return result.sides.flatMap((side) =>
     side.failures.map((failure) => ({ id: failure.id, message: `${side.library}: ${failure.message}` })),
@@ -385,7 +455,11 @@ function renderTop(side: ProfileSide): string {
   });
 }
 
-/** Renders a profile summary for the terminal: one side's top functions, or two sides and what they share. */
+/**
+ * Renders a profile summary for the terminal: one side's top functions, or two sides and what they share.
+ *
+ * @since 0.0.0
+ */
 export function renderProfile(result: ProfileResult): string {
   const { sides } = result;
   const names = sides.map((side) => side.library);

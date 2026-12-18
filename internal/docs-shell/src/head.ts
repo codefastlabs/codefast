@@ -3,6 +3,8 @@ import type { SiteId } from "#site-origin";
 
 /**
  * Options for {@link pageHead}.
+ *
+ * @since 0.0.1
  */
 export interface PageHeadOptions {
   readonly description: string;
@@ -18,6 +20,8 @@ export interface PageHeadOptions {
  * @remarks
  * Call it only from leaf routes: a parent's `links` cannot be overridden by a child, so a canonical set higher up would
  * ship twice.
+ *
+ * @since 0.0.1
  */
 export function pageHead(options: PageHeadOptions): {
   links: Array<{ href: string; rel: string }>;

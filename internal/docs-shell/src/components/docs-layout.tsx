@@ -6,6 +6,8 @@ import { PageMain } from "#components/page-main";
 /**
  * The docs frame: from 1024px a full-height sidebar column on ui's Sidebar surface, and the page beside it in the
  * `<main>` landmark.
+ *
+ * @since 0.0.1
  */
 export function DocsLayout({ children }: { readonly children: ReactNode }): JSX.Element {
   return (

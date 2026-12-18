@@ -3,16 +3,24 @@
 /**
  * `measure` checks then times every selected scenario; `check` only checks them; `list` only reports which scenarios
  * the library implements, building none.
+ *
+ * @since 0.0.0
  */
 export type ChildMode = "measure" | "check" | "list";
 
 /**
  * How long a `measure` child samples: `default` for a figure, `quick` for a direction, `profile` long enough for a CPU
  * profile to see the row and little else.
+ *
+ * @since 0.0.0
  */
 export type SamplingProfile = "default" | "quick" | "profile";
 
-/** What the parent asks one child to do, passed as a single argument. */
+/**
+ * What the parent asks one child to do, passed as a single argument.
+ *
+ * @since 0.0.0
+ */
 export interface ChildRequest {
   readonly mode: ChildMode;
   /** Scenario ids to run, or `null` for every one the library implements. */
@@ -22,7 +30,11 @@ export interface ChildRequest {
   readonly sampling: SamplingProfile;
 }
 
-/** The runtime one child measured on. */
+/**
+ * The runtime one child measured on.
+ *
+ * @since 0.0.0
+ */
 export interface Fingerprint {
   readonly node: string;
   readonly v8: string;
@@ -32,19 +44,31 @@ export interface Fingerprint {
   readonly cpuCount: number;
 }
 
-/** One scenario's timing in one child: logical operations per second, per sample. */
+/**
+ * One scenario's timing in one child: logical operations per second, per sample.
+ *
+ * @since 0.0.0
+ */
 export interface ScenarioSamples {
   readonly id: string;
   readonly opsPerSecond: ReadonlyArray<number>;
 }
 
-/** A scenario that threw while building, checking or timing. */
+/**
+ * A scenario that threw while building, checking or timing.
+ *
+ * @since 0.0.0
+ */
 export interface ScenarioFailure {
   readonly id: string;
   readonly message: string;
 }
 
-/** What one child sends back before it exits. */
+/**
+ * What one child sends back before it exits.
+ *
+ * @since 0.0.0
+ */
 export interface ChildResponse {
   /** Every scenario id the library implements, whatever the request selected. */
   readonly implemented: ReadonlyArray<string>;
@@ -57,8 +81,16 @@ export interface ChildResponse {
   readonly redirected: boolean;
 }
 
-/** The argument prefix that carries a `ChildRequest` to the child. */
+/**
+ * The argument prefix that carries a `ChildRequest` to the child.
+ *
+ * @since 0.0.0
+ */
 export const REQUEST_ARGUMENT_PREFIX = "--bench-request=";
 
-/** The global the A/B redirect sets once it has swapped a module in. */
+/**
+ * The global the A/B redirect sets once it has swapped a module in.
+ *
+ * @since 0.0.0
+ */
 export const REDIRECTED_KEY: symbol = Symbol.for("@internal/bench/redirected");

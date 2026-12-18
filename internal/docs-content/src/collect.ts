@@ -23,6 +23,8 @@ import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
+ *
+ * @since 0.0.0
  */
 export const DEMOS_FOLDER = "demos";
 
@@ -33,6 +35,8 @@ const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.tsx?$/;
 
 /**
  * A folder's `meta.json`.
+ *
+ * @since 0.0.0
  */
 export interface FolderMeta {
   /** One line on what the folder holds, shown under its heading on the section's index page. */
@@ -43,6 +47,8 @@ export interface FolderMeta {
 
 /**
  * The `meta.json` beside each folder's pages: its title and the order of its pages and subfolders.
+ *
+ * @since 0.0.0
  */
 export const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
   description: z.string().min(1).optional(),
@@ -52,6 +58,8 @@ export const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
 
 /**
  * One authored page under `docs/`.
+ *
+ * @since 0.0.0
  */
 export interface DocPage {
   /** The demos the page names, so a route can load them with the page and prerender no pending boundary. */
@@ -72,6 +80,8 @@ export interface DocPage {
 
 /**
  * What a site needs to know about its package's docs without compiling a page.
+ *
+ * @since 0.0.0
  */
 export interface DocsCollection {
   readonly demoNames: ReadonlySet<string>;
@@ -81,6 +91,8 @@ export interface DocsCollection {
 
 /**
  * Options for {@link collectDocs}.
+ *
+ * @since 0.0.0
  */
 export interface CollectDocsOptions {
   /** Absolute path of a package's `docs/` folder. */
@@ -94,6 +106,8 @@ export interface CollectDocsOptions {
  *
  * @throws When a page's frontmatter fails its schema, or a folder's `meta.json` is missing, invalid, lists a name with
  *   no page or folder, or leaves a page out.
+ *
+ * @since 0.0.0
  */
 export function collectDocs(options: CollectDocsOptions): DocsCollection {
   const { docsDir } = options;
@@ -209,6 +223,8 @@ function readFolderMeta(docsDir: string, folder: string): FolderMeta {
 
 /**
  * Parses one page's frontmatter and headings, failing with the page's position on invalid frontmatter.
+ *
+ * @since 0.0.0
  */
 export function readPage(
   docsDir: string,

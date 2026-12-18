@@ -12,6 +12,8 @@ type InjectedDemoProps = InjectedTagProps["Demo"];
 
 /**
  * Props for {@link Demo}: the authored props plus the source the compiler adds.
+ *
+ * @since 0.0.1
  */
 export interface DemoProps extends TagProps<"Demo">, InjectedDemoProps {
   readonly children?: ReactNode;
@@ -34,6 +36,8 @@ function Run({ name, ...props }: RunProps): JSX.Element {
  * @remarks
  * Hydrates when it scrolls into view, as `ComponentPreview` does
  * ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
+ *
+ * @since 0.0.1
  */
 export function Demo({ children, code, name, path, regions }: DemoProps): JSX.Element {
   // The compiler adds the whole file's fence first, then one per region in the order of `regions`.

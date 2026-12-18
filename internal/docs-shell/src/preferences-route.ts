@@ -15,6 +15,8 @@ const DAY_MS = 86_400_000;
  * @remarks
  * Safari deletes script-written cookies after seven days without interaction, but keeps cookies a same-origin response
  * set. The route echoes each cookie unchanged after validating it, never invents one and never gates anything on it.
+ *
+ * @since 0.0.1
  */
 export function reissuePreferenceCookies(request: Request): Response {
   const url = new URL(request.url);

@@ -5,6 +5,8 @@ const REGION_END = /^\s*\/\/ #endregion\b/;
 
 /**
  * A source file split into what a page shows: the whole file without its markers, and each named region.
+ *
+ * @since 0.0.0
  */
 export interface SourceRegions {
   /** Each region's code, dedented, in the order its first span opens. */
@@ -21,6 +23,8 @@ export interface SourceRegions {
  * spans; its code is its spans in file order, each dedented, joined by a blank line. Spans may nest.
  *
  * @throws Error when a marker is left unclosed or closes nothing.
+ *
+ * @since 0.0.0
  */
 export function readRegions(source: string): SourceRegions {
   const spans = new Map<string, Array<Array<string>>>();
@@ -78,6 +82,8 @@ export function readRegions(source: string): SourceRegions {
  * The code of one region of `source`.
  *
  * @throws Error naming `file` when the region is not marked.
+ *
+ * @since 0.0.0
  */
 export function regionOf(source: string, region: string, file: string): string {
   const code = readRegions(source).regions.get(region);

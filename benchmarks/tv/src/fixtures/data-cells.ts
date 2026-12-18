@@ -27,6 +27,8 @@ const COLUMN_CLASSES = [
 
 /**
  * A cell keyed by a row's status and a column's alignment and density, with one compound on the status.
+ *
+ * @since 0.11.2
  */
 export const config = {
   base: "border-b border-border px-4 py-2 align-middle text-sm",
@@ -66,6 +68,8 @@ const pick = <Value>(random: () => number, values: ReadonlyArray<Value>): Value 
 /**
  * A long deterministic stream of cell renders, each the row's selection with the column's `className`, drawn from about
  * a thousand distinct ones.
+ *
+ * @since 0.11.2
  */
 export const calls: ReadonlyArray<Readonly<Record<string, string | undefined>>> = (() => {
   const random = createRandom(42);

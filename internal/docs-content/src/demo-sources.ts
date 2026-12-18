@@ -12,6 +12,8 @@ import type { ShownRegion } from "#vocabulary";
 
 /**
  * Options for {@link remarkDemoSources}.
+ *
+ * @since 0.0.0
  */
 export interface DemoSourcesOptions {
   /** Absolute path of the folder that holds `<name>.tsx` and `<name>.ts` demos. */
@@ -26,6 +28,8 @@ export interface DemoSourcesOptions {
  * Reads a demo's source from its file, without its region markers; with `region`, that region alone.
  *
  * @throws Error when the file marks no such region.
+ *
+ * @since 0.0.0
  */
 export function readDemoSource(demosDir: string, name: string, region?: string): string {
   const file = demoFile(demosDir, name);
@@ -36,11 +40,15 @@ export function readDemoSource(demosDir: string, name: string, region?: string):
 
 /**
  * The language demo sources are fenced and highlighted as: the only code a page can show.
+ *
+ * @since 0.0.0
  */
 export const DEMO_SOURCE_LANG = "tsx";
 
 /**
  * Resolves a demo name to its file: the component `<name>.tsx`, or else the module `<name>.ts`.
+ *
+ * @since 0.0.0
  */
 export function demoFile(demosDir: string, name: string): string {
   const component = path.join(demosDir, `${name}.tsx`);
@@ -55,6 +63,8 @@ export function demoFile(demosDir: string, name: string): string {
  *
  * @remarks
  * Runs after the guard, so the shown code is always the file `tsc` checks, never text written into the page.
+ *
+ * @since 0.0.0
  */
 export function remarkDemoSources(options: DemoSourcesOptions) {
   return (tree: Root, file: VFile): void => {

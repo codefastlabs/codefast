@@ -6,13 +6,25 @@ import { digestMismatches } from "#result";
 import { runChildProcess } from "#spawn";
 import type { LibraryConfig, SuiteConfig } from "#suite";
 
-/** The schema version a check document carries; bumped when a reader would misread the new shape. */
+/**
+ * The schema version a check document carries; bumped when a reader would misread the new shape.
+ *
+ * @since 0.0.0
+ */
 export const CHECK_SCHEMA = 1;
 
-/** How one library fared on one row: checked and agreeing, failed or disagreeing, or not implemented. */
+/**
+ * How one library fared on one row: checked and agreeing, failed or disagreeing, or not implemented.
+ *
+ * @since 0.0.0
+ */
 export type Mark = "pass" | "fail" | "absent";
 
-/** One row's marks, and with `--show`, every library's digest of it. */
+/**
+ * One row's marks, and with `--show`, every library's digest of it.
+ *
+ * @since 0.0.0
+ */
 export interface CheckRow {
   readonly id: string;
   readonly marks: Readonly<Record<string, Mark>>;
@@ -20,7 +32,11 @@ export interface CheckRow {
   readonly digests?: Readonly<Record<string, string>> | undefined;
 }
 
-/** What a check found: the document `check --json` prints. */
+/**
+ * What a check found: the document `check --json` prints.
+ *
+ * @since 0.0.0
+ */
 export interface CheckResult {
   readonly schema: typeof CHECK_SCHEMA;
   readonly libraries: ReadonlyArray<string>;
@@ -29,7 +45,11 @@ export interface CheckResult {
   readonly failures: ReadonlyArray<Failure>;
 }
 
-/** Builds a check's rows from every library's response, failures and digest mismatches marked. */
+/**
+ * Builds a check's rows from every library's response, failures and digest mismatches marked.
+ *
+ * @since 0.0.0
+ */
 export function checkRows(
   suite: SuiteConfig,
   invocation: Pick<CheckInvocation, "only" | "show">,
@@ -56,7 +76,11 @@ export function checkRows(
     });
 }
 
-/** Runs every selected row's check on every selected library. */
+/**
+ * Runs every selected row's check on every selected library.
+ *
+ * @since 0.0.0
+ */
 export async function runCheck(
   suite: SuiteConfig,
   invocation: CheckInvocation,
@@ -91,7 +115,11 @@ function indent(text: string): string {
     .join("\n");
 }
 
-/** Renders a check for the terminal: one line per row, a mark per library, then digests and anything wrong. */
+/**
+ * Renders a check for the terminal: one line per row, a mark per library, then digests and anything wrong.
+ *
+ * @since 0.0.0
+ */
 export function renderCheck(result: CheckResult): string {
   const lines = [`scenario · ${result.libraries.join(" · ")}`];
   for (const row of result.rows) {

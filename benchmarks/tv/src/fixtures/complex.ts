@@ -1,5 +1,7 @@
 /**
  * Compound-variant button config and prop selections for the `complex` scenarios.
+ *
+ * @since 0.11.2
  */
 
 export const config = {
@@ -120,6 +122,9 @@ export const config = {
   },
 };
 
+/**
+ * @since 0.11.2
+ */
 export const calls = [
   {},
   { size: "lg", variant: "destructive" },

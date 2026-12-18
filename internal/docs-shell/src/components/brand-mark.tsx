@@ -3,11 +3,15 @@ import type { ComponentProps, JSX } from "react";
 
 /**
  * Props for {@link BrandMark}.
+ *
+ * @since 0.0.1
  */
 export type BrandMarkProps = ComponentProps<"svg">;
 
 /**
  * The four-square Codefast mark; its lead square takes the brand color in each color scheme.
+ *
+ * @since 0.0.1
  */
 export function BrandMark({ className, ...props }: BrandMarkProps): JSX.Element {
   return (

@@ -20,6 +20,8 @@ import { useSite } from "#site-context";
  * @remarks
  * The route loader has already awaited the page chunk, so `use()` reads it without suspending and the prerendered HTML
  * holds every export. The page has no Markdown twin, so it carries no "Copy page" actions.
+ *
+ * @since 0.0.1
  */
 export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
   const { config } = useSite();

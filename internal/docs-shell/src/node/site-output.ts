@@ -15,6 +15,8 @@ import { resolveSiteOrigin } from "#site-origin";
 
 /**
  * Options for {@link writeSiteOutput}.
+ *
+ * @since 0.0.1
  */
 export interface SiteOutputOptions {
   /** The site's authored docs folder. */
@@ -33,6 +35,8 @@ export interface SiteOutputOptions {
 
 /**
  * What {@link writeSiteOutput} wrote.
+ *
+ * @since 0.0.1
  */
 export interface SiteOutputReport {
   readonly markdownFiles: number;
@@ -46,6 +50,8 @@ function escapeXml(value: string): string {
 /**
  * Writes beside the prerendered pages what Start cannot: `.md` twins, `llms.txt`, the sitemap, `robots.txt` and the
  * Pagefind index, which reads the pages' HTML.
+ *
+ * @since 0.0.1
  */
 export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteOutputReport> {
   const { docsDir, outputDir } = options;
@@ -123,6 +129,8 @@ async function writeSearchIndex(outputDir: string): Promise<number> {
 
 /**
  * Options for {@link docsSiteOutput}.
+ *
+ * @since 0.0.1
  */
 export interface DocsSiteOutputOptions {
   readonly docsDir: string;
@@ -145,6 +153,8 @@ export interface DocsSiteOutputOptions {
  * - The folder is the client environment's `build.outDir`, the one Start writes pages to and Nitro's preset chose, so it
  *   follows the preset instead of naming `.vercel/output/static`.
  * - The origin is {@link resolveSiteOrigin} over Vite's env, the same value the pages' links between sites use.
+ *
+ * @since 0.0.1
  */
 export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
   return {

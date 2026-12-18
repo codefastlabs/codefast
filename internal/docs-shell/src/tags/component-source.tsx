@@ -8,6 +8,8 @@ type InjectedComponentSourceProps = InjectedTagProps["ComponentSource"];
 
 /**
  * Props for {@link ComponentSource}: the authored props plus the source the compiler adds.
+ *
+ * @since 0.0.1
  */
 export interface ComponentSourceProps extends TagProps<"ComponentSource">, InjectedComponentSourceProps {
   readonly children?: ReactNode;
@@ -16,6 +18,8 @@ export interface ComponentSourceProps extends TagProps<"ComponentSource">, Injec
 /**
  * A demo's whole file, highlighted at build time and headed by its path in the repository; with `region`, that region
  * under the file's name, captioned with where it comes from.
+ *
+ * @since 0.0.1
  */
 export function ComponentSource({ children, code, path, region, title }: ComponentSourceProps): JSX.Element {
   if (region === undefined) {

@@ -47,6 +47,8 @@ export function isAppearance(value: unknown): value is Appearance {
  * - `colorScheme` - Color scheme actually applied (automatic resolved to light/dark)
  * - `setAppearance` - Async function to update the preference (triggers optimistic update)
  * - `isPending` - True while an appearance change is being persisted
+ *
+ * @since 0.13.0
  */
 export type AppearanceState = {
   readonly isPending: boolean;

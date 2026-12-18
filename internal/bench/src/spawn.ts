@@ -6,7 +6,11 @@ import type { ChildRequest, ChildResponse } from "#protocol";
 import { REQUEST_ARGUMENT_PREFIX } from "#protocol";
 import type { LibraryConfig } from "#suite";
 
-/** Extra process settings a caller layers over a library's own, as `ab` does for its base side. */
+/**
+ * Extra process settings a caller layers over a library's own, as `ab` does for its base side.
+ *
+ * @since 0.0.0
+ */
 export interface SpawnOverrides {
   readonly execArgv?: ReadonlyArray<string> | undefined;
   /** Arguments after the request. */
@@ -20,6 +24,8 @@ export interface SpawnOverrides {
  * through, so a scenario's own logging stays visible.
  *
  * @throws Error when the child exits without responding.
+ *
+ * @since 0.0.0
  */
 export function runChildProcess(
   suiteDirectory: string,
