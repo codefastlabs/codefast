@@ -2,6 +2,8 @@ import type { ComponentProps, JSX } from "react";
 
 /**
  * GitHub's mark, which `lucide-react` no longer ships.
+ *
+ * @since 0.0.1
  */
 export function GithubIcon(props: ComponentProps<"svg">): JSX.Element {
   return (

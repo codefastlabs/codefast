@@ -15,11 +15,15 @@ import type { ExampleFile } from "#vocabulary";
 
 /**
  * The language example sources are fenced and highlighted as.
+ *
+ * @since 0.0.0
  */
 export const EXAMPLE_SOURCE_LANG = "ts";
 
 /**
  * Options for {@link remarkExampleSources}.
+ *
+ * @since 0.0.0
  */
 export interface ExampleSourcesOptions {
   /** Path shown paths are made relative to, usually the repository root. */
@@ -32,6 +36,8 @@ export interface ExampleSourcesOptions {
 
 /**
  * An example as a page shows it: its code files (the entry whole or one region of it) and the output captured beside it.
+ *
+ * @since 0.0.0
  */
 export interface ShownExample {
   /** The entry first, then the example's other code files. */
@@ -49,6 +55,8 @@ export interface ShownExample {
  * `// #region <name>` and `// #endregion` markers, and every other file is shown whole.
  *
  * @throws Error when the example, its captured output or the region is missing.
+ *
+ * @since 0.0.0
  */
 export function readExample(examplesDir: string, name: string, displayRoot: string, region?: string): ShownExample {
   const captured = readCapturedExample(examplesDir, name, displayRoot);
@@ -73,6 +81,8 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
 /**
  * Whether the page in `pageFile` quotes example `name` rather than presenting it: an example is presented, run and
  * captured, only on its own page, the `.mdx` file named after its folder.
+ *
+ * @since 0.0.0
  */
 export function quotesExample(pageFile: string, name: string): boolean {
   return path.basename(pageFile, ".mdx") !== name;
@@ -84,6 +94,8 @@ export function quotesExample(pageFile: string, name: string): boolean {
  *
  * @remarks
  * Runs after the guard, so the shown code is always the checked files and the output always the committed capture.
+ *
+ * @since 0.0.0
  */
 export function remarkExampleSources(options: ExampleSourcesOptions) {
   return (tree: Root, file: VFile): void => {

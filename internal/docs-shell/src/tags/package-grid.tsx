@@ -144,6 +144,9 @@ function PackageGridBody(): JSX.Element {
   );
 }
 
+/**
+ * @since 0.0.1
+ */
 export const PackageGrid: (() => JSX.Element) & SectionParts = Object.assign(PackageGridBody, {
   headerEnd: PackageFilter,
 });

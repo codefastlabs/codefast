@@ -9,14 +9,22 @@ import { buildRunResult } from "#result";
 import { runChildProcess } from "#spawn";
 import type { LibraryConfig, SuiteConfig } from "#suite";
 
-/** What a bench run produced. */
+/**
+ * What a bench run produced.
+ *
+ * @since 0.0.0
+ */
 export interface BenchOutcome {
   readonly result: RunResult;
   /** Where the run file was written. */
   readonly runFile: string;
 }
 
-/** Times `libraries` over the rounds the invocation asks for and writes the run file. */
+/**
+ * Times `libraries` over the rounds the invocation asks for and writes the run file.
+ *
+ * @since 0.0.0
+ */
 export async function runBench(
   suite: SuiteConfig,
   invocation: BenchInvocation,

@@ -25,6 +25,8 @@ function serverSnapshot(): undefined {
 
 /**
  * Sets the picked palette, or clears it with `undefined` when the page that picked it leaves.
+ *
+ * @since 0.0.1
  */
 export function pickPalette(id: string | undefined): void {
   if (picked === id) {
@@ -40,6 +42,8 @@ export function pickPalette(id: string | undefined): void {
 
 /**
  * The palette a reader picked on this page, or `undefined` before a pick.
+ *
+ * @since 0.0.1
  */
 export function usePickedPalette(): string | undefined {
   return useSyncExternalStore(subscribe, snapshot, serverSnapshot);

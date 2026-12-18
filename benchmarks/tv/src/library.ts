@@ -1,9 +1,17 @@
 /** The surface every library offers the suite, and the adapter for a `tailwind-variants`-shaped API. */
 
-/** A selection of variants, possibly with the caller's `className`. */
+/**
+ * A selection of variants, possibly with the caller's `className`.
+ *
+ * @since 0.11.2
+ */
 export type Props = Readonly<Record<string, unknown>>;
 
-/** A flat resolver: one class string per call. */
+/**
+ * A flat resolver: one class string per call.
+ *
+ * @since 0.11.2
+ */
 export type FlatResolver = (props: Props) => string;
 
 /** A slot resolver: per call, one function per slot. */
@@ -12,6 +20,8 @@ type SlotsResolver = (props: Props) => Readonly<Record<string, (props?: Props) =
 /**
  * One library as the scenarios drive it. A library that cannot express a workload leaves its method out, and every
  * scenario needing it reads `—` for that library.
+ *
+ * @since 0.11.2
  */
 export interface VariantLibrary {
   readonly flat: (config: object, merge: boolean) => FlatResolver;
@@ -30,6 +40,8 @@ type TvFunction = (config: object, options?: { readonly twMerge: boolean }) => u
  *
  * @remarks A library's own generics are widened to these shapes at its entry wherever they do not already fit, so one
  * fixture fits every library.
+ *
+ * @since 0.11.2
  */
 export interface TvApi {
   readonly tv: TvFunction;
@@ -37,7 +49,11 @@ export interface TvApi {
   readonly createTv: (options: { readonly twMerge: boolean }) => TvFunction;
 }
 
-/** A {@link VariantLibrary} over a `tailwind-variants`-shaped API: `@codefast/tv` and upstream alike. */
+/**
+ * A {@link VariantLibrary} over a `tailwind-variants`-shaped API: `@codefast/tv` and upstream alike.
+ *
+ * @since 0.11.2
+ */
 export function tvLibrary({ tv, createTv }: TvApi): VariantLibrary {
   const resolver = <Resolver>(config: object, merge: boolean): Resolver => tv(config, { twMerge: merge }) as Resolver;
   return {

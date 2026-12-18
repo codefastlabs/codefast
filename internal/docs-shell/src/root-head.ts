@@ -3,6 +3,8 @@ import type { SiteId } from "#site-origin";
 
 /**
  * Options for {@link rootHead}.
+ *
+ * @since 0.0.1
  */
 export interface RootHeadOptions {
   /** Whether the root renders the 404: a path that matched no page, which no leaf `head()` runs for. */
@@ -14,6 +16,8 @@ export interface RootHeadOptions {
 /**
  * What a root route's `head()` returns: charset, viewport, the stylesheet, icons and the default or 404 title. Page
  * titles and canonicals come from leaf routes through `pageHead`.
+ *
+ * @since 0.0.1
  */
 export function rootHead(options: RootHeadOptions): {
   links: Array<Record<string, string>>;

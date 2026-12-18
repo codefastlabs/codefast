@@ -3,10 +3,16 @@
 /**
  * How long one node's value lives: a value bound as is, one per container tree, one per child container, or a new
  * one on every resolve.
+ *
+ * @since 0.11.4
  */
 export type Lifetime = "constant" | "singleton" | "scoped" | "transient";
 
-/** One service of a graph. */
+/**
+ * One service of a graph.
+ *
+ * @since 0.11.4
+ */
 export interface Node {
   readonly id: string;
   readonly lifetime: Lifetime;
@@ -29,24 +35,44 @@ export interface Node {
   readonly parent?: string | undefined;
 }
 
-/** A graph in registration order: every node's dependencies come before it. */
+/**
+ * A graph in registration order: every node's dependencies come before it.
+ *
+ * @since 0.11.4
+ */
 export type Graph = ReadonlyArray<Node>;
 
-/** What every library builds for a node: its id and the instances it was handed, as a class or a factory keeps them. */
+/**
+ * What every library builds for a node: its id and the instances it was handed, as a class or a factory keeps them.
+ *
+ * @since 0.11.4
+ */
 export interface Instance {
   readonly id: string;
   readonly deps: ReadonlyArray<Instance>;
 }
 
-/** The value a factory returns for a node. */
+/**
+ * The value a factory returns for a node.
+ *
+ * @since 0.11.4
+ */
 export function instance(id: string, deps: ReadonlyArray<Instance>): Instance {
   return { id, deps };
 }
 
-/** A node's class, as an application writes it with no container in view: it keeps its constructor arguments. */
+/**
+ * A node's class, as an application writes it with no container in view: it keeps its constructor arguments.
+ *
+ * @since 0.11.4
+ */
 export type InstanceClass = new (...deps: Array<Instance>) => Instance;
 
-/** Creates the plain class of one node, for a library to wire with its own decorators or registration. */
+/**
+ * Creates the plain class of one node, for a library to wire with its own decorators or registration.
+ *
+ * @since 0.11.4
+ */
 export function instanceClass(id: string): InstanceClass {
   return class GraphNode implements Instance {
     readonly id = id;
@@ -62,6 +88,8 @@ export function instanceClass(id: string): InstanceClass {
  *
  * @remarks The numbering spans one call's output, so a singleton or scoped instance shared inside it reads `#n` where
  * a transient one is written out again; that is how a digest tells lifetimes apart, not only shapes.
+ *
+ * @since 0.11.4
  */
 export function instancesDigest(instances: ReadonlyArray<Instance>): string {
   const seen = new Map<Instance, number>();
@@ -76,7 +104,11 @@ export function instancesDigest(instances: ReadonlyArray<Instance>): string {
   return instances.map(write).join("\n");
 }
 
-/** Every instance `instances` holds, their dependencies included. */
+/**
+ * Every instance `instances` holds, their dependencies included.
+ *
+ * @since 0.11.4
+ */
 export function everyInstance(instances: ReadonlyArray<Instance>): Set<Instance> {
   const seen = new Set<Instance>();
   const visit = (node: Instance): void => {
@@ -89,7 +121,11 @@ export function everyInstance(instances: ReadonlyArray<Instance>): Set<Instance>
   return seen;
 }
 
-/** The ids of instances torn down, sorted: libraries tear down in different orders, and the order is not the work. */
+/**
+ * The ids of instances torn down, sorted: libraries tear down in different orders, and the order is not the work.
+ *
+ * @since 0.11.4
+ */
 export function teardownDigest(instances: ReadonlyArray<Instance>): string {
   return instances
     .map((node) => node.id)
@@ -100,6 +136,8 @@ export function teardownDigest(instances: ReadonlyArray<Instance>): string {
 /**
  * Resolves graphs the way a container should, one cache per lifetime, so a row's expected output comes from its graph
  * rather than from whichever library runs first.
+ *
+ * @since 0.11.4
  */
 export class GraphModel {
   readonly #nodes = new Map<string, Node>();

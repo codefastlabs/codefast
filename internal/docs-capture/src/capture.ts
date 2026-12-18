@@ -3,6 +3,8 @@ import path from "node:path";
 
 /**
  * One file a capture target writes, with its path from the repository root.
+ *
+ * @since 0.0.0
  */
 export interface CapturedFile {
   readonly content: string;
@@ -11,6 +13,8 @@ export interface CapturedFile {
 
 /**
  * What a target is given when it runs.
+ *
+ * @since 0.0.0
  */
 export interface CaptureContext {
   /** Absolute path of the repository root; every target path is relative to it. */
@@ -20,6 +24,8 @@ export interface CaptureContext {
 /**
  * A generator whose output is committed: Node examples today, the cli command reference and the typescript-config
  * preset reference later.
+ *
+ * @since 0.0.0
  */
 export interface CaptureTarget {
   /** The name `docs-capture <name>` selects it by. */
@@ -32,11 +38,15 @@ export interface CaptureTarget {
 
 /**
  * Why a file failed `--check`.
+ *
+ * @since 0.0.0
  */
 export type CaptureProblemKind = "missing" | "nondeterministic" | "orphaned" | "stale";
 
 /**
  * A file that failed `--check`, or that a write refused to write.
+ *
+ * @since 0.0.0
  */
 export interface CaptureProblem {
   readonly kind: CaptureProblemKind;
@@ -46,6 +56,8 @@ export interface CaptureProblem {
 
 /**
  * What a capture run did or found.
+ *
+ * @since 0.0.0
  */
 export interface CaptureReport {
   /** Files that match a fresh run. */
@@ -57,6 +69,8 @@ export interface CaptureReport {
 
 /**
  * Options for {@link runCapture}.
+ *
+ * @since 0.0.0
  */
 export interface RunCaptureOptions {
   /** Reports drift instead of writing. */
@@ -72,6 +86,8 @@ export interface RunCaptureOptions {
  * @remarks
  * Output that differs between two runs is never written: the fix belongs in the source that printed it, never in a
  * normalizer here.
+ *
+ * @since 0.0.0
  */
 export async function runCapture(options: RunCaptureOptions): Promise<CaptureReport> {
   const context: CaptureContext = { repoRoot: options.repoRoot };
@@ -133,6 +149,8 @@ const PROBLEM_TEXT: Readonly<Record<CaptureProblemKind, string>> = {
 
 /**
  * One line per problem, for the terminal.
+ *
+ * @since 0.0.0
  */
 export function describeProblems(problems: ReadonlyArray<CaptureProblem>): string {
   return problems.map((problem) => `${problem.path}: ${PROBLEM_TEXT[problem.kind]} (${problem.target})`).join("\n");

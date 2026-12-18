@@ -6,6 +6,8 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 
 /**
  * Props for {@link Promo}.
+ *
+ * @since 0.0.1
  */
 export interface PromoProps extends TagProps<"Promo"> {
   readonly children?: ReactNode;
@@ -14,6 +16,8 @@ export interface PromoProps extends TagProps<"Promo"> {
 /**
  * A card for something of Codefast Labs' that lives on its own site: what it is, a link there, and, when the page gives
  * one, a sample of what it types beside the result.
+ *
+ * @since 0.0.1
  */
 export function Promo({ children, eyebrow, href, label, lang, result, sample, title }: PromoProps): JSX.Element {
   const id = "promo-title";

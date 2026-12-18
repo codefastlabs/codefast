@@ -3,17 +3,29 @@ import type { ChildResponse, Fingerprint } from "#protocol";
 import type { Scenario } from "#scenario";
 import { geomean, median, spread } from "#stats";
 
-/** The schema version a run file carries; bumped when a reader would misread the new shape. */
+/**
+ * The schema version a run file carries; bumped when a reader would misread the new shape.
+ *
+ * @since 0.0.0
+ */
 export const RESULT_SCHEMA = 1;
 
-/** A library in the run. */
+/**
+ * A library in the run.
+ *
+ * @since 0.0.0
+ */
 export interface LibraryEntry {
   readonly name: string;
   readonly version: string;
   readonly role: "subject" | "competitor";
 }
 
-/** One library's figure for one scenario. */
+/**
+ * One library's figure for one scenario.
+ *
+ * @since 0.0.0
+ */
 export interface Cell {
   /** The median over rounds of each round's median sample, in logical operations per second. */
   readonly opsPerSecond: number;
@@ -21,7 +33,11 @@ export interface Cell {
   readonly spread: number;
 }
 
-/** One scenario with every library's cell; `null` where a library has no figure. */
+/**
+ * One scenario with every library's cell; `null` where a library has no figure.
+ *
+ * @since 0.0.0
+ */
 export interface ScenarioRow {
   readonly id: string;
   readonly group: string;
@@ -30,16 +46,28 @@ export interface ScenarioRow {
   readonly cells: Readonly<Record<string, Cell | null>>;
 }
 
-/** A spread above this, on either side of a ratio, marks the ratio as a direction rather than a figure. */
+/**
+ * A spread above this, on either side of a ratio, marks the ratio as a direction rather than a figure.
+ *
+ * @since 0.0.0
+ */
 export const NOISY_SPREAD = 0.2;
 
-/** Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it. */
+/**
+ * Whether a cell measured over `rounds` rounds spread past {@link NOISY_SPREAD}, judged as the tables print it.
+ *
+ * @since 0.0.0
+ */
 export function isNoisyCell(rounds: number, spread: number): boolean {
   // Judge the spread as the table prints it, so a cell reading ±20% never carries the mark.
   return rounds >= 2 && Math.round(spread * 100) > Math.round(NOISY_SPREAD * 100);
 }
 
-/** A row where the subject is slower than one competitor. */
+/**
+ * A row where the subject is slower than one competitor.
+ *
+ * @since 0.0.0
+ */
 export interface BehindRow {
   readonly id: string;
   /** Subject throughput over the competitor's, below 1. */
@@ -48,7 +76,11 @@ export interface BehindRow {
   readonly noisy: boolean;
 }
 
-/** The subject against one competitor, over the scenarios both have a figure for. */
+/**
+ * The subject against one competitor, over the scenarios both have a figure for.
+ *
+ * @since 0.0.0
+ */
 export interface CompetitorSummary {
   readonly library: string;
   readonly compared: number;
@@ -62,14 +94,22 @@ export interface CompetitorSummary {
   readonly medianRatio: number | null;
 }
 
-/** A scenario that failed in one library. */
+/**
+ * A scenario that failed in one library.
+ *
+ * @since 0.0.0
+ */
 export interface Failure {
   readonly library: string;
   readonly id: string;
   readonly message: string;
 }
 
-/** Everything a run produced. */
+/**
+ * Everything a run produced.
+ *
+ * @since 0.0.0
+ */
 export interface RunResult {
   readonly schema: typeof RESULT_SCHEMA;
   readonly title: string;
@@ -84,7 +124,11 @@ export interface RunResult {
   readonly failures: ReadonlyArray<Failure>;
 }
 
-/** What `buildRunResult` reduces. */
+/**
+ * What `buildRunResult` reduces.
+ *
+ * @since 0.0.0
+ */
 export interface RunInput {
   readonly title: string;
   readonly createdAt: string;
@@ -132,6 +176,8 @@ function summarize(
  *
  * @param libraries - Library names, subject first.
  * @param responses - One response per library, in the same order; `undefined` where a library has none.
+ *
+ * @since 0.0.0
  */
 export function digestMismatches(
   libraries: ReadonlyArray<string>,
@@ -160,6 +206,8 @@ export function digestMismatches(
  * Reduces every round's responses to one result.
  *
  * @throws Error when the subject has no response.
+ *
+ * @since 0.0.0
  */
 export function buildRunResult(input: RunInput): RunResult {
   const [subject, ...competitors] = input.libraries;
@@ -247,7 +295,11 @@ export function buildRunResult(input: RunInput): RunResult {
   };
 }
 
-/** Subject throughput over a competitor's on one row, or `null` when either has no figure. */
+/**
+ * Subject throughput over a competitor's on one row, or `null` when either has no figure.
+ *
+ * @since 0.0.0
+ */
 export function ratioOf(row: ScenarioRow, subject: string, competitor: string): number | null {
   const mine = row.cells[subject];
   const theirs = row.cells[competitor];

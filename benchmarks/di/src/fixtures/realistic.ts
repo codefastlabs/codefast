@@ -4,6 +4,9 @@
  */
 import type { Graph } from "#graph";
 
+/**
+ * @since 0.11.4
+ */
 export const graph: Graph = [
   { id: "Logger", lifetime: "singleton", deps: [] },
   { id: "Config", lifetime: "singleton", deps: [] },
@@ -17,4 +20,7 @@ export const graph: Graph = [
   { id: "ApiController", lifetime: "transient", deps: ["OrderService", "UserService", "Logger"] },
 ];
 
+/**
+ * @since 0.11.4
+ */
 export const root = "ApiController";

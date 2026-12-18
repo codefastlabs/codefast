@@ -21,6 +21,8 @@ import { useSite } from "#site-context";
 
 /**
  * How many cards a category shows before "Show all".
+ *
+ * @since 0.0.1
  */
 export const GALLERY_FIRST_CARDS = 6;
 
@@ -31,6 +33,8 @@ const ALL = "All";
 
 /**
  * One gallery entry: a component page of the API outline and the category it sits in.
+ *
+ * @since 0.0.1
  */
 export interface GalleryEntry extends ApiPageSummary {
   readonly category: string;
@@ -38,6 +42,8 @@ export interface GalleryEntry extends ApiPageSummary {
 
 /**
  * One choice of the category rail: its name, its page under {@link COMPONENTS_PATH} and how many components it holds.
+ *
+ * @since 0.0.1
  */
 export interface GalleryCategory {
   readonly count: number;
@@ -47,6 +53,8 @@ export interface GalleryCategory {
 
 /**
  * The gallery's categories, `All` first, and its entries A to Z, from the API outline's component categories.
+ *
+ * @since 0.0.1
  */
 export function galleryModel(
   categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiPageSummary>; readonly title: string }>,
@@ -71,6 +79,8 @@ export function galleryModel(
 
 /**
  * The gallery category whose page is `/components/<id>`, or `undefined` for an id the outline has no category for.
+ *
+ * @since 0.0.1
  */
 export function galleryCategory(id: string): GalleryCategory | undefined {
   return apiIndex === null
@@ -80,6 +90,8 @@ export function galleryCategory(id: string): GalleryCategory | undefined {
 
 /**
  * Whether an entry matches the filter: its title, its description or one of its exports, case ignored.
+ *
+ * @since 0.0.1
  */
 export function matchesEntry(entry: GalleryEntry, query: string): boolean {
   const needle = query.trim().toLowerCase();
@@ -221,6 +233,8 @@ function ComponentCard({
 
 /**
  * Props for {@link ComponentGallery}.
+ *
+ * @since 0.0.1
  */
 export interface ComponentGalleryProps {
   /** The category's id under {@link COMPONENTS_PATH}; every component without one. */
@@ -234,6 +248,8 @@ export interface ComponentGalleryProps {
  * @remarks
  * Categories, counts and descriptions come from `docs/api.json`, so the gallery cannot drift from the reference. A
  * category shows its first {@link GALLERY_FIRST_CARDS} cards, then "Show all"; a filter shows every match.
+ *
+ * @since 0.0.1
  */
 export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Element | null {
   const { config } = useSite();

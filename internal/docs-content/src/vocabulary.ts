@@ -2,11 +2,15 @@ import * as z from "zod";
 
 /**
  * A demo's name: the basename of its file under `docs/demos/`, in kebab-case.
+ *
+ * @since 0.0.0
  */
 export const demoName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a kebab-case demo file name");
 
 /**
  * An example's name: its folder under the package's `examples/`, numbered and in kebab-case.
+ *
+ * @since 0.0.0
  */
 export const exampleName: z.ZodString = z
   .string()
@@ -37,6 +41,8 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
  * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
  * the demo file its `source` names.
+ *
+ * @since 0.0.0
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
@@ -86,11 +92,15 @@ export interface TagPropsMap {
 
 /**
  * The name of a tag in the vocabulary.
+ *
+ * @since 0.0.0
  */
 export type TagName = keyof TagPropsMap;
 
 /**
  * The props of a tag as a page writes them.
+ *
+ * @since 0.0.0
  */
 export type TagProps<Name extends TagName> = TagPropsMap[Name];
 
@@ -100,11 +110,15 @@ export type TagProps<Name extends TagName> = TagPropsMap[Name];
  * - `none`: the tag is self-closing.
  * - `markdown`: prose, lists, code fences and the other tags the vocabulary allows.
  * - an array: only those tags, one per block line.
+ *
+ * @since 0.0.0
  */
 export type TagChildren = "markdown" | "none" | ReadonlyArray<TagName>;
 
 /**
  * One entry of the vocabulary: the props a page may write and what the tag may contain.
+ *
+ * @since 0.0.0
  */
 export interface TagDefinition<Props> {
   readonly children: TagChildren;
@@ -115,6 +129,8 @@ export interface TagDefinition<Props> {
 
 /**
  * The one tag vocabulary every docs page is written in; the guard rejects anything else.
+ *
+ * @since 0.0.0
  */
 export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap[Name]> } = {
   Action: {
@@ -262,6 +278,8 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
 
 /**
  * One region of a demo file as a page shows it.
+ *
+ * @since 0.0.0
  */
 export interface ShownRegion {
   readonly code: string;
@@ -270,6 +288,8 @@ export interface ShownRegion {
 
 /**
  * One file of an example's code as a page shows it.
+ *
+ * @since 0.0.0
  */
 export interface ExampleFile {
   readonly code: string;
@@ -279,6 +299,8 @@ export interface ExampleFile {
 
 /**
  * Props the compiler adds to a tag at build time; a page never writes them.
+ *
+ * @since 0.0.0
  */
 export interface InjectedTagProps {
   ComponentPreview: { code: string };
@@ -303,17 +325,23 @@ export interface InjectedTagProps {
 
 /**
  * The tags whose `name` prop must match a file under `docs/demos/`.
+ *
+ * @since 0.0.0
  */
 export const DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "ComponentSource", "Demo", "Specimen"];
 
 /**
  * The tags that render their demo as a component, so a route loads its module with the page; `ComponentSource` only
  * shows a file's code.
+ *
+ * @since 0.0.0
  */
 export const RENDERED_DEMO_TAGS: ReadonlyArray<TagName> = ["ComponentPreview", "Demo", "Specimen"];
 
 /**
  * Narrows a JSX element name to a tag of the vocabulary.
+ *
+ * @since 0.0.0
  */
 export function isTagName(name: string | null | undefined): name is TagName {
   return name !== null && name !== undefined && Object.hasOwn(vocabulary, name);

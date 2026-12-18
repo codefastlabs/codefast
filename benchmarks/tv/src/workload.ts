@@ -3,7 +3,11 @@ import type { Builder } from "@internal/bench/scenario";
 
 import type { FlatResolver, Props, VariantLibrary } from "#library";
 
-/** A slot render: the selection, the `className` each slot is called with, and variants a slot overrides for itself. */
+/**
+ * A slot render: the selection, the `className` each slot is called with, and variants a slot overrides for itself.
+ *
+ * @since 0.11.2
+ */
 export interface SlotCall {
   readonly props: Props;
   readonly classes?: Readonly<Record<string, string>> | undefined;
@@ -21,7 +25,11 @@ type Render =
 
 const PASS: Render = { mode: "pass" };
 
-/** What one scenario renders; one timed call renders one pass of it and returns every class string produced. */
+/**
+ * What one scenario renders; one timed call renders one pass of it and returns every class string produced.
+ *
+ * @since 0.11.2
+ */
 export type Workload =
   | {
       readonly kind: "flat";
@@ -89,6 +97,8 @@ function rendered<Resolver, Call>(
  * Returns the builder that times `workload` on `library`, or `undefined` when the library cannot express it.
  *
  * @remarks Every call gets a fresh props object, as a component does on every render.
+ *
+ * @since 0.11.2
  */
 export function builderFor(
   library: VariantLibrary,
@@ -156,6 +166,8 @@ export function builderFor(
  *
  * @remarks Sorting keeps the digest to what a class list means; the order of non-conflicting classes is not part of
  * it, and every conflict was already resolved by the merge the row asked for.
+ *
+ * @since 0.11.2
  */
 export function classDigest(output: ReadonlyArray<string>): string {
   return output

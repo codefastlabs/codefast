@@ -4,6 +4,8 @@ import { createContext } from "react";
 
 /**
  * Props for {@link FeatureGrid}.
+ *
+ * @since 0.0.1
  */
 export interface FeatureGridProps extends TagProps<"FeatureGrid"> {
   readonly children?: ReactNode;
@@ -11,11 +13,15 @@ export interface FeatureGridProps extends TagProps<"FeatureGrid"> {
 
 /**
  * How a grid lays out its features.
+ *
+ * @since 0.0.1
  */
 export type FeatureGridVariant = NonNullable<TagProps<"FeatureGrid">["variant"]>;
 
 /**
  * The variant of the grid a `Feature` sits in.
+ *
+ * @since 0.0.1
  */
 export const FeatureGridVariantContext: Context<FeatureGridVariant> = createContext<FeatureGridVariant>("cards");
 
@@ -23,6 +29,8 @@ export const FeatureGridVariantContext: Context<FeatureGridVariant> = createCont
  * A grid of features: link or feature cards, as many 320px-wide columns as fit, or two to a row as `pairs` for an
  * even set such as problems and their fixes, or as a `list` a description list of terms, as many 280px-wide columns
  * as fit.
+ *
+ * @since 0.0.1
  */
 export function FeatureGrid({ children, variant = "cards" }: FeatureGridProps): JSX.Element {
   return (

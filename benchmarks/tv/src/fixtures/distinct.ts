@@ -5,7 +5,11 @@
 
 import type { Props } from "#library";
 
-/** The selections a `miss` row walks through; more than any per-selection or merge cache in the suite holds. */
+/**
+ * The selections a `miss` row walks through; more than any per-selection or merge cache in the suite holds.
+ *
+ * @since 0.11.2
+ */
 export const MISS_STREAM_LENGTH = 20_000;
 
 /** A small seeded generator, so every library walks the same stream in the same order. */
@@ -22,6 +26,8 @@ function random(seed: number): () => number {
  * text, in a seeded order.
  *
  * @throws Error when the variants cannot produce `count` distinct selections.
+ *
+ * @since 0.11.2
  */
 export function distinctSelections(config: { readonly variants: object }, count: number, seed = 1): Array<Props> {
   // One value per distinct class text on each axis, so distinct selections are distinct class strings.

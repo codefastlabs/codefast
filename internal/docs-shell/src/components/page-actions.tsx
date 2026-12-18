@@ -30,6 +30,8 @@ async function pageMarkdown(slug: string): Promise<string> {
 
 /**
  * The links an assistant opens with this page's Markdown twin as its first message.
+ *
+ * @since 0.0.1
  */
 export function assistantUrls(markdownUrl: string): { readonly chatgpt: string; readonly claude: string } {
   const prompt = encodeURIComponent(`Read ${markdownUrl} so I can ask questions about it.`);
@@ -44,6 +46,8 @@ const HINT_CLASS = "ms-auto font-mono text-xs text-muted-foreground";
 
 /**
  * A split button: copy the page as Markdown, and a menu with its `.md` twin, two assistants and the site's `llms.txt`.
+ *
+ * @since 0.0.1
  */
 export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
   const { config } = useSite();

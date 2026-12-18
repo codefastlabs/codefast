@@ -34,6 +34,8 @@ const parser = createParser();
 
 /**
  * A comment with nothing in it, for a declaration that has none.
+ *
+ * @since 0.0.0
  */
 export const EMPTY_COMMENT: ApiComment = { examples: [], params: [], see: [], summary: [], throws: [] };
 
@@ -41,6 +43,8 @@ export const EMPTY_COMMENT: ApiComment = { examples: [], params: [], see: [], su
  * Finds the last `/** … *\/` comment in the trivia before a declaration.
  *
  * @param leadingTrivia - The text between the previous token and the declaration.
+ *
+ * @since 0.0.0
  */
 export function lastDocComment(leadingTrivia: string): string | undefined {
   const start = leadingTrivia.lastIndexOf("/**");
@@ -56,6 +60,8 @@ export function lastDocComment(leadingTrivia: string): string | undefined {
 
 /**
  * Parses one documentation comment, including its `/**` and `*\/` delimiters.
+ *
+ * @since 0.0.0
  */
 export function parseComment(text: string | undefined): ApiComment {
   if (text === undefined) {
@@ -84,6 +90,8 @@ export function parseComment(text: string | undefined): ApiComment {
 
 /**
  * The text of blocks with markup dropped, for a description that is shown as a plain string.
+ *
+ * @since 0.0.0
  */
 export function plainText(blocks: ReadonlyArray<ApiBlock>): string {
   return blocks

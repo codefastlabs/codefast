@@ -21,6 +21,8 @@ const LINK_CLASS =
 /**
  * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
  * appearance, GitHub and Privacy choices.
+ *
+ * @since 0.0.1
  */
 export function MobileMenu(): JSX.Element {
   const { config } = useSite();

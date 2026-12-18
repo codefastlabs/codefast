@@ -1,5 +1,21 @@
 # @codefast/ui
 
+## 0.16.2
+
+### Patch Changes
+
+- [#1391](https://github.com/codefastlabs/codefast/pull/1391) Every `Select` part now has a doc comment, so editor hovers and the API reference describe what each part does.
+
+- [#1364](https://github.com/codefastlabs/codefast/pull/1364) A `ToggleGroup` with `type="single"` now behaves as the radio group it announces: an arrow key, Home, End, PageUp or
+  PageDown that moves focus also checks the item it lands on and calls `onValueChange`, and only the checked item is a tab
+  stop, from the first render on. `type="multiple"` keeps moving focus only.
+
+- [#1363](https://github.com/codefastlabs/codefast/pull/1363) `Toggle` and `ToggleGroupItem` hover at half the muted background, lighter than the pressed or checked state, so a
+  hovered item no longer reads as a second selection.
+- Updated dependencies:
+  - @codefast/theme@0.13.0
+  - @codefast/tv@0.12.0
+
 ## 0.16.1
 
 ### Patch Changes

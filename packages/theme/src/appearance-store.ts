@@ -13,6 +13,8 @@ import { applyColorScheme, suppressTransitions } from "#dom";
  *
  * @remarks A provider keeps one store for its life, so the context never changes and a change re-renders only the
  * consumers, never a Suspense boundary still dehydrated beneath them, which React would client-render without its HTML.
+ *
+ * @since 0.13.0
  */
 export type AppearanceStore = {
   /** Registers a listener for state changes and returns its removal. */
@@ -26,6 +28,8 @@ export type AppearanceStore = {
 /**
  * What the provider passes to its store on creation and after every render.
  * @internal
+ *
+ * @since 0.13.0
  */
 export type AppearanceStoreOptions = {
   readonly disableTransition: boolean;
@@ -39,6 +43,8 @@ export type AppearanceStoreOptions = {
 /**
  * The provider's handle on its store: the public {@link AppearanceStore} plus what only the provider calls.
  * @internal
+ *
+ * @since 0.13.0
  */
 export type AppearanceStoreController = AppearanceStore & {
   /** Replaces the options a later `setAppearance` or connection reads. */
@@ -95,6 +101,8 @@ function reportPersistError(options: AppearanceStoreOptions, error: unknown, val
  * Creates the store behind one `AppearanceProvider`: the server snapshot is what the server rendered, and the client
  * state is read lazily from the storage the pre-paint script read, so it matches what that script applied to `<html>`.
  * @internal
+ *
+ * @since 0.13.0
  */
 export function createAppearanceStore(initialOptions: AppearanceStoreOptions): AppearanceStoreController {
   let options = initialOptions;

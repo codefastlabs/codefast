@@ -11,12 +11,16 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link Reference}.
+ *
+ * @since 0.0.1
  */
 export type ReferenceProps = TagProps<"Reference">;
 
 /**
  * A package home's way into its reference: a card that opens the API tab, when the site has one, beside the package's
  * records on GitHub.
+ *
+ * @since 0.0.1
  */
 export function Reference({ description }: ReferenceProps): JSX.Element {
   const { config } = useSite();
@@ -52,6 +56,8 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
  * What a reader needs beside the site's package: the peers it takes (React by its floor, another package by name), its
  * `engines.node`, the browsers its browser code supports when it has any, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
  * packages declare.
+ *
+ * @since 0.0.1
  */
 export function Requirements(): JSX.Element | null {
   const { config } = useSite();

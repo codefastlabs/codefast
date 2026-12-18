@@ -1,5 +1,12 @@
 # @codefast/typescript-config
 
+## 0.12.1
+
+### Patch Changes
+
+- [#1393](https://github.com/codefastlabs/codefast/pull/1393) The npm description and `base.json`'s display name now describe the presets for any project, not only the Codefast
+  monorepo.
+
 ## 0.12.0
 
 ### Minor Changes

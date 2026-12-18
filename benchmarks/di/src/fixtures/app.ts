@@ -40,8 +40,14 @@ function appGraph(): Array<Node> {
   return nodes;
 }
 
+/**
+ * @since 0.11.4
+ */
 export const graph: Graph = appGraph();
 
+/**
+ * @since 0.11.4
+ */
 export const handlers: ReadonlyArray<string> = graph
   .filter((node) => node.lifetime === "transient")
   .map((node) => node.id);

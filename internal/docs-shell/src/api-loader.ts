@@ -8,11 +8,15 @@ import type { TrackedPromise } from "#page-loader";
 
 /**
  * The URL path of the API overview; each API page sits under it at its outline slug.
+ *
+ * @since 0.0.1
  */
 export const API_PATH = "/api";
 
 /**
  * The id the API overview gives a category's group, so a page links it as `/api#<id>`.
+ *
+ * @since 0.0.1
  */
 export function apiCategoryId(title: string): string {
   return categoryId(title);
@@ -20,6 +24,8 @@ export function apiCategoryId(title: string): string {
 
 /**
  * What an API page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
+ *
+ * @since 0.0.1
  */
 export interface ApiPageData {
   readonly description: string;
@@ -31,6 +37,8 @@ const pageModules = new Map<string, TrackedPromise<{ default: ApiPage }>>();
 
 /**
  * Starts loading an API page's chunk, once.
+ *
+ * @since 0.0.1
  */
 export function apiPageModule(slug: string): TrackedPromise<{ default: ApiPage }> {
   let module = pageModules.get(slug);
@@ -51,6 +59,8 @@ export function apiPageModule(slug: string): TrackedPromise<{ default: ApiPage }
 
 /**
  * An API page route's loader body: the page's chunk, loaded before render, or the 404.
+ *
+ * @since 0.0.1
  */
 export async function loadApiPage(slug: string): Promise<ApiPageData> {
   const summary = apiPageList().find((page) => page.slug === slug);
@@ -66,6 +76,8 @@ export async function loadApiPage(slug: string): Promise<ApiPageData> {
 
 /**
  * The API overview route's loader body: the 404 on a site without an API reference.
+ *
+ * @since 0.0.1
  */
 export function loadApiIndex(): { readonly description: string } {
   if (apiIndex === null) {
@@ -77,6 +89,8 @@ export function loadApiIndex(): { readonly description: string } {
 
 /**
  * Every API page in outline order, with the category it sits in, for the nav and the pager.
+ *
+ * @since 0.0.1
  */
 export function apiPageList(): ReadonlyArray<ApiPageSummary & { readonly category: string; readonly url: string }> {
   return (apiIndex?.categories ?? []).flatMap((category) =>

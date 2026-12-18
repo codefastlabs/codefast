@@ -4,6 +4,9 @@
 
 import type { SlotCall } from "#workload";
 
+/**
+ * @since 0.11.2
+ */
 export const config = {
   defaultVariants: {
     animation: "none",
@@ -187,6 +190,9 @@ export const config = {
   },
 };
 
+/**
+ * @since 0.11.2
+ */
 export const calls: ReadonlyArray<SlotCall> = [
   { props: {} },
   { props: { variant: "destructive" } },

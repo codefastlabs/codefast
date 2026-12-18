@@ -8,7 +8,11 @@ import { REDIRECTED_KEY, REQUEST_ARGUMENT_PREFIX } from "#protocol";
 import { shuffled } from "#random";
 import type { Builder, Implementations, Scenario, Timed } from "#scenario";
 
-/** Reads the parent's request from this process's arguments. */
+/**
+ * Reads the parent's request from this process's arguments.
+ *
+ * @since 0.0.0
+ */
 export function readChildRequest(argv: ReadonlyArray<string>): ChildRequest {
   const argument = argv.find((value) => value.startsWith(REQUEST_ARGUMENT_PREFIX));
   if (argument === undefined) {
@@ -45,6 +49,8 @@ function collectGarbage(): void {
  * @remarks Every selected scenario is built and checked, then every one is warmed up, before any is sampled: the
  * library's shared code has seen every row's shapes by the time timing starts, so the shuffled order a row runs in
  * does not decide the state it is timed in.
+ *
+ * @since 0.0.0
  */
 export async function runScenarios(
   scenarios: ReadonlyArray<Scenario<never>>,
@@ -125,6 +131,8 @@ export async function runScenarios(
  * ```ts
  * await runChild(scenarios, { "resolve-singleton": () => { const c = setup(); return () => c.get(token); } });
  * ```
+ *
+ * @since 0.0.0
  */
 export async function runChild<const Scenarios extends ReadonlyArray<Scenario<never>>>(
   scenarios: Scenarios,
