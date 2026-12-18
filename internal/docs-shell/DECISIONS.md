@@ -498,6 +498,9 @@ Vietnamese is the first.
 - **Files.** A translated page is the file at the same path under `packages/<pkg>/docs/<lang>/`, inside the folder the
   [Charter](#charter) names. The shell's own labels, screen-reader text included, come from one message table per
   language, typed against English so a missing key fails `tsc`.
+- **Control.** On desktop the Language menu's items are menu radio items: picking one selects it and opens the same page
+  in that language. The phone menu sheet is a dialog, so there the same choices are links, the current one marked with
+  `aria-current`.
 - **Untranslated page.** Its prefixed address still exists. The shell speaks the chosen language; the page's own text is
   the English one, marked `lang="en"`, under a note that links the English page, and its canonical is the English
   address. The hreflang alternates, with `x-default` on English, list only the languages a page is translated into. API
