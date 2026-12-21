@@ -137,7 +137,7 @@ function CategoryNav({
           aria-controls={listId}
           aria-describedby={labelId}
           aria-expanded={open}
-          className="min-h-11 flex-1 justify-between font-normal"
+          className="hit-area flex-1 justify-between font-normal"
           variant="outline"
           onClick={() => {
             setOpen(!open);
@@ -155,7 +155,7 @@ function CategoryNav({
             {categories.map((category) => (
               <CategoryLink
                 category={category}
-                className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
+                className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
                 current={category.name === current.name}
                 key={category.name}
               />
@@ -292,7 +292,6 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
             </label>
             <Input
               autoComplete="off"
-              className="max-md:min-h-11"
               id={inputId}
               placeholder="Name, keyword or export"
               ref={inputRef}
@@ -310,7 +309,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
             <span className="text-sm text-muted-foreground">Check the spelling, or search every component page.</span>
             <span className="mt-2 flex flex-wrap justify-center gap-2">
               <Button
-                className="max-md:min-h-11"
+                className="hit-area"
                 variant="outline"
                 onClick={() => {
                   // The button leaves with the empty state: keep the reader on the filter they just cleared.
@@ -324,7 +323,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
               </Button>
               <Button
                 aria-keyshortcuts={shortcut.keys}
-                className="max-md:min-h-11"
+                className="hit-area"
                 variant="ghost"
                 onClick={() => {
                   setCommandPaletteOpen(true);
@@ -352,7 +351,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
                   {scope}.
                 </p>
                 <Button
-                  className="max-md:min-h-11"
+                  className="hit-area"
                   variant="outline"
                   onClick={() => {
                     const first = shown.length;

@@ -17,7 +17,7 @@ import {
 import { useSite } from "#site-context";
 
 const LINK_CLASS =
-  "inline-flex min-h-7 items-center gap-1 text-sm whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline max-md:min-h-11";
+  "inline-flex min-h-7 items-center gap-1 text-sm whitespace-nowrap text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";
 
 function FooterColumn({
   children,
@@ -54,7 +54,7 @@ export function SiteFooter(): JSX.Element {
       <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-4 pt-10 pb-6 md:px-6">
         <div className="flex flex-wrap gap-x-12 gap-y-8">
           <div className="flex flex-[1_1_260px] flex-col gap-3">
-            <a className="inline-flex items-center gap-2 self-start max-md:min-h-11" href={hub}>
+            <a className="hit-area inline-flex items-center gap-2 self-start" href={hub}>
               <BrandMark className="size-5" />
               <span className="font-semibold tracking-tight">codefast</span>
             </a>
@@ -128,7 +128,7 @@ export function SiteFooter(): JSX.Element {
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">Released under the MIT License.</p>
           <Button
-            className="text-muted-foreground max-md:min-h-11"
+            className="hit-area text-muted-foreground"
             size="sm"
             variant="ghost"
             onClick={() => {

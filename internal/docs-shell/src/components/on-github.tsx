@@ -82,7 +82,7 @@ export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.El
         {files.map((file) => (
           <li key={file.path}>
             <a
-              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-foreground hover:bg-muted max-md:min-h-11 dark:hover:bg-muted/50"
+              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-foreground hover:bg-muted dark:hover:bg-muted/50"
               href={githubFileUrl(githubFileRef(config.ref, file, tagged), file)}
             >
               <FileTextIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />

@@ -236,7 +236,7 @@ export function CommandPalette(): JSX.Element {
             </Badge>
           </div>
           <DialogClose asChild>
-            <Button aria-label="Close search" className="size-11 md:hidden" size="icon" variant="ghost">
+            <Button aria-label="Close search" className="hit-area md:hidden" size="icon" variant="ghost">
               <XIcon aria-hidden />
             </Button>
           </DialogClose>
@@ -263,7 +263,7 @@ export function CommandPalette(): JSX.Element {
                 {group.rows.map((row) => (
                   <CommandItem
                     key={row.url}
-                    className="min-h-9 max-md:min-h-11 [&>svg:last-child]:hidden"
+                    className="min-h-9 [&>svg:last-child]:hidden"
                     value={row.url}
                     onSelect={() => {
                       go(row.url);
@@ -304,7 +304,7 @@ export function CommandPalette(): JSX.Element {
               <AlertDescription className="flex flex-col items-start gap-2">
                 Check your connection and try again. Every page is also in the menu.
                 <Button
-                  className="max-md:min-h-11"
+                  className="hit-area"
                   size="sm"
                   variant="outline"
                   onClick={() => {

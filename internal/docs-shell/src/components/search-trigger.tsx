@@ -51,7 +51,7 @@ export function SearchTrigger({ label }: { readonly label: string }): JSX.Elemen
       <Button
         aria-keyshortcuts={shortcut.keys}
         aria-label={label}
-        className="max-md:size-11 md:hidden"
+        className="hit-area md:hidden"
         size="icon-sm"
         variant="ghost"
         onClick={() => {

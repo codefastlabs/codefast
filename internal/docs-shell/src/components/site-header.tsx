@@ -58,7 +58,7 @@ export function SiteHeader(): JSX.Element {
       className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     >
       <div className="flex h-11 items-center gap-1 px-3">
-        <Button asChild className="gap-2 px-2 max-md:min-h-11" size="sm" variant="ghost">
+        <Button asChild className="hit-area gap-2 px-2" size="sm" variant="ghost">
           <a aria-label="Codefast home" href={siteOrigin("hub")}>
             <BrandMark className="size-4" />
             <span className="text-sm font-semibold tracking-tight">codefast</span>

@@ -94,7 +94,7 @@ function useCurrentHeading(toc: ReadonlyArray<TocEntry>): string | undefined {
  */
 const TOC_VARIANTS = {
   popover: {
-    link: "flex min-h-8 items-center rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-medium aria-[current=location]:text-foreground max-md:min-h-11",
+    link: "flex min-h-8 items-center rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-medium aria-[current=location]:text-foreground",
     list: "flex flex-col",
     nested: "ps-5",
   },
@@ -107,7 +107,7 @@ const TOC_VARIANTS = {
 
 const ASIDE_LINK_CLASS = {
   popover:
-    "flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground max-md:min-h-11",
+    "flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground",
   rail: "inline-flex min-h-7 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground",
 } as const;
 
@@ -215,7 +215,7 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button className="max-md:min-h-11" size="sm" variant="ghost">
+        <Button className="hit-area" size="sm" variant="ghost">
           On this page
           <ChevronDownIcon aria-hidden />
         </Button>

@@ -538,3 +538,24 @@ labels and where links lead. Its copy, code, members and numbers stay sample con
 
 **Consequences.** Gate 1 accepts a board that changes a shipped part as a design, and opens an issue for the site. Gate
 2 compares every change to a part, page type or home with its board, not only the first build.
+
+## Phone controls keep their desktop size
+
+**Status:** Accepted
+
+**Context.** Below 768px the shell stretched every control and row to 44px, so a phone page drew taller buttons, tabs
+and toggles than the desktop one, and lists of links grew to twice their height. The Shared shell note on the canvas
+draws phone controls at their desktop size instead, and WCAG 2.2 AA (2.5.8) asks only for a 24px target.
+
+**Decision.** A control is drawn the same on a phone as on a desktop; what grows below 768px is the area that takes a
+tap.
+
+- **Controls.** A button, tab, toggle item or standalone link takes the `hit-area` utility from `styles.css`: below
+  768px an invisible layer 44px tall, or as tall as the control if it is taller, centred on it and as wide as it.
+- **Stacked rows.** Phone menu links, footer links, menu items, search results, the on-this-page list, a file tree and
+  the rows of a list keep their desktop height and take no layer, since a layer would reach the next row.
+- **Fields.** A text field keeps its desktop height; it takes no layer.
+- **The floor.** Every target is at least 24px tall, or stands 24px clear of the next one.
+
+**Consequences.** A new phone target in the shell takes `hit-area` rather than a phone size. A layer inside a scrolling
+container is clipped by it, so a control in a sideways strip keeps the part of its layer the strip shows.

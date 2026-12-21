@@ -166,7 +166,7 @@ function BuildingBlocksLink(): JSX.Element | null {
 
   return apiTab === undefined ? null : (
     <Link
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4 max-md:min-h-11"
+      className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
       hash={apiCategoryId(BUILDING_BLOCKS_CATEGORY)}
       to={apiTab.url}
     >

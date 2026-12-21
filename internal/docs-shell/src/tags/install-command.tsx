@@ -82,13 +82,13 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
         <div className={`${CODE_HEAD_CLASS} ps-1`}>
           <TabsList aria-label="Package manager" className="max-md:h-auto" variant="line">
             {MANAGERS.map((candidate) => (
-              <TabsTrigger className="max-md:min-h-11" key={candidate} value={candidate}>
+              <TabsTrigger className="hit-area" key={candidate} value={candidate}>
                 {candidate}
               </TabsTrigger>
             ))}
           </TabsList>
           <CopyButton
-            className="max-md:size-11"
+            className="hit-area"
             label="Copy install command"
             text={command(manager, packages, dev)}
             onStatus={setStatus}

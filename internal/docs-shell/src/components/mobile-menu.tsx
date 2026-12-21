@@ -16,7 +16,7 @@ import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, PACKAGE_ENTRIES, siteEntry, s
 import { useSite } from "#site-context";
 
 const LINK_CLASS =
-  "flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
+  "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
 
 /**
  * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
@@ -35,7 +35,7 @@ export function MobileMenu(): JSX.Element {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button aria-label="Menu" className="max-md:size-11 lg:hidden" size="icon-sm" variant="ghost">
+        <Button aria-label="Menu" className="hit-area lg:hidden" size="icon-sm" variant="ghost">
           <MenuIcon aria-hidden />
         </Button>
       </SheetTrigger>
@@ -108,17 +108,17 @@ export function MobileMenu(): JSX.Element {
             }}
           >
             {appearances.map((option) => (
-              <ToggleGroupItem key={option} className="min-h-11 flex-1" value={option}>
+              <ToggleGroupItem key={option} className="hit-area flex-1" value={option}>
                 {APPEARANCE_OPTIONS[option].label}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
           <div className="flex gap-2">
-            <Button asChild className="min-h-11 flex-1" variant="outline">
+            <Button asChild className="hit-area flex-1" variant="outline">
               <a href={GITHUB_REPOSITORY}>GitHub</a>
             </Button>
             <Button
-              className="min-h-11 flex-1"
+              className="hit-area flex-1"
               variant="outline"
               onClick={() => {
                 close();

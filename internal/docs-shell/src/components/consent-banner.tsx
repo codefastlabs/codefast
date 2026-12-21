@@ -23,7 +23,7 @@ const STATUS_CLEAR_MS = 5000;
 const CARD_CLASS =
   "fixed inset-x-4 bottom-4 z-50 rounded-xl bg-popover p-4 text-sm leading-5 text-popover-foreground shadow-lg ring-1 ring-foreground/10 md:inset-x-auto md:inset-e-6 md:bottom-6 md:w-[400px]";
 
-const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "min-w-24 max-md:min-h-11 max-md:flex-1");
+const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "hit-area min-w-24 max-md:flex-1");
 
 /**
  * The consent banner: non-modal, bottom inline-end, with Decline and Accept given equal weight.
@@ -121,7 +121,7 @@ export function ConsentBanner(): JSX.Element | null {
           <ConsentBannerActions className="flex flex-none gap-2">
             {reopened && consent.decision !== undefined ? (
               <button
-                className={cn(buttonVariants({ variant: "ghost" }), "me-auto max-md:min-h-11")}
+                className={cn(buttonVariants({ variant: "ghost" }), "hit-area me-auto")}
                 type="button"
                 onClick={() => {
                   setPrivacyChoicesOpen(false);

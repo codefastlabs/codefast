@@ -63,7 +63,7 @@ function PackageFilter(): JSX.Element {
         }}
       >
         {FILTERS.map((option) => (
-          <ToggleGroupItem key={option} className="max-md:min-h-11" value={option}>
+          <ToggleGroupItem key={option} className="hit-area" value={option}>
             {option}
           </ToggleGroupItem>
         ))}

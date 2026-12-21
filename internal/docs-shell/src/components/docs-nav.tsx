@@ -7,7 +7,7 @@ import { API_PATH, apiPageList } from "#api-loader";
 import { pageLabel } from "#page-kind";
 
 const LINK_CLASS =
-  "flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground max-lg:min-h-11";
+  "flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground";
 
 /**
  * One block of the nav: an optional heading and the pages under it.
