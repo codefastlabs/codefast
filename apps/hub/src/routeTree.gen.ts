@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as BrandRouteImport } from './routes/brand'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ApiPreferencesRouteImport } from './routes/api/preferences'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const BrandRoute = BrandRouteImport.update({
   path: '/brand',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPreferencesRoute = ApiPreferencesRouteImport.update({
   id: '/api/preferences',
   path: '/api/preferences',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/brand': typeof BrandRoute
+  '/privacy': typeof PrivacyRoute
   '/api/preferences': typeof ApiPreferencesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/brand': typeof BrandRoute
+  '/privacy': typeof PrivacyRoute
   '/api/preferences': typeof ApiPreferencesRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/brand': typeof BrandRoute
+  '/privacy': typeof PrivacyRoute
   '/api/preferences': typeof ApiPreferencesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/brand' | '/api/preferences'
+  fullPaths: '/' | '/$' | '/brand' | '/privacy' | '/api/preferences'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/brand' | '/api/preferences'
-  id: '__root__' | '/' | '/$' | '/brand' | '/api/preferences'
+  to: '/' | '/$' | '/brand' | '/privacy' | '/api/preferences'
+  id: '__root__' | '/' | '/$' | '/brand' | '/privacy' | '/api/preferences'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   BrandRoute: typeof BrandRoute
+  PrivacyRoute: typeof PrivacyRoute
   ApiPreferencesRoute: typeof ApiPreferencesRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrandRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/preferences': {
       id: '/api/preferences'
       path: '/api/preferences'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   BrandRoute: BrandRoute,
+  PrivacyRoute: PrivacyRoute,
   ApiPreferencesRoute: ApiPreferencesRoute,
 }
 export const routeTree = rootRouteImport
