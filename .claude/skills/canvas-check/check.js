@@ -52,6 +52,72 @@ function contentBottom(frameHeight) {
   return Math.ceil(bottom);
 }
 
+// --- Overlap -------------------------------------------------------------------------------------------------------
+
+const clips = (style) => /(auto|scroll|hidden|clip)/.test(style.overflowX + style.overflowY);
+
+// A block in normal flow that reaches past its parent's edge, where the parent does not clip it, and lands on another
+// element: a table wider than its column runs under the next column. Reaching into empty space is not reported. Only the
+// outermost such block is; positioned layers (popovers, hit areas) are placed on purpose and skipped.
+function escapes() {
+  const found = [];
+  const shown = [...document.body.querySelectorAll("*")].filter(
+    (node) => isShown(node) && !node.closest(".sr-only, [aria-hidden='true']"),
+  );
+  const strikes = (element, strip) =>
+    shown.find((other) => {
+      if (other.contains(element) || element.contains(other)) {
+        return false;
+      }
+      const box = other.getBoundingClientRect();
+      return box.left < strip.right && box.right > strip.left && box.top < strip.bottom && box.bottom > strip.top;
+    });
+  for (const element of document.body.querySelectorAll("*")) {
+    const parent = element.parentElement;
+    if (!parent || parent === document.body || !isShown(element) || element.closest(".sr-only, [aria-hidden='true']")) {
+      continue;
+    }
+    const style = getComputedStyle(element);
+    const parentStyle = getComputedStyle(parent);
+    if (style.position === "absolute" || style.position === "fixed" || parentStyle.display === "contents") {
+      continue;
+    }
+    if (clips(parentStyle) || found.some((entry) => entry.node.contains(element))) {
+      continue;
+    }
+    // A clipping ancestor cuts what escapes it, so only the part inside the nearest one is drawn.
+    let clipBox;
+    for (let node = parent.parentElement; node && node !== document.body; node = node.parentElement) {
+      if (clips(getComputedStyle(node))) {
+        clipBox = node.getBoundingClientRect();
+        break;
+      }
+    }
+    const box = element.getBoundingClientRect();
+    const edge = parent.getBoundingClientRect();
+    const visible = {
+      left: Math.max(box.left, clipBox?.left ?? -Infinity),
+      right: Math.min(box.right, clipBox?.right ?? Infinity),
+      top: Math.max(box.top, clipBox?.top ?? -Infinity),
+      bottom: Math.min(box.bottom, clipBox?.bottom ?? Infinity),
+    };
+    // The parts of the block past each edge of its parent.
+    const strips = [
+      { ...visible, left: edge.right, by: visible.right - edge.right },
+      { ...visible, right: edge.left, by: edge.left - visible.left },
+      { ...visible, top: edge.bottom, by: visible.bottom - edge.bottom },
+    ].filter((strip) => strip.by > 1);
+    for (const strip of strips) {
+      const other = strikes(element, strip);
+      if (other) {
+        found.push({ node: element, element: describe(element), over: describe(other), by: Math.round(strip.by) });
+        break;
+      }
+    }
+  }
+  return found.map(({ element, over, by }) => ({ element, over, by }));
+}
+
 // --- Contrast --------------------------------------------------------------------------------------------------------
 
 const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -258,7 +324,8 @@ async function focusLosses(limit) {
  * @param {{ frameHeight: number, clicks?: number }} options `frameHeight` is the board's `h` in `canvas.json`; `clicks`
  *   caps how many controls the focus check activates (default 80). Run it last: it changes the board's state.
  * @returns {Promise<object>} The report; `pass` is false when a frame clips, the page overflows sideways, text fails
- *   contrast, focus is lost, an anchor leads nowhere, a binding is left unrendered or a fade covers a strip's last item.
+ *   contrast, focus is lost, an anchor leads nowhere, a binding is left unrendered, a fade covers a strip's last item or
+ *   a block reaches past its parent into the space beside it.
  */
 export async function check({ frameHeight, clicks = 80 }) {
   window.scrollTo(0, 0);
@@ -271,6 +338,7 @@ export async function check({ frameHeight, clicks = 80 }) {
   const anchors = danglingAnchors();
   const bindings = unrenderedBindings();
   const fades = needlessFades();
+  const overlaps = escapes();
   const focus = await focusLosses(clicks);
   const pass =
     frame.fits &&
@@ -279,8 +347,9 @@ export async function check({ frameHeight, clicks = 80 }) {
     focus.losses.length === 0 &&
     anchors.length === 0 &&
     bindings.length === 0 &&
-    fades.length === 0;
-  return { pass, frame, overflowX, contrast, targets, anchors, bindings, fades, focus };
+    fades.length === 0 &&
+    overlaps.length === 0;
+  return { pass, frame, overflowX, contrast, targets, anchors, bindings, fades, overlaps, focus };
 }
 
 /**
@@ -360,6 +429,12 @@ export function summary() {
       }
       if (result.fades.length) {
         failed.push(`fade over the last item ${result.fades.join(", ")}`);
+      }
+      if (result.overlaps.length) {
+        const shown = result.overlaps
+          .slice(0, 3)
+          .map((entry) => `${entry.element} over ${entry.over} by ${entry.by}px`);
+        failed.push(`overlap ${shown.join(", ")}`);
       }
       lines.push(`${name}: ${failed.join("; ")}`);
     }

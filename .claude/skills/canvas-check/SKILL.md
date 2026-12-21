@@ -47,6 +47,7 @@ Each board loads in an iframe at its own width and frame height from `canvas.jso
 | Anchors   | an in-page link names an id the board does not have                                     |
 | Bindings  | a `{{name}}` the runtime did not fill is left in the text                               |
 | Fades     | a `.scroll-x` strip draws its end fade while nothing lies past the edge                 |
+| Overlap   | a block reaches past its parent's edge onto another element (the parent does not clip)  |
 
 It also lists targets under 24px with no hit area, marking links inside running text; WCAG 2.5.8 exempts those and
 passes others by spacing, so judge each. The focus check clicks controls and changes state: `check()` on one board runs
