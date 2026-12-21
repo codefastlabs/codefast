@@ -107,7 +107,7 @@ function CodeSection({
             </div>
           )}
         </div>
-        <div className="min-w-0 *:data-[slot=code-block]:my-0">{code}</div>
+        <div className="min-w-0">{code}</div>
       </div>
     </section>
   );
@@ -166,9 +166,7 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
         {href === undefined || label === undefined ? null : <MoreLink href={href} label={label} />}
       </div>
       {codes ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] items-start gap-4 *:data-[slot=code-block]:my-0">
-          {rest}
-        </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] items-start gap-4">{rest}</div>
       ) : (
         rest
       )}

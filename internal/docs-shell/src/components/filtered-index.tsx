@@ -26,14 +26,30 @@ export interface IndexItem {
 }
 
 /**
- * A titled block of rows; the untitled group holds a section's loose pages.
+ * A titled block of rows under its own heading.
  */
-export interface IndexGroup {
+export interface TitledIndexGroup {
   readonly description?: string | undefined;
   readonly id: string;
   readonly items: ReadonlyArray<IndexItem>;
-  readonly title?: string | undefined;
+  readonly title: string;
 }
+
+/**
+ * An untitled block of rows, such as a section's loose pages; it shows no heading, so `label` names it to assistive
+ * technology.
+ */
+export interface UntitledIndexGroup {
+  readonly id: string;
+  readonly items: ReadonlyArray<IndexItem>;
+  readonly label: string;
+  readonly title?: undefined;
+}
+
+/**
+ * A block of rows in an index, titled or labelled.
+ */
+export type IndexGroup = TitledIndexGroup | UntitledIndexGroup;
 
 /**
  * Props for {@link FilteredIndex}.
@@ -48,6 +64,8 @@ export interface FilteredIndexProps {
   readonly noun: readonly [string, string];
   /** What the empty state's heading calls a row when it says more than `noun`, such as "API page". */
   readonly emptyNoun?: string | undefined;
+  /** What the empty state says the filter reads, when it reads less than titles, summaries and APIs. */
+  readonly explain?: string | undefined;
   readonly placeholder: string;
 }
 
@@ -70,6 +88,7 @@ function matches(item: IndexItem, query: string): boolean {
 export function FilteredIndex({
   caption,
   emptyNoun,
+  explain,
   groups,
   label,
   noun,
@@ -113,16 +132,17 @@ export function FilteredIndex({
           {count} {count === 1 ? noun[0] : noun[1]}
         </p>
       </div>
+      {/* A live status; its content is phrasing only, so lines are spans laid out by the flex column. */}
       {count === 0 ? (
-        <div className="flex flex-col items-start gap-2 rounded-xl bg-card p-6 shadow-xs ring-1 ring-foreground/10">
-          <p className="font-medium">
+        <output className="flex flex-col items-start gap-2 rounded-xl bg-card p-6 shadow-xs ring-1 ring-foreground/10">
+          <span className="font-medium">
             No {emptyNoun ?? noun[0]} matches “{query}”
-          </p>
-          <p className="text-sm text-muted-foreground">
-            The filter reads titles, summaries and the APIs each {noun[0]} names. Search every page, or clear the
-            filter.
-          </p>
-          <div className="flex flex-wrap gap-2">
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {explain ?? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`} Search every page, or
+            clear the filter.
+          </span>
+          <span className="flex flex-wrap gap-2">
             <Button
               className="max-md:min-h-11"
               size="sm"
@@ -147,12 +167,13 @@ export function FilteredIndex({
               {searchLabel(config.id)}
               <Kbd aria-hidden>{shortcut.label}</Kbd>
             </Button>
-          </div>
-        </div>
+          </span>
+        </output>
       ) : null}
       {shown.map((group) => (
         <section
           key={group.id}
+          aria-label={group.title === undefined ? group.label : undefined}
           aria-labelledby={group.title === undefined ? undefined : group.id}
           className="flex flex-col gap-3"
         >

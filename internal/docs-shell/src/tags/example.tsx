@@ -251,7 +251,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
 
   return (
     <div className="not-prose flex flex-col gap-5">
-      <CodeBlock className="my-0" code={run} copyLabel="Copy command" label="shell">
+      <CodeBlock code={run} copyLabel="Copy command" label="shell">
         <ScrollRegion as="pre" aria-label="Run command, scrollable" className={CODE_PRE_CLASS}>
           <code>{run}</code>
         </ScrollRegion>

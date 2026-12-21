@@ -104,7 +104,7 @@ export default function WhatStaysReal({
             </div>
           </figure>
         </div>
-        <div className="flex min-w-0 flex-col gap-3 *:data-[slot=code-block]:my-0">
+        <div className="flex min-w-0 flex-col gap-3">
           {regions?.[mode]}
           <output className="text-sm text-muted-foreground">{EXPLANATIONS[mode]}</output>
         </div>

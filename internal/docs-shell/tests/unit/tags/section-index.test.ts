@@ -46,8 +46,13 @@ describe("sectionGroups", () => {
       page("/guides/tutorials/first", "First", ["token"]),
     ]);
 
-    expect(groups.map((group) => [group.id, group.title, group.description])).toEqual([
-      ["guides-pages", undefined, undefined],
+    // The loose pages show no heading, so the group carries the section's title as its accessible name.
+    expect(
+      groups.map((group) =>
+        group.title === undefined ? [group.id, "label", group.label] : [group.id, group.title, group.description],
+      ),
+    ).toEqual([
+      ["guides-pages", "label", "Guides"],
       ["tutorials", "Tutorials", "Start here."],
       ["how-to", "How-to guides", undefined],
     ]);

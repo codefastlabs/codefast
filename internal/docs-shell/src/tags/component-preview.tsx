@@ -34,7 +34,7 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
  */
 export function ComponentPreview({ align = "center", children, code, name }: ComponentPreviewProps): JSX.Element {
   return (
-    <Tabs className="not-prose my-6 gap-0" defaultValue="preview">
+    <Tabs className="not-prose gap-0" defaultValue="preview">
       <TabsList aria-label="Demo views" className="mb-2" variant="line">
         <TabsTrigger value="preview">Preview</TabsTrigger>
         <TabsTrigger value="code">Code</TabsTrigger>

@@ -109,20 +109,4 @@
   .docs-prose hr {
     border-color: var(--color-border);
   }
-
-  .docs-prose table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.875rem;
-  }
-
-  .docs-prose :where(th, td) {
-    border-bottom: 1px solid var(--color-border);
-    padding: 0.5rem 0.75rem;
-    text-align: start;
-  }
-
-  .docs-prose th {
-    font-weight: 600;
-  }
 }

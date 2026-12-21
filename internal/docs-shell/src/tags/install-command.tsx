@@ -68,7 +68,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
   const [status, setStatus] = useState("");
 
   return (
-    <figure className={`not-prose my-6 ${CODE_FRAME_CLASS}`} data-slot="install-command">
+    <figure className={`not-prose ${CODE_FRAME_CLASS}`} data-slot="install-command">
       <Tabs
         value={manager}
         onValueChange={(value) => {
