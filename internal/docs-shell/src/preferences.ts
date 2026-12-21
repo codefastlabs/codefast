@@ -59,6 +59,16 @@ export const CONSENT_CONFIG: ConsentConfig = defineConsentConfig({
 export const INITIAL_CONSENT_SESSION_KEY = "codefast-initial-consent";
 
 /**
+ * The `sessionStorage` key marking that this session already asked the server to re-set the preference cookies.
+ */
+export const PREFERENCE_REISSUE_SESSION_KEY = "codefast-preferences-reissued";
+
+/**
+ * The `localStorage` key holding the package manager the install tabs show.
+ */
+export const PACKAGE_MANAGER_STORAGE_KEY = "codefast-package-manager";
+
+/**
  * The same-origin route that re-sets the preference cookies from a server response, so Safari keeps them.
  */
 export const PREFERENCES_ROUTE = "/api/preferences";

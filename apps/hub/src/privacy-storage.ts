@@ -4,6 +4,8 @@ import {
   CONSENT_MAX_AGE_DAYS,
   CONSENT_STORAGE_OPTIONS,
   INITIAL_CONSENT_SESSION_KEY,
+  PACKAGE_MANAGER_STORAGE_KEY,
+  PREFERENCE_REISSUE_SESSION_KEY,
 } from "@internal/docs-shell/preferences";
 
 /**
@@ -15,11 +17,6 @@ export interface StoredItem {
   readonly purpose: string;
   readonly where: "Cookie" | "Local storage" | "Session storage";
 }
-
-// TODO(#1383): import these two from docs-shell once it exports them; until then they mirror
-// `use-preference-reissue.ts` and `tags/install-command.tsx`.
-const PREFERENCES_REISSUED_SESSION_KEY = "codefast-preferences-reissued";
-const PACKAGE_MANAGER_STORAGE_KEY = "codefast-package-manager";
 
 function appearanceCookieName(): string {
   if (APPEARANCE_STORAGE.type !== "cookie") {
@@ -53,7 +50,7 @@ export const STORED_ITEMS: ReadonlyArray<StoredItem> = [
   },
   {
     lasts: "Until the tab closes",
-    name: PREFERENCES_REISSUED_SESSION_KEY,
+    name: PREFERENCE_REISSUE_SESSION_KEY,
     purpose: "Marks that the cookies were refreshed this session",
     where: "Session storage",
   },

@@ -1,10 +1,13 @@
 import { useAppearance } from "@codefast/theme";
 import { useEffect, useRef } from "react";
 
-import { APPEARANCE_STORAGE, CONSENT_STORAGE_OPTIONS, PREFERENCES_ROUTE } from "#preferences";
+import {
+  APPEARANCE_STORAGE,
+  CONSENT_STORAGE_OPTIONS,
+  PREFERENCE_REISSUE_SESSION_KEY,
+  PREFERENCES_ROUTE,
+} from "#preferences";
 import { useSite } from "#site-context";
-
-const SESSION_KEY = "codefast-preferences-reissued";
 
 const PREFERENCE_COOKIES: ReadonlyArray<string> = [
   CONSENT_STORAGE_OPTIONS.cookieName,
@@ -39,11 +42,11 @@ export function usePreferenceReissue(): void {
     }
 
     try {
-      if (sessionStorage.getItem(SESSION_KEY) !== null) {
+      if (sessionStorage.getItem(PREFERENCE_REISSUE_SESSION_KEY) !== null) {
         return;
       }
 
-      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(PREFERENCE_REISSUE_SESSION_KEY, "1");
     } catch {
       // Without sessionStorage, re-issue on every load: it is one small request.
     }

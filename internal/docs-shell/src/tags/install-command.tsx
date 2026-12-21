@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore } from "react";
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ScrollRegion } from "#components/scroll-region";
 import { installPackages } from "#package-facts";
+import { PACKAGE_MANAGER_STORAGE_KEY } from "#preferences";
 import { allPackageFacts, siteEntry } from "#site-config";
 import { CopyButton } from "#tags/copy-button";
 
@@ -18,12 +19,11 @@ const MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const;
 
 type PackageManager = (typeof MANAGERS)[number];
 
-const STORAGE_KEY = "codefast-package-manager";
 const listeners = new Set<() => void>();
 
 function readManager(): PackageManager {
   try {
-    const stored = globalThis.localStorage.getItem(STORAGE_KEY);
+    const stored = globalThis.localStorage.getItem(PACKAGE_MANAGER_STORAGE_KEY);
 
     return MANAGERS.find((manager) => manager === stored) ?? "pnpm";
   } catch {
@@ -33,7 +33,7 @@ function readManager(): PackageManager {
 
 function writeManager(manager: PackageManager): void {
   try {
-    globalThis.localStorage.setItem(STORAGE_KEY, manager);
+    globalThis.localStorage.setItem(PACKAGE_MANAGER_STORAGE_KEY, manager);
   } catch {
     /* storage blocked: the choice still applies on this page */
   }
