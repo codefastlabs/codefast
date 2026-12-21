@@ -12,6 +12,43 @@ import { MAIN_ID } from "#components/page-main";
 import { useSite } from "#site-context";
 
 /**
+ * The entries whose heading is on the page now. A filtered index removes the groups no row matches, so the outline
+ * follows the page as it changes and never links to a heading that is gone.
+ */
+function usePresentEntries(toc: ReadonlyArray<TocEntry>): ReadonlyArray<TocEntry> {
+  const [present, setPresent] = useState(toc);
+
+  useEffect(() => {
+    const main = document.getElementById(MAIN_ID);
+    const update = (): void => {
+      const next = toc.filter((entry) => document.getElementById(entry.id) !== null);
+
+      setPresent((previous) =>
+        previous.length === next.length && previous.every((entry, index) => entry.id === next[index]?.id)
+          ? previous
+          : next,
+      );
+    };
+
+    update();
+
+    if (main === null) {
+      return;
+    }
+
+    const observer = new MutationObserver(update);
+
+    observer.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [toc]);
+
+  return present;
+}
+
+/**
  * Tracks the heading the reader is in: the last one whose top has passed the sticky header.
  */
 function useCurrentHeading(toc: ReadonlyArray<TocEntry>): string | undefined {
@@ -141,7 +178,8 @@ export interface TableOfContentsProps {
 /**
  * The page's headings as a rail at 1280px and up, with Edit on GitHub, Back to top and the On GitHub links beneath.
  */
-export function TableOfContentsRail({ editUrl, toc }: TableOfContentsProps): JSX.Element {
+export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
+  const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
 
   return (
@@ -165,8 +203,9 @@ export function TableOfContentsRail({ editUrl, toc }: TableOfContentsProps): JSX
  * The same outline in a disclosure popover below 1280px; below 768px it also carries the On GitHub links the hidden
  * rail holds on wide screens.
  */
-export function TableOfContentsPopover({ editUrl, toc }: TableOfContentsProps): JSX.Element {
+export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
   const { config } = useSite();
+  const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
   const [open, setOpen] = useState(false);
   const close = (): void => {

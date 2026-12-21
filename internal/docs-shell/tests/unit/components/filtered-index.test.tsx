@@ -125,6 +125,17 @@ describe("FilteredIndex", () => {
     expect(shownUrls()).toHaveLength(3);
   });
 
+  it("moves focus to the filter when Clear filter takes the empty state away", () => {
+    const input = renderIndex();
+
+    fireEvent.change(input, { target: { value: "zzz" } });
+    const clear = screen.getByRole("button", { name: "Clear filter" });
+
+    clear.focus();
+    fireEvent.click(clear);
+    expect(document.activeElement).toBe(input);
+  });
+
   it("starts with the palette closed, whatever an earlier test did", () => {
     renderIndex();
 

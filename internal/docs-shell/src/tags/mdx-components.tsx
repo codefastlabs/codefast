@@ -115,7 +115,7 @@ function Table(props: ComponentProps<"table">): JSX.Element {
       className="not-prose my-6 overflow-x-auto rounded-xl border border-border"
     >
       <table
-        className="w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium"
+        className="w-full text-sm [&_td]:min-w-35 [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td_code]:whitespace-nowrap [&_th]:min-w-35 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium"
         {...props}
       />
     </ScrollRegion>
