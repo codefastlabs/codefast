@@ -49,6 +49,9 @@ Each board loads in an iframe at its own width and frame height from `canvas.jso
 | Fades     | a `.scroll-x` strip draws its end fade while nothing lies past the edge                 |
 | Overlap   | a block reaches past its parent's edge onto another element (the parent does not clip)  |
 
+A board that draws one screen (an open menu, a dialog, a banner over a page) marks its frame `data-viewport`: the page
+under the fold is cut on purpose, and frame fit counts only that frame's edge.
+
 It also lists targets under 24px with no hit area, marking links inside running text; WCAG 2.5.8 exempts those and
 passes others by spacing, so judge each. The focus check clicks controls and changes state: `check()` on one board runs
 it last, and a frame left open by it is no finding.
