@@ -9,6 +9,7 @@ import { codeToHtml } from "shiki";
 import type { PluggableList } from "unified";
 import type { Plugin, ViteDevServer } from "vite";
 
+import { SHIKI_THEMES } from "#code-theme";
 import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANG, demoFile, remarkDemoSources } from "#demo-sources";
@@ -31,11 +32,6 @@ export const PAGES_MODULE_ID = "virtual:docs-content/pages";
  * The module that holds every page as Markdown; only server routes import it.
  */
 export const MARKDOWN_MODULE_ID = "virtual:docs-content/markdown";
-
-/**
- * The Shiki themes code blocks are highlighted with; the shell switches between them by color scheme.
- */
-export const SHIKI_THEMES = { dark: "github-dark", light: "github-light" } as const;
 
 /**
  * Highlights a snippet to HTML with the themes and colors MDX code blocks use, for generated content such as API

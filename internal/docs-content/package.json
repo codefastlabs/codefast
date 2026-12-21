@@ -37,6 +37,11 @@
   },
   "exports": {
     "./client": "./client.d.ts",
+    "./code-theme": {
+      "source": "./src/code-theme.ts",
+      "types": "./dist/code-theme.d.ts",
+      "import": "./dist/code-theme.js"
+    },
     "./collect": {
       "source": "./src/collect.ts",
       "types": "./dist/collect.d.ts",
