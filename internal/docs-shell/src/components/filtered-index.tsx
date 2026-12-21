@@ -5,7 +5,7 @@ import { Label } from "@codefast/ui/label";
 import { Link } from "@tanstack/react-router";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { INLINE_CODE_CLASS } from "#code-styles";
 import { setCommandPaletteOpen } from "#command-palette-store";
@@ -78,6 +78,7 @@ export function FilteredIndex({
   const { config } = useSite();
   const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const countId = useId();
   const shown = groups
@@ -100,6 +101,7 @@ export function FilteredIndex({
             className="max-md:min-h-11"
             id={inputId}
             placeholder={placeholder}
+            ref={inputRef}
             type="search"
             value={query}
             onChange={(event) => {
@@ -127,6 +129,8 @@ export function FilteredIndex({
               variant="outline"
               onClick={() => {
                 setQuery("");
+                // The button leaves with the empty state, so focus moves to the filter, ready for a new query.
+                inputRef.current?.focus();
               }}
             >
               Clear filter
