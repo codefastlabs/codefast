@@ -407,7 +407,8 @@ overrides.
 
 ## The canvas designs what the sites lack
 
-**Status:** Accepted
+**Status:** Accepted; its "When the site leads" item is superseded by
+[The canvas leads what it draws](#the-canvas-leads-what-it-draws)
 
 **Context.** The "Codefast sites" canvas draws each page type once, with real content, and each site's home. The sites
 were compared with it board by board, so every place where a page's own content, a computed fact or a decision differed
@@ -511,3 +512,29 @@ Vietnamese is the first.
 canonical, the alternates, `sitemap.xml`, `llms.txt` and the `.md` twins for each language. ⌘K search per language is
 not decided here; the rollout step that builds Vietnamese decides it first. A right-to-left language needs only `dir` on
 `<html>`, since the shell uses logical properties.
+
+## The canvas leads what it draws
+
+**Status:** Accepted
+
+**Context.** [The canvas designs what the sites lack](#the-canvas-designs-what-the-sites-lack) made the site the
+reference once a part, page type or home shipped, so a board could change a shipped part only as a redesign. The Content
+vocabulary board draws the Markdown and the tags a page is written in; under that rule it could only record what the
+shell renders, not set what it lacks, such as a table that stays readable on a phone. The design is meant to come before
+the site.
+
+**Decision.** A board leads the site for everything a board fixes: structure, behaviour, states, styles, the shell's own
+labels and where links lead. Its copy, code, members and numbers stay sample content.
+
+- **A board ahead of the site.** Where a shipped part, page type or home differs from its board, the site changes to
+  match, tracked in a GitHub issue. No entry here records the difference.
+- **The pieces of a page.** The Content vocabulary board designs the Markdown elements the shell styles and every docs
+  tag. A tag, or a Markdown element with no style yet, is drawn there before a page uses it.
+- **One drawing per part.** Where a page board shows a part differently from the part's own board (Shell parts, Content
+  vocabulary), the part's own board wins.
+- **No board yet.** A state or layout no board draws is still built from the existing parts and tokens; the canvas draws
+  it the next time it changes that part.
+- **Decisions win.** A board that a decision rules out is not followed, as before.
+
+**Consequences.** Gate 1 accepts a board that changes a shipped part as a design, and opens an issue for the site. Gate
+2 compares every change to a part, page type or home with its board, not only the first build.
