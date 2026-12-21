@@ -48,7 +48,7 @@ export function CodeBlock({ children, className, code, copyLabel, label, ...prop
   const text = code ?? textOf(children);
 
   return (
-    <figure className={cn("not-prose my-6", CODE_FRAME_CLASS, className)} data-slot="code-block" {...props}>
+    <figure className={cn("not-prose", CODE_FRAME_CLASS, className)} data-slot="code-block" {...props}>
       <figcaption className={cn(CODE_HEAD_CLASS, "ps-3")}>
         <span className="truncate font-mono">{label}</span>
         <CopyButton label={copyLabel} text={text} onStatus={setStatus} />

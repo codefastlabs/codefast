@@ -73,7 +73,7 @@ export function Hero({ children }: { readonly children?: ReactNode }): JSX.Eleme
         {page.description}
       </p>
       {actions.length === 0 ? null : <div className="flex flex-wrap gap-2">{actions}</div>}
-      <div className="flex flex-col gap-6 empty:hidden *:data-[slot=install-command]:my-0 *:data-[slot=install-command]:max-w-[480px] [&>p]:text-xs [&>p]:text-muted-foreground">
+      <div className="flex flex-col gap-6 empty:hidden *:data-[slot=install-command]:max-w-[480px] [&>p]:text-xs [&>p]:text-muted-foreground">
         {rest}
       </div>
     </div>

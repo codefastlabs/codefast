@@ -57,7 +57,7 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
         );
 
   return (
-    <div className="not-prose my-6" data-demo={name}>
+    <div className="not-prose" data-demo={name}>
       {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
       <Hydrate split={false} when={visible()}>
         <Run name={name} path={path} regions={shown} source={source} />

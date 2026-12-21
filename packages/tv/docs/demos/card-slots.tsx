@@ -36,7 +36,7 @@ export default function CardSlots({ source }: { readonly source?: ReactNode }): 
   return (
     <div className="flex flex-col gap-2">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex min-w-0 flex-col gap-2 p-6 *:data-[slot=code-block]:my-0">
+        <div className="flex min-w-0 flex-col gap-2 p-6">
           {source}
           <code className="font-mono text-sm">{`const { base, header, title, body } = card(${args.length === 0 ? "" : `{ ${args.join(", ")} }`});`}</code>
         </div>

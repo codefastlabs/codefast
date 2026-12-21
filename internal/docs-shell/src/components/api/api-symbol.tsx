@@ -205,7 +205,7 @@ export function ApiSymbolSection({
         </Labelled>
       )}
       <ApiBlocks blocks={comment.summary} className="leading-7 text-pretty" />
-      <CodeBlock className="my-0" code={symbol.signature} label="ts">
+      <CodeBlock code={symbol.signature} label="ts">
         {symbol.signatureHtml === undefined ? (
           <ScrollRegion as="pre" aria-label={`${symbol.name} signature, scrollable code`} className={CODE_PRE_CLASS}>
             <code>{symbol.signature}</code>

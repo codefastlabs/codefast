@@ -18,6 +18,19 @@ afterEach(() => {
 
 const GROUPS: ReadonlyArray<IndexGroup> = [
   {
+    id: "guides-pages",
+    items: [
+      {
+        chips: [],
+        summary: "Where to start.",
+        summaryText: "Where to start.",
+        title: "Overview",
+        url: "/guides/overview",
+      },
+    ],
+    label: "Guides",
+  },
+  {
     id: "tutorials",
     items: [
       {
@@ -57,11 +70,12 @@ function PaletteState(): JSX.Element {
   return <span data-testid="palette">{useCommandPaletteOpen() ? "open" : "closed"}</span>;
 }
 
-function renderIndex(): HTMLElement {
+function renderIndex(explain?: string): HTMLElement {
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
       <FilteredIndex
         caption="From each page's front matter"
+        explain={explain}
         groups={GROUPS}
         label="Filter guides"
         noun={["guide", "guides"]}
@@ -83,7 +97,7 @@ describe("FilteredIndex", () => {
   it("lists every row under its group's heading, with the count", () => {
     renderIndex();
 
-    expect(screen.getByText("3 guides")).toBeDefined();
+    expect(screen.getByText("4 guides")).toBeDefined();
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
       "Tutorials",
       "How-to guides",
@@ -92,6 +106,14 @@ describe("FilteredIndex", () => {
     expect(screen.getByRole("link", { name: /Your first container/ }).getAttribute("href")).toBe(
       "/guides/tutorials/first",
     );
+  });
+
+  it("names an untitled group by its label", () => {
+    renderIndex();
+
+    expect(
+      within(screen.getByRole("region", { name: "Guides" })).getByRole("link", { name: /Overview/ }),
+    ).toBeDefined();
   });
 
   it("narrows by title, summary or a named API, case aside, and drops groups left empty", () => {
@@ -114,7 +136,8 @@ describe("FilteredIndex", () => {
 
     fireEvent.change(input, { target: { value: "zzz" } });
     expect(screen.getByText("0 guides")).toBeDefined();
-    expect(screen.getByText("No guide matches “zzz”")).toBeDefined();
+    expect(within(screen.getByRole("status")).getByText("No guide matches “zzz”")).toBeDefined();
+    expect(screen.getByText(/^The filter reads titles, summaries and the APIs each guide names\./)).toBeDefined();
     expect(shownUrls()).toEqual([]);
 
     fireEvent.click(screen.getByRole("button", { name: /^Search components/ }));
@@ -122,7 +145,16 @@ describe("FilteredIndex", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
     expect((input as HTMLInputElement).value).toBe("");
-    expect(shownUrls()).toHaveLength(3);
+    expect(shownUrls()).toHaveLength(4);
+  });
+
+  it("says what the filter reads when a page passes its own explanation", () => {
+    const input = renderIndex("The filter reads names and summaries.");
+
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(
+      screen.getByText("The filter reads names and summaries. Search every page, or clear the filter."),
+    ).toBeDefined();
   });
 
   it("moves focus to the filter when Clear filter takes the empty state away", () => {

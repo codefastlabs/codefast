@@ -69,7 +69,7 @@ export function sectionGroups(folder: NavFolder, pages: ReadonlyArray<ManifestPa
       title: child.title,
     }));
 
-  return loose.length > 0 ? [{ id: `${folder.name}-pages`, items: loose }, ...groups] : groups;
+  return loose.length > 0 ? [{ id: `${folder.name}-pages`, items: loose, label: folder.title }, ...groups] : groups;
 }
 
 /**
