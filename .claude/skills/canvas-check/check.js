@@ -27,11 +27,16 @@ function describe(element) {
 
 // --- Frame fit -------------------------------------------------------------------------------------------------------
 
-// The lowest edge of content that is not inside a scroll region or a small clipping box.
+// The lowest edge of content that is not inside a scroll region or a small clipping box. A board that draws one screen
+// (an open menu, a dialog, a banner over a page) marks its frame `data-viewport`: the page under the fold is cut on
+// purpose, so only the screen's own edge counts.
 function contentBottom(frameHeight) {
   let bottom = 0;
+  for (const screen of document.querySelectorAll("[data-viewport]")) {
+    bottom = Math.max(bottom, screen.getBoundingClientRect().bottom + window.scrollY);
+  }
   for (const element of document.body.querySelectorAll("*")) {
-    if (!isShown(element) || element.closest(".scroll-region, [aria-hidden='true']")) {
+    if (!isShown(element) || element.closest(".scroll-region, [aria-hidden='true'], [data-viewport]")) {
       continue;
     }
     let clipped = false;
