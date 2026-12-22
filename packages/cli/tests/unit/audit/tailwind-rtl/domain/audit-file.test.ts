@@ -42,11 +42,8 @@ describe("auditFileContent", () => {
     expect(auditFileContent(`const c = "translate-x-0";`)).toEqual([]);
   });
 
-  it("requires rtl:space-x-reverse for space-x", () => {
-    expect(auditFileContent(`const c = "space-x-2";`)).toEqual([
-      { line: 1, raw: "space-x-2", reason: "add rtl:space-x-reverse" },
-    ]);
-    expect(auditFileContent(`const c = "space-x-2 rtl:space-x-reverse";`)).toEqual([]);
+  it("accepts space-x and divide-x, which Tailwind draws with logical margins and borders", () => {
+    expect(auditFileContent(`const c = "-space-x-2 divide-x-2";`)).toEqual([]);
   });
 
   it("allows physical slides under data-[motion=...] variants", () => {

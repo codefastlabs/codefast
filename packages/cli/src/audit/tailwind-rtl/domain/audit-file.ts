@@ -3,7 +3,6 @@ import {
   DIRECTION_RESOLVED_VARIANT,
   PHYSICAL_SIDE_VARIANT,
   RTL_MAPPINGS,
-  RTL_REVERSE_MAPPINGS,
   RTL_SWAP_MAPPINGS,
   RTL_TRANSLATE_X_MAPPINGS,
   SLIDE_PREFIXES,
@@ -67,19 +66,6 @@ export function auditFileContent(content: string): Array<Detection> {
           raw,
           reason: `add rtl:${expected} (or rtl:…:${expected})`,
         });
-      }
-      continue;
-    }
-
-    const reverseMapping = RTL_REVERSE_MAPPINGS.find(
-      ([prefix]) => value.startsWith(prefix) || value.startsWith(`-${prefix}`),
-    );
-    if (reverseMapping) {
-      if (value.includes("reverse")) {
-        continue;
-      }
-      if (!hasRtlCompanion(tokens, reverseMapping[1])) {
-        violations.push({ line, raw, reason: `add rtl:${reverseMapping[1]}` });
       }
       continue;
     }
