@@ -311,9 +311,9 @@ preset does not serve them.
 [Each component has a page and a demo](#each-component-has-a-page-and-a-demo)
 
 **Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
-after the install, what the components are built from and the component categories; the "UiGallery" board draws the
-Components tab those categories open. The ui home was a hero with one button demo, which supersedes the "ui home" item
-of the [hub and di home board deviations](#deviations-from-the-hub-and-di-home-boards).
+after the install, what the components are built from and the component categories; the "UiComponentsIndex" board draws
+the Components tab those categories open. The ui home was a hero with one button demo, which supersedes the "ui home"
+item of the [hub and di home board deviations](#deviations-from-the-hub-and-di-home-boards).
 
 **Decision.** The ui home draws the board's numbers from package facts, never from its own text.
 
@@ -341,9 +341,9 @@ thumbnail names the import path and the card opens the component's API page, bec
 of its own yet. `BUILDING_BLOCKS_CATEGORY`, the gallery path and the category ids live in `component-catalog`.
 
 **Consequences.** A new component, hook, variant or theme changes the home and the gallery with no edit to a page, and a
-renamed export fails the build instead of leaving a stale pick. Component pages and demo thumbnails, per the "UiDetail"
-board, replace the placeholder's cards in a later change, which removes the placeholder paragraph above. The data tags
-have no Markdown form beyond their children and a link to the gallery, as for the other data tags.
+renamed export fails the build instead of leaving a stale pick. Component pages and demo thumbnails, per the
+"UiComponentPage" board, replace the placeholder's cards in a later change, which removes the placeholder paragraph
+above. The data tags have no Markdown form beyond their children and a link to the gallery, as for the other data tags.
 
 ## Each page frame renders its own main landmark
 
@@ -409,7 +409,8 @@ overrides.
 ## The canvas designs what the sites lack
 
 **Status:** Accepted; its "When the site leads" item is superseded by
-[The canvas leads what it draws](#the-canvas-leads-what-it-draws)
+[The canvas leads what it draws](#the-canvas-leads-what-it-draws), and the phone and dark versions it asks for are set
+by [The canvas is laid out from one list](#the-canvas-is-laid-out-from-one-list)
 
 **Context.** The "Codefast sites" canvas draws each page type once, with real content, and each site's home. The sites
 were compared with it board by board, so every place where a page's own content, a computed fact or a decision differed
@@ -545,8 +546,8 @@ labels and where links lead. Its copy, code, members and numbers stay sample con
 **Status:** Accepted
 
 **Context.** Below 768px the shell stretched every control and row to 44px, so a phone page drew taller buttons, tabs
-and toggles than the desktop one, and lists of links grew to twice their height. The Shared shell note on the canvas
-draws phone controls at their desktop size instead, and WCAG 2.2 AA (2.5.8) asks only for a 24px target.
+and toggles than the desktop one, and lists of links grew to twice their height. A note on the canvas draws phone
+controls at their desktop size instead, and WCAG 2.2 AA (2.5.8) asks only for a 24px target.
 
 **Decision.** A control is drawn the same on a phone as on a desktop; what grows below 768px is the area that takes a
 tap.
@@ -567,10 +568,10 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 **Status:** Accepted
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
-because no component had a page or a demo of its own. The "UiDetail" board draws a component's page beside the gallery's
-category rail, and the "UiGallery" board draws each card with a thumbnail of the component. Gate 1 asked that every
-preview and example be the shipped `ComponentPreview` over a named demo file, that Usage go through `ComponentSource`,
-that the part count be computed, and that no example claim what a component does not do.
+because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
+gallery's category rail, and the "UiComponentsIndex" board draws each card with a thumbnail of the component. Gate 1
+asked that every preview and example be the shipped `ComponentPreview` over a named demo file, that Usage go through
+`ComponentSource`, that the part count be computed, and that no example claim what a component does not do.
 
 **Decision.** A component package's gallery covers every component of its API outline with an authored page.
 
@@ -597,8 +598,8 @@ closed, and it takes its ids from `useId`, since a page may show it more than on
 **Status:** Accepted
 
 **Context.** The cli site documents each command from `describeCommands()` and shows a captured run of it, as the
-"Command" and "Commands index" boards draw. That data is generated, like the API reference, and a site renders it only
-through the generator that owns it.
+"CommandPage" and "CommandsIndex" boards draw. That data is generated, like the API reference, and a site renders it
+only through the generator that owns it.
 
 **Decision.** `docsSiteConfig` looks beside `docs/` again: a `docs/commands.json`, which `docs-capture` writes with the
 runs under `docs/captures/`, serves `virtual:docs-shell/commands` and adds `/commands` and one `/commands/<name>` page
@@ -617,8 +618,8 @@ prints; a report is shown as printed, its marks kept and named for a screen read
 
 **Context.** [The canvas leads what it draws](#the-canvas-leads-what-it-draws) put the design before the site, but the
 design review still rejected a board for a feature, page or content no package, `docs/` page or decision held, and for a
-note the code contradicted. Boards were redrawn to match unfinished code: the "UiGallery" board was cut to the cards a
-placeholder gallery showed. A site that is not finished cannot judge its own design.
+note the code contradicted. Boards were redrawn to match unfinished code: the "UiComponentsIndex" board was cut to the
+cards a placeholder gallery showed. A site that is not finished cannot judge its own design.
 
 **Decision.** A board is never at fault for drawing what the site, a package or `docs/` does not have.
 
@@ -631,3 +632,31 @@ placeholder gallery showed. A site that is not finished cannot judge its own des
 
 **Consequences.** A board changes for a design reason or a decision, never to match what has shipped. The canvas alone
 does not say what exists; the packages and the sites do.
+
+## The canvas is laid out from one list
+
+**Status:** Accepted
+
+**Context.** Most boards of the shell sat on one canvas page, in rows that mixed parts, overlays and page types, under
+names that did not say which design they showed: "MobileDocs" was the phone version of "Main". Dark and phone boards
+were files written by hand, and frames were placed by hand. A piece that repeats, such as the outline rail or the footer
+links of a page, was drawn again on each board and drifted from the others.
+
+**Decision.** `project/boards.json` on the canvas names every board once, by page and row, and the canvas-check skill's
+`boards.py` writes the rest from it.
+
+- **Pages.** One page per site, then Parts, Overlays, Guide pages, Reference pages and Language. A row holds one design:
+  light, dark, phone, then its states.
+- **Drawn or derived.** A design is drawn once. Its dark, phone and state boards import it with other props or another
+  width; `boards.py` writes them, every position and `canvas.json`, so none of these is edited by hand.
+- **Phone boards are light.** No board pairs a phone width with dark. Dark changes tokens and phone changes layout, so
+  the two boards beside it show both; a phone board is checked in dark by turning on its `dark` prop.
+- **Names.** A board is named for its design, then its state, then `Dark` or `Phone`: `ApiPage`, `ApiPageDark`,
+  `UiComponentsIndexCategoriesPhone`. A page type ends in `Page` and an index in `Index`. `Main`, the how-to page, keeps
+  the name the artifact opens on.
+- **Parts.** A piece two boards share is a part with a file of its own, named for its docs-shell component where one
+  exists. A page board imports it and never redraws it.
+
+**Consequences.** A new board is a line in the list, and a drawn one its file as well. A change to a part shows on every
+board that imports it, so review covers those boards too. The canvas holds the design only; what is built is tracked in
+GitHub issues.
