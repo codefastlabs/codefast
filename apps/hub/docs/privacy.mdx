@@ -1,32 +1,16 @@
 ---
 title: Privacy
-description: What the Codefast sites store in your browser, why, and for how long.
+description:
+  "This page covers every codefastlabs.com site: the hub and each package site. What they measure, how your region sets
+  the default, which cookies they set, and how to change your choice."
 ---
 
-Every codefastlabs.com site stores the same few preferences, and counts page views only as your choice and your region
-allow.
+The sites count page views with Google Analytics 4 and Vercel Analytics, and only as your choice and your region allow.
+Where the law asks for consent first (the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam), nothing is measured
+until you allow it; elsewhere, page views are counted until you decline. A site that cannot tell where you are treats
+you as opt-in.
 
-## Preferences we store
+Your choice is saved once for codefastlabs.com and every site under it. Change it from **Privacy choices** in the
+footer, or with the switch on this page.
 
-| Name                            | Where           | Lifetime                        | Purpose                                                   |
-| ------------------------------- | --------------- | ------------------------------- | --------------------------------------------------------- |
-| `codefast-appearance`           | Cookie          | 400 days; removed for Automatic | Your light or dark choice, shared by every Codefast site. |
-| `codefast-consent`              | Cookie          | 180 days from your choice       | Your analytics choice, shared by every Codefast site.     |
-| `codefast-initial-consent`      | Session storage | Until the tab closes            | Your region's default, so it is looked up once a session. |
-| `codefast-preferences-reissued` | Session storage | Until the tab closes            | Marks that the cookies above were refreshed this session. |
-| `codefast-package-manager`      | Local storage   | Until you clear it              | The package manager the install tabs show.                |
-
-The two cookies are set for codefastlabs.com, so a choice made on one site applies on all of them. Each site's server
-sets them again once a session, so browsers that shorten script-set cookies keep them for their stated lifetime. The
-server reads nothing else from them.
-
-## Analytics
-
-<Callout title="Nothing counts before it may">
-  Where the law asks for consent first, nothing loads until you accept. Elsewhere, counting starts unless you decline.
-</Callout>
-
-When analytics is allowed, the sites load Google Analytics 4 and Vercel Web Analytics to count page views. Google
-Analytics sets `_ga` cookies; declining removes them. Vercel Web Analytics sets no cookies.
-
-Change your choice any time from **Privacy choices** in the footer.
+The page lists the two cookies and the browser storage keys the sites set, by the names the code gives them.

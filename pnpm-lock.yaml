@@ -648,6 +648,9 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
+      '@codefast/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@internal/docs-content':
         specifier: workspace:*
         version: link:../../internal/docs-content
