@@ -185,4 +185,14 @@ describe("ComponentPreview", () => {
       "Invalid demo views",
     ]);
   });
+
+  it("points a framed demo's frame at the demo page, and names it after the heading", () => {
+    render(<ComponentPreview code="" frame="md" heading="Submenu" name="counter-demo" />);
+
+    const frame = screen.getByTitle("Submenu demo");
+
+    expect(frame.getAttribute("src")).toBe("/demo-frame?name=counter-demo");
+    expect(frame.getAttribute("loading")).toBe("lazy");
+    expect(screen.queryByRole("button", { name: "Clicked 0" })).toBeNull();
+  });
 });

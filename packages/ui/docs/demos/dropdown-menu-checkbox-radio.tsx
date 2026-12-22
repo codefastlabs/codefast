@@ -18,7 +18,7 @@ export default function DropdownMenuCheckboxRadio() {
   const [position, setPosition] = useState("bottom");
 
   return (
-    <DropdownMenu>
+    <DropdownMenu defaultOpen>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">View</Button>
       </DropdownMenuTrigger>

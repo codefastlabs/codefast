@@ -25,7 +25,7 @@ export default function SidebarCollapsibleIcon() {
   return (
     // `transform-gpu` makes this box the containing block of the sidebar's fixed panel, so it stays inside the box.
     <div className="h-72 w-full max-w-xl transform-gpu overflow-hidden rounded-lg border">
-      <SidebarProvider className="h-full min-h-0" shortcutKey={false}>
+      <SidebarProvider className="h-full min-h-0" defaultOpen={false} shortcutKey={false}>
         <Sidebar className="h-full" collapsible="icon">
           <SidebarContent>
             <SidebarGroup>
@@ -62,7 +62,7 @@ export default function SidebarCollapsibleIcon() {
             <span className="text-sm font-medium">Inbox</span>
           </header>
           <div className="p-4 text-sm text-muted-foreground">
-            Press the button, click the rail, or press Ctrl B or ⌘ B.
+            Press the button or click the rail to expand the sidebar.
           </div>
         </SidebarInset>
       </SidebarProvider>

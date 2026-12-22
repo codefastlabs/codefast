@@ -54,7 +54,7 @@ const TIME_ZONES = [
 
 export default function SelectScrollable() {
   return (
-    <Select defaultValue="jst">
+    <Select defaultOpen defaultValue="gmt">
       <SelectTrigger aria-label="Time zone" className="w-64">
         <SelectValue />
       </SelectTrigger>

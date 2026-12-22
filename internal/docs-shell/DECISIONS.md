@@ -754,3 +754,29 @@ it names, apart from a `children` prop.
 
 **Consequences.** A component with a rich first demo has two files to change when its parts change. A reader copies code
 that stands alone, and the rest of what a component does is left to Features and Examples.
+
+## An example about an open overlay runs in a frame
+
+**Status:** Accepted
+
+**Context.** The "UiComponentPage" board draws a list open wherever an example is about the open list, while the site
+showed a closed trigger, so nothing on the page showed what the text described. An overlay cannot simply open with the
+page: a modal one locks the page's scroll, hides the rest of the page from a screen reader, takes the focus and covers
+the page instead of the preview. `Select` has no non-modal mode.
+
+**Decision.** `<ComponentPreview frame="sm | md | lg">` runs its demo in a frame of that height, and the demo opens its
+overlay with `defaultOpen` or its counterpart. Every frame shows one page of the same site, `/demo-frame`, which reads
+the demo's name from its query and has the site's styles and appearance but no chrome. The page is prerendered once and
+empty, so a demo renders only in the browser and never shows a state it has only before hydration.
+
+- **Focus and scroll.** The frame's body is inert, and `scrollIntoView` does nothing, until the overlays have settled.
+  After that the demo works like any other.
+- **Wheel and touch.** The frame's window stops these events before a modal overlay's scroll lock cancels them, so the
+  page scrolls while the pointer is over the frame.
+- **Listing.** The page is `noindex` and absent from the sitemap and the search index.
+
+`ContextMenu` cannot be opened by a prop, so its example keeps its trigger, which says how to open it.
+
+**Consequences.** A framed demo is not in the page's HTML: without JavaScript its box is empty. Each frame loads the
+site's scripts again from cache, as it nears the screen. Only an example whose subject is the open overlay uses one. A
+demo's media queries read the frame's width, not the window's.

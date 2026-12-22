@@ -2,7 +2,7 @@ import { AppearanceProvider, AppearanceScript, DEFAULT_APPEARANCE, DEFAULT_COLOR
 import type { ConsentRuntime } from "@codefast/tracking/client/consent-runtime";
 import { cn } from "@codefast/ui/lib/utils";
 import { TooltipProvider } from "@codefast/ui/tooltip";
-import { HeadContent, Scripts } from "@tanstack/react-router";
+import { HeadContent, Scripts, useRouterState } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 
 import { Analytics } from "#components/analytics";
@@ -11,6 +11,7 @@ import { ConsentBanner } from "#components/consent-banner";
 import { MAIN_ID } from "#components/page-main";
 import { SiteFooter } from "#components/site-footer";
 import { SiteHeader } from "#components/site-header";
+import { isDemoFramePath } from "#demo-frame";
 import { APPEARANCE_STORAGE } from "#preferences";
 import type { SiteConfig } from "#site-config";
 import { SiteProvider } from "#site-context";
@@ -38,8 +39,13 @@ export interface SiteDocumentProps {
  * @remarks
  * Prerendered HTML cannot know the visitor's appearance, so it renders the defaults; `AppearanceScript` reads the
  * shared cookie and applies the color scheme before first paint, and `suppressHydrationWarning` absorbs the difference.
+ *
+ * The page a framed demo runs in takes the same styles, providers and appearance, and none of the chrome: no header,
+ * footer, search, consent banner or analytics, which the page around the frame already has.
  */
 export function SiteDocument({ children, config, consent }: SiteDocumentProps): JSX.Element {
+  const isDemoFrame = useRouterState({ select: (state) => isDemoFramePath(state.location.pathname) });
+
   return (
     <html
       suppressHydrationWarning
@@ -56,23 +62,31 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
         <HeadContent />
       </head>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
-        <a
-          className="sr-only z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
-          href={`#${MAIN_ID}`}
-        >
-          Skip to content
-        </a>
+        {isDemoFrame ? null : (
+          <a
+            className="sr-only z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
+            href={`#${MAIN_ID}`}
+          >
+            Skip to content
+          </a>
+        )}
         <SiteProvider config={config} consent={consent}>
           <AppearanceProvider storage={APPEARANCE_STORAGE}>
             <TooltipProvider>
-              <SiteHeader />
-              {/* Each page frame renders its own <main>, so its navigation stays outside the landmark. */}
-              <div className="flex flex-1 flex-col">{children}</div>
-              <SiteFooter />
-              <CommandPalette />
-              <ConsentBanner />
-              <Analytics />
-              <PreferenceReissue />
+              {isDemoFrame ? (
+                children
+              ) : (
+                <>
+                  <SiteHeader />
+                  {/* Each page frame renders its own <main>, so its navigation stays outside the landmark. */}
+                  <div className="flex flex-1 flex-col">{children}</div>
+                  <SiteFooter />
+                  <CommandPalette />
+                  <ConsentBanner />
+                  <Analytics />
+                  <PreferenceReissue />
+                </>
+              )}
             </TooltipProvider>
           </AppearanceProvider>
         </SiteProvider>

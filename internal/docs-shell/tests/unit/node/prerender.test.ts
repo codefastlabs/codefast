@@ -53,6 +53,15 @@ describe("docsPrerender", () => {
     ]);
   });
 
+  it("also writes the page a gallery's framed demos run in, and leaves it out of the paths the sitemap lists", () => {
+    const plan = docsPrerender({ docsDir, gallery: true });
+
+    expect(plan.startOptions.pages).toContainEqual({ path: "/demo-frame" });
+    expect(plan.paths).not.toContain("/demo-frame");
+    expect(plan.unrendered()).toContain("/demo-frame");
+    expect(docsPrerender({ docsDir }).startOptions.pages).not.toContainEqual({ path: "/demo-frame" });
+  });
+
   it("reports every listed page Start has not written", () => {
     const plan = docsPrerender({ docsDir });
     const [first, ...rest] = plan.paths;

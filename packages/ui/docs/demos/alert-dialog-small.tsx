@@ -15,7 +15,7 @@ import { UserMinusIcon } from "lucide-react";
 
 export default function AlertDialogSmall() {
   return (
-    <AlertDialog>
+    <AlertDialog defaultOpen>
       <AlertDialogTrigger asChild>
         <Button variant="outline">Remove member</Button>
       </AlertDialogTrigger>

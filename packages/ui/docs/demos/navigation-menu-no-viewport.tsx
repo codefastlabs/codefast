@@ -9,9 +9,9 @@ import {
 
 export default function NavigationMenuNoViewport() {
   return (
-    <NavigationMenu viewport={false}>
+    <NavigationMenu defaultValue="account" viewport={false}>
       <NavigationMenuList>
-        <NavigationMenuItem>
+        <NavigationMenuItem value="account">
           <NavigationMenuTrigger>Account</NavigationMenuTrigger>
           <NavigationMenuContent>
             <ul className="grid w-40 gap-1">

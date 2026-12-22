@@ -21,7 +21,7 @@ const SECTIONS = [
 
 export default function DialogScrollable() {
   return (
-    <Dialog>
+    <Dialog defaultOpen>
       <DialogTrigger asChild>
         <Button variant="outline">Read the terms</Button>
       </DialogTrigger>

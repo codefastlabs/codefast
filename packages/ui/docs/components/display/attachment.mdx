@@ -35,7 +35,8 @@ Each part is its own export and its own `data-slot`.
   the border, the media and the description, and `done`, the default, draws the card plain.
 - Three sizes, `default`, `sm` and `xs`, scale the media, the padding and the text together.
 - `orientation="vertical"` turns the row into a tile with the media on top and the actions floated to the top corner.
-- `AttachmentMedia` holds an icon, or with `variant="image"` a cover image that fades while the file is not yet done.
+- `AttachmentMedia` holds an icon, or with `variant="image"` a cover image that fades while the file uploads or
+  processes, and when it fails.
 - `AttachmentTrigger` is a button stretched over the whole card, under the actions, so the card opens the file and the
   actions still work.
 - `AttachmentGroup` scrolls sideways with snap points and fades its edges when there are more files than fit.
@@ -72,8 +73,8 @@ element they render. Every part's props are on its API page.
 
 ## Accessibility
 
-- `AttachmentAction` and `AttachmentTrigger` render buttons with `type="button"`. They usually hold only an icon, so
-  give each an `aria-label` that names the file, as the demos do.
+- `AttachmentAction` and `AttachmentTrigger` render buttons with `type="button"`. They usually hold no text, so give
+  each an `aria-label` that names the file, as the demos do.
 - `state` only changes the styling. Put the state in `AttachmentDescription` as text, such as "Uploading · 64%", so it
   is read out.
 

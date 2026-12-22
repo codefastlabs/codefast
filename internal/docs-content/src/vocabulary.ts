@@ -38,6 +38,9 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
  * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
  *
+ * A `ComponentPreview` with a `frame` runs its demo in a page of its own, of that height, so an overlay can be open from
+ * the start without locking the page or taking its focus.
+ *
  * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
  * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
  * page. A `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
@@ -50,7 +53,11 @@ export interface TagPropsMap {
   Baseline: Record<string, never>;
   BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
-  ComponentPreview: { align?: "center" | "start" | undefined; name: string };
+  ComponentPreview: {
+    align?: "center" | "start" | undefined;
+    frame?: "lg" | "md" | "sm" | undefined;
+    name: string;
+  };
   ComponentSource: { name: string; region?: string | undefined; title?: string | undefined };
   ConsentFigure: Record<string, never>;
   Demo: { name: string; source?: string | undefined };
@@ -161,6 +168,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({
       align: z.enum(["center", "start"]).default("center"),
+      frame: z.enum(["sm", "md", "lg"]).optional(),
       name: demoName,
     }),
   },

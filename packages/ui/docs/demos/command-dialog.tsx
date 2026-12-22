@@ -13,7 +13,7 @@ import { FileTextIcon, FolderIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useState } from "react";
 
 export default function CommandDialogDemo() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   return (
     <>
