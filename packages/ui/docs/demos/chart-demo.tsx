@@ -1,4 +1,3 @@
-// #region usage
 import type { ChartConfig } from "@codefast/ui/chart";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@codefast/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
@@ -16,11 +15,9 @@ const chartConfig = {
   desktop: { color: "var(--chart-1)", label: "Desktop" },
   mobile: { color: "var(--chart-2)", label: "Mobile" },
 } satisfies ChartConfig;
-// #endregion
 
 export default function ChartDemo() {
   return (
-    // #region usage
     <ChartContainer className="h-40 w-80" config={chartConfig}>
       <BarChart accessibilityLayer data={chartData}>
         <CartesianGrid vertical={false} />
@@ -36,6 +33,5 @@ export default function ChartDemo() {
         <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
       </BarChart>
     </ChartContainer>
-    // #endregion
   );
 }

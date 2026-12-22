@@ -1,8 +1,6 @@
-// #region usage
 import { Label } from "@codefast/ui/label";
 import { Radio } from "@codefast/ui/radio";
 import { useId } from "react";
-// #endregion
 
 const PLANS = [
   { label: "Starter", value: "starter" },
@@ -14,7 +12,6 @@ export default function RadioDemo() {
   const id = useId();
 
   return (
-    // #region usage
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-3 text-sm font-medium">Plan</legend>
       {PLANS.map((plan) => (
@@ -29,6 +26,5 @@ export default function RadioDemo() {
         </div>
       ))}
     </fieldset>
-    // #endregion
   );
 }

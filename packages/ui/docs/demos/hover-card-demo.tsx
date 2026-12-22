@@ -1,12 +1,9 @@
-// #region usage
 import { Avatar, AvatarFallback } from "@codefast/ui/avatar";
 import { Button } from "@codefast/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@codefast/ui/hover-card";
-// #endregion
 
 export default function HoverCardDemo() {
   return (
-    // #region usage
     <HoverCard>
       <HoverCardTrigger asChild>
         <Button asChild variant="link">
@@ -26,6 +23,5 @@ export default function HoverCardDemo() {
         </div>
       </HoverCardContent>
     </HoverCard>
-    // #endregion
   );
 }

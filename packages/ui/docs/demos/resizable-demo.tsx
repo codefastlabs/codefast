@@ -1,10 +1,7 @@
-// #region usage
 import { ResizableGroup, ResizablePanel, ResizableSeparator } from "@codefast/ui/resizable";
-// #endregion
 
 export default function ResizableDemo() {
   return (
-    // #region usage
     <ResizableGroup className="h-44 w-80 rounded-lg border" orientation="horizontal">
       <ResizablePanel defaultSize="40%" minSize="20%">
         <div className="flex h-full items-center justify-center p-4 text-sm font-medium">Files</div>
@@ -22,6 +19,5 @@ export default function ResizableDemo() {
         </ResizableGroup>
       </ResizablePanel>
     </ResizableGroup>
-    // #endregion
   );
 }

@@ -1,4 +1,3 @@
-// #region usage
 import {
   Menubar,
   MenubarCheckboxItem,
@@ -12,11 +11,9 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@codefast/ui/menubar";
-// #endregion
 
 export default function MenubarDemo() {
   return (
-    // #region usage
     <Menubar>
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
@@ -62,6 +59,5 @@ export default function MenubarDemo() {
         </MenubarContent>
       </MenubarMenu>
     </Menubar>
-    // #endregion
   );
 }

@@ -5,7 +5,9 @@ import { useId } from "react";
 // #endregion
 
 export default function LabelDemo() {
+  // #region usage
   const id = useId();
+  // #endregion
 
   return (
     // #region usage

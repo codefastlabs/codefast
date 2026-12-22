@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import {
   DropdownMenu,
@@ -11,11 +10,9 @@ import {
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
 import { CreditCardIcon, LogOutIcon, SettingsIcon, UserIcon } from "lucide-react";
-// #endregion
 
 export default function DropdownMenuDemo() {
   return (
-    // #region usage
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">My account</Button>
@@ -45,6 +42,5 @@ export default function DropdownMenuDemo() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    // #endregion
   );
 }

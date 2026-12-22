@@ -1,11 +1,8 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@codefast/ui/card";
-// #endregion
 
 export default function CardDemo() {
   return (
-    // #region usage
     <Card className="w-80">
       <CardHeader>
         <CardTitle>Team plan</CardTitle>
@@ -21,6 +18,5 @@ export default function CardDemo() {
         <Button className="w-full">Upgrade</Button>
       </CardFooter>
     </Card>
-    // #endregion
   );
 }

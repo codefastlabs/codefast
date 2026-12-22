@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import {
   Drawer,
@@ -10,11 +9,9 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@codefast/ui/drawer";
-// #endregion
 
 export default function DrawerDemo() {
   return (
-    // #region usage
     <Drawer>
       <DrawerTrigger asChild>
         <Button variant="outline">Share document</Button>
@@ -32,6 +29,5 @@ export default function DrawerDemo() {
         </div>
       </DrawerContent>
     </Drawer>
-    // #endregion
   );
 }

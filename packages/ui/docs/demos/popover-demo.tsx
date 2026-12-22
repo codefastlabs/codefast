@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
@@ -11,15 +10,11 @@ import {
   PopoverTrigger,
 } from "@codefast/ui/popover";
 import { useId } from "react";
-// #endregion
 
 export default function PopoverDemo() {
-  // #region usage
   const id = useId();
-  // #endregion
 
   return (
-    // #region usage
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="outline">Dimensions</Button>
@@ -45,6 +40,5 @@ export default function PopoverDemo() {
         </FieldGroup>
       </PopoverContent>
     </Popover>
-    // #endregion
   );
 }

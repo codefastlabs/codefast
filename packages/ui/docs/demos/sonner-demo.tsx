@@ -1,11 +1,8 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { toast, Toaster } from "@codefast/ui/sonner";
-// #endregion
 
 export default function SonnerDemo() {
   return (
-    // #region usage
     <>
       <Toaster />
       <Button
@@ -20,6 +17,5 @@ export default function SonnerDemo() {
         Show toast
       </Button>
     </>
-    // #endregion
   );
 }

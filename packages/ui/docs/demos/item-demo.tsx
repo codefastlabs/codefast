@@ -1,12 +1,9 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@codefast/ui/item";
 import { BadgeCheckIcon, ChevronRightIcon } from "lucide-react";
-// #endregion
 
 export default function ItemDemo() {
   return (
-    // #region usage
     <div className="flex w-80 flex-col gap-3">
       <Item variant="outline">
         <ItemContent>
@@ -33,6 +30,5 @@ export default function ItemDemo() {
         </a>
       </Item>
     </div>
-    // #endregion
   );
 }

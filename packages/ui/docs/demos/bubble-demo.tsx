@@ -1,10 +1,7 @@
-// #region usage
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@codefast/ui/bubble";
-// #endregion
 
 export default function BubbleDemo() {
   return (
-    // #region usage
     <div className="flex w-72 flex-col gap-3 pb-4">
       <Bubble align="end">
         <BubbleContent>Is the release still on for Friday?</BubbleContent>
@@ -22,6 +19,5 @@ export default function BubbleDemo() {
         </Bubble>
       </BubbleGroup>
     </div>
-    // #endregion
   );
 }

@@ -1,10 +1,7 @@
-// #region usage
 import { Separator } from "@codefast/ui/separator";
-// #endregion
 
 export default function SeparatorDemo() {
   return (
-    // #region usage
     <div className="w-72">
       <div className="flex flex-col gap-1">
         <h4 className="text-sm font-medium">@codefast/ui</h4>
@@ -19,6 +16,5 @@ export default function SeparatorDemo() {
         <span>Source</span>
       </div>
     </div>
-    // #endregion
   );
 }

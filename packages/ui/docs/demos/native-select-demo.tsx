@@ -1,10 +1,7 @@
-// #region usage
 import { NativeSelect, NativeSelectOption } from "@codefast/ui/native-select";
-// #endregion
 
 export default function NativeSelectDemo() {
   return (
-    // #region usage
     <NativeSelect aria-label="Status" defaultValue="">
       <NativeSelectOption disabled value="">
         Select a status
@@ -14,6 +11,5 @@ export default function NativeSelectDemo() {
       <NativeSelectOption value="done">Done</NativeSelectOption>
       <NativeSelectOption value="cancelled">Cancelled</NativeSelectOption>
     </NativeSelect>
-    // #endregion
   );
 }

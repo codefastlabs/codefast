@@ -1,4 +1,3 @@
-// #region usage
 import {
   Attachment,
   AttachmentAction,
@@ -10,11 +9,9 @@ import {
 } from "@codefast/ui/attachment";
 import { Spinner } from "@codefast/ui/spinner";
 import { FileTextIcon, XIcon } from "lucide-react";
-// #endregion
 
 export default function AttachmentDemo() {
   return (
-    // #region usage
     <div className="flex w-72 flex-col gap-2">
       <Attachment className="w-full">
         <AttachmentMedia>
@@ -45,6 +42,5 @@ export default function AttachmentDemo() {
         </AttachmentActions>
       </Attachment>
     </div>
-    // #endregion
   );
 }

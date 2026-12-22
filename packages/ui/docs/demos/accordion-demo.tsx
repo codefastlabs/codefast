@@ -1,10 +1,7 @@
-// #region usage
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@codefast/ui/accordion";
-// #endregion
 
 export default function AccordionDemo() {
   return (
-    // #region usage
     <Accordion className="w-80" collapsible defaultValue="shipping" type="single">
       <AccordionItem value="shipping">
         <AccordionTrigger>How long does shipping take?</AccordionTrigger>
@@ -19,6 +16,5 @@ export default function AccordionDemo() {
         <AccordionContent>Write to support from your account page and we reply within a day.</AccordionContent>
       </AccordionItem>
     </Accordion>
-    // #endregion
   );
 }
