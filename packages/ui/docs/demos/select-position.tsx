@@ -4,10 +4,10 @@ const FRUITS = ["Apple", "Banana", "Blueberry", "Grapes"] as const;
 
 function FruitSelect({ position }: { readonly position: "item-aligned" | "popper" }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-10">
       <span className="font-mono text-xs text-muted-foreground">{position}</span>
-      <Select defaultValue="banana">
-        <SelectTrigger aria-label={`Fruit, ${position}`} className="w-40">
+      <Select defaultOpen defaultValue="banana">
+        <SelectTrigger aria-label={`Fruit, ${position}`} className="w-32">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position={position}>
@@ -24,7 +24,7 @@ function FruitSelect({ position }: { readonly position: "item-aligned" | "popper
 
 export default function SelectPosition() {
   return (
-    <div className="flex flex-wrap gap-8">
+    <div className="flex gap-6 sm:gap-16">
       <FruitSelect position="item-aligned" />
       <FruitSelect position="popper" />
     </div>

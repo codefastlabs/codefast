@@ -6,7 +6,7 @@ import { SaveIcon } from "lucide-react";
 export default function TooltipKbd() {
   return (
     <TooltipProvider>
-      <Tooltip>
+      <Tooltip defaultOpen>
         <TooltipTrigger asChild>
           <Button aria-label="Save" size="icon" variant="outline">
             <SaveIcon />

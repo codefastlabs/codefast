@@ -10,7 +10,7 @@ description: Site navigation links with dropdown panels.
 Each part is its own export and its own `data-slot`.
 
 <Anatomy
-  renders="The chevron of each trigger, and the viewport the panels open in. Import NavigationMenuViewport only to place it yourself, with viewport set to false."
+  renders="The chevron of each trigger, an indicator that stays invisible, and the viewport the panels open in. Import NavigationMenuViewport only to place it yourself, with viewport set to false."
   write="NavigationMenu, NavigationMenuList and a NavigationMenuItem per entry; in it, a NavigationMenuTrigger and a NavigationMenuContent of links, or a single NavigationMenuLink."
 >
 
@@ -22,6 +22,7 @@ Each part is its own export and its own `data-slot`.
         - `NavigationMenuLink`
     - `NavigationMenuItem`
       - `NavigationMenuLink`
+    - `NavigationMenuIndicator`
   - `NavigationMenuViewport`
 
 </Anatomy>
@@ -34,10 +35,10 @@ Each part is its own export and its own `data-slot`.
 
 - Panels open on hover after a short delay, and on click. Moving from one trigger to the next swaps the panel at once.
 - With the viewport, the default, every panel renders in one shared box under the menu, which resizes to fit each panel
-  and slides the content in from the side the pointer came from.
+  and slides the content in from the side the pointer moves towards.
 - `viewport={false}` drops the shared box: each panel opens under its own trigger, in its own popover.
 - `navigationMenuTriggerVariants` from `@codefast/ui/variants/navigation-menu` styles a plain link like a trigger, as
-  the Changelog entry in the demo does.
+  the Blog entry in the demo does.
 - The trigger's chevron turns over while its panel is open.
 
 ## Examples
@@ -46,7 +47,7 @@ Each part is its own export and its own `data-slot`.
 
 `viewport={false}` places each panel right under its trigger, which suits short lists of links.
 
-<ComponentPreview name="navigation-menu-no-viewport" />
+<ComponentPreview frame="md" name="navigation-menu-no-viewport" />
 
 ## API
 

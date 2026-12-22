@@ -30,7 +30,8 @@ element.
 - `disabled` on `Collapsible` turns off the trigger.
 - Every part carries `data-state="open"` or `"closed"` for styling. `CollapsibleContent` sets the
   `--radix-collapsible-content-height` and `--radix-collapsible-content-width` variables to animate its size.
-- Closed content is removed from the page; `forceMount` on `CollapsibleContent` keeps it, with the `hidden` attribute.
+- Closed content is unmounted, which leaves `CollapsibleContent` empty and `hidden`. With `forceMount` it stays rendered
+  and visible, so hide it yourself through `data-state`.
 
 ## API
 

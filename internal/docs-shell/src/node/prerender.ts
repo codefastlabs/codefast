@@ -1,5 +1,6 @@
 import { collectDocs } from "@internal/docs-content/collect";
 
+import { DEMO_FRAME_PATH } from "#demo-frame";
 import { commandPaths } from "#node/commands";
 import { apiPaths, galleryPaths } from "#node/site-sources";
 
@@ -33,7 +34,7 @@ export interface DocsPrerenderStartOptions {
  * A site's prerender plan: what Start is told to render, and which of those pages it has written so far.
  */
 export interface DocsPrerender {
-  /** Every URL path the site prerenders: the authored pages, then the API pages. */
+  /** Every URL path a visitor can open, for the sitemap: the authored pages, then the API pages. */
   readonly paths: ReadonlyArray<string>;
   /** Spread into `tanstackStart()`'s options. */
   readonly startOptions: DocsPrerenderStartOptions;
@@ -61,12 +62,14 @@ export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
     ...commandPaths(options.docsDir),
     ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
   ];
+  // The page framed demos run in is written like any other, but it is part of a page and not one of the site's own.
+  const written = options.gallery === true ? [...paths, DEMO_FRAME_PATH] : paths;
   const rendered = new Set<string>();
 
   return {
     paths,
     startOptions: {
-      pages: paths.map((path) => ({ path })),
+      pages: written.map((path) => ({ path })),
       prerender: {
         autoStaticPathsDiscovery: false,
         crawlLinks: false,
@@ -77,6 +80,6 @@ export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
         },
       },
     },
-    unrendered: () => paths.filter((path) => !rendered.has(path)),
+    unrendered: () => written.filter((path) => !rendered.has(path)),
   };
 }

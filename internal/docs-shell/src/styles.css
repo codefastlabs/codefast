@@ -77,6 +77,13 @@ body {
  * cover the Markdown elements MDX emits.
  * ------------------------------------------------------------------------- */
 
+@layer base {
+  /* A demo keeps the width it asks for until its box is narrower, as on a phone. `*` between is the hydration wrapper. */
+  :where([data-demo] > *, [data-demo] > * > *) {
+    max-width: 100%;
+  }
+}
+
 @layer components {
   .docs-prose {
     display: flex;
@@ -101,8 +108,9 @@ body {
     line-height: 1.75rem;
   }
 
+  /* The style alone: the shorthand would also reset the wrap mode that keeps a part's name on one line in Anatomy. */
   .docs-prose :where(p, li) {
-    text-wrap: pretty;
+    text-wrap-style: pretty;
   }
 
   .docs-prose :where(ul, ol):not([class]) {

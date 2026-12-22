@@ -7,11 +7,11 @@ description: A listbox that picks one value from a popup.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal, so it escapes any parent's
-`overflow: hidden`.
+Each part is its own export, and each but `Select`, which renders no element, has its own `data-slot`. The content
+renders in a portal, so it escapes any parent's `overflow: hidden`.
 
 <Anatomy
-  renders="The chevron, the check on the selected item, the portal and both scroll buttons. Import the scroll buttons only to replace them."
+  renders="The chevron, the check on the selected item, the portal and both scroll buttons."
   write="Select, SelectTrigger, SelectValue, SelectContent and SelectItem; SelectGroup, SelectLabel and SelectSeparator once a list needs sections."
 >
 
@@ -48,13 +48,13 @@ Each part is its own export and its own `data-slot`. The content renders in a po
 `item-aligned` opens so the selected item sits over the trigger; `popper` drops the list below the trigger, the way a
 menu does.
 
-<ComponentPreview name="select-position" />
+<ComponentPreview frame="md" name="select-position" />
 
 ### Scrollable
 
 Past the height it has, the list scrolls, and a scroll button appears at each end that has more options.
 
-<ComponentPreview name="select-scrollable" />
+<ComponentPreview frame="lg" name="select-scrollable" />
 
 ### Invalid
 
@@ -68,7 +68,7 @@ which says what is wrong in words and is announced as an alert.
 `disabled` on `Select` turns off the whole control, on `SelectItem` one option. Under `dir="rtl"` the chevron, the check
 and the padding mirror.
 
-<ComponentPreview name="select-disabled-rtl" />
+<ComponentPreview frame="md" name="select-disabled-rtl" />
 
 ## API
 
@@ -85,7 +85,7 @@ generated from the package's declarations.
 | `↓` `↑`         | On the trigger, opens the list. In the list, moves to the next or previous option, skipping disabled ones. |
 | `Home` `End`    | Moves to the first or last option.                                                                         |
 | `Esc`           | Closes the list without changing the value and returns focus to the trigger.                               |
-| Typing          | Moves to the first option whose text starts with what was typed.                                           |
+| Typing          | Moves to the next option whose text starts with what was typed.                                            |
 
 - The trigger is a combobox and the list a listbox; each option announces whether it is selected or disabled.
 - Give each `SelectGroup` a `SelectLabel`, so the group is announced, not only spaced apart.

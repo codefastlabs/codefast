@@ -7,7 +7,8 @@ description: A menu opened from a button.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal, below the trigger.
+Each part is its own export, and each one that renders an element has its own `data-slot`. The content renders in a
+portal, below the trigger.
 
 <Anatomy
   renders="The portal, the check on a selected item, and the chevron of a submenu's trigger."
@@ -51,13 +52,13 @@ Each part is its own export and its own `data-slot`. The content renders in a po
 
 Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioGroup` share one.
 
-<ComponentPreview name="dropdown-menu-checkbox-radio" />
+<ComponentPreview frame="md" name="dropdown-menu-checkbox-radio" />
 
 ### Submenu
 
 `DropdownMenuSub` nests a menu; its trigger opens it on hover, on Enter or with the arrow key towards it.
 
-<ComponentPreview name="dropdown-menu-submenu" />
+<ComponentPreview frame="md" name="dropdown-menu-submenu" />
 
 ## API
 
@@ -77,7 +78,7 @@ page, generated from the package's declarations.
 | `→`             | Opens the focused submenu. Left under right to left.                         |
 | `←`             | Closes a submenu and returns to its trigger. Right under right to left.      |
 | `Esc`           | Closes the menu and returns focus to the trigger.                            |
-| Typing          | Moves to the first item whose text starts with what was typed.               |
+| Typing          | Moves to the next item whose text starts with what was typed.                |
 
 - The trigger announces that it opens a menu and whether it is expanded.
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.

@@ -37,7 +37,8 @@ with `className`.
 - `orientation="vertical"` scrolls up and down, with the buttons above and below. Give `CarouselContent` a height.
 - The buttons disable themselves at each end of the slides, and stay enabled when `opts` sets `loop: true`.
 - `setApi` hands you the Embla API, to read the current slide or scroll from your own controls.
-- Under a `DirectionProvider` set to `rtl`, the drag, the snap, the arrow keys and the button icons all mirror.
+- A `DirectionProvider` set to `rtl` mirrors the drag, the snap and the arrow keys; the slides, the buttons and their
+  icons follow the `dir` attribute.
 
 ## Examples
 
@@ -55,8 +56,8 @@ with `className`.
 
 ### Right to left
 
-The carousel reads its direction from `DirectionProvider`, not from the `dir` attribute, so wrap it in one. The first
-slide then starts at the right, the buttons swap sides, and the arrow keys follow the reading direction.
+The drag and the arrow keys take their direction from `DirectionProvider`, and the layout takes its own from the `dir`
+attribute, so set both. The first slide then starts at the right and the buttons swap sides.
 
 <ComponentPreview name="carousel-rtl" />
 

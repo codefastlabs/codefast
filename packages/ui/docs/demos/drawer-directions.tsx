@@ -16,7 +16,7 @@ export default function DrawerDirections() {
   return (
     <div className="flex flex-wrap gap-2">
       {DIRECTIONS.map((direction) => (
-        <Drawer direction={direction} key={direction}>
+        <Drawer defaultOpen={direction === "bottom"} direction={direction} key={direction}>
           <DrawerTrigger asChild>
             <Button className="capitalize" variant="outline">
               {direction}

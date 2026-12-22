@@ -7,7 +7,7 @@ export default function SheetSides() {
   return (
     <div className="flex flex-wrap gap-2">
       {SIDES.map((side) => (
-        <Sheet key={side}>
+        <Sheet defaultOpen={side === "right"} key={side}>
           <SheetTrigger asChild>
             <Button className="capitalize" variant="outline">
               {side}

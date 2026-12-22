@@ -19,7 +19,7 @@ export default function BreadcrumbCollapsed() {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <DropdownMenu>
+          <DropdownMenu defaultOpen>
             <DropdownMenuTrigger asChild>
               <Button aria-label="Show hidden pages" size="icon-xs" variant="ghost">
                 <BreadcrumbEllipsis />

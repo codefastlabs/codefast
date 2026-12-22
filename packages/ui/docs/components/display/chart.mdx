@@ -36,10 +36,11 @@ content.
   variable scoped to the chart, so a series uses `fill="var(--color-desktop)"`.
 - A colour is either one `color` for both themes or a `theme` object with a `light` and a `dark` value; the dark one
   applies under the `.dark` class.
-- The container restyles Recharts' grid, axis ticks, cursor and dots with the palette's border and muted colours.
+- The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colours, and removes
+  the white outline of its dots.
 - `ChartTooltipContent` reads labels from the config. `indicator` picks a `dot`, a `line` or a `dashed` swatch,
-  `hideLabel` and `hideIndicator` drop parts, `labelKey` and `nameKey` pick which data field names the rows, and
-  `formatter` takes over each row.
+  `hideLabel` and `hideIndicator` drop parts, `labelKey` picks the data field for the heading and `nameKey` the one that
+  names the rows, and `formatter` takes over each row.
 - `ChartLegendContent` lists each series with its config label and colour, or the config's `icon` when one is set.
 - The container keeps a 16:9 shape until you size it with `className`, and renders at `initialDimension` on the server
   before it measures itself.

@@ -32,7 +32,8 @@ Each part is its own export and its own `data-slot`.
 - An icon with `data-icon="inline-start"` or `data-icon="inline-end"` tightens the tab's padding on that side.
 - `disabled` on a `TabsTrigger` dims it and takes it out of the keyboard order.
 - Controlled through `value` and `onValueChange`, or uncontrolled with `defaultValue`.
-- Only the active panel is rendered; `forceMount` keeps one in the page while hidden.
+- Only the active panel's content is rendered; `forceMount` keeps a panel rendered and visible, so hide it yourself with
+  `data-[state=inactive]:hidden`.
 
 ## Examples
 

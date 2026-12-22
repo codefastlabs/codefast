@@ -17,6 +17,7 @@ Each part is its own export and its own `data-slot`.
 - `SidebarProvider` · `defaultOpen`, `open`, `shortcutKey`
   - `Sidebar` · `side`, `variant`, `collapsible`
     - `SidebarHeader`
+      - `SidebarInput`
     - `SidebarContent`
       - `SidebarGroup`
         - `SidebarGroupLabel`
@@ -27,6 +28,7 @@ Each part is its own export and its own `data-slot`.
               - `SidebarMenuButton` · `isActive`, `tooltip`
               - `SidebarMenuAction`
               - `SidebarMenuBadge`
+              - `SidebarMenuSkeleton`
               - `SidebarMenuSub`
                 - `SidebarMenuSubItem`
                   - `SidebarMenuSubButton`
@@ -56,11 +58,11 @@ Each part is its own export and its own `data-slot`.
   it. An app moves the breakpoint by setting `--breakpoint-sidebar` in its theme.
 - Control or Command with B toggles it. `shortcutKey` picks another letter, and `false` turns the shortcut off. It is
   left alone in text fields and while an input method is composing.
-- Each toggle writes the open state to a `sidebar_state` cookie for a week. The provider does not read it back: pass it
-  to `defaultOpen` from the server to keep the state across reloads.
+- Each toggle of the docked sidebar writes the open state to a `sidebar_state` cookie for a week. The provider does not
+  read it back: pass it to `defaultOpen` from the server to keep the state across reloads.
 - `className` styles the docked sidebar only; the other props reach the sheet too.
-- The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. Set `--sidebar-width` in the provider's `style`
-  to change it.
+- The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. In the provider's `style`, `--sidebar-width`
+  sets the first and `--sidebar-width-icon` the second; `--sidebar-width` in the `style` of `Sidebar` sets the sheet's.
 - `SidebarMenuButton` shows its `tooltip` only while the sidebar is collapsed and not a sheet. It has `default`, `sm`
   and `lg` sizes and an `outline` variant, and `asChild` turns it into a link.
 - On a wide screen the docked sidebar is fixed to the viewport at full height. To keep it inside a box, as the example

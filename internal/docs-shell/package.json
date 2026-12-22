@@ -146,6 +146,11 @@
       "types": "./dist/components/consent-banner.d.ts",
       "import": "./dist/components/consent-banner.js"
     },
+    "./components/demo-frame-page": {
+      "source": "./src/components/demo-frame-page.tsx",
+      "types": "./dist/components/demo-frame-page.d.ts",
+      "import": "./dist/components/demo-frame-page.js"
+    },
     "./components/demo-thumbnail": {
       "source": "./src/components/demo-thumbnail.tsx",
       "types": "./dist/components/demo-thumbnail.d.ts",
@@ -275,6 +280,11 @@
       "source": "./src/consent.ts",
       "types": "./dist/consent.d.ts",
       "import": "./dist/consent.js"
+    },
+    "./demo-frame": {
+      "source": "./src/demo-frame.ts",
+      "types": "./dist/demo-frame.d.ts",
+      "import": "./dist/demo-frame.js"
     },
     "./github": {
       "source": "./src/github.ts",

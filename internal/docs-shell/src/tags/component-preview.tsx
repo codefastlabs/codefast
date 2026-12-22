@@ -6,6 +6,7 @@ import { visible } from "@tanstack/react-start/hydration";
 import type { Context, JSX, ReactNode } from "react";
 import { createContext, use } from "react";
 
+import { demoFrameUrl } from "#demo-frame";
 import { demoModule } from "#page-loader";
 import { CodeBlockHeaderContext } from "#tags/code-block";
 
@@ -35,6 +36,8 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
   return <Component />;
 }
 
+const FRAME_HEIGHT = { lg: "h-112", md: "h-80", sm: "h-44" } as const;
+
 /**
  * A demo rendered as the real component, with its source one tab away.
  *
@@ -42,11 +45,15 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
  * The demo is prerendered in full, and its module was loaded with the page, so the server HTML holds no pending
  * boundary. It hydrates once it scrolls into view and keeps its server HTML until then, because nothing above it
  * re-renders after hydration ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
+ *
+ * With `frame`, the demo runs in the site's demo page inside a frame instead, which loads as it nears the screen
+ * ([decision](../../DECISIONS.md#an-example-about-an-open-overlay-runs-in-a-frame)).
  */
 export function ComponentPreview({
   align = "center",
   children,
   code,
+  frame,
   heading,
   name,
 }: ComponentPreviewProps): JSX.Element {
@@ -63,17 +70,31 @@ export function ComponentPreview({
       </TabsList>
       <TabsContent
         className={cn(
-          "flex rounded-xl border border-border p-8",
-          lead ? "min-h-85 items-start" : cn("min-h-56", align === "center" ? "items-center" : "items-start"),
-          align === "center" ? "justify-center" : "justify-start",
+          "flex rounded-xl border border-border",
+          frame === undefined
+            ? cn(
+                "p-8",
+                lead ? "min-h-85 items-start" : cn("min-h-56", align === "center" ? "items-center" : "items-start"),
+                align === "center" ? "justify-center" : "justify-start",
+              )
+            : "overflow-hidden",
         )}
         data-demo={name}
         value="preview"
       >
         {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
-        <Hydrate split={false} when={visible()}>
-          <Demo name={name} />
-        </Hydrate>
+        {frame === undefined ? (
+          <Hydrate split={false} when={visible()}>
+            <Demo name={name} />
+          </Hydrate>
+        ) : (
+          <iframe
+            className={cn("block w-full", FRAME_HEIGHT[frame])}
+            loading="lazy"
+            src={demoFrameUrl(name)}
+            title={`${heading ?? name} demo`}
+          />
+        )}
       </TabsContent>
       <TabsContent value="code">
         <CodeBlockHeaderContext value={{ code, label: `${name}.tsx` }}>{children}</CodeBlockHeaderContext>

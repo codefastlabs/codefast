@@ -13,13 +13,13 @@ import { MailIcon, MessageSquareIcon, UserPlusIcon } from "lucide-react";
 
 export default function DropdownMenuSubmenu() {
   return (
-    <DropdownMenu>
+    <DropdownMenu defaultOpen>
       <DropdownMenuTrigger asChild>
         <Button variant="outline">Team</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48">
+      <DropdownMenuContent className="w-44">
         <DropdownMenuItem>Members</DropdownMenuItem>
-        <DropdownMenuSub>
+        <DropdownMenuSub defaultOpen>
           <DropdownMenuSubTrigger>
             <UserPlusIcon />
             Invite people

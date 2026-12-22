@@ -7,7 +7,8 @@ description: Floating content anchored to a trigger.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
+Each part is its own export, and each one that renders an element has its own `data-slot`. The content renders in a
+portal, next to the trigger.
 
 <Anatomy
   renders="The portal."
@@ -43,7 +44,7 @@ Each part is its own export and its own `data-slot`. The content renders in a po
 
 `align` places the content against the start, centre or end of its trigger. Each has an arrow.
 
-<ComponentPreview name="popover-align" />
+<ComponentPreview frame="lg" name="popover-align" />
 
 ## API
 
@@ -54,11 +55,11 @@ generated from the package's declarations.
 
 ## Accessibility
 
-| Key             | Action                                                      |
-| --------------- | ----------------------------------------------------------- |
-| `Space` `Enter` | On the trigger, opens or closes the popover.                |
-| `Tab`           | Moves through the content's controls; leaving it closes it. |
-| `Esc`           | Closes the popover and returns focus to the trigger.        |
+| Key             | Action                                                                      |
+| --------------- | --------------------------------------------------------------------------- |
+| `Space` `Enter` | On the trigger, opens or closes the popover.                                |
+| `Tab`           | Moves through the content's controls, and wraps from the last to the first. |
+| `Esc`           | Closes the popover and returns focus to the trigger.                        |
 
 - Opening moves focus to the first control in the content.
 - The trigger announces that it opens a dialog, whether it is expanded, and which content it controls.

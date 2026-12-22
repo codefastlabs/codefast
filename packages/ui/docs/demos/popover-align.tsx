@@ -5,9 +5,9 @@ const ALIGNMENTS = ["start", "center", "end"] as const;
 
 export default function PopoverAlign() {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col gap-24">
       {ALIGNMENTS.map((align) => (
-        <Popover key={align}>
+        <Popover defaultOpen key={align}>
           <PopoverTrigger asChild>
             <Button className="capitalize" variant="outline">
               {align}

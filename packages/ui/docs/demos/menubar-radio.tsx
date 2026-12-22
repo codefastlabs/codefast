@@ -16,8 +16,8 @@ export default function MenubarRadio() {
   const [profile, setProfile] = useState("work");
 
   return (
-    <Menubar>
-      <MenubarMenu>
+    <Menubar defaultValue="profiles">
+      <MenubarMenu value="profiles">
         <MenubarTrigger>Profiles</MenubarTrigger>
         <MenubarContent>
           <MenubarLabel>Signed in as</MenubarLabel>

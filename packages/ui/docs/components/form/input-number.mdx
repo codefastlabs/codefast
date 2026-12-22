@@ -35,7 +35,7 @@ Put the `id` on `InputNumber`; it passes it to the field.
 - `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, rounded to the step's decimals.
 - `formatOptions` and `locale` format the value with `Intl.NumberFormat` when the field loses focus or on Enter, as a
   currency, a percentage or a plain number. Typed text is read back with that locale's separators.
-- Only digits, one decimal separator, a leading minus sign and `%` can be typed.
+- Letters cannot be typed, nor any symbol but one decimal separator, a leading minus sign and `%`.
 - Holding a step button repeats the step until you let go or the bound is reached.
 - A form reset puts the field back to `defaultValue`.
 - `aria-invalid` on the field draws the whole control in the destructive colour.
@@ -75,7 +75,7 @@ owns.
 - The field has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as
   `aria-valuetext`.
 - The step buttons are named `Increment` and `Decrement` unless you pass `incrementLabel` and `decrementLabel`, and they
-  point at the field with `aria-controls`.
+  point at the field with `aria-controls` when it has an `id`.
 - The mouse wheel changes the value only while the field has focus.
 - Pass `locale`, as the demos do, so the server and the browser format the value the same way.
 

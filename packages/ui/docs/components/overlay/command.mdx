@@ -7,8 +7,8 @@ description: A searchable list of commands, alone or in a dialog.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`; all but `CommandDialog` and `CommandShortcut` wrap a part of
-`cmdk`.
+Each part is its own export, and each one that renders an element has its own `data-slot`; all but `CommandDialog` and
+`CommandShortcut` wrap a part of `cmdk`.
 
 <Anatomy
   renders="The search icon, the check of an item that sets data-checked, and the dialog's title and description, for screen readers only."
@@ -51,7 +51,7 @@ An item with a `CommandShortcut` leaves the check out.
 `CommandDialog` takes the dialog's `open` and `onOpenChange`; put a `Command` inside it. Here each item closes the
 dialog when selected.
 
-<ComponentPreview name="command-dialog" />
+<ComponentPreview frame="lg" name="command-dialog" />
 
 ## API
 

@@ -21,11 +21,11 @@ const SECTIONS = [
 
 export default function DialogScrollable() {
   return (
-    <Dialog>
+    <Dialog defaultOpen>
       <DialogTrigger asChild>
         <Button variant="outline">Read the terms</Button>
       </DialogTrigger>
-      <DialogContent className="max-h-96">
+      <DialogContent className="max-h-90">
         <DialogHeader>
           <DialogTitle>Terms of service</DialogTitle>
           <DialogDescription>Last updated 1 March 2026.</DialogDescription>

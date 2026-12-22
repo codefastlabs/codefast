@@ -12,7 +12,7 @@ export default function SelectDisabledRtl() {
         </SelectContent>
       </Select>
       <div dir="rtl" lang="ar">
-        <Select dir="rtl">
+        <Select defaultOpen defaultValue="apple" dir="rtl">
           <SelectTrigger aria-label="فاكهة" className="w-40">
             <SelectValue placeholder="اختر فاكهة" />
           </SelectTrigger>

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as DemoFrameRouteImport } from './routes/demo-frame'
 import { Route as ApiIndexRouteImport } from './routes/api/index'
 import { Route as ApiSlugRouteImport } from './routes/api/$slug'
 import { Route as ApiPreferencesRouteImport } from './routes/api/preferences'
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoFrameRoute = DemoFrameRouteImport.update({
+  id: '/demo-frame',
+  path: '/demo-frame',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiIndexRoute = ApiIndexRouteImport.update({
@@ -62,6 +68,7 @@ const ComponentsCategorySlugRoute = ComponentsCategorySlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/demo-frame': typeof DemoFrameRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
   '/api/': typeof ApiIndexRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/demo-frame': typeof DemoFrameRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
   '/api': typeof ApiIndexRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/demo-frame': typeof DemoFrameRoute
   '/api/$slug': typeof ApiSlugRoute
   '/api/preferences': typeof ApiPreferencesRoute
   '/api/': typeof ApiIndexRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
+    | '/demo-frame'
     | '/api/$slug'
     | '/api/preferences'
     | '/api/'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/demo-frame'
     | '/api/$slug'
     | '/api/preferences'
     | '/api'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$'
+    | '/demo-frame'
     | '/api/$slug'
     | '/api/preferences'
     | '/api/'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  DemoFrameRoute: typeof DemoFrameRoute
   ApiSlugRoute: typeof ApiSlugRoute
   ApiPreferencesRoute: typeof ApiPreferencesRoute
   ApiIndexRoute: typeof ApiIndexRoute
@@ -148,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-frame': {
+      id: '/demo-frame'
+      path: '/demo-frame'
+      fullPath: '/demo-frame'
+      preLoaderRoute: typeof DemoFrameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/': {
@@ -198,6 +218,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  DemoFrameRoute: DemoFrameRoute,
   ApiSlugRoute: ApiSlugRoute,
   ApiPreferencesRoute: ApiPreferencesRoute,
   ApiIndexRoute: ApiIndexRoute,
