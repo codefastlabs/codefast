@@ -1,0 +1,35 @@
+---
+title: Direction
+description: Sets the reading direction for the components inside it.
+---
+
+<ComponentPreview name="direction-demo" />
+
+## Anatomy
+
+- `DirectionProvider`, with a `dir`
+- `useDirection`, a hook that reads it
+
+`DirectionProvider` renders no element. It only passes `ltr` or `rtl` to the components under it.
+
+## Usage
+
+<ComponentSource name="direction-demo" region="usage" />
+
+## Features
+
+- Every part on a Radix primitive that takes a `dir` prop reads the direction as its default, so a submenu opens towards
+  the end of the line, and arrow keys follow the reading order, without a `dir` prop on each component.
+- `useDirection` returns the nearest provider's direction, `ltr` with no provider.
+- It sets no `dir` attribute. Put `dir="rtl"` on an element around the same content too, so text runs right to left and
+  the `rtl:` classes the components carry apply.
+
+## API
+
+`DirectionProvider` wraps the Radix direction provider. Its props are on its API page, generated from the package's
+declarations: [Direction in the API tab](/api/direction).
+
+## Related
+
+- [Dropdown menu](/components/overlay/dropdown-menu), whose submenu the demo opens to the left.
+- [Select](/components/form/select), whose chevron, check and padding mirror under `rtl`.

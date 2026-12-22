@@ -1,0 +1,71 @@
+---
+title: Alert dialog
+description: A modal that asks to confirm an action before it runs.
+---
+
+<ComponentPreview name="alert-dialog-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
+page.
+
+- `AlertDialog`
+  - `AlertDialogTrigger`
+  - `AlertDialogContent`, with a `size`
+    - `AlertDialogHeader`
+      - `AlertDialogMedia`
+      - `AlertDialogTitle`
+      - `AlertDialogDescription`
+    - `AlertDialogBody`
+    - `AlertDialogFooter`
+      - `AlertDialogCancel`
+      - `AlertDialogAction`
+
+You write `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, a title, a description, and the two buttons in a
+footer. `AlertDialogMedia` adds an icon to the header, and `AlertDialogBody` holds content long enough to scroll.
+
+## Usage
+
+<ComponentSource name="alert-dialog-demo" region="usage" />
+
+## Features
+
+- A click outside the dialog does not close it. It closes on `AlertDialogCancel`, `AlertDialogAction` or Escape.
+- `AlertDialogCancel` and `AlertDialogAction` render as a `Button` and take its `size` and `variant`; the cancel button
+  defaults to `outline`, the action to `default`.
+- Two sizes. `default` places the header to the start from the `sm` breakpoint up; `sm` keeps it centred and splits the
+  footer into two equal columns.
+- The content stops 2rem short of the screen height and scrolls; inside it, `AlertDialogBody` scrolls on its own between
+  a fixed header and footer.
+
+## Examples
+
+### Small, with an icon
+
+`size="sm"` centres the header and lays the two buttons side by side. `AlertDialogMedia` draws its icon in a muted
+square above the title.
+
+<ComponentPreview name="alert-dialog-small" />
+
+## API
+
+Each part passes the rest of its props to the Radix alert dialog primitive under it. Every part's props are on its API
+page, generated from the package's declarations: [Alert dialog in the API tab](/api/alert-dialog).
+
+## Accessibility
+
+| Key          | Action                                                             |
+| ------------ | ------------------------------------------------------------------ |
+| Space, Enter | On the trigger, opens the dialog. On a button, runs it and closes. |
+| Tab          | Moves focus between the dialog's controls; focus stays inside it.  |
+| Escape       | Closes the dialog and returns focus to the trigger.                |
+
+- The content has the `alertdialog` role, named by `AlertDialogTitle` and described by `AlertDialogDescription`.
+- Focus moves to `AlertDialogCancel` when the dialog opens, so Enter alone does not run the action.
+- While it is open, the rest of the page is hidden from assistive technology and does not scroll.
+
+## Related
+
+- [Dialog](/components/overlay/dialog), for a modal that holds a form or other content rather than a yes or no.
+- [Popover](/components/overlay/popover), for a small non-modal panel next to its trigger.

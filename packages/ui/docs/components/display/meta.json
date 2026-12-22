@@ -1,0 +1,18 @@
+{
+  "title": "Display",
+  "pages": [
+    "attachment",
+    "avatar",
+    "badge",
+    "bubble",
+    "carousel",
+    "chart",
+    "empty",
+    "item",
+    "kbd",
+    "marker",
+    "message",
+    "message-scroller",
+    "table"
+  ]
+}

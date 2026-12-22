@@ -1,0 +1,14 @@
+{
+  "title": "Layout",
+  "pages": [
+    "accordion",
+    "aspect-ratio",
+    "card",
+    "collapsible",
+    "direction",
+    "resizable",
+    "scroll-area",
+    "separator",
+    "sidebar"
+  ]
+}

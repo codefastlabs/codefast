@@ -1,0 +1,66 @@
+---
+title: Pagination
+description: Links to the pages of a long list.
+---
+
+<ComponentPreview name="pagination-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Pagination`
+  - `PaginationContent`
+    - `PaginationItem`
+      - `PaginationPrevious`
+      - `PaginationLink`, with `isActive`
+      - `PaginationEllipsis`
+      - `PaginationNext`
+
+You write `Pagination`, `PaginationContent`, and a `PaginationItem` around each link. `PaginationEllipsis` stands for
+the pages you leave out.
+
+## Usage
+
+<ComponentSource name="pagination-demo" region="usage" />
+
+## Features
+
+- Every link is an `a` styled as a ghost icon button; `isActive` switches the current page to the outline style.
+- `PaginationPrevious` and `PaginationNext` show a chevron and a label, and the label hides on narrow screens. `text`
+  replaces the label, for another language.
+- `size` on a link takes the `Button` sizes, for wider page numbers.
+- Under `dir="rtl"` the chevrons turn around and the order of the links mirrors.
+
+## Examples
+
+### Controlled
+
+Pagination renders links and holds no state. Here each link's click handler sets the page instead of following the
+`href`, and Previous and Next turn inert at the ends.
+
+<ComponentPreview name="pagination-controlled" />
+
+### Right to left
+
+`text` and `aria-label` translate Previous and Next, and the chevrons point the way the pages run.
+
+<ComponentPreview name="pagination-rtl" />
+
+## API
+
+Each part takes the props of the element it renders; the links also take `isActive` and `size`, and Previous and Next
+`text`: [Pagination in the API tab](/api/pagination).
+
+## Accessibility
+
+- `Pagination` is a `nav` labelled "pagination", and the links are a list.
+- `isActive` marks the current page with `aria-current="page"`.
+- `PaginationPrevious` and `PaginationNext` are labelled "Go to previous page" and "Go to next page"; pass `aria-label`
+  to translate them along with `text`.
+- `PaginationEllipsis` is hidden from screen readers and has no text of its own.
+
+## Related
+
+- [Table](/components/display/table), for the rows that pagination splits into pages.
+- [Breadcrumb](/components/navigation/breadcrumb), for the path to the current page.

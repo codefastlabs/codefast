@@ -1,0 +1,4 @@
+{
+  "title": "Feedback",
+  "pages": ["alert", "progress", "progress-circle", "skeleton", "sonner", "spinner"]
+}

@@ -1,0 +1,71 @@
+---
+title: Tabs
+description: Panels switched by a row of tabs.
+---
+
+<ComponentPreview name="tabs-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Tabs`, with an `orientation`
+  - `TabsList`, with a `variant`
+    - `TabsTrigger`, with a `value`
+  - `TabsContent`, with the same `value`
+
+You write all four: one `TabsTrigger` and one `TabsContent` per panel, paired by `value`.
+
+## Usage
+
+<ComponentSource name="tabs-demo" region="usage" />
+
+## Features
+
+- Two list variants: `default`, the tabs on a muted track with the active one raised, and `line`, plain tabs with a bar
+  under the active one.
+- `orientation="vertical"` stacks the tabs in a column beside the panels.
+- An icon with `data-icon="inline-start"` or `data-icon="inline-end"` tightens the tab's padding on that side.
+- `disabled` on a `TabsTrigger` dims it and takes it out of the keyboard order.
+- Controlled through `value` and `onValueChange`, or uncontrolled with `defaultValue`.
+- Only the active panel is rendered; `forceMount` keeps one in the page while hidden.
+
+## Examples
+
+### Line
+
+`variant="line"` drops the track and marks the active tab with a bar, here with icons and a disabled tab.
+
+<ComponentPreview name="tabs-line" />
+
+### Vertical
+
+`orientation="vertical"` puts the list beside the panels, and the up and down arrow keys move between the tabs.
+
+<ComponentPreview name="tabs-vertical" />
+
+## API
+
+Each part passes the rest of its props to the Radix Tabs part under it, and `TabsList` also takes `variant`. Every
+part's props are on its API page: [Tabs in the API tab](/api/tabs).
+
+## Accessibility
+
+| Key                     | Action                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| Tab                     | Moves focus into the list, onto the active tab, then into the active panel.  |
+| Left arrow, Right arrow | In a horizontal list, moves to the previous or next tab and shows its panel. |
+| Up arrow, Down arrow    | In a vertical list, moves to the previous or next tab and shows its panel.   |
+| Home, End               | Moves to the first or last tab.                                              |
+| Enter, Space            | Shows the focused tab's panel when `activationMode="manual"`.                |
+
+- The list is a `tablist`, each trigger a `tab` that reports whether it is selected, and each panel a `tabpanel`
+  labelled by its tab.
+- Focus wraps from the last tab to the first; set `loop={false}` on `TabsList` to stop at the ends.
+- Under `dir="rtl"` the left and right arrow keys swap.
+
+## Related
+
+- [Accordion](/components/layout/accordion), for sections that open in place, several at a time.
+- [Navigation menu](/components/navigation/navigation-menu), for links to other pages rather than panels on this one.
+- [Toggle group](/components/form/toggle-group), for picking an option rather than a panel.

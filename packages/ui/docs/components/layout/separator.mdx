@@ -1,0 +1,46 @@
+---
+title: Separator
+description: A line between content, across or down.
+---
+
+<ComponentPreview name="separator-demo" />
+
+## Anatomy
+
+- `Separator`, with an `orientation` and an `align`
+  - `SeparatorItem`
+
+You write `Separator`, and `SeparatorItem` inside it to put a label on the line.
+
+## Usage
+
+<ComponentSource name="separator-demo" region="usage" />
+
+## Features
+
+- `orientation="horizontal"`, the default, draws a 1px line across the full width; `vertical` draws one down the height
+  of its row, so give the row a height.
+- `SeparatorItem` sits over the line on the page's background colour. `align` on `Separator` places it at the `start`,
+  `center` (the default) or `end`.
+
+## Examples
+
+### With a label
+
+`SeparatorItem` at each `align`. On a surface other than the page, set the item's background to match it.
+
+<ComponentPreview name="separator-label" />
+
+## API
+
+`Separator` passes the rest of its props to the Radix separator primitive under it. Its props are on its API page,
+generated from the package's declarations: [Separator in the API tab](/api/separator).
+
+## Accessibility
+
+- By default the separator has the `none` role, so screen readers skip it. `decorative={false}` gives it the `separator`
+  role, with `aria-orientation` when it is vertical; use it when the line divides sections that mean something apart.
+
+## Related
+
+- [Card](/components/layout/card), which draws its own border above its footer.

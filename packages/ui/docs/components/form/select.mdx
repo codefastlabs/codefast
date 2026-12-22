@@ -1,0 +1,93 @@
+---
+title: Select
+description: A listbox that picks one value from a popup.
+---
+
+<ComponentPreview name="select-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, so it escapes any parent's
+`overflow: hidden`.
+
+- `Select`
+  - `SelectTrigger`, with a `size`
+    - `SelectValue`, with a `placeholder`
+  - `SelectContent`, with a `position`
+    - `SelectScrollUpButton`
+    - `SelectGroup`
+      - `SelectLabel`
+      - `SelectItem`, with a `value`
+    - `SelectSeparator`
+    - `SelectScrollDownButton`
+
+You write `Select`, `SelectTrigger`, `SelectValue`, `SelectContent` and `SelectItem`, and `SelectGroup`, `SelectLabel`
+and `SelectSeparator` once a list needs sections. `SelectContent` renders the scroll buttons, and `SelectTrigger` the
+chevron; import the scroll buttons only to replace them.
+
+## Usage
+
+<ComponentSource name="select-demo" region="usage" />
+
+## Features
+
+- `position="item-aligned"`, the default, opens with the selected item over the trigger; `position="popper"` anchors the
+  list to the trigger's edge instead.
+- Two trigger sizes, `default` and `sm`, and scroll buttons at each end of a list taller than the space it has.
+- `SelectGroup`, `SelectLabel` and `SelectSeparator` split the options into labelled groups.
+- Controlled or uncontrolled, for both the value and the open state. With `name` it submits with a form like a native
+  select.
+
+## Examples
+
+### Align item with trigger
+
+`item-aligned` opens so the selected item sits over the trigger; `popper` drops the list below the trigger, the way a
+menu does.
+
+<ComponentPreview name="select-position" />
+
+### Scrollable
+
+Past the height it has, the list scrolls, and a scroll button appears at each end that has more options.
+
+<ComponentPreview name="select-scrollable" />
+
+### Invalid
+
+`aria-invalid` on the trigger draws it in the destructive colour, and `aria-describedby` points it at the `FieldError`,
+which says what is wrong in words and is announced as an alert.
+
+<ComponentPreview name="select-invalid" />
+
+### Disabled and right to left
+
+`disabled` on `Select` turns off the whole control, on `SelectItem` one option. Under `dir="rtl"` the chevron, the check
+and the padding mirror.
+
+<ComponentPreview name="select-disabled-rtl" />
+
+## API
+
+Each part passes the rest of its props to the Radix primitive under it. Every part's props are on its API page,
+generated from the package's declarations: [Select in the API tab](/api/select).
+
+## Accessibility
+
+| Key          | Action                                                                                                     |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| Space, Enter | On the trigger, opens the list. On an option, selects it and closes the list.                              |
+| Down, Up     | On the trigger, opens the list. In the list, moves to the next or previous option, skipping disabled ones. |
+| Home, End    | Moves to the first or last option.                                                                         |
+| Escape       | Closes the list without changing the value and returns focus to the trigger.                               |
+| Typing       | Moves to the first option whose text starts with what was typed.                                           |
+
+- The trigger is a combobox and the list a listbox; each option announces whether it is selected or disabled.
+- Give each `SelectGroup` a `SelectLabel`, so the group is announced, not only spaced apart.
+- Without a visible label, name the trigger with `aria-label`, as the demos do.
+
+## Related
+
+- [Native select](/components/form/native-select), the browser's own select, for the native picker on phones.
+- [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions rather than a value.
+- [Radio group](/components/form/radio-group), for a few options shown all at once.

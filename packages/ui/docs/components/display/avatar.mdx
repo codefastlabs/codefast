@@ -1,0 +1,74 @@
+---
+title: Avatar
+description: A picture of a person, with a fallback while it loads or when it fails.
+---
+
+<ComponentPreview name="avatar-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `AvatarGroup`
+  - `Avatar`, with a `size`
+    - `AvatarImage`, with a `src` and an `alt`
+    - `AvatarFallback`
+    - `AvatarBadge`
+  - `AvatarGroupCount`
+
+You write `Avatar` with an `AvatarImage` and an `AvatarFallback` for every picture; a person with no picture gets the
+fallback alone. `AvatarBadge` marks a status on one avatar, and `AvatarGroup` with `AvatarGroupCount` stacks several.
+
+## Usage
+
+<ComponentSource name="avatar-demo" region="usage" />
+
+## Features
+
+- `AvatarImage` renders only once its image has loaded. Until then, and for good when it fails, `AvatarFallback` shows
+  instead, usually initials.
+- `delayMs` on `AvatarFallback` holds the fallback back for that long, so a fast image does not flash the initials
+  first.
+- Three sizes, `sm`, `default` and `lg`. The fallback text, the badge and the group count follow the avatar's size.
+- `AvatarBadge` sits on the bottom end corner with a ring in the background colour. At `sm` it is a plain dot and hides
+  any icon in it.
+- `AvatarGroup` overlaps its avatars, rings each one to separate them, and reverses the overlap under `dir="rtl"`.
+
+## Examples
+
+### Sizes
+
+`size` sets the avatar to 24, 32 or 40 pixels.
+
+<ComponentPreview name="avatar-sizes" />
+
+### Badge
+
+`AvatarBadge` takes an icon from the `default` size up. Its colour carries no meaning for a screen reader, so put the
+status in visually hidden text inside it.
+
+<ComponentPreview name="avatar-badge" />
+
+### Group sizes
+
+`AvatarGroupCount` matches the size of the avatars in its group.
+
+<ComponentPreview name="avatar-group-sizes" />
+
+## API
+
+`Avatar`, `AvatarImage` and `AvatarFallback` pass the rest of their props to the Radix Avatar parts under them; the
+others take the props of the element they render. Every part's props are on its API page:
+[Avatar in the API tab](/api/avatar).
+
+## Accessibility
+
+- `AvatarImage` renders an `img`; its `alt` names the person, or is empty when a name already sits next to the avatar.
+- `AvatarFallback` is plain text, so initials are read out letter by letter. When the name is not shown nearby, add it
+  as visually hidden text next to the avatar.
+
+## Related
+
+- [Message](/components/display/message), which places an avatar beside a message.
+- [Item](/components/display/item), for a row with an avatar, a name and actions.
+- [Badge](/components/display/badge), for a status or count shown as a label rather than a dot.

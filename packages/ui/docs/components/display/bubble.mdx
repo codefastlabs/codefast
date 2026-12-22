@@ -1,0 +1,71 @@
+---
+title: Bubble
+description: A chat message bubble.
+---
+
+<ComponentPreview name="bubble-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `BubbleGroup`
+  - `Bubble`, with an `align` and a `variant`
+    - `BubbleContent`
+    - `BubbleReactions`, with a `side` and an `align`
+
+You write `Bubble` and `BubbleContent` for every message. `BubbleGroup` stacks consecutive messages from one sender, and
+`BubbleReactions` pins reactions or a small action to the bubble's edge.
+
+## Usage
+
+<ComponentSource name="bubble-demo" region="usage" />
+
+## Features
+
+- `align="end"` moves the bubble to the end of its column, for the reader's own messages. Inside a `Message` with
+  `align="end"` the bubble follows it.
+- Seven variants: `default`, `secondary`, `muted`, `tinted`, `outline`, `ghost` and `destructive`. `ghost` drops the
+  background and padding and lets the text run the full width.
+- A bubble takes at most 80% of its column, and long words break instead of overflowing.
+- `BubbleContent` with `asChild` renders a button or a link as the bubble, with a hover colour for each variant and a
+  focus outline.
+- `BubbleReactions` overlaps the bottom edge by default; `side="top"` moves it to the top edge, and `align="start"` to
+  the start corner.
+
+## Examples
+
+### Variants
+
+`variant` sets the bubble's colours. Pick one for each sender and keep it.
+
+<ComponentPreview name="bubble-variants" />
+
+### Reactions
+
+`side` and `align` place the reactions on any corner of the bubble. Leave room above or below the bubble for them.
+
+<ComponentPreview name="bubble-reactions" />
+
+### Button or link
+
+With `asChild`, `BubbleContent` styles the element you pass it, so a bubble can open a log or link to a build.
+
+<ComponentPreview name="bubble-button" />
+
+## API
+
+Every part takes the props of a `div`, plus the options above: [Bubble in the API tab](/api/bubble).
+
+## Accessibility
+
+- The parts are plain `div` elements with no role. The conversation's structure comes from what wraps them, such as a
+  [message scroller](/components/display/message-scroller), whose list is a live log.
+- Emoji reactions read as their emoji names one by one. Hide the emoji with `aria-hidden="true"` and sum them up in
+  visually hidden text inside `BubbleReactions`, as the demos do.
+
+## Related
+
+- [Message](/components/display/message), which adds an avatar, a header and a footer around a bubble.
+- [Message scroller](/components/display/message-scroller), for the scrolling conversation that holds the bubbles.
+- [Marker](/components/display/marker), for a status line between messages.

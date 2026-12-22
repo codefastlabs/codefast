@@ -1,0 +1,65 @@
+---
+title: Checkbox cards
+description: Checkboxes laid out as selectable cards.
+---
+
+<ComponentPreview name="checkbox-cards-demo" />
+
+## Anatomy
+
+- `CheckboxCards`, with a `value` or `defaultValue`
+  - `CheckboxCardsItem`, with a `value` and the card's content as children
+
+You write both parts. Each `CheckboxCardsItem` renders a `label` that holds the checkbox and your children, so a click
+anywhere on the card toggles it.
+
+## Usage
+
+<ComponentSource name="checkbox-cards-demo" region="usage" />
+
+## Features
+
+- The same group state as `CheckboxGroup`: one array of `value` strings, controlled with `value` and `onValueChange` or
+  uncontrolled with `defaultValue`, plus `disabled`, `required`, `name`, `orientation` and `loop`.
+- A checked card takes a tinted border and background; a disabled one fades.
+- `CheckboxCards` adds no layout of its own, so its `className` decides the grid or stack.
+- `className` on an item styles the card; `checkboxClassName` styles the box inside it.
+
+## Examples
+
+### Columns
+
+A grid class on `CheckboxCards` puts the cards side by side, and `orientation="horizontal"` matches the arrow keys to
+that layout.
+
+<ComponentPreview name="checkbox-cards-columns" />
+
+### Disabled card
+
+`disabled` on an item fades the card and leaves it out of the arrow-key order.
+
+<ComponentPreview name="checkbox-cards-disabled" />
+
+## API
+
+`CheckboxCards` takes the props of the checkbox group root; `CheckboxCardsItem` passes the rest of its props to the
+Radix checkbox inside the card: [Checkbox cards in the API tab](/api/checkbox-cards).
+
+## Accessibility
+
+| Key         | Action                                                          |
+| ----------- | --------------------------------------------------------------- |
+| Tab         | Moves into the cards and out again; the cards are one tab stop. |
+| Down, Right | Moves to the next card.                                         |
+| Up, Left    | Moves to the previous card.                                     |
+| Home, End   | Moves to the first or last card.                                |
+| Space       | Checks or unchecks the focused card.                            |
+
+- The cards sit in an element with the `group` role; name it with `aria-label`.
+- Each box's accessible name defaults to its `value`, and that `aria-label` wins over the card's text. Pass `aria-label`
+  with the card's title, as the demos do.
+
+## Related
+
+- [Checkbox group](/components/form/checkbox-group), the same behaviour with plain checkboxes and labels.
+- [Radio cards](/components/form/radio-cards), for cards where only one can be picked.

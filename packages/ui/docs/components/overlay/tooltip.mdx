@@ -1,0 +1,60 @@
+---
+title: Tooltip
+description: A short label shown on hover or focus.
+---
+
+<ComponentPreview name="tooltip-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
+
+- `TooltipProvider`, with a `delayDuration`
+  - `Tooltip`
+    - `TooltipTrigger`
+    - `TooltipContent`
+      - `TooltipArrow`
+
+You write `Tooltip`, `TooltipTrigger` and `TooltipContent`, under one `TooltipProvider` near the root of the app; a
+tooltip outside a provider throws. `TooltipContent` draws its arrow, so you import `TooltipArrow` only to restyle it.
+
+## Usage
+
+<ComponentSource name="tooltip-demo" region="usage" />
+
+## Features
+
+- `TooltipProvider` opens tooltips at once: its `delayDuration` is 0 here, not the 700ms of the Radix default.
+- Opens on hover and on keyboard focus, and closes on Escape, on blur or when the pointer leaves.
+- `side`, `align` and `sideOffset` on `TooltipContent` place it; it flips to the other side when it runs out of room.
+- A `Kbd` inside the content is restyled to read on the tooltip's dark background.
+
+## Examples
+
+### Sides
+
+`side` places the tooltip above, below or beside its trigger.
+
+<ComponentPreview name="tooltip-sides" />
+
+### With a shortcut
+
+An icon button names its action with `aria-label`, and the tooltip shows the same name with its keyboard shortcut.
+
+<ComponentPreview name="tooltip-kbd" />
+
+## API
+
+Each part passes the rest of its props to the Radix tooltip primitive under it. Every part's props are on its API page,
+generated from the package's declarations: [Tooltip in the API tab](/api/tooltip).
+
+## Accessibility
+
+- The content has the `tooltip` role, and while it is open the trigger is described by it through `aria-describedby`.
+- A tooltip only adds a description. Name an icon-only trigger with `aria-label` as well, as the shortcut example does.
+- Touch devices have no hover, so keep anything the tooltip says available another way.
+
+## Related
+
+- [Hover card](/components/overlay/hover-card), for a richer preview of a link.
+- [Popover](/components/overlay/popover), for content that opens on a click and holds controls.

@@ -1,0 +1,69 @@
+---
+title: Dialog
+description: A modal window over the page.
+---
+
+<ComponentPreview name="dialog-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
+page.
+
+- `Dialog`
+  - `DialogTrigger`
+  - `DialogContent`, with `showCloseButton`
+    - `DialogHeader`
+      - `DialogTitle`
+      - `DialogDescription`
+    - `DialogBody`
+    - `DialogFooter`, with `showCloseButton`
+      - `DialogClose`
+
+You write `Dialog`, `DialogTrigger`, `DialogContent` and a `DialogTitle`, then whichever of the header, body and footer
+the content needs. `DialogContent` draws the close button in its corner.
+
+## Usage
+
+<ComponentSource name="dialog-demo" region="usage" />
+
+## Features
+
+- `DialogContent` draws an icon close button at its top end; `showCloseButton={false}` removes it, and `closeLabel`
+  names it for screen readers, "Close" by default.
+- `DialogFooter` with `showCloseButton` adds an outline close button after its children.
+- `DialogClose` closes the dialog from any button, through `asChild`.
+- The content stops 2rem short of the screen height and scrolls; `DialogBody` scrolls on its own between the header and
+  the footer.
+- Controlled or uncontrolled, through `open` and `onOpenChange` or `defaultOpen`.
+
+## Examples
+
+### Scrollable body
+
+With `DialogBody`, only the middle scrolls; the title and the footer stay in view.
+
+<ComponentPreview name="dialog-scrollable" />
+
+## API
+
+Each part passes the rest of its props to the Radix dialog primitive under it. Every part's props are on its API page,
+generated from the package's declarations: [Dialog in the API tab](/api/dialog).
+
+## Accessibility
+
+| Key          | Action                                                            |
+| ------------ | ----------------------------------------------------------------- |
+| Space, Enter | On the trigger, opens the dialog.                                 |
+| Tab          | Moves focus between the dialog's controls; focus stays inside it. |
+| Escape       | Closes the dialog and returns focus to the trigger.               |
+
+- The content has the `dialog` role, named by `DialogTitle` and described by `DialogDescription`.
+- While it is open, the rest of the page is hidden from assistive technology and does not scroll.
+- Every dialog needs a `DialogTitle`. When the design shows none, keep it for screen readers with `className="sr-only"`.
+
+## Related
+
+- [Alert dialog](/components/overlay/alert-dialog), to confirm an action, with no close on an outside click.
+- [Sheet](/components/overlay/sheet), the same dialog sliding in from a side of the screen.
+- [Drawer](/components/overlay/drawer), a panel that can be dragged closed, for phones.
