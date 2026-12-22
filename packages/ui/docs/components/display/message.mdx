@@ -1,0 +1,64 @@
+---
+title: Message
+description: A message in a conversation, with its author and actions.
+---
+
+<ComponentPreview name="message-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `MessageGroup`
+  - `Message`, with an `align`
+    - `MessageAvatar`
+    - `MessageContent`
+      - `MessageHeader`
+      - a `Bubble`, or any content
+      - `MessageFooter`
+
+You write `Message` and `MessageContent`, and put the message itself in it, usually a
+[bubble](/components/display/bubble). `MessageAvatar` shows who sent it, `MessageHeader` a name or time above it, and
+`MessageFooter` a status or actions below it. `MessageGroup` spaces a run of messages.
+
+## Usage
+
+<ComponentSource name="message-demo" region="usage" />
+
+## Features
+
+- `align="end"` mirrors the message for the reader's own side: the avatar moves to the end, and the bubbles and footer
+  line up at the end edge.
+- `MessageAvatar` sits at the bottom, beside the last bubble, and rises above the footer when there is one.
+- The header and footer indent to line up with a bubble's text, and drop the indent when the bubble is `ghost`.
+- Long words in the content break instead of overflowing.
+
+## Examples
+
+### Actions in the footer
+
+A `ghost` bubble suits a long answer, and `MessageFooter` holds the actions on it.
+
+<ComponentPreview name="message-actions" />
+
+### Several bubbles
+
+One `MessageContent` stacks consecutive bubbles from the same sender under one header and one avatar.
+
+<ComponentPreview name="message-group" />
+
+## API
+
+Every part takes the props of a `div`, and `Message` also `align`: [Message in the API tab](/api/message).
+
+## Accessibility
+
+- The parts are plain `div` elements with no role. Put messages in a
+  [message scroller](/components/display/message-scroller), whose list is a live log, so new ones are announced.
+- Icon-only actions in the footer need an `aria-label` each, as in the actions demo.
+
+## Related
+
+- [Bubble](/components/display/bubble), for the message body itself.
+- [Message scroller](/components/display/message-scroller), for a scrolling conversation of messages.
+- [Attachment](/components/display/attachment), for files sent with a message.

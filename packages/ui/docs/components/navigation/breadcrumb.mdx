@@ -1,0 +1,64 @@
+---
+title: Breadcrumb
+description: The path from the root to the current page.
+---
+
+<ComponentPreview name="breadcrumb-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Breadcrumb`
+  - `BreadcrumbList`
+    - `BreadcrumbItem`
+      - `BreadcrumbLink`, or `BreadcrumbPage` for the last item
+      - `BreadcrumbEllipsis`
+    - `BreadcrumbSeparator`
+
+You write `Breadcrumb`, `BreadcrumbList`, a `BreadcrumbItem` per step with a `BreadcrumbLink` in it, a
+`BreadcrumbSeparator` between steps, and `BreadcrumbPage` for the page the reader is on. `BreadcrumbEllipsis` stands in
+for steps you hide.
+
+## Usage
+
+<ComponentSource name="breadcrumb-demo" region="usage" />
+
+## Features
+
+- `BreadcrumbSeparator` draws a chevron by default, turned around under `dir="rtl"`; pass children to draw something
+  else.
+- `BreadcrumbLink` renders an `a`, or with `asChild` your router's link component.
+- The list wraps onto a second line when it runs out of room, and long names break rather than overflow.
+
+## Examples
+
+### Custom separator
+
+Children of `BreadcrumbSeparator` replace the chevron, here with a slash.
+
+<ComponentPreview name="breadcrumb-separator" />
+
+### Collapsed steps
+
+`BreadcrumbEllipsis` inside a dropdown menu trigger hides the middle steps of a long path and lists them in a menu.
+
+<ComponentPreview name="breadcrumb-collapsed" />
+
+## API
+
+Each part takes the props of the element it renders, and `BreadcrumbLink` also `asChild`:
+[Breadcrumb in the API tab](/api/breadcrumb).
+
+## Accessibility
+
+- `Breadcrumb` is a `nav` labelled "breadcrumb", and the steps are an ordered list.
+- `BreadcrumbPage` marks the current page with `aria-current="page"`, as a link that is disabled.
+- `BreadcrumbSeparator` and `BreadcrumbEllipsis` are hidden from screen readers. When the ellipsis opens a menu, the
+  trigger around it needs its own `aria-label`, as in the collapsed demo.
+
+## Related
+
+- [Navigation menu](/components/navigation/navigation-menu), for the site's main sections rather than the path to one
+  page.
+- [Pagination](/components/navigation/pagination), for moving between pages of one list.

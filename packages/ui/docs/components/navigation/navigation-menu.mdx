@@ -1,0 +1,74 @@
+---
+title: Navigation menu
+description: Site navigation links with dropdown panels.
+---
+
+<ComponentPreview name="navigation-menu-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `NavigationMenu`, with `viewport`
+  - `NavigationMenuList`
+    - `NavigationMenuItem`
+      - `NavigationMenuTrigger`
+      - `NavigationMenuContent`
+        - `NavigationMenuLink`
+    - `NavigationMenuItem`
+      - `NavigationMenuLink`
+  - `NavigationMenuViewport`
+
+You write `NavigationMenu`, `NavigationMenuList` and a `NavigationMenuItem` per entry. An entry with a panel has a
+`NavigationMenuTrigger` and a `NavigationMenuContent` of links; a plain entry has a single `NavigationMenuLink`.
+`NavigationMenu` renders the viewport for you, and `NavigationMenuList` its indicator.
+
+## Usage
+
+<ComponentSource name="navigation-menu-demo" region="usage" />
+
+## Features
+
+- Panels open on hover after a short delay, and on click. Moving from one trigger to the next swaps the panel at once.
+- With the viewport, the default, every panel renders in one shared box under the menu, which resizes to fit each panel
+  and slides the content in from the side the pointer came from.
+- `viewport={false}` drops the shared box: each panel opens under its own trigger, in its own popover.
+- `navigationMenuTriggerVariants` from `@codefast/ui/variants/navigation-menu` styles a plain link like a trigger, as
+  the Changelog entry in the demo does.
+- The trigger's chevron turns over while its panel is open.
+
+## Examples
+
+### Without the viewport
+
+`viewport={false}` places each panel right under its trigger, which suits short lists of links.
+
+<ComponentPreview name="navigation-menu-no-viewport" />
+
+## API
+
+Each part passes the rest of its props to the Radix Navigation Menu part under it, and `NavigationMenu` also takes
+`viewport`. Every part's props are on its API page: [Navigation menu in the API tab](/api/navigation-menu).
+
+## Accessibility
+
+| Key          | Action                                                                    |
+| ------------ | ------------------------------------------------------------------------- |
+| Tab          | Moves through the triggers and links, and into an open panel's links.     |
+| Enter, Space | On a trigger, opens or closes its panel.                                  |
+| Down arrow   | On the trigger of an open panel, moves focus into the panel.              |
+| Arrow keys   | Moves to the previous or next trigger or link, in the menu or in a panel. |
+| Home, End    | Moves to the first or last trigger or link, in the menu or in a panel.    |
+| Escape       | Closes the open panel and returns focus to its trigger.                   |
+
+- `NavigationMenu` is a `nav` labelled "Main"; pass an `aria-label` when the page has another navigation landmark.
+- Each trigger reports whether its panel is open with `aria-expanded`, and points at it with `aria-controls` while it is
+  open.
+- `active` on a `NavigationMenuLink` marks the current page with `aria-current="page"`.
+- Under `dir="rtl"` the left and right arrow keys swap.
+
+## Related
+
+- [Menubar](/components/navigation/menubar), for menus of commands rather than links.
+- [Breadcrumb](/components/navigation/breadcrumb), for the path to the current page.
+- [Tabs](/components/navigation/tabs), for switching panels within one page.

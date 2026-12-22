@@ -1,0 +1,69 @@
+---
+title: Table
+description: A data table with header, body, footer and caption parts.
+---
+
+<ComponentPreview name="table-demo" />
+
+## Anatomy
+
+Each part renders the HTML table element of the same name, with its own `data-slot`.
+
+- `Table`
+  - `TableCaption`
+  - `TableHeader`
+    - `TableRow`
+      - `TableHead`
+  - `TableBody`
+    - `TableRow`
+      - `TableCell`
+  - `TableFooter`
+    - `TableRow`
+      - `TableCell`
+
+You write `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead` and `TableCell`, and `TableCaption` and
+`TableFooter` when the table has a title or totals.
+
+## Usage
+
+<ComponentSource name="table-demo" region="usage" />
+
+## Features
+
+- `Table` wraps the `table` in a container that scrolls sideways when the table is wider than the space it has.
+- Rows are divided by borders, the last body row has none, and a row highlights on hover.
+- `data-selected="true"` on a row fills it, and a row holding an expanded control (`aria-expanded="true"`) is tinted.
+- Cells do not wrap their text, and a cell holding a checkbox drops its end padding.
+- `TableFooter` draws a top border on a muted background for totals, and the caption sits below the table.
+- Header cells align to the start edge, so they follow the text direction.
+
+## Examples
+
+### Footer
+
+`TableFooter` holds a totals row; `colSpan` on a cell spans the columns before the total.
+
+<ComponentPreview name="table-footer" />
+
+### Row selection
+
+Checkboxes select rows, and `data-selected` on each selected row fills it. The header checkbox selects all of them and
+shows the indeterminate state for some.
+
+<ComponentPreview name="table-selection" />
+
+## API
+
+Each part takes the props of the HTML element it renders: [Table in the API tab](/api/table).
+
+## Accessibility
+
+- The parts are native table elements, so screen readers announce the rows, the columns and each cell's header.
+- `TableCaption` is the table's `caption`, which names it; give every table one, visually hidden if need be.
+- A checkbox in a cell has no visible label; give it an `aria-label` that names the row, as the selection demo does.
+
+## Related
+
+- [Item](/components/display/item), for a list of rows that do not share columns.
+- [Pagination](/components/navigation/pagination), for links to the next pages of a long table.
+- [Chart](/components/display/chart), for the same numbers as a picture.

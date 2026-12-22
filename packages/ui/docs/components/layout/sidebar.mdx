@@ -1,0 +1,88 @@
+---
+title: Sidebar
+description: An application sidebar that collapses to icons or into a sheet on phones.
+---
+
+<ComponentPreview name="sidebar-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `SidebarProvider`, with `defaultOpen` or `open` and a `shortcutKey`
+  - `Sidebar`, with a `side`, a `variant` and a `collapsible`
+    - `SidebarHeader`
+    - `SidebarContent`
+      - `SidebarGroup`
+        - `SidebarGroupLabel`
+        - `SidebarGroupAction`
+        - `SidebarGroupContent`
+          - `SidebarMenu`
+            - `SidebarMenuItem`
+              - `SidebarMenuButton`, with `isActive` and a `tooltip`
+              - `SidebarMenuAction`
+              - `SidebarMenuBadge`
+              - `SidebarMenuSub`
+                - `SidebarMenuSubItem`
+                  - `SidebarMenuSubButton`
+    - `SidebarFooter`
+    - `SidebarSeparator`
+    - `SidebarRail`
+  - `SidebarInset`
+    - `SidebarTrigger`
+
+You write `SidebarProvider` around the whole layout, `Sidebar` with its header, content and footer, and `SidebarInset`
+for the page beside it. `SidebarInput` and `SidebarMenuSkeleton` fill a search field and a loading row; `useSidebar`
+reads the state from any part below the provider.
+
+## Usage
+
+<ComponentSource name="sidebar-demo" region="usage" />
+
+## Features
+
+- `collapsible` sets what collapsing does: `offcanvas`, the default, slides the sidebar out of view; `icon` narrows it
+  to its icons; `none` keeps it open and renders it in the page flow, as the demo does.
+- `variant` draws it as a `sidebar` with a border, a `floating` card, or an `inset` one with the page in a rounded panel
+  beside it. `side` puts it on the `left` or the `right`.
+- Below the `sidebar` breakpoint, 48rem by default, it opens as a sheet instead, closed until a `SidebarTrigger` opens
+  it. An app moves the breakpoint by setting `--breakpoint-sidebar` in its theme.
+- Control or Command with B toggles it. `shortcutKey` picks another letter, and `false` turns the shortcut off. It is
+  left alone in text fields and while an input method is composing.
+- Each toggle writes the open state to a `sidebar_state` cookie for a week. The provider does not read it back: pass it
+  to `defaultOpen` from the server to keep the state across reloads.
+- The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. Set `--sidebar-width` in the provider's `style`
+  to change it.
+- `SidebarMenuButton` shows its `tooltip` only while the sidebar is collapsed and not a sheet. It has `default`, `sm`
+  and `lg` sizes and an `outline` variant, and `asChild` turns it into a link.
+- On a wide screen the docked sidebar is fixed to the viewport at full height. To keep it inside a box, as the example
+  below does, give the box a transform, which makes it the panel's containing block, and pass `className="h-full"`.
+
+## Examples
+
+### Collapsible to icons
+
+`collapsible="icon"` with a `SidebarTrigger` in the page header and a `SidebarRail` along the edge, both of which toggle
+it. Collapsed, each button shows its label as a tooltip. On a narrow screen it opens as a sheet from the trigger.
+
+<ComponentPreview name="sidebar-collapsible-icon" />
+
+## API
+
+Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
+the package's declarations: [Sidebar in the API tab](/api/sidebar).
+
+## Accessibility
+
+- `SidebarTrigger` is a button named "Toggle Sidebar" for screen readers; `SidebarRail` is a button with the same
+  `title`.
+- `SidebarMenu` and `SidebarMenuItem` render a `ul` and its `li` elements, so screen readers announce the number of
+  items.
+- As a sheet, the sidebar is a modal dialog named by `mobileTitle`, "Sidebar" by default, with focus kept inside until
+  it closes.
+
+## Related
+
+- [Sheet](/components/overlay/sheet), which the sidebar becomes on phones.
+- [Resizable](/components/layout/resizable), for panels the user sizes by dragging.
+- [Navigation menu](/components/navigation/navigation-menu), for a site's top navigation.

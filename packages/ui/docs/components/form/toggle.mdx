@@ -1,0 +1,51 @@
+---
+title: Toggle
+description: A two-state button.
+---
+
+<ComponentPreview name="toggle-demo" />
+
+## Usage
+
+<ComponentSource name="toggle-demo" region="usage" />
+
+## Features
+
+- Two variants, `default` and `outline`, and three sizes, `sm`, `default` and `lg`.
+- Controlled through `pressed` and `onPressedChange`, or uncontrolled through `defaultPressed`.
+- A pressed toggle takes the muted background; a disabled one fades and ignores the pointer.
+- An icon inside is sized to match the toggle unless it sets its own `size-*` class.
+
+## Examples
+
+### Variants and states
+
+A pressed `default` toggle, an `outline` toggle and a disabled one.
+
+<ComponentPreview name="toggle-variants" />
+
+### Sizes
+
+`sm`, `default` and `lg`, each a square when the toggle holds only an icon.
+
+<ComponentPreview name="toggle-sizes" />
+
+## API
+
+`Toggle` passes the rest of its props to the Radix toggle: [Toggle in the API tab](/api/toggle). The classes come from
+`toggleVariants`, which `ToggleGroupItem` shares.
+
+## Accessibility
+
+| Key          | Action                          |
+| ------------ | ------------------------------- |
+| Space, Enter | Presses or releases the toggle. |
+
+- The toggle is a button that announces whether it is pressed.
+- A toggle that holds only an icon needs an `aria-label`.
+
+## Related
+
+- [Toggle group](/components/form/toggle-group), for a set of toggles that share a value.
+- [Switch](/components/form/switch), for a setting that turns on or off.
+- [Button](/components/form/button), for an action without a pressed state.

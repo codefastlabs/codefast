@@ -1,0 +1,66 @@
+---
+title: Toggle group
+description: Toggle buttons with one or several pressed at once.
+---
+
+<ComponentPreview name="toggle-group-demo" />
+
+## Anatomy
+
+- `ToggleGroup`, with a `type`, `variant`, `size`, `spacing` and `orientation`
+  - `ToggleGroupItem`, with a `value`
+
+`variant` and `size` set on the group apply to every item; set on an item, they apply to that item only when the group
+sets none.
+
+## Usage
+
+<ComponentSource name="toggle-group-demo" region="usage" />
+
+## Features
+
+- `type="multiple"` lets any number of items be pressed, with an array value; `type="single"` presses one at a time,
+  with a string value, and clicking the pressed item releases it.
+- `spacing` sets the gap between items, `2` by default. With `spacing={0}` the items join into one bar with shared
+  borders and rounded outer corners.
+- `orientation="vertical"` stacks the items.
+- The same variants and sizes as `Toggle`.
+
+## Examples
+
+### Single
+
+`type="single"` keeps one alignment pressed. Moving focus with the arrow keys presses the item it lands on.
+
+<ComponentPreview name="toggle-group-single" />
+
+### Joined and vertical
+
+`spacing={0}` with the `outline` variant joins the items into one segmented control, across or, with
+`orientation="vertical"`, down.
+
+<ComponentPreview name="toggle-group-spacing" />
+
+## API
+
+Both parts pass the rest of their props to the Radix toggle group parts under them:
+[Toggle group in the API tab](/api/toggle-group).
+
+## Accessibility
+
+| Key          | Action                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Tab          | Moves focus into the group: to the pressed item in a single group, otherwise to the last focused. |
+| Arrow keys   | Move focus to the next or previous item, wrapping at the ends. In a single group, also press it.  |
+| Home, End    | Move focus to the first or last item. In a single group, also press it.                           |
+| Space, Enter | Press or release the focused item.                                                                |
+
+- A single group is a radiogroup whose items are radios that announce whether they are checked; a multiple group is a
+  toolbar whose items announce whether they are pressed.
+- Name the group with `aria-label`, and each item that holds only an icon too.
+
+## Related
+
+- [Toggle](/components/form/toggle), for one standalone toggle.
+- [Radio group](/components/form/radio-group), for a choice of one inside a form.
+- [Tabs](/components/navigation/tabs), when the items switch between panels of content.

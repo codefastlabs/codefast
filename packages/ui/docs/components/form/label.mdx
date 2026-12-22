@@ -1,0 +1,43 @@
+---
+title: Label
+description: A label for a form control.
+---
+
+<ComponentPreview name="label-demo" />
+
+## Usage
+
+<ComponentSource name="label-demo" region="usage" />
+
+## Features
+
+- Renders the Radix label, a native `label` element: `htmlFor` ties it to a control's `id`, and clicking the label
+  focuses or toggles that control.
+- A double click on the label's text does not select it.
+- Placed after a control that carries the `peer` class, as `Checkbox`, `Radio`, `RadioGroupItem` and `Switch` do, it
+  fades when that control is disabled and turns the destructive colour when the control has `aria-invalid`.
+- `data-invalid` on the label itself turns it the destructive colour, for a control that is not its sibling.
+
+## Examples
+
+### Disabled and invalid controls
+
+The label follows the state of the control before it: a disabled switch fades its label, and `aria-invalid` on a radio
+turns its label red.
+
+<ComponentPreview name="label-states" />
+
+## API
+
+`Label` passes every prop to the Radix label under it: [Label in the API tab](/api/label).
+
+## Accessibility
+
+- Point `htmlFor` at the control's `id`, or wrap the control in the label, so the control takes the label's text as its
+  accessible name.
+- A label names only native controls and elements with a labelable role; a group of controls is named with a `legend` or
+  `aria-label` instead.
+
+## Related
+
+- [Field](/components/form/field), for a label, description and error message laid out around one control.

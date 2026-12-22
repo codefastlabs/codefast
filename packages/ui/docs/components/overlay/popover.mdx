@@ -1,0 +1,65 @@
+---
+title: Popover
+description: Floating content anchored to a trigger.
+---
+
+<ComponentPreview name="popover-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
+
+- `Popover`
+  - `PopoverTrigger`
+  - `PopoverAnchor`
+  - `PopoverContent`
+    - `PopoverHeader`
+      - `PopoverTitle`
+      - `PopoverDescription`
+    - `PopoverArrow`
+
+You write `Popover`, `PopoverTrigger` and `PopoverContent`. `PopoverHeader`, `PopoverTitle` and `PopoverDescription` lay
+out a heading; `PopoverAnchor` positions the content against another element than the trigger.
+
+## Usage
+
+<ComponentSource name="popover-demo" region="usage" />
+
+## Features
+
+- The content is 18rem wide, 4px from the trigger and centred on it; `side`, `align` and `sideOffset` move it, and it
+  flips to the other side when it runs out of room.
+- A click outside or Escape closes it.
+- Not modal by default: the page stays usable while it is open. `modal` on `Popover` traps focus inside instead.
+- `PopoverArrow` draws an arrow in the content's colour.
+
+## Examples
+
+### Alignment
+
+`align` places the content against the start, centre or end of its trigger. Each has an arrow.
+
+<ComponentPreview name="popover-align" />
+
+## API
+
+Each part passes the rest of its props to the Radix popover primitive under it. Every part's props are on its API page,
+generated from the package's declarations: [Popover in the API tab](/api/popover).
+
+## Accessibility
+
+| Key          | Action                                                      |
+| ------------ | ----------------------------------------------------------- |
+| Space, Enter | On the trigger, opens or closes the popover.                |
+| Tab          | Moves through the content's controls; leaving it closes it. |
+| Escape       | Closes the popover and returns focus to the trigger.        |
+
+- Opening moves focus to the first control in the content.
+- The trigger announces that it opens a dialog, whether it is expanded, and which content it controls.
+- The content has the `dialog` role. Name it with `aria-label` or `aria-labelledby` when it holds a form.
+
+## Related
+
+- [Dialog](/components/overlay/dialog), for a modal centred on the screen.
+- [Hover card](/components/overlay/hover-card), for a preview that opens on hover.
+- [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions.

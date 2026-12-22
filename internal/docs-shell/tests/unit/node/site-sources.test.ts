@@ -1,8 +1,9 @@
 // @vitest-environment node
-import { readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { galleryPaths, siteFacts } from "#node/site-sources";
+import { componentPageProblems, galleryPaths, siteFacts } from "#node/site-sources";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -37,5 +38,56 @@ describe("galleryPaths", () => {
     expect(paths[0]).toBe("/components");
     expect(paths).toContain("/components/form");
     expect(paths).not.toContain("/components/building-blocks");
+  });
+});
+
+describe("componentPageProblems", () => {
+  let docsDir = "";
+
+  beforeEach(() => {
+    docsDir = path.join(mkdtempSync(path.join(tmpdir(), "component-pages-")), "docs");
+    mkdirSync(path.join(docsDir, "components", "form"), { recursive: true });
+    mkdirSync(path.join(docsDir, "demos"));
+    writeFileSync(
+      path.join(docsDir, "api.json"),
+      JSON.stringify({
+        categories: [
+          {
+            pages: [{ description: "A listbox.", modules: ["components/select"], slug: "select", title: "Select" }],
+            title: "Form",
+          },
+          {
+            pages: [{ description: "Hooks.", modules: ["hooks/use-latest"], slug: "hooks", title: "Hooks" }],
+            title: "Building blocks",
+          },
+        ],
+      }),
+    );
+  });
+
+  afterEach(() => {
+    rmSync(path.dirname(docsDir), { force: true, recursive: true });
+  });
+
+  it("is empty when every component has its page and its demo", () => {
+    writeFileSync(path.join(docsDir, "components", "form", "select.mdx"), "");
+    writeFileSync(path.join(docsDir, "demos", "select-demo.tsx"), "");
+
+    expect(componentPageProblems(docsDir)).toEqual([]);
+  });
+
+  it("names a missing page, a missing demo and a page in the wrong category", () => {
+    mkdirSync(path.join(docsDir, "components", "overlay"));
+    writeFileSync(path.join(docsDir, "components", "overlay", "select.mdx"), "");
+
+    expect(componentPageProblems(docsDir)).toEqual([
+      "Select has no page at docs/components/form/select.mdx",
+      "Select has no demo at docs/demos/select-demo.tsx",
+      "docs/components/overlay/select.mdx is no component of its category in api.json",
+    ]);
+  });
+
+  it("holds the shipped ui docs to their outline", () => {
+    expect(componentPageProblems(path.join(repoRoot, "packages/ui/docs"))).toEqual([]);
   });
 });

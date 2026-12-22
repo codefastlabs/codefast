@@ -1,0 +1,52 @@
+---
+title: Switch
+description: An on and off toggle.
+---
+
+<ComponentPreview name="switch-demo" />
+
+## Usage
+
+<ComponentSource name="switch-demo" region="usage" />
+
+## Features
+
+- Two sizes, `default` and `sm`.
+- Controlled through `checked` and `onCheckedChange`, or uncontrolled through `defaultChecked`. With `name` it submits
+  `value`, `on` by default, with a form when checked.
+- The thumb slides to the inline end when checked, so it mirrors under `dir="rtl"`.
+- With `disabled` it fades and stops responding; with `aria-invalid` it takes a destructive border and ring.
+- Carries the `peer` class, so a `Label` placed after it follows its disabled and invalid state.
+
+## Examples
+
+### Sizes
+
+`size="sm"` draws a smaller track and thumb.
+
+<ComponentPreview name="switch-sizes" />
+
+### With a description
+
+In a horizontal `Field`, `FieldContent` holds the label and description, and `aria-describedby` on the switch reads the
+description out after its name.
+
+<ComponentPreview name="switch-field" />
+
+## API
+
+`Switch` passes the rest of its props to the Radix switch root: [Switch in the API tab](/api/switch).
+
+## Accessibility
+
+| Key          | Action                      |
+| ------------ | --------------------------- |
+| Space, Enter | Turns the switch on or off. |
+
+- The switch is a button with the switch role that announces whether it is on.
+- Name it with a `Label` through `htmlFor`, or with `aria-label`.
+
+## Related
+
+- [Checkbox](/components/form/checkbox), for a choice that applies when a form is submitted rather than at once.
+- [Toggle](/components/form/toggle), for a pressed button in a toolbar.

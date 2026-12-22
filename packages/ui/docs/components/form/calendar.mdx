@@ -1,0 +1,63 @@
+---
+title: Calendar
+description: A month grid for picking a day or a range, on react-day-picker.
+---
+
+<ComponentPreview name="calendar-demo" />
+
+## Usage
+
+<ComponentSource name="calendar-demo" region="usage" />
+
+## Features
+
+- Every `DayPicker` prop passes through: `mode` (`single`, `multiple` or `range`), `selected` and `onSelect`, `disabled`
+  days, `numberOfMonths`, `locale`, `today` and the rest.
+- Days outside the month show by default; `showOutsideDays={false}` hides them.
+- `captionLayout="dropdown"` swaps the month title for month and year selects, `dropdown-months` or `dropdown-years` for
+  one of them. Set `startMonth` and `endMonth` to bound the years.
+- `buttonVariant` picks the `Button` variant of the previous and next month buttons; it defaults to `ghost`.
+- A range draws its first and last day filled and the days between on a muted band.
+- Under `dir="rtl"` the month buttons' chevrons mirror.
+- `CalendarDayButton` is exported, so a custom `DayButton` in `components` can start from the styled one.
+
+## Examples
+
+### Range
+
+`mode="range"` selects a start and an end day. Here two months show side by side, and the days before today are
+disabled.
+
+<ComponentPreview name="calendar-range" />
+
+### Month and year dropdowns
+
+`captionLayout="dropdown"` jumps across years without paging month by month, which suits a date of birth.
+
+<ComponentPreview name="calendar-dropdown" />
+
+## API
+
+`Calendar` takes every prop of react-day-picker's `DayPicker`, plus `buttonVariant`:
+[Calendar in the API tab](/api/calendar).
+
+## Accessibility
+
+| Key                          | Action                                               |
+| ---------------------------- | ---------------------------------------------------- |
+| Left, Right                  | Moves to the previous or next day.                   |
+| Up, Down                     | Moves to the same day in the previous or next week.  |
+| PageUp, PageDown             | Moves to the same day in the previous or next month. |
+| Shift+PageUp, Shift+PageDown | Moves to the same day in the previous or next year.  |
+| Home, End                    | Moves to the first or last day of the week.          |
+| Space, Enter                 | Selects the focused day.                             |
+
+- Each month is a `grid` and each day a `gridcell` that reports `aria-selected`; in `multiple` and `range` mode the grid
+  is `aria-multiselectable`.
+- The month title is a polite live region, so the new month is announced after paging.
+- With `dir="rtl"` on `Calendar`, Left and Right swap, so Right moves to the previous day.
+
+## Related
+
+- [Popover](/components/overlay/popover), to open the calendar from a button as a date picker.
+- [Input](/components/form/input), for a date typed in a known format.

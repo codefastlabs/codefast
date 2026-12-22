@@ -1,0 +1,44 @@
+---
+title: Input search
+description: A search input with a clear button.
+---
+
+<ComponentPreview name="input-search-demo" />
+
+## Usage
+
+<ComponentSource name="input-search-demo" region="usage" />
+
+## Features
+
+- A search icon before the text, and a clear button after it once there is text to clear.
+- Controlled with `value` and `onChange`, which receives the new text rather than an event, or uncontrolled with
+  `defaultValue`. The clear button sets the value to an empty string.
+- Built on `InputGroup`: `className` styles the group, and every other prop goes to the `input`, which has
+  `type="search"`.
+- `disabled` turns off the input and the clear button; `readOnly` keeps the text and turns off the clear button.
+
+## Examples
+
+### Filter a list
+
+With `value` and `onChange` the query filters a list as the user types, and a polite live region reads the count.
+
+<ComponentPreview name="input-search-filter" />
+
+## API
+
+`InputSearch` takes the props of `InputGroupInput` except `type`, with its own `value`, `defaultValue`, `onChange` and
+`clearLabel`: [Input search in the API tab](/api/input-search).
+
+## Accessibility
+
+- The input has `type="search"`, so it is announced as a search field.
+- The clear button is named `Clear search` unless you pass `clearLabel`.
+- The icon is decorative; name the input with a `Label` or `aria-label`, as the demos do, since a placeholder is not a
+  name.
+
+## Related
+
+- [Input group](/components/form/input-group), to build a search field with other addons, such as a shortcut hint.
+- [Command](/components/overlay/command), for a search that lists and runs results from the keyboard.

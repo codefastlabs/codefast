@@ -1,0 +1,62 @@
+---
+title: Resizable
+description: Panels whose sizes the user drags.
+---
+
+<ComponentPreview name="resizable-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`, and wraps a part of `react-resizable-panels`.
+
+- `ResizableGroup`, with an `orientation`
+  - `ResizablePanel`, with a `defaultSize`, `minSize` and `maxSize`
+  - `ResizableSeparator`, with `withHandle`
+  - `ResizablePanel`
+
+You write a `ResizableGroup` with a `ResizableSeparator` between each pair of `ResizablePanel`s. A panel can hold
+another group, as the demo's right panel does.
+
+## Usage
+
+<ComponentSource name="resizable-demo" region="usage" />
+
+## Features
+
+- `orientation="horizontal"`, the default, lays the panels side by side; `vertical` stacks them.
+- Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
+- `minSize` and `maxSize` bound a panel. With `collapsible`, dragging it below `minSize` collapses it to its
+  `collapsedSize`.
+- `withHandle` draws a grip on the separator line.
+- The group fills its parent, so give the parent or the group a height.
+
+## Examples
+
+### Collapsible panel
+
+The outline collapses when dragged below 20%, or from the keyboard with Enter on the separator.
+
+<ComponentPreview name="resizable-collapsible" />
+
+## API
+
+Each part passes the rest of its props to the `react-resizable-panels` part under it. Every part's props are on its API
+page, generated from the package's declarations: [Resizable in the API tab](/api/resizable).
+
+## Accessibility
+
+| Key          | Action                                                               |
+| ------------ | -------------------------------------------------------------------- |
+| Left, Right  | In a horizontal group, moves the focused separator.                  |
+| Up, Down     | In a vertical group, moves the focused separator.                    |
+| Home, End    | Moves the separator as far as the panels' limits allow.              |
+| Enter        | Collapses or expands the panel before the separator, if collapsible. |
+| F6, Shift F6 | Moves focus to the next or previous separator in the group.          |
+
+- Each separator has the `separator` role and reports its position with `aria-valuenow`, `aria-valuemin` and
+  `aria-valuemax`.
+
+## Related
+
+- [Sidebar](/components/layout/sidebar), for an application sidebar that collapses rather than resizes.
+- [Scroll area](/components/layout/scroll-area), to scroll a panel's content.

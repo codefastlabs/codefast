@@ -1,0 +1,47 @@
+---
+title: Collapsible
+description: Content shown and hidden by a trigger.
+---
+
+<ComponentPreview name="collapsible-demo" />
+
+## Anatomy
+
+Each part is its own export. None of them has styles, and each stamps its `data-slot` only when it renders its own
+element.
+
+- `Collapsible`
+  - `CollapsibleTrigger`
+  - `CollapsibleContent`
+
+You write all three, and style them yourself.
+
+## Usage
+
+<ComponentSource name="collapsible-demo" region="usage" />
+
+## Features
+
+- `open` and `onOpenChange`, or `defaultOpen`; closed by default.
+- `disabled` on `Collapsible` turns off the trigger.
+- Every part carries `data-state="open"` or `"closed"` for styling. `CollapsibleContent` sets the
+  `--radix-collapsible-content-height` and `--radix-collapsible-content-width` variables to animate its size.
+- Closed content is removed from the page; `forceMount` on `CollapsibleContent` keeps it, with the `hidden` attribute.
+
+## API
+
+Each part passes the rest of its props to the Radix collapsible primitive under it. Every part's props are on its API
+page, generated from the package's declarations: [Collapsible in the API tab](/api/collapsible).
+
+## Accessibility
+
+| Key          | Action                       |
+| ------------ | ---------------------------- |
+| Space, Enter | Opens or closes the content. |
+
+- The trigger is a button with `aria-expanded`, and `aria-controls` pointing at the content while it is open.
+- Name an icon-only trigger with `aria-label`, as the demo does.
+
+## Related
+
+- [Accordion](/components/layout/accordion), for several sections with styled triggers.

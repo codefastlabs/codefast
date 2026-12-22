@@ -1,0 +1,60 @@
+---
+title: Marker
+description: "An inline divider for a message feed: a date, an unread line or a section label."
+---
+
+<ComponentPreview name="marker-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Marker`, with a `variant`
+  - `MarkerIcon`
+  - `MarkerContent`
+
+You write `Marker` and `MarkerContent`, and `MarkerIcon` when the line has an icon. A marker is a quiet line of muted
+text between the messages of a conversation: a status, an event or a date.
+
+## Usage
+
+<ComponentSource name="marker-demo" region="usage" />
+
+## Features
+
+- Three variants: `default`, a plain line; `separator`, the text centred between two rules; and `border`, a rule under
+  the line.
+- `MarkerIcon` sizes its icon to 16 pixels and is hidden from screen readers.
+- Links in the marker or in `MarkerContent` are underlined and turn to the foreground colour on hover.
+- `asChild` renders the marker as its child, such as a link, a button or an `output` for a live status.
+- The `shimmer` class on `MarkerContent` runs a highlight across the text while something is in progress.
+
+## Examples
+
+### Variants
+
+`variant` sets how the line is drawn.
+
+<ComponentPreview name="marker-variants" />
+
+### Links
+
+A link inside `MarkerContent` is underlined, and with `asChild` the whole marker is the link.
+
+<ComponentPreview name="marker-link" />
+
+## API
+
+`Marker` takes the props of a `div`, plus `variant` and `asChild`; `MarkerIcon` and `MarkerContent` take the props of a
+`span`: [Marker in the API tab](/api/marker).
+
+## Accessibility
+
+- `MarkerIcon` has `aria-hidden="true"`, so the text must say everything the icon does.
+- A marker that reports progress, such as the one with a spinner, renders an `output` element through `asChild`, whose
+  status role announces the change, as the demo does.
+
+## Related
+
+- [Message](/components/display/message), for the messages a marker sits between.
+- [Separator](/components/layout/separator), for a plain rule with no text.

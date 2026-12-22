@@ -1,0 +1,42 @@
+---
+title: Progress
+description: A bar that shows how far a task has come.
+---
+
+<ComponentPreview name="progress-demo" />
+
+## Usage
+
+<ComponentSource name="progress-demo" region="usage" />
+
+## Features
+
+- Fills to `value` out of `max`, `100` by default. `value` defaults to `0` and is clamped between `0` and `max`, so the
+  bar never overflows and what is announced matches what is drawn.
+- `value={null}` marks the work as indeterminate: the bar stays empty and no current value is announced.
+- The fill animates as `value` changes.
+- Height and width come from `className`; the bar is 4px tall and fills its container by default.
+
+## Examples
+
+### With a label and count
+
+A visible label names the bar through `aria-labelledby`, and `getValueLabel` sets what a screen reader says instead of a
+percentage.
+
+<ComponentPreview name="progress-label" />
+
+## API
+
+`Progress` passes the rest of its props to the Radix progress root: [Progress in the API tab](/api/progress).
+
+## Accessibility
+
+- The bar is a progressbar with its minimum, maximum and current value. A screen reader reads the value as a percentage
+  of `max`, or as the text `getValueLabel` returns.
+- Name the bar with `aria-label` or `aria-labelledby`.
+
+## Related
+
+- [Progress circle](/components/feedback/progress-circle), the same measure as a ring, with the value in its centre.
+- [Spinner](/components/feedback/spinner), when there is no measure of how far the work has come.

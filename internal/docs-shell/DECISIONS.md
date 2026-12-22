@@ -307,7 +307,8 @@ preset does not serve them.
 
 ## The ui home follows its board from package facts
 
-**Status:** Accepted
+**Status:** Accepted; its Components tab placeholder is superseded by
+[Each component has a page and a demo](#each-component-has-a-page-and-a-demo)
 
 **Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
 after the install, what the components are built from and the component categories; the "UiGallery" board draws the
@@ -560,3 +561,33 @@ tap.
 
 **Consequences.** A new phone target in the shell takes `hit-area` rather than a phone size. A layer inside a scrolling
 container is clipped by it, so a control in a sideways strip keeps the part of its layer the strip shows.
+
+## Each component has a page and a demo
+
+**Status:** Accepted
+
+**Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
+because no component had a page or a demo of its own. The "UiDetail" board draws a component's page beside the gallery's
+category rail, and the "UiGallery" board draws each card with a thumbnail of the component. Gate 1 asked that every
+preview and example be the shipped `ComponentPreview` over a named demo file, that Usage go through `ComponentSource`,
+that the part count be computed, and that no example claim what a component does not do.
+
+**Decision.** A component package's gallery covers every component of its API outline with an authored page.
+
+- **Files.** A component's page is `docs/components/<category id>/<slug>.mdx`, and its first demo
+  `docs/demos/<slug>-demo.tsx`; the folders' `meta.json` lists them in outline order. The site build fails when a
+  component lacks either file or a page sits in a folder its outline category does not name.
+- **Address.** A page is `/components/<category id>/<slug>`, under its category's gallery page, so a component and a
+  category that share a name, such as Form, never share an address.
+- **Page.** The page keeps the gallery's category rail and shows the docs frame: its title and description, the page
+  actions, how many parts the module exports and its import path, then the MDX and the previous and next components.
+  Parts are the module's runtime exports named as components, read from the API reference, so the count follows the
+  package. Usage is a `ComponentSource` region of the first demo; each example is a `ComponentPreview` over a demo file
+  of its own. The page links its API page for props instead of repeating them.
+- **Card.** A gallery card draws the component's first demo as its thumbnail, inert and hidden from assistive
+  technology, beside the link that names the card and opens the page. The demos of the cards a gallery page shows first
+  load with the page; the rest load when "Show all" or a filter reveals them.
+
+**Consequences.** A new component in the outline fails the build until it has a page and a demo, and a component dropped
+from it fails the build until its page goes. A demo is a thumbnail too, so it stays compact and starts with any overlay
+closed, and it takes its ids from `useId`, since a page may show it more than once.

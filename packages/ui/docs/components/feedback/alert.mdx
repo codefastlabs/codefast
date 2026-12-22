@@ -1,0 +1,57 @@
+---
+title: Alert
+description: A message that calls attention to something on the page.
+---
+
+<ComponentPreview name="alert-demo" />
+
+## Anatomy
+
+- `Alert`, with a `variant`
+  - an icon, optional
+  - `AlertTitle`
+  - `AlertDescription`
+  - `AlertAction`, optional
+
+An `svg` placed as the alert's first child sits in its own column beside the title and description; without one, the
+text takes the full width.
+
+## Usage
+
+<ComponentSource name="alert-demo" region="usage" />
+
+## Features
+
+- Two variants: `default`, in the card colours, and `destructive`, which turns the text and icon the destructive colour.
+- `AlertAction` pins its content to the top inline-end corner and pads the alert so the text does not run under it.
+- Links inside the title or description are underlined, and paragraphs in the description are spaced apart.
+- Text starts at the inline start, so the layout mirrors under `dir="rtl"`.
+
+## Examples
+
+### Destructive
+
+`variant="destructive"` for an error the reader has to act on.
+
+<ComponentPreview name="alert-destructive" />
+
+### With an action
+
+`AlertAction` holds a button at the top inline-end corner.
+
+<ComponentPreview name="alert-action" />
+
+## API
+
+Each part takes every `div` prop: [Alert in the API tab](/api/alert).
+
+## Accessibility
+
+- `Alert` has the alert role, so a screen reader announces it as soon as it appears. For a notice that is on the page
+  from the start or should not interrupt, pass another `role`, such as `status`; your `role` replaces the default.
+- The icon is decoration; the title and description carry the message.
+
+## Related
+
+- [Alert dialog](/components/overlay/alert-dialog), when the reader must answer before going on.
+- [Sonner](/components/feedback/sonner), for a short notice that disappears on its own.

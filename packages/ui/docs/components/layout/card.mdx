@@ -1,0 +1,54 @@
+---
+title: Card
+description: A surface that groups a header, content and footer.
+---
+
+<ComponentPreview name="card-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`; all are plain `div` elements.
+
+- `Card`, with a `size`
+  - `CardHeader`
+    - `CardTitle`
+    - `CardDescription`
+    - `CardAction`
+  - `CardContent`
+  - `CardFooter`
+
+You write `Card` and the parts it needs. `CardAction` sits at the header's top end, beside the title and description.
+
+## Usage
+
+<ComponentSource name="card-demo" region="usage" />
+
+## Features
+
+- Two sizes, `default` and `sm`, set the spacing between and inside the parts through one `--card-spacing` variable, and
+  `sm` makes the title smaller.
+- `CardFooter` draws a top border on a muted background and sits flush with the card's bottom edge.
+- An `img` placed first or last directly in `Card` fills the edge and takes its rounded corners.
+- `CardHeader` with a `border-b` class gets bottom padding to match.
+
+## Examples
+
+### Sizes
+
+`size="sm"` tightens the spacing for dense layouts such as dashboards.
+
+<ComponentPreview name="card-size" />
+
+## API
+
+Each part passes the rest of its props to the `div` it renders. Every part's props are on its API page, generated from
+the package's declarations: [Card in the API tab](/api/card).
+
+## Accessibility
+
+- `CardTitle` is a `div`, not a heading. Where the card's title belongs in the page outline, render a heading inside it.
+
+## Related
+
+- [Item](/components/display/item), for a row of media, text and actions in a list.
+- [Empty](/components/display/empty), for the state of a card or page with nothing to show.

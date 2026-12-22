@@ -1,4 +1,4 @@
-import { ComponentGallery } from "@internal/docs-shell/components/component-gallery";
+import { ComponentGallery, loadGalleryDemos } from "@internal/docs-shell/components/component-gallery";
 import { pageHead } from "@internal/docs-shell/head";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -17,4 +17,5 @@ export const Route = createFileRoute("/components/")({
       site: siteConfig.id,
       title: "Components",
     }),
+  loader: () => loadGalleryDemos(),
 });

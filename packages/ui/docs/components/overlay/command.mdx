@@ -1,0 +1,72 @@
+---
+title: Command
+description: A searchable list of commands, alone or in a dialog.
+---
+
+<ComponentPreview name="command-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`; all but `CommandDialog` and `CommandShortcut` wrap a part of
+`cmdk`.
+
+- `Command`, with a `label`
+  - `CommandInput`
+  - `CommandList`
+    - `CommandEmpty`
+    - `CommandLoading`
+    - `CommandGroup`, with a `heading`
+      - `CommandItem`
+        - `CommandShortcut`
+    - `CommandSeparator`
+- `CommandDialog`, with a `title` and a `description`, around a `Command`
+
+You write `Command`, `CommandInput`, `CommandList`, `CommandEmpty` and `CommandItem`, and `CommandGroup` and
+`CommandSeparator` once the list has sections. `CommandInput` draws its search icon. `CommandItem` draws a check at its
+end, shown once you set `data-checked` on it and left out when the item has a `CommandShortcut`.
+
+## Usage
+
+<ComponentSource name="command-demo" region="usage" />
+
+## Features
+
+- Typing in `CommandInput` filters and sorts the items by how well each one matches, and hides a group left with no
+  match. `CommandEmpty` shows when nothing matches.
+- `CommandItem` runs `onSelect` on a click or on Enter. A `disabled` item is dimmed and skipped.
+- `CommandShortcut` shows a key combination at the item's end. It is text only and binds no key.
+- `CommandList` scrolls past 18rem.
+- `CommandDialog` puts a `Command` in a modal dialog, with a title and description that only screen readers get.
+
+## Examples
+
+### Dialog
+
+`CommandDialog` takes the dialog's `open` and `onOpenChange`; put a `Command` inside it. Here each item closes the
+dialog when selected.
+
+<ComponentPreview name="command-dialog" />
+
+## API
+
+Each part passes the rest of its props to the `cmdk` part under it, and `CommandDialog` to `Dialog`. Every part's props
+are on its API page, generated from the package's declarations: [Command in the API tab](/api/command).
+
+## Accessibility
+
+| Key                  | Action                              |
+| -------------------- | ----------------------------------- |
+| Down, Up             | Moves to the next or previous item. |
+| Control N, Control J | Moves to the next item.             |
+| Control P, Control K | Moves to the previous item.         |
+| Home, End            | Moves to the first or last item.    |
+| Enter                | Selects the highlighted item.       |
+
+- The input is a combobox that controls the list, a listbox; each item is an option, and the highlighted one is the
+  input's active descendant, so focus stays in the input while you move.
+- Give `Command` a `label`. It names the input for screen readers without showing on screen.
+
+## Related
+
+- [Dropdown menu](/components/overlay/dropdown-menu), for a short list of actions with no search.
+- [Dialog](/components/overlay/dialog), the modal `CommandDialog` is built on.

@@ -1,0 +1,62 @@
+---
+title: Accordion
+description: Sections that expand and collapse, one at a time or several.
+---
+
+<ComponentPreview name="accordion-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Accordion`, with a `type`
+  - `AccordionItem`, with a `value`
+    - `AccordionTrigger`
+    - `AccordionContent`
+
+You write all four. `AccordionTrigger` wraps itself in a heading and draws the chevron, which points down when closed
+and up when open.
+
+## Usage
+
+<ComponentSource name="accordion-demo" region="usage" />
+
+## Features
+
+- `type="single"` keeps one section open at a time; add `collapsible` to let the open one close. `type="multiple"` opens
+  any number.
+- `value` and `onValueChange`, or `defaultValue`: a string for `single`, an array of strings for `multiple`.
+- `disabled` on an `AccordionItem` turns off its trigger, on `Accordion` every trigger.
+- The content animates its height as it opens and closes. `className` on `AccordionContent` reaches the padded inner
+  box, not the animated one.
+- Items are split by a bottom border, left off the last one.
+
+## Examples
+
+### Multiple and disabled
+
+`type="multiple"` with two sections open by default; the third is `disabled`.
+
+<ComponentPreview name="accordion-multiple" />
+
+## API
+
+Each part passes the rest of its props to the Radix accordion primitive under it. Every part's props are on its API
+page, generated from the package's declarations: [Accordion in the API tab](/api/accordion).
+
+## Accessibility
+
+| Key          | Action                                                                    |
+| ------------ | ------------------------------------------------------------------------- |
+| Space, Enter | Opens or closes the focused section.                                      |
+| Down, Up     | Moves to the next or previous trigger, skipping disabled ones, and wraps. |
+| Home, End    | Moves to the first or last trigger.                                       |
+
+- Each trigger is a button inside a heading, with `aria-expanded`, and `aria-controls` pointing at its content while it
+  is open.
+- Each content is a `region` named by its trigger.
+
+## Related
+
+- [Collapsible](/components/layout/collapsible), for one section with a trigger you design.
+- [Tabs](/components/navigation/tabs), to show one of several panels side by side.

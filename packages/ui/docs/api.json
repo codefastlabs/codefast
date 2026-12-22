@@ -227,7 +227,7 @@
         {
           "slug": "marker",
           "title": "Marker",
-          "description": "A highlighted run of text.",
+          "description": "An inline divider for a message feed: a date, an unread line or a section label.",
           "modules": ["components/marker"]
         },
         {

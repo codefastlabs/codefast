@@ -116,6 +116,11 @@
       "types": "./dist/components/component-gallery.d.ts",
       "import": "./dist/components/component-gallery.js"
     },
+    "./components/component-page": {
+      "source": "./src/components/component-page.tsx",
+      "types": "./dist/components/component-page.d.ts",
+      "import": "./dist/components/component-page.js"
+    },
     "./components/consent-banner": {
       "source": "./src/components/consent-banner.tsx",
       "types": "./dist/components/consent-banner.d.ts",

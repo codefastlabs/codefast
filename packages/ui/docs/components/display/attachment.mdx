@@ -1,0 +1,80 @@
+---
+title: Attachment
+description: A file attached to a message or a form, with its name, size and state.
+---
+
+<ComponentPreview name="attachment-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `AttachmentGroup`
+  - `Attachment`, with a `state`, a `size` and an `orientation`
+    - `AttachmentTrigger`
+    - `AttachmentMedia`, with a `variant`
+    - `AttachmentContent`
+      - `AttachmentTitle`
+      - `AttachmentDescription`
+    - `AttachmentActions`
+      - `AttachmentAction`
+
+You write `Attachment`, `AttachmentMedia`, `AttachmentContent` and `AttachmentTitle` for every file, and
+`AttachmentDescription` for its size, type or progress. `AttachmentActions` holds the buttons, `AttachmentTrigger` makes
+the whole card open the file, and `AttachmentGroup` lays several cards out in a row.
+
+## Usage
+
+<ComponentSource name="attachment-demo" region="usage" />
+
+## Features
+
+- `state` follows an upload: `idle` draws a dashed border, `uploading` and `processing` shimmer the title, `error` tints
+  the border, the media and the description, and `done`, the default, draws the card plain.
+- Three sizes, `default`, `sm` and `xs`, scale the media, the padding and the text together.
+- `orientation="vertical"` turns the row into a tile with the media on top and the actions floated to the top corner.
+- `AttachmentMedia` holds an icon, or with `variant="image"` a cover image that fades while the file is not yet done.
+- `AttachmentTrigger` is a button stretched over the whole card, under the actions, so the card opens the file and the
+  actions still work.
+- `AttachmentGroup` scrolls sideways with snap points and fades its edges when there are more files than fit.
+- Titles and descriptions truncate with an ellipsis rather than wrap.
+
+## Examples
+
+### States
+
+`state` sets the look of each step of an upload. Say the state in words too, in the description, since the styling alone
+is not announced.
+
+<ComponentPreview name="attachment-states" />
+
+### Sizes
+
+`size` scales the whole card, from the default for a form to `xs` for a dense list.
+
+<ComponentPreview name="attachment-sizes" />
+
+### Group of tiles
+
+Vertical attachments in an `AttachmentGroup` scroll sideways. Each tile has an `AttachmentTrigger` to open the file and
+a remove action above it.
+
+<ComponentPreview name="attachment-group" />
+
+## API
+
+`AttachmentAction` is a ghost, extra-small icon `Button` and takes its props; the other parts take the props of the
+element they render. Every part's props are on its API page: [Attachment in the API tab](/api/attachment).
+
+## Accessibility
+
+- `AttachmentAction` and `AttachmentTrigger` render buttons with `type="button"`. They usually hold only an icon, so
+  give each an `aria-label` that names the file, as the demos do.
+- `state` only changes the styling. Put the state in `AttachmentDescription` as text, such as "Uploading · 64%", so it
+  is read out.
+
+## Related
+
+- [Message](/components/display/message), for the conversation an attachment is sent in.
+- [Item](/components/display/item), for a general row with media, a title and actions.
+- [Progress](/components/feedback/progress), for a bar that shows how far an upload has got.
