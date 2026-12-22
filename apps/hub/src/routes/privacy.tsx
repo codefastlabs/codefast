@@ -20,7 +20,7 @@ const INLINE_CODE_CLASS = "rounded bg-muted px-1 py-0.5 font-mono text-[0.875em]
  * Below md the storage table becomes one card per row: the name titles it, the other cells read label: value.
  */
 const CELL_CLASS =
-  "border-t border-border p-2 align-top max-md:block max-md:flow-root max-md:border-t-0 max-md:py-0.5 max-md:ps-[calc(8.5em+12px)] max-md:pe-0 max-md:before:float-start max-md:before:-ms-[calc(8.5em+12px)] max-md:before:w-[8.5em] max-md:before:pt-0.5 max-md:before:text-xs max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]";
+  "border-t border-border p-2 align-top max-md:block max-md:flow-root max-md:border-t-0 max-md:py-0.5 max-md:ps-[131px] max-md:pe-0 max-md:before:float-start max-md:before:-ms-[131px] max-md:before:w-[119px] max-md:before:pt-0.5 max-md:before:text-xs max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]";
 const NAME_CELL_CLASS =
   "border-t border-border p-2 align-top max-md:block max-md:border-t-0 max-md:p-0 max-md:pb-1 max-md:font-medium";
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"] as const;
