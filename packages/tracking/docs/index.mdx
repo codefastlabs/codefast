@@ -1,0 +1,66 @@
+---
+title: Typed events that only leave the page when consent allows.
+description:
+  "Event tracking for TanStack Start apps served from a CDN cache. Define events once over the schema library you
+  already use; track() infers, validates and forwards them, and each destination receives only what the visitor's
+  consent allows."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-event" label="Get started" variant="primary" />
+  <Action href="/guides" label="Browse guides" />
+  <InstallCommand package="@codefast/tracking" />
+  <Requirements />
+  <ComponentSource name="tracking" region="setup" />
+</Hero>
+
+<Section title="Who receives the event">
+  The same `track("copy_code")` call, from visitors in different places. The region sets the default, a saved decision
+  overrides it, Global Privacy Control applies last, and each destination gets only what that consent allows. The demo
+  app asks for both `ads` and `analytics`; the codefastlabs.com sites ask only for analytics.
+
+  <Demo name="consent-resolution" />
+</Section>
+
+<Section title="Built for cached HTML" href="/guides/how-to/resolve-consent-behind-a-cdn" label="Resolve consent behind a CDN">
+  A CDN serves the same HTML to every visitor, so no render may read where they are. The region arrives later, on a
+  request of its own.
+
+  <FeatureGrid>
+    <Feature
+      eyebrow="In the cached page"
+      title="The strictest default"
+      description="`STRICTEST_INITIAL_CONSENT` is baked into the shared render and the Google tag bootstrap: everything denied, opt-in."
+    />
+    <Feature
+      eyebrow="After hydration"
+      title="One private request"
+      description="A server function reads the country header and `sec-gpc`, answers `private, no-store`, and fails closed when the header is missing."
+    />
+    <Feature
+      eyebrow="For the rest of the session"
+      title="Cached per tab"
+      description="Name a session storage key and the answer is kept there. `isResolved` holds region-dependent UI back, so an opt-in banner never flashes at an opt-out visitor."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Running on this site">
+  Every codefastlabs.com docs site uses this package for its consent banner and its analytics. The banner drawn here is
+  the one a visitor sees before choosing; the real one sits at the foot of the page until they choose. The choice is one
+  cookie on codefastlabs.com, so it covers every site.
+
+- The consent runtime, the banner and Privacy choices in the footer
+- Page-view analytics, gated on `analytics` only
+- Global Privacy Control respected; it changes ad measurement only, which these sites do not ask for
+
+<ConsentFigure />
+
+Not for every app: there is no server-side tracker, the server adapter is written for TanStack Start, and there is no
+hosted consent dashboard.
+
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export of the client, the isomorphic core and the server-only subpaths, with their signatures and TSDoc." />
+</Section>

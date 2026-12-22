@@ -12,17 +12,19 @@ import {
   isMethodSignatureDeclaration,
   isPropertyDeclaration,
   isPropertySignatureDeclaration,
+  isTypeAliasDeclaration,
+  isTypeLiteralNode,
 } from "typescript/unstable/ast/is";
 import { API, SymbolFlags } from "typescript/unstable/sync";
 import type { Checker, Project, Symbol as TypeSymbol } from "typescript/unstable/sync";
 
-import { EMPTY_COMMENT, lastDocComment, parseComment } from "#comment";
+import { EMPTY_COMMENT, isInternalComment, lastDocComment, parseComment } from "#comment";
 import type { ApiKind, ApiMember, ApiSymbol } from "#model";
 import { loadDeclarationMap } from "#source-map";
 import type { LineMapper } from "#source-map";
 
 /**
- * An interface or class with more members than this shows `{ … }` in its signature; the member table lists them.
+ * An interface, class or object type with more members than this shows `{ … }` in its signature; the member table lists them.
  */
 export const COLLAPSE_MEMBERS = 4;
 
@@ -51,7 +53,7 @@ export interface ExtractedSymbol extends ApiSymbol {
  */
 export interface ExtractedPackage {
   readonly name: string;
-  /** Every exported name, in the order the entries export them. */
+  /** Every exported name but the `@internal` ones, in the order the entries export them. */
   readonly symbols: ReadonlyArray<ExtractedSymbol>;
   readonly version: string;
 }
@@ -74,7 +76,10 @@ interface PackageJson {
 export function extractPackage(options: ExtractOptions): ExtractedPackage {
   const packageDir = realpathSync(options.packageDir);
   const manifest = JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")) as PackageJson;
-  const entryFiles = (options.entries ?? ["."]).map((entry) => typesTarget(manifest, packageDir, entry));
+  const entries = (options.entries ?? ["."]).map((entry) => ({
+    file: typesTarget(manifest, packageDir, entry),
+    importPath: `${manifest.name}${entry.slice(1)}`,
+  }));
   const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), "docs-api-")));
   const configFile = path.join(workDir, "tsconfig.json");
 
@@ -91,7 +96,7 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
         target: "esnext",
         types: [],
       },
-      files: entryFiles,
+      files: entries.map((entry) => entry.file),
     }),
   );
 
@@ -107,8 +112,8 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
     const reader = new SymbolReader(project, packageDir, path.resolve(options.repoRoot));
     const symbols = new Map<string, ExtractedSymbol>();
 
-    for (const entryFile of entryFiles) {
-      for (const symbol of reader.exportsOf(entryFile)) {
+    for (const entry of entries) {
+      for (const symbol of reader.exportsOf(entry.file, entry.importPath)) {
         if (!symbols.has(symbol.name)) {
           symbols.set(symbol.name, symbol);
         }
@@ -172,7 +177,7 @@ class SymbolReader {
     this.#repoRoot = repoRoot;
   }
 
-  exportsOf(entryFile: string): ReadonlyArray<ExtractedSymbol> {
+  exportsOf(entryFile: string, importPath: string): ReadonlyArray<ExtractedSymbol> {
     const sourceFile = this.#project.program.getSourceFile(entryFile);
     const moduleSymbol = sourceFile === undefined ? undefined : this.#checker.getSymbolAtLocation(sourceFile);
 
@@ -182,7 +187,7 @@ class SymbolReader {
 
     return this.#checker
       .getExportsOfModule(moduleSymbol)
-      .map((exported) => this.#read(exported.name, this.#target(exported)))
+      .map((exported) => this.#read(exported.name, this.#target(exported), importPath))
       .filter((symbol) => symbol !== undefined);
   }
 
@@ -190,7 +195,7 @@ class SymbolReader {
     return symbol.flags & SymbolFlags.Alias ? this.#checker.getAliasedSymbol(symbol) : symbol;
   }
 
-  #read(name: string, symbol: TypeSymbol): ExtractedSymbol | undefined {
+  #read(name: string, symbol: TypeSymbol, importPath: string): ExtractedSymbol | undefined {
     const declarations = symbol.declarations
       .map((handle) => handle.resolve(this.#project))
       .filter((node) => node !== undefined)
@@ -198,7 +203,10 @@ class SymbolReader {
       .filter((declaration) => declaration !== undefined);
     const first = declarations[0];
 
-    if (first === undefined) {
+    if (
+      first === undefined ||
+      declarations.some((declaration) => isInternalComment(leadingDocComment(declaration.statement)))
+    ) {
       return undefined;
     }
 
@@ -207,13 +215,12 @@ class SymbolReader {
       declarations
         .map((declaration) => parseComment(leadingDocComment(declaration.statement)))
         .find((parsed) => parsed.summary.length > 0 || parsed.since !== undefined) ?? EMPTY_COMMENT;
-    const members = declarations.some((declaration) => declaration.kind === "interface" || declaration.kind === "class")
-      ? this.#members(name, symbol)
-      : [];
+    const members = declarations.some(hasMembers) ? this.#members(name, symbol) : [];
 
     return {
       comment,
       declaredIn: toPosix(path.relative(this.#packageDir, file.fileName)),
+      importPath,
       kinds: [...new Set(declarations.map((declaration) => declaration.kind))],
       members,
       module: toPosix(path.relative(this.#declarationRoot, file.fileName)).replace(/\.d\.ts$/, ""),
@@ -232,7 +239,8 @@ class SymbolReader {
 
     for (const property of properties) {
       const parent = property.getParent()?.name;
-      const inheritedFrom = parent === undefined || parent === owner ? undefined : parent;
+      const inheritedFrom =
+        parent === undefined || parent === owner || parent === OBJECT_TYPE_NAME ? undefined : parent;
 
       for (const handle of property.declarations) {
         const node = handle.resolve(this.#project);
@@ -295,6 +303,16 @@ class SymbolReader {
       ? undefined
       : { line: mapped.line, path: toPosix(path.relative(this.#repoRoot, mapped.file)) };
   }
+}
+
+/** What the checker calls the symbol of an object type written in place, such as the right side of a type alias. */
+const OBJECT_TYPE_NAME = "__type";
+
+/** Whether a declaration has members to list: an interface, a class, or an alias of an object type. */
+function hasMembers({ kind, statement }: Declaration): boolean {
+  return (
+    kind === "interface" || kind === "class" || (isTypeAliasDeclaration(statement) && isTypeLiteralNode(statement.type))
+  );
 }
 
 function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "parameters" | "type"> | undefined {

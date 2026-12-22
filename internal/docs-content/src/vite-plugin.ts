@@ -252,7 +252,10 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
 function pagesModule(collection: DocsCollection, demosDir: string): string {
   const pageEntries = collection.pages.map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
-  const demoEntries = [...collection.demoNames]
+  // Only the demos a page runs: a file a page only shows as code may import a server or a build tool. A name with no
+  // file is left to the guard, whose message points at the page.
+  const demoEntries = [...new Set(collection.pages.flatMap((page) => page.demos))]
+    .filter((name) => collection.demoNames.has(name))
     .toSorted()
     .map((name) => `${jsLiteral(name)}: () => import(${jsLiteral(demoFile(demosDir, name))})`);
   const manifest = {

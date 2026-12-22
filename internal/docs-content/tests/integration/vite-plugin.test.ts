@@ -58,7 +58,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     const entry = chunks.find((chunk) => chunk.isEntry);
     const pageChunks = chunks.filter((chunk) => chunk.facadeModuleId?.endsWith(".mdx") === true);
 
-    expect(entry?.dynamicImports).toHaveLength(3);
+    expect(entry?.dynamicImports).toHaveLength(2);
     expect(pageChunks.map((chunk) => path.basename(chunk.facadeModuleId ?? "")).toSorted()).toEqual([
       "first.mdx",
       "index.mdx",
@@ -68,6 +68,20 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
     expect(first?.code).toContain("--shiki-dark");
     expect(first?.code).toContain("docs/demos/button-demo.tsx");
+  });
+
+  it("bundles only the demos a page runs, so a file shown as code may import what no browser can load", async () => {
+    const chunks = await buildSite({
+      "demos/button-demo.tsx": BUTTON_DEMO,
+      "demos/server.ts": 'import "a-package-only-a-server-has";\n',
+      "index.mdx": page("Home", '<ComponentPreview name="button-demo" />\n\n<ComponentSource name="server" />'),
+      "meta.json": meta(["other"]),
+      "other.mdx": page("Other"),
+    });
+    const modules = chunks.flatMap((chunk) => chunk.moduleIds.map((id) => path.basename(id)));
+
+    expect(modules).toContain("button-demo.tsx");
+    expect(modules).not.toContain("server.ts");
   });
 
   it("runs the guard before demo sources are read, so a missing demo fails with the guard's message", async () => {

@@ -1,0 +1,43 @@
+---
+title: Render without a flash
+description:
+  Put the pre-paint script in the document head, so a server-rendered page shows the visitor's colors on its first
+  frame.
+apis:
+  - AppearanceScript
+  - DEFAULT_COLOR_SCHEME
+  - DEFAULT_APPEARANCE
+---
+
+React hydrates after the browser has painted, so a server-rendered page shows the server's default first and the
+visitor's choice a moment later. A small inline script in `<head>` closes that gap. It reads the stored preference and
+corrects `<html>` before anything paints.
+
+<Steps>
+
+### Render the defaults on the server
+
+Prerendered HTML is shared by every visitor, so it carries the defaults and nothing about one visitor.
+`suppressHydrationWarning` belongs on `<html>`, because the script changes that element before React reads it.
+
+This is a TanStack Start root; the same shape works in any framework that lets you render the document head.
+
+<ComponentSource name="root" title="routes/__root.tsx" />
+
+### Give the script what the provider has
+
+The script and the provider must read the same place. If you pass `storage`, `storageKey` or `appearance` to one, pass
+the same value to the other. With the defaults there is nothing to pass.
+
+### Allow the script in your CSP
+
+A policy that requires nonces for inline scripts needs one here: `<AppearanceScript nonce={cspNonce} />`. The provider
+takes the same prop for the inline style that `disableTransition` adds.
+
+</Steps>
+
+<Callout type="note" title="Markup that depends on the preference">
+  `useAppearance` hydrates with the server's defaults and moves to the visitor's preference right after, so it never
+  fails hydration. For markup that must be right on the first frame, style it from the `data-appearance` attribute the
+  script sets on `<html>`: it holds the preference, not the resolved color scheme.
+</Callout>

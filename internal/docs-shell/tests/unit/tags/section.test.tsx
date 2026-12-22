@@ -2,9 +2,11 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
+import { CONSENT_QUESTION } from "#components/consent-banner";
 import type { SectionLayout } from "#home-context";
 import { PageLayoutContext } from "#home-context";
 import { ComponentSource } from "#tags/component-source";
+import { ConsentFigure } from "#tags/consent-figure";
 import { Section } from "#tags/section";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -62,11 +64,36 @@ describe("Section", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("/guides/migrate");
   });
 
-  it("keeps the header layout when the section holds more than code", () => {
-    const section = renderSection("home", [CODE, <p key="more">More.</p>]);
+  it("sets every paragraph before the code beside it and what follows under the card", () => {
+    const section = renderSection("home", [<p key="second">A second point.</p>, CODE, <p key="more">More.</p>]);
+    const [card, after] = section.children;
+
+    expect(card?.firstElementChild?.textContent).toBe(
+      "Coming from elsewhereThe intro.A second point.The migration guide",
+    );
+    expect(after?.textContent).toBe("More.");
+  });
+
+  it("sets a consent figure beside its text, with nothing to press and no landmark in it", () => {
+    const section = renderSection("home", [
+      <ul key="points">
+        <li>One choice for every site</li>
+      </ul>,
+      <ConsentFigure key="figure" />,
+    ]);
+    const figure = screen.getByRole("figure", { name: "The consent banner, as a visitor sees it" });
+
+    expect(section.firstElementChild?.lastElementChild?.contains(figure)).toBe(true);
+    expect(figure.textContent).toContain(CONSENT_QUESTION);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getAllByRole("region")).toEqual([section]);
+  });
+
+  it("keeps the header layout when the section holds another tag beside the code", () => {
+    const section = renderSection("home", [CODE, <div key="grid">Grid.</div>]);
 
     expect(section.firstElementChild?.textContent).toBe("Coming from elsewhereThe intro.The migration guide");
-    expect(section.textContent).toContain("More.");
+    expect(section.textContent).toContain("Grid.");
   });
 
   it("keeps the header layout on a standalone page", () => {

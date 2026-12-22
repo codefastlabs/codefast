@@ -14,6 +14,12 @@ import { setPrivacyChoicesOpen, usePrivacyChoicesOpen } from "#privacy-choices-s
 import { siteOrigin } from "#site-config";
 import { useSiteConsent } from "#use-site-consent";
 
+/**
+ * What the banner asks, before its link to the privacy policy.
+ */
+export const CONSENT_QUESTION =
+  "We count page views with Google Analytics and Vercel Web Analytics. Whether counting waits for your choice depends on your region. Your choice applies to every codefastlabs.com site.";
+
 const STATUS_CLEAR_MS = 5000;
 
 /**
@@ -109,8 +115,7 @@ export function ConsentBanner(): JSX.Element | null {
           }}
         >
           <ConsentBannerDescription className="flex-[1_1_280px] max-md:flex-none">
-            We count page views with Google Analytics and Vercel Web Analytics. Whether counting waits for your choice
-            depends on your region. Your choice applies to every codefastlabs.com site.{" "}
+            {CONSENT_QUESTION}{" "}
             <a
               className="font-medium text-primary underline underline-offset-4 hover:text-foreground"
               href={`${siteOrigin("hub")}/privacy`}

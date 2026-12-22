@@ -1,0 +1,43 @@
+---
+title: Share one preference across subdomains
+description: Keep the preference in a first-party cookie on the parent domain, so sibling sites ask for it once.
+apis:
+  - AppearanceStorage
+  - AppearanceProvider
+  - AppearanceScript
+---
+
+`localStorage` stops at the origin, so `docs.example.com` cannot read what a visitor chose on `app.example.com`. A
+cookie on the parent domain can be read by both.
+
+<Steps>
+
+### Describe the cookie
+
+`domain` is the parent domain, without a leading dot, and `maxAgeDays` is how long the choice lasts.
+
+<ComponentSource name="shared-cookie" region="storage" />
+
+### Pass it to the script and the provider
+
+Both take the same object, on every site that shares the choice.
+
+<ComponentSource name="shared-cookie" />
+
+### Keep choices already made
+
+If the sites kept the preference in `localStorage` before, name that key once. It is read where there is no cookie yet,
+and the first write removes it.
+
+<ComponentSource name="moved-storage" />
+
+</Steps>
+
+The cookie holds only `light` or `dark`, and choosing `automatic` deletes it, so keep the provider's `appearance` at its
+default. A tab open on another subdomain follows as soon as it becomes visible, or at once in browsers with the Cookie
+Store API. On a host outside `domain`, such as a preview deployment or `localhost`, the cookie stays on that host.
+
+<Callout type="note" title="Safari">
+  Safari deletes a cookie written by a script after seven days of browser use without a click on the site, as it does
+  `localStorage`. Set the cookie again from a response of your own server to keep it for its full lifetime.
+</Callout>

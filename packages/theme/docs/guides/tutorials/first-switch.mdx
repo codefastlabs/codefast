@@ -1,0 +1,43 @@
+---
+title: Your first appearance switch
+description:
+  Wrap an app in the provider, read the preference in a component, then let the user pick light, dark or automatic.
+apis:
+  - AppearanceProvider
+  - useAppearance
+  - appearances
+---
+
+The package keeps two things apart. The _appearance_ is what the user prefers: `light`, `dark` or `automatic`. The
+_color scheme_ is what the page shows once `automatic` is resolved against the OS: `light` or `dark`. This tutorial
+builds a button that reads both, then a control that offers all three preferences.
+
+## Install
+
+<InstallCommand package="@codefast/theme" />
+
+## Wrap the app and read the preference
+
+`AppearanceProvider` owns the preference. Any component under it calls `useAppearance` to read and set it.
+
+<ComponentSource name="app" region="provider" title="app.tsx" />
+
+Press the button and the page changes at once. The provider puts the color scheme on `<html>` as a `light` or `dark`
+class and as the CSS `color-scheme` property, so Tailwind's `dark:` variants and native controls both follow. It saves
+the choice in `localStorage`, so a reload keeps it, and other open tabs of the site switch with it.
+
+## Offer all three
+
+A two-way button can never return to `automatic`. `appearances` holds the three values in display order, so a control
+needs no list of its own.
+
+<ComponentSource name="appearance-select" />
+
+Render `<AppearanceSelect />` in `Page`, under the button. Pick `automatic`, then switch your OS between light and dark:
+`appearance` stays `automatic`, while `colorScheme` and the page follow the OS.
+
+## Next
+
+- [Render without a flash](/guides/how-to/render-without-a-flash) if a server renders or prerenders your pages.
+- [Share one preference across subdomains](/guides/how-to/share-across-subdomains) when several sites belong together.
+- The [API tab](/api) for every prop of the provider and the script.

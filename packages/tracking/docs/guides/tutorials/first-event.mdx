@@ -1,0 +1,60 @@
+---
+title: Your first tracked event
+description: Define an event, send it to the console, and see that nothing leaves the page until you accept.
+apis:
+  - defineEventCatalog
+  - createClientTracker
+  - createConsentRuntime
+  - useConsent
+---
+
+This tutorial tracks one event in a React app. The destination is the browser console, so you can watch the consent gate
+open and close without an analytics account.
+
+## Install
+
+<InstallCommand package="@codefast/tracking" />
+
+You also need a schema library. Any [Standard Schema](https://standardschema.dev) library works; this tutorial uses
+`zod/mini`.
+
+<InstallCommand package="zod" />
+
+## Define the event
+
+The catalog lists every event your app may send and the shape of its properties. The package ships no events of its own.
+
+<ComponentSource name="event-catalog" title="event-catalog.ts" />
+
+## Set up consent
+
+One config names what you ask for and where the answer is kept. The runtime reads that answer back. Here everyone starts
+opted out, which is the strictest default.
+
+<ComponentSource name="basic-consent" title="basic-consent.ts" />
+
+## Create the tracker
+
+A destination is a name and a `send` function. This one prints what it receives. `getConsent` is what puts the tracker
+behind consent.
+
+<ComponentSource name="console-tracker" title="console-tracker.ts" />
+
+## Track it from a component
+
+<ComponentSource name="first-event-app" title="app.tsx" />
+
+Open the console and press **Copy**. Nothing is printed, and no `tutorial-anon-id` cookie exists: the event stopped at
+the gate. Press **Accept analytics**, then **Copy** again, and the console prints `sent copy_code`. Press **Decline
+analytics** and it goes quiet.
+
+Now change the call to `tracker.track("copy_code", { title: "button" })`. TypeScript rejects it, because the catalog
+says the property is called `name`. The same check runs in the browser, so a caller that gets past the types throws
+instead of sending bad data.
+
+## Next
+
+- [Ask for consent](/guides/how-to/ask-for-consent) with a real banner in place of the two buttons.
+- [Resolve consent behind a CDN](/guides/how-to/resolve-consent-behind-a-cdn), so the default follows the visitor's
+  region.
+- The [API tab](/api) for the Google, Vercel and ad platform destinations.

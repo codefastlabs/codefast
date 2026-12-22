@@ -83,13 +83,30 @@ export function parseComment(text: string | undefined): ApiComment {
 }
 
 /**
+ * Whether a documentation comment carries `@internal`.
+ */
+export function isInternalComment(text: string | undefined): boolean {
+  return text !== undefined && parser.parseString(text).docComment.modifierTagSet.isInternal();
+}
+
+/**
  * The text of blocks with markup dropped, for a description that is shown as a plain string.
  */
 export function plainText(blocks: ReadonlyArray<ApiBlock>): string {
   return blocks
-    .map((block) => (block.kind === "code" ? block.code : block.content.map((inline) => inline.text).join("")))
+    .map((block) => {
+      if (block.kind === "code") {
+        return block.code;
+      }
+
+      return block.kind === "list" ? block.items.map(textOf).join("\n") : textOf(block.content);
+    })
     .join("\n\n")
     .trim();
+}
+
+function textOf(inlines: ReadonlyArray<ApiInline>): string {
+  return inlines.map((inline) => inline.text).join("");
 }
 
 function optionalBlocks(block: DocBlock | undefined): ReadonlyArray<ApiBlock> | undefined {
@@ -101,11 +118,7 @@ function toBlocks(section: DocSection): ReadonlyArray<ApiBlock> {
 
   for (const node of section.nodes) {
     if (node instanceof DocParagraph) {
-      const content = trimInlines(mergeText(node.nodes.flatMap(toInlines)));
-
-      if (content.length > 0) {
-        blocks.push({ content, kind: "paragraph" });
-      }
+      addProse(blocks, node);
     } else if (node instanceof DocFencedCode) {
       blocks.push({ code: node.code.replace(/\n$/, ""), kind: "code", language: node.language || "ts" });
     }
@@ -114,13 +127,107 @@ function toBlocks(section: DocSection): ReadonlyArray<ApiBlock> {
   return blocks;
 }
 
+/** Starts a list item: TSDoc has no lists, so a comment's Markdown ones arrive as plain lines. */
+const LIST_MARKER = /^\s*(?:-|(\d+)\.)\s+/;
+
+/** Adds one TSDoc paragraph: its prose, and each run of `- ` or `1. ` lines in it as a list. */
+function addProse(blocks: Array<ApiBlock>, paragraph: DocParagraph): void {
+  let run: Array<ApiInline> = [];
+  let list: { readonly items: Array<ReadonlyArray<ApiInline>>; readonly ordered: boolean } | undefined;
+
+  const endRun = (): void => {
+    const content = toProse(run);
+
+    run = [];
+
+    if (content.length === 0) {
+      return;
+    }
+
+    if (list === undefined) {
+      blocks.push({ content, kind: "paragraph" });
+    } else {
+      list.items.push(content);
+    }
+  };
+
+  for (const line of toLines(paragraph)) {
+    const [first, ...rest] = line;
+    const marker = first?.kind === "text" ? LIST_MARKER.exec(first.text) : null;
+    const ordered = marker?.[1] !== undefined;
+
+    // A wrapped sentence may start a line with "2."; an ordered list starts at 1.
+    if (first === undefined || marker === null || (ordered && list?.ordered !== true && marker[1] !== "1")) {
+      run.push({ kind: "text", text: " " }, ...line);
+      continue;
+    }
+
+    endRun();
+
+    if (list?.ordered !== ordered) {
+      list = { items: [], ordered };
+      blocks.push({ ...list, kind: "list" });
+    }
+
+    run = [{ kind: "text", text: first.text.slice(marker[0].length) }, ...rest];
+  }
+
+  endRun();
+}
+
+function toLines(paragraph: DocParagraph): ReadonlyArray<ReadonlyArray<ApiInline>> {
+  const lines: Array<Array<ApiInline>> = [[]];
+
+  for (const node of paragraph.nodes) {
+    if (node instanceof DocSoftBreak) {
+      lines.push([]);
+    } else {
+      lines.at(-1)?.push(...toInlines(node));
+    }
+  }
+
+  return lines;
+}
+
+function toProse(inlines: ReadonlyArray<ApiInline>): ReadonlyArray<ApiInline> {
+  return trimInlines(mergeText(inlines)).flatMap(toMarks);
+}
+
+const MARK = /\*\*([^*]+)\*\*|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])|(https?:\/\/[^\s<>()]*[^\s<>().,;:])/;
+
+/** Splits text at the Markdown TSDoc leaves in it: `**strong**`, `*emphasis*` and bare URLs. */
+function toMarks(inline: ApiInline): ReadonlyArray<ApiInline> {
+  if (inline.kind !== "text") {
+    return [inline];
+  }
+
+  const inlines: Array<ApiInline> = [];
+  let rest = inline.text;
+
+  for (let match = MARK.exec(rest); match !== null; match = MARK.exec(rest)) {
+    const [whole, strong, emphasis, url = ""] = match;
+
+    inlines.push({ kind: "text", text: rest.slice(0, match.index) });
+
+    if (strong !== undefined) {
+      inlines.push({ kind: "strong", text: strong });
+    } else if (emphasis === undefined) {
+      inlines.push({ kind: "link", target: url, text: url });
+    } else {
+      inlines.push({ kind: "emphasis", text: emphasis });
+    }
+
+    rest = rest.slice(match.index + whole.length);
+  }
+
+  inlines.push({ kind: "text", text: rest });
+
+  return inlines.filter((part) => part.text !== "");
+}
+
 function toInlines(node: DocNode): ReadonlyArray<ApiInline> {
   if (node instanceof DocPlainText) {
     return [{ kind: "text", text: node.text }];
-  }
-
-  if (node instanceof DocSoftBreak) {
-    return [{ kind: "text", text: " " }];
   }
 
   if (node instanceof DocEscapedText) {

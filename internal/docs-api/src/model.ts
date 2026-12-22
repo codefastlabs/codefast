@@ -7,14 +7,21 @@
  */
 export type ApiInline =
   | { readonly kind: "code"; readonly text: string }
+  | { readonly kind: "emphasis"; readonly text: string }
   | { readonly kind: "link"; readonly target: string; readonly text: string }
+  | { readonly kind: "strong"; readonly text: string }
   | { readonly kind: "text"; readonly text: string };
 
 /**
- * A block of comment prose: paragraphs of inline runs, and fenced code kept apart from them.
+ * A block of comment prose: paragraphs and lists of inline runs, and fenced code kept apart from them.
  */
 export type ApiBlock =
   | { readonly code: string; readonly kind: "code"; readonly language: string }
+  | {
+      readonly items: ReadonlyArray<ReadonlyArray<ApiInline>>;
+      readonly kind: "list";
+      readonly ordered: boolean;
+    }
   | { readonly content: ReadonlyArray<ApiInline>; readonly kind: "paragraph" };
 
 /**
@@ -38,7 +45,7 @@ export interface ApiComment {
 export type ApiKind = "class" | "const" | "enum" | "function" | "interface" | "namespace" | "type";
 
 /**
- * A property, method or call signature of an interface or class.
+ * A property, method or call signature of an interface, a class or an object type.
  */
 export interface ApiMember {
   /** The interface or class the member is declared on, when that is not the symbol shown. */
@@ -77,6 +84,8 @@ export interface ApiSymbol {
   readonly comment: ApiComment;
   /** The emitted file the declaration lives in, relative to the package directory. */
   readonly declaredIn: string;
+  /** What a consumer imports it from: the package, or the first of its subpaths that exports it. */
+  readonly importPath: string;
   readonly kinds: ReadonlyArray<ApiKind>;
   readonly members: ReadonlyArray<ApiMember>;
   readonly name: string;

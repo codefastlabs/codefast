@@ -1,0 +1,41 @@
+---
+title: Keep an anonymous id
+description: Recognise a returning browser after consent, keep the cookie alive in Safari, and clear it on withdrawal.
+apis:
+  - createServerPersistedAnonymousId
+  - setAnonymousIdResponseCookie
+  - createConsentWithdrawalHandler
+---
+
+The tracker asks for an anonymous id only when some destination may receive an identified event. Where the law asks for
+opt-in, a visitor who has not accepted has no id; in an opt-out region analytics starts granted, so the first event
+creates one. Safari caps a cookie written by a script at seven days, so the server sets the same cookie again.
+
+<Steps>
+
+### Write the two endpoints
+
+One keeps the cookie, one expires it. The browser makes the id; the server only repeats it.
+
+<ComponentSource name="anonymous-id" title="anonymous-id.ts" />
+
+### Create the id
+
+It writes the cookie in the browser first, so the event never waits, then calls `persist` at most once per page load.
+
+<ComponentSource name="consent" region="anonymous-id" title="consent.ts" />
+
+Pass `anonymousId.getOrCreate` to the tracker's `anonymousId` option.
+
+### Clear it on withdrawal
+
+The handler does nothing on a grant. When analytics is denied it runs each destination's own erasure, expires the cookie
+on both sides and clears Google's `_ga` cookies.
+
+<ComponentSource name="withdrawal" title="withdrawal.ts" />
+
+Pass `forgetVisitor` to `useConsent` as `onDecision`.
+
+</Steps>
+
+To read the id without creating one, for a deletion request or a consent receipt, call `anonymousId.current()`.

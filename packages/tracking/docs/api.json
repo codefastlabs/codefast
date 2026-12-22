@@ -1,0 +1,209 @@
+{
+  "entries": [
+    ".",
+    "./adapters/tanstack-start",
+    "./client/browser-cookie",
+    "./core/cookie",
+    "./destinations/ad-consent",
+    "./destinations/google-analytics",
+    "./destinations/google-consent",
+    "./destinations/shared",
+    "./destinations/vercel-analytics",
+    "./server/anonymous-id-cookie",
+    "./server/consent-receipt",
+    "./server/consent-receipt-store",
+    "./server/initial-consent",
+    "./server/measurement-protocol",
+    "./server/region",
+    "./server/user-deletion",
+    "./tooling/import-protection"
+  ],
+  "categories": [
+    {
+      "title": "Events",
+      "pages": [
+        {
+          "slug": "event-catalog",
+          "title": "Event catalog",
+          "description": "Define each event's name and schema once; track() infers and validates from it.",
+          "leading": ["defineEventCatalog", "EventCatalog", "EventDefinition"],
+          "modules": ["core/event-catalog"]
+        },
+        {
+          "slug": "client-tracker",
+          "title": "createClientTracker",
+          "description": "The tracker: validates an event, reads consent, and hands it to each destination allowed to have it.",
+          "leading": ["createClientTracker", "ClientTracker", "ClientTrackerOptions"],
+          "modules": ["client/create-client-tracker"]
+        },
+        {
+          "slug": "destination",
+          "title": "Destination",
+          "description": "The interface every destination implements, and the event it receives.",
+          "leading": ["Destination", "TrackedEvent", "generateEventId"],
+          "modules": ["core/destination", "core/tracked-event", "core/event-id"]
+        },
+        {
+          "slug": "anonymous-id",
+          "title": "Anonymous id",
+          "description": "A browser id minted only once an event may send, with an optional server re-issue.",
+          "leading": ["createServerPersistedAnonymousId", "createCookieAnonymousId"],
+          "modules": ["client/cookie-anonymous-id", "client/server-persisted-anonymous-id"]
+        }
+      ]
+    },
+    {
+      "title": "Consent",
+      "pages": [
+        {
+          "slug": "consent-runtime",
+          "title": "Consent runtime",
+          "description": "One config and the live client instances derived from it.",
+          "leading": ["defineConsentConfig", "createConsentRuntime"],
+          "modules": [
+            "core/consent-config",
+            "client/consent-runtime",
+            "client/effective-consent-reader",
+            "client/initial-consent-store"
+          ]
+        },
+        {
+          "slug": "consent-rules",
+          "title": "Consent rules",
+          "description": "Regions, modes, decisions, and the rule that turns them into effective consent.",
+          "leading": ["resolveEffectiveConsent", "resolveConsentMode", "STRICTEST_INITIAL_CONSENT"],
+          "modules": ["core/consent"]
+        },
+        {
+          "slug": "consent-storage",
+          "title": "Consent storage",
+          "description": "Where the visitor's decision is kept: localStorage, or a cookie shared across subdomains.",
+          "leading": ["createLocalStorageConsentStorage", "createCookieConsentStorage"],
+          "modules": ["client/consent-storage", "client/cookie-consent-storage", "client/browser-cookie", "core/cookie"]
+        },
+        {
+          "slug": "privacy-signals",
+          "title": "Signals and withdrawal",
+          "description": "Global Privacy Control, an external consent platform, and what a withdrawal clears.",
+          "leading": ["hasGlobalPrivacyControlSignal", "reconcileAdFrameworkConsent", "createConsentWithdrawalHandler"],
+          "modules": ["client/gpc", "client/ad-framework-consent", "client/consent-withdrawal"]
+        }
+      ]
+    },
+    {
+      "title": "React",
+      "pages": [
+        {
+          "slug": "consent-hooks",
+          "title": "Consent hooks",
+          "description": "Read consent in a component, save a decision, and wait for the region.",
+          "leading": ["useConsent", "useInitialConsent", "useGoogleConsentSync"],
+          "modules": ["react/use-consent", "react/use-initial-consent", "react/use-google-consent-sync"]
+        },
+        {
+          "slug": "consent-banner",
+          "title": "Consent banner",
+          "description": "Headless banner parts and the always-visible privacy control.",
+          "leading": ["ConsentBanner", "ConsentBannerAccept", "ConsentToggle"],
+          "modules": ["react/consent-banner"]
+        },
+        {
+          "slug": "gtag-consent-bootstrap",
+          "title": "GtagConsentBootstrap",
+          "description": "The inline script that sets Google's consent default before gtag.js loads.",
+          "leading": ["GtagConsentBootstrap"],
+          "modules": ["react/gtag-consent-bootstrap"]
+        }
+      ]
+    },
+    {
+      "title": "Destinations",
+      "pages": [
+        {
+          "slug": "google-analytics",
+          "title": "Google Analytics",
+          "description": "Forward catalog events to gtag, load the tag, and keep its consent current.",
+          "leading": ["createGoogleAnalyticsDestination", "loadGtagScript", "updateGoogleConsent"],
+          "modules": ["destinations/google-analytics", "destinations/google-consent"]
+        },
+        {
+          "slug": "vercel-analytics",
+          "title": "Vercel Analytics",
+          "description": "Forward catalog events to Vercel Web Analytics, before consent if you mark it exempt.",
+          "leading": ["createVercelAnalyticsDestination"],
+          "modules": ["destinations/vercel-analytics"]
+        },
+        {
+          "slug": "ad-platforms",
+          "title": "Ad platforms",
+          "description": "Meta, TikTok and Microsoft UET, each gated on ads and mapped to its own consent levers.",
+          "leading": ["createMetaDestination", "createTiktokDestination", "createMicrosoftUetDestination"],
+          "modules": [
+            "destinations/ad-consent",
+            "destinations/meta",
+            "destinations/tiktok",
+            "destinations/microsoft-uet"
+          ]
+        },
+        {
+          "slug": "destination-helpers",
+          "title": "Destination helpers",
+          "description": "Flatten an event's properties for a platform that takes only flat values.",
+          "leading": ["flattenEventProps"],
+          "modules": ["destinations/shared"]
+        }
+      ]
+    },
+    {
+      "title": "Server",
+      "pages": [
+        {
+          "slug": "tanstack-start",
+          "title": "TanStack Start adapter",
+          "description": "Read the request and write the response: initial consent, the anonymous id cookie, and receipts.",
+          "leading": [
+            "resolveInitialConsentFromRequest",
+            "setAnonymousIdResponseCookie",
+            "recordConsentReceiptFromRequest"
+          ],
+          "modules": ["adapters/tanstack-start"]
+        },
+        {
+          "slug": "initial-consent",
+          "title": "Region and initial consent",
+          "description": "Turn a country code into a region and its consent default, for any framework.",
+          "leading": ["resolveInitialConsent", "resolveRegionFromCountryCode"],
+          "modules": ["server/initial-consent", "server/region"]
+        },
+        {
+          "slug": "anonymous-id-cookie",
+          "title": "Anonymous id cookie",
+          "description": "Build the cookie that keeps or expires the anonymous id.",
+          "leading": ["resolveAnonymousIdCookie", "resolveClearAnonymousIdCookie"],
+          "modules": ["server/anonymous-id-cookie"]
+        },
+        {
+          "slug": "consent-receipts",
+          "title": "Consent receipts",
+          "description": "Record each decision on the server, with a coarsened address and an optional signature.",
+          "leading": ["buildConsentReceipt", "createDurableReceiptStore"],
+          "modules": ["core/consent-receipt", "server/consent-receipt", "server/consent-receipt-store"]
+        },
+        {
+          "slug": "ga4-server",
+          "title": "GA4 server calls",
+          "description": "Send Measurement Protocol events and submit user-deletion requests.",
+          "leading": ["sendMeasurementProtocolEvents", "submitGa4UserDeletion"],
+          "modules": ["server/measurement-protocol", "server/user-deletion"]
+        },
+        {
+          "slug": "import-protection",
+          "title": "SERVER_ONLY_SUBPATHS",
+          "description": "The list a build denies in client bundles.",
+          "leading": ["SERVER_ONLY_SUBPATHS"],
+          "modules": ["tooling/import-protection"]
+        }
+      ]
+    }
+  ]
+}

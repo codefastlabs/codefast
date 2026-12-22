@@ -19,6 +19,11 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
+/* A long name or URL in running text breaks instead of widening the page on a phone. */
+body {
+  overflow-wrap: break-word;
+}
+
 /* Anchored headings land below the sticky header, which sets --header-height on <html>. */
 :target,
 .docs-prose :is(h2, h3) {

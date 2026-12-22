@@ -1,0 +1,43 @@
+---
+title: Ask for consent
+description: Show a banner where the law asks for opt-in, and a control everywhere to change the choice later.
+apis:
+  - useConsent
+  - ConsentBanner
+  - ConsentToggle
+---
+
+The package supplies the behaviour and the markup, and your CSS supplies the look. This guide builds on
+[the consent runtime](/guides/how-to/resolve-consent-behind-a-cdn).
+
+<Steps>
+
+### Read consent in one hook
+
+Both the banner and the control need the same three things: the config, the visitor's mode and the shared storage. One
+hook keeps them together.
+
+<ComponentSource name="use-app-consent" title="use-app-consent.ts" />
+
+`onDecision` runs after every saved choice. Here it clears the visitor's identifiers when they decline, as
+[Keep an anonymous id](/guides/how-to/keep-an-anonymous-id) shows.
+
+### Show the banner
+
+`ConsentBanner` renders only when an opt-in visitor has not chosen yet. Give both choices the same weight.
+
+<ComponentSource name="consent-prompt" title="consent-prompt.tsx" />
+
+Style the parts through `className` or their `data-slot` attributes, or import `@codefast/tracking/css/consent.css` for
+a plain default.
+
+### Let visitors change their mind
+
+Put a control on every page, such as in the footer. In an opt-out region it is the only way to say no.
+
+<ComponentSource name="privacy-choices" title="privacy-choices.tsx" />
+
+</Steps>
+
+A saved choice applies in the visitor's other tabs too. To ask everyone again after a policy change, give the config a
+new `policyVersion`.

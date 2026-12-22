@@ -483,6 +483,45 @@ running in a browser, the packages `SUPPORT.md` lists under that floor.
 **Consequences.** A demo file that is test code is still type-checked with its package; it is linted as a test, and no
 runner executes it.
 
+## A home section sets one figure beside its text
+
+**Status:** Accepted; extends [A home runs its interactive demos in place](#a-home-runs-its-interactive-demos-in-place),
+whose card held a section only when code was all it had
+
+**Context.** The "ThemeHome" board sets three paragraphs beside the root document, and "TrackingHome" sets a paragraph
+and a list beside a picture of the consent banner, with a closing line under the card. "TrackingHome" also names when
+each step happens above its title, where a card shows the kind of page it links to. "ThemeHome" draws its split without
+a card, which would make one section kind look two ways.
+
+**Decision.** On a home, a `Section` that holds paragraphs, lists and exactly one `ComponentSource`, `Example` or
+`ConsentFigure` is drawn as the card: what comes before the piece beside it, what follows under the card.
+`ConsentFigure` pictures the banner in the banner's own words, as a figure with no landmark, link or button, and has no
+Markdown. A `Feature` takes an `eyebrow`, which replaces the kind of its link. Both homes take "TrackingHome"'s card.
+
+**Consequences.** A change to the banner's question changes its picture.
+
+## Code shown on a page is read, not bundled
+
+**Status:** Accepted
+
+**Context.** The tracking guides show server functions and a Vite config, which no browser bundle can load, from the
+same `docs/demos/` that holds the demos a page runs.
+
+**Decision.** The build bundles only the demos a page runs. A file a page only shows as code is read, never imported.
+
+**Consequences.** A demo that must run needs `Demo`, `ComponentPreview` or `Specimen` on the page that shows it.
+
+## An API page names the subpath to import from
+
+**Status:** Accepted
+
+**Context.** A package may export from many subpaths, and a server-only one must never be imported through the root.
+
+**Decision.** An API page names each path its exports are imported from, and each export names its own when there are
+several. An export that two entries share is named by the first one `docs/api.json` lists.
+
+**Consequences.** The order of `entries` in `docs/api.json` decides which path a reader is told to use.
+
 ## A site can ship more languages, Vietnamese first
 
 **Status:** Accepted

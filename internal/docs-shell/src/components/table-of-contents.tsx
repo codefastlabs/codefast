@@ -4,7 +4,7 @@ import { Separator } from "@codefast/ui/separator";
 import type { TocEntry } from "@internal/docs-content/manifest";
 import { ArrowUpIcon, ChevronDownIcon, PencilIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { OnGithub } from "#components/on-github";
@@ -94,7 +94,7 @@ function useCurrentHeading(toc: ReadonlyArray<TocEntry>): string | undefined {
  */
 const TOC_VARIANTS = {
   popover: {
-    link: "flex min-h-8 items-center rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-medium aria-[current=location]:text-foreground",
+    link: "flex min-h-8 min-w-0 items-center rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-medium aria-[current=location]:text-foreground",
     list: "flex flex-col",
     nested: "ps-5",
   },
@@ -110,6 +110,20 @@ const ASIDE_LINK_CLASS = {
     "flex min-h-8 items-center gap-1.5 rounded-md px-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground",
   rail: "inline-flex min-h-7 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground",
 } as const;
+
+/** A heading's text, free to break a long name such as `createClientTracker` before each capital. */
+function EntryTitle({ title }: { readonly title: string }): JSX.Element {
+  return (
+    <>
+      {title.split(/(?<=[a-z])(?=[A-Z])/).map((part, index) => (
+        <Fragment key={index}>
+          {index === 0 ? null : <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 function TocList({
   current,
@@ -134,7 +148,9 @@ function TocList({
             href={`#${entry.id}`}
             onClick={onNavigate}
           >
-            {entry.title}
+            <span className="min-w-0 wrap-anywhere">
+              <EntryTitle title={entry.title} />
+            </span>
           </a>
         </li>
       ))}

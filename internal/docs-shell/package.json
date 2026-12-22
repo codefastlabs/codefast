@@ -427,6 +427,11 @@
       "types": "./dist/tags/component-source.d.ts",
       "import": "./dist/tags/component-source.js"
     },
+    "./tags/consent-figure": {
+      "source": "./src/tags/consent-figure.tsx",
+      "types": "./dist/tags/consent-figure.d.ts",
+      "import": "./dist/tags/consent-figure.js"
+    },
     "./tags/copy-button": {
       "source": "./src/tags/copy-button.tsx",
       "types": "./dist/tags/copy-button.d.ts",

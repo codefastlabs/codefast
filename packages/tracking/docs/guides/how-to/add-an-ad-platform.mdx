@@ -1,0 +1,49 @@
+---
+title: Add an ad platform
+description:
+  Send catalog events to Meta, TikTok or Microsoft only on an ads grant, with your own pixel as the transport.
+apis:
+  - createMetaDestination
+  - createTiktokDestination
+  - createMicrosoftUetDestination
+---
+
+An analytics grant never opens an ad platform: these destinations wait for `ads`. The package maps the decision to each
+platform's consent settings, and the pixel, its id and its credentials stay yours.
+
+<Steps>
+
+### Ask for the ads purpose
+
+Add `"ads"` to `requestedCategories` in the consent config and in the server function that resolves the default. Give
+the config a new `policyVersion`, so visitors who answered the old question are asked again.
+
+Name ads in the banner's text too, because its Accept button now grants both purposes.
+
+### Let visitors refuse ads
+
+In an opt-out region ads now starts granted, so the page needs a way to refuse it alone. `ConsentToggle` flips `ads`
+unless `toggledCategories` says otherwise.
+
+<ComponentSource name="ads-choice" title="ads-choice.tsx" />
+
+### Create the destination
+
+`transport` receives the mapped event. This one calls the Meta Pixel; a Conversions API request goes in the same place.
+
+<ComponentSource name="meta-pixel" title="meta-pixel.ts" />
+
+### Add it to the tracker
+
+Put `metaDestination` in the tracker's `destinations`. The other destinations keep their own gate.
+
+</Steps>
+
+`isLimitedDataUseAllowed` decides what happens when `ads` is denied. Leave it out and the platform receives nothing.
+With it, a visitor in an opt-out region who still allows `analytics` is sent under Limited Data Use. It must stay
+`false` in opt-in regions.
+
+<Callout type="note" title="Programmatic ads need a certified consent platform">
+  This package reads a consent management platform and never replaces one. If you serve AdSense or real-time bidding in
+  Europe, install a certified platform and combine its signal with yours through `reconcileAdFrameworkConsent`.
+</Callout>

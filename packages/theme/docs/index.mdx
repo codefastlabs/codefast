@@ -1,0 +1,64 @@
+---
+title: Light, dark or automatic — with no flash on load.
+description:
+  "Appearance for React 19 apps. Read and set the user's preference from any component; the resolved color scheme lands
+  on <html> before first paint, switches optimistically and follows across tabs."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-switch" label="Get started" variant="primary" />
+  <Action href="/guides" label="Browse guides" />
+  <InstallCommand package="@codefast/theme" />
+  <Requirements />
+  <ComponentSource name="app" region="provider" />
+</Hero>
+
+<Section title="Preference in, color scheme out">
+  The _appearance_ is what the user chose. The _color scheme_ is what the page shows once `automatic` is resolved
+  against the OS. Change either side and watch `<html>`.
+
+  <Demo name="preference-to-scheme" />
+</Section>
+
+<Section title="The first frame is already right">
+  A prerendered page is the same for everyone, so the server paints the default and React hydrates only after the
+  browser has painted. Pick what a returning visitor saved and see the frames they get.
+
+  <Demo name="first-paint" />
+</Section>
+
+<Section
+  title="Set up once, in the root"
+  href="/guides/how-to/render-without-a-flash"
+  label="Render without a flash"
+>
+  The server renders the defaults. `<AppearanceScript>` corrects `<html>` from the stored preference before the browser
+  paints, and the provider starts from the same value on the client.
+
+Nothing about the visitor is read on the server, so the page can be prerendered and cached at the edge.
+
+A CSP that requires nonces passes one: `<AppearanceScript nonce={cspNonce} />`.
+
+  <ComponentSource name="root" region="document" title="routes/__root.tsx" />
+</Section>
+
+<Section title="Where the preference lives">
+  <FeatureGrid variant="list">
+    <Feature
+      title="localStorage, or a cookie you name"
+      description="By default the preference lives in `localStorage`. Name a cookie in the `storage` option, with its domain and lifetime, and sibling subdomains share one choice. It holds only `light` or `dark`; picking `automatic` deletes it."
+    />
+    <Feature
+      title="Read before paint, never on the server"
+      description="The head script reads the stored value, and no route reads it to render, so every page stays prerendered. Open tabs on other subdomains follow when they become visible again."
+    />
+    <Feature
+      title="Brand themes are yours"
+      description="Light, dark and automatic, nothing else. Palettes belong to your CSS, as `@codefast/ui` ships them."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export: AppearanceProvider, useAppearance, AppearanceScript, the resolvers and constants, with their signatures and TSDoc." />
+</Section>

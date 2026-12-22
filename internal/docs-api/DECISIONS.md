@@ -73,3 +73,18 @@ dependency declares is left to the type the signature names in its `extends` cla
 
 **Consequences.** A table shows what the package adds or overrides; `extends ComponentProps<"button">` in the signature
 stands for the rest. An interface whose members all come from a dependency has an empty table.
+
+## The reference reads object types and comment Markdown, and leaves out internals
+
+**Status:** Accepted; extends
+[The member table lists what the package declares](#the-member-table-lists-what-the-package-declares) to type aliases
+
+**Context.** `@codefast/theme` declares its props as aliases of an object type, so its pages showed no property and no
+default. TSDoc knows no list, no `**strong**` and no bare URL, so comments that use them printed their marks. Constants
+tagged `@internal` had full sections.
+
+**Decision.** An alias whose right side is an object type lists its members as an interface does. A line that starts
+with `- `, or a run that starts with `1. `, is a list item; `**strong**`, `*emphasis*` and a bare URL are drawn as such.
+An export tagged `@internal` is left out.
+
+**Consequences.** An alias of an intersection or a union still shows its signature alone. A nested list is drawn flat.
