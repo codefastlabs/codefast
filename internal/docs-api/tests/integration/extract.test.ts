@@ -84,6 +84,22 @@ describe("extractPackage", () => {
     expect(symbolNamed("Named").source).toEqual({ line: 1, path: "src/shape.ts" });
   });
 
+  it("names what each export is imported from: the first entry that exports it", () => {
+    const { symbols } = extractPackage({ entries: [".", "./units"], packageDir, repoRoot: packageDir });
+    const importPaths = Object.fromEntries(symbols.map((symbol) => [symbol.name, symbol.importPath]));
+
+    expect(importPaths).toMatchObject({ Shape: "@fixture/shapes", Unit: "@fixture/shapes/units" });
+  });
+
+  it("lists the members of an object type, and leaves out an @internal export", () => {
+    const { symbols } = extractPackage({ entries: ["./units"], packageDir, repoRoot: packageDir });
+
+    expect(symbols.map((symbol) => symbol.name).toSorted()).toEqual(["ConvertOptions", "Shape", "Unit"]);
+    expect(symbols.find((symbol) => symbol.name === "ConvertOptions")?.members).toMatchObject([
+      { inheritedFrom: undefined, kind: "property", name: "to", optional: true, readonly: true },
+    ]);
+  });
+
   it("fails on an entry that was not built", () => {
     expect(() => extractPackage({ entries: ["./missing"], packageDir, repoRoot: packageDir })).toThrow(
       /no "types" target for the ".\/missing" export/,
