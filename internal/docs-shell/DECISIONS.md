@@ -616,7 +616,8 @@ prints; a report is shown as printed, its marks kept and named for a screen read
 
 ## A board may draw what does not exist yet
 
-**Status:** Accepted
+**Status:** Accepted; its "What still blocks a board" item is superseded by
+[The design review blocks only on serious faults](#the-design-review-blocks-only-on-serious-faults)
 
 **Context.** [The canvas leads what it draws](#the-canvas-leads-what-it-draws) put the design before the site, but the
 design review still rejected a board for a feature, page or content no package, `docs/` page or decision held, and for a
@@ -671,3 +672,27 @@ canvas-check skill's `boards.py` writes the rest from it.
 **Consequences.** A new board is a line in the list, and a drawn one its file as well. A change to a part shows on every
 board that imports it, so review covers those boards too. A new page type is a row in "PageRecipes", and a board only
 for a part it lacks. The canvas holds the design only; what is built is tracked in GitHub issues.
+
+## The design review blocks only on serious faults
+
+**Status:** Accepted
+
+**Context.** Any fault a design review found rejected the work, a caption as much as a control no keyboard could reach,
+and each re-review judged its boards from the start. A board with small faults went round after round, and each round
+could find new ones.
+
+**Decision.** A review rejects only for a fault that breaks the page for a visitor or the design it follows, and it runs
+at most twice.
+
+- **Blocking.** A control or state that does not work, an accessibility failure, a broken layout, a missing state, a
+  part whose structure or behaviour differs from its board or between boards, a page built before the board it needs, or
+  an active decision or Non-goal that rules the work out.
+- **Should-fix.** Every other fault: a label, a caption, a link target that still leads somewhere sensible, a stale
+  note, a small visual difference. It is fixed before the work is built or merged, and the fix needs no review.
+- **One re-review.** It checks the blocking items of the first review and what their fixes changed. A fault the first
+  review missed elsewhere is should-fix. What still blocks after it is fixed and proven by whoever fixes it, with no
+  third review.
+- **A new design is a new review.** A board redrawn to another design, not repaired, starts again.
+
+**Consequences.** An accepted board can still have faults to fix; the issue or pull request lists them until they are
+done. A serious fault found late no longer rejects the work, so its fix rests on the proof, not on a reviewer.
