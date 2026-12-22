@@ -7,11 +7,11 @@ import { DocsFrame } from "#components/docs-frame";
 import { DocsPager } from "#components/docs-pager";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { PageActions } from "#components/page-actions";
+import { PageContent } from "#components/page-content";
 import { githubBlobUrl, githubEditUrl } from "#github";
 import { pageEyebrow } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
-import { mdxComponents } from "#tags/mdx-components";
 
 /**
  * A docs page in its {@link DocsFrame}: the header, actions, the compiled MDX and, unless it is a section's index, the
@@ -24,7 +24,6 @@ import { mdxComponents } from "#tags/mdx-components";
 export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();
   const module = use(pageModule(page.slug));
-  const Content = module.default;
   const sourceFile = `${config.contentPath}/${page.sourcePath}.mdx`;
   const isSectionIndex = page.sourcePath.endsWith("/index");
   // A section's index lists its pages in `meta.json` order, so its edit opens that list, as the API overview's opens
@@ -69,7 +68,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
         </a>
       </div>
       <div className="docs-prose">
-        <Content components={mdxComponents} />
+        <PageContent page={page} />
       </div>
       {/* A section's index is where its pages start, not one of them, so it has no pager. */}
       {isSectionIndex ? null : (

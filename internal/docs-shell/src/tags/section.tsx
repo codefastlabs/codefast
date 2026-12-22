@@ -75,6 +75,9 @@ function isText(child: ReactNode): boolean {
 const TEXT_CODE_CLASS =
   "[&_code]:rounded-sm [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.875em]";
 
+/** A section's title, which clears the sticky header when a link scrolls to it. */
+const TITLE_CLASS = "scroll-mt-[calc(var(--header-height)+1.5rem)] text-2xl font-semibold tracking-tight";
+
 const TEXT_CLASS = cn(
   TEXT_CODE_CLASS,
   "flex max-w-[65ch] flex-col gap-2 text-base text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:ps-4 [&_ul]:text-sm [&_ul]:text-foreground",
@@ -117,7 +120,7 @@ function SplitSection({
     <section aria-labelledby={id} className="flex flex-col gap-8 border-t border-border py-16 max-md:py-10">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-center gap-x-8 gap-y-6 rounded-xl border border-border p-6">
         <div className="flex min-w-0 flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight" id={id}>
+          <h2 className={TITLE_CLASS} id={id}>
             {title}
           </h2>
           {before.length === 0 ? null : <div className={TEXT_CLASS}>{before}</div>}
@@ -184,7 +187,7 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-[680px] min-w-0 flex-col gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight" id={id}>
+          <h2 className={TITLE_CLASS} id={id}>
             {title}
           </h2>
           {Intro === undefined && intro === undefined ? null : (

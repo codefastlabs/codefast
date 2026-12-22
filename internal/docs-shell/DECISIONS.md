@@ -800,3 +800,20 @@ shows how to layer it and its own options. The index lists the presets first, un
 
 **Consequences.** Preset pages are prerendered and searched like command pages and, like them, have no Markdown twin, no
 page actions and no `llms.txt` entry. A typescript-config site has no API tab.
+
+## A page's content renders once per page
+
+**Status:** Accepted
+
+**Context.** A click on a `#fragment` link runs the route loader again, which hands the same page over as a new object.
+A home then rendered its sections again, and React answers an update to a `<Hydrate>` that is still waiting by dropping
+its server HTML. Every demo of the home still off screen collapsed to nothing, so the page lost their height as it
+scrolled and stopped far from its target.
+
+**Decision.** `PageContent` renders a page's compiled MDX and its layout context, and renders again only for another
+page or layout. Every page type renders its MDX through it. `tests/unit/components/page-content.test.tsx` checks that a
+waiting demo keeps its server HTML when the route hands the page over again.
+
+**Consequences.** This keeps [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view) true
+after a navigation within the page. A tag may not rely on a new render to read something that changes while the page is
+open; it subscribes to it.
