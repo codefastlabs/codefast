@@ -56,13 +56,15 @@ export default function SidebarCollapsibleIcon() {
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
-        <SidebarInset>
-          <header className="flex h-12 items-center gap-2 border-b px-3">
-            <SidebarTrigger />
-            <span className="text-sm font-medium">Inbox</span>
-          </header>
-          <div className="p-4 text-sm text-muted-foreground">
-            Press the button or click the rail to expand the sidebar.
+        <SidebarInset asChild>
+          <div>
+            <header className="flex h-12 items-center gap-2 border-b px-3">
+              <SidebarTrigger />
+              <span className="text-sm font-medium">Inbox</span>
+            </header>
+            <div className="p-4 text-sm text-muted-foreground">
+              Press the button or click the rail to expand the sidebar.
+            </div>
           </div>
         </SidebarInset>
       </SidebarProvider>

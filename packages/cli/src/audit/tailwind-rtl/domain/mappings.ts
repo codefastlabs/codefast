@@ -62,16 +62,6 @@ export const RTL_TRANSLATE_X_MAPPINGS: ReadonlyArray<readonly [string, string]> 
 ];
 
 /**
- * Classes that need an rtl:*-reverse companion.
- *
- * @since 0.5.0-canary.6
- */
-export const RTL_REVERSE_MAPPINGS: ReadonlyArray<readonly [string, string]> = [
-  ["space-x-", "space-x-reverse"],
-  ["divide-x-", "divide-x-reverse"],
-];
-
-/**
  * Classes that need an rtl: companion with the swapped value.
  *
  * @since 0.5.0-canary.6

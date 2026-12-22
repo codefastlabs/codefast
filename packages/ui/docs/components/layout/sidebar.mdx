@@ -60,6 +60,8 @@ Each part is its own export and its own `data-slot`.
   left alone in text fields and while an input method is composing.
 - Each toggle of the docked sidebar writes the open state to a `sidebar_state` cookie for a week. The provider does not
   read it back: pass it to `defaultOpen` from the server to keep the state across reloads.
+- `SidebarInset` renders the page's `main`. In a layout that already has one, `asChild` puts it on a `div`, as the demo
+  does.
 - `className` styles the docked sidebar only; the other props reach the sheet too.
 - The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. In the provider's `style`, `--sidebar-width`
   sets the first and `--sidebar-width-icon` the second; `--sidebar-width` in the `style` of `Sidebar` sets the sheet's.

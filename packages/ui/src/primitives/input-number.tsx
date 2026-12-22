@@ -525,6 +525,11 @@ function InputNumberField({
 
         case "End":
 
+        // The accounting style writes a negative amount in parentheses.
+        case "(":
+
+        case ")":
+
         case "%": {
           return;
         }
@@ -562,7 +567,7 @@ function InputNumberField({
         }
 
         default: {
-          if (isNumberKey(event.key) || isModifierKey(event) || isFunctionKey(event.key)) {
+          if (isNumberKey(event.key) || isShortcutKey(event) || isFunctionKey(event.key)) {
             return;
           }
 
@@ -951,13 +956,15 @@ function normalizeInputValue(value: string, thousandSeparator: string, decimalSe
 }
 
 /**
- * Checks if a keyboard event includes modifier keys (Ctrl, Alt, Meta, Shift)
+ * Checks if a key press is a shortcut or a modifier rather than a character to type
+ *
+ * @remarks Shift alone types a character, as in `A` or `$`, so it only counts with a named key such as `Insert`.
  *
  * @param event - The keyboard event to check
- * @returns True if any modifier key is pressed
+ * @returns True if the browser or the system should have the key
  */
-function isModifierKey(event: KeyboardEvent<HTMLInputElement>): boolean {
-  return event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
+function isShortcutKey(event: KeyboardEvent<HTMLInputElement>): boolean {
+  return event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key.length > 1);
 }
 
 /**
@@ -977,7 +984,7 @@ function isFunctionKey(key: string): boolean {
  * @returns True if the key represents a number
  */
 function isNumberKey(key: string): boolean {
-  return !Number.isNaN(Number(key));
+  return /^\d$/.test(key);
 }
 
 /**

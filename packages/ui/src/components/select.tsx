@@ -102,7 +102,7 @@ function SelectTrigger({ children, className, size = "default", ...props }: Sele
 type SelectScrollUpButtonProps = ComponentProps<typeof SelectPrimitive.ScrollUpButton>;
 
 /**
- * The control that scrolls a long list up; {@link SelectContent} renders one, so import it only to replace it.
+ * The control that scrolls a long list up, which {@link SelectContent} always renders.
  *
  * @since 0.3.16-canary.0
  */
@@ -129,7 +129,7 @@ function SelectScrollUpButton({ className, ...props }: SelectScrollUpButtonProps
 type SelectScrollDownButtonProps = ComponentProps<typeof SelectPrimitive.ScrollDownButton>;
 
 /**
- * The control that scrolls a long list down; {@link SelectContent} renders one, so import it only to replace it.
+ * The control that scrolls a long list down, which {@link SelectContent} always renders.
  *
  * @since 0.3.16-canary.0
  */

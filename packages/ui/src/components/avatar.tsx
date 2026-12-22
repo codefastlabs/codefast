@@ -112,7 +112,7 @@ function AvatarGroup({ className, ...props }: AvatarGroupProps): JSX.Element {
   return (
     <div
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background rtl:space-x-reverse",
+        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
         className,
       )}
       data-slot="avatar-group"

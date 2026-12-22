@@ -35,7 +35,8 @@ Put the `id` on `InputNumber`; it passes it to the field.
 - `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, rounded to the step's decimals.
 - `formatOptions` and `locale` format the value with `Intl.NumberFormat` when the field loses focus or on Enter, as a
   currency, a percentage or a plain number. Typed text is read back with that locale's separators.
-- Letters cannot be typed, nor any symbol but one decimal separator, a leading minus sign and `%`.
+- Letters cannot be typed, nor any symbol but one decimal separator, a leading minus sign, `%` and the parentheses of a
+  negative amount.
 - Holding a step button repeats the step until you let go or the bound is reached.
 - A form reset puts the field back to `defaultValue`.
 - `aria-invalid` on the field draws the whole control in the destructive colour.

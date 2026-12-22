@@ -53,7 +53,9 @@ export default function SidebarDemo() {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className="p-4 text-sm text-muted-foreground">4 unread messages</SidebarInset>
+      <SidebarInset asChild className="p-4 text-sm text-muted-foreground">
+        <div>4 unread messages</div>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

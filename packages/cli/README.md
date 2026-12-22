@@ -181,8 +181,7 @@ examples, not references. A finding's text is the link target as written.
 ### `audit:tailwind-rtl`
 
 Physical-direction Tailwind classes (`ml-*`, `left-*`, `text-left`) that should use a logical equivalent (`ms-*`,
-`start-*`, `text-start`) or an `rtl:` companion (`translate-x`, `space-x`, resize cursors). A finding's text is the
-class token.
+`start-*`, `text-start`) or an `rtl:` companion (`translate-x`, resize cursors). A finding's text is the class token.
 
 ### `audit:imports`
 

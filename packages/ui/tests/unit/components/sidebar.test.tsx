@@ -313,4 +313,19 @@ describe("sidebar", () => {
       expect(sheet.style.getPropertyValue("--sidebar-width")).toBe("18rem");
     });
   });
+
+  test("the inset is the page's main, or the child it is given in a layout that has one", () => {
+    const { rerender } = render(<SidebarInset>Page</SidebarInset>);
+
+    expect(screen.getByRole("main")).toHaveTextContent("Page");
+
+    rerender(
+      <SidebarInset asChild>
+        <div>Page</div>
+      </SidebarInset>,
+    );
+
+    expect(screen.queryByRole("main")).toBeNull();
+    expect(screen.getByText("Page")).toHaveAttribute("data-slot", "sidebar-inset");
+  });
 });

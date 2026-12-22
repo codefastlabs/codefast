@@ -18,13 +18,26 @@ const MIRRORED_DIRECTIONS = { bottom: "bottom", left: "right", right: "left", to
 type DrawerProps = ComponentProps<typeof DrawerPrimitive.Root>;
 
 /**
+ * A modal panel that slides in from an edge and can be dragged away.
+ *
+ * @remarks
+ * Focus moves into the drawer as it opens, as a modal dialog's does. Pass `autoFocus={false}` to leave it on the trigger,
+ * for example when the first control is a field whose on-screen keyboard would cover the drawer.
+ *
  * @since 0.3.16-canary.0
  */
-function Drawer({ direction = "bottom", shouldScaleBackground = true, ...props }: DrawerProps): JSX.Element {
+function Drawer({
+  autoFocus = true,
+  direction = "bottom",
+  shouldScaleBackground = true,
+  ...props
+}: DrawerProps): JSX.Element {
   const isRtl = useDirection() === "rtl";
 
   return (
     <DrawerPrimitive.Root
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- vaul's own option: a modal dialog moves focus inside as it opens
+      autoFocus={autoFocus}
       data-slot="drawer"
       // Vaul slides and drags along physical sides, so a side drawer follows the reading direction only when mirrored.
       direction={isRtl ? MIRRORED_DIRECTIONS[direction] : direction}

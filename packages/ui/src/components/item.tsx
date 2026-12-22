@@ -128,7 +128,7 @@ function ItemTitle({ className, ...props }: ItemTitleProps): JSX.Element {
   return (
     <div
       className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4",
+        "line-clamp-1 w-fit text-sm leading-snug font-medium underline-offset-4 *:align-middle [&>[data-slot=badge]]:ms-2 [&>svg]:me-2 [&>svg]:inline-block",
         className,
       )}
       data-slot="item-title"
