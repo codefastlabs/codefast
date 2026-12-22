@@ -146,6 +146,11 @@
       "types": "./dist/components/consent-banner.d.ts",
       "import": "./dist/components/consent-banner.js"
     },
+    "./components/demo-thumbnail": {
+      "source": "./src/components/demo-thumbnail.tsx",
+      "types": "./dist/components/demo-thumbnail.d.ts",
+      "import": "./dist/components/demo-thumbnail.js"
+    },
     "./components/docs-breadcrumb": {
       "source": "./src/components/docs-breadcrumb.tsx",
       "types": "./dist/components/docs-breadcrumb.d.ts",
@@ -487,6 +492,11 @@
       "types": "./dist/tags/package-map.d.ts",
       "import": "./dist/tags/package-map.js"
     },
+    "./tags/page-link": {
+      "source": "./src/tags/page-link.tsx",
+      "types": "./dist/tags/page-link.d.ts",
+      "import": "./dist/tags/page-link.js"
+    },
     "./tags/paths": {
       "source": "./src/tags/paths.tsx",
       "types": "./dist/tags/paths.d.ts",
@@ -501,6 +511,11 @@
       "source": "./src/tags/reference.tsx",
       "types": "./dist/tags/reference.d.ts",
       "import": "./dist/tags/reference.js"
+    },
+    "./tags/related": {
+      "source": "./src/tags/related.tsx",
+      "types": "./dist/tags/related.d.ts",
+      "import": "./dist/tags/related.js"
     },
     "./tags/releases": {
       "source": "./src/tags/releases.tsx",

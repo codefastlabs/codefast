@@ -30,6 +30,17 @@ describe("collectDocs", () => {
     expect([...collection.demoNames]).toEqual(["button-demo"]);
   });
 
+  it("lists the first demo of each component a page's Related links, so its cards load with the page", () => {
+    const collection = collect({
+      "index.mdx": page("Home", "<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>"),
+      "guides/a.mdx": page("A"),
+      "guides/meta.json": meta(["a"], "Guides"),
+      "meta.json": meta(["guides"]),
+    });
+
+    expect(collection.pages[0]?.demos).toEqual(["input-demo"]);
+  });
+
   it("names a demo by a component or a module file, never a declaration file", () => {
     const collection = collect({
       "demos/button-demo.tsx": "",

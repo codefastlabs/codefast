@@ -77,6 +77,11 @@
       "types": "./dist/headings.d.ts",
       "import": "./dist/headings.js"
     },
+    "./key-tables": {
+      "source": "./src/key-tables.ts",
+      "types": "./dist/key-tables.d.ts",
+      "import": "./dist/key-tables.js"
+    },
     "./literal-props": {
       "source": "./src/literal-props.ts",
       "types": "./dist/literal-props.d.ts",
@@ -106,6 +111,11 @@
       "source": "./src/regions.ts",
       "types": "./dist/regions.d.ts",
       "import": "./dist/regions.js"
+    },
+    "./related": {
+      "source": "./src/related.ts",
+      "types": "./dist/related.d.ts",
+      "import": "./dist/related.js"
     },
     "./search": {
       "source": "./src/search.ts",

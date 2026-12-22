@@ -116,6 +116,12 @@ body {
     list-style: disc;
   }
 
+  /* The notes under a key table, marked at build time. */
+  .docs-prose ul[data-notes] {
+    gap: 0.375rem;
+    color: var(--color-muted-foreground);
+  }
+
   .docs-prose ol:not([class]) {
     list-style: decimal;
   }
