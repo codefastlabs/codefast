@@ -9,14 +9,21 @@ description: Slides that scroll one at a time, on Embla.
 
 Each part is its own export and its own `data-slot`.
 
-- `Carousel`, with `opts`, `plugins`, an `orientation` and `setApi`
+<Anatomy
+  renders="The arrow and the name of each button, and moving by arrow key."
+  write="Every part."
+>
+
+- `Carousel` · `opts`, `plugins`, `orientation`, `setApi`
   - `CarouselContent`
     - `CarouselItem`
   - `CarouselPrevious`
   - `CarouselNext`
 
-You write all five. `CarouselPrevious` and `CarouselNext` sit outside the slides, 48 pixels past each side, so leave
-that room or move them with `className`.
+</Anatomy>
+
+`CarouselPrevious` and `CarouselNext` sit outside the slides, 48 pixels past each side, so leave that room or move them
+with `className`.
 
 ## Usage
 

@@ -10,9 +10,14 @@ description: A modal that asks to confirm an action before it runs.
 Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
 page.
 
+<Anatomy
+  renders="The portal and the overlay."
+  write="AlertDialog, AlertDialogTrigger, AlertDialogContent, a title, a description, and the two buttons in a footer; AlertDialogMedia for an icon in the header; AlertDialogBody for content long enough to scroll."
+>
+
 - `AlertDialog`
   - `AlertDialogTrigger`
-  - `AlertDialogContent`, with a `size`
+  - `AlertDialogContent` · `size`
     - `AlertDialogHeader`
       - `AlertDialogMedia`
       - `AlertDialogTitle`
@@ -22,8 +27,7 @@ page.
       - `AlertDialogCancel`
       - `AlertDialogAction`
 
-You write `AlertDialog`, `AlertDialogTrigger`, `AlertDialogContent`, a title, a description, and the two buttons in a
-footer. `AlertDialogMedia` adds an icon to the header, and `AlertDialogBody` holds content long enough to scroll.
+</Anatomy>
 
 ## Usage
 

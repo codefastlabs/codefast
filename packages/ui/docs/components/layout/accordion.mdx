@@ -9,13 +9,17 @@ description: Sections that expand and collapse, one at a time or several.
 
 Each part is its own export and its own `data-slot`.
 
-- `Accordion`, with a `type`
-  - `AccordionItem`, with a `value`
+<Anatomy
+  renders="A heading around each trigger, and its chevron, which points down when closed and up when open."
+  write="Every part, with one AccordionItem per section."
+>
+
+- `Accordion` · `type`
+  - `AccordionItem` · `value`
     - `AccordionTrigger`
     - `AccordionContent`
 
-You write all four. `AccordionTrigger` wraps itself in a heading and draws the chevron, which points down when closed
-and up when open.
+</Anatomy>
 
 ## Usage
 

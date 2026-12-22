@@ -9,17 +9,21 @@ description: A message in a conversation, with its author and actions.
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  write="Message and MessageContent, around the message itself; MessageAvatar to show who sent it; MessageHeader for a name or time above it; MessageFooter for a status or actions below it; MessageGroup to space a run of messages."
+>
+
 - `MessageGroup`
-  - `Message`, with an `align`
+  - `Message` · `align`
     - `MessageAvatar`
     - `MessageContent`
       - `MessageHeader`
-      - a `Bubble`, or any content
+      - a Bubble, or any content
       - `MessageFooter`
 
-You write `Message` and `MessageContent`, and put the message itself in it, usually a
-[bubble](/components/display/bubble). `MessageAvatar` shows who sent it, `MessageHeader` a name or time above it, and
-`MessageFooter` a status or actions below it. `MessageGroup` spaces a run of messages.
+</Anatomy>
+
+The message itself is usually a [bubble](/components/display/bubble).
 
 ## Usage
 

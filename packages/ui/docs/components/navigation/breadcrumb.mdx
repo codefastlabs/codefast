@@ -9,16 +9,20 @@ description: The path from the root to the current page.
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  renders="The chevron of each separator, unless you give it your own, and the dots of the ellipsis."
+  write="Breadcrumb, BreadcrumbList, a BreadcrumbItem per step with a BreadcrumbLink in it, a BreadcrumbSeparator between steps, and BreadcrumbPage for the page the reader is on; BreadcrumbEllipsis for steps you hide."
+>
+
 - `Breadcrumb`
   - `BreadcrumbList`
     - `BreadcrumbItem`
-      - `BreadcrumbLink`, or `BreadcrumbPage` for the last item
+      - `BreadcrumbLink`
+      - `BreadcrumbPage`
       - `BreadcrumbEllipsis`
     - `BreadcrumbSeparator`
 
-You write `Breadcrumb`, `BreadcrumbList`, a `BreadcrumbItem` per step with a `BreadcrumbLink` in it, a
-`BreadcrumbSeparator` between steps, and `BreadcrumbPage` for the page the reader is on. `BreadcrumbEllipsis` stands in
-for steps you hide.
+</Anatomy>
 
 ## Usage
 

@@ -10,18 +10,22 @@ description: A modal window over the page.
 Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
 page.
 
+<Anatomy
+  renders="The portal, the overlay, and the close button in the content's corner."
+  write="Dialog, DialogTrigger, DialogContent and a DialogTitle, then whichever of the header, body and footer the content needs."
+>
+
 - `Dialog`
   - `DialogTrigger`
-  - `DialogContent`, with `showCloseButton`
+  - `DialogContent` · `showCloseButton`
     - `DialogHeader`
       - `DialogTitle`
       - `DialogDescription`
     - `DialogBody`
-    - `DialogFooter`, with `showCloseButton`
+    - `DialogFooter` · `showCloseButton`
       - `DialogClose`
 
-You write `Dialog`, `DialogTrigger`, `DialogContent` and a `DialogTitle`, then whichever of the header, body and footer
-the content needs. `DialogContent` draws the close button in its corner.
+</Anatomy>
 
 ## Usage
 

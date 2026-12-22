@@ -10,20 +10,23 @@ description: A listbox that picks one value from a popup.
 Each part is its own export and its own `data-slot`. The content renders in a portal, so it escapes any parent's
 `overflow: hidden`.
 
+<Anatomy
+  renders="The chevron, the check on the selected item, the portal and both scroll buttons. Import the scroll buttons only to replace them."
+  write="Select, SelectTrigger, SelectValue, SelectContent and SelectItem; SelectGroup, SelectLabel and SelectSeparator once a list needs sections."
+>
+
 - `Select`
-  - `SelectTrigger`, with a `size`
-    - `SelectValue`, with a `placeholder`
-  - `SelectContent`, with a `position`
+  - `SelectTrigger` · `size`
+    - `SelectValue` · `placeholder`
+  - `SelectContent` · `position`
     - `SelectScrollUpButton`
     - `SelectGroup`
       - `SelectLabel`
-      - `SelectItem`, with a `value`
+      - `SelectItem` · `value`
     - `SelectSeparator`
     - `SelectScrollDownButton`
 
-You write `Select`, `SelectTrigger`, `SelectValue`, `SelectContent` and `SelectItem`, and `SelectGroup`, `SelectLabel`
-and `SelectSeparator` once a list needs sections. `SelectContent` renders the scroll buttons, and `SelectTrigger` the
-chevron; import the scroll buttons only to replace them.
+</Anatomy>
 
 ## Usage
 

@@ -9,19 +9,21 @@ description: A file attached to a message or a form, with its name, size and sta
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  write="Attachment, AttachmentMedia, AttachmentContent and AttachmentTitle for every file; AttachmentDescription for its size, type or progress; AttachmentActions for the buttons; AttachmentTrigger to make the whole card open the file; AttachmentGroup to lay several cards out in a row."
+>
+
 - `AttachmentGroup`
-  - `Attachment`, with a `state`, a `size` and an `orientation`
+  - `Attachment` · `state`, `size`, `orientation`
     - `AttachmentTrigger`
-    - `AttachmentMedia`, with a `variant`
+    - `AttachmentMedia` · `variant`
     - `AttachmentContent`
       - `AttachmentTitle`
       - `AttachmentDescription`
     - `AttachmentActions`
       - `AttachmentAction`
 
-You write `Attachment`, `AttachmentMedia`, `AttachmentContent` and `AttachmentTitle` for every file, and
-`AttachmentDescription` for its size, type or progress. `AttachmentActions` holds the buttons, `AttachmentTrigger` makes
-the whole card open the file, and `AttachmentGroup` lays several cards out in a row.
+</Anatomy>
 
 ## Usage
 

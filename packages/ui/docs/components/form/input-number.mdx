@@ -7,20 +7,22 @@ description: A number input with step buttons, bounds and formatting.
 
 ## Anatomy
 
-- `InputNumber`, with the value, bounds, `step` and format
+<Anatomy
+  renders="The icon and the name of each button."
+  write="InputNumber and InputNumberField, then either InputNumberStepper, a column of up and down buttons after the field, or InputNumberDecrement and InputNumberIncrement on each side of it."
+>
+
+- `InputNumber` · `value`, `min`, `max`, `step`, `formatOptions`
   - `InputNumberField`
   - `InputNumberStepper`
-
-or, with the buttons on both sides:
-
-- `InputNumber`
+- `InputNumber`, with a button on each side
   - `InputNumberDecrement`
   - `InputNumberField`
   - `InputNumberIncrement`
 
-You write `InputNumber` and `InputNumberField`, then either `InputNumberStepper`, a column of up and down buttons after
-the field, or `InputNumberDecrement` and `InputNumberIncrement` on each side of it. Put the `id` on `InputNumber`; it
-passes it to the field.
+</Anatomy>
+
+Put the `id` on `InputNumber`; it passes it to the field.
 
 ## Usage
 

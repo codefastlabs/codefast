@@ -9,10 +9,14 @@ description: A row with media, a title, a description and actions.
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  write="Item with an ItemContent and an ItemTitle, then the parts the row needs; ItemHeader and ItemFooter for a full line above or below the rest; ItemGroup and ItemSeparator to make a list of items."
+>
+
 - `ItemGroup`
-  - `Item`, with a `variant` and a `size`
+  - `Item` · `variant`, `size`
     - `ItemHeader`
-    - `ItemMedia`, with a `variant`
+    - `ItemMedia` · `variant`
     - `ItemContent`
       - `ItemTitle`
       - `ItemDescription`
@@ -20,8 +24,7 @@ Each part is its own export and its own `data-slot`.
     - `ItemFooter`
   - `ItemSeparator`
 
-You write `Item` with an `ItemContent` and an `ItemTitle`, then add the parts the row needs. `ItemHeader` and
-`ItemFooter` take a full line above or below the rest; `ItemGroup` and `ItemSeparator` make a list of items.
+</Anatomy>
 
 ## Usage
 

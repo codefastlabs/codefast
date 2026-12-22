@@ -9,15 +9,21 @@ description: A scrolling message list that keeps the newest message in view.
 
 Each part is its own export and its own `data-slot`, except the provider, which renders no element.
 
-- `MessageScrollerProvider`, with `autoScroll` and a `defaultScrollPosition`
+<Anatomy
+  renders="The arrow and the name of MessageScrollerButton, for the end it scrolls to."
+  write="Every part, with one MessageScrollerItem per message or marker as the direct children of MessageScrollerContent."
+>
+
+- `MessageScrollerProvider` · `autoScroll`, `defaultScrollPosition`
   - `MessageScroller`
     - `MessageScrollerViewport`
       - `MessageScrollerContent`
-        - `MessageScrollerItem`, with a `messageId`
-    - `MessageScrollerButton`, with a `direction`
+        - `MessageScrollerItem` · `messageId`
+    - `MessageScrollerButton` · `direction`
 
-You write all six. Every direct child of `MessageScrollerContent` is a `MessageScrollerItem`, one per message or marker,
-and `MessageScroller` needs a height, from its own class or from the layout around it.
+</Anatomy>
+
+`MessageScroller` needs a height, from its own class or from the layout around it.
 
 ## Usage
 

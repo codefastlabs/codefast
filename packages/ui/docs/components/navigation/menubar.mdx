@@ -9,13 +9,18 @@ description: A row of menus like a desktop application's.
 
 Each part is its own export. The menus render in a portal, so they escape any parent's `overflow: hidden`.
 
+<Anatomy
+  renders="The portal each menu opens in, the check on a selected item, and the chevron of a submenu's trigger."
+  write="Menubar, then a MenubarMenu with a MenubarTrigger and a MenubarContent for each menu, filled with items; the checkbox and radio items, labels, groups, separators and submenus as a menu needs them."
+>
+
 - `Menubar`
   - `MenubarMenu`
     - `MenubarTrigger`
     - `MenubarContent`
       - `MenubarLabel`
       - `MenubarGroup`
-        - `MenubarItem`, with a `variant`
+        - `MenubarItem` · `variant`
           - `MenubarShortcut`
       - `MenubarCheckboxItem`
       - `MenubarRadioGroup`
@@ -24,9 +29,9 @@ Each part is its own export. The menus render in a portal, so they escape any pa
       - `MenubarSub`
         - `MenubarSubTrigger`
         - `MenubarSubContent`
+      - `MenubarArrow`
 
-You write `Menubar`, then a `MenubarMenu` with a `MenubarTrigger` and a `MenubarContent` for each menu, filled with
-`MenubarItem`s. The checkbox and radio items, labels, groups, separators and submenus come in as a menu needs them.
+</Anatomy>
 
 ## Usage
 

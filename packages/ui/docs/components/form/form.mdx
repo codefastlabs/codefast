@@ -7,9 +7,14 @@ description: Form fields bound to react-hook-form, with their errors wired to AR
 
 ## Anatomy
 
-- `Form`, with the object `useForm` returns
-  - `form`
-    - `FormField`, with `control`, `name` and `render`
+<Anatomy
+  renders="The ids that tie the label, the description and the message to the control, and the message of a rule that failed."
+  write="Every part, and the form element with its onSubmit."
+>
+
+- `Form`
+  - a form element
+    - `FormField` · `control`, `name`, `render`
       - `FormItem`
         - `FormLabel`
         - `FormControl`
@@ -17,8 +22,10 @@ description: Form fields bound to react-hook-form, with their errors wired to AR
         - `FormDescription`
         - `FormMessage`
 
-You write every part. `Form` is react-hook-form's `FormProvider`, so the `form` element and its `onSubmit` are yours;
-`FormField` is its `Controller`, and `render` returns the `FormItem`.
+</Anatomy>
+
+`Form` is react-hook-form's `FormProvider`, given the object `useForm` returns. `FormField` is its `Controller`, and
+`render` returns the `FormItem`.
 
 ## Usage
 

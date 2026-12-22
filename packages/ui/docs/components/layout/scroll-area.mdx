@@ -7,11 +7,15 @@ description: A scrolling region with styled scrollbars.
 
 ## Anatomy
 
-- `ScrollArea`
-  - `ScrollAreaScrollbar`, with an `orientation`
+<Anatomy
+  renders="The viewport, a vertical and a horizontal scrollbar, and the corner between them. Import ScrollAreaScrollbar only to build your own."
+  write="ScrollArea around the content, with a height or a width."
+>
 
-You write `ScrollArea` around the content and give it a height or a width. It renders the viewport, a vertical and a
-horizontal scrollbar and the corner between them; `ScrollAreaScrollbar` is exported for building your own.
+- `ScrollArea`
+  - `ScrollAreaScrollbar` · `orientation`
+
+</Anatomy>
 
 ## Usage
 

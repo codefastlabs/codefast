@@ -9,13 +9,17 @@ description: A preview card shown when a link is hovered or focused.
 
 Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
 
+<Anatomy
+  renders="The portal, and a link as the trigger."
+  write="HoverCard, HoverCardTrigger and HoverCardContent; HoverCardArrow inside the content to point it at the trigger."
+>
+
 - `HoverCard`
   - `HoverCardTrigger`
   - `HoverCardContent`
     - `HoverCardArrow`
 
-You write `HoverCard`, a `HoverCardTrigger`, which renders a link, and `HoverCardContent`. Add `HoverCardArrow` inside
-the content to point it at the trigger.
+</Anatomy>
 
 ## Usage
 

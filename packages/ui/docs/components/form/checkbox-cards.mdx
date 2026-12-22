@@ -7,11 +7,15 @@ description: Checkboxes laid out as selectable cards.
 
 ## Anatomy
 
-- `CheckboxCards`, with a `value` or `defaultValue`
-  - `CheckboxCardsItem`, with a `value` and the card's content as children
+<Anatomy
+  renders="A label around the whole card, so a click anywhere on it toggles it, and the checkbox beside your children."
+  write="Both parts, with the card's content as the children of CheckboxCardsItem."
+>
 
-You write both parts. Each `CheckboxCardsItem` renders a `label` that holds the checkbox and your children, so a click
-anywhere on the card toggles it.
+- `CheckboxCards` · `value`, `defaultValue`
+  - `CheckboxCardsItem` · `value`
+
+</Anatomy>
 
 ## Usage
 

@@ -10,12 +10,20 @@ description: Recharts charts themed by the palette, with tooltip and legend part
 You build the chart itself from Recharts components; this module adds the frame, the colours and the tooltip and legend
 content.
 
-- `ChartContainer`, with a `config`
-  - a Recharts chart, such as `BarChart` or `LineChart`
-    - `ChartTooltip`, with `content` set to `ChartTooltipContent`
-    - `ChartLegend`, with `content` set to `ChartLegendContent`
+<Anatomy
+  renders="The container that follows its parent's size, and a colour variable for each key of the config."
+  write="ChartContainer with a ChartConfig, around a Recharts chart; ChartTooltip and ChartLegend, each with its content part, when the chart needs them."
+>
 
-You write `ChartContainer` with a `ChartConfig`, and add the tooltip and legend pairs when the chart needs them.
+- `ChartContainer` · `config`
+  - a Recharts chart, such as BarChart or LineChart
+    - `ChartTooltip` · `content`
+      - `ChartTooltipContent`
+    - `ChartLegend` · `content`
+      - `ChartLegendContent`
+
+</Anatomy>
+
 `ChartTooltip` and `ChartLegend` are Recharts' own `Tooltip` and `Legend`; the `*Content` parts draw what they show.
 
 ## Usage
