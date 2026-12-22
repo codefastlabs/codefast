@@ -560,3 +560,22 @@ tap.
 
 **Consequences.** A new phone target in the shell takes `hit-area` rather than a phone size. A layer inside a scrolling
 container is clipped by it, so a control in a sideways strip keeps the part of its layer the strip shows.
+
+## A package site adds a Commands tab by convention
+
+**Status:** Accepted
+
+**Context.** The cli site documents each command from `describeCommands()` and shows a captured run of it, as the
+"Command" and "Commands index" boards draw. That data is generated, like the API reference, and a site renders it only
+through the generator that owns it.
+
+**Decision.** `docsSiteConfig` looks beside `docs/` again: a `docs/commands.json`, which `docs-capture` writes with the
+runs under `docs/captures/`, serves `virtual:docs-shell/commands` and adds `/commands` and one `/commands/<name>` page
+per command, a name's `:` written as `-`. The index groups the commands Write then Audit, from each one's `group`. A
+command page shows the usage, the captured report and `--json` document behind `Tabs`, a table of the target and
+options, and the exit code and config key sentence, which it drops for a command that reads no config. docs-content
+skips `docs/captures/`, as it skips `docs/demos/`.
+
+**Consequences.** Command pages are prerendered and searched like API pages and, like them, have no Markdown twin, no
+page actions and no `llms.txt` entry. A `--json` capture is shown indented, the same document as the one line the CLI
+prints; a report is shown as printed, its marks kept and named for a screen reader.
