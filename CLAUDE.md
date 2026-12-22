@@ -121,7 +121,8 @@ Workflow helpers in `.claude/`:
   and trace the underlying mechanism (type inference, layer boundary, SSR/prerender split, or `dist/` staleness).
 - **Verify before replying, separate gaps:** never rely on cached builds, truncated output, or unverified recall — run
   the matching checks (`pnpm check`, `pnpm cli:audit`, tests, or `pnpm --filter @apps/web build`) after the final edit,
-  confirm symbol/API claims against files on disk, and explicitly state what was not verified in the same response.
+  confirm symbol/API claims against files on disk, and explicitly state what was not verified in the same response;
+  between fixes, lint and test only the files changed, and run the full set once, before the push.
 - **Retract early when proven wrong:** if later evidence (files, logs, or tests) disproves an earlier claim,
   measurement, or proposal, open the very first sentence of the next reply with the error, its downstream impact, and
   the fix — never bury corrections or retract from guesswork alone.
