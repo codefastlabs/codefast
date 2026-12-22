@@ -7,10 +7,11 @@ description: A short label shown on hover or focus.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
+Each part is its own export, and each one that renders an element has its own `data-slot`. The content renders in a
+portal, next to the trigger.
 
 <Anatomy
-  renders="The portal and the arrow. Import TooltipArrow only to restyle it."
+  renders="The portal and the arrow. Restyle the arrow through the className of TooltipContent."
   write="Tooltip, TooltipTrigger and TooltipContent, under one TooltipProvider near the root of the app."
 >
 
@@ -33,7 +34,7 @@ A tooltip outside a provider throws.
 - `TooltipProvider` opens tooltips at once: its `delayDuration` is 0 here, not the 700ms of the Radix default.
 - Opens on hover and on keyboard focus, and closes on Escape, on blur or when the pointer leaves.
 - `side`, `align` and `sideOffset` on `TooltipContent` place it; it flips to the other side when it runs out of room.
-- A `Kbd` inside the content is restyled to read on the tooltip's dark background.
+- A `Kbd` inside the content is restyled to read on the tooltip's inverted background.
 
 ## Examples
 

@@ -31,8 +31,8 @@ A panel can hold another group, as the demo's right panel does.
 
 - `orientation="horizontal"`, the default, lays the panels side by side; `vertical` stacks them.
 - Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
-- `minSize` and `maxSize` bound a panel. With `collapsible`, dragging it below `minSize` collapses it to its
-  `collapsedSize`.
+- `minSize` and `maxSize` bound a panel. With `collapsible`, dragging it more than halfway from `minSize` to
+  `collapsedSize` collapses it; `collapsedThreshold` changes that distance.
 - `withHandle` draws a grip on the separator line.
 - The group fills its parent, so give the parent or the group a height.
 
@@ -40,7 +40,8 @@ A panel can hold another group, as the demo's right panel does.
 
 ### Collapsible panel
 
-The outline collapses when dragged below 20%, or from the keyboard with Enter on the separator.
+The outline collapses when dragged below 10%, halfway to its 20% minimum, or from the keyboard with Enter on the
+separator.
 
 <ComponentPreview name="resizable-collapsible" />
 

@@ -9,7 +9,7 @@ export default function ResizableCollapsible() {
       <ResizableSeparator />
       <ResizablePanel defaultSize="70%">
         <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
-          Drag the outline below 20% to collapse it, or focus the line and press Enter.
+          Drag the outline below 10% to collapse it, or focus the line and press Enter.
         </div>
       </ResizablePanel>
     </ResizableGroup>

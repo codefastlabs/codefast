@@ -14,7 +14,8 @@ description: A range input with one thumb or more.
 - One thumb per entry in `value` or `defaultValue`: `[50]` draws one thumb, `[20, 80]` two with the range filled between
   them.
 - `min` and `max` default to `0` and `100`; `step` sets the increment, and `minStepsBetweenThumbs` keeps thumbs apart.
-- `onValueChange` runs while a thumb moves, `onValueCommit` once when a drag or key press ends.
+- `onValueChange` runs while a thumb moves, `onValueCommit` when a drag ends and on each key press that changes the
+  value.
 - `orientation="vertical"` stands the track upright, at least 160px tall.
 - With `disabled` the slider fades and ignores pointer and keys.
 
@@ -40,13 +41,13 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 ## Accessibility
 
-| Key                    | Action                                                 |
-| ---------------------- | ------------------------------------------------------ |
-| `→` `↑`                | Increases the focused thumb by one step.               |
-| `←` `↓`                | Decreases the focused thumb by one step.               |
-| `Shift` + an arrow key | Moves the focused thumb by ten steps.                  |
-| `Page Up` `Page Down`  | Increases or decreases the focused thumb by ten steps. |
-| `Home` `End`           | Moves the focused thumb to the minimum or the maximum. |
+| Key                    | Action                                                                  |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `→` `↑`                | Increases the focused thumb by one step.                                |
+| `←` `↓`                | Decreases the focused thumb by one step.                                |
+| `Shift` + an arrow key | Moves the focused thumb by ten steps.                                   |
+| `Page Up` `Page Down`  | Increases or decreases the focused thumb by ten steps.                  |
+| `Home` `End`           | Moves the first thumb to the minimum, or the last thumb to the maximum. |
 
 - Each thumb is a slider that announces its value, minimum, maximum and orientation.
 - Under `dir="rtl"` on a horizontal slider, Left increases and Right decreases.

@@ -7,8 +7,8 @@ description: A menu opened by right-click or a long press.
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal at the pointer, and a submenu in
-its own.
+Each part is its own export, and each one that renders an element has its own `data-slot`. The content renders in a
+portal at the pointer, and a submenu in its own.
 
 <Anatomy
   renders="The portal, the check on a selected item, and the chevron of a submenu's trigger."
@@ -70,7 +70,7 @@ page, generated from the package's declarations.
 | `→`             | Opens the focused submenu. Left under right to left.                    |
 | `←`             | Closes a submenu and returns to its trigger. Right under right to left. |
 | `Esc`           | Closes the menu.                                                        |
-| Typing          | Moves to the first item whose text starts with what was typed.          |
+| Typing          | Moves to the next item whose text starts with what was typed.           |
 
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
 

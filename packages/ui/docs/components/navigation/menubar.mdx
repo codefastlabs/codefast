@@ -40,7 +40,8 @@ Each part is its own export. The menus render in a portal, so they escape any pa
 ## Features
 
 - Once one menu is open, pointing at another trigger opens that menu instead, with no closing animation in between.
-- `MenubarCheckboxItem` and `MenubarRadioItem` draw a check when on, and take a controlled or default checked state.
+- `MenubarCheckboxItem` and `MenubarRadioItem` draw a check when on. You hold their state: `checked` and
+  `onCheckedChange` on a checkbox item, `value` and `onValueChange` on `MenubarRadioGroup`.
 - `MenubarSub` nests a submenu, opened from a `MenubarSubTrigger` with a chevron that turns around under `dir="rtl"`.
 - `variant="destructive"` colours an item for an action that deletes or cannot be undone.
 - `inset` on an item, a label or a sub trigger indents it to line up with checkbox and radio items.

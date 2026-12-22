@@ -11,8 +11,12 @@ import {
   MenubarSubTrigger,
   MenubarTrigger,
 } from "@codefast/ui/menubar";
+import { useState } from "react";
 
 export default function MenubarDemo() {
+  const [showBookmarks, setShowBookmarks] = useState(true);
+  const [showFullUrls, setShowFullUrls] = useState(false);
+
   return (
     <Menubar>
       <MenubarMenu>
@@ -54,8 +58,12 @@ export default function MenubarDemo() {
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
-          <MenubarCheckboxItem defaultChecked>Show bookmarks bar</MenubarCheckboxItem>
-          <MenubarCheckboxItem>Show full URLs</MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={showBookmarks} onCheckedChange={setShowBookmarks}>
+            Show bookmarks bar
+          </MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={showFullUrls} onCheckedChange={setShowFullUrls}>
+            Show full URLs
+          </MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>

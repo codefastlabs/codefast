@@ -7,8 +7,8 @@ description: A panel that slides up from an edge and can be dragged closed, on V
 
 ## Anatomy
 
-Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
-page.
+Each part is its own export, and each one that renders an element has its own `data-slot`. The content renders in a
+portal, over an overlay that dims the page.
 
 <Anatomy
   renders="The portal, the overlay, and the drag handle at the top of a bottom drawer."
@@ -59,7 +59,8 @@ the package's declarations.
 ## Accessibility
 
 Vaul builds the drawer on the Radix dialog primitive, so it is a modal dialog: named by `DrawerTitle`, described by
-`DrawerDescription`, with focus kept inside while it is open and Escape to close it.
+`DrawerDescription`, and Escape closes it. Focus stays on the trigger as it opens, unless you set `autoFocus` on
+`Drawer`; once inside, it is kept there.
 
 ## Related
 
