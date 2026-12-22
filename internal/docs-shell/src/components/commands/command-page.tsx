@@ -12,6 +12,7 @@ import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { githubBlobUrl, githubEditUrl } from "#github";
 import { useSite } from "#site-context";
 import { CodeBlock } from "#tags/code-block";
@@ -38,11 +39,15 @@ const H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-2xl fo
  * What the CLI's report marks mean, for a screen reader; each mark stays on screen as the CLI printed it.
  */
 const MARKS: Readonly<Record<string, { readonly label: string; readonly tone: string }>> = {
-  "✓": { label: "Passed:", tone: "text-success" },
+  "✓": { label: "Unchanged:", tone: "text-success" },
   "✗": { label: "Failed:", tone: "text-destructive" },
   "✎": { label: "Changed:", tone: "text-muted-foreground" },
   "○": { label: "Skipped:", tone: "text-muted-foreground" },
 };
+
+// A summary line names its command (`✓ since:stamp: …`); on it, ✓ means the run passed, not a package left unchanged.
+const SUMMARY = /^[✓✗] [a-z-]+(?::[a-z-]+)?: /;
+const PASSED = { label: "Passed:", tone: "text-success" };
 
 function ReportLine({ line }: { readonly line: string }): ReactNode {
   const marked = /^(\s*)([✓✗✎○])( .*)$/.exec(line);
@@ -52,7 +57,7 @@ function ReportLine({ line }: { readonly line: string }): ReactNode {
   }
 
   const [, indent = "", mark = "", rest = ""] = marked;
-  const meaning = MARKS[mark];
+  const meaning = mark === "✓" && SUMMARY.test(line.trimStart()) ? PASSED : MARKS[mark];
 
   return (
     <>
@@ -181,11 +186,6 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
   );
 }
 
-const TABLE_CLASS =
-  "w-full text-sm [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap " +
-  // Below 768px each row stacks into a card, every cell under the label its column heading gives it.
-  "max-md:[&_tbody]:block max-md:[&_td]:block max-md:[&_td]:border-0 max-md:[&_td]:py-1 max-md:[&_td]:before:block max-md:[&_td]:before:text-xs max-md:[&_td]:before:font-medium max-md:[&_td]:before:text-muted-foreground max-md:[&_td]:before:content-[attr(data-label)] max-md:[&_thead]:sr-only max-md:[&_tr]:block max-md:[&_tr]:border-t max-md:[&_tr]:border-border max-md:[&_tr]:py-1.5 max-md:[&_tr:first-child]:border-0";
-
 /**
  * A command's page: its usage, a captured run as a report and as `--json`, its arguments and options, and where its
  * exit codes and config are explained; the description, usage and options come from `describeCommands()`.
@@ -257,40 +257,40 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
       <h2 className={H2_CLASS} id="options">
         Arguments and options
       </h2>
-      <ScrollRegion
-        as="section"
-        aria-label="Arguments and options, scrolls sideways"
-        className="not-prose overflow-x-auto rounded-xl border border-border"
-      >
-        <table className={TABLE_CLASS}>
-          <caption className="sr-only">From describeCommands()</caption>
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Kind</th>
-              <th scope="col">What it does</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td data-label="Name">
-                <code className={cn(INLINE_CODE_CLASS, "whitespace-nowrap")}>target</code>
+      <StackedTable label="Arguments and options">
+        <caption className="sr-only">From describeCommands()</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Kind</th>
+            <th scope="col">What it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>target</code>
+            </td>
+            <td>
+              <MobileLabel>Kind</MobileLabel>
+              argument, optional
+            </td>
+            <td className="text-muted-foreground">{command.target.help}</td>
+          </tr>
+          {command.options.map((option) => (
+            <tr key={option.flags}>
+              <td>
+                <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>{option.flags}</code>
               </td>
-              <td data-label="Kind">argument, optional</td>
-              <td data-label="What it does">{command.target.help}</td>
+              <td>
+                <MobileLabel>Kind</MobileLabel>
+                {option.value === undefined ? "flag" : "option"}
+              </td>
+              <td className="text-muted-foreground">{option.help}</td>
             </tr>
-            {command.options.map((option) => (
-              <tr key={option.flags}>
-                <td data-label="Name">
-                  <code className={cn(INLINE_CODE_CLASS, "whitespace-nowrap")}>{option.flags}</code>
-                </td>
-                <td data-label="Kind">{option.value === undefined ? "flag" : "option"}</td>
-                <td data-label="What it does">{option.help}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </ScrollRegion>
+          ))}
+        </tbody>
+      </StackedTable>
       <SourceCaption>
         Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
       </SourceCaption>

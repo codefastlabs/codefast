@@ -23,20 +23,7 @@ description:
 <Section title="What it does for the codefast monorepo">
   The CLI was written to hold this repository's conventions, and it still does, at three moments.
 
-  <FeatureGrid variant="list">
-    <Feature
-      title="Every push"
-      description="CI runs `codefast audit` and `codefast exports:generate --check`: every audit, and a failure when a package's exports map no longer matches its build."
-    />
-    <Feature
-      title="At version"
-      description="`changeset version && codefast since:stamp` gives each new public API its `@since` tag from the version it first ships in."
-    />
-    <Feature
-      title="At publish"
-      description="`codefast publish:prepare` runs on a clean CI checkout, right before `changeset publish`, and strips the development surface from each package."
-    />
-  </FeatureGrid>
+  <Demo name="monorepo-moments" />
 </Section>
 
 <Section title="The commands" href="/commands" label="Every command and flag">
@@ -46,7 +33,7 @@ description:
 </Section>
 
 <Section title="What it is not">
-  <FeatureGrid>
+  <FeatureGrid variant="list">
     <Feature
       title="A general linter"
       description="It holds a handful of conventions, not a rule engine. Keep your linter."

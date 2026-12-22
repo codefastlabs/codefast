@@ -42,11 +42,14 @@ const RUNS: ReadonlyArray<Run> = [
 ];
 
 const MARKS: Readonly<Record<string, { readonly label: string; readonly tone: string }>> = {
-  "✓": { label: "Passed:", tone: "text-success" },
+  "✓": { label: "Unchanged:", tone: "text-success" },
   "✗": { label: "Failed:", tone: "text-destructive" },
   "✎": { label: "Changed:", tone: "text-muted-foreground" },
   "○": { label: "Skipped:", tone: "text-muted-foreground" },
 };
+
+// A summary line names its command (`✓ since:stamp: …`); on it, ✓ means the run passed, not a package left unchanged.
+const SUMMARY = /^[✓✗] [a-z-]+(?::[a-z-]+)?: /;
 
 function Line({ line }: { readonly line: string }): ReactNode {
   const marked = /^(\s*)([✓✗✎○])( .*)$/.exec(line);
@@ -56,7 +59,8 @@ function Line({ line }: { readonly line: string }): ReactNode {
   }
 
   const [, indent = "", mark = "", rest = ""] = marked;
-  const meaning = MARKS[mark];
+  const meaning =
+    mark === "✓" && SUMMARY.test(line.trimStart()) ? { label: "Passed:", tone: "text-success" } : MARKS[mark];
 
   return (
     <>
@@ -120,9 +124,9 @@ export default function CommandRuns(): JSX.Element {
             </span>
           </figcaption>
           <ScrollRegion
-            aria-label="Command output, scrollable"
+            aria-label="Command output"
             as="pre"
-            className="overflow-x-auto p-4 font-mono text-sm leading-6"
+            className="p-4 font-mono text-sm leading-6 wrap-anywhere whitespace-pre-wrap"
             role="log"
           >
             <code>

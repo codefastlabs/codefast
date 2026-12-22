@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { CommandPage } from "#components/commands/command-page";
@@ -69,7 +69,7 @@ describe("CommandPage", () => {
 
     const base = screen.getByText("--base <ref>").closest("tr");
 
-    expect(base === null ? "" : within(base).getByText("option").textContent).toBe("option");
+    expect(base?.querySelectorAll("td")[1]?.textContent).toBe("Kindoption");
     expect(screen.getByText("audit.links")).toBeDefined();
     expect(screen.getByRole("link", { name: "Configure the CLI" }).getAttribute("href")).toBe(
       "/guides/how-to/configure-the-cli",
@@ -82,6 +82,7 @@ describe("CommandPage", () => {
     const report = screen.getByLabelText("Captured report, scrollable");
 
     expect(report.textContent).toContain("✗Failed: audit:links: 1 finding in 1 file (0.00s)");
+    expect(report.querySelector(".text-destructive")?.textContent).toBe("✗Failed:");
     expect(report.textContent).toContain("3: #setup → anchor not found");
   });
 
