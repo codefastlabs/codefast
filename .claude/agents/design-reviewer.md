@@ -41,6 +41,10 @@ board leads the site: where a shipped part differs from its board, the site chan
 part is judged as a design, not against the site. Where a page board and a part's own board (Shell parts, Content
 vocabulary) draw a part differently, the part's own board wins.
 
+[A board may draw what does not exist yet](../../internal/docs-shell/DECISIONS.md#a-board-may-draw-what-does-not-exist-yet).
+What the site, a package or `docs/` lacks is never a fault of the board: not **blocking**, not **needs the owner**, and
+never a reason to redraw or remove it.
+
 ## Gate 1: accept the design
 
 Scope: the boards named in the prompt, or every board on one canvas page. On a re-review the prompt names the issue with
@@ -52,12 +56,10 @@ its checks on every board in scope and report each failure as a rendered defect.
 checks measure; they do not judge sources, decisions or behaviour. Count the boards you opened against the boards in
 scope; a board you did not open is listed as not verified, never passed. For each board, report:
 
-- **Invented content.** A concept, feature, page or claim that no package, `docs/` page or decision holds. For example,
-  a component category or "recipes" the package does not ship. Cite the file you searched.
-- **Undecided scope.** A page or flow that no decision or rollout row commits to, such as a gallery the site does not
-  plan. The owner decides whether it is built, deferred or removed.
-- **Rule conflicts.** A board that renders README, CHANGELOG, DECISIONS, ARCHITECTURE or `spec/` content, shows
-  benchmark figures, or breaks a Non-goal.
+- **Ahead of the code.** A part, page, flow, feature or content the site, a package or `docs/` does not have yet. Always
+  a **note**, listed so the work can get an issue; it never counts against the verdict.
+- **Rule conflicts.** A board that an active decision or Non-goal rules out, cited by its heading: one that renders
+  README, CHANGELOG, DECISIONS, ARCHITECTURE or `spec/` content, shows benchmark figures, or breaks a Non-goal.
 - **Inconsistency.** The same part drawn differently across pages or package canvases: header, tabs, hero, section
   order, link labels or states.
 - **UX and accessibility.** Missing states (empty, loading, error, focus, disabled); touch targets under 24px (WCAG 2.2
@@ -65,7 +67,8 @@ scope; a board you did not open is listed as not verified, never passed. For eac
   that is missing or disagrees with its desktop board.
 - **Rendered defects.** What only the render shows: clipping, overlap, overflow, broken layout, a control that does not
   respond, or two boards of one part that look different.
-- **Stale notes.** A sticky note that git history or the code now contradicts.
+- **Stale notes.** A sticky note that contradicts its own boards or an active decision. A note that describes what the
+  code does not do yet is not stale.
 
 ## Gate 2: accept the implementation
 
