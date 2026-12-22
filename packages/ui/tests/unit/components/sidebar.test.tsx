@@ -8,6 +8,7 @@ import {
   SidebarContent,
   SidebarInset,
   SidebarProvider,
+  SidebarRail,
   SidebarTrigger,
   useSidebar,
 } from "#components/sidebar";
@@ -249,6 +250,31 @@ describe("sidebar", () => {
       await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
 
       expect(screen.getByRole("dialog", { name: "Điều hướng" })).toBeInTheDocument();
+    });
+  });
+
+  describe("side", () => {
+    // jsdom lays nothing out, so the classes stand in for the edge: logical ones follow the reading direction, as the
+    // space the sidebar reserves and its phone sheet do.
+    test("docks to the edge the reading direction gives each side", () => {
+      const { container } = render(
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarRail />
+          </Sidebar>
+        </SidebarProvider>,
+      );
+
+      const panel = container.querySelector('[data-slot="sidebar-container"]');
+      const rail = container.querySelector('[data-slot="sidebar-rail"]');
+
+      expect(panel).toHaveClass("data-side-left:inset-s-0", "data-side-right:inset-e-0");
+      expect(panel).toHaveClass("group-data-side-left:border-e", "group-data-side-right:border-s");
+      expect(rail).toHaveClass("group-data-side-left:-inset-e-4", "group-data-side-right:inset-s-0");
+
+      for (const element of [panel, rail]) {
+        expect(element?.className).not.toMatch(/:-?(?:left|right|border-l|border-r)(?:-|\s|$)/);
+      }
     });
   });
 

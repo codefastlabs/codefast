@@ -255,6 +255,19 @@ describe("toggle-group", () => {
     expect(screen.getByRole("radio", { name: "Interface" })).toHaveAttribute("aria-checked", "true");
   });
 
+  test("keeps the spacing between items beside a consumer's style", () => {
+    render(
+      <ToggleGroup aria-label="Format" spacing={3} style={{ color: "red" }} type="multiple">
+        <ToggleGroupItem value="bold">Bold</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+
+    const { style } = screen.getByRole("toolbar", { name: "Format" });
+
+    expect(style.color).toBe("red");
+    expect(style.getPropertyValue("--gap")).toBe("3");
+  });
+
   describe("orientation", () => {
     test("one the caller sets is announced and limits the arrow keys to its axis", async () => {
       const user = userEvent.setup();

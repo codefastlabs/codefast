@@ -45,6 +45,8 @@ reads the state from any part below the provider.
   to its icons; `none` keeps it open and renders it in the page flow, as the demo does.
 - `variant` draws it as a `sidebar` with a border, a `floating` card, or an `inset` one with the page in a rounded panel
   beside it. `side` puts it on the `left` or the `right`.
+- `left` and `right` follow the reading direction, docked or as a sheet: under `dir="rtl"`, a `left` sidebar sits on the
+  right edge.
 - Below the `sidebar` breakpoint, 48rem by default, it opens as a sheet instead, closed until a `SidebarTrigger` opens
   it. An app moves the breakpoint by setting `--breakpoint-sidebar` in its theme.
 - Control or Command with B toggles it. `shortcutKey` picks another letter, and `false` turns the shortcut off. It is
