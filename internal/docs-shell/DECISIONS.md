@@ -409,8 +409,8 @@ overrides.
 ## The canvas designs what the sites lack
 
 **Status:** Accepted; its "When the site leads" item is superseded by
-[The canvas leads what it draws](#the-canvas-leads-what-it-draws), and the phone and dark versions it asks for are set
-by [The canvas is laid out from one list](#the-canvas-is-laid-out-from-one-list)
+[The canvas leads what it draws](#the-canvas-leads-what-it-draws), and its one board per page type and the phone and
+dark versions it asks for by [The canvas is laid out from one list](#the-canvas-is-laid-out-from-one-list)
 
 **Context.** The "Codefast sites" canvas draws each page type once, with real content, and each site's home. The sites
 were compared with it board by board, so every place where a page's own content, a computed fact or a decision differed
@@ -517,7 +517,9 @@ not decided here; the rollout step that builds Vietnamese decides it first. A ri
 
 ## The canvas leads what it draws
 
-**Status:** Accepted
+**Status:** Accepted; the boards it names are set by
+[The canvas is laid out from one list](#the-canvas-is-laid-out-from-one-list): each part, Markdown element and docs tag
+has its own board on the `shared` page
 
 **Context.** [The canvas designs what the sites lack](#the-canvas-designs-what-the-sites-lack) made the site the
 reference once a part, page type or home shipped, so a board could change a shipped part only as a redesign. The Content
@@ -598,8 +600,8 @@ closed, and it takes its ids from `useId`, since a page may show it more than on
 **Status:** Accepted
 
 **Context.** The cli site documents each command from `describeCommands()` and shows a captured run of it, as the
-"CommandPage" and "CommandsIndex" boards draw. That data is generated, like the API reference, and a site renders it
-only through the generator that owns it.
+"CommandReference" board draws. That data is generated, like the API reference, and a site renders it only through the
+generator that owns it.
 
 **Decision.** `docsSiteConfig` looks beside `docs/` again: a `docs/commands.json`, which `docs-capture` writes with the
 runs under `docs/captures/`, serves `virtual:docs-shell/commands` and adds `/commands` and one `/commands/<name>` page
@@ -639,24 +641,28 @@ does not say what exists; the packages and the sites do.
 
 **Context.** Most boards of the shell sat on one canvas page, in rows that mixed parts, overlays and page types, under
 names that did not say which design they showed: "MobileDocs" was the phone version of "Main". Dark and phone boards
-were files written by hand, and frames were placed by hand. A piece that repeats, such as the outline rail or the footer
-links of a page, was drawn again on each board and drifted from the others.
+were files written by hand, and frames were placed by hand. Every guide, index and reference page was drawn whole, so a
+piece that repeats, such as the outline rail or a page's title block, was drawn again on each board and drifted.
 
-**Decision.** `project/boards.json` on the canvas names every board once, by page and row, and the canvas-check skill's
-`boards.py` writes the rest from it.
+**Decision.** The canvas follows atomic design: it draws the pieces a page is made of, each once, and a whole page only
+where the page is one of a kind. `project/boards.json` on the canvas names every board once, by page and row, and the
+canvas-check skill's `boards.py` writes the rest from it.
 
-- **Pages.** One page per site, then Parts, Overlays, Guide pages, Reference pages and Language. A row holds one design:
-  light, dark, phone, then its states.
+- **Pages.** One for the hub, one per package and `shared`. A package's page holds its home and what only that package
+  has, such as cli's command reference. What two sites share is drawn on `shared`.
+- **Levels.** `shared` runs from atoms (ui's controls, color, type) to molecules, organisms and templates. A piece is
+  built from its own level and the ones before it, never from a later one.
+- **Page types.** A tutorial, an API page or a Commands index has no board of its own. It is a template and the parts in
+  its body, and the "PageRecipes" board lists both for each type, with the board that draws each docs tag.
 - **Drawn or derived.** A design is drawn once. Its dark, phone and state boards import it with other props or another
   width; `boards.py` writes them, every position and `canvas.json`, so none of these is edited by hand.
-- **Phone boards are light.** No board pairs a phone width with dark. Dark changes tokens and phone changes layout, so
-  the two boards beside it show both; a phone board is checked in dark by turning on its `dark` prop.
-- **Names.** A board is named for its design, then its state, then `Dark` or `Phone`: `ApiPage`, `ApiPageDark`,
-  `UiComponentsIndexCategoriesPhone`. A page type ends in `Page` and an index in `Index`. `Main`, the how-to page, keeps
-  the name the artifact opens on.
-- **Parts.** A piece two boards share is a part with a file of its own, named for its docs-shell component where one
-  exists. A page board imports it and never redraws it.
+- **Dark and phone.** An atom, or a molecule drawn as a specimen, shows light and dark side by side. An organism has a
+  dark board only when no template or home shows it in dark. No board pairs a phone width with dark: dark changes tokens
+  and phone changes layout, so a phone board is checked in dark by turning on its `dark` prop.
+- **Names.** A board is named for its design, then its state, then `Dark` or `Phone`: `CommandPaletteHubPhone`. A part
+  takes the name of its docs-shell component where one exists. `Main`, the docs page template, keeps the name the
+  artifact opens on.
 
 **Consequences.** A new board is a line in the list, and a drawn one its file as well. A change to a part shows on every
-board that imports it, so review covers those boards too. The canvas holds the design only; what is built is tracked in
-GitHub issues.
+board that imports it, so review covers those boards too. A new page type is a row in "PageRecipes", and a board only
+for a part it lacks. The canvas holds the design only; what is built is tracked in GitHub issues.
