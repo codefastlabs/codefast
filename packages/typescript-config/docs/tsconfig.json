@@ -1,0 +1,5 @@
+{
+  // For the site's demos; the package itself has nothing to compile.
+  "extends": "../react.json",
+  "include": ["demos"]
+}

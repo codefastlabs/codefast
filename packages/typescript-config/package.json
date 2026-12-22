@@ -41,6 +41,14 @@
   "publishConfig": {
     "access": "public"
   },
+  "scripts": {
+    "check-types": "tsc -p docs/tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:"
+  },
   "peerDependencies": {
     "typescript": ">=7.0.0"
   },

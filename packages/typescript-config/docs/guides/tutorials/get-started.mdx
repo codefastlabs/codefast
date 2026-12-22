@@ -1,0 +1,40 @@
+---
+title: Get started
+description: Install the presets, extend one, and see it catch a mistake a looser config would let through.
+---
+
+A preset is a `tsconfig` file you extend. This tutorial sets one up in an empty TypeScript package and type-checks one
+function with it.
+
+## Install
+
+The presets are development-only, and TypeScript is their peer.
+
+<InstallCommand package="@codefast/typescript-config" dev />
+
+## Extend a preset
+
+Create `tsconfig.json` beside `package.json`. Keep the `.json` extension in the name: the package exports the full file
+names only.
+
+<ComponentSource name="library" title="tsconfig.json" />
+
+`library.json` is for a package that touches neither the browser nor Node. The Presets tab lists
+[every option it sets](/presets/library).
+
+## Type-check a file
+
+Create `src/initial.ts`:
+
+<ComponentSource name="initial" title="src/initial.ts" />
+
+Run `pnpm exec tsc`. It prints nothing, because the file type-checks, and it writes nothing, because every preset sets
+`noEmit`.
+
+Now take out the `?.` and the `?? ""`, so the function returns `words[0].charAt(0)`, and run it again. `tsc` reports
+`TS2532: Object is possibly 'undefined'.`: `noUncheckedIndexedAccess` knows the list may be empty. Put both back.
+
+## Next
+
+- [Pick a preset](/guides/how-to/pick-a-preset) for the kind of project you have.
+- [Build a library](/guides/how-to/build-a-library) when you are ready to emit JavaScript and declarations.

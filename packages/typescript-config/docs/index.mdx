@@ -1,0 +1,81 @@
+---
+title: A strict tsconfig whose types match where your code runs.
+description:
+  "One strict, bundler-first baseline and small presets for libraries, React and Next.js. lib and target follow the
+  runtime floors, so a global your runtime lacks is a type error, not a crash in production."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/get-started" label="Get started" variant="primary" />
+  <Action href="#{{presetFiles}}-files-one-baseline" label="Compare presets" />
+  <InstallCommand package="@codefast/typescript-config" dev />
+  <Requirements />
+  <ComponentSource name="node-package" region="app" title="tsconfig.json" />
+</Hero>
+
+<Section title="Pick a preset, see what type-checks">
+  No preset loads Node’s types or browser globals it does not need. Each line below is what `tsc` reports for that
+  preset.
+
+  <Demo name="preset-picker" />
+</Section>
+
+<Section title="{{PresetFiles}} files, one baseline" href="/presets" label="Every option of every preset">
+  Every other preset extends `base.json`; `library-build.json` is an overlay you layer on `library.json` for a build.
+
+  <Demo name="preset-table" />
+</Section>
+
+<Section title="Strict where it pays">
+  Every preset inherits these from `base.json`. Anything you set locally wins.
+
+  <FeatureGrid variant="pairs">
+    <Feature
+      title="`noUncheckedIndexedAccess`"
+      description="Indexed access is typed `T | undefined`, so a missing key is handled where it is read."
+    />
+    <Feature
+      title="`exactOptionalPropertyTypes`"
+      description="An optional property that may receive `undefined` must say so, keeping absent and undefined apart."
+    />
+    <Feature
+      title="`verbatimModuleSyntax`"
+      description="Type-only imports are written `import type`, so any transpiler can drop them without type information."
+    />
+    <Feature
+      title="`noImplicitOverride`"
+      description="A method that overrides a base-class member must say `override`."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Build with plain tsc">
+  Presets type-check only. Layer `library-build.json` over your development config in a separate file, and
+  `tsc -p tsconfig.build.json` emits `.js`, `.d.ts` and their maps into `dist/`.
+
+The overlay empties `types`, so test globals stay out of the build. A Node package sets `["node"]` again; a browser
+package leaves it empty, so a Node global in its source fails the build.
+
+  <ComponentSource name="library-build" region="build" title="tsconfig.build.json" />
+</Section>
+
+<Section title="When it fits">
+  <Fit>
+    ### Reach for it when
+
+    - You type-check with TypeScript 7 and ship ES modules.
+    - A bundler, or `exports` and `imports` maps, resolves your modules.
+    - Several packages should share one strict baseline instead of drifting copies.
+
+    ### Look elsewhere when
+
+    - You still compile with TypeScript 6 — TypeScript 7 is the one compiler the presets are checked against.
+    - A Next.js app is older than 16.3, which cannot type-check with TypeScript 7.
+    - You emit CommonJS — the presets are ESM with bundler resolution.
+
+  </Fit>
+</Section>
+
+<Section title="Reference">
+  <Reference description="The {{presets}} presets and the library-build overlay as JSON, with every option each one sets after extends is merged." />
+</Section>

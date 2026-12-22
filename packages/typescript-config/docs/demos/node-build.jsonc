@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "./tsconfig.json",
+    "@codefast/typescript-config/library-build.json"
+  ],
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    // The overlay empties this list, so a package that runs on Node names it again.
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}

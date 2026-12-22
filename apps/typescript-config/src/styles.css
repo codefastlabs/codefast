@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@internal/docs-shell/styles.css";
+
+/* The home's demos live with the package's docs, outside this app. */
+@source "../../../packages/typescript-config/docs/demos";
