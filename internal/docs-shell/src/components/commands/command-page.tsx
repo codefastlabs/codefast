@@ -20,10 +20,10 @@ import { CopyButton } from "#tags/copy-button";
 /**
  * The guides a command page sends a reader to for what every command shares.
  */
-const GUIDES = {
+const GUIDES: Readonly<Record<"config" | "exitCodes", { readonly label: string; readonly url: string }>> = {
   config: { label: "Configure the CLI", url: "/guides/how-to/configure-the-cli" },
   exitCodes: { label: "Read JSON output and exit codes", url: "/guides/how-to/read-json-output-and-exit-codes" },
-} as const;
+};
 
 const TOC = [
   { depth: 2 as const, id: "usage", title: "Usage" },
