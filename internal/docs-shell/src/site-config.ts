@@ -124,7 +124,7 @@ const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
   theme: { dev: false, group: "Interface", live: true, monogram: "th", runsInBrowser: true },
   tracking: { dev: false, group: "Analytics", live: true, monogram: "tr", runsInBrowser: true },
   tv: { dev: false, group: "Interface", live: true, monogram: "tv", runsInBrowser: true },
-  "typescript-config": { dev: true, group: "Tooling", live: false, monogram: "ts", runsInBrowser: false },
+  "typescript-config": { dev: true, group: "Tooling", live: true, monogram: "ts", runsInBrowser: false },
   ui: { dev: false, group: "Interface", live: true, monogram: "ui", runsInBrowser: true },
 };
 

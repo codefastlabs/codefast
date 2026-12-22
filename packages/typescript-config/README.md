@@ -157,7 +157,8 @@ Every preset inherits its strictness from `base.json`:
 
 ## Documentation
 
-- [codefastlabs.com/docs/typescript-config](https://codefastlabs.com/docs/typescript-config) — these docs, rendered.
+- [typescript-config.codefastlabs.com](https://typescript-config.codefastlabs.com) — guides, a preset picker and every
+  option of every preset.
 - [`DECISIONS.md`](./DECISIONS.md) — why the presets are shaped this way, including the repo-wide subpath-import rules.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 

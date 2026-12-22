@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 env:
-  SITES: web ui di tv di-testing cli theme tracking
+  SITES: web ui di tv di-testing cli theme tracking typescript-config
 
 jobs:
   affected:
