@@ -1,0 +1,35 @@
+{
+  "categories": [
+    {
+      "title": "Run",
+      "pages": [
+        {
+          "slug": "run-cli",
+          "title": "runCli",
+          "description": "Run the CLI in-process and read its exit code, over the disk or over files held in memory.",
+          "leading": ["runCli", "RunCliOptions"],
+          "modules": ["cli"]
+        },
+        {
+          "slug": "describe-commands",
+          "title": "describeCommands",
+          "description": "Every command as plain data: its group, usage, options and config key.",
+          "leading": ["describeCommands", "CommandDescription"],
+          "modules": ["commands"]
+        }
+      ]
+    },
+    {
+      "title": "Config",
+      "pages": [
+        {
+          "slug": "config",
+          "title": "Config",
+          "description": "Author a typed codefast.config.* and the shape of each of its sections.",
+          "leading": ["defineConfig", "CodefastConfig"],
+          "modules": ["core/config/define-config", "core/config/schema"]
+        }
+      ]
+    }
+  ]
+}

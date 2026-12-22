@@ -1,0 +1,44 @@
+---
+title: Configure the CLI
+description:
+  Add a codefast.config.ts at the project root to turn an audit off, point it at a folder, accept a finding, or run a
+  formatter after every write.
+apis:
+  - defineConfig
+  - CodefastConfig
+  - afterWrite
+---
+
+Every command works with no config. To change a default, add one `codefast.config.*` at the project root: `.ts`, `.mts`,
+`.js`, `.mjs`, `.cjs` or `.json`. Two of them is an error, and so is an unknown key, which catches a typo at once.
+
+## Write the config
+
+Type the default export with `satisfies CodefastConfig`, or wrap it in `defineConfig`, and your editor completes and
+checks every key. Each section configures the commands of the same name: `exports` for `exports:generate`, `since` for
+`since:stamp`, and `audit` for every audit. Each command's page names its key.
+
+<ComponentSource name="codefast-config" region="config" />
+
+A JS or TS config is executed when it loads, so run the CLI only in repositories you trust.
+
+## Turn an audit off
+
+Set its key to `false`: `audit: { props: false }`. A full `audit` run then reports it as skipped, and the house-style
+audits you do not want stay quiet.
+
+## Narrow an audit
+
+Give its section a `target`, a file or folder inside the root. The audit scans it when the command line names none:
+`audit: { tailwindRtl: { target: "packages/ui/src" } }`.
+
+## Accept a finding
+
+An `allowlist` entry is `path:text`, matched against the text a finding reports: `"src/sheet.ts:slide-in-from-left-10"`
+accepts that one class in that one file. The run counts what it accepted, so an allowlist never hides a finding
+silently.
+
+## Format what the CLI writes
+
+`afterWrite` receives the command's name and the absolute paths it wrote, after any command that wrote files and never
+on a dry run. A hook that throws fails the run with exit `1`. Only a JS or TS config can hold it.

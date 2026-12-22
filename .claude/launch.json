@@ -44,6 +44,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@apps/di-testing", "exec", "vite", "dev", "--port", "3014"],
       "port": 3014
+    },
+    {
+      "name": "cli",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev", "--port", "3015"],
+      "port": 3015
     }
   ]
 }
