@@ -20,8 +20,8 @@ on:
   workflow_dispatch:
     inputs:
       sites:
-        description: "Comma-separated sites to redeploy (ui, di, tv, di-testing, cli, web)"
-        default: "ui,di,tv,di-testing,cli"
+        description: "Comma-separated sites to redeploy (ui, di, tv, di-testing, cli, theme, tracking, web)"
+        default: "ui,di,tv,di-testing,cli,theme,tracking"
         required: true
         type: string
 
@@ -31,7 +31,7 @@ permissions:
 env:
   # One Vercel project per site; `web` is apps/web on codefastlabs.com. Ids are not secrets; the token is.
   VERCEL_ORG_ID: team_oxE4FRS3BrhWXPt2kz3yftGY
-  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2","tv":"prj_KQvVLmtgQ25kHNEdmh8sznFU6F1S","di-testing":"prj_jnN6TJIla6GsZMiMX7tfBj198tnV","cli":"prj_g39JqyR92RHE3kI72retwKTfaBxF","web":"prj_mE6rVObUN5G30hhQjzORCOG3Nv8U"}'
+  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2","tv":"prj_KQvVLmtgQ25kHNEdmh8sznFU6F1S","di-testing":"prj_jnN6TJIla6GsZMiMX7tfBj198tnV","cli":"prj_g39JqyR92RHE3kI72retwKTfaBxF","theme":"prj_8O05oqui74GJF2j1wkPhoaKwYvsK","tracking":"prj_hSfBqCIIQPeMeS3AJ4kZEWIdwVDc","web":"prj_mE6rVObUN5G30hhQjzORCOG3Nv8U"}'
 
 jobs:
   plan:
