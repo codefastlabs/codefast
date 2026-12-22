@@ -51,17 +51,19 @@ Each part is its own export and its own `data-slot`.
 ## API
 
 Each part passes the rest of its props to the Radix Tabs part under it, and `TabsList` also takes `variant`. Every
-part's props are on its API page: [Tabs in the API tab](/api/tabs).
+part's props are on its API page.
+
+<PageLink href="/api/tabs" label="Tabs in the API tab" />
 
 ## Accessibility
 
-| Key                     | Action                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------- |
-| Tab                     | Moves focus into the list, onto the active tab, then into the active panel.  |
-| Left arrow, Right arrow | In a horizontal list, moves to the previous or next tab and shows its panel. |
-| Up arrow, Down arrow    | In a vertical list, moves to the previous or next tab and shows its panel.   |
-| Home, End               | Moves to the first or last tab.                                              |
-| Enter, Space            | Shows the focused tab's panel when `activationMode="manual"`.                |
+| Key             | Action                                                                       |
+| --------------- | ---------------------------------------------------------------------------- |
+| `Tab`           | Moves focus into the list, onto the active tab, then into the active panel.  |
+| `←` `→`         | In a horizontal list, moves to the previous or next tab and shows its panel. |
+| `↑` `↓`         | In a vertical list, moves to the previous or next tab and shows its panel.   |
+| `Home` `End`    | Moves to the first or last tab.                                              |
+| `Enter` `Space` | Shows the focused tab's panel when `activationMode="manual"`.                |
 
 - The list is a `tablist`, each trigger a `tab` that reports whether it is selected, and each panel a `tabpanel`
   labelled by its tab.
@@ -70,6 +72,10 @@ part's props are on its API page: [Tabs in the API tab](/api/tabs).
 
 ## Related
 
+<Related>
+
 - [Accordion](/components/layout/accordion), for sections that open in place, several at a time.
 - [Navigation menu](/components/navigation/navigation-menu), for links to other pages rather than panels on this one.
 - [Toggle group](/components/form/toggle-group), for picking an option rather than a panel.
+
+</Related>

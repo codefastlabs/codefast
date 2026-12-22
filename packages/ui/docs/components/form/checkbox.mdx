@@ -41,20 +41,26 @@ box, and `data-disabled` on the `Field` greys its label.
 
 ## API
 
-`Checkbox` passes its props to the Radix checkbox root: [Checkbox in the API tab](/api/checkbox).
+`Checkbox` passes its props to the Radix checkbox root.
+
+<PageLink href="/api/checkbox" label="Checkbox in the API tab" />
 
 ## Accessibility
 
-| Key   | Action                                   |
-| ----- | ---------------------------------------- |
-| Space | Toggles the checkbox.                    |
-| Enter | Does nothing, as with a native checkbox. |
+| Key     | Action                                   |
+| ------- | ---------------------------------------- |
+| `Space` | Toggles the checkbox.                    |
+| `Enter` | Does nothing, as with a native checkbox. |
 
 - The box is a `button` with the `checkbox` role; `aria-checked` is `true`, `false` or `mixed`.
 - Give it a name with a `Label` whose `htmlFor` is the checkbox's `id`, or with `aria-label`.
 
 ## Related
 
+<Related>
+
 - [Checkbox group](/components/form/checkbox-group), for several checkboxes that share one value array.
 - [Checkbox cards](/components/form/checkbox-cards), for options that need a title and a description each.
 - [Switch](/components/form/switch), for a setting that takes effect at once.
+
+</Related>

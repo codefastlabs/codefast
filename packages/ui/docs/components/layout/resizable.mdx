@@ -47,22 +47,28 @@ The outline collapses when dragged below 20%, or from the keyboard with Enter on
 ## API
 
 Each part passes the rest of its props to the `react-resizable-panels` part under it. Every part's props are on its API
-page, generated from the package's declarations: [Resizable in the API tab](/api/resizable).
+page, generated from the package's declarations.
+
+<PageLink href="/api/resizable" label="Resizable in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                               |
-| ------------ | -------------------------------------------------------------------- |
-| Left, Right  | In a horizontal group, moves the focused separator.                  |
-| Up, Down     | In a vertical group, moves the focused separator.                    |
-| Home, End    | Moves the separator as far as the panels' limits allow.              |
-| Enter        | Collapses or expands the panel before the separator, if collapsible. |
-| F6, Shift F6 | Moves focus to the next or previous separator in the group.          |
+| Key                  | Action                                                               |
+| -------------------- | -------------------------------------------------------------------- |
+| `←` `→`              | In a horizontal group, moves the focused separator.                  |
+| `↑` `↓`              | In a vertical group, moves the focused separator.                    |
+| `Home` `End`         | Moves the separator as far as the panels' limits allow.              |
+| `Enter`              | Collapses or expands the panel before the separator, if collapsible. |
+| `F6`, `Shift` + `F6` | Moves focus to the next or previous separator in the group.          |
 
 - Each separator has the `separator` role and reports its position with `aria-valuenow`, `aria-valuemin` and
   `aria-valuemax`.
 
 ## Related
 
+<Related>
+
 - [Sidebar](/components/layout/sidebar), for an application sidebar that collapses rather than resizes.
 - [Scroll area](/components/layout/scroll-area), to scroll a panel's content.
+
+</Related>

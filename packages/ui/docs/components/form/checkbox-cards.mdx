@@ -47,22 +47,28 @@ that layout.
 ## API
 
 `CheckboxCards` takes the props of the checkbox group root; `CheckboxCardsItem` passes the rest of its props to the
-Radix checkbox inside the card: [Checkbox cards in the API tab](/api/checkbox-cards).
+Radix checkbox inside the card.
+
+<PageLink href="/api/checkbox-cards" label="Checkbox cards in the API tab" />
 
 ## Accessibility
 
-| Key         | Action                                                          |
-| ----------- | --------------------------------------------------------------- |
-| Tab         | Moves into the cards and out again; the cards are one tab stop. |
-| Down, Right | Moves to the next card.                                         |
-| Up, Left    | Moves to the previous card.                                     |
-| Home, End   | Moves to the first or last card.                                |
-| Space       | Checks or unchecks the focused card.                            |
+| Key          | Action                                                          |
+| ------------ | --------------------------------------------------------------- |
+| `Tab`        | Moves into the cards and out again; the cards are one tab stop. |
+| `↓` `→`      | Moves to the next card.                                         |
+| `↑` `←`      | Moves to the previous card.                                     |
+| `Home` `End` | Moves to the first or last card.                                |
+| `Space`      | Checks or unchecks the focused card.                            |
 
 - The cards sit in an element with the `group` role; name it with `aria-label`.
 - The card's text names its box, since the card is its label.
 
 ## Related
 
+<Related>
+
 - [Checkbox group](/components/form/checkbox-group), the same behaviour with plain checkboxes and labels.
 - [Radio cards](/components/form/radio-cards), for cards where only one can be picked.
+
+</Related>

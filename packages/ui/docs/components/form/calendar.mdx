@@ -38,19 +38,20 @@ disabled.
 
 ## API
 
-`Calendar` takes every prop of react-day-picker's `DayPicker`, plus `buttonVariant`:
-[Calendar in the API tab](/api/calendar).
+`Calendar` takes every prop of react-day-picker's `DayPicker`, plus `buttonVariant`.
+
+<PageLink href="/api/calendar" label="Calendar in the API tab" />
 
 ## Accessibility
 
-| Key                          | Action                                               |
-| ---------------------------- | ---------------------------------------------------- |
-| Left, Right                  | Moves to the previous or next day.                   |
-| Up, Down                     | Moves to the same day in the previous or next week.  |
-| PageUp, PageDown             | Moves to the same day in the previous or next month. |
-| Shift+PageUp, Shift+PageDown | Moves to the same day in the previous or next year.  |
-| Home, End                    | Moves to the first or last day of the week.          |
-| Space, Enter                 | Selects the focused day.                             |
+| Key                                        | Action                                               |
+| ------------------------------------------ | ---------------------------------------------------- |
+| `←` `→`                                    | Moves to the previous or next day.                   |
+| `↑` `↓`                                    | Moves to the same day in the previous or next week.  |
+| `Page Up` `Page Down`                      | Moves to the same day in the previous or next month. |
+| `Shift` + `Page Up`, `Shift` + `Page Down` | Moves to the same day in the previous or next year.  |
+| `Home` `End`                               | Moves to the first or last day of the week.          |
+| `Space` `Enter`                            | Selects the focused day.                             |
 
 - Each month is a `grid` and each day a `gridcell` that reports `aria-selected`; in `multiple` and `range` mode the grid
   is `aria-multiselectable`.
@@ -59,5 +60,9 @@ disabled.
 
 ## Related
 
+<Related>
+
 - [Popover](/components/overlay/popover), to open the calendar from a button as a date picker.
 - [Input](/components/form/input), for a date typed in a known format.
+
+</Related>

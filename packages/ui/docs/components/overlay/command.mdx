@@ -56,17 +56,19 @@ dialog when selected.
 ## API
 
 Each part passes the rest of its props to the `cmdk` part under it, and `CommandDialog` to `Dialog`. Every part's props
-are on its API page, generated from the package's declarations: [Command in the API tab](/api/command).
+are on its API page, generated from the package's declarations.
+
+<PageLink href="/api/command" label="Command in the API tab" />
 
 ## Accessibility
 
-| Key                  | Action                              |
-| -------------------- | ----------------------------------- |
-| Down, Up             | Moves to the next or previous item. |
-| Control N, Control J | Moves to the next item.             |
-| Control P, Control K | Moves to the previous item.         |
-| Home, End            | Moves to the first or last item.    |
-| Enter                | Selects the highlighted item.       |
+| Key                        | Action                              |
+| -------------------------- | ----------------------------------- |
+| `↓` `↑`                    | Moves to the next or previous item. |
+| `Ctrl` + `N`, `Ctrl` + `J` | Moves to the next item.             |
+| `Ctrl` + `P`, `Ctrl` + `K` | Moves to the previous item.         |
+| `Home` `End`               | Moves to the first or last item.    |
+| `Enter`                    | Selects the highlighted item.       |
 
 - The input is a combobox that controls the list, a listbox; each item is an option, and the highlighted one is the
   input's active descendant, so focus stays in the input while you move.
@@ -74,5 +76,9 @@ are on its API page, generated from the package's declarations: [Command in the 
 
 ## Related
 
+<Related>
+
 - [Dropdown menu](/components/overlay/dropdown-menu), for a short list of actions with no search.
 - [Dialog](/components/overlay/dialog), the modal `CommandDialog` is built on.
+
+</Related>

@@ -61,15 +61,17 @@ A `theme` entry gives the series a colour for light mode and another for dark mo
 ## API
 
 `ChartContainer` also takes the props of a `div`; the content parts take the props Recharts passes them plus the options
-above. Every part's props are on its API page: [Chart in the API tab](/api/chart).
+above. Every part's props are on its API page.
+
+<PageLink href="/api/chart" label="Chart in the API tab" />
 
 ## Accessibility
 
-| Key                     | Action                                                |
-| ----------------------- | ----------------------------------------------------- |
-| Tab                     | Focuses the chart.                                    |
-| Left arrow, Right arrow | Moves the tooltip to the previous or next data point. |
-| Enter                   | Shows or hides the tooltip at the current data point. |
+| Key     | Action                                                |
+| ------- | ----------------------------------------------------- |
+| `Tab`   | Focuses the chart.                                    |
+| `←` `→` | Moves the tooltip to the previous or next data point. |
+| `Enter` | Shows or hides the tooltip at the current data point. |
 
 - The keys come from Recharts' `accessibilityLayer`, which makes the chart focusable with `role="application"`. The
   demos set it on each chart.
@@ -78,5 +80,9 @@ above. Every part's props are on its API page: [Chart in the API tab](/api/chart
 
 ## Related
 
+<Related>
+
 - [Table](/components/display/table), for the exact values behind a chart.
 - [Progress](/components/feedback/progress), for a single value out of a total.
+
+</Related>

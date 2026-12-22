@@ -56,23 +56,29 @@ Checkbox items each toggle their own value; radio items in a `ContextMenuRadioGr
 ## API
 
 Each part passes the rest of its props to the Radix context menu primitive under it. Every part's props are on its API
-page, generated from the package's declarations: [Context menu in the API tab](/api/context-menu).
+page, generated from the package's declarations.
+
+<PageLink href="/api/context-menu" label="Context menu in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                                  |
-| ------------ | ----------------------------------------------------------------------- |
-| Space, Enter | Selects the focused item, or opens its submenu.                         |
-| Down, Up     | Moves to the next or previous item, skipping disabled ones.             |
-| Home, End    | Moves to the first or last item.                                        |
-| Right        | Opens the focused submenu. Left under right to left.                    |
-| Left         | Closes a submenu and returns to its trigger. Right under right to left. |
-| Escape       | Closes the menu.                                                        |
-| Typing       | Moves to the first item whose text starts with what was typed.          |
+| Key             | Action                                                                  |
+| --------------- | ----------------------------------------------------------------------- |
+| `Space` `Enter` | Selects the focused item, or opens its submenu.                         |
+| `↓` `↑`         | Moves to the next or previous item, skipping disabled ones.             |
+| `Home` `End`    | Moves to the first or last item.                                        |
+| `→`             | Opens the focused submenu. Left under right to left.                    |
+| `←`             | Closes a submenu and returns to its trigger. Right under right to left. |
+| `Esc`           | Closes the menu.                                                        |
+| Typing          | Moves to the first item whose text starts with what was typed.          |
 
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
 
 ## Related
 
+<Related>
+
 - [Dropdown menu](/components/overlay/dropdown-menu), the same menu opened from a button.
 - [Popover](/components/overlay/popover), for content that is not a list of actions.
+
+</Related>

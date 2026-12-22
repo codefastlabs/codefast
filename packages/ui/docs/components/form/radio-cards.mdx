@@ -42,21 +42,26 @@ A `grid` on `RadioCards` lays the cards out in columns. `disabled` on one item t
 
 ## API
 
-Both parts pass the rest of their props to the Radix radio group parts under them:
-[Radio cards in the API tab](/api/radio-cards).
+Both parts pass the rest of their props to the Radix radio group parts under them.
+
+<PageLink href="/api/radio-cards" label="Radio cards in the API tab" />
 
 ## Accessibility
 
-| Key        | Action                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| Tab        | Moves focus to the checked radio, or the first one when none is checked.                  |
-| Space      | Checks the focused radio.                                                                 |
-| Arrow keys | Move focus to the next or previous radio and check it, wrapping at the ends of the group. |
+| Key             | Action                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `Tab`           | Moves focus to the checked radio, or the first one when none is checked.                  |
+| `Space`         | Checks the focused radio.                                                                 |
+| `↑` `↓` `←` `→` | Move focus to the next or previous radio and check it, wrapping at the ends of the group. |
 
 - The root is a radiogroup and each button a radio that announces whether it is checked.
 - The card's text names its radio, since the card is its label. Name the group with `aria-label` or `aria-labelledby`.
 
 ## Related
 
+<Related>
+
 - [Radio group](/components/form/radio-group), the same control as a compact list.
 - [Checkbox cards](/components/form/checkbox-cards), for cards where several can be checked.
+
+</Related>
