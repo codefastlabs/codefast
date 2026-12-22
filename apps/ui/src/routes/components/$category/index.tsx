@@ -1,4 +1,4 @@
-import { ComponentGallery, galleryCategory } from "@internal/docs-shell/components/component-gallery";
+import { ComponentGallery, galleryCategory, loadGalleryDemos } from "@internal/docs-shell/components/component-gallery";
 import { pageHead } from "@internal/docs-shell/head";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
@@ -10,7 +10,7 @@ function GalleryCategory() {
   return <ComponentGallery category={id} key={id} />;
 }
 
-export const Route = createFileRoute("/components/$category")({
+export const Route = createFileRoute("/components/$category/")({
   component: GalleryCategory,
   head: ({ loaderData }) =>
     loaderData
@@ -22,12 +22,18 @@ export const Route = createFileRoute("/components/$category")({
         })
       : {},
   // The context is typed by hand: inferred, a loader that reads it loops back through `Route` and loses its data type.
-  loader: ({ params }: { readonly params: { readonly category: string } }): { id: string; name: string } => {
+  loader: async ({
+    params,
+  }: {
+    readonly params: { readonly category: string };
+  }): Promise<{ id: string; name: string }> => {
     const category = galleryCategory(params.category);
 
     if (category === undefined) {
       throw notFound();
     }
+
+    await loadGalleryDemos(params.category);
 
     return { id: params.category, name: category.name };
   },

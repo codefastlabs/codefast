@@ -1,0 +1,80 @@
+---
+title: Field
+description: A label, control, description and error laid out as one form field.
+---
+
+<ComponentPreview name="field-demo" />
+
+## Anatomy
+
+- `FieldSet`
+  - `FieldLegend`, with a `variant`
+  - `FieldDescription`
+  - `FieldGroup`
+    - `Field`, with an `orientation`
+      - `FieldLabel`
+      - the control
+      - `FieldContent`
+        - `FieldTitle`
+        - `FieldDescription`
+        - `FieldError`
+    - `FieldSeparator`
+
+You write `Field`, `FieldLabel` and the control for every field, `FieldDescription` and `FieldError` when there is help
+or an error to show, and `FieldSet`, `FieldLegend` and `FieldGroup` once a form has sections. `FieldContent` stacks a
+label and its description beside a checkbox or switch.
+
+## Usage
+
+<ComponentSource name="field-demo" region="usage" />
+
+## Features
+
+- `orientation="vertical"`, the default, stacks the label over the control; `horizontal` puts them side by side;
+  `responsive` stacks them until the enclosing `FieldGroup` is wide enough, then sets them side by side.
+- `FieldGroup` spaces the fields and is the container that `responsive` measures.
+- `FieldLegend` has two sizes: `variant="legend"`, the default, for a section heading, and `variant="label"` for a
+  legend that reads like a field label.
+- `FieldSeparator` draws a line between fields, with optional text in its middle.
+- `FieldError` renders its children, or the messages of an `errors` array, such as react-hook-form's field errors. It
+  drops repeated messages, lists two or more, and renders nothing when there are none.
+- A `FieldLabel` that wraps a `Field` turns it into a bordered card, tinted while the control inside is checked.
+- `data-disabled` on a `Field` greys its label and title.
+
+## Examples
+
+### Fieldset
+
+`FieldSet` and `FieldLegend` group the address fields under one heading, and `FieldSeparator` sets the checkbox apart.
+
+<ComponentPreview name="field-fieldset" />
+
+### Choice card
+
+A `FieldLabel` around a horizontal `Field` makes the whole card the switch's label, and tints it while the switch is on.
+
+<ComponentPreview name="field-choice-card" />
+
+### Several errors
+
+Given an `errors` array, `FieldError` lists each message once.
+
+<ComponentPreview name="field-errors" />
+
+## API
+
+Every part takes the props of the element it renders; `FieldLabel` takes the props of `Label`:
+[Field in the API tab](/api/field).
+
+## Accessibility
+
+- `Field` has the `group` role, and `FieldSet` renders a `fieldset` whose `legend` names it.
+- `FieldLabel` renders a `label`; point its `htmlFor` at the control's `id`.
+- Field does not wire the description or the error to the control. Pass their ids to the control's `aria-describedby`,
+  and mark an invalid control with `aria-invalid`, as the demos do.
+- `FieldError` has the `alert` role, so a new error is announced.
+
+## Related
+
+- [Form](/components/form/form), which wires labels, descriptions and errors to react-hook-form for you.
+- [Label](/components/form/label), for a single label outside a field layout.

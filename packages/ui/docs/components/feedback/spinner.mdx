@@ -1,0 +1,41 @@
+---
+title: Spinner
+description: A spinning indicator for work in progress.
+---
+
+<ComponentPreview name="spinner-demo" />
+
+## Usage
+
+<ComponentSource name="spinner-demo" region="usage" />
+
+## Features
+
+- Eight bars that fade in turn, 16px by default; `className` sets the size, such as `size-6`, and the colour, which
+  follows the text colour.
+- With children, it draws over them while `loading` is true and keeps their size, so a button does not change width.
+- `loading={false}` renders the children alone, or nothing when there are none.
+
+## Examples
+
+### In a button
+
+The spinner takes the place of the button's label while `loading` is true; the button keeps its width.
+
+<ComponentPreview name="spinner-children" />
+
+## API
+
+`Spinner` takes every `span` prop and `loading`: [Spinner in the API tab](/api/spinner).
+
+## Accessibility
+
+- With children, the children stay in the accessibility tree through a visually hidden copy, so the button above is
+  still read as Save changes.
+- Alone, the spinner has no role and no text, so a screen reader passes over it. Say what is loading in text next to it,
+  or set `aria-busy` on the region that is loading.
+
+## Related
+
+- [Progress](/components/feedback/progress), when you know how far the work has come.
+- [Skeleton](/components/feedback/skeleton), to hold the layout of content that is loading.

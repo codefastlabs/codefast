@@ -1,0 +1,42 @@
+---
+title: Scroll area
+description: A scrolling region with styled scrollbars.
+---
+
+<ComponentPreview name="scroll-area-demo" />
+
+## Anatomy
+
+- `ScrollArea`
+  - `ScrollAreaScrollbar`, with an `orientation`
+
+You write `ScrollArea` around the content and give it a height or a width. It renders the viewport, a vertical and a
+horizontal scrollbar and the corner between them; `ScrollAreaScrollbar` is exported for building your own.
+
+## Usage
+
+<ComponentSource name="scroll-area-demo" region="usage" />
+
+## Features
+
+- The content scrolls natively, with the browser's scrollbars hidden and thin rounded ones drawn over it.
+- A scrollbar appears only when its direction overflows. With the Radix default `type="hover"`, it shows while the
+  pointer is over the area and hides 600ms after it leaves.
+- `type="always"`, `"scroll"` or `"auto"` change when the scrollbars show; `dir` sets which side the vertical one is on.
+
+## Examples
+
+### Horizontal
+
+A row wider than the area scrolls sideways; give the content `w-max` so it does not wrap.
+
+<ComponentPreview name="scroll-area-horizontal" />
+
+## API
+
+`ScrollArea` passes the rest of its props to the Radix scroll area primitive under it. Its props are on its API page,
+generated from the package's declarations: [Scroll area in the API tab](/api/scroll-area).
+
+## Related
+
+- [Resizable](/components/layout/resizable), to let the user size the panels that scroll.

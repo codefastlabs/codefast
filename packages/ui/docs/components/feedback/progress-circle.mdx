@@ -1,0 +1,55 @@
+---
+title: Progress circle
+description: A ring that shows how far a task has come.
+---
+
+<ComponentPreview name="progress-circle-demo" />
+
+## Usage
+
+<ComponentSource name="progress-circle-demo" region="usage" />
+
+## Features
+
+- Five sizes, from `sm` at 32px to `2xl` at 128px, `md` at 48px by default; `sizeInPixels` sets any other size.
+- Three stroke weights through `thickness`, `thin`, `regular` and `thick`, each in proportion to the size; `strokeWidth`
+  sets an exact width.
+- Two variants, `default` and `destructive`, which colour the ring and its track.
+- `showValue` prints `value` with a percent sign in the centre, which reads right while `max` is `100`. `renderLabel`
+  prints anything else.
+- The ring eases to a new `value` over `animationDuration` milliseconds, `1000` by default. With `animated`, on by
+  default, the printed value counts along with it; with `animated={false}` it jumps.
+- `thresholds` recolours the ring and track by value: each entry has a `value`, a `color` and a `background`, and the
+  first entry whose `value` is at or above the current value applies.
+- `classNames` styles each part: `root`, `svg`, `track`, `indicator` and `label`.
+
+## Examples
+
+### Sizes
+
+The five size presets with the value shown.
+
+<ComponentPreview name="progress-circle-sizes" />
+
+### Thickness, variant and a custom label
+
+`thin` and `thick` strokes, then a `destructive` ring whose `renderLabel` prints gigabytes against a `max` of 50.
+
+<ComponentPreview name="progress-circle-variants" />
+
+## API
+
+`ProgressCircle` takes the variant props, the label and animation props, and `min`, `max`, `value`, `startAngle`,
+`thresholds` and `formatValue`: [Progress circle in the API tab](/api/progress-circle).
+
+## Accessibility
+
+- The ring's `svg` is a progressbar named Progress, with its minimum, maximum and current value. A screen reader reads
+  the value as a rounded percentage, or as the text `formatValue` returns.
+- `value={null}` leaves out the current value, for work whose progress is unknown.
+- The progressbar's name is fixed; describe what is loading in text next to the ring.
+
+## Related
+
+- [Progress](/components/feedback/progress), the same measure as a bar.
+- [Spinner](/components/feedback/spinner), when there is no measure of how far the work has come.

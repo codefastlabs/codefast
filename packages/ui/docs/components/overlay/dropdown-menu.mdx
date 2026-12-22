@@ -1,0 +1,84 @@
+---
+title: Dropdown menu
+description: A menu opened from a button.
+---
+
+<ComponentPreview name="dropdown-menu-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, below the trigger.
+
+- `DropdownMenu`
+  - `DropdownMenuTrigger`
+  - `DropdownMenuContent`
+    - `DropdownMenuLabel`
+    - `DropdownMenuGroup`
+      - `DropdownMenuItem`, with a `variant`
+        - `DropdownMenuShortcut`
+    - `DropdownMenuCheckboxItem`
+    - `DropdownMenuRadioGroup`
+      - `DropdownMenuRadioItem`
+    - `DropdownMenuSub`
+      - `DropdownMenuSubTrigger`
+      - `DropdownMenuSubContent`
+    - `DropdownMenuSeparator`
+    - `DropdownMenuArrow`
+
+You write `DropdownMenu`, a `DropdownMenuTrigger` around a button, `DropdownMenuContent` and its items. The other parts
+are for checkable items, labelled sections and submenus.
+
+## Usage
+
+<ComponentSource name="dropdown-menu-demo" region="usage" />
+
+## Features
+
+- The content opens 4px below the trigger, aligned to its start, and is as wide as the trigger with an 8rem minimum. Set
+  a width with `className` for a narrow trigger.
+- `variant="destructive"` draws an item in the destructive colour.
+- `DropdownMenuCheckboxItem` and `DropdownMenuRadioItem` show a check at the item's end when they are on.
+- `DropdownMenuSubTrigger` shows a chevron that points to where the submenu opens, flipped under right to left.
+- `inset` on an item, label or sub trigger indents it to line up with items that have an icon.
+
+## Examples
+
+### Checkboxes and radios
+
+Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioGroup` share one.
+
+<ComponentPreview name="dropdown-menu-checkbox-radio" />
+
+### Submenu
+
+`DropdownMenuSub` nests a menu; its trigger opens it on hover, on Enter or with the arrow key towards it.
+
+<ComponentPreview name="dropdown-menu-submenu" />
+
+## API
+
+Each part passes the rest of its props to the Radix dropdown menu primitive under it. Every part's props are on its API
+page, generated from the package's declarations: [Dropdown menu in the API tab](/api/dropdown-menu).
+
+## Accessibility
+
+| Key          | Action                                                                       |
+| ------------ | ---------------------------------------------------------------------------- |
+| Space, Enter | On the trigger, opens the menu. On an item, selects it or opens its submenu. |
+| Down         | On the trigger, opens the menu. In the menu, moves to the next item.         |
+| Up           | Moves to the previous item.                                                  |
+| Home, End    | Moves to the first or last item.                                             |
+| Right        | Opens the focused submenu. Left under right to left.                         |
+| Left         | Closes a submenu and returns to its trigger. Right under right to left.      |
+| Escape       | Closes the menu and returns focus to the trigger.                            |
+| Typing       | Moves to the first item whose text starts with what was typed.               |
+
+- The trigger announces that it opens a menu and whether it is expanded.
+- The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
+- `DropdownMenuShortcut` is text only; bind the keys yourself.
+
+## Related
+
+- [Context menu](/components/overlay/context-menu), the same menu opened by right-click.
+- [Select](/components/form/select), to pick a value rather than run an action.
+- [Command](/components/overlay/command), for a long list the user searches.

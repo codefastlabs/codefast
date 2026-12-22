@@ -1,0 +1,48 @@
+---
+title: Input
+description: A text input.
+---
+
+<ComponentPreview name="input-demo" />
+
+## Usage
+
+<ComponentSource name="input-demo" region="usage" />
+
+## Features
+
+- A styled native `input`: every attribute and `type` works as in HTML, and it is controlled or uncontrolled the same
+  way.
+- `type="file"` styles the browser's file button to match.
+- `aria-invalid` draws the input in the destructive colour; `disabled` greys it and blocks the pointer.
+- The text is 16px on small screens, which keeps phones from zooming in on focus, and 14px from the `md` breakpoint up.
+- It fills the width of its container.
+
+## Examples
+
+### File
+
+`type="file"` with `accept` limits the picker to the listed file types.
+
+<ComponentPreview name="input-file" />
+
+### Invalid and disabled
+
+`aria-invalid` with `aria-describedby` pointing at a `FieldError` marks the field and says why; `disabled` turns it off.
+
+<ComponentPreview name="input-states" />
+
+## API
+
+`Input` takes every prop of an `input` element: [Input in the API tab](/api/input).
+
+## Accessibility
+
+- Name the input with a `Label` whose `htmlFor` is its `id`; a placeholder is not a label.
+- Pick the `type` and `autoComplete` that match the data, so phones show the right keyboard and browsers can fill it.
+
+## Related
+
+- [Input group](/components/form/input-group), for an input with an icon, text or a button inside its border.
+- [Textarea](/components/form/textarea), for text that runs over several lines.
+- [Input number](/components/form/input-number), for a number with step buttons and bounds.

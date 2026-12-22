@@ -1,0 +1,60 @@
+---
+title: Checkbox
+description: A checkbox with a checked, unchecked and indeterminate state.
+---
+
+<ComponentPreview name="checkbox-demo" />
+
+## Usage
+
+<ComponentSource name="checkbox-demo" region="usage" />
+
+## Features
+
+- Three states: `checked={true}`, `false` or `"indeterminate"`, which draws a dash instead of the check.
+- Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.
+- Inside a form, it submits its `name` and `value` like a native checkbox, and a form reset restores its default.
+- `aria-invalid` draws it in the destructive colour.
+- The hit area reaches past the 16px box, so it is easier to tap.
+- In a horizontal `Field` beside a `FieldContent`, it lines up with the label's first line.
+
+## Examples
+
+### Indeterminate
+
+A parent checkbox shows `indeterminate` while only some of its children are checked; checking it checks them all.
+
+<ComponentPreview name="checkbox-indeterminate" />
+
+### With a description
+
+`Field`, `FieldContent` and `FieldDescription` lay out a label and a line of help beside the box. `disabled` greys the
+box, and `data-disabled` on the `Field` greys its label.
+
+<ComponentPreview name="checkbox-description" />
+
+### Invalid
+
+`aria-invalid` marks the box, and `aria-describedby` points it at the `FieldError`, which is announced as an alert.
+
+<ComponentPreview name="checkbox-invalid" />
+
+## API
+
+`Checkbox` passes its props to the Radix checkbox root: [Checkbox in the API tab](/api/checkbox).
+
+## Accessibility
+
+| Key   | Action                                   |
+| ----- | ---------------------------------------- |
+| Space | Toggles the checkbox.                    |
+| Enter | Does nothing, as with a native checkbox. |
+
+- The box is a `button` with the `checkbox` role; `aria-checked` is `true`, `false` or `mixed`.
+- Give it a name with a `Label` whose `htmlFor` is the checkbox's `id`, or with `aria-label`.
+
+## Related
+
+- [Checkbox group](/components/form/checkbox-group), for several checkboxes that share one value array.
+- [Checkbox cards](/components/form/checkbox-cards), for options that need a title and a description each.
+- [Switch](/components/form/switch), for a setting that takes effect at once.

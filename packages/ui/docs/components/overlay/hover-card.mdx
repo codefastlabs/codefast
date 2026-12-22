@@ -1,0 +1,46 @@
+---
+title: Hover card
+description: A preview card shown when a link is hovered or focused.
+---
+
+<ComponentPreview name="hover-card-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
+
+- `HoverCard`
+  - `HoverCardTrigger`
+  - `HoverCardContent`
+    - `HoverCardArrow`
+
+You write `HoverCard`, a `HoverCardTrigger`, which renders a link, and `HoverCardContent`. Add `HoverCardArrow` inside
+the content to point it at the trigger.
+
+## Usage
+
+<ComponentSource name="hover-card-demo" region="usage" />
+
+## Features
+
+- Opens 700ms after the pointer rests on the trigger and closes 300ms after it leaves; `openDelay` and `closeDelay` on
+  `HoverCard` change both.
+- Keyboard focus on the trigger opens it too. Touch does not.
+- The content is 16rem wide, 4px from the trigger and centred on it, and moves to the other side when it runs out of
+  room.
+
+## API
+
+Each part passes the rest of its props to the Radix hover card primitive under it. Every part's props are on its API
+page, generated from the package's declarations: [Hover card in the API tab](/api/hover-card).
+
+## Accessibility
+
+- The trigger is a link, and nothing on it points to the card: the card is a preview for sighted users. Keep everything
+  it shows reachable from the page the link opens.
+- The card stays open while the pointer is over it, so its own links can be clicked.
+
+## Related
+
+- [Tooltip](/components/overlay/tooltip), for a short text label on hover or focus.
+- [Popover](/components/overlay/popover), for content that opens on a click and holds controls.

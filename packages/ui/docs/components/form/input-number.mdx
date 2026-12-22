@@ -1,0 +1,81 @@
+---
+title: Input number
+description: A number input with step buttons, bounds and formatting.
+---
+
+<ComponentPreview name="input-number-demo" />
+
+## Anatomy
+
+- `InputNumber`, with the value, bounds, `step` and format
+  - `InputNumberField`
+  - `InputNumberStepper`
+
+or, with the buttons on both sides:
+
+- `InputNumber`
+  - `InputNumberDecrement`
+  - `InputNumberField`
+  - `InputNumberIncrement`
+
+You write `InputNumber` and `InputNumberField`, then either `InputNumberStepper`, a column of up and down buttons after
+the field, or `InputNumberDecrement` and `InputNumberIncrement` on each side of it. Put the `id` on `InputNumber`; it
+passes it to the field.
+
+## Usage
+
+<ComponentSource name="input-number-demo" region="usage" />
+
+## Features
+
+- Controlled with `value` and `onChange`, which receives a number or `undefined`, or uncontrolled with `defaultValue`.
+- `min` and `max` clamp what is typed and stepped, and the button that would step past a bound is disabled.
+- `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, rounded to the step's decimals.
+- `formatOptions` and `locale` format the value with `Intl.NumberFormat` when the field loses focus or on Enter, as a
+  currency, a percentage or a plain number. Typed text is read back with that locale's separators.
+- Only digits, one decimal separator, a leading minus sign and `%` can be typed.
+- Holding a step button repeats the step until you let go or the bound is reached.
+- A form reset puts the field back to `defaultValue`.
+- `aria-invalid` on the field draws the whole control in the destructive colour.
+
+## Examples
+
+### Buttons on both sides
+
+`InputNumberDecrement` and `InputNumberIncrement` put a minus and a plus on each side of the field. `decrementLabel` and
+`incrementLabel` name them.
+
+<ComponentPreview name="input-number-split" />
+
+### Currency and percent
+
+`formatOptions` is passed to `Intl.NumberFormat`. With `style: "percent"` the value is a fraction, so `0.15` shows as
+15%, and a typed 20 means `0.2`.
+
+<ComponentPreview name="input-number-format" />
+
+## API
+
+`InputNumber` holds the numeric props; `InputNumberField` takes the props of an `input` except the ones `InputNumber`
+owns: [Input number in the API tab](/api/input-number).
+
+## Accessibility
+
+| Key              | Action                                                            |
+| ---------------- | ----------------------------------------------------------------- |
+| Up, Down         | In the field, steps the value up or down.                         |
+| PageUp, PageDown | In the field, jumps to `max` or `min`, or steps once without one. |
+| Enter            | In the field, formats what was typed and commits the value.       |
+| Space, Enter     | On a step button, steps the value once.                           |
+
+- The field has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as
+  `aria-valuetext`.
+- The step buttons are named `Increment` and `Decrement` unless you pass `incrementLabel` and `decrementLabel`, and they
+  point at the field with `aria-controls`.
+- The mouse wheel changes the value only while the field has focus.
+- Pass `locale`, as the demos do, so the server and the browser format the value the same way.
+
+## Related
+
+- [Input](/components/form/input), for a number typed without steps or formatting.
+- [Slider](/components/form/slider), for a value picked by dragging along a range.

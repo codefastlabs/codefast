@@ -1,0 +1,49 @@
+---
+title: Textarea
+description: A multi-line text input that grows with its content.
+---
+
+<ComponentPreview name="textarea-demo" />
+
+## Usage
+
+<ComponentSource name="textarea-demo" region="usage" />
+
+## Features
+
+- Grows with its content through `field-sizing: content`, from a minimum height of 64px. In a browser without that
+  property it keeps its height and scrolls.
+- 16px text below the `md` breakpoint and 14px from it up.
+- With `disabled` it fades and takes a muted background; with `aria-invalid` its border and ring turn the destructive
+  colour.
+- Every `textarea` prop passes through, including `rows`, `maxLength` and `name`.
+
+## Examples
+
+### With a label and description
+
+In a `Field`, `FieldLabel` names the textarea through `htmlFor`, and `aria-describedby` points it at the
+`FieldDescription`.
+
+<ComponentPreview name="textarea-field" />
+
+### Invalid and disabled
+
+`aria-invalid` with `aria-describedby` marks the textarea wrong and points it at the `FieldError`; `disabled` turns it
+off.
+
+<ComponentPreview name="textarea-states" />
+
+## API
+
+`Textarea` takes every `textarea` prop: [Textarea in the API tab](/api/textarea).
+
+## Accessibility
+
+A placeholder is not a label: name the textarea with a `label` through `htmlFor`, or with `aria-label` when there is no
+visible label.
+
+## Related
+
+- [Input](/components/form/input), for a single line of text.
+- [Field](/components/form/field), for a label, description and error message around the textarea.

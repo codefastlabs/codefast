@@ -4,18 +4,27 @@ import { Kbd } from "@codefast/ui/kbd";
 import { cn } from "@codefast/ui/lib/utils";
 import type { ApiPageSummary } from "@internal/docs-api/model";
 import { Link } from "@tanstack/react-router";
+import { Hydrate } from "@tanstack/react-start";
+import { visible } from "@tanstack/react-start/hydration";
 import { CheckIcon, ChevronDownIcon, FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useId, useRef, useState } from "react";
+import { Suspense, use, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { API_PATH } from "#api-loader";
 import { CAPTION_CODE_CLASS } from "#code-styles";
 import { setCommandPaletteOpen } from "#command-palette-store";
-import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
+import {
+  categoryId,
+  COMPONENTS_PATH,
+  componentCategories,
+  componentCount,
+  componentDemo,
+  componentPageUrl,
+} from "#component-catalog";
 import { PageMain } from "#components/page-main";
 import { useSearchShortcut } from "#components/search-trigger";
+import { demoModule } from "#page-loader";
 import { searchLabel } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -79,6 +88,29 @@ export function galleryCategory(id: string): GalleryCategory | undefined {
 }
 
 /**
+ * The entries a gallery page shows before "Show all": the first {@link GALLERY_FIRST_CARDS} of its category, A to Z.
+ */
+function firstEntries(category: string | undefined): Array<GalleryEntry> {
+  if (apiIndex === null) {
+    return [];
+  }
+
+  const { categories, entries } = galleryModel(apiIndex.categories);
+  const current = categories.find((candidate) => candidate.url === `${COMPONENTS_PATH}/${category ?? ""}`);
+  const shown = current === undefined ? entries : entries.filter((entry) => entry.category === current.name);
+
+  return shown.slice(0, GALLERY_FIRST_CARDS);
+}
+
+/**
+ * A gallery route's loader body: loads the demos of the cards the page shows first, so their thumbnails prerender with
+ * no pending boundary; the rest load when "Show all" or a filter reveals them.
+ */
+export async function loadGalleryDemos(category?: string): Promise<void> {
+  await Promise.all(firstEntries(category).map((entry) => demoModule(componentDemo(entry.slug))));
+}
+
+/**
  * Whether an entry matches the filter: its title, its description or one of its exports, case ignored.
  */
 export function matchesEntry(entry: GalleryEntry, query: string): boolean {
@@ -97,15 +129,11 @@ function CategoryLink({
 }: {
   readonly category: GalleryCategory;
   readonly className: string;
-  readonly current: boolean;
+  /** `page` on the category's own gallery page; `true` on a page inside the category, such as a component's. */
+  readonly current: "page" | "true" | undefined;
 }): JSX.Element {
   return (
-    <Link
-      activeOptions={{ exact: true }}
-      aria-current={current ? "page" : undefined}
-      className={className}
-      to={category.url}
-    >
+    <Link activeOptions={{ exact: true }} aria-current={current} className={className} to={category.url}>
       <span className="flex-1">{category.name}</span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
@@ -116,20 +144,27 @@ function CategoryLink({
 /**
  * The category rail beside the gallery from 768px, and below it a disclosure that opens the same links as a list.
  */
-function CategoryNav({
+export function CategoryNav({
   categories,
   current,
+  rail = false,
 }: {
   readonly categories: ReadonlyArray<GalleryCategory>;
   readonly current: GalleryCategory;
+  /** Draws the rail alone, as a component page does: below 768px its breadcrumb bar says where the reader is. */
+  readonly rail?: boolean | undefined;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const listId = useId();
+  // On a page inside the category the link is not the page itself, so it marks the category as the current one.
+  const currentValue = rail ? "true" : "page";
 
   return (
     <>
-      <div className="relative flex items-center gap-2 border-b border-border px-4 py-2 md:hidden">
+      <div
+        className={cn("relative flex items-center gap-2 border-b border-border px-4 py-2 md:hidden", rail && "hidden")}
+      >
         <span className="text-sm font-medium" id={labelId}>
           Category
         </span>
@@ -155,8 +190,8 @@ function CategoryNav({
             {categories.map((category) => (
               <CategoryLink
                 category={category}
-                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
-                current={category.name === current.name}
+                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium aria-[current=true]:font-medium"
+                current={category.name === current.name ? currentValue : undefined}
                 key={category.name}
               />
             ))}
@@ -171,8 +206,8 @@ function CategoryNav({
           {categories.map((category) => (
             <CategoryLink
               category={category}
-              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
-              current={category.name === current.name}
+              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=true]:bg-sidebar-accent aria-[current=true]:font-medium"
+              current={category.name === current.name ? currentValue : undefined}
               key={category.name}
             />
           ))}
@@ -183,38 +218,105 @@ function CategoryNav({
 }
 
 /**
- * A component's card: a thumbnail, its name and its one-line description, opening its reference.
- *
- * @remarks
- * The thumbnail is a placeholder that names the import path until each component has a demo of its own, and the card
- * opens the component's API page until it has a page of its own.
+ * The most a thumbnail scales its demo: a little under its size, so a demo that fits keeps some room around it.
  */
-function ComponentCard({
-  entry,
-  packageName,
-}: {
-  readonly entry: GalleryEntry;
-  readonly packageName: string;
-}): JSX.Element {
-  const url: string = `${API_PATH}/${entry.slug}`;
+const THUMBNAIL_SCALE = 0.9;
+
+/**
+ * The scale that fits a demo of `content` size into a thumbnail of `room` size, never above {@link THUMBNAIL_SCALE}.
+ */
+export function thumbnailScale(
+  content: { readonly height: number; readonly width: number },
+  room: { readonly height: number; readonly width: number },
+): number {
+  if (content.width === 0 || content.height === 0) {
+    return THUMBNAIL_SCALE;
+  }
+
+  return Math.min(THUMBNAIL_SCALE, room.width / content.width, room.height / content.height);
+}
+
+function Thumbnail({ slug }: { readonly slug: string }): JSX.Element {
+  const { default: Demo } = use(demoModule(componentDemo(slug)));
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The demo lays out in a 352px column, as on a narrow page, then scales down until the whole of it fits the thumbnail;
+  // it measures again whenever it resizes.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const room = element?.closest<HTMLElement>("[data-demo]");
+
+    if (!element || !room) {
+      return;
+    }
+
+    const fit = (): void => {
+      const children = [...element.children].filter((child) => child instanceof HTMLElement);
+      const content = {
+        height: element.offsetHeight,
+        width: Math.max(element.offsetWidth, ...children.map((child) => child.offsetWidth)),
+      };
+      const box = room.getBoundingClientRect();
+      const style = getComputedStyle(room);
+      const scale = thumbnailScale(content, {
+        height: box.height - Number.parseFloat(style.paddingBlockStart) - Number.parseFloat(style.paddingBlockEnd),
+        width: box.width - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd),
+      });
+
+      element.style.setProperty("--thumbnail-scale", String(scale));
+    };
+    const observer = new ResizeObserver(fit);
+
+    fit();
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   return (
-    <li className="flex">
-      <Link
-        className="flex w-full flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
-        to={url}
+    <div
+      className="pointer-events-none flex w-88 shrink-0 origin-center scale-(--thumbnail-scale) justify-center select-none [--thumbnail-scale:0.9]"
+      ref={ref}
+    >
+      <Demo />
+    </div>
+  );
+}
+
+/**
+ * A component's card: its demo as the thumbnail, its name and its one-line description, opening its page.
+ *
+ * @remarks
+ * The thumbnail is the demo the page previews first, drawn inert and hidden from assistive technology: the link names
+ * the card. It sits beside the link, not in it, since a demo may hold links and buttons of its own; the link's overlay
+ * makes the whole card its target. It hydrates once it scrolls into view, as a preview does.
+ */
+function ComponentCard({ entry }: { readonly entry: GalleryEntry }): JSX.Element {
+  const url: string = componentPageUrl(entry.category, entry.slug);
+
+  return (
+    <li className="relative flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring has-[a:hover]:shadow-md has-[a:hover]:ring-foreground/20">
+      <div
+        aria-hidden
+        className="flex h-[200px] items-center justify-center overflow-hidden border-b border-border bg-muted/50 p-6 *:flex *:w-full *:justify-center"
+        data-demo={componentDemo(entry.slug)}
+        inert
       >
-        <span
-          aria-hidden
-          className="flex h-[200px] items-center justify-center border-b border-border bg-muted/50 px-4 font-mono text-xs text-muted-foreground"
-        >
-          {packageName}/{entry.slug}
-        </span>
-        <span className="flex flex-col gap-1 p-3">
-          <span className="text-sm font-medium">{entry.title}</span>
-          <span className="text-sm text-muted-foreground">{entry.description}</span>
-        </span>
-      </Link>
+        <Suspense fallback={null}>
+          {/* `split={false}`: the loader or the card's reveal already started the demo's chunk. */}
+          <Hydrate split={false} when={visible()}>
+            <Thumbnail slug={entry.slug} />
+          </Hydrate>
+        </Suspense>
+      </div>
+      <div className="flex flex-col gap-1 p-3">
+        <Link className="text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']" to={url}>
+          {entry.title}
+        </Link>
+        <span className="text-sm text-muted-foreground">{entry.description}</span>
+      </div>
     </li>
   );
 }
@@ -341,7 +443,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
               className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 p-0"
             >
               {shown.map((entry) => (
-                <ComponentCard entry={entry} key={entry.slug} packageName={apiIndex?.packageName ?? ""} />
+                <ComponentCard entry={entry} key={entry.slug} />
               ))}
             </ul>
             {shown.length < matches.length ? (
@@ -360,7 +462,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
                     flushSync(() => {
                       setShowAll(true);
                     });
-                    listRef.current?.querySelectorAll("a")[first]?.focus();
+                    listRef.current?.querySelectorAll<HTMLElement>(":scope > li > div > a")[first]?.focus();
                   }}
                 >
                   Show all {matches.length}

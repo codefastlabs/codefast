@@ -1,0 +1,71 @@
+---
+title: Input group
+description: An input with addons, buttons or text before and after it.
+---
+
+<ComponentPreview name="input-group-demo" />
+
+## Anatomy
+
+- `InputGroup`
+  - `InputGroupAddon`, with an `align`
+    - an icon, `InputGroupText` or `InputGroupButton`
+  - `InputGroupInput` or `InputGroupTextarea`
+
+You write `InputGroup`, one control, and an `InputGroupAddon` for each side that holds something. The addons can come
+before or after the control in the markup; `align` decides where they show.
+
+## Usage
+
+<ComponentSource name="input-group-demo" region="usage" />
+
+## Features
+
+- `align` places an addon: `inline-start`, the default, and `inline-end` beside the control, `block-start` and
+  `block-end` above and below it, which suits a textarea.
+- The group draws one border and one focus ring around the control and its addons, and turns the destructive colour when
+  the control has `aria-invalid`.
+- A click on an addon, outside a button in it, moves focus to the control.
+- `InputGroupButton` is a `Button` sized for the addon, `xs` by default, with `icon-xs`, `sm` and `icon-sm`, in the
+  `ghost` variant unless you pass another, and with `type="button"`.
+- `InputGroupInput` and `InputGroupTextarea` are `Input` and `Textarea` without their own border, background or ring.
+- A disabled control gives the whole group the disabled background.
+
+## Examples
+
+### Buttons
+
+`InputGroupButton` with `size="icon-xs"` fits an icon at either end; with a label it reads as an action on the value.
+
+<ComponentPreview name="input-group-button" />
+
+### Textarea
+
+With a `block-end` addon the group grows to the textarea's height and puts the addon in a toolbar under it.
+
+<ComponentPreview name="input-group-textarea" />
+
+### Prefix and suffix text
+
+`InputGroupText` holds a unit or a currency sign on either side of the value.
+
+<ComponentPreview name="input-group-price" />
+
+## API
+
+`InputGroup`, `InputGroupAddon` and `InputGroupText` take the props of the element they render; `InputGroupButton`,
+`InputGroupInput` and `InputGroupTextarea` the props of `Button`, `Input` and `Textarea`:
+[Input group in the API tab](/api/input-group).
+
+## Accessibility
+
+- `InputGroup` has the `group` role. The addons' text is not part of the control's name, so name the control with a
+  `Label` or `aria-label`, as the demos do.
+- Give an `InputGroupButton` that shows only an icon an `aria-label`.
+
+## Related
+
+- [Input](/components/form/input), for a text input with nothing around it.
+- [Input search](/components/form/input-search) and [Input password](/components/form/input-password), two input groups
+  built for one job.
+- [Button group](/components/form/button-group), for a separate button joined to an input.

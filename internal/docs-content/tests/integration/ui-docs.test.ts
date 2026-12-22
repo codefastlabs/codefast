@@ -20,6 +20,17 @@ const demosDir = `${docsDir}/demos`;
 // What the ui site computes from docs/api.json and src/css/themes/; the values only need to be filled in.
 const facts = { components: "68", palettes: "22" };
 
+const outline = JSON.parse(readFileSync(`${docsDir}/api.json`, "utf8")) as {
+  categories: Array<{ pages: Array<{ slug: string }>; title: string }>;
+};
+const componentCategories = outline.categories.filter((category) => category.title !== "Building blocks");
+const generatedUrls = [
+  "/api",
+  ...outline.categories.flatMap((category) => category.pages.map((page) => `/api/${page.slug}`)),
+  "/components",
+  ...componentCategories.map((category) => `/components/${category.title.toLowerCase()}`),
+];
+
 describe("packages/ui/docs", () => {
   const collection = collectDocs({ docsDir, facts });
 
@@ -32,32 +43,27 @@ describe("packages/ui/docs", () => {
     expect(() => collectDocs({ docsDir })).toThrow(/No fact "components"/);
   });
 
-  it("builds the nav tree from meta.json, home page first", () => {
-    expect(collection.pages.map((page) => page.url)).toEqual(["/", "/guides/how-to/confirm-a-destructive-action"]);
-    expect(collection.tree).toEqual([
-      {
-        children: [
-          {
-            children: [
-              {
-                title: "Confirm a destructive action",
-                type: "page",
-                url: "/guides/how-to/confirm-a-destructive-action",
-              },
-            ],
-            name: "how-to",
-            title: "How-to guides",
-            type: "folder",
-            url: undefined,
-          },
-        ],
-        name: "guides",
-        title: "Guides",
-        type: "folder",
-        url: undefined,
-      },
+  it("builds the nav tree from meta.json, home page first, then the guides and the components", () => {
+    const urls = collection.pages.map((page) => page.url);
+    const components = componentCategories;
+
+    expect(urls.slice(0, 3)).toEqual(["/", "/guides", "/guides/how-to/confirm-a-destructive-action"]);
+    expect(urls.slice(3)).toEqual(
+      components.flatMap((category) =>
+        category.pages.map((page) => `/components/${category.title.toLowerCase()}/${page.slug}`),
+      ),
+    );
+    expect(collection.tree.map((node) => (node.type === "folder" ? [node.name, node.url] : node.url))).toEqual([
+      ["guides", "/guides"],
+      ["components", undefined],
     ]);
-    expect([...collection.demoNames].toSorted()).toEqual(["confirm-delete-demo", "specimen"]);
+    expect([...collection.demoNames]).toEqual(
+      expect.arrayContaining([
+        "confirm-delete-demo",
+        "specimen",
+        ...components.flatMap((c) => c.pages.map((page) => `${page.slug}-demo`)),
+      ]),
+    );
   });
 
   it("passes the guard on every page", async () => {
@@ -70,8 +76,8 @@ describe("packages/ui/docs", () => {
         .use(remarkFacts, { facts })
         .use(remarkDocsGuard, {
           demoNames: collection.demoNames,
-          // The site serves the API overview and the component gallery from docs/api.json, beside these pages.
-          pageUrls: new Set([...collection.pages.map((page) => page.url), "/api", "/components"]),
+          // The site serves the API pages and the component gallery from docs/api.json, beside these pages.
+          pageUrls: new Set([...collection.pages.map((page) => page.url), ...generatedUrls]),
         });
       const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
 
@@ -93,7 +99,7 @@ describe("packages/ui/docs", () => {
   });
 
   it("serializes a page as plain GFM with each demo's source", () => {
-    const page = collection.pages[1];
+    const page = collection.pages.find((candidate) => candidate.slug.endsWith("confirm-a-destructive-action"));
     const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
 
     expect(markdown).toMatch(/^# Confirm a destructive action\n/);
@@ -115,6 +121,17 @@ describe("packages/ui/docs", () => {
     expect(markdown.replaceAll(/```[\s\S]*?```/g, "")).not.toMatch(/<[A-Z]\w+/);
   });
 
+  it("serializes a component page with its Usage region and its API link", () => {
+    const page = collection.pages.find((candidate) => candidate.url === "/components/form/select");
+    const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
+
+    expect(page?.section).toEqual(["Components", "Form"]);
+    expect(markdown).toMatch(/^# Select\n/);
+    expect(markdown).toContain("```tsx\nimport {\n  Select,");
+    expect(markdown).not.toContain("#region");
+    expect(markdown).toContain("[Select in the API tab](/api/select)");
+  });
+
   it("lists every page in llms.txt and the search metadata", () => {
     const llms = buildLlmsTxt({
       description: "UI components.",
@@ -125,7 +142,7 @@ describe("packages/ui/docs", () => {
 
     expect(llms).toContain(`(https://ui.codefastlabs.com${markdownPath("")})`);
     expect(llms).toContain("(https://ui.codefastlabs.com/guides/how-to/confirm-a-destructive-action.md)");
-    expect(buildSearchRecords(collection.pages)[1]).toMatchObject({
+    expect(buildSearchRecords(collection.pages)[2]).toMatchObject({
       section: "Guides / How-to guides",
       title: "Confirm a destructive action",
     });

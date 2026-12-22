@@ -1,0 +1,56 @@
+---
+title: Radio cards
+description: Radio buttons laid out as selectable cards.
+---
+
+<ComponentPreview name="radio-cards-demo" />
+
+## Anatomy
+
+- `RadioCards`
+  - `RadioCardsItem`, with a `value`
+
+`RadioCards` is the Radix radio group root and adds no styles, so you lay the cards out with `className`. Each
+`RadioCardsItem` renders a `Label` as the card, a radio button inside it, and its children next to the button.
+
+## Usage
+
+<ComponentSource name="radio-cards-demo" region="usage" />
+
+## Features
+
+- The whole card is the label, so a click anywhere on it checks its radio.
+- The checked card takes a tinted border and background, a radio focused from the keyboard colours its card's border,
+  and a disabled item fades its card.
+- Controlled or uncontrolled through `value` or `defaultValue`. With `name` the value submits with a form.
+- `className` on `RadioCardsItem` styles the radio button, not the card.
+
+## Examples
+
+### Grid with a disabled card
+
+A `grid` on `RadioCards` lays the cards out in columns. `disabled` on one item turns that card off, and
+`orientation="horizontal"` matches the arrow keys to a row.
+
+<ComponentPreview name="radio-cards-grid" />
+
+## API
+
+Both parts pass the rest of their props to the Radix radio group parts under them:
+[Radio cards in the API tab](/api/radio-cards).
+
+## Accessibility
+
+| Key        | Action                                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| Tab        | Moves focus to the checked radio, or the first one when none is checked.                  |
+| Space      | Checks the focused radio.                                                                 |
+| Arrow keys | Move focus to the next or previous radio and check it, wrapping at the ends of the group. |
+
+- The root is a radiogroup and each button a radio that announces whether it is checked.
+- The card's text names its radio, since the card is its label. Name the group with `aria-label` or `aria-labelledby`.
+
+## Related
+
+- [Radio group](/components/form/radio-group), the same control as a compact list.
+- [Checkbox cards](/components/form/checkbox-cards), for cards where several can be checked.

@@ -1,0 +1,72 @@
+---
+title: Item
+description: A row with media, a title, a description and actions.
+---
+
+<ComponentPreview name="item-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `ItemGroup`
+  - `Item`, with a `variant` and a `size`
+    - `ItemHeader`
+    - `ItemMedia`, with a `variant`
+    - `ItemContent`
+      - `ItemTitle`
+      - `ItemDescription`
+    - `ItemActions`
+    - `ItemFooter`
+  - `ItemSeparator`
+
+You write `Item` with an `ItemContent` and an `ItemTitle`, then add the parts the row needs. `ItemHeader` and
+`ItemFooter` take a full line above or below the rest; `ItemGroup` and `ItemSeparator` make a list of items.
+
+## Usage
+
+<ComponentSource name="item-demo" region="usage" />
+
+## Features
+
+- Three variants: `default` with no border, `outline` and `muted`.
+- Three sizes, `default`, `sm` and `xs`. `xs` tightens the padding and the gap between title and description, and
+  shrinks the description text.
+- `asChild` renders the item as its child, such as a link, which then highlights on hover and shows a focus outline.
+- `ItemMedia` with `variant="icon"` sizes an icon, and with `variant="image"` crops an image to a square that follows
+  the item's size. When there is a description, the media aligns with the title rather than the centre.
+- The title stays on one line and the description is cut to two, each ending with an ellipsis.
+- Two `ItemContent` parts in a row: the first fills the space and the second keeps its own width.
+
+## Examples
+
+### Variants
+
+`variant` sets the border and background of the row.
+
+<ComponentPreview name="item-variants" />
+
+### List of people
+
+`ItemGroup` is a list, with `ItemSeparator` between its items. Each item takes `role="listitem"` so the list reads as
+one.
+
+<ComponentPreview name="item-group" />
+
+## API
+
+Every part takes the props of the element it renders; `Item` and `ItemMedia` also take the options above, and
+`ItemSeparator` the props of `Separator`: [Item in the API tab](/api/item).
+
+## Accessibility
+
+- `ItemGroup` has `role="list"`, but `Item` sets no role. Give each item in a group `role="listitem"`, as the group demo
+  does.
+- With `asChild` and a link, the whole row is one link, and its text is the link's name. Do not put other buttons or
+  links inside it.
+
+## Related
+
+- [Card](/components/layout/card), for a block of content with its own header and footer.
+- [Attachment](/components/display/attachment), for a row that stands for a file.
+- [Table](/components/display/table), for rows that line up in columns.

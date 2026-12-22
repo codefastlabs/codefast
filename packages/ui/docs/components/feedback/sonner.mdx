@@ -1,0 +1,63 @@
+---
+title: Sonner
+description: The toast region, on Sonner.
+---
+
+<ComponentPreview name="sonner-demo" />
+
+## Anatomy
+
+- `Toaster`, the region the toasts render in
+- `toast`, the function that shows one
+- `useSonner`, a hook that reads the toasts on screen
+
+All three come from `@codefast/ui/sonner`; `toast` and `useSonner` are Sonner's own.
+
+## Usage
+
+<ComponentSource name="sonner-demo" region="usage" />
+
+<Callout type="note" title="Mount one Toaster in the app">
+  An app renders `Toaster` once, near the root, and calls `toast` from anywhere. Each demo on this page mounts its own
+  so that it runs alone; the second one takes an `id` and its toasts a matching `toasterId`, so no toast shows twice.
+</Callout>
+
+## Features
+
+- `Toaster` passes every prop to Sonner's, and sets the defaults: popover colours and border, the theme radius, rounded
+  toasts and lucide icons for the success, info, warning, error and loading types.
+- It follows the light or dark colour scheme of the enclosing `AppearanceProvider` from `@codefast/theme`, and needs one
+  above it.
+- `toast` shows a plain toast; `toast.success`, `toast.info`, `toast.warning`, `toast.error` and `toast.loading` add the
+  type's icon, and `toast.promise` moves one toast from loading to success or error as a promise settles.
+- A toast takes a `description` and an `action` button.
+
+## Examples
+
+### Types and promises
+
+One button per toast type, and one whose toast follows a two-second promise.
+
+<ComponentPreview name="sonner-types" />
+
+## API
+
+`Toaster` takes every prop of Sonner's `Toaster`, such as `position`, `richColors` and `closeButton`:
+[Sonner in the API tab](/api/sonner).
+
+## Accessibility
+
+| Key       | Action                                           |
+| --------- | ------------------------------------------------ |
+| Alt and T | Moves focus to the toasts and expands the stack. |
+| Escape    | With focus on the toasts, collapses the stack.   |
+
+- The region is a polite live region named Notifications with its shortcut, so a screen reader reads a new toast when it
+  finishes speaking.
+- A toast closes on its own after a few seconds; keep anything the reader must act on out of a toast, or give it an
+  action.
+
+## Related
+
+- [Alert](/components/feedback/alert), for a message that stays on the page.
+- [Alert dialog](/components/overlay/alert-dialog), when the reader must answer before going on.

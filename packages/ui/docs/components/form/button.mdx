@@ -1,0 +1,61 @@
+---
+title: Button
+description:
+  A button in six variants and eight sizes, four for a label and four for an icon alone, or any element through asChild.
+---
+
+<ComponentPreview name="button-demo" />
+
+## Usage
+
+<ComponentSource name="button-demo" region="usage" />
+
+## Features
+
+- Six variants: `default`, `secondary`, `outline`, `ghost`, `destructive` and `link`.
+- Four sizes for a label, `xs`, `sm`, `default` and `lg`, and four square ones for an icon alone, `icon-xs`, `icon-sm`,
+  `icon` and `icon-lg`.
+- `type` defaults to `button`, so a button inside a form submits it only when you pass `type="submit"`.
+- `asChild` renders the child element, such as a link, with the button's classes and props.
+- An icon marked `data-icon="inline-start"` or `data-icon="inline-end"` gets tighter padding on its side. Icons without
+  a size class are sized to match the button.
+- `data-variant` and `data-size` reflect the props passed, so surrounding styles can target them.
+- `aria-invalid` draws the button in the destructive colour.
+
+## Examples
+
+### Variants
+
+`default` for the main action of a view, `secondary` and `outline` for the actions next to it, `ghost` for toolbars,
+`destructive` for an action that removes something, and `link` for a button that reads as a link.
+
+<ComponentPreview name="button-variants" />
+
+### Sizes
+
+The label sizes run from 24px to 36px tall; each icon size is a square of the same height.
+
+<ComponentPreview name="button-sizes" />
+
+### As a link
+
+With `asChild` the button styles its child instead of rendering a `button`, so a link keeps its `href` and its
+semantics. `type` is not set on the child.
+
+<ComponentPreview name="button-as-child" />
+
+## API
+
+`Button` takes every prop of a `button` element, plus `variant`, `size` and `asChild`:
+[Button in the API tab](/api/button).
+
+## Accessibility
+
+- `Button` renders a native `button`, so Space and Enter activate it and `disabled` takes it out of the tab order.
+- A button with only an icon has no text to name it; give it an `aria-label`, as the demos do.
+- With `asChild`, the child element decides the role and keyboard behaviour; use it for links, not for a `div`.
+
+## Related
+
+- [Button group](/components/form/button-group), to join related buttons into one control.
+- [Toggle](/components/form/toggle), for a button that stays pressed or unpressed.

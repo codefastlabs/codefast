@@ -1,0 +1,39 @@
+---
+title: Skeleton
+description: A placeholder shape shown while content loads.
+---
+
+<ComponentPreview name="skeleton-demo" />
+
+## Usage
+
+<ComponentSource name="skeleton-demo" region="usage" />
+
+## Features
+
+- A block with a shimmer that sweeps across it; its size and shape come from `className`, such as `h-4 w-40` for a line
+  of text or `size-12 rounded-full` for an avatar.
+- Corners are rounded by default.
+- Takes every `div` prop.
+
+## Examples
+
+### Card
+
+Skeletons sized like the image, heading and text of the card that will replace them.
+
+<ComponentPreview name="skeleton-card" />
+
+## API
+
+`Skeleton` takes every `div` prop: [Skeleton in the API tab](/api/skeleton).
+
+## Accessibility
+
+A skeleton is a plain `div` with no role and no text, so a screen reader passes over it. Set `aria-busy` on the region
+that is loading, and tell the reader when the content arrives if it matters.
+
+## Related
+
+- [Spinner](/components/feedback/spinner), for work in progress that has no layout to stand in for.
+- [Progress](/components/feedback/progress), when you know how far a task has come.

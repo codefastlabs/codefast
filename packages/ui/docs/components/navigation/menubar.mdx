@@ -1,0 +1,79 @@
+---
+title: Menubar
+description: A row of menus like a desktop application's.
+---
+
+<ComponentPreview name="menubar-demo" />
+
+## Anatomy
+
+Each part is its own export. The menus render in a portal, so they escape any parent's `overflow: hidden`.
+
+- `Menubar`
+  - `MenubarMenu`
+    - `MenubarTrigger`
+    - `MenubarContent`
+      - `MenubarLabel`
+      - `MenubarGroup`
+        - `MenubarItem`, with a `variant`
+          - `MenubarShortcut`
+      - `MenubarCheckboxItem`
+      - `MenubarRadioGroup`
+        - `MenubarRadioItem`
+      - `MenubarSeparator`
+      - `MenubarSub`
+        - `MenubarSubTrigger`
+        - `MenubarSubContent`
+
+You write `Menubar`, then a `MenubarMenu` with a `MenubarTrigger` and a `MenubarContent` for each menu, filled with
+`MenubarItem`s. The checkbox and radio items, labels, groups, separators and submenus come in as a menu needs them.
+
+## Usage
+
+<ComponentSource name="menubar-demo" region="usage" />
+
+## Features
+
+- Once one menu is open, pointing at another trigger opens that menu instead.
+- `MenubarCheckboxItem` and `MenubarRadioItem` draw a check when on, and take a controlled or default checked state.
+- `MenubarSub` nests a submenu, opened from a `MenubarSubTrigger` with a chevron that turns around under `dir="rtl"`.
+- `variant="destructive"` colours an item for an action that deletes or cannot be undone.
+- `inset` on an item, a label or a sub trigger indents it to line up with checkbox and radio items.
+- `MenubarShortcut` shows a key combination at the end of an item. It only shows it; bind the key yourself.
+- Each menu opens below its trigger, aligned to its start edge.
+
+## Examples
+
+### Radio group
+
+`MenubarRadioGroup` holds one value for its `MenubarRadioItem`s, here the signed-in profile. `inset` lines the plain
+items up with the radio items above them.
+
+<ComponentPreview name="menubar-radio" />
+
+## API
+
+Each part passes the rest of its props to the Radix Menubar part under it. Every part's props are on its API page:
+[Menubar in the API tab](/api/menubar).
+
+## Accessibility
+
+| Key                     | Action                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| Left arrow, Right arrow | On a trigger, moves to the previous or next trigger. In an open menu, opens the previous or next menu. |
+| Enter, Space            | On a trigger, opens or closes its menu. On an item, selects it.                                        |
+| Down arrow              | On a trigger, opens its menu. In a menu, moves to the next item.                                       |
+| Up arrow                | In a menu, moves to the previous item.                                                                 |
+| Right arrow             | On a sub trigger, opens the submenu.                                                                   |
+| Escape                  | Closes the open menu and returns focus to its trigger.                                                 |
+
+- The bar is a `menubar`, each content a `menu`, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`, which
+  announce whether they are checked.
+- Movement between triggers wraps from the last menu to the first; set `loop={false}` on `Menubar` to stop at the ends.
+- Under `dir="rtl"` the left and right arrow keys swap.
+
+## Related
+
+- [Dropdown menu](/components/overlay/dropdown-menu), for a single menu opened from one button.
+- [Navigation menu](/components/navigation/navigation-menu), for links to the site's sections rather than commands.
+- [Context menu](/components/overlay/context-menu), for a menu opened by right-clicking.

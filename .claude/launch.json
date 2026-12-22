@@ -18,32 +18,37 @@
     {
       "name": "di",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev", "--port", "3012"],
-      "port": 3012
+      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev"],
+      "port": 3012,
+      "autoPort": true
     },
     {
       "name": "hub",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev", "--port", "3010"],
-      "port": 3010
+      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev"],
+      "port": 3010,
+      "autoPort": true
     },
     {
       "name": "ui",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/ui", "exec", "vite", "dev", "--port", "3011"],
-      "port": 3011
+      "runtimeArgs": ["--filter", "@apps/ui", "exec", "vite", "dev"],
+      "port": 3011,
+      "autoPort": true
     },
     {
       "name": "tv",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/tv", "exec", "vite", "dev", "--port", "3013"],
-      "port": 3013
+      "runtimeArgs": ["--filter", "@apps/tv", "exec", "vite", "dev"],
+      "port": 3013,
+      "autoPort": true
     },
     {
       "name": "di-testing",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/di-testing", "exec", "vite", "dev", "--port", "3014"],
-      "port": 3014
+      "runtimeArgs": ["--filter", "@apps/di-testing", "exec", "vite", "dev"],
+      "port": 3014,
+      "autoPort": true
     },
     {
       "name": "cli",

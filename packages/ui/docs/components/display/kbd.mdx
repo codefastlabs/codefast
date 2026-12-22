@@ -1,0 +1,54 @@
+---
+title: Kbd
+description: A keyboard key or shortcut.
+---
+
+<ComponentPreview name="kbd-demo" />
+
+## Anatomy
+
+- `KbdGroup`
+  - `Kbd`
+
+You write one `Kbd` per key, and wrap the keys of a shortcut in `KbdGroup`.
+
+## Usage
+
+<ComponentSource name="kbd-demo" region="usage" />
+
+## Features
+
+- `Kbd` renders a `kbd` element on a small muted tile, at least as wide as it is tall.
+- `KbdGroup` renders an outer `kbd` around the keys, the HTML way to write a key combination, and spaces them.
+- Icons inside a key are sized to 12 pixels.
+- Inside a `TooltipContent`, a key switches to colours that read on the tooltip's inverted background, and the tooltip
+  tightens its end padding around it.
+- Keys ignore the pointer and cannot be selected, so they never get in the way of a click.
+
+## Examples
+
+### In a tooltip
+
+A shortcut in a tooltip tells keyboard users the faster way to the same action.
+
+<ComponentPreview name="kbd-tooltip" />
+
+### Icons for keys
+
+An arrow or a modifier key can be an icon. Add its name as visually hidden text, so a screen reader reads it.
+
+<ComponentPreview name="kbd-icon" />
+
+## API
+
+Both parts take the props of a `kbd` element: [Kbd in the API tab](/api/kbd).
+
+## Accessibility
+
+- A `kbd` element has no role of its own; screen readers read its text. Write the key's name, or add it as visually
+  hidden text next to an icon.
+
+## Related
+
+- [Badge](/components/display/badge), for a status or a count rather than a key.
+- [Tooltip](/components/overlay/tooltip), where a shortcut is often shown.

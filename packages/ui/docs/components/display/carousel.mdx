@@ -1,0 +1,77 @@
+---
+title: Carousel
+description: Slides that scroll one at a time, on Embla.
+---
+
+<ComponentPreview name="carousel-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`.
+
+- `Carousel`, with `opts`, `plugins`, an `orientation` and `setApi`
+  - `CarouselContent`
+    - `CarouselItem`
+  - `CarouselPrevious`
+  - `CarouselNext`
+
+You write all five. `CarouselPrevious` and `CarouselNext` sit outside the slides, 48 pixels past each side, so leave
+that room or move them with `className`.
+
+## Usage
+
+<ComponentSource name="carousel-demo" region="usage" />
+
+## Features
+
+- Embla runs the scrolling, dragging and snapping; `opts` passes its options, such as `align` or `loop`, and `plugins`
+  its plugins, such as autoplay.
+- Each slide is full width by default. A `basis-*` class on `CarouselItem` shows several at once.
+- `orientation="vertical"` scrolls up and down, with the buttons above and below. Give `CarouselContent` a height.
+- The buttons disable themselves at each end of the slides, and stay enabled when `opts` sets `loop: true`.
+- `setApi` hands you the Embla API, to read the current slide or scroll from your own controls.
+- Under a `DirectionProvider` set to `rtl`, the drag, the snap, the arrow keys and the button icons all mirror.
+
+## Examples
+
+### Several slides at a time
+
+`basis-1/3` on each item shows three slides, and `align: "start"` in `opts` snaps them to the start edge.
+
+<ComponentPreview name="carousel-size" />
+
+### Vertical
+
+`orientation="vertical"` turns the buttons a quarter turn and places them above and below the slides.
+
+<ComponentPreview name="carousel-vertical" />
+
+### Right to left
+
+The carousel reads its direction from `DirectionProvider`, not from the `dir` attribute, so wrap it in one. The first
+slide then starts at the right, the buttons swap sides, and the arrow keys follow the reading direction.
+
+<ComponentPreview name="carousel-rtl" />
+
+## API
+
+`Carousel` also takes the props of a `div`; `CarouselPrevious` and `CarouselNext` are outline, small icon `Button`s and
+take its props. Every part's props are on its API page: [Carousel in the API tab](/api/carousel).
+
+## Accessibility
+
+| Key         | Action                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Right arrow | Anywhere inside the carousel, scrolls to the next slide; under `rtl`, to the previous one. |
+| Left arrow  | Anywhere inside the carousel, scrolls to the previous slide; under `rtl`, to the next one. |
+
+- `Carousel` is a `region` described as a "carousel", and each `CarouselItem` a `group` described as a "slide". Name the
+  carousel with `aria-label`, and each slide with its position, as the demo does.
+- `CarouselPrevious` and `CarouselNext` are labelled "Previous slide" and "Next slide", and are disabled when there is
+  nothing to scroll to.
+- The left and right arrow keys work in the vertical orientation too; the up and down keys are left to the page.
+
+## Related
+
+- [Scroll area](/components/layout/scroll-area), for content that scrolls freely rather than one slide at a time.
+- [Tabs](/components/navigation/tabs), for panels picked by name rather than browsed in order.

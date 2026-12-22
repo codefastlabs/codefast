@@ -1,2 +1,5 @@
 @import "tailwindcss";
 @import "@internal/docs-shell/styles.css";
+
+/* The component demos live with the package's docs, outside this app. */
+@source "../../../packages/ui/docs/demos";

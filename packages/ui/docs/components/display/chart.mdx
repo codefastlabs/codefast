@@ -1,0 +1,74 @@
+---
+title: Chart
+description: Recharts charts themed by the palette, with tooltip and legend parts.
+---
+
+<ComponentPreview name="chart-demo" />
+
+## Anatomy
+
+You build the chart itself from Recharts components; this module adds the frame, the colours and the tooltip and legend
+content.
+
+- `ChartContainer`, with a `config`
+  - a Recharts chart, such as `BarChart` or `LineChart`
+    - `ChartTooltip`, with `content` set to `ChartTooltipContent`
+    - `ChartLegend`, with `content` set to `ChartLegendContent`
+
+You write `ChartContainer` with a `ChartConfig`, and add the tooltip and legend pairs when the chart needs them.
+`ChartTooltip` and `ChartLegend` are Recharts' own `Tooltip` and `Legend`; the `*Content` parts draw what they show.
+
+## Usage
+
+<ComponentSource name="chart-demo" region="usage" />
+
+## Features
+
+- `config` maps each data key to a label and a colour. `ChartContainer` turns each colour into a `--color-<key>` CSS
+  variable scoped to the chart, so a series uses `fill="var(--color-desktop)"`.
+- A colour is either one `color` for both themes or a `theme` object with a `light` and a `dark` value; the dark one
+  applies under the `.dark` class.
+- The container restyles Recharts' grid, axis ticks, cursor and dots with the palette's border and muted colours.
+- `ChartTooltipContent` reads labels from the config. `indicator` picks a `dot`, a `line` or a `dashed` swatch,
+  `hideLabel` and `hideIndicator` drop parts, `labelKey` and `nameKey` pick which data field names the rows, and
+  `formatter` takes over each row.
+- `ChartLegendContent` lists each series with its config label and colour, or the config's `icon` when one is set.
+- The container keeps a 16:9 shape until you size it with `className`, and renders at `initialDimension` on the server
+  before it measures itself.
+
+## Examples
+
+### Legend and stacked bars
+
+`ChartLegend` with `ChartLegendContent` labels each series from the config. A shared `stackId` stacks the bars.
+
+<ComponentPreview name="chart-legend" />
+
+### Colours per theme
+
+A `theme` entry gives the series a colour for light mode and another for dark mode.
+
+<ComponentPreview name="chart-theme" />
+
+## API
+
+`ChartContainer` also takes the props of a `div`; the content parts take the props Recharts passes them plus the options
+above. Every part's props are on its API page: [Chart in the API tab](/api/chart).
+
+## Accessibility
+
+| Key                     | Action                                                |
+| ----------------------- | ----------------------------------------------------- |
+| Tab                     | Focuses the chart.                                    |
+| Left arrow, Right arrow | Moves the tooltip to the previous or next data point. |
+| Enter                   | Shows or hides the tooltip at the current data point. |
+
+- The keys come from Recharts' `accessibilityLayer`, which makes the chart focusable with `role="application"`. The
+  demos set it on each chart.
+- A chart is a picture of numbers. Put the figures it makes its point with in nearby text or a
+  [table](/components/display/table) as well.
+
+## Related
+
+- [Table](/components/display/table), for the exact values behind a chart.
+- [Progress](/components/feedback/progress), for a single value out of a total.

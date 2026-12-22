@@ -1,0 +1,57 @@
+---
+title: Native select
+description: The platform select element, styled like the others.
+---
+
+<ComponentPreview name="native-select-demo" />
+
+## Anatomy
+
+- `NativeSelect`, with a `size`
+  - `NativeSelectOptGroup`, with a `label`
+    - `NativeSelectOption`, with a `value`
+
+`NativeSelect` renders a wrapper `div` around the `select` and draws the chevron itself. Every prop except `className`
+goes to the `select`; `className` styles the wrapper.
+
+## Usage
+
+<ComponentSource name="native-select-demo" region="usage" />
+
+## Features
+
+- A real `select` element: the browser's own picker opens on phones, and the value submits with a form through `name`.
+- Two sizes, `default` and `sm`.
+- `NativeSelectOptGroup` groups options under a heading the picker shows.
+- The chevron sits on the inline end, so it mirrors under `dir="rtl"`.
+- With `disabled` the whole control fades; with `aria-invalid` the border and ring turn the destructive colour.
+
+## Examples
+
+### Option groups
+
+`NativeSelectOptGroup` wraps options under a `label` that the picker shows and does not let you select.
+
+<ComponentPreview name="native-select-groups" />
+
+### Size, disabled and invalid
+
+`size="sm"` makes the control shorter. `disabled` turns it off. `aria-invalid` and `aria-describedby` mark the control
+wrong and point it at the `FieldError` that says why.
+
+<ComponentPreview name="native-select-states" />
+
+## API
+
+`NativeSelect` takes every `select` prop except the native `size`, which it replaces with its own:
+[Native select in the API tab](/api/native-select).
+
+## Accessibility
+
+Keyboard, focus and announcements are the browser's own for a `select`. Name the control with a `label` through
+`htmlFor`, or with `aria-label` when there is no visible label.
+
+## Related
+
+- [Select](/components/form/select), a styled listbox popup with groups and scroll buttons.
+- [Radio group](/components/form/radio-group), for a few options shown all at once.

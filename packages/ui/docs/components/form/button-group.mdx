@@ -1,0 +1,67 @@
+---
+title: Button group
+description: Buttons, inputs and selects joined into one control.
+---
+
+<ComponentPreview name="button-group-demo" />
+
+## Anatomy
+
+- `ButtonGroup`, with an `orientation`
+  - `Button`, `Input`, `SelectTrigger` or a nested `ButtonGroup`
+  - `ButtonGroupSeparator`
+  - `ButtonGroupText`
+
+You write `ButtonGroup` around the controls. `ButtonGroupSeparator` draws a line between two buttons that have no border
+of their own, and `ButtonGroupText` holds a label or a fixed piece of text inside the group.
+
+## Usage
+
+<ComponentSource name="button-group-demo" region="usage" />
+
+## Features
+
+- The children share their borders: the inner corners are squared and the border between two children is drawn once.
+- `orientation="horizontal"`, the default, lays the children out in a row; `orientation="vertical"` stacks them.
+- A `ButtonGroup` inside another keeps a gap between the inner groups.
+- An `Input` in the group takes the free width, and a `SelectTrigger` without a width class fits its content.
+- `ButtonGroupText` renders a `div`, or its child with `asChild`, such as a `label`.
+
+## Examples
+
+### Vertical
+
+`orientation="vertical"` stacks the buttons and joins them top to bottom.
+
+<ComponentPreview name="button-group-orientation" />
+
+### Nested groups
+
+Groups inside a group sit apart with a gap. `ButtonGroupSeparator` divides two `secondary` buttons, which have no border
+to show where one ends.
+
+<ComponentPreview name="button-group-nested" />
+
+### With an input
+
+`ButtonGroupText` with `asChild` turns a fixed prefix into the input's `label`.
+
+<ComponentPreview name="button-group-input" />
+
+## API
+
+`ButtonGroup` and `ButtonGroupText` take the props of a `div`, and `ButtonGroupSeparator` the props of `Separator`:
+[Button group in the API tab](/api/button-group).
+
+## Accessibility
+
+- `ButtonGroup` has the `group` role; name it with `aria-label` when the buttons' purpose is not clear from their labels
+  alone.
+- `ButtonGroupSeparator` is decorative and hidden from assistive technology.
+- Each child keeps its own tab stop; the group adds no arrow-key navigation.
+
+## Related
+
+- [Button](/components/form/button), the control the group joins.
+- [Toggle group](/components/form/toggle-group), for a set of buttons that stay pressed, with arrow-key navigation.
+- [Input group](/components/form/input-group), for icons, text and small buttons inside an input's border.

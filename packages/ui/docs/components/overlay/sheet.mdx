@@ -1,0 +1,68 @@
+---
+title: Sheet
+description: A dialog that slides in from a side of the screen.
+---
+
+<ComponentPreview name="sheet-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
+page.
+
+- `Sheet`
+  - `SheetTrigger`
+  - `SheetContent`, with a `side` and `showCloseButton`
+    - `SheetHeader`
+      - `SheetTitle`
+      - `SheetDescription`
+    - `SheetBody`
+    - `SheetFooter`
+      - `SheetClose`, with a `variant` and a `size`
+
+You write `Sheet`, `SheetTrigger`, `SheetContent` and a `SheetTitle`, then whichever of the header, body and footer the
+content needs. `SheetContent` draws the close button in its corner.
+
+## Usage
+
+<ComponentSource name="sheet-demo" region="usage" />
+
+## Features
+
+- `side` picks the edge: `right` by default, or `left`, `top` or `bottom`. Side sheets take three quarters of the width,
+  up to 24rem from the `sm` breakpoint, and the full height; top and bottom sheets take the height of their content.
+- `left` and `right` follow the reading direction: under right to left, a `right` sheet sits on the left edge.
+- `SheetContent` draws an icon close button at its top end; `showCloseButton={false}` removes it, and `closeLabel` names
+  it for screen readers, "Close" by default.
+- `SheetClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
+- `SheetBody` scrolls on its own between the header and the footer.
+
+## Examples
+
+### Sides
+
+The same sheet from each of the four edges.
+
+<ComponentPreview name="sheet-sides" />
+
+## API
+
+Each part passes the rest of its props to the Radix dialog primitive under it. Every part's props are on its API page,
+generated from the package's declarations: [Sheet in the API tab](/api/sheet).
+
+## Accessibility
+
+| Key          | Action                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| Space, Enter | On the trigger, opens the sheet.                                 |
+| Tab          | Moves focus between the sheet's controls; focus stays inside it. |
+| Escape       | Closes the sheet and returns focus to the trigger.               |
+
+- The content has the `dialog` role, named by `SheetTitle` and described by `SheetDescription`.
+- While it is open, the rest of the page is hidden from assistive technology and does not scroll.
+
+## Related
+
+- [Drawer](/components/overlay/drawer), a panel the user can drag closed.
+- [Dialog](/components/overlay/dialog), the same modal centred on the screen.
+- [Sidebar](/components/layout/sidebar), which opens as a sheet on phones.

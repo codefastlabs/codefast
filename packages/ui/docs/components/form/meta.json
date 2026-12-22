@@ -1,0 +1,30 @@
+{
+  "title": "Form",
+  "pages": [
+    "button",
+    "button-group",
+    "calendar",
+    "checkbox",
+    "checkbox-cards",
+    "checkbox-group",
+    "field",
+    "form",
+    "input",
+    "input-group",
+    "input-number",
+    "input-otp",
+    "input-password",
+    "input-search",
+    "label",
+    "native-select",
+    "radio",
+    "radio-cards",
+    "radio-group",
+    "select",
+    "slider",
+    "switch",
+    "textarea",
+    "toggle",
+    "toggle-group"
+  ]
+}

@@ -12,7 +12,7 @@ import { commandPaths, docsCommands } from "#node/commands";
 import { packageMetadata, readPackagePeers } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { docsSiteOutput } from "#node/site-output";
-import { apiPaths, galleryPaths, siteFacts, siteSources } from "#node/site-sources";
+import { apiPaths, componentPageProblems, galleryPaths, siteFacts, siteSources } from "#node/site-sources";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import type { SiteId } from "#site-origin";
@@ -46,6 +46,15 @@ export interface DocsSiteConfigOptions {
  */
 export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";
+
+  if (options.gallery === true) {
+    const problems = componentPageProblems(options.docsDir);
+
+    if (problems.length > 0) {
+      throw new Error(`The component pages are out of step with the API outline:\n- ${problems.join("\n- ")}`);
+    }
+  }
+
   const sources = siteSources(options.docsDir);
   // The counts a page may name as `{{components}}` or `{{palettes}}`, filled in at compile.
   const facts = siteFacts(options.docsDir);

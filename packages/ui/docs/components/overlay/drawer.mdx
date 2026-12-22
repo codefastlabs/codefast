@@ -1,0 +1,59 @@
+---
+title: Drawer
+description: A panel that slides up from an edge and can be dragged closed, on Vaul.
+---
+
+<ComponentPreview name="drawer-demo" />
+
+## Anatomy
+
+Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
+page.
+
+- `Drawer`, with a `direction`
+  - `DrawerTrigger`
+  - `DrawerContent`
+    - `DrawerHeader`
+      - `DrawerTitle`
+      - `DrawerDescription`
+    - `DrawerFooter`
+      - `DrawerClose`, with a `variant` and a `size`
+
+You write `Drawer`, `DrawerTrigger`, `DrawerContent` and a `DrawerTitle`. A bottom drawer draws its drag handle at the
+top on its own.
+
+## Usage
+
+<ComponentSource name="drawer-demo" region="usage" />
+
+## Features
+
+- Drag the panel towards its edge to close it, or press Escape or click the overlay.
+- `direction` on `Drawer` picks the edge: `bottom` by default, or `top`, `left` or `right`. Top and bottom drawers stop
+  at 80% of the screen height; side drawers take three quarters of the width, up to 24rem from the `sm` breakpoint.
+- `DrawerClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
+- `shouldScaleBackground` is on: a page element marked with the `data-vaul-drawer-wrapper` attribute scales back while
+  the drawer is open.
+
+## Examples
+
+### Directions
+
+The same drawer from each of the four edges.
+
+<ComponentPreview name="drawer-directions" />
+
+## API
+
+Each part passes the rest of its props to the Vaul part under it. Every part's props are on its API page, generated from
+the package's declarations: [Drawer in the API tab](/api/drawer).
+
+## Accessibility
+
+Vaul builds the drawer on the Radix dialog primitive, so it is a modal dialog: named by `DrawerTitle`, described by
+`DrawerDescription`, with focus kept inside while it is open and Escape to close it.
+
+## Related
+
+- [Sheet](/components/overlay/sheet), a side panel with no dragging.
+- [Dialog](/components/overlay/dialog), a modal centred on the screen.

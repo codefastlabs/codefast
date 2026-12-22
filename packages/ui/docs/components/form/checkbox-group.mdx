@@ -1,0 +1,70 @@
+---
+title: Checkbox group
+description: Checkboxes that share one value array.
+---
+
+<ComponentPreview name="checkbox-group-demo" />
+
+## Anatomy
+
+- `CheckboxGroup`, with a `value` or `defaultValue`
+  - `CheckboxGroupItem`, with a `value`
+
+You write both parts. Each item pairs with its own label; a `FieldSet` and a `FieldLegend` name the group as a whole.
+
+## Usage
+
+<ComponentSource name="checkbox-group-demo" region="usage" />
+
+## Features
+
+- The group holds the checked items as one array of their `value` strings, controlled with `value` and `onValueChange`
+  or uncontrolled with `defaultValue`.
+- `disabled` on the group turns off every item, on an item that item alone.
+- `required` keeps the last checked item from being unchecked, and marks every item as required.
+- `name` on the group is given to every item, so each checked item submits with a form under that name.
+- The items form one tab stop: the first Tab into the group lands on a checked item, and the arrow keys move between
+  items.
+- `orientation` limits the arrow keys to one axis, and `loop`, on by default, wraps from the last item to the first.
+
+## Examples
+
+### Required
+
+With `required`, unchecking the only checked day does nothing. `orientation="horizontal"` lets Left and Right move
+between the days.
+
+<ComponentPreview name="checkbox-group-required" />
+
+### Disabled item
+
+`disabled` on one item turns it off and leaves it out of the arrow-key order; `data-disabled` on its `Field` greys the
+label.
+
+<ComponentPreview name="checkbox-group-disabled" />
+
+## API
+
+`CheckboxGroup` takes the props of a `div` plus the group's value props; `CheckboxGroupItem` passes the rest of its
+props to the Radix checkbox: [Checkbox group in the API tab](/api/checkbox-group).
+
+## Accessibility
+
+| Key         | Action                                                         |
+| ----------- | -------------------------------------------------------------- |
+| Tab         | Moves into the group and out again; the group is one tab stop. |
+| Down, Right | Moves to the next item.                                        |
+| Up, Left    | Moves to the previous item.                                    |
+| Home, End   | Moves to the first or last item.                               |
+| Space       | Checks or unchecks the focused item.                           |
+
+- The group has the `group` role and each item the `checkbox` role.
+- An item's accessible name defaults to its `value`, through `aria-label`, and an `aria-label` wins over a `label`
+  element. Pass `aria-label` with the visible text, as the demos do.
+- Under `dir="rtl"`, Left and Right swap.
+
+## Related
+
+- [Checkbox](/components/form/checkbox), for a single box with its own checked state.
+- [Checkbox cards](/components/form/checkbox-cards), the same group drawn as cards with a title and a description.
+- [Toggle group](/components/form/toggle-group), for several options shown as pressed buttons.
