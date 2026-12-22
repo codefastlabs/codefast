@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CommandSpec } from "#core/command";
-import { createCommand, deriveContext } from "#core/command";
+import { createCommand, deriveContext, nodeRuntime } from "#core/command";
 import { AppError } from "#core/errors";
 import { err, ok } from "#core/result";
 import { refuseColor } from "#core/style";
@@ -49,7 +49,7 @@ async function run(
   fs = project().fs,
 ): Promise<{ exitCode: typeof process.exitCode; out: string; err: string }> {
   const printed = captureLogger();
-  await createCommand(spec, fs).parseAsync(args, { from: "user" });
+  await createCommand(spec, { ...nodeRuntime, fs }).parseAsync(args, { from: "user" });
   return { exitCode: process.exitCode, out: printed.out(), err: printed.err() };
 }
 
@@ -124,8 +124,9 @@ describe("the command pipeline", () => {
       present: () => undefined,
     };
 
-    await createCommand(spec, project().fs).parseAsync(["--base", "main"], { from: "user" });
-    await createCommand(spec, project().fs).parseAsync([], { from: "user" });
+    const runtime = { ...nodeRuntime, fs: project().fs };
+    await createCommand(spec, runtime).parseAsync(["--base", "main"], { from: "user" });
+    await createCommand(spec, runtime).parseAsync([], { from: "user" });
 
     expect(seen).toStrictEqual([{ base: "main" }, {}]);
   });

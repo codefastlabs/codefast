@@ -2,6 +2,8 @@ import { Context } from "radix-ui/internal";
 import type { ComponentProps, ReactNode } from "react";
 import { useId, useMemo } from "react";
 
+import { getPercentage } from "#lib/percentage";
+
 // ── Context: ProgressCircleProvider ──────────────────────────────────────────────────────────────────────────────────
 
 const PROGRESS_CIRCLE_PROVIDER_NAME = "ProgressCircleProvider";
@@ -228,8 +230,7 @@ function ProgressCircleProvider({
   // Handle indeterminate state
   const isIndeterminate = value === null || value === undefined;
   const clampedValue = isIndeterminate ? undefined : clamp(validMin, validMax, value);
-  const range = validMax - validMin;
-  const percentage = clampedValue !== undefined && range > 0 ? ((clampedValue - validMin) / range) * 100 : 0;
+  const percentage = clampedValue === undefined ? 0 : getPercentage(clampedValue, validMin, validMax);
   const valueText =
     clampedValue !== undefined && formatValue ? formatValue(clampedValue) : `${Math.round(percentage).toString()}%`;
 

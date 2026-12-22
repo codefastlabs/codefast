@@ -2,6 +2,7 @@ import type { ComponentProps, JSX } from "react";
 import { useCallback, useMemo } from "react";
 
 import { useAnimatedValue } from "#hooks/use-animated-value";
+import { getPercentage } from "#lib/percentage";
 import * as ProgressCirclePrimitive from "#primitives/progress-circle";
 import type { ProgressCircleVariants } from "#variants/progress-circle";
 import { progressCircleVariants } from "#variants/progress-circle";
@@ -174,16 +175,6 @@ const getActualSize = (size?: ProgressCircleVariants["size"]): number => {
   };
 
   return size ? sizeMap[size] : 48;
-};
-
-/**
- * Converts a value to its share of the range, clamped, with a reversed range swapped as the primitive does
- */
-const getPercentage = (value: number, min: number, max: number): number => {
-  const lower = Math.min(min, max);
-  const range = Math.max(min, max) - lower;
-
-  return range > 0 ? Math.min(100, Math.max(0, ((value - lower) / range) * 100)) : 0;
 };
 
 /**

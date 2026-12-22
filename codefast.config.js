@@ -13,6 +13,8 @@ const config = {
         "./hooks/use-message-scroller-controller",
         "./hooks/use-message-scroller-refs",
         "./lib/message-scroller/*",
+        // Shared by the progress circle and its primitive.
+        "./lib/percentage",
       ],
       exports: {
         "./css/*": "./src/css/*",

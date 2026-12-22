@@ -382,7 +382,9 @@ const exitCode = await runCli(["node", "codefast", "exports:generate", "--dry-ru
 ```
 
 Its options make a run repeatable: `files` runs it over files held in memory, keyed by absolute path, with every write
-kept there; `cwd` is the directory it starts from; and `clock` times it, so a constant clock fixes `elapsedSeconds`.
+kept there; `cwd` is the directory it starts from; and `clock` times it, so a constant clock fixes `elapsedSeconds`. Two
+things still come from the disk: git, which `publish:prepare` (without `--force` or `--dry-run`) and `audit:docs --base`
+run in the real directory, and a config that is a module; put a `codefast.config.json` in `files`.
 
 `describeCommands()` returns every command as plain data, built from the same list the CLI registers: its name, its
 group (`write` or `audit`), its description, the `[target]` help, its flags and options as the usage spells them, and

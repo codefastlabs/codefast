@@ -61,7 +61,7 @@ function describe<Report, Flag extends string, Option extends string>(
       options: [...COMMON_FLAGS, ...flags, ...options],
       ...(configKey === undefined ? {} : { configKey }),
     },
-    create: (runtime) => createCommand(spec, runtime.fs, runtime),
+    create: (runtime) => createCommand(spec, runtime),
   };
 }
 

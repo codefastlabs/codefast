@@ -40,7 +40,12 @@ export interface RunCliOptions {
   readonly clock?: (() => number) | undefined;
   /** The directory the run starts from, as an absolute path. */
   readonly cwd?: string | undefined;
-  /** Files by absolute path that the run reads instead of the disk; every write stays in memory with them. */
+  /**
+   * Files by absolute path that the run reads instead of the disk; every write stays in memory with them.
+   *
+   * @remarks Git and a config that is a module are out of its reach: `publish:prepare` without `--force` or
+   * `--dry-run` and `audit:docs --base` run git in the real directory, and only a JSON config is read from memory.
+   */
   readonly files?: Readonly<Record<string, string>> | undefined;
 }
 

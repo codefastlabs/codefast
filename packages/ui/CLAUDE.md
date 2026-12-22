@@ -31,4 +31,4 @@ Every `*Props` type takes one of three forms → `pnpm cli:audit:props`.
 - CSS effects (gradient, mask, background-size) use arbitrary values (`bg-[radial-gradient(...)]`), not `style` objects.
 - Use logical utilities plus `rtl:` overrides, except physical `left-`/`right-`/`border-l`/`slide-in-from-*` classes
   under a `data-[side=…]`, `data-side-left` or `data-side-right` variant, which stay physical (not in `Sidebar`, whose
-  `side` is logical) → `pnpm cli:audit:tailwind-rtl`.
+  `side` is logical) and in `Drawer` under `data-[vaul-drawer-direction=…]` → `pnpm cli:audit:tailwind-rtl`.

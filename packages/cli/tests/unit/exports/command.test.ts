@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createCommand } from "#core/command";
+import { createCommand, nodeRuntime } from "#core/command";
 import { refuseColor } from "#core/style";
 import { exportsGenerateCommand } from "#exports/command";
 import { captureLogger } from "#tests/unit/support/logger-capture";
@@ -27,7 +27,7 @@ async function run(
 ): Promise<{ exitCode: typeof process.exitCode; out: string }> {
   process.exitCode = undefined;
   const printed = captureLogger();
-  await createCommand(exportsGenerateCommand, memory.fs).parseAsync(args, { from: "user" });
+  await createCommand(exportsGenerateCommand, { ...nodeRuntime, fs: memory.fs }).parseAsync(args, { from: "user" });
   return { exitCode: process.exitCode, out: printed.out() };
 }
 

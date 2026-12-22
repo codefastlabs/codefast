@@ -84,6 +84,21 @@ resolves a floating element's `side` per reading direction already.
 **Consequences.** Converting a floating element's side-gated class to its logical form would flip it twice in a
 right-to-left layout. `pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
 
+## `Drawer` mirrors its direction and keeps physical classes
+
+**Status:** Accepted
+
+**Context.** Vaul slides and drags a drawer along the physical side its `direction` names, whatever the reading
+direction. Logical classes on the content would put a side drawer on one edge while Vaul moves it from the other.
+
+**Decision.** `Drawer` swaps `left` and `right` under right to left before Vaul reads `direction`, so
+`data-vaul-drawer-direction` always names a physical side. The `left-`/`right-`/`border-l`/`border-r`/`rounded-l-`/
+`rounded-r-` classes behind that attribute stay physical.
+
+**Consequences.** `direction="left"` opens from the reading start, as a `left` `Sheet` does. A logical class behind the
+attribute would mirror the drawer twice. `pnpm cli:audit:tailwind-rtl` does not know the attribute, so each such class
+is on its allowlist in [codefast.config.js](../../codefast.config.js).
+
 ## A single `ToggleGroup` checks the item a navigation key focuses
 
 **Status:** Accepted
