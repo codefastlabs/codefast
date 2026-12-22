@@ -48,8 +48,9 @@
     {
       "name": "cli",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev", "--port", "3015"],
-      "port": 3015
+      "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev"],
+      "port": 3015,
+      "autoPort": true
     }
   ]
 }
