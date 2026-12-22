@@ -1,5 +1,7 @@
 {
-  "args": ["audit:layers"],
+  "args": [
+    "audit:layers"
+  ],
   "exitCode": 0,
   "output": "\n✓ audit:layers: no findings in 0 files (0.00s)\n"
 }

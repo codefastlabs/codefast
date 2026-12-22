@@ -1,5 +1,7 @@
 {
-  "args": ["audit"],
+  "args": [
+    "audit"
+  ],
   "exitCode": 1,
   "output": "✗ audit:tailwind-rtl: 1 finding in 3 files\n\nsrc/badge.tsx\n  5: ml-2 → use ms-2\n✗ audit:links: 2 findings in 2 files\n\nREADME.md\n  3: ./docs/guide.md → path does not exist\n  3: #setup → anchor not found in this document\n✓ audit:docs: no findings in 2 files\n✗ audit:imports: 1 finding in 3 files\n\nsrc/badge.tsx\n  1: import * as React from \"react\"; → namespace import of \"react\" — Import React by name\n✗ audit:assertions: 1 finding in 3 files\n\nsrc/index.ts\n  11: JSON.parse(input) as unknown as Config → double assertion through `unknown`/`any` — make the types agree, narrow with a type guard, or keep it with // codefast-allow-double-assertion: <reason>\n✗ audit:di-display-names: 1 finding in 1 file\n\nsrc/tokens.ts\n  7: token<Console>(\"logger\") → token display name 'logger' has no namespace — write '<namespace>:logger'\n○ audit:props: turned off in the config\n✓ audit:comments: no findings in 3 files\n✗ audit:since-versions: 1 finding in 3 files and 1 package\n\nsrc/tokens.ts\n  5: @since 2.0.0 → @since is newer than @acme/kit 1.2.0 — delete it; since:stamp stamps the release that ships the symbol\n✓ audit:layers: no findings in 0 files\n✓ audit:publish: no findings in 3 files and 1 package\n✓ audit:engines: no findings in 1 package\n\n✗ audit: 6 of 12 failed — tailwind-rtl (findings), links (findings), imports (findings), assertions (findings), di-display-names (findings), since-versions (findings) (0.00s)\n"
 }

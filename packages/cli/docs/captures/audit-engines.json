@@ -1,5 +1,7 @@
 {
-  "args": ["audit:engines"],
+  "args": [
+    "audit:engines"
+  ],
   "exitCode": 0,
   "output": "\n✓ audit:engines: no findings in 1 package (0.00s)\n"
 }

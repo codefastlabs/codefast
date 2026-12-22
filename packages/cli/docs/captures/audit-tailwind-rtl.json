@@ -1,5 +1,7 @@
 {
-  "args": ["audit:tailwind-rtl"],
+  "args": [
+    "audit:tailwind-rtl"
+  ],
   "exitCode": 1,
   "output": "\nsrc/badge.tsx\n  5: ml-2 → use ms-2\n\n✗ audit:tailwind-rtl: 1 finding in 3 files (0.00s)\n"
 }

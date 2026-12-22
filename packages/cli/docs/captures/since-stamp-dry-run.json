@@ -1,5 +1,8 @@
 {
-  "args": ["since:stamp", "--dry-run"],
+  "args": [
+    "since:stamp",
+    "--dry-run"
+  ],
   "exitCode": 0,
   "output": "✎ @acme/kit  @since 1.2.0 on 3 declarations in 2 of 3 files\n\n✓ since:stamp: 1 changed; 3 declarations stamped — dry run, nothing written (0.00s)\n"
 }

@@ -1,5 +1,7 @@
 {
-  "args": ["audit:di-display-names"],
+  "args": [
+    "audit:di-display-names"
+  ],
   "exitCode": 1,
   "output": "\nsrc/tokens.ts\n  7: token<Console>(\"logger\") → token display name 'logger' has no namespace — write '<namespace>:logger'\n\n✗ audit:di-display-names: 1 finding in 1 file (0.00s)\n"
 }

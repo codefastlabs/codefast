@@ -1,5 +1,8 @@
 {
-  "args": ["audit:since-versions", "--json"],
+  "args": [
+    "audit:since-versions",
+    "--json"
+  ],
   "exitCode": 1,
   "output": "{\"schemaVersion\":3,\"command\":\"audit:since-versions\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"src/tokens.ts\",\"line\":5,\"text\":\"@since 2.0.0\",\"message\":\"@since is newer than @acme/kit 1.2.0 — delete it; since:stamp stamps the release that ships the symbol\"}],\"scannedFiles\":3,\"scannedPackages\":1,\"fixedFiles\":[],\"allowlisted\":0}}\n"
 }

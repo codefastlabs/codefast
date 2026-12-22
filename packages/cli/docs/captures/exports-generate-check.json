@@ -1,5 +1,8 @@
 {
-  "args": ["exports:generate", "--check"],
+  "args": [
+    "exports:generate",
+    "--check"
+  ],
   "exitCode": 1,
   "output": "✎ @acme/kit  3 exports (2 modules)\n\n✗ exports:generate: 1 changed — stale; run exports:generate to write them (0.00s)\n"
 }

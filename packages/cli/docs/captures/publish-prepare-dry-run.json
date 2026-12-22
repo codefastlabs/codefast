@@ -1,5 +1,8 @@
 {
-  "args": ["publish:prepare", "--dry-run"],
+  "args": [
+    "publish:prepare",
+    "--dry-run"
+  ],
   "exitCode": 0,
   "output": "✓ @acme/kit  already slim\n\n✓ publish:prepare: 1 unchanged — dry run, nothing written (0.00s)\n"
 }
