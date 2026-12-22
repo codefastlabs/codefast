@@ -78,10 +78,11 @@ resolves a floating element's `side` per reading direction already.
 
 **Decision.** Direction-dependent classes use logical utilities or carry an `rtl:` companion, except physical
 `left-`/`right-`/`border-l`/`border-r`/`slide-in-from-*` classes gated behind a `data-[side=…]`, `data-side-left` or
-`data-side-right` variant, which stay physical.
+`data-side-right` variant, which stay physical. `Sidebar` is outside the exception: its `data-side` is the caller's
+`side`, which nothing resolves, so its side-gated classes are logical, as `Sheet`'s are.
 
-**Consequences.** Converting a side-gated class to its logical form would flip it twice in a right-to-left layout.
-`pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
+**Consequences.** Converting a floating element's side-gated class to its logical form would flip it twice in a
+right-to-left layout. `pnpm cli:audit:tailwind-rtl` reports the genuine gaps and skips the side-gated classes.
 
 ## A single `ToggleGroup` checks the item a navigation key focuses
 

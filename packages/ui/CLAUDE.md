@@ -30,5 +30,5 @@ Every `*Props` type takes one of three forms → `pnpm cli:audit:props`.
   `cn()` inline.
 - CSS effects (gradient, mask, background-size) use arbitrary values (`bg-[radial-gradient(...)]`), not `style` objects.
 - Use logical utilities plus `rtl:` overrides, except physical `left-`/`right-`/`border-l`/`slide-in-from-*` classes
-  under a `data-[side=…]`, `data-side-left` or `data-side-right` variant, which stay physical →
-  `pnpm cli:audit:tailwind-rtl`.
+  under a `data-[side=…]`, `data-side-left` or `data-side-right` variant, which stay physical (not in `Sidebar`, whose
+  `side` is logical) → `pnpm cli:audit:tailwind-rtl`.

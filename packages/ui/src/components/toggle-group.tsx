@@ -66,6 +66,7 @@ function ToggleGroup({
   orientation,
   size,
   spacing = 2,
+  style,
   variant,
   onKeyDown,
   ...props
@@ -102,7 +103,7 @@ function ToggleGroup({
         data-slot="toggle-group"
         data-spacing={spacing}
         data-variant={variant}
-        style={{ "--gap": spacing } as CSSProperties}
+        style={{ "--gap": spacing, ...style } as CSSProperties}
         // Only an orientation the caller sets limits the arrow keys to one axis; Radix moves on every arrow without one.
         {...(orientation === undefined ? {} : { orientation })}
         {...toggleGroupScope}
