@@ -59,12 +59,14 @@ describe("mergeLiveIndexes", () => {
       "https://tv.codefastlabs.com",
       "https://di.codefastlabs.com",
       "https://di-testing.codefastlabs.com",
+      "https://cli.codefastlabs.com",
     ]);
-    expect(sites).toEqual(["tv", "di", "di-testing"]);
+    expect(sites).toEqual(["tv", "di", "di-testing", "cli"]);
     expect(merged).toEqual([
       "https://tv.codefastlabs.com/pagefind/",
       "https://di.codefastlabs.com/pagefind/",
       "https://di-testing.codefastlabs.com/pagefind/",
+      "https://cli.codefastlabs.com/pagefind/",
     ]);
   });
 
@@ -76,18 +78,19 @@ describe("mergeLiveIndexes", () => {
       },
     };
 
-    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui", "tv", "di", "di-testing"]);
+    expect(await mergeLiveIndexes(index, "hub", async () => true)).toEqual(["ui", "tv", "di", "di-testing", "cli"]);
     expect(calls).toEqual([
       ["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/"],
       ["https://tv.codefastlabs.com/pagefind/", "https://tv.codefastlabs.com/"],
       ["https://di.codefastlabs.com/pagefind/", "https://di.codefastlabs.com/"],
       ["https://di-testing.codefastlabs.com/pagefind/", "https://di-testing.codefastlabs.com/"],
+      ["https://cli.codefastlabs.com/pagefind/", "https://cli.codefastlabs.com/"],
     ]);
   });
 
   it("never merges the site's own index", async () => {
     const index: MergeableIndex = { mergeIndex: vi.fn(async () => {}) };
 
-    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub", "tv", "di", "di-testing"]);
+    expect(await mergeLiveIndexes(index, "ui", async () => true)).toEqual(["hub", "tv", "di", "di-testing", "cli"]);
   });
 });
