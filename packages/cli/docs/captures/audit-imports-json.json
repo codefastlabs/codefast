@@ -1,0 +1,5 @@
+{
+  "args": ["audit:imports", "--json"],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:imports\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"src/badge.tsx\",\"line\":1,\"text\":\"import * as React from \\\"react\\\";\",\"message\":\"namespace import of \\\"react\\\" — Import React by name\"}],\"scannedFiles\":3,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

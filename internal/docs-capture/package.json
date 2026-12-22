@@ -72,6 +72,9 @@
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest"
   },
+  "dependencies": {
+    "@codefast/cli": "workspace:*"
+  },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
     "@types/node": "catalog:",

@@ -1,0 +1,5 @@
+{
+  "args": ["audit:docs", "--json"],
+  "exitCode": 0,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:docs\",\"ok\":true,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[],\"scannedFiles\":2,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

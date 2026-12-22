@@ -1,0 +1,5 @@
+{
+  "args": ["audit:assertions", "--json"],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:assertions\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"src/index.ts\",\"line\":11,\"text\":\"JSON.parse(input) as unknown as Config\",\"message\":\"double assertion through `unknown`/`any` — make the types agree, narrow with a type guard, or keep it with // codefast-allow-double-assertion: <reason>\"}],\"scannedFiles\":3,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

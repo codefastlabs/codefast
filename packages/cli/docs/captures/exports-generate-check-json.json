@@ -1,0 +1,5 @@
+{
+  "args": ["exports:generate", "--check", "--json"],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"exports:generate\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"packages\":[{\"name\":\"@acme/kit\",\"directory\":\".\",\"reason\":null,\"files\":[\"package.json\"],\"exports\":{\"total\":3,\"modules\":2,\"stylesheets\":0,\"custom\":0},\"pruned\":[],\"status\":\"changed\"}]}}\n"
+}

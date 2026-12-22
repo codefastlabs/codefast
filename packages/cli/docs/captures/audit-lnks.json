@@ -1,0 +1,5 @@
+{
+  "args": ["audit:lnks"],
+  "exitCode": 2,
+  "output": "error: unknown command 'audit:lnks'\n(Did you mean audit:links?)\n(use --help for usage)\n"
+}

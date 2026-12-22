@@ -1,0 +1,5 @@
+{
+  "args": ["audit:since-versions"],
+  "exitCode": 1,
+  "output": "\nsrc/tokens.ts\n  5: @since 2.0.0 → @since is newer than @acme/kit 1.2.0 — delete it; since:stamp stamps the release that ships the symbol\n\n✗ audit:since-versions: 1 finding in 3 files and 1 package (0.00s)\n"
+}

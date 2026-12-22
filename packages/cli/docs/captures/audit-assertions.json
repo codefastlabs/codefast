@@ -1,0 +1,5 @@
+{
+  "args": ["audit:assertions"],
+  "exitCode": 1,
+  "output": "\nsrc/index.ts\n  11: JSON.parse(input) as unknown as Config → double assertion through `unknown`/`any` — make the types agree, narrow with a type guard, or keep it with // codefast-allow-double-assertion: <reason>\n\n✗ audit:assertions: 1 finding in 3 files (0.00s)\n"
+}

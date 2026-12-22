@@ -1,0 +1,5 @@
+{
+  "args": ["since:stamp", "--dry-run", "--json"],
+  "exitCode": 0,
+  "output": "{\"schemaVersion\":3,\"command\":\"since:stamp\",\"ok\":true,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"packages\":[{\"name\":\"@acme/kit\",\"directory\":\".\",\"reason\":null,\"files\":[\"src/index.ts\",\"src/badge.tsx\"],\"version\":\"1.2.0\",\"filesScanned\":3,\"stampedDeclarations\":3,\"status\":\"changed\"}],\"findings\":[]}}\n"
+}

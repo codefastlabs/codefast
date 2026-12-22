@@ -1062,6 +1062,10 @@ importers:
         version: 5.1.2(@types/node@24.13.6)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0)(vite@8.4.2(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   internal/docs-capture:
+    dependencies:
+      '@codefast/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
     devDependencies:
       '@codefast/typescript-config':
         specifier: workspace:*

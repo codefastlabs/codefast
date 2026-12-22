@@ -1,0 +1,5 @@
+{
+  "args": ["audit:props"],
+  "exitCode": 0,
+  "output": "\n✓ audit:props: no findings in 3 files (0.00s)\n"
+}
