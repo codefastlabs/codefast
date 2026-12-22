@@ -64,9 +64,10 @@ function useCurrentHeading(toc: ReadonlyArray<TocEntry>): string | undefined {
     }
 
     const update = (): void => {
-      // A heading counts once it reaches the sticky header's bottom edge, plus a little reading room.
+      // A heading counts once it reaches where its own link scrolls it to: 24px under the sticky header (its
+      // `scroll-margin-top`), plus a pixel for rounding.
       const header = document.querySelector("[data-site-header]");
-      const offset = (header?.getBoundingClientRect().bottom ?? 0) + 20;
+      const offset = (header?.getBoundingClientRect().bottom ?? 0) + 25;
       let active = headings[0]?.id;
 
       for (const heading of headings) {

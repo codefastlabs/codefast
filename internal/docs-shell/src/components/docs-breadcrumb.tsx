@@ -19,6 +19,8 @@ import { useSite } from "#site-context";
  */
 export interface DocsBreadcrumbProps {
   readonly className?: string | undefined;
+  /** Where each folder of `page.section` leads, in the same order; a folder without one is plain text. */
+  readonly folderUrls?: ReadonlyArray<string | undefined> | undefined;
   /** The page's folder titles and its own title; an API page passes its category under "API". */
   readonly page: Pick<ManifestPage, "section" | "title">;
   /** Leaves out the site's short name, as the phone bar does under the package bar that already names it. */
@@ -28,7 +30,7 @@ export interface DocsBreadcrumbProps {
 /**
  * The site's short name, then the page's folders, then the page itself, joined by slashes.
  */
-export function DocsBreadcrumb({ className, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
+export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
   const { config } = useSite();
   const site = siteEntry(config.id);
   const separator = <BreadcrumbSeparator>/</BreadcrumbSeparator>;
@@ -46,12 +48,24 @@ export function DocsBreadcrumb({ className, page, withoutRoot = false }: DocsBre
             {separator}
           </>
         )}
-        {page.section.map((title) => (
-          <Fragment key={title}>
-            <BreadcrumbItem>{title}</BreadcrumbItem>
-            {separator}
-          </Fragment>
-        ))}
+        {page.section.map((title, index) => {
+          const url = folderUrls?.[index];
+
+          return (
+            <Fragment key={title}>
+              <BreadcrumbItem>
+                {url === undefined ? (
+                  title
+                ) : (
+                  <BreadcrumbLink asChild>
+                    <Link to={url}>{title}</Link>
+                  </BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+              {separator}
+            </Fragment>
+          );
+        })}
         <BreadcrumbItem>
           <BreadcrumbPage>{page.title}</BreadcrumbPage>
         </BreadcrumbItem>

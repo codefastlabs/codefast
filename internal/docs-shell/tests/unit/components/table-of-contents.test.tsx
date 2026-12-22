@@ -8,6 +8,7 @@ import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 const TOC: ReadonlyArray<TocEntry> = [
@@ -45,5 +46,15 @@ describe("TableOfContentsRail", () => {
     await waitFor(() => {
       expect(outline()).toEqual(["#core"]);
     });
+  });
+
+  it("marks the heading its own link scrolled to, which stops 24px under the header", () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(0, this.id === "core" ? -300 : 24);
+    });
+
+    render(<Page shown />);
+
+    expect(screen.getByRole("link", { current: "location" }).getAttribute("href")).toBe("#injection");
   });
 });

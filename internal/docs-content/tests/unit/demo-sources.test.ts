@@ -103,4 +103,20 @@ describe("remarkDemoSources with regions", () => {
   it("fails on a region the file does not mark", () => {
     expect(() => compile(demosDir(), '<ComponentSource name="bed" region="c" />')).toThrow(/no region "c"/);
   });
+
+  it("gives a ComponentPreview the heading it sits under, and none before the first heading", () => {
+    const dir = demosDir();
+    const preview = '<ComponentPreview name="button-demo" />';
+    const file = new VFile({
+      path: path.join(dir, "..", "index.mdx"),
+      value: `${preview}\n\n## Examples\n\n### With \`size\`\n\n${preview}\n`,
+    });
+    const tree: Root = unified().use(remarkParse).use(remarkMdx).parse(file);
+
+    remarkDemoSources({ demosDir: dir, displayRoot: path.join(dir, "..") })(tree, file);
+
+    const previews = tree.children.filter((child) => child.type === "mdxJsxFlowElement");
+
+    expect(previews.map((element) => attribute(element, "heading"))).toEqual([undefined, "With size"]);
+  });
 });
