@@ -1,4 +1,5 @@
 {
+  "source": "packages/typescript-config/package.json",
   "presets": [
     {
       "name": "base",

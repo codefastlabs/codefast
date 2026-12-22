@@ -2,6 +2,7 @@ import { collectDocs } from "@internal/docs-content/collect";
 
 import { DEMO_FRAME_PATH } from "#demo-frame";
 import { commandPaths } from "#node/commands";
+import { presetPaths } from "#node/presets";
 import { apiPaths, galleryPaths } from "#node/site-sources";
 
 /**
@@ -47,7 +48,7 @@ export interface DocsPrerender {
  *
  * @remarks
  * - Pages come from the docs folder, the API outline (its API pages, and the gallery's on a site with one) and the
- *   command reference, so the list is complete; crawling and Start's own path
+ *   command and preset references, so the list is complete; crawling and Start's own path
  *   discovery are off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
@@ -60,6 +61,7 @@ export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
     ...pages.map((page) => page.url),
     ...apiPaths(options.docsDir),
     ...commandPaths(options.docsDir),
+    ...presetPaths(options.docsDir),
     ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
   ];
   // The page framed demos run in is written like any other, but it is part of a page and not one of the site's own.

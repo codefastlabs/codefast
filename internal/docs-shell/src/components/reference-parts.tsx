@@ -1,0 +1,47 @@
+import { FileCodeIcon } from "lucide-react";
+import type { JSX, ReactNode } from "react";
+
+import { ExternalLinkLabel } from "#components/external-link-label";
+import { githubBlobUrl } from "#github";
+import { useSite } from "#site-context";
+
+/**
+ * A section heading on a generated reference page, such as a command's or a preset's.
+ */
+export const REFERENCE_H2_CLASS =
+  "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-2xl font-semibold tracking-tight";
+
+/**
+ * The line under a generated block, or under a generated page's header, that says what it comes from.
+ */
+export function SourceCaption({ children }: { readonly children: ReactNode }): JSX.Element {
+  return (
+    <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
+      <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/**
+ * The row under a generated page's header: the file the page is generated from, linked on GitHub.
+ */
+export function SourceFileRow({ source }: { readonly source: string }): JSX.Element {
+  const { config } = useSite();
+  const slash = source.lastIndexOf("/") + 1;
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
+      <a
+        className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
+        href={githubBlobUrl(config.ref, source)}
+      >
+        {source.slice(0, slash)}
+        <span className="whitespace-nowrap">
+          {source.slice(slash)}
+          <ExternalLinkLabel />
+        </span>
+      </a>
+    </div>
+  );
+}
