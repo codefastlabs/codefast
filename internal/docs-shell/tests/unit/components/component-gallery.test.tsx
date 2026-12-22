@@ -43,13 +43,37 @@ const { CATEGORIES, page } = vi.hoisted(() => {
   return { CATEGORIES, page };
 });
 
+vi.mock("virtual:docs-content/pages", () => ({
+  demos: Object.fromEntries(
+    CATEGORIES.flatMap((category) => category.pages).map((entry) => [
+      `${entry.slug}-demo`,
+      () => Promise.resolve({ default: () => <button type="button">{entry.title} demo</button> }),
+    ]),
+  ),
+  manifest: { pages: [], tree: [] },
+  pages: {},
+}));
+
 vi.mock("virtual:docs-api/index", () => ({
   apiIndex: { categories: CATEGORIES, packageName: "@codefast/ui", version: "1.0.0" },
   apiPages: {},
 }));
 
+// A thumbnail hydrates once it scrolls into view; jsdom has no layout, so nothing ever does here.
+beforeEach(() => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      disconnect(): void {}
+      observe(): void {}
+      unobserve(): void {}
+    },
+  );
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe("galleryModel", () => {
@@ -103,10 +127,22 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("navigation", { name: "Categories" })).toBeDefined();
   });
 
-  it("opens each card on the component's API page", () => {
+  it("opens each card on the component's page, under its category", () => {
     renderInSite(<ComponentGallery category="overlay" />);
 
-    expect(screen.getByRole("listitem").querySelector("a")?.getAttribute("href")).toBe("/api/dialog");
+    expect(screen.getByRole("link", { name: "Dialog" }).getAttribute("href")).toBe("/components/overlay/dialog");
+  });
+
+  it("draws each card's demo as an inert thumbnail beside the link, hidden from assistive technology", () => {
+    renderInSite(<ComponentGallery category="overlay" />);
+
+    const card = screen.getByRole("listitem");
+    const thumbnail = card.querySelector("[data-demo]");
+
+    expect(thumbnail?.getAttribute("data-demo")).toBe("dialog-demo");
+    expect(thumbnail?.hasAttribute("inert")).toBe(true);
+    expect(thumbnail?.getAttribute("aria-hidden")).toBe("true");
+    expect(thumbnail?.contains(screen.getByRole("link", { name: "Dialog" }))).toBe(false);
   });
 
   it("offers to clear the filter or search every page when nothing matches", () => {

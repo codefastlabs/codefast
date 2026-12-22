@@ -33,3 +33,38 @@ export function componentCount(
 export function categoryId(title: string): string {
   return title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
 }
+
+/**
+ * The folder under a component package's `docs/` that holds its component pages, one subfolder per category id.
+ */
+export const COMPONENTS_FOLDER = "components";
+
+/**
+ * The URL path of a component's page: under its category's gallery page, as its file sits under the category's folder.
+ */
+export function componentPageUrl(categoryTitle: string, slug: string): string {
+  return `${COMPONENTS_PATH}/${categoryId(categoryTitle)}/${slug}`;
+}
+
+/**
+ * The demo a component's page previews first and its gallery card draws: `docs/demos/<slug>-demo.tsx`.
+ */
+export function componentDemo(slug: string): string {
+  return `${slug}-demo`;
+}
+
+/**
+ * A component's parts: the module's runtime exports named as components (`Select`, `SelectTrigger`), leaving out its
+ * types, hooks, variant functions and constants.
+ */
+export function componentParts(
+  symbols: ReadonlyArray<{ readonly kinds: ReadonlyArray<string>; readonly name: string }>,
+): Array<string> {
+  return symbols
+    .filter(
+      (symbol) =>
+        /^[A-Z][a-z]/.test(symbol.name) &&
+        symbol.kinds.some((kind) => kind === "function" || kind === "const" || kind === "class"),
+    )
+    .map((symbol) => symbol.name);
+}

@@ -3,7 +3,14 @@ import path from "node:path";
 
 import { readOutline } from "@internal/docs-api/outline";
 
-import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
+import {
+  categoryId,
+  COMPONENTS_FOLDER,
+  COMPONENTS_PATH,
+  componentCategories,
+  componentCount,
+  componentDemo,
+} from "#component-catalog";
 
 /**
  * The file name of a package's API outline, beside its pages in `docs/`.
@@ -66,6 +73,54 @@ export function galleryPaths(docsDir: string): Array<string> {
   const categories = componentCategories(readOutline(apiOutline).categories);
 
   return [COMPONENTS_PATH, ...categories.map((category) => `${COMPONENTS_PATH}/${categoryId(category.title)}`)];
+}
+
+/**
+ * What keeps a component gallery's pages in step with its API outline: each component has its page at
+ * `docs/components/<category id>/<slug>.mdx` and its demo at `docs/demos/<slug>-demo.tsx`, and each category folder
+ * holds only its own components' pages. Empty when they are in step, or without an outline.
+ */
+export function componentPageProblems(docsDir: string): Array<string> {
+  const { apiOutline } = siteSources(docsDir);
+
+  if (apiOutline === undefined) {
+    return [];
+  }
+
+  const problems: Array<string> = [];
+  const componentsDir = path.join(docsDir, COMPONENTS_FOLDER);
+  const expected = new Set<string>();
+
+  for (const category of componentCategories(readOutline(apiOutline).categories)) {
+    for (const page of category.pages) {
+      const file = path.join(COMPONENTS_FOLDER, categoryId(category.title), `${page.slug}.mdx`);
+      const demo = path.join("demos", `${componentDemo(page.slug)}.tsx`);
+
+      expected.add(file);
+
+      if (!existsSync(path.join(docsDir, file))) {
+        problems.push(`${page.title} has no page at docs/${file}`);
+      }
+
+      if (!existsSync(path.join(docsDir, demo))) {
+        problems.push(`${page.title} has no demo at docs/${demo}`);
+      }
+    }
+  }
+
+  const found = existsSync(componentsDir)
+    ? readdirSync(componentsDir, { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".mdx"))
+        .map((file) => path.join(COMPONENTS_FOLDER, file))
+    : [];
+
+  for (const file of found) {
+    if (!expected.has(file)) {
+      problems.push(`docs/${file} is no component of its category in ${API_OUTLINE_FILE}`);
+    }
+  }
+
+  return problems;
 }
 
 /**
