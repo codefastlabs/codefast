@@ -16,6 +16,7 @@ import { docsSiteOutput } from "#node/site-output";
 import { apiPaths, componentPageProblems, galleryPaths, siteFacts, siteSources } from "#node/site-sources";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
+import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -66,6 +67,9 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const installs = (packageName: string, dev: boolean): Array<string> =>
     installPackages(packageName, peers.get(packageName) ?? [], dev);
 
+  const presets = presetPaths(options.docsDir);
+  const reference = presets.length === 0 ? undefined : { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE };
+
   return {
     plugins: [
       tailwindcss(),
@@ -77,10 +81,11 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         generatedPages: [
           ...apiPaths(options.docsDir),
           ...commandPaths(options.docsDir),
-          ...presetPaths(options.docsDir),
+          ...presets,
           ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
         ],
         installPackages: installs,
+        reference,
         repoRoot: options.repoRoot,
       }),
       docsApi(
@@ -110,7 +115,14 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         vercel: { immutableStaticFiles: true },
       }),
       viteReact(),
-      docsSiteOutput({ docsDir: options.docsDir, facts, installPackages: installs, prerender, site: options.site }),
+      docsSiteOutput({
+        docsDir: options.docsDir,
+        facts,
+        installPackages: installs,
+        prerender,
+        reference,
+        site: options.site,
+      }),
     ],
     resolve: {
       conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],

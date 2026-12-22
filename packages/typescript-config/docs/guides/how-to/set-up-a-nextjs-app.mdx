@@ -1,0 +1,22 @@
+---
+title: Set up a Next.js app
+description: Extend next.json, include the files Next.js generates, and type-check with TypeScript 7.
+---
+
+`next.json` adds what Next.js expects to the shared baseline: JSX left for Next.js to compile, incremental builds, and
+the `next` editor plugin.
+
+## Extend the preset
+
+Replace the generated `tsconfig.json`. `next-env.d.ts` is a file Next.js writes, and the app needs it included.
+
+<ComponentSource name="next-app" title="tsconfig.json" />
+
+## Check the version of Next.js
+
+The presets need TypeScript 7, and Next.js type-checks with it from 16.3, through the `tsc` command line. On an older
+version, upgrade Next.js first.
+
+## Read the options
+
+[The next preset](/presets/next) lists every option the app gets, and which file sets each.

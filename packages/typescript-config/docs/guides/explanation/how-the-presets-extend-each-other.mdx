@@ -1,0 +1,32 @@
+---
+title: How the presets extend each other
+description: One baseline holds every strict option, each preset changes a few, and a build overlay goes on top.
+---
+
+## One baseline
+
+`base.json` holds the target, the module settings and every strict option. `library.json`, `react.json` and `next.json`
+extend it and set only what makes them different, so a stricter baseline reaches all of them at once.
+
+[Each preset's page](/presets) shows both sides: the options the file sets itself, and every option a project ends up
+with.
+
+## The nearest file wins
+
+TypeScript reads the file you extend first and yours after it, option by option. An option you set replaces the preset's
+value outright, a list included: `library.json` sets `lib` to one entry, and the DOM entries in `base.json` are gone.
+
+## An overlay is not a preset
+
+`library-build.json` extends nothing. It carries only what a build changes, so it can go over any development config:
+`extends` takes a list, and a later entry wins over an earlier one. Extending it alone would lose the whole baseline.
+
+## Types follow the runtime
+
+`lib` and `target` stop at the newest edition of JavaScript that both the supported Node and the supported browsers
+ship. A newer builtin is a type error, not a crash for a user on the oldest runtime.
+
+For the same reason no preset loads Node's types. Loading them everywhere would let a browser package call `process` and
+only fail once it runs. The
+[decision](https://github.com/codefastlabs/codefast/blob/main/packages/typescript-config/DECISIONS.md#a-build-loads-only-its-runtimes-ambient-types)
+records the reasons.

@@ -1,0 +1,5 @@
+{
+  "title": "How-to guides",
+  "description": "One task each, for when you know what you want to do.",
+  "pages": ["pick-a-preset", "build-a-library", "set-up-a-nextjs-app"]
+}

@@ -33,6 +33,10 @@
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
     },
+    "apps/typescript-config": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/ui": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
@@ -74,6 +78,9 @@
       "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/tv": {
+      "entry": ["docs/demos/*.{ts,tsx}"]
+    },
+    "packages/typescript-config": {
       "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/ui": {

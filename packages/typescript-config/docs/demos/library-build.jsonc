@@ -1,0 +1,14 @@
+// #region build
+{
+  "extends": [
+    "./tsconfig.json",
+    "@codefast/typescript-config/library-build.json"
+  ],
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist"
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}
+// #endregion

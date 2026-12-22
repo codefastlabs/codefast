@@ -23,6 +23,8 @@ export interface SiteOutputOptions {
   readonly facts?: Readonly<Record<string, string>> | undefined;
   /** What the `.md` twin of an `<InstallCommand>` installs. */
   readonly installPackages?: PageToMarkdownOptions["installPackages"];
+  /** The reference the `.md` twin of a `<Reference>` links. */
+  readonly reference?: PageToMarkdownOptions["reference"];
   /** The folder the prerendered pages are in: the client environment's `build.outDir`. */
   readonly outputDir: string;
   /** Every URL path the site prerendered, for the sitemap. */
@@ -72,6 +74,7 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
         facts: options.facts,
         installPackages: options.installPackages,
         pages,
+        reference: options.reference,
       }),
     );
   }
@@ -130,6 +133,8 @@ export interface DocsSiteOutputOptions {
   readonly facts?: Readonly<Record<string, string>> | undefined;
   /** What the `.md` twin of an `<InstallCommand>` installs. */
   readonly installPackages?: PageToMarkdownOptions["installPackages"];
+  /** The reference the `.md` twin of a `<Reference>` links. */
+  readonly reference?: PageToMarkdownOptions["reference"];
   /** The plan Start prerendered from, whose pages must all have been written. */
   readonly prerender: DocsPrerender;
   readonly site: SiteId;
@@ -171,6 +176,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
           installPackages: options.installPackages,
           outputDir,
           paths: options.prerender.paths,
+          reference: options.reference,
           siteUrl,
         });
 

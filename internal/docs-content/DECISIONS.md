@@ -39,3 +39,18 @@ types from it, and the shell imports them from `@internal/docs-content/manifest`
 
 **Consequences.** The shell's components depend on one module that holds data shapes only. A new type the browser reads
 belongs in `manifest.ts`.
+
+## A demo file may be a config
+
+**Status:** Accepted
+
+**Context.** The code the typescript-config site shows is `tsconfig` files, which a demo, a `.tsx` or `.ts` file, could
+not be. A code fence in a page would show them, but nothing would check it and other files could not reuse it.
+
+**Decision.** `docs/demos/` may hold `<name>.jsonc` files. A page shows one with `ComponentSource`, as it shows any
+demo: from the file, whole or by region, highlighted and in the Markdown twin as `jsonc`. A config is shown, never run,
+so it cannot be a `Demo`'s `name`.
+
+**Consequences.** Region markers are `//` comments, which JSONC allows. oxfmt writes these files without trailing
+commas, so what a reader copies is also JSON once its comments are gone. A component, a module and a config cannot share
+a name.

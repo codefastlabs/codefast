@@ -70,6 +70,13 @@
       "runtimeArgs": ["--filter", "@apps/tracking", "exec", "vite", "dev"],
       "port": 3017,
       "autoPort": true
+    },
+    {
+      "name": "typescript-config",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/typescript-config", "exec", "vite", "dev"],
+      "port": 3018,
+      "autoPort": true
     }
   ]
 }

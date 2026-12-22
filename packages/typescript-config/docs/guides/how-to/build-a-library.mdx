@@ -1,0 +1,35 @@
+---
+title: Build a library
+description:
+  Emit JavaScript, declarations and their maps with plain tsc, from a build config layered over the one you develop
+  with.
+---
+
+Every preset sets `noEmit`, so the config you develop with only type-checks. A build config beside it turns emit on for
+your source alone.
+
+## Layer the overlay
+
+Keep `tsconfig.json` as it is and create `tsconfig.build.json`. List `library-build.json` last, so its options win.
+
+<ComponentSource name="library-build" title="tsconfig.build.json" />
+
+Run `pnpm exec tsc -p tsconfig.build.json`. `dist/` then holds a `.js` and a `.d.ts` for each source file, each with its
+map.
+
+[What the overlay changes](/presets/library-build) is a handful of options; everything else comes from your
+`tsconfig.json`.
+
+## Name Node's types again
+
+The overlay sets `types` to an empty list, so test globals your development config loads stay out of the build. A
+package that runs on Node names them again.
+
+<ComponentSource name="node-build" title="tsconfig.build.json" />
+
+A browser package leaves the list empty, and a Node global in its source fails the build.
+
+## Annotate what you export
+
+`isolatedDeclarations` needs an explicit type on every export, so each declaration file can be made from its source file
+alone. Where `tsc` reports a missing annotation, write the return type or the type of the constant.

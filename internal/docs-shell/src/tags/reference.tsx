@@ -6,6 +6,7 @@ import type { JSX } from "react";
 import { CAPTION_CODE_CLASS } from "#code-styles";
 import { OnGithub } from "#components/on-github";
 import { BROWSER_FLOOR, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
+import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
 import { allPackageFacts, ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -15,31 +16,41 @@ import { useSite } from "#site-context";
 export type ReferenceProps = TagProps<"Reference">;
 
 /**
- * A package home's way into its reference: a card that opens the API tab, when the site has one, beside the package's
- * records on GitHub.
+ * A package home's way into its reference: a card that opens the API tab, or the Presets tab of a package that exports
+ * presets, beside the package's records on GitHub.
  */
 export function Reference({ description }: ReferenceProps): JSX.Element {
   const { config } = useSite();
-  const apiTab = config.tabs.find((tab) => tab.url === "/api");
+  const presetsTab = config.tabs.find((tab) => tab.url === PRESETS_PATH);
+  const tab = presetsTab ?? config.tabs.find((candidate) => candidate.url === "/api");
   const packageName = siteEntry(config.id).packageName;
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-start gap-4">
-      {apiTab === undefined ? null : (
+      {tab === undefined ? null : (
         <div className="flex flex-col gap-4">
           <Link
             className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
-            to={apiTab.url}
+            to={tab.url}
           >
-            <span className="text-base leading-snug font-medium">API reference</span>
+            <span className="text-base leading-snug font-medium">
+              {presetsTab === undefined ? "API reference" : PRESET_REFERENCE_TITLE}
+            </span>
             <span className="text-sm text-muted-foreground">{description}</span>
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              Open the API tab
+              Open the {tab.label} tab
               <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
             </span>
           </Link>
           <p className="text-xs font-medium text-muted-foreground">
-            Generated from <code className={CAPTION_CODE_CLASS}>dist/</code> of {packageName} {config.version} at build
+            {presetsTab === undefined ? (
+              <>
+                Generated from <code className={CAPTION_CODE_CLASS}>dist/</code> of {packageName} {config.version} at
+                build
+              </>
+            ) : (
+              "Captured from the preset JSON by docs-capture"
+            )}
           </p>
         </div>
       )}

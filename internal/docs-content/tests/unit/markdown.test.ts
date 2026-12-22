@@ -12,7 +12,7 @@ afterEach(() => {
   fixture = undefined;
 });
 
-function markdownOf(body: string, options: Pick<PageToMarkdownOptions, "installPackages"> = {}): string {
+function markdownOf(body: string, options: Pick<PageToMarkdownOptions, "installPackages" | "reference"> = {}): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
 
   return pageToMarkdown(
@@ -41,6 +41,22 @@ describe("pageToMarkdown", () => {
       '```tsx\nexport default function ButtonDemo() {\n  return "demo";\n}\n```',
     );
     expect(markdownOf('<Demo name="button-demo" />')).not.toContain("```");
+  });
+
+  it("links the reference the site has, the API reference unless it names another", () => {
+    const body = '<Reference description="Every one." />';
+
+    expect(markdownOf(body)).toContain("[API reference](/api) — Every one.");
+    fixture?.remove();
+    expect(markdownOf(body, { reference: { href: "/presets", title: "Preset reference" } })).toContain(
+      "[Preset reference](/presets) — Every one.",
+    );
+  });
+
+  it("sets a feature's title in backticks as code", () => {
+    expect(markdownOf('<FeatureGrid>\n  <Feature title="`strict`" description="On." />\n</FeatureGrid>')).toContain(
+      "**`strict`** — On.",
+    );
   });
 
   it("installs a package with the packages the site adds to it", () => {

@@ -1,0 +1,10 @@
+// #region app
+{
+  "extends": "@codefast/typescript-config/library.json",
+  "compilerOptions": {
+    // This package runs on Node.
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
+// #endregion

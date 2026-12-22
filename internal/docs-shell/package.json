@@ -512,6 +512,11 @@
       "types": "./dist/tags/feature-grid.d.ts",
       "import": "./dist/tags/feature-grid.js"
     },
+    "./tags/fit": {
+      "source": "./src/tags/fit.tsx",
+      "types": "./dist/tags/fit.d.ts",
+      "import": "./dist/tags/fit.js"
+    },
     "./tags/hero": {
       "source": "./src/tags/hero.tsx",
       "types": "./dist/tags/hero.d.ts",

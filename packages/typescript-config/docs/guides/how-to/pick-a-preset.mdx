@@ -1,0 +1,42 @@
+---
+title: Pick a preset
+description: Match the preset to where the code runs, then add Node's types only where the code runs on Node.
+---
+
+Choose by where the code runs, not by what the package is called. A preset only knows the globals it declares, so the
+right one turns a call your runtime cannot make into a type error.
+
+## A package that runs anywhere
+
+Extend `library.json`. It has no DOM library, so a reference to `document` or `window` fails here instead of in a server
+render.
+
+<ComponentSource name="library" title="tsconfig.json" />
+
+## A package or CLI that runs on Node
+
+Extend `library.json` and add Node's types yourself. No preset loads `@types/node`, so install it too.
+
+<ComponentSource name="node-package" title="tsconfig.json" />
+
+Node's types also bring explicit resource management: `using` and `Symbol.dispose` type-check only once they are loaded.
+
+## A React app or component library
+
+Extend `react.json`. It keeps the DOM library and compiles JSX with the automatic runtime, so a component needs no
+`React` import.
+
+<ComponentSource name="react-app" title="tsconfig.json" />
+
+## Anything else in the browser
+
+Extend [`base.json`](/presets/base): the same baseline and the DOM library, without JSX.
+
+## A Next.js app
+
+Extend `next.json`: [Set up a Next.js app](/guides/how-to/set-up-a-nextjs-app).
+
+## Change one option
+
+An option you set in your own `tsconfig.json` always wins over the preset. A list is replaced, never merged: to add to
+`lib`, write out the entries you keep as well.

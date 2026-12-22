@@ -41,6 +41,9 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * A `ComponentPreview` with a `frame` runs its demo in a page of its own, of that height, so an overlay can be open from
  * the start without locking the page or taking its focus.
  *
+ * A `Fit` holds level-3 headings, each with a list under it: when a package suits a project, and when another serves it
+ * better.
+ *
  * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
  * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
  * page. A `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
@@ -72,6 +75,7 @@ export interface TagPropsMap {
     title: string;
   };
   FeatureGrid: { variant?: "cards" | "list" | "pairs" | undefined };
+  Fit: Record<string, never>;
   Hero: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
   LatestRelease: Record<string, never>;
@@ -217,6 +221,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: ["Feature"],
     props: z.strictObject({ variant: z.enum(["cards", "list", "pairs"]).default("cards") }),
   },
+  Fit: { children: "markdown", props: z.strictObject({}) },
   Hero: { children: "markdown", props: z.strictObject({}) },
   InstallCommand: {
     children: "none",

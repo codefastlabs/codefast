@@ -7,8 +7,8 @@ paths:
 # TanStack Start apps (`apps/*`)
 
 Every app is TanStack Start: `@apps/web` (codefastlabs.com) and the package docs sites `@apps/cli`, `@apps/di`,
-`@apps/di-testing`, `@apps/hub`, `@apps/theme`, `@apps/tracking`, `@apps/tv` and `@apps/ui`, which build on
-`@internal/docs-shell`. In `apps/web`, [apps/web/CLAUDE.md](../../apps/web/CLAUDE.md) and
+`@apps/di-testing`, `@apps/hub`, `@apps/theme`, `@apps/tracking`, `@apps/tv`, `@apps/typescript-config` and `@apps/ui`,
+which build on `@internal/docs-shell`. In `apps/web`, [apps/web/CLAUDE.md](../../apps/web/CLAUDE.md) and
 [apps/web/README.md](../../apps/web/README.md) apply too; a docs site follows
 [internal/docs-shell/DECISIONS.md](../../internal/docs-shell/DECISIONS.md).
 

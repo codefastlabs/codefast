@@ -1,0 +1,4 @@
+{
+  "extends": "@codefast/typescript-config/next.json",
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"]
+}
