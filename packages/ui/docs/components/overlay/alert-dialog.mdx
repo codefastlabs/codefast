@@ -55,15 +55,17 @@ square above the title.
 ## API
 
 Each part passes the rest of its props to the Radix alert dialog primitive under it. Every part's props are on its API
-page, generated from the package's declarations: [Alert dialog in the API tab](/api/alert-dialog).
+page, generated from the package's declarations.
+
+<PageLink href="/api/alert-dialog" label="Alert dialog in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                             |
-| ------------ | ------------------------------------------------------------------ |
-| Space, Enter | On the trigger, opens the dialog. On a button, runs it and closes. |
-| Tab          | Moves focus between the dialog's controls; focus stays inside it.  |
-| Escape       | Closes the dialog and returns focus to the trigger.                |
+| Key             | Action                                                             |
+| --------------- | ------------------------------------------------------------------ |
+| `Space` `Enter` | On the trigger, opens the dialog. On a button, runs it and closes. |
+| `Tab`           | Moves focus between the dialog's controls; focus stays inside it.  |
+| `Esc`           | Closes the dialog and returns focus to the trigger.                |
 
 - The content has the `alertdialog` role, named by `AlertDialogTitle` and described by `AlertDialogDescription`.
 - Focus moves to `AlertDialogCancel` when the dialog opens, so Enter alone does not run the action.
@@ -71,5 +73,9 @@ page, generated from the package's declarations: [Alert dialog in the API tab](/
 
 ## Related
 
+<Related>
+
 - [Dialog](/components/overlay/dialog), for a modal that holds a form or other content rather than a yes or no.
 - [Popover](/components/overlay/popover), for a small non-modal panel next to its trigger.
+
+</Related>

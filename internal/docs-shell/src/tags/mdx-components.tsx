@@ -1,3 +1,4 @@
+import { Kbd } from "@codefast/ui/kbd";
 import type { InjectedTagProps, TagName, TagProps } from "@internal/docs-content/vocabulary";
 import { Link } from "@tanstack/react-router";
 import type { MDXComponents } from "mdx/types";
@@ -23,9 +24,11 @@ import { Action, Hero } from "#tags/hero";
 import { InstallCommand } from "#tags/install-command";
 import { PackageGrid } from "#tags/package-grid";
 import { PackageMap } from "#tags/package-map";
+import { PageLink } from "#tags/page-link";
 import { Path, PathPage, Paths } from "#tags/paths";
 import { Promo } from "#tags/promo";
 import { Reference, Requirements } from "#tags/reference";
+import { Related } from "#tags/related";
 import { LatestRelease, ReleaseList } from "#tags/releases";
 import { Section } from "#tags/section";
 import { SectionIndex } from "#tags/section-index";
@@ -68,11 +71,13 @@ export const tagComponents: TagComponents = {
   MarkSpecimen,
   PackageGrid,
   PackageMap,
+  PageLink,
   Path,
   PathPage,
   Paths,
   Promo,
   Reference,
+  Related,
   ReleaseList,
   Requirements,
   Section,
@@ -111,15 +116,20 @@ function Anchor({ children, className, href = "", ...props }: ComponentProps<"a"
   );
 }
 
-function Table(props: ComponentProps<"table">): JSX.Element {
+interface TableProps extends ComponentProps<"table"> {
+  /** Set by the compiler on a table of keys. */
+  readonly "data-keys"?: string;
+}
+
+function Table(props: TableProps): JSX.Element {
   return (
     <ScrollRegion
       as="section"
-      aria-label="Table, scrolls sideways"
+      aria-label={props["data-keys"] === undefined ? "Table, scrolls sideways" : "Keyboard, scrolls sideways"}
       className="not-prose overflow-x-auto rounded-xl border border-border"
     >
       <table
-        className="w-full text-sm [&_td]:min-w-35 [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_td_code]:whitespace-nowrap [&_th]:min-w-35 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap"
+        className="w-full text-sm [&_td]:min-w-35 [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_td_code]:whitespace-nowrap [&_td:has(>kbd)]:whitespace-nowrap [&_th]:min-w-35 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap"
         {...props}
       />
     </ScrollRegion>
@@ -132,6 +142,7 @@ function Table(props: ComponentProps<"table">): JSX.Element {
 export const mdxComponents: MDXComponents = {
   ...tagComponents,
   a: Anchor,
+  kbd: Kbd,
   pre: Pre,
   table: Table,
 };

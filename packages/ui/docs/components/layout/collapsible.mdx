@@ -35,17 +35,23 @@ element.
 ## API
 
 Each part passes the rest of its props to the Radix collapsible primitive under it. Every part's props are on its API
-page, generated from the package's declarations: [Collapsible in the API tab](/api/collapsible).
+page, generated from the package's declarations.
+
+<PageLink href="/api/collapsible" label="Collapsible in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                       |
-| ------------ | ---------------------------- |
-| Space, Enter | Opens or closes the content. |
+| Key             | Action                       |
+| --------------- | ---------------------------- |
+| `Space` `Enter` | Opens or closes the content. |
 
 - The trigger is a button with `aria-expanded`, and `aria-controls` pointing at the content while it is open.
 - Name an icon-only trigger with `aria-label`, as the demo does.
 
 ## Related
 
+<Related>
+
 - [Accordion](/components/layout/accordion), for several sections with styled triggers.
+
+</Related>

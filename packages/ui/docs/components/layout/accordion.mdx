@@ -46,15 +46,17 @@ Each part is its own export and its own `data-slot`.
 ## API
 
 Each part passes the rest of its props to the Radix accordion primitive under it. Every part's props are on its API
-page, generated from the package's declarations: [Accordion in the API tab](/api/accordion).
+page, generated from the package's declarations.
+
+<PageLink href="/api/accordion" label="Accordion in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                                    |
-| ------------ | ------------------------------------------------------------------------- |
-| Space, Enter | Opens or closes the focused section.                                      |
-| Down, Up     | Moves to the next or previous trigger, skipping disabled ones, and wraps. |
-| Home, End    | Moves to the first or last trigger.                                       |
+| Key             | Action                                                                    |
+| --------------- | ------------------------------------------------------------------------- |
+| `Space` `Enter` | Opens or closes the focused section.                                      |
+| `↓` `↑`         | Moves to the next or previous trigger, skipping disabled ones, and wraps. |
+| `Home` `End`    | Moves to the first or last trigger.                                       |
 
 - Each trigger is a button inside a heading, with `aria-expanded`, and `aria-controls` pointing at its content while it
   is open.
@@ -62,5 +64,9 @@ page, generated from the package's declarations: [Accordion in the API tab](/api
 
 ## Related
 
+<Related>
+
 - [Collapsible](/components/layout/collapsible), for one section with a trigger you design.
 - [Tabs](/components/navigation/tabs), to show one of several panels side by side.
+
+</Related>

@@ -168,6 +168,7 @@ const handlers = {
   MarkSpecimen: () => [],
   PackageGrid: () => [],
   PackageMap: () => [],
+  PageLink: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
   Path: () => {
     throw new Error("<Path> is serialized by its <Paths>");
   },
@@ -203,6 +204,7 @@ const handlers = {
   Reference: (_element, { props }) => [
     paragraph([link("/api", [text("API reference")]), text(` — ${String(props.description)}`)]),
   ],
+  Related: (element) => element.children,
   ReleaseList: () => [],
   Requirements: () => [],
   Section: (element, { props }) => [

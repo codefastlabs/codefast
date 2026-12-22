@@ -62,20 +62,22 @@ Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioG
 ## API
 
 Each part passes the rest of its props to the Radix dropdown menu primitive under it. Every part's props are on its API
-page, generated from the package's declarations: [Dropdown menu in the API tab](/api/dropdown-menu).
+page, generated from the package's declarations.
+
+<PageLink href="/api/dropdown-menu" label="Dropdown menu in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                                       |
-| ------------ | ---------------------------------------------------------------------------- |
-| Space, Enter | On the trigger, opens the menu. On an item, selects it or opens its submenu. |
-| Down         | On the trigger, opens the menu. In the menu, moves to the next item.         |
-| Up           | Moves to the previous item.                                                  |
-| Home, End    | Moves to the first or last item.                                             |
-| Right        | Opens the focused submenu. Left under right to left.                         |
-| Left         | Closes a submenu and returns to its trigger. Right under right to left.      |
-| Escape       | Closes the menu and returns focus to the trigger.                            |
-| Typing       | Moves to the first item whose text starts with what was typed.               |
+| Key             | Action                                                                       |
+| --------------- | ---------------------------------------------------------------------------- |
+| `Space` `Enter` | On the trigger, opens the menu. On an item, selects it or opens its submenu. |
+| `↓`             | On the trigger, opens the menu. In the menu, moves to the next item.         |
+| `↑`             | Moves to the previous item.                                                  |
+| `Home` `End`    | Moves to the first or last item.                                             |
+| `→`             | Opens the focused submenu. Left under right to left.                         |
+| `←`             | Closes a submenu and returns to its trigger. Right under right to left.      |
+| `Esc`           | Closes the menu and returns focus to the trigger.                            |
+| Typing          | Moves to the first item whose text starts with what was typed.               |
 
 - The trigger announces that it opens a menu and whether it is expanded.
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
@@ -83,6 +85,10 @@ page, generated from the package's declarations: [Dropdown menu in the API tab](
 
 ## Related
 
+<Related>
+
 - [Context menu](/components/overlay/context-menu), the same menu opened by right-click.
 - [Select](/components/form/select), to pick a value rather than run an action.
 - [Command](/components/overlay/command), for a long list the user searches.
+
+</Related>

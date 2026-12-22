@@ -48,15 +48,17 @@ Each part is its own export and its own `data-slot`. The content renders in a po
 ## API
 
 Each part passes the rest of its props to the Radix popover primitive under it. Every part's props are on its API page,
-generated from the package's declarations: [Popover in the API tab](/api/popover).
+generated from the package's declarations.
+
+<PageLink href="/api/popover" label="Popover in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                      |
-| ------------ | ----------------------------------------------------------- |
-| Space, Enter | On the trigger, opens or closes the popover.                |
-| Tab          | Moves through the content's controls; leaving it closes it. |
-| Escape       | Closes the popover and returns focus to the trigger.        |
+| Key             | Action                                                      |
+| --------------- | ----------------------------------------------------------- |
+| `Space` `Enter` | On the trigger, opens or closes the popover.                |
+| `Tab`           | Moves through the content's controls; leaving it closes it. |
+| `Esc`           | Closes the popover and returns focus to the trigger.        |
 
 - Opening moves focus to the first control in the content.
 - The trigger announces that it opens a dialog, whether it is expanded, and which content it controls.
@@ -64,6 +66,10 @@ generated from the package's declarations: [Popover in the API tab](/api/popover
 
 ## Related
 
+<Related>
+
 - [Dialog](/components/overlay/dialog), for a modal centred on the screen.
 - [Hover card](/components/overlay/hover-card), for a preview that opens on hover.
 - [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions.
+
+</Related>

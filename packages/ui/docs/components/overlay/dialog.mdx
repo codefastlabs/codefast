@@ -52,15 +52,17 @@ With `DialogBody`, only the middle scrolls; the title and the footer stay in vie
 ## API
 
 Each part passes the rest of its props to the Radix dialog primitive under it. Every part's props are on its API page,
-generated from the package's declarations: [Dialog in the API tab](/api/dialog).
+generated from the package's declarations.
+
+<PageLink href="/api/dialog" label="Dialog in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                            |
-| ------------ | ----------------------------------------------------------------- |
-| Space, Enter | On the trigger, opens the dialog.                                 |
-| Tab          | Moves focus between the dialog's controls; focus stays inside it. |
-| Escape       | Closes the dialog and returns focus to the trigger.               |
+| Key             | Action                                                            |
+| --------------- | ----------------------------------------------------------------- |
+| `Space` `Enter` | On the trigger, opens the dialog.                                 |
+| `Tab`           | Moves focus between the dialog's controls; focus stays inside it. |
+| `Esc`           | Closes the dialog and returns focus to the trigger.               |
 
 - The content has the `dialog` role, named by `DialogTitle` and described by `DialogDescription`.
 - While it is open, the rest of the page is hidden from assistive technology and does not scroll.
@@ -68,6 +70,10 @@ generated from the package's declarations: [Dialog in the API tab](/api/dialog).
 
 ## Related
 
+<Related>
+
 - [Alert dialog](/components/overlay/alert-dialog), to confirm an action, with no close on an outside click.
 - [Sheet](/components/overlay/sheet), the same dialog sliding in from a side of the screen.
 - [Drawer](/components/overlay/drawer), a panel that can be dragged closed, for phones.
+
+</Related>

@@ -46,16 +46,17 @@ description: Radio buttons that share one value.
 
 ## API
 
-Both parts pass the rest of their props to the Radix radio group parts under them:
-[Radio group in the API tab](/api/radio-group).
+Both parts pass the rest of their props to the Radix radio group parts under them.
+
+<PageLink href="/api/radio-group" label="Radio group in the API tab" />
 
 ## Accessibility
 
-| Key        | Action                                                                                   |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| Tab        | Moves focus to the checked item, or the first one when none is checked.                  |
-| Space      | Checks the focused item.                                                                 |
-| Arrow keys | Move focus to the next or previous item and check it, wrapping at the ends of the group. |
+| Key             | Action                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------- |
+| `Tab`           | Moves focus to the checked item, or the first one when none is checked.                  |
+| `Space`         | Checks the focused item.                                                                 |
+| `↑` `↓` `←` `→` | Move focus to the next or previous item and check it, wrapping at the ends of the group. |
 
 - The root is a radiogroup and each item a radio that announces whether it is checked.
 - Enter does nothing on an item; Space checks it.
@@ -63,6 +64,10 @@ Both parts pass the rest of their props to the Radix radio group parts under the
 
 ## Related
 
+<Related>
+
 - [Radio](/components/form/radio), a native radio input, when you group radios by `name` yourself.
 - [Radio cards](/components/form/radio-cards), for options that need a description.
 - [Select](/components/form/select), for a long list of options.
+
+</Related>

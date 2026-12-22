@@ -53,17 +53,19 @@ label.
 ## API
 
 `CheckboxGroup` takes the props of a `div` plus the group's value props; `CheckboxGroupItem` passes the rest of its
-props to the Radix checkbox: [Checkbox group in the API tab](/api/checkbox-group).
+props to the Radix checkbox.
+
+<PageLink href="/api/checkbox-group" label="Checkbox group in the API tab" />
 
 ## Accessibility
 
-| Key         | Action                                                         |
-| ----------- | -------------------------------------------------------------- |
-| Tab         | Moves into the group and out again; the group is one tab stop. |
-| Down, Right | Moves to the next item.                                        |
-| Up, Left    | Moves to the previous item.                                    |
-| Home, End   | Moves to the first or last item.                               |
-| Space       | Checks or unchecks the focused item.                           |
+| Key          | Action                                                         |
+| ------------ | -------------------------------------------------------------- |
+| `Tab`        | Moves into the group and out again; the group is one tab stop. |
+| `↓` `→`      | Moves to the next item.                                        |
+| `↑` `←`      | Moves to the previous item.                                    |
+| `Home` `End` | Moves to the first or last item.                               |
+| `Space`      | Checks or unchecks the focused item.                           |
 
 - The group has the `group` role and each item the `checkbox` role.
 - An item takes its name from the `label` that points at its `id`, as in the demos, or from an `aria-label`. Without
@@ -72,6 +74,10 @@ props to the Radix checkbox: [Checkbox group in the API tab](/api/checkbox-group
 
 ## Related
 
+<Related>
+
 - [Checkbox](/components/form/checkbox), for a single box with its own checked state.
 - [Checkbox cards](/components/form/checkbox-cards), the same group drawn as cards with a title and a description.
 - [Toggle group](/components/form/toggle-group), for several options shown as pressed buttons.
+
+</Related>

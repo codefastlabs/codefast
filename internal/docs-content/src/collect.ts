@@ -19,6 +19,7 @@ import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
 import { stringProp } from "#literal-props";
 import type { NavNode, TocEntry } from "#manifest";
+import { relatedPages } from "#related";
 import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
 
 /**
@@ -236,6 +237,12 @@ export function readPage(
   const demos = new Set<string>();
 
   visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
+    if (element.name === "Related") {
+      for (const page of relatedPages(element)) {
+        demos.add(page.demo);
+      }
+    }
+
     const name = stringProp(element, "name");
 
     if (name !== undefined && isTagName(element.name) && RENDERED_DEMO_TAGS.includes(element.name)) {

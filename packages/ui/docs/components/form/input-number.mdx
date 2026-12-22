@@ -59,16 +59,18 @@ Put the `id` on `InputNumber`; it passes it to the field.
 ## API
 
 `InputNumber` holds the numeric props; `InputNumberField` takes the props of an `input` except the ones `InputNumber`
-owns: [Input number in the API tab](/api/input-number).
+owns.
+
+<PageLink href="/api/input-number" label="Input number in the API tab" />
 
 ## Accessibility
 
-| Key              | Action                                                            |
-| ---------------- | ----------------------------------------------------------------- |
-| Up, Down         | In the field, steps the value up or down.                         |
-| PageUp, PageDown | In the field, jumps to `max` or `min`, or steps once without one. |
-| Enter            | In the field, formats what was typed and commits the value.       |
-| Space, Enter     | On a step button, steps the value once.                           |
+| Key                   | Action                                                            |
+| --------------------- | ----------------------------------------------------------------- |
+| `↑` `↓`               | In the field, steps the value up or down.                         |
+| `Page Up` `Page Down` | In the field, jumps to `max` or `min`, or steps once without one. |
+| `Enter`               | In the field, formats what was typed and commits the value.       |
+| `Space` `Enter`       | On a step button, steps the value once.                           |
 
 - The field has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as
   `aria-valuetext`.
@@ -79,5 +81,9 @@ owns: [Input number in the API tab](/api/input-number).
 
 ## Related
 
+<Related>
+
 - [Input](/components/form/input), for a number typed without steps or formatting.
 - [Slider](/components/form/slider), for a value picked by dragging along a range.
+
+</Related>

@@ -50,17 +50,18 @@ sets none.
 
 ## API
 
-Both parts pass the rest of their props to the Radix toggle group parts under them:
-[Toggle group in the API tab](/api/toggle-group).
+Both parts pass the rest of their props to the Radix toggle group parts under them.
+
+<PageLink href="/api/toggle-group" label="Toggle group in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Tab          | Moves focus into the group: to the pressed item in a single group, otherwise to the last focused. |
-| Arrow keys   | Move focus to the next or previous item, wrapping at the ends. In a single group, also press it.  |
-| Home, End    | Move focus to the first or last item. In a single group, also press it.                           |
-| Space, Enter | Press or release the focused item.                                                                |
+| Key             | Action                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `Tab`           | Moves focus into the group: to the pressed item in a single group, otherwise to the last focused. |
+| `↑` `↓` `←` `→` | Move focus to the next or previous item, wrapping at the ends. In a single group, also press it.  |
+| `Home` `End`    | Move focus to the first or last item. In a single group, also press it.                           |
+| `Space` `Enter` | Press or release the focused item.                                                                |
 
 - A single group is a radiogroup whose items are radios that announce whether they are checked; a multiple group is a
   toolbar whose items announce whether they are pressed.
@@ -68,6 +69,10 @@ Both parts pass the rest of their props to the Radix toggle group parts under th
 
 ## Related
 
+<Related>
+
 - [Toggle](/components/form/toggle), for one standalone toggle.
 - [Radio group](/components/form/radio-group), for a choice of one inside a form.
 - [Tabs](/components/navigation/tabs), when the items switch between panels of content.
+
+</Related>

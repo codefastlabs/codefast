@@ -73,17 +73,19 @@ and the padding mirror.
 ## API
 
 Each part passes the rest of its props to the Radix primitive under it. Every part's props are on its API page,
-generated from the package's declarations: [Select in the API tab](/api/select).
+generated from the package's declarations.
+
+<PageLink href="/api/select" label="Select in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------------------------- |
-| Space, Enter | On the trigger, opens the list. On an option, selects it and closes the list.                              |
-| Down, Up     | On the trigger, opens the list. In the list, moves to the next or previous option, skipping disabled ones. |
-| Home, End    | Moves to the first or last option.                                                                         |
-| Escape       | Closes the list without changing the value and returns focus to the trigger.                               |
-| Typing       | Moves to the first option whose text starts with what was typed.                                           |
+| Key             | Action                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Space` `Enter` | On the trigger, opens the list. On an option, selects it and closes the list.                              |
+| `↓` `↑`         | On the trigger, opens the list. In the list, moves to the next or previous option, skipping disabled ones. |
+| `Home` `End`    | Moves to the first or last option.                                                                         |
+| `Esc`           | Closes the list without changing the value and returns focus to the trigger.                               |
+| Typing          | Moves to the first option whose text starts with what was typed.                                           |
 
 - The trigger is a combobox and the list a listbox; each option announces whether it is selected or disabled.
 - Give each `SelectGroup` a `SelectLabel`, so the group is announced, not only spaced apart.
@@ -91,6 +93,10 @@ generated from the package's declarations: [Select in the API tab](/api/select).
 
 ## Related
 
+<Related>
+
 - [Native select](/components/form/native-select), the browser's own select, for the native picker on phones.
 - [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions rather than a value.
 - [Radio group](/components/form/radio-group), for a few options shown all at once.
+
+</Related>

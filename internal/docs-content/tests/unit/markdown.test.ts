@@ -60,6 +60,15 @@ describe("pageToMarkdown", () => {
     expect(markdownOf(`<Anatomy write="Every part.">${parts}</Anatomy>`)).not.toContain("It renders for you");
   });
 
+  it("writes a PageLink as a link, and a Related as its list with the notes", () => {
+    expect(markdownOf('<PageLink href="/api/select" label="Select in the API tab" />')).toContain(
+      "[Select in the API tab](/api/select)",
+    );
+    expect(markdownOf("<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>")).toContain(
+      "- [Input](/components/form/input), for text.",
+    );
+  });
+
   it("keeps a Callout's title and a Feature's link", () => {
     const markdown = markdownOf(
       [

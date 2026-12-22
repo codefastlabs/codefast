@@ -18,9 +18,11 @@ import { remarkFacts } from "#facts";
 import type { DocsFacts } from "#facts";
 import { remarkDocsGuard } from "#guard";
 import { remarkHeadingIds } from "#headings";
+import { remarkKeyTables } from "#key-tables";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import { remarkPageExports } from "#page-exports";
+import { remarkRelated } from "#related";
 import { buildSearchRecords } from "#search";
 
 /**
@@ -144,6 +146,8 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
         },
       ],
       ...examplePlugins,
+      [remarkRelated, { demoNames }],
+      remarkKeyTables,
       remarkHeadingIds,
       remarkPageExports,
     ],

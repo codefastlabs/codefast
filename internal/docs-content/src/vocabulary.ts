@@ -39,7 +39,9 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
  *
  * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
- * what the component draws on its own.
+ * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
+ * page. A `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
+ * page's Markdown twin.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
@@ -70,6 +72,7 @@ export interface TagPropsMap {
   MarkSpecimen: { variant?: "lockup" | "mark" | undefined };
   PackageGrid: Record<string, never>;
   PackageMap: Record<string, never>;
+  PageLink: { href: string; label: string };
   Path: { description: string; title: string };
   PathPage: { href: string; label?: string | undefined };
   Paths: { intro?: string | undefined };
@@ -83,6 +86,7 @@ export interface TagPropsMap {
     title: string;
   };
   Reference: { description: string };
+  Related: Record<string, never>;
   ReleaseList: Record<string, never>;
   Requirements: Record<string, never>;
   Section: { href?: string | undefined; label?: string | undefined; title: string };
@@ -218,6 +222,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).default("mark") }) },
   PackageGrid: { children: "none", props: z.strictObject({}) },
   PackageMap: { children: "none", props: z.strictObject({}) },
+  PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }) },
   Path: {
     children: ["PathPage"],
     parent: "Paths",
@@ -245,6 +250,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     }),
   },
   Reference: { children: "none", props: z.strictObject({ description: z.string().min(1) }) },
+  Related: { children: "markdown", props: z.strictObject({}) },
   ReleaseList: { children: "none", props: z.strictObject({}) },
   Requirements: { children: "none", props: z.strictObject({}) },
   Section: {
@@ -295,6 +301,15 @@ export interface ExampleFile {
 }
 
 /**
+ * One component a `Related` tag links: its page, and its first demo, which draws its card's thumbnail.
+ */
+export interface RelatedPage {
+  readonly demo: string;
+  readonly href: string;
+  readonly title: string;
+}
+
+/**
  * Props the compiler adds to a tag at build time; a page never writes them.
  */
 export interface InjectedTagProps {
@@ -317,6 +332,8 @@ export interface InjectedTagProps {
     quoted?: boolean | undefined;
     readme?: string | undefined;
   };
+  /** The components the tag's list links, in order. */
+  Related: { pages: ReadonlyArray<RelatedPage> };
 }
 
 /**

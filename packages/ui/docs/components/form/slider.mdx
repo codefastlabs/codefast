@@ -34,17 +34,19 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 ## API
 
-`Slider` passes the rest of its props to the Radix slider root: [Slider in the API tab](/api/slider).
+`Slider` passes the rest of its props to the Radix slider root.
+
+<PageLink href="/api/slider" label="Slider in the API tab" />
 
 ## Accessibility
 
-| Key                | Action                                                 |
-| ------------------ | ------------------------------------------------------ |
-| Right, Up          | Increases the focused thumb by one step.               |
-| Left, Down         | Decreases the focused thumb by one step.               |
-| Shift and an arrow | Moves the focused thumb by ten steps.                  |
-| Page Up, Page Down | Increases or decreases the focused thumb by ten steps. |
-| Home, End          | Moves the focused thumb to the minimum or the maximum. |
+| Key                    | Action                                                 |
+| ---------------------- | ------------------------------------------------------ |
+| `→` `↑`                | Increases the focused thumb by one step.               |
+| `←` `↓`                | Decreases the focused thumb by one step.               |
+| `Shift` + an arrow key | Moves the focused thumb by ten steps.                  |
+| `Page Up` `Page Down`  | Increases or decreases the focused thumb by ten steps. |
+| `Home` `End`           | Moves the focused thumb to the minimum or the maximum. |
 
 - Each thumb is a slider that announces its value, minimum, maximum and orientation.
 - Under `dir="rtl"` on a horizontal slider, Left increases and Right decreases.
@@ -54,5 +56,9 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 ## Related
 
+<Related>
+
 - [Input number](/components/form/input-number), when the exact value matters more than the position.
 - [Progress](/components/feedback/progress), to show a value the user does not set.
+
+</Related>
