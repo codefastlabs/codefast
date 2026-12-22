@@ -9,13 +9,19 @@ description: Panels whose sizes the user drags.
 
 Each part is its own export and its own `data-slot`, and wraps a part of `react-resizable-panels`.
 
-- `ResizableGroup`, with an `orientation`
-  - `ResizablePanel`, with a `defaultSize`, `minSize` and `maxSize`
-  - `ResizableSeparator`, with `withHandle`
+<Anatomy
+  renders="The grip on a separator, when withHandle is set."
+  write="A ResizableGroup with a ResizableSeparator between each pair of panels."
+>
+
+- `ResizableGroup` · `orientation`
+  - `ResizablePanel` · `defaultSize`, `minSize`, `maxSize`
+  - `ResizableSeparator` · `withHandle`
   - `ResizablePanel`
 
-You write a `ResizableGroup` with a `ResizableSeparator` between each pair of `ResizablePanel`s. A panel can hold
-another group, as the demo's right panel does.
+</Anatomy>
+
+A panel can hold another group, as the demo's right panel does.
 
 ## Usage
 

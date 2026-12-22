@@ -9,14 +9,20 @@ description: A short label shown on hover or focus.
 
 Each part is its own export and its own `data-slot`. The content renders in a portal, next to the trigger.
 
-- `TooltipProvider`, with a `delayDuration`
+<Anatomy
+  renders="The portal and the arrow. Import TooltipArrow only to restyle it."
+  write="Tooltip, TooltipTrigger and TooltipContent, under one TooltipProvider near the root of the app."
+>
+
+- `TooltipProvider` · `delayDuration`
   - `Tooltip`
     - `TooltipTrigger`
     - `TooltipContent`
       - `TooltipArrow`
 
-You write `Tooltip`, `TooltipTrigger` and `TooltipContent`, under one `TooltipProvider` near the root of the app; a
-tooltip outside a provider throws. `TooltipContent` draws its arrow, so you import `TooltipArrow` only to restyle it.
+</Anatomy>
+
+A tooltip outside a provider throws.
 
 ## Usage
 

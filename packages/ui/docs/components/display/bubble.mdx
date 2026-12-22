@@ -9,13 +9,16 @@ description: A chat message bubble.
 
 Each part is its own export and its own `data-slot`.
 
-- `BubbleGroup`
-  - `Bubble`, with an `align` and a `variant`
-    - `BubbleContent`
-    - `BubbleReactions`, with a `side` and an `align`
+<Anatomy
+  write="Bubble and BubbleContent for every message; BubbleGroup to stack consecutive messages from one sender; BubbleReactions to pin reactions or a small action to the bubble's edge."
+>
 
-You write `Bubble` and `BubbleContent` for every message. `BubbleGroup` stacks consecutive messages from one sender, and
-`BubbleReactions` pins reactions or a small action to the bubble's edge.
+- `BubbleGroup`
+  - `Bubble` · `align`, `variant`
+    - `BubbleContent`
+    - `BubbleReactions` · `side`, `align`
+
+</Anatomy>
 
 ## Usage
 

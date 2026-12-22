@@ -10,18 +10,22 @@ description: A dialog that slides in from a side of the screen.
 Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
 page.
 
+<Anatomy
+  renders="The portal, the overlay, and the close button in the content's corner."
+  write="Sheet, SheetTrigger, SheetContent and a SheetTitle, then whichever of the header, body and footer the content needs."
+>
+
 - `Sheet`
   - `SheetTrigger`
-  - `SheetContent`, with a `side` and `showCloseButton`
+  - `SheetContent` · `side`, `showCloseButton`
     - `SheetHeader`
       - `SheetTitle`
       - `SheetDescription`
     - `SheetBody`
     - `SheetFooter`
-      - `SheetClose`, with a `variant` and a `size`
+      - `SheetClose` · `variant`, `size`
 
-You write `Sheet`, `SheetTrigger`, `SheetContent` and a `SheetTitle`, then whichever of the header, body and footer the
-content needs. `SheetContent` draws the close button in its corner.
+</Anatomy>
 
 ## Usage
 

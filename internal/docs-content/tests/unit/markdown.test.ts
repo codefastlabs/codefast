@@ -51,6 +51,15 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("```bash\npnpm add @codefast/ui @codefast/theme\n```");
   });
 
+  it("writes an Anatomy as its list of parts, then what a reader writes and what the component renders", () => {
+    const parts = "\n\n- `Select`\n  - `SelectTrigger` · `size`\n\n";
+
+    expect(markdownOf(`<Anatomy renders="The chevron." write="Every part.">${parts}</Anatomy>`)).toContain(
+      "- `Select`\n  - `SelectTrigger` · `size`\n\nYou write: Every part.\n\nIt renders for you: The chevron.",
+    );
+    expect(markdownOf(`<Anatomy write="Every part.">${parts}</Anatomy>`)).not.toContain("It renders for you");
+  });
+
   it("keeps a Callout's title and a Feature's link", () => {
     const markdown = markdownOf(
       [

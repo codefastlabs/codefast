@@ -7,11 +7,17 @@ description: A message that calls attention to something on the page.
 
 ## Anatomy
 
-- `Alert`, with a `variant`
-  - an icon, optional
+<Anatomy
+  write="Alert with an AlertTitle and an AlertDescription; an svg as its first child for an icon; AlertAction for a control at its top end."
+>
+
+- `Alert` · `variant`
+  - an icon
   - `AlertTitle`
   - `AlertDescription`
-  - `AlertAction`, optional
+  - `AlertAction`
+
+</Anatomy>
 
 An `svg` placed as the alert's first child sits in its own column beside the title and description; without one, the
 text takes the full width.

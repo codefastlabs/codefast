@@ -387,6 +387,11 @@
       "import": "./dist/site-origin.js"
     },
     "./styles.css": "./src/styles.css",
+    "./tags/anatomy": {
+      "source": "./src/tags/anatomy.tsx",
+      "types": "./dist/tags/anatomy.d.ts",
+      "import": "./dist/tags/anatomy.js"
+    },
     "./tags/api-categories": {
       "source": "./src/tags/api-categories.tsx",
       "types": "./dist/tags/api-categories.d.ts",

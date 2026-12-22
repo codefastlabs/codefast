@@ -9,15 +9,19 @@ description: A picture of a person, with a fallback while it loads or when it fa
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  renders="The fallback alone, until the picture loads and for a person with no picture."
+  write="Avatar with an AvatarImage and an AvatarFallback for every picture; AvatarBadge to mark a status on one; AvatarGroup with AvatarGroupCount to stack several."
+>
+
 - `AvatarGroup`
-  - `Avatar`, with a `size`
-    - `AvatarImage`, with a `src` and an `alt`
+  - `Avatar` · `size`
+    - `AvatarImage` · `src`, `alt`
     - `AvatarFallback`
     - `AvatarBadge`
   - `AvatarGroupCount`
 
-You write `Avatar` with an `AvatarImage` and an `AvatarFallback` for every picture; a person with no picture gets the
-fallback alone. `AvatarBadge` marks a status on one avatar, and `AvatarGroup` with `AvatarGroupCount` stacks several.
+</Anatomy>
 
 ## Usage
 

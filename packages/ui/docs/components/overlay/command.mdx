@@ -10,20 +10,26 @@ description: A searchable list of commands, alone or in a dialog.
 Each part is its own export and its own `data-slot`; all but `CommandDialog` and `CommandShortcut` wrap a part of
 `cmdk`.
 
-- `Command`, with a `label`
+<Anatomy
+  renders="The search icon, the check of an item that sets data-checked, and the dialog's title and description, for screen readers only."
+  write="Command, CommandInput, CommandList, CommandEmpty and CommandItem; CommandGroup and CommandSeparator once the list has sections; CommandDialog around a Command to open it over the page."
+>
+
+- `Command` · `label`
   - `CommandInput`
   - `CommandList`
     - `CommandEmpty`
     - `CommandLoading`
-    - `CommandGroup`, with a `heading`
+    - `CommandGroup` · `heading`
       - `CommandItem`
         - `CommandShortcut`
     - `CommandSeparator`
-- `CommandDialog`, with a `title` and a `description`, around a `Command`
+- `CommandDialog` · `title`, `description`
+  - `Command`
 
-You write `Command`, `CommandInput`, `CommandList`, `CommandEmpty` and `CommandItem`, and `CommandGroup` and
-`CommandSeparator` once the list has sections. `CommandInput` draws its search icon. `CommandItem` draws a check at its
-end, shown once you set `data-checked` on it and left out when the item has a `CommandShortcut`.
+</Anatomy>
+
+An item with a `CommandShortcut` leaves the check out.
 
 ## Usage
 

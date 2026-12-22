@@ -7,13 +7,17 @@ description: A one-time code input split into slots.
 
 ## Anatomy
 
-- `InputOTP`, with a `maxLength`
+<Anatomy
+  renders="The caret in the slot being filled, and the dash of the separator."
+  write="InputOTP, at least one InputOTPGroup, and an InputOTPSlot for each character, its index counting from 0 up to maxLength minus one; InputOTPSeparator between groups."
+>
+
+- `InputOTP` · `maxLength`
   - `InputOTPGroup`
-    - `InputOTPSlot`, with an `index`
+    - `InputOTPSlot` · `index`
   - `InputOTPSeparator`
 
-You write `InputOTP`, at least one `InputOTPGroup`, and one `InputOTPSlot` for each character, with `index` counting
-from 0 up to `maxLength` minus one. `InputOTPSeparator` draws a dash between groups.
+</Anatomy>
 
 ## Usage
 

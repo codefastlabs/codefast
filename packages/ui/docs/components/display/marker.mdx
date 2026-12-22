@@ -9,12 +9,17 @@ description: "An inline divider for a message feed: a date, an unread line or a 
 
 Each part is its own export and its own `data-slot`.
 
-- `Marker`, with a `variant`
+<Anatomy
+  write="Marker and MarkerContent; MarkerIcon when the line has an icon."
+>
+
+- `Marker` · `variant`
   - `MarkerIcon`
   - `MarkerContent`
 
-You write `Marker` and `MarkerContent`, and `MarkerIcon` when the line has an icon. A marker is a quiet line of muted
-text between the messages of a conversation: a status, an event or a date.
+</Anatomy>
+
+A marker is a quiet line of muted text between the messages of a conversation: a status, an event or a date.
 
 ## Usage
 

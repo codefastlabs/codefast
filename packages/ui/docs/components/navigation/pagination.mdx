@@ -9,16 +9,20 @@ description: Links to the pages of a long list.
 
 Each part is its own export and its own `data-slot`.
 
+<Anatomy
+  renders="The arrow and the label of the previous and next links, and the dots of the ellipsis."
+  write="Pagination, PaginationContent, and a PaginationItem around each link; PaginationEllipsis for the pages you leave out."
+>
+
 - `Pagination`
   - `PaginationContent`
     - `PaginationItem`
       - `PaginationPrevious`
-      - `PaginationLink`, with `isActive`
+      - `PaginationLink` · `isActive`
       - `PaginationEllipsis`
       - `PaginationNext`
 
-You write `Pagination`, `PaginationContent`, and a `PaginationItem` around each link. `PaginationEllipsis` stands for
-the pages you leave out.
+</Anatomy>
 
 ## Usage
 

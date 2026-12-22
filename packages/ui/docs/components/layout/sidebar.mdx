@@ -9,8 +9,13 @@ description: An application sidebar that collapses to icons or into a sheet on p
 
 Each part is its own export and its own `data-slot`.
 
-- `SidebarProvider`, with `defaultOpen` or `open` and a `shortcutKey`
-  - `Sidebar`, with a `side`, a `variant` and a `collapsible`
+<Anatomy
+  renders="A sheet in place of the sidebar on a phone, the tooltip of a menu button while the sidebar is collapsed, and the shortcut that toggles it."
+  write="SidebarProvider around the whole layout, Sidebar with its header, content and footer, and SidebarInset for the page beside it; SidebarInput and SidebarMenuSkeleton for a search field and a loading row."
+>
+
+- `SidebarProvider` · `defaultOpen`, `open`, `shortcutKey`
+  - `Sidebar` · `side`, `variant`, `collapsible`
     - `SidebarHeader`
     - `SidebarContent`
       - `SidebarGroup`
@@ -19,7 +24,7 @@ Each part is its own export and its own `data-slot`.
         - `SidebarGroupContent`
           - `SidebarMenu`
             - `SidebarMenuItem`
-              - `SidebarMenuButton`, with `isActive` and a `tooltip`
+              - `SidebarMenuButton` · `isActive`, `tooltip`
               - `SidebarMenuAction`
               - `SidebarMenuBadge`
               - `SidebarMenuSub`
@@ -31,9 +36,9 @@ Each part is its own export and its own `data-slot`.
   - `SidebarInset`
     - `SidebarTrigger`
 
-You write `SidebarProvider` around the whole layout, `Sidebar` with its header, content and footer, and `SidebarInset`
-for the page beside it. `SidebarInput` and `SidebarMenuSkeleton` fill a search field and a loading row; `useSidebar`
-reads the state from any part below the provider.
+</Anatomy>
+
+`useSidebar` reads the state from any part below the provider.
 
 ## Usage
 

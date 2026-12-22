@@ -37,9 +37,13 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
  * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
  * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
+ *
+ * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
+ * what the component draws on its own.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
+  Anatomy: { renders?: string | undefined; write: string };
   ApiCategories: { examples?: string | undefined };
   Baseline: Record<string, never>;
   BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
@@ -131,6 +135,10 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       label: z.string().min(1),
       variant: z.enum(["primary", "outline"]).default("outline"),
     }),
+  },
+  Anatomy: {
+    children: "markdown",
+    props: z.strictObject({ renders: z.string().min(1).optional(), write: z.string().min(1) }),
   },
   ApiCategories: { children: "none", props: z.strictObject({ examples: z.string().min(1).optional() }) },
   Baseline: { children: "none", props: z.strictObject({}) },

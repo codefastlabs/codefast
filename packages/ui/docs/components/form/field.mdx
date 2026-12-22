@@ -7,11 +7,16 @@ description: A label, control, description and error laid out as one form field.
 
 ## Anatomy
 
+<Anatomy
+  renders="The line of FieldSeparator, and a list when FieldError gets several errors."
+  write="Field, FieldLabel and the control for every field; FieldDescription and FieldError when there is help or an error to show; FieldSet, FieldLegend and FieldGroup once a form has sections; FieldContent to stack a label and its description beside a checkbox or switch."
+>
+
 - `FieldSet`
-  - `FieldLegend`, with a `variant`
+  - `FieldLegend` · `variant`
   - `FieldDescription`
   - `FieldGroup`
-    - `Field`, with an `orientation`
+    - `Field` · `orientation`
       - `FieldLabel`
       - the control
       - `FieldContent`
@@ -20,9 +25,7 @@ description: A label, control, description and error laid out as one form field.
         - `FieldError`
     - `FieldSeparator`
 
-You write `Field`, `FieldLabel` and the control for every field, `FieldDescription` and `FieldError` when there is help
-or an error to show, and `FieldSet`, `FieldLegend` and `FieldGroup` once a form has sections. `FieldContent` stacks a
-label and its description beside a checkbox or switch.
+</Anatomy>
 
 ## Usage
 

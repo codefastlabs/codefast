@@ -9,12 +9,17 @@ description: A menu opened from a button.
 
 Each part is its own export and its own `data-slot`. The content renders in a portal, below the trigger.
 
+<Anatomy
+  renders="The portal, the check on a selected item, and the chevron of a submenu's trigger."
+  write="DropdownMenu, a DropdownMenuTrigger around a button, DropdownMenuContent and its items; the other parts for checkable items, labelled sections and submenus."
+>
+
 - `DropdownMenu`
   - `DropdownMenuTrigger`
   - `DropdownMenuContent`
     - `DropdownMenuLabel`
     - `DropdownMenuGroup`
-      - `DropdownMenuItem`, with a `variant`
+      - `DropdownMenuItem` · `variant`
         - `DropdownMenuShortcut`
     - `DropdownMenuCheckboxItem`
     - `DropdownMenuRadioGroup`
@@ -25,8 +30,7 @@ Each part is its own export and its own `data-slot`. The content renders in a po
     - `DropdownMenuSeparator`
     - `DropdownMenuArrow`
 
-You write `DropdownMenu`, a `DropdownMenuTrigger` around a button, `DropdownMenuContent` and its items. The other parts
-are for checkable items, labelled sections and submenus.
+</Anatomy>
 
 ## Usage
 

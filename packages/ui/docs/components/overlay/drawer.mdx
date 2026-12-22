@@ -10,17 +10,21 @@ description: A panel that slides up from an edge and can be dragged closed, on V
 Each part is its own export and its own `data-slot`. The content renders in a portal, over an overlay that dims the
 page.
 
-- `Drawer`, with a `direction`
+<Anatomy
+  renders="The portal, the overlay, and the drag handle at the top of a bottom drawer."
+  write="Drawer, DrawerTrigger, DrawerContent and a DrawerTitle; the header, description and footer as the content needs them."
+>
+
+- `Drawer` · `direction`
   - `DrawerTrigger`
   - `DrawerContent`
     - `DrawerHeader`
       - `DrawerTitle`
       - `DrawerDescription`
     - `DrawerFooter`
-      - `DrawerClose`, with a `variant` and a `size`
+      - `DrawerClose` · `variant`, `size`
 
-You write `Drawer`, `DrawerTrigger`, `DrawerContent` and a `DrawerTitle`. A bottom drawer draws its drag handle at the
-top on its own.
+</Anatomy>
 
 ## Usage
 
