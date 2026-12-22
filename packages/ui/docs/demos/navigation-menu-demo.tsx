@@ -50,8 +50,8 @@ export default function NavigationMenuDemo() {
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuLink className={navigationMenuTriggerVariants()} href="#changelog">
-            Changelog
+          <NavigationMenuLink className={navigationMenuTriggerVariants()} href="#blog">
+            Blog
           </NavigationMenuLink>
         </NavigationMenuItem>
       </NavigationMenuList>
