@@ -27,15 +27,29 @@ function OpenDemo(): JSX.Element {
   );
 }
 
+function QuietDemo(): JSX.Element {
+  return (
+    <>
+      <button type="button">Trigger</button>
+      <div role="alertdialog">
+        <button type="button">Close</button>
+      </div>
+    </>
+  );
+}
+
 vi.mock("virtual:docs-content/pages", () => ({
-  demos: { "open-demo": () => Promise.resolve({ default: OpenDemo }) },
+  demos: {
+    "open-demo": () => Promise.resolve({ default: OpenDemo }),
+    "quiet-demo": () => Promise.resolve({ default: QuietDemo }),
+  },
   manifest: { pages: [], tree: [] },
   pages: {},
 }));
 
 async function renderFrame(search: string): Promise<void> {
   window.history.replaceState(null, "", `/demo-frame${search}`);
-  await demoModule("open-demo");
+  await Promise.all([demoModule("open-demo"), demoModule("quiet-demo")]);
   await act(async () => {
     render(<DemoFramePage />);
   });
@@ -67,12 +81,39 @@ describe("DemoFramePage", () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  it("sends a visitor who tabs in to the element the overlay asked for", async () => {
+  it("is inert until the demo settles, since `select` on an input focuses it as `focus` does", async () => {
+    await renderFrame("?name=open-demo");
+
+    expect(document.body.inert).toBe(true);
+
+    settle();
+
+    expect(document.body.inert).toBe(false);
+  });
+
+  it("sends a visitor who tabs in to the element the overlay asked for, and does not tell the overlays", async () => {
+    const focusOutside = vi.fn<() => void>();
+
     await renderFrame("?name=open-demo");
     settle();
+    document.addEventListener("focusin", focusOutside);
     screen.getByText("Trigger").focus();
 
     expect(document.activeElement).toBe(screen.getByText("Open demo"));
+    expect(focusOutside).not.toHaveBeenCalled();
+
+    screen.getByText("Trigger").focus();
+    document.removeEventListener("focusin", focusOutside);
+
+    expect(focusOutside).toHaveBeenCalledOnce();
+  });
+
+  it("sends a visitor who tabs in to the first control of an overlay that asked for no focus", async () => {
+    await renderFrame("?name=quiet-demo");
+    settle();
+    screen.getByText("Trigger").focus();
+
+    expect(document.activeElement).toBe(screen.getByText("Close"));
   });
 
   it("lets Tab leave an open menu, which would cancel it", async () => {

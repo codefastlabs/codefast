@@ -33,6 +33,12 @@ const LIST_SELECTOR = "[role=listbox], [role=menu]";
  */
 const OVERLAY_SELECTOR = `[role=alertdialog], [role=dialog], ${LIST_SELECTOR}`;
 
+/**
+ * What a keyboard can stop at, for an overlay that asks for no element of its own, as `Drawer` does not.
+ */
+const CONTROL_SELECTOR =
+  "a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex='0']";
+
 function stopPropagation(event: Event): void {
   event.stopPropagation();
 }
@@ -48,8 +54,9 @@ interface HoldStillProps {
  * Keeps an overlay that opens with its demo from moving the page around the frame, for as long as this is mounted.
  *
  * @remarks
- * - An overlay focuses its content as it opens, and focus inside a frame leaves the page. `focus` only notes the first
- *   element asked for, so {@link useKeyboardEntry} can go there once a visitor tabs into the frame.
+ * - An overlay focuses its content as it opens, and focus inside a frame leaves the page. The body is inert, so nothing
+ *   in it takes the focus by any call, `select` included, and Tab passes the frame by.
+ * - `focus` notes the first element asked for, so {@link useKeyboardEntry} can go there once a visitor tabs in.
  * - `scrollIntoView` also scrolls the page a same-origin frame is in, so it does nothing.
  * - It renders before the demo, so its layout effect runs before any of the demo's.
  */
@@ -60,6 +67,7 @@ function HoldStill({ onFirstFocus }: HoldStillProps): null {
     const nativeFocus = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "focus");
     let isNoted = false;
 
+    document.body.inert = true;
     HTMLElement.prototype.scrollIntoView = doNothing;
     HTMLElement.prototype.focus = function focus(this: HTMLElement) {
       if (!isNoted && this !== document.body) {
@@ -69,6 +77,7 @@ function HoldStill({ onFirstFocus }: HoldStillProps): null {
     };
 
     return () => {
+      document.body.inert = false;
       Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 
       if (nativeFocus) {
@@ -102,24 +111,38 @@ function passScrollToPage(): () => void {
  *
  * @remarks
  * - **In.** The demo has not taken the focus, so Tab would land on the trigger the overlay covers. It goes to the
- *   element the overlay asked for instead.
+ *   element the overlay asked for instead. The overlays do not hear of it, since each closes when the focus lands
+ *   outside it, and an example may show several.
  * - **Out.** A menu or a listbox cancels Tab, which would hold a visitor who only passes by. The frame takes the key
  *   first and is inert while the browser looks for the next stop, so that stop is in the page.
  * - **Away.** A menu or a listbox closes when its window loses the focus, and then takes the focus back to its trigger.
  *   The frame's window does not tell it.
  */
 function useKeyboardEntry(firstFocus: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
+  // Before the overlays add their own listeners in an effect, so that this one hears of the focus first.
+  useLayoutEffect(() => {
+    let isEntering = false;
     const enterOverlay = (event: FocusEvent): void => {
       const { relatedTarget, target } = event;
-      const wanted = firstFocus.current;
 
-      if (relatedTarget !== null || !(target instanceof HTMLElement) || !wanted?.isConnected) {
+      if (relatedTarget !== null && !isEntering) {
         return;
       }
 
-      if (target.matches(":focus-visible") && wanted.closest(OVERLAY_SELECTOR)?.contains(target) === false) {
-        wanted.focus({ preventScroll: true });
+      event.stopImmediatePropagation();
+
+      if (isEntering || !(target instanceof HTMLElement)) {
+        return;
+      }
+
+      if (target.matches(":focus-visible") && !target.closest(OVERLAY_SELECTOR)) {
+        const wanted = firstFocus.current?.isConnected
+          ? firstFocus.current
+          : document.querySelector(OVERLAY_SELECTOR)?.querySelector<HTMLElement>(CONTROL_SELECTOR);
+
+        isEntering = true;
+        wanted?.focus({ preventScroll: true });
+        isEntering = false;
       }
     };
     const leaveList = (event: KeyboardEvent): void => {
