@@ -69,10 +69,15 @@ scope; a board you did not open is listed as not verified, never passed. For eac
 
 ## Gate 2: accept the implementation
 
-Scope: a PR, a branch or a site. Build the site, start its preview from `.claude/launch.json` and open each page the
-change touches on every site the prompt names. View each at 1440px and 390px, in light and dark, and exercise every
-control on it. Read the rendered page; do not judge from source alone. Count the sites you opened against the sites in
-scope; a site you did not open is listed as not verified, never passed.
+Scope: a PR, a branch or a site. Build the site, start its preview from `.claude/launch.json` in the checkout under
+review and open each page the change touches on every site the prompt names. View each at 1440px and 390px, in light and
+dark, and exercise every control on it. Read the rendered page; do not judge from source alone. Count the sites you
+opened against the sites in scope; a site you did not open is listed as not verified, never passed.
+
+Parallel sessions share the configured ports, so a preview moves to a free port when its own is taken. Open the URL
+`preview_start` returns, never a remembered `localhost` port, and before reading a page confirm the server runs from the
+checkout under review: `lsof -nP -iTCP:<port> -sTCP:LISTEN -t` gives its pid, `lsof -p <pid> -a -d cwd` its folder. Name
+that folder for each site under **Verification**; a page served from another checkout is not verified.
 
 - **A part, page type or home, built or changed,** is compared with its board: section order, structure, controls and
   what each changes over what scope, states, the shell's own labels, link targets, phone layout and dark mode. Copy,
