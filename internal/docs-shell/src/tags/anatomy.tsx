@@ -1,0 +1,50 @@
+import type { TagProps } from "@internal/docs-content/vocabulary";
+import type { JSX, ReactNode } from "react";
+
+import { ScrollRegion } from "#components/scroll-region";
+
+/**
+ * Props for {@link Anatomy}.
+ */
+export interface AnatomyProps extends TagProps<"Anatomy"> {
+  readonly children?: ReactNode;
+}
+
+function Note({ children, term }: { readonly children: string; readonly term: string }): JSX.Element {
+  return (
+    <div className="flex flex-col gap-2">
+      <dt className="text-xs font-medium text-muted-foreground">{term}</dt>
+      <dd className="text-sm">{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * How a component's parts nest: the page's list drawn as a tree, beside the parts its reader writes and what the
+ * component renders on its own, or above them where the card is too narrow for two columns.
+ *
+ * @remarks
+ * In an item the first code span names the part; what follows it, such as the props that matter there, is muted.
+ */
+export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element {
+  return (
+    <div
+      className="not-prose @container overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10"
+      data-slot="anatomy"
+    >
+      <div className="grid grid-cols-1 @min-[600px]:grid-cols-2">
+        <ScrollRegion
+          as="section"
+          aria-label="Parts, scrolls sideways"
+          className="overflow-x-auto p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-none [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
+        >
+          {children}
+        </ScrollRegion>
+        <dl className="flex flex-col gap-4 border-t border-border bg-muted/50 p-4 @min-[600px]:border-s @min-[600px]:border-t-0">
+          <Note term="You write">{write}</Note>
+          {renders === undefined ? null : <Note term="It renders for you">{renders}</Note>}
+        </dl>
+      </div>
+    </div>
+  );
+}

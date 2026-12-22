@@ -5,6 +5,7 @@ import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
+import { Anatomy } from "#tags/anatomy";
 import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
 import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
@@ -46,6 +47,7 @@ export type TagComponents = {
  */
 export const tagComponents: TagComponents = {
   Action,
+  Anatomy,
   ApiCategories,
   Baseline,
   BuildingBlocks,

@@ -60,6 +60,11 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
  */
 const handlers = {
   Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+  Anatomy: (element, { props }) => [
+    ...(element.children as Array<RootContent>),
+    paragraph([text(`You write: ${String(props.write)}`)]),
+    ...(typeof props.renders === "string" ? [paragraph([text(`It renders for you: ${props.renders}`)])] : []),
+  ],
   ApiCategories: () => [paragraph([link("/components", [text("Components, by category")])])],
   Baseline: () => [],
   BuildingBlocks: (element) => element.children,
