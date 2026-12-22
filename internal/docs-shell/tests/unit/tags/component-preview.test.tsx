@@ -1,13 +1,13 @@
 import type { Appearance } from "@codefast/theme";
 import { AppearanceProvider, useAppearance } from "@codefast/theme";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { JSX } from "react";
 import { useEffect, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { demoModule } from "#page-loader";
-import { ComponentPreview } from "#tags/component-preview";
+import { ComponentPreview, LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 
 function CounterDemo(): JSX.Element {
   const [count, setCount] = useState(0);
@@ -116,6 +116,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.unstubAllGlobals();
   observers.length = 0;
   document.body.innerHTML = "";
@@ -147,4 +148,41 @@ describe("ComponentPreview", () => {
       expect(errors).toEqual([]);
     },
   );
+
+  it("makes the page's lead demo a section its outline can link, and leaves every other preview alone", async () => {
+    await demoModule("counter-demo");
+
+    render(
+      <LeadDemoContext value="counter-demo">
+        <ComponentPreview code="" name="counter-demo" />
+      </LeadDemoContext>,
+    );
+
+    expect(screen.getByRole("region", { name: "Preview" }).id).toBe(LEAD_PREVIEW_ID);
+
+    cleanup();
+    render(
+      <LeadDemoContext value="another-demo">
+        <ComponentPreview code="" name="counter-demo" />
+      </LeadDemoContext>,
+    );
+
+    expect(screen.queryByRole("region", { name: "Preview" })).toBeNull();
+  });
+
+  it("names its tab list after the heading it sits under, so two previews on a page differ", async () => {
+    await demoModule("counter-demo");
+
+    render(
+      <>
+        <ComponentPreview code="" name="counter-demo" />
+        <ComponentPreview code="" heading="Invalid" name="counter-demo" />
+      </>,
+    );
+
+    expect(screen.getAllByRole("tablist").map((list) => list.getAttribute("aria-label"))).toEqual([
+      "Demo views",
+      "Invalid demo views",
+    ]);
+  });
 });

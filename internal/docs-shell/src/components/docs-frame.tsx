@@ -1,3 +1,4 @@
+import { cn } from "@codefast/ui/lib/utils";
 import type { TocEntry } from "@internal/docs-content/manifest";
 import type { JSX, ReactNode } from "react";
 
@@ -13,17 +14,30 @@ export interface DocsFrameProps {
   /** The article's body, under the breadcrumb. */
   readonly children: ReactNode;
   readonly crumbs: DocsBreadcrumbProps["page"];
+  /** Where the breadcrumb's folders lead, in the order of `crumbs.section`. */
+  readonly crumbUrls?: DocsBreadcrumbProps["folderUrls"];
   /** Where "Edit on GitHub" goes: the file the page is made from. */
   readonly editUrl: string;
   /** The search section the page is indexed under, when it has one. */
   readonly section?: string | undefined;
   readonly toc: ReadonlyArray<TocEntry>;
+  /** Widens the article to 780px, for a page of component previews. */
+  readonly wide?: boolean | undefined;
 }
 
 /**
- * The frame of every docs page: the phone bar, the 720px article under its breadcrumb, and the TOC rail.
+ * The frame of every docs page: the phone bar, the article under its breadcrumb, 720px wide or 780px when `wide`, and the
+ * TOC rail.
  */
-export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrameProps): JSX.Element {
+export function DocsFrame({
+  children,
+  crumbs,
+  crumbUrls,
+  editUrl,
+  section,
+  toc,
+  wide = false,
+}: DocsFrameProps): JSX.Element {
   const { config } = useSite();
 
   return (
@@ -33,7 +47,7 @@ export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrame
         className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-2 md:justify-end xl:hidden"
         data-pagefind-ignore=""
       >
-        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" page={crumbs} withoutRoot />
+        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={crumbUrls} page={crumbs} withoutRoot />
         <TableOfContentsPopover editUrl={editUrl} toc={toc} />
       </div>
       <div className="flex min-w-0 flex-1">
@@ -44,9 +58,9 @@ export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrame
         >
           {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
           {section === undefined ? null : <span data-pagefind-meta={`section:${section}`} hidden />}
-          <div className="flex w-full max-w-[720px] min-w-0 flex-col gap-5">
+          <div className={cn("flex w-full min-w-0 flex-col gap-5", wide ? "max-w-[780px]" : "max-w-[720px]")}>
             <div className="max-md:hidden" data-pagefind-ignore="">
-              <DocsBreadcrumb page={crumbs} />
+              <DocsBreadcrumb folderUrls={crumbUrls} page={crumbs} />
             </div>
             {children}
           </div>

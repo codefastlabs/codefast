@@ -290,7 +290,8 @@ export interface ExampleFile {
  * Props the compiler adds to a tag at build time; a page never writes them.
  */
 export interface InjectedTagProps {
-  ComponentPreview: { code: string };
+  /** `heading` is the text of the heading the preview sits under, when there is one. */
+  ComponentPreview: { code: string; heading?: string | undefined };
   ComponentSource: { code: string; path: string };
   /**
    * The `source` demo file's code and its path from the repository root, when the tag names one, and each region it

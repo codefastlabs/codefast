@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Code, Root } from "mdast";
-import type { MdxJsxFlowElement } from "mdast-util-mdx";
+import { toString as mdastToString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
@@ -51,14 +51,27 @@ export function demoFile(demosDir: string, name: string): string {
 /**
  * Adds each demo tag's source at build time: a `code` prop for copying, and a fenced child that Shiki highlights; a
  * `ComponentSource` with `region` gets that region's, and a `Demo` its `source` file's, and nothing when it names none.
- * A `Demo` also gets each region its source file marks, as a `regions` prop and one more fence per region, in order.
+ * A `Demo` also gets each region its source file marks, as a `regions` prop and one more fence per region, in order. A
+ * `ComponentPreview` gets the text of the heading above it as `heading`, so its controls can name which demo they switch.
  *
  * @remarks
  * Runs after the guard, so the shown code is always the file `tsc` checks, never text written into the page.
  */
 export function remarkDemoSources(options: DemoSourcesOptions) {
   return (tree: Root, file: VFile): void => {
-    visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
+    let heading: string | undefined;
+
+    visit(tree, (element) => {
+      if (element.type === "heading") {
+        heading = mdastToString(element);
+
+        return;
+      }
+
+      if (element.type !== "mdxJsxFlowElement") {
+        return;
+      }
+
       if (element.name !== "ComponentPreview" && element.name !== "ComponentSource" && element.name !== "Demo") {
         return;
       }
@@ -82,6 +95,8 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
         const shown = path.relative(options.displayRoot, sourceFile).split(path.sep).join("/");
 
         element.attributes.push({ name: "path", type: "mdxJsxAttribute", value: shown });
+      } else if (heading !== undefined) {
+        element.attributes.push({ name: "heading", type: "mdxJsxAttribute", value: heading });
       }
 
       element.children = [fence(code)];

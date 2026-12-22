@@ -1,11 +1,11 @@
-import type { ManifestPage } from "@internal/docs-content/manifest";
+import type { ManifestPage, TocEntry } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
-import { use } from "react";
+import { use, useMemo } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 import { manifest } from "virtual:docs-content/pages";
 
 import { apiPageModule } from "#api-loader";
-import { COMPONENTS_PATH, componentParts } from "#component-catalog";
+import { COMPONENTS_PATH, componentDemo, componentParts } from "#component-catalog";
 import { CategoryNav, galleryModel } from "#components/component-gallery";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
@@ -14,7 +14,13 @@ import { PageMain } from "#components/page-main";
 import { githubEditUrl } from "#github";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
+import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 import { mdxComponents } from "#tags/mdx-components";
+
+/**
+ * The outline entry of the preview a component page opens with, which has no heading of its own.
+ */
+const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview" };
 
 /**
  * A component page's slug: the last segment of its URL, which is its API page's slug too.
@@ -38,7 +44,8 @@ function neighbours(page: ManifestPage): {
 
 /**
  * A component's page beside the gallery's category rail: its header with the page actions, how many parts the module
- * exports and its import path, then the compiled MDX and the previous and next components.
+ * exports and its import path, then the compiled MDX, which opens with the component's first demo, and the previous and
+ * next components.
  *
  * @remarks
  * The part count and the import path come from the API reference, so they follow the package with no edit to the page.
@@ -55,6 +62,7 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const { categories } = galleryModel(apiIndex?.categories ?? []);
   const current = categories.find((category) => category.name === reference.category);
   const { next, previous } = neighbours(page);
+  const toc = useMemo(() => [PREVIEW_ENTRY, ...module.toc], [module.toc]);
 
   return (
     <div className="flex w-full flex-1 flex-col md:flex-row md:items-stretch">
@@ -62,9 +70,11 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
       <PageMain>
         <DocsFrame
           crumbs={page}
+          crumbUrls={[COMPONENTS_PATH, current?.url]}
           editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
           section={page.section[0]}
-          toc={module.toc}
+          toc={toc}
+          wide
         >
           <header className="flex flex-col gap-3">
             <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
@@ -79,7 +89,9 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
             <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
           </div>
           <div className="docs-prose">
-            <Content components={mdxComponents} />
+            <LeadDemoContext value={componentDemo(slug)}>
+              <Content components={mdxComponents} />
+            </LeadDemoContext>
           </div>
           <div data-pagefind-ignore="">
             <Pager

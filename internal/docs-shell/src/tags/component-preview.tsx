@@ -3,11 +3,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import { Hydrate } from "@tanstack/react-start";
 import { visible } from "@tanstack/react-start/hydration";
-import type { JSX, ReactNode } from "react";
-import { use } from "react";
+import type { Context, JSX, ReactNode } from "react";
+import { createContext, use } from "react";
 
 import { demoModule } from "#page-loader";
 import { CodeBlockHeaderContext } from "#tags/code-block";
+
+/**
+ * The fragment a component page's first preview takes, which opens the page's outline.
+ */
+export const LEAD_PREVIEW_ID = "preview";
+
+/**
+ * The demo a component page opens with: its preview is taller, starts at the top of its box so an opened list has room
+ * under it, and carries {@link LEAD_PREVIEW_ID}. No page but a component's sets it.
+ */
+export const LeadDemoContext: Context<string | undefined> = createContext<string | undefined>(undefined);
 
 type InjectedComponentPreviewProps = InjectedTagProps["ComponentPreview"];
 
@@ -32,17 +43,29 @@ function Demo({ name }: { readonly name: string }): JSX.Element {
  * boundary. It hydrates once it scrolls into view and keeps its server HTML until then, because nothing above it
  * re-renders after hydration ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
  */
-export function ComponentPreview({ align = "center", children, code, name }: ComponentPreviewProps): JSX.Element {
-  return (
+export function ComponentPreview({
+  align = "center",
+  children,
+  code,
+  heading,
+  name,
+}: ComponentPreviewProps): JSX.Element {
+  const lead = use(LeadDemoContext) === name;
+  const tabs = (
     <Tabs className="not-prose gap-0" defaultValue="preview">
-      <TabsList aria-label="Demo views" className="mb-2" variant="line">
+      <TabsList
+        aria-label={heading === undefined ? "Demo views" : `${heading} demo views`}
+        className="mb-2"
+        variant="line"
+      >
         <TabsTrigger value="preview">Preview</TabsTrigger>
         <TabsTrigger value="code">Code</TabsTrigger>
       </TabsList>
       <TabsContent
         className={cn(
-          "flex min-h-56 rounded-xl border border-border p-8",
-          align === "center" ? "items-center justify-center" : "items-start justify-start",
+          "flex rounded-xl border border-border p-8",
+          lead ? "min-h-85 items-start" : cn("min-h-56", align === "center" ? "items-center" : "items-start"),
+          align === "center" ? "justify-center" : "justify-start",
         )}
         data-demo={name}
         value="preview"
@@ -56,5 +79,13 @@ export function ComponentPreview({ align = "center", children, code, name }: Com
         <CodeBlockHeaderContext value={{ code, label: `${name}.tsx` }}>{children}</CodeBlockHeaderContext>
       </TabsContent>
     </Tabs>
+  );
+
+  return lead ? (
+    <section aria-label="Preview" className="scroll-mt-[calc(var(--header-height)+1.5rem)]" id={LEAD_PREVIEW_ID}>
+      {tabs}
+    </section>
+  ) : (
+    tabs
   );
 }
