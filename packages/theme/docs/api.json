@@ -1,0 +1,65 @@
+{
+  "entries": [".", "./appearance-context", "./color-scheme", "./constants", "./dom"],
+  "categories": [
+    {
+      "title": "React",
+      "pages": [
+        {
+          "slug": "appearance-provider",
+          "title": "AppearanceProvider",
+          "description": "Owns the preference: reads and saves it, follows the OS and other tabs, and applies the color scheme.",
+          "leading": ["AppearanceProvider", "AppearanceProviderProps"],
+          "modules": ["appearance-provider"]
+        },
+        {
+          "slug": "use-appearance",
+          "title": "useAppearance",
+          "description": "Read the preference and the color scheme it resolves to, and set it.",
+          "leading": ["useAppearance", "AppearanceState"],
+          "modules": ["use-appearance"],
+          "exports": ["AppearanceState"]
+        },
+        {
+          "slug": "appearance-script",
+          "title": "AppearanceScript",
+          "description": "The inline head script that applies the stored preference before the first paint.",
+          "leading": ["AppearanceScript", "AppearanceScriptProps"],
+          "modules": ["appearance-script"]
+        },
+        {
+          "slug": "appearance-context",
+          "title": "Context and store",
+          "description": "The context the provider fills and the store it carries, for a custom provider or a test.",
+          "leading": ["AppearanceContext", "AppearanceStore"],
+          "modules": ["appearance-context", "appearance-store"]
+        }
+      ]
+    },
+    {
+      "title": "Values",
+      "pages": [
+        {
+          "slug": "appearance",
+          "title": "Appearance and color scheme",
+          "description": "The preference and resolved-value types, their guard, and the defaults the server renders.",
+          "leading": ["Appearance", "ColorScheme", "appearances", "isAppearance"],
+          "modules": ["appearance", "constants"]
+        },
+        {
+          "slug": "appearance-storage",
+          "title": "AppearanceStorage",
+          "description": "Where the preference is kept: localStorage, or a cookie shared across subdomains.",
+          "leading": ["AppearanceStorage"],
+          "modules": ["appearance-storage"]
+        },
+        {
+          "slug": "color-scheme",
+          "title": "Resolvers and DOM helpers",
+          "description": "Resolve a preference against the OS, and apply a color scheme yourself.",
+          "leading": ["resolveColorScheme", "getSystemColorScheme", "applyColorScheme", "suppressTransitions"],
+          "modules": ["color-scheme", "dom"]
+        }
+      ]
+    }
+  ]
+}

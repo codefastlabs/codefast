@@ -56,6 +56,20 @@
       "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev"],
       "port": 3015,
       "autoPort": true
+    },
+    {
+      "name": "theme",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/theme", "exec", "vite", "dev"],
+      "port": 3016,
+      "autoPort": true
+    },
+    {
+      "name": "tracking",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/tracking", "exec", "vite", "dev"],
+      "port": 3017,
+      "autoPort": true
     }
   ]
 }

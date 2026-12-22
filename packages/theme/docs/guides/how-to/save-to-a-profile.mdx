@@ -1,0 +1,44 @@
+---
+title: Save the preference to a user's profile
+description: Replace the storage write with your own request, and handle the save that fails.
+apis:
+  - persistAppearance
+  - onPersistError
+  - isPending
+---
+
+By default the provider writes the preference to storage in the browser. An app with accounts may want it on the user's
+profile instead, so it follows them to another device.
+
+<Steps>
+
+### Write the save
+
+`persistAppearance` receives the new value and returns a promise. Reject it when the save fails, as this one does on an
+error response.
+
+<ComponentSource name="save-appearance" title="save-appearance.ts" />
+
+### Pass it to the provider
+
+`appearance` is the value the profile already holds: what the server renders, and what the provider starts from when
+storage holds nothing.
+
+<ComponentSource name="profile-appearance" title="profile-appearance.tsx" />
+
+</Steps>
+
+The page switches as soon as the user picks, and `isPending` is `true` until the promise settles. If it rejects, the
+page goes back to the last saved preference and `onPersistError` receives the error and the value that was tried. When
+several picks overlap, only the latest one counts.
+
+<Callout type="warning" title="The pre-paint script reads storage, not your server">
+  `persistAppearance` replaces the storage write, so `<AppearanceScript>` finds nothing for a new visitor. Render the
+  saved value on the server and pass it to the script's `appearance` prop, or keep the default storage if your pages are
+  prerendered.
+</Callout>
+
+<Callout type="warning" title="An old stored value wins over the profile">
+  If your app kept the preference in the browser before, that value is still there and is read first. Give the provider
+  and the script the same new `storageKey`, one your app never wrote.
+</Callout>

@@ -1,0 +1,46 @@
+---
+title: Resolve consent behind a CDN
+description: Keep cached pages the same for everyone, and fetch each visitor's regional default on a private request.
+apis:
+  - resolveInitialConsentFromRequest
+  - createConsentRuntime
+  - SERVER_ONLY_SUBPATHS
+---
+
+A page in a CDN cache is one file for every visitor, so its render must not read the visitor's country. Render the
+strictest default instead, and ask a server function for the regional one after the page loads.
+
+<Steps>
+
+### Answer from a server function
+
+`resolveInitialConsentFromRequest` reads the country header and `sec-gpc`. It marks the response `private, no-store`, so
+no shared cache keeps one visitor's answer for another. A request with no country header gets the strictest default.
+
+<ComponentSource name="visitor-consent" title="visitor-consent.ts" />
+
+The header is `x-vercel-ip-country` unless you pass `countryHeaderName` for another host.
+
+### Give the function to the runtime
+
+The runtime starts from the strictest default, makes one request, and keeps the answer in session storage under the key
+you name. If the request fails, the strictest default stays.
+
+<ComponentSource name="consent" region="runtime" title="consent.ts" />
+
+Call `consentRuntime.ensureInitialConsentResolved()` where you create the router, in the browser only, and the request
+overlaps hydration instead of following it.
+
+### Keep server code out of the client bundle
+
+`server/*` and `adapters/*` must never reach the browser. The package ships its own deny-list for TanStack Start's
+import protection, so the list changes with the version you install.
+
+<ComponentSource name="import-protection" title="vite.config.ts" />
+
+</Steps>
+
+<Callout type="warning" title="Wait for the region before showing a banner">
+  `useInitialConsent` returns `isResolved`. Until it is `true`, the mode is the strictest default and not the visitor's
+  own, so [the banner](/guides/how-to/ask-for-consent) waits for it.
+</Callout>
