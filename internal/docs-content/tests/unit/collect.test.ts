@@ -133,6 +133,11 @@ describe("collectDocs", () => {
       { "a.mdx": "---\ntitle: A\n---\n\nBody.\n", "meta.json": meta(["a"]) },
       /Frontmatter/,
     ],
+    [
+      "frontmatter that names a fact the site does not compute",
+      { "a.mdx": page("A"), "index.mdx": page('"{{components}} components"'), "meta.json": meta(["a"]) },
+      /No fact "components"/,
+    ],
   ])("rejects %s", (_case, files, message) => {
     expect(() => collect(files)).toThrow(message);
   });
