@@ -1210,22 +1210,25 @@ importers:
       '@codefast/cli':
         specifier: workspace:*
         version: link:../../packages/cli
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.6
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
     devDependencies:
       '@codefast/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
-      '@types/node':
-        specifier: 'catalog:'
-        version: 24.13.6
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
-      typescript:
-        specifier: 'catalog:'
-        version: 7.0.2
       vite:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@24.13.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)

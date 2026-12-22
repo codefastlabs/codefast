@@ -1,0 +1,641 @@
+{
+  "presets": [
+    {
+      "name": "base",
+      "file": "base.json",
+      "source": "packages/typescript-config/base.json",
+      "description": "Strict, bundler-first base configuration",
+      "own": [
+        {
+          "name": "esModuleInterop",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "value": true
+        },
+        {
+          "name": "lib",
+          "value": [
+            "DOM",
+            "DOM.Iterable",
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "value": true
+        },
+        {
+          "name": "noImplicitOverride",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "value": true
+        },
+        {
+          "name": "resolveJsonModule",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "value": true
+        },
+        {
+          "name": "target",
+          "value": "ES2025"
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "value": true
+        }
+      ],
+      "resolved": [
+        {
+          "name": "esModuleInterop",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "lib",
+          "setIn": "base.json",
+          "value": [
+            "DOM",
+            "DOM.Iterable",
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "setIn": "base.json",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "setIn": "base.json",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "setIn": "base.json",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noImplicitOverride",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "resolveJsonModule",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "target",
+          "setIn": "base.json",
+          "value": "ES2025"
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "setIn": "base.json",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "library",
+      "file": "library.json",
+      "source": "packages/typescript-config/library.json",
+      "description": "Library development configuration",
+      "extends": "base.json",
+      "own": [
+        {
+          "name": "lib",
+          "value": [
+            "ES2025"
+          ]
+        }
+      ],
+      "resolved": [
+        {
+          "name": "esModuleInterop",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "lib",
+          "setIn": "library.json",
+          "value": [
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "setIn": "base.json",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "setIn": "base.json",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "setIn": "base.json",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noImplicitOverride",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "resolveJsonModule",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "target",
+          "setIn": "base.json",
+          "value": "ES2025"
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "setIn": "base.json",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "next",
+      "file": "next.json",
+      "source": "packages/typescript-config/next.json",
+      "description": "Next.js application configuration",
+      "extends": "base.json",
+      "own": [
+        {
+          "name": "incremental",
+          "value": true
+        },
+        {
+          "name": "jsx",
+          "value": "preserve"
+        },
+        {
+          "name": "plugins",
+          "value": [
+            {
+              "name": "next"
+            }
+          ]
+        }
+      ],
+      "resolved": [
+        {
+          "name": "esModuleInterop",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "incremental",
+          "setIn": "next.json",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "jsx",
+          "setIn": "next.json",
+          "value": "preserve"
+        },
+        {
+          "name": "lib",
+          "setIn": "base.json",
+          "value": [
+            "DOM",
+            "DOM.Iterable",
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "setIn": "base.json",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "setIn": "base.json",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "setIn": "base.json",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noImplicitOverride",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "plugins",
+          "setIn": "next.json",
+          "value": [
+            {
+              "name": "next"
+            }
+          ]
+        },
+        {
+          "name": "resolveJsonModule",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "target",
+          "setIn": "base.json",
+          "value": "ES2025"
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "setIn": "base.json",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "react",
+      "file": "react.json",
+      "source": "packages/typescript-config/react.json",
+      "description": "React component and application configuration",
+      "extends": "base.json",
+      "own": [
+        {
+          "name": "jsx",
+          "value": "react-jsx"
+        }
+      ],
+      "resolved": [
+        {
+          "name": "esModuleInterop",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "jsx",
+          "setIn": "react.json",
+          "value": "react-jsx"
+        },
+        {
+          "name": "lib",
+          "setIn": "base.json",
+          "value": [
+            "DOM",
+            "DOM.Iterable",
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "setIn": "base.json",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "setIn": "base.json",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "setIn": "base.json",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noImplicitOverride",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "resolveJsonModule",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "target",
+          "setIn": "base.json",
+          "value": "ES2025"
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "setIn": "base.json",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "library-build",
+      "file": "library-build.json",
+      "source": "packages/typescript-config/library-build.json",
+      "description": "Library build (emit) overrides",
+      "overlays": "library.json",
+      "own": [
+        {
+          "name": "noEmit",
+          "value": false
+        },
+        {
+          "name": "declaration",
+          "value": true
+        },
+        {
+          "name": "isolatedDeclarations",
+          "value": true
+        },
+        {
+          "name": "declarationMap",
+          "value": true
+        },
+        {
+          "name": "sourceMap",
+          "value": true
+        },
+        {
+          "name": "types",
+          "value": []
+        }
+      ],
+      "resolved": [
+        {
+          "name": "declaration",
+          "setIn": "library-build.json",
+          "value": true
+        },
+        {
+          "name": "declarationMap",
+          "setIn": "library-build.json",
+          "value": true
+        },
+        {
+          "name": "esModuleInterop",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "exactOptionalPropertyTypes",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "forceConsistentCasingInFileNames",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "isolatedDeclarations",
+          "setIn": "library-build.json",
+          "value": true
+        },
+        {
+          "name": "isolatedModules",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "lib",
+          "setIn": "library.json",
+          "value": [
+            "ES2025"
+          ]
+        },
+        {
+          "name": "module",
+          "setIn": "base.json",
+          "value": "ESNext"
+        },
+        {
+          "name": "moduleDetection",
+          "setIn": "base.json",
+          "value": "force"
+        },
+        {
+          "name": "moduleResolution",
+          "setIn": "base.json",
+          "value": "bundler"
+        },
+        {
+          "name": "noEmit",
+          "setIn": "library-build.json",
+          "value": false
+        },
+        {
+          "name": "noImplicitOverride",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "noUncheckedIndexedAccess",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "resolveJsonModule",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "skipLibCheck",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "sourceMap",
+          "setIn": "library-build.json",
+          "value": true
+        },
+        {
+          "name": "strict",
+          "setIn": "base.json",
+          "value": true
+        },
+        {
+          "name": "target",
+          "setIn": "base.json",
+          "value": "ES2025"
+        },
+        {
+          "name": "types",
+          "setIn": "library-build.json",
+          "value": []
+        },
+        {
+          "name": "verbatimModuleSyntax",
+          "setIn": "base.json",
+          "value": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "file": "src/example.tsx",
+  "typescript": "7",
+  "code": [
+    "document.title",
+    "process.env.NODE_ENV",
+    "using handle = open(path); // open(): { [Symbol.dispose](): void }",
+    "const view = <Button />;"
+  ],
+  "runs": [
+    {
+      "preset": "base",
+      "node": false,
+      "lines": [
+        [],
+        [
+          {
+            "code": "TS2591",
+            "message": "Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+          }
+        ],
+        [
+          {
+            "code": "TS2318",
+            "message": "Cannot find global type 'Disposable'."
+          },
+          {
+            "code": "TS2550",
+            "message": "Property 'dispose' does not exist on type 'SymbolConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'esnext' or later."
+          }
+        ],
+        [
+          {
+            "code": "TS17004",
+            "message": "Cannot use JSX unless the '--jsx' flag is provided."
+          }
+        ]
+      ]
+    },
+    {
+      "preset": "base",
+      "node": true,
+      "lines": [
+        [],
+        [],
+        [],
+        [
+          {
+            "code": "TS17004",
+            "message": "Cannot use JSX unless the '--jsx' flag is provided."
+          }
+        ]
+      ]
+    },
+    {
+      "preset": "library",
+      "node": false,
+      "lines": [
+        [
+          {
+            "code": "TS2584",
+            "message": "Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."
+          }
+        ],
+        [
+          {
+            "code": "TS2591",
+            "message": "Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+          }
+        ],
+        [
+          {
+            "code": "TS2318",
+            "message": "Cannot find global type 'Disposable'."
+          },
+          {
+            "code": "TS2550",
+            "message": "Property 'dispose' does not exist on type 'SymbolConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'esnext' or later."
+          }
+        ],
+        [
+          {
+            "code": "TS17004",
+            "message": "Cannot use JSX unless the '--jsx' flag is provided."
+          }
+        ]
+      ]
+    },
+    {
+      "preset": "library",
+      "node": true,
+      "lines": [
+        [
+          {
+            "code": "TS2584",
+            "message": "Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "code": "TS17004",
+            "message": "Cannot use JSX unless the '--jsx' flag is provided."
+          }
+        ]
+      ]
+    },
+    {
+      "preset": "next",
+      "node": false,
+      "lines": [
+        [],
+        [
+          {
+            "code": "TS2591",
+            "message": "Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+          }
+        ],
+        [
+          {
+            "code": "TS2318",
+            "message": "Cannot find global type 'Disposable'."
+          },
+          {
+            "code": "TS2550",
+            "message": "Property 'dispose' does not exist on type 'SymbolConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'esnext' or later."
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "preset": "next",
+      "node": true,
+      "lines": [
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    {
+      "preset": "react",
+      "node": false,
+      "lines": [
+        [],
+        [
+          {
+            "code": "TS2591",
+            "message": "Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig."
+          }
+        ],
+        [
+          {
+            "code": "TS2318",
+            "message": "Cannot find global type 'Disposable'."
+          },
+          {
+            "code": "TS2550",
+            "message": "Property 'dispose' does not exist on type 'SymbolConstructor'. Do you need to change your target library? Try changing the 'lib' compiler option to 'esnext' or later."
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "preset": "react",
+      "node": true,
+      "lines": [
+        [],
+        [],
+        [],
+        []
+      ]
+    }
+  ]
+}

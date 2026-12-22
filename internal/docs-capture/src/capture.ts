@@ -18,8 +18,8 @@ export interface CaptureContext {
 }
 
 /**
- * A generator whose output is committed: Node examples today, the cli command reference and the typescript-config
- * preset reference later.
+ * A generator whose output is committed: Node examples, the cli command reference, the typescript-config preset
+ * reference.
  */
 export interface CaptureTarget {
   /** The name `docs-capture <name>` selects it by. */

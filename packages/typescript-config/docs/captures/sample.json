@@ -1,0 +1,12 @@
+{
+  "file": "src/example.tsx",
+  "lines": [
+    { "code": "document.title" },
+    { "code": "process.env.NODE_ENV" },
+    {
+      "code": "using handle = open(path); // open(): { [Symbol.dispose](): void }",
+      "setup": "declare const path: string;\ndeclare function open(path: string): { [Symbol.dispose](): void };"
+    },
+    { "code": "const view = <Button />;", "setup": "declare function Button(): null;" }
+  ]
+}
