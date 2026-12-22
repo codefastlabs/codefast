@@ -13,7 +13,10 @@ export const docsAudit: Audit = {
     "Report docs that narrate history, quote performance figures or section numbers, outgrow their caps, or leave a " +
     "decision without a status",
   options: {
-    base: "A git ref to measure the derived docs' net growth against, failing past the configured budget",
+    base: {
+      value: "ref",
+      help: "A git ref to measure the derived docs' net growth against, failing past the configured budget",
+    },
   },
   scan: runDocsAudit,
 };

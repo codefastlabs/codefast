@@ -381,6 +381,13 @@ import { runCli } from "@codefast/cli";
 const exitCode = await runCli(["node", "codefast", "exports:generate", "--dry-run", "--json"]);
 ```
 
+Its options make a run repeatable: `files` runs it over files held in memory, keyed by absolute path, with every write
+kept there; `cwd` is the directory it starts from; and `clock` times it, so a constant clock fixes `elapsedSeconds`.
+
+`describeCommands()` returns every command as plain data, built from the same list the CLI registers: its name, its
+group (`write` or `audit`), its description, the `[target]` help, its flags and options as the usage spells them, and
+the key of the config section it reads (`audit.links`), when it reads one.
+
 ## How the codefast monorepo uses it
 
 Root `package.json` scripts run the built CLI, each named `cli:` plus the command — `pnpm cli:audit` is what CI runs,

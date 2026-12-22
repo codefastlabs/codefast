@@ -1,4 +1,4 @@
-import type { CommandContext } from "#core/command";
+import type { CommandContext, ValueOption } from "#core/command";
 import type { CodefastConfig } from "#core/config/schema";
 import type { AppError } from "#core/errors";
 import type { Finding } from "#core/report";
@@ -62,8 +62,8 @@ export interface Audit<Scan extends AuditScan = AuditScan> {
   readonly name: string;
   readonly configKey: AuditConfigKey;
   readonly description: string;
-  /** The value options its `audit:<name>` command takes, with their help; a full `audit` run passes none. */
-  readonly options?: Readonly<Record<AuditOption, string>> | undefined;
+  /** The value options its `audit:<name>` command takes; a full `audit` run passes none. */
+  readonly options?: Readonly<Record<AuditOption, ValueOption>> | undefined;
   readonly scan: (context: AuditContext) => Result<Scan, AppError> | Promise<Result<Scan, AppError>>;
 }
 

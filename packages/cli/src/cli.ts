@@ -5,13 +5,12 @@ import { fileURLToPath } from "node:url";
 
 import { Command, CommanderError } from "commander";
 
-import { createAuditCommands } from "#audit/command";
-import { createCommand } from "#core/command";
+import { createCommands } from "#commands";
+import type { CommandRuntime } from "#core/command";
+import { nodeRuntime } from "#core/command";
 import { CLI_EXIT_ERROR, CLI_EXIT_SUCCESS } from "#core/exit-codes";
+import { createMemoryFilesystem } from "#core/filesystem/memory";
 import { refuseColor } from "#core/style";
-import { exportsGenerateCommand } from "#exports/command";
-import { publishPrepareCommand } from "#publish/command";
-import { sinceStampCommand } from "#since/command";
 
 function readVersion(): string {
   try {
@@ -34,11 +33,32 @@ function throwInsteadOfExiting(command: Command): void {
 }
 
 /**
+ * Options for {@link runCli}: what a run reads and the clock it is timed by, so a capture can repeat byte for byte.
+ */
+export interface RunCliOptions {
+  /** A monotonic clock in milliseconds that times the run; a constant one fixes every reported elapsed time. */
+  readonly clock?: (() => number) | undefined;
+  /** The directory the run starts from, as an absolute path. */
+  readonly cwd?: string | undefined;
+  /** Files by absolute path that the run reads instead of the disk; every write stays in memory with them. */
+  readonly files?: Readonly<Record<string, string>> | undefined;
+}
+
+function runtimeOf(options: RunCliOptions): CommandRuntime {
+  const cwd = options.cwd;
+  return {
+    fs: options.files === undefined ? nodeRuntime.fs : createMemoryFilesystem(options.files).fs,
+    cwd: cwd === undefined ? nodeRuntime.cwd : () => cwd,
+    clock: options.clock ?? nodeRuntime.clock,
+  };
+}
+
+/**
  * Runs the `codefast` CLI over the given argv and returns the process exit code.
  *
  * @since 0.3.16-canary.0
  */
-export async function runCli(argv: Array<string>): Promise<number> {
+export async function runCli(argv: Array<string>, options: RunCliOptions = {}): Promise<number> {
   const program = new Command();
   program
     .name("codefast")
@@ -51,12 +71,7 @@ export async function runCli(argv: Array<string>): Promise<number> {
     .configureHelp({ sortSubcommands: true })
     .showHelpAfterError("(use --help for usage)");
 
-  for (const command of [
-    ...createAuditCommands(),
-    createCommand(exportsGenerateCommand),
-    createCommand(publishPrepareCommand),
-    createCommand(sinceStampCommand),
-  ]) {
+  for (const command of createCommands(runtimeOf(options))) {
     program.addCommand(command);
   }
 

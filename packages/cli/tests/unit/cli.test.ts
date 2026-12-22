@@ -41,3 +41,43 @@ describe("runCli", () => {
     expect(paint("red", "x")).toBe("x");
   });
 });
+
+describe("runCli options", () => {
+  it("runs over in-memory files from the given directory, timed by the given clock", async () => {
+    const written: Array<string> = [];
+    vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      written.push(String(chunk));
+      return true;
+    });
+
+    const code = await runCli(["node", "codefast", "audit:links", "--json"], {
+      clock: () => 0,
+      cwd: "/fixture",
+      files: {
+        "/fixture/package.json": '{"name":"fixture","version":"1.0.0"}',
+        "/fixture/README.md": "See [the guide](./guide.md).\n",
+      },
+    });
+
+    expect(code).toBe(1);
+    expect(JSON.parse(written.join(""))).toMatchObject({
+      command: "audit:links",
+      elapsedSeconds: 0,
+      ok: false,
+      rootDir: "/fixture",
+      result: { findings: [{ file: "README.md", line: 1, text: "./guide.md" }] },
+    });
+  });
+
+  it("shows a value option's placeholder in its help", async () => {
+    const written: Array<string> = [];
+    vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      written.push(String(chunk));
+      return true;
+    });
+
+    await runCli(["node", "codefast", "audit:docs", "--help"]);
+
+    expect(written.join("")).toContain("--base <ref>");
+  });
+});

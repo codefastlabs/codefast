@@ -115,7 +115,7 @@ describe("the command pipeline", () => {
       name: "echo:base",
       description: "Echo the base",
       targetHelp: "anything",
-      options: { base: "A git ref" },
+      options: { base: { value: "ref", help: "A git ref" } },
       run: async (context) => {
         seen.push(context.options);
         return ok({ target: context.target.relativePath, dryRun: false, passed: true });
