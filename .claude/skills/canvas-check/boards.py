@@ -6,6 +6,10 @@ Usage: python3 -I boards.py <folder> [--check]
 row. A drawn board is its own file and takes its size from its `$preview`; a derived board (`of`) shows another board in
 dark, on a phone or in a state, and its file is written here. `--check` writes nothing and exits 1 when a file differs
 from what the list gives.
+
+A row holds one design and its versions, or a grid of designs that have none. The versions stand in the columns of their
+section, the rows under one title: the design, `Dark`, `Phone`, then every other state. A list that breaks this order, a
+name that does not say what the board shows, or a part built from a later level is refused.
 """
 
 import html
@@ -19,6 +23,8 @@ BOARD_GAP = 80
 ROW_GAP = 120
 TITLE_SPACE = 300
 PHONE = 390
+LEVELS = ["atoms", "molecules", "organisms", "templates"]
+SHARED = "shared"
 FLAGS = {True: "{{yes}}", False: "{{no}}"}
 SUFFIX = ".dc.html"
 PREVIEW = re.compile(r'"\$preview":\s*\{\s*"width":\s*(\d+),\s*"height":\s*(\d+)\s*\}')
@@ -94,6 +100,74 @@ def note_height(note: dict) -> int:
     return lines * 24 + 48
 
 
+def column(board: dict, row: dict) -> int:
+    """Which column of its section a version stands in: 0 the design, 1 dark, 2 phone, 3 any other state."""
+    first = row["boards"][0]["name"]
+    if board["name"] == first:
+        return 2 if "of" in board and first.endswith("Phone") else 0
+    return {f"{first}Dark": 1, f"{first}Phone": 2}.get(board["name"], 3)
+
+
+def is_grid(row: dict) -> bool:
+    """Whether the row's boards stand one after another, outside the columns: none is a version of another."""
+    return all("of" not in board for board in row["boards"])
+
+
+def sections(page: dict) -> list[list[dict]]:
+    """The page's rows, split where a row has a title."""
+    split: list[list[dict]] = []
+    for row in page["rows"]:
+        if "title" in row or not split:
+            split.append([])
+        split[-1].append(row)
+    return split
+
+
+def layout_problems(pages: list[dict], imports: dict[str, set[str]]) -> list[str]:
+    problems: list[str] = []
+    page_of = {board["name"]: page["id"] for page in pages for row in page["rows"] for board in row["boards"]}
+    versioned = {board["of"] for page in pages for row in page["rows"] for board in row["boards"] if "of" in board}
+    level_of: dict[str, int] = {}
+    for page in pages:
+        found: list[int] = []
+        for section in sections(page):
+            level = section[0].get("level")
+            if page["id"] == SHARED:
+                if level not in LEVELS:
+                    problems.append(f'{section[0].get("id", SHARED)}: a section of {SHARED} names its level, one of {", ".join(LEVELS)}')
+                    continue
+                found.append(LEVELS.index(level))
+                level_of |= {board["name"]: found[-1] for row in section for board in row["boards"]}
+            for row in section:
+                names = [board["name"] for board in row["boards"]]
+                if is_grid(row):
+                    problems += [f"{name}: has versions, so it takes a row of its own" for name in names if name in versioned and len(names) > 1]
+                    continue
+                design = row["boards"][0].get("of", names[0])
+                problems += [
+                    f'{board["name"]}: shows another design than {design}, the one its row holds'
+                    for board in row["boards"]
+                    if design != board.get("of", board["name"]) and design not in imports.get(board["name"], set())
+                ]
+                columns = [column(board, row) for board in row["boards"]]
+                stem = names[0].removesuffix("Dark").removesuffix("Phone")
+                if columns != sorted(columns) or stem in names[1:]:
+                    problems.append(f'{names[0]}: its row goes design, Dark, Phone, then the other states; found {", ".join(names)}')
+        if found != sorted(set(found)):
+            problems.append(f'{page["id"]}: its sections go {", ".join(LEVELS)}, each once')
+        for board in (board for row in page["rows"] for board in row["boards"] if "of" in board):
+            for suffix, shown in (("Dark", board.get("dark", False)), ("Phone", board.get("w") == PHONE)):
+                if board["name"].endswith(suffix) != shown:
+                    problems.append(f'{board["name"]}: a name ends in {suffix} when, and only when, the board shows it')
+    for name, parts in imports.items():
+        for part in sorted(parts & set(page_of)):
+            if page_of[part] not in (SHARED, page_of[name]):
+                problems.append(f"{name}: imports {part} from {page_of[part]}; what two pages use is drawn on {SHARED}")
+            elif name in level_of and part in level_of and level_of[part] > level_of[name]:
+                problems.append(f"{name}: imports {part}, which is on a later level")
+    return problems
+
+
 def main() -> None:
     folder = Path(sys.argv[1])
     check = "--check" in sys.argv[2:]
@@ -102,6 +176,7 @@ def main() -> None:
     files: dict[str, str] = {}
     sizes: dict[str, tuple[int, int]] = {}
     problems: list[str] = []
+    imports: dict[str, set[str]] = {}
 
     entries = [board for page in listed["pages"] for row in page["rows"] for board in row["boards"]]
     names = [board["name"] for board in entries]
@@ -119,7 +194,8 @@ def main() -> None:
                 problems.append(f'{board["name"]}: no $preview size')
                 continue
             sizes[board["name"]] = (int(found[1]), int(found[2]))
-            missing = set(IMPORT.findall(source)) - set(names)
+            imports[board["name"]] = set(IMPORT.findall(source))
+            missing = imports[board["name"]] - set(names)
             problems += [f'{board["name"]}: imports {name}, which no row lists' for name in sorted(missing)]
     for board in entries:
         if "of" in board:
@@ -133,6 +209,7 @@ def main() -> None:
             sizes[board["name"]] = (width, height)
             files[board["name"] + SUFFIX] = derived_file(board, width, height)
     problems += [f"{name}: {w}×{h} is outside 40–8000" for name, (w, h) in sizes.items() if not (40 <= w <= 8000 and 40 <= h <= 8000)]
+    problems += layout_problems(listed["pages"], imports)
     if problems:
         sys.exit("\n".join(problems))
 
@@ -141,6 +218,15 @@ def main() -> None:
     for page in listed["pages"]:
         y = 0
         title: dict | None = None
+        starts: dict[int, list[int]] = {}
+        for section in sections(page):
+            widths = [0, 0, 0]
+            for row in section:
+                for board in [] if is_grid(row) else row["boards"]:
+                    if (at := column(board, row)) < 3:
+                        widths[at] = max(widths[at], sizes[board["name"]][0] + BOARD_GAP)
+            for row in section:
+                starts[id(row)] = [0, widths[0], widths[0] + widths[1], sum(widths)]
         for index, row in enumerate(page["rows"]):
             if "title" in row:
                 y += TITLE_SPACE if index > 0 else 0
@@ -150,6 +236,8 @@ def main() -> None:
             bottom = y
             for board in row["boards"]:
                 width, height = sizes[board["name"]]
+                if not is_grid(row):
+                    x = max(x, starts[id(row)][column(board, row)])
                 entry = {"x": x, "y": y, "w": width, "h": height, "page": page["id"], "title": board["title"]}
                 if board.get("expand"):
                     entry["expand"] = "fill"

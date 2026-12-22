@@ -39,9 +39,11 @@ python3 -I .claude/skills/canvas-check/boards.py <folder>
 ```
 
 A page is drawn from its parts, so a new page type is a row in `PageRecipes`, not a board. A drawn board takes its size
-from its `$preview`. A derived one names the board it shows in `of`, with `dark`, `props`, `w` and `h` as it needs.
-`--check` writes nothing and fails when a file differs from the list. Publish the changed boards, `boards.json` and
-`canvas.json` together, and remove a renamed board's old file in the same publish.
+from its `$preview`. A derived one names the board it shows in `of`, with `dark`, `props`, `w` and `h` as it needs. Give
+a design its own row as soon as it has a version, and add a new state at the end of that row; each titled section of
+`shared` names its `level`. The script refuses a list that breaks the decision's order, names or levels, and says which
+board. `--check` writes nothing and fails when a file differs from the list. Publish the changed boards, `boards.json`
+and `canvas.json` together, and remove a renamed board's old file in the same publish.
 
 ## 2. Run the checks
 

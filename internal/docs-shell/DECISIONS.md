@@ -659,6 +659,11 @@ canvas-check skill's `boards.py` writes the rest from it.
 - **Dark and phone.** An atom, or a molecule drawn as a specimen, shows light and dark side by side. An organism has a
   dark board only when no template or home shows it in dark. No board pairs a phone width with dark: dark changes tokens
   and phone changes layout, so a phone board is checked in dark by turning on its `dark` prop.
+- **Rows and columns.** A row holds one design and its versions, or a grid of designs that have none, such as the atoms.
+  The versions of a design stand in fixed columns: the design, dark, phone, then its other states. The columns are
+  shared by all rows under one title, so a phone board is found in one place, an empty column shows a version nobody
+  drew, and a new state goes at the end of its row. `boards.py` refuses a list that breaks this order, the names below
+  or the levels.
 - **Names.** A board is named for its design, then its state, then `Dark` or `Phone`: `CommandPaletteHubPhone`. A part
   takes the name of its docs-shell component where one exists. `Main`, the docs page template, keeps the name the
   artifact opens on.
