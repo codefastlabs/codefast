@@ -5,7 +5,6 @@ import { apiIndex } from "virtual:docs-api/index";
 import { manifest } from "virtual:docs-content/pages";
 
 import { apiPageModule } from "#api-loader";
-import { INLINE_CODE_CLASS } from "#code-styles";
 import { COMPONENTS_PATH, componentParts } from "#component-catalog";
 import { CategoryNav, galleryModel } from "#components/component-gallery";
 import { DocsFrame } from "#components/docs-frame";
@@ -71,16 +70,13 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
             <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
             <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
           </header>
-          <div
-            className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5"
-            data-pagefind-ignore=""
-          >
+          <div className="flex flex-wrap items-center gap-2" data-pagefind-ignore="">
             <PageActions slug={page.slug} />
-            <span aria-hidden className="h-4 w-px bg-border" />
-            <span className="text-sm text-muted-foreground">
+            <span aria-hidden className="grow" />
+            <span className="text-xs text-muted-foreground">
               {parts} {parts === 1 ? "part" : "parts"}
             </span>
-            <code className={`${INLINE_CODE_CLASS} ms-auto text-xs`}>{importPath}</code>
+            <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
           </div>
           <div className="docs-prose">
             <Content components={mdxComponents} />

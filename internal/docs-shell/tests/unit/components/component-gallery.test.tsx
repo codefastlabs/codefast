@@ -1,7 +1,13 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { ComponentGallery, galleryModel, matchesEntry } from "#components/component-gallery";
+import {
+  CategoryNav,
+  ComponentGallery,
+  galleryModel,
+  matchesEntry,
+  thumbnailScale,
+} from "#components/component-gallery";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -156,5 +162,27 @@ describe("ComponentGallery", () => {
 
     expect(document.activeElement).toBe(screen.getByLabelText("Filter components"));
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
+  });
+});
+
+describe("thumbnailScale", () => {
+  it("keeps a demo that fits a little under its size, and shrinks one that does not until all of it fits", () => {
+    expect(thumbnailScale({ height: 100, width: 200 }, { height: 152, width: 300 })).toBe(0.9);
+    expect(thumbnailScale({ height: 304, width: 200 }, { height: 152, width: 300 })).toBe(0.5);
+    expect(thumbnailScale({ height: 100, width: 600 }, { height: 152, width: 300 })).toBe(0.5);
+    expect(thumbnailScale({ height: 0, width: 0 }, { height: 152, width: 300 })).toBe(0.9);
+  });
+});
+
+describe("CategoryNav", () => {
+  it("marks the category as current, not as the page, on a page inside it", () => {
+    const { categories } = galleryModel(CATEGORIES);
+    const form = categories.find((category) => category.name === "Form");
+
+    renderInSite(form === undefined ? null : <CategoryNav categories={categories} current={form} rail />);
+
+    const link = screen.getAllByRole("link").find((candidate) => candidate.textContent?.startsWith("Form"));
+
+    expect(link?.getAttribute("aria-current")).toBe("true");
   });
 });

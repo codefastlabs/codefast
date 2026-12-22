@@ -8,7 +8,7 @@ import { Hydrate } from "@tanstack/react-start";
 import { visible } from "@tanstack/react-start/hydration";
 import { CheckIcon, ChevronDownIcon, FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
-import { Suspense, use, useId, useRef, useState } from "react";
+import { Suspense, use, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
@@ -129,15 +129,11 @@ function CategoryLink({
 }: {
   readonly category: GalleryCategory;
   readonly className: string;
-  readonly current: boolean;
+  /** `page` on the category's own gallery page; `true` on a page inside the category, such as a component's. */
+  readonly current: "page" | "true" | undefined;
 }): JSX.Element {
   return (
-    <Link
-      activeOptions={{ exact: true }}
-      aria-current={current ? "page" : undefined}
-      className={className}
-      to={category.url}
-    >
+    <Link activeOptions={{ exact: true }} aria-current={current} className={className} to={category.url}>
       <span className="flex-1">{category.name}</span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
@@ -161,6 +157,8 @@ export function CategoryNav({
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const listId = useId();
+  // On a page inside the category the link is not the page itself, so it marks the category as the current one.
+  const currentValue = rail ? "true" : "page";
 
   return (
     <>
@@ -192,8 +190,8 @@ export function CategoryNav({
             {categories.map((category) => (
               <CategoryLink
                 category={category}
-                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
-                current={category.name === current.name}
+                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium aria-[current=true]:font-medium"
+                current={category.name === current.name ? currentValue : undefined}
                 key={category.name}
               />
             ))}
@@ -208,8 +206,8 @@ export function CategoryNav({
           {categories.map((category) => (
             <CategoryLink
               category={category}
-              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
-              current={category.name === current.name}
+              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=true]:bg-sidebar-accent aria-[current=true]:font-medium"
+              current={category.name === current.name ? currentValue : undefined}
               key={category.name}
             />
           ))}
@@ -219,10 +217,72 @@ export function CategoryNav({
   );
 }
 
+/**
+ * The most a thumbnail scales its demo: a little under its size, so a demo that fits keeps some room around it.
+ */
+const THUMBNAIL_SCALE = 0.9;
+
+/**
+ * The scale that fits a demo of `content` size into a thumbnail of `room` size, never above {@link THUMBNAIL_SCALE}.
+ */
+export function thumbnailScale(
+  content: { readonly height: number; readonly width: number },
+  room: { readonly height: number; readonly width: number },
+): number {
+  if (content.width === 0 || content.height === 0) {
+    return THUMBNAIL_SCALE;
+  }
+
+  return Math.min(THUMBNAIL_SCALE, room.width / content.width, room.height / content.height);
+}
+
 function Thumbnail({ slug }: { readonly slug: string }): JSX.Element {
   const { default: Demo } = use(demoModule(componentDemo(slug)));
+  const ref = useRef<HTMLDivElement>(null);
 
-  return <Demo />;
+  // The demo lays out in a 352px column, as on a narrow page, then scales down until the whole of it fits the thumbnail;
+  // it measures again whenever it resizes.
+  useLayoutEffect(() => {
+    const element = ref.current;
+    const room = element?.closest<HTMLElement>("[data-demo]");
+
+    if (!element || !room) {
+      return;
+    }
+
+    const fit = (): void => {
+      const children = [...element.children].filter((child) => child instanceof HTMLElement);
+      const content = {
+        height: element.offsetHeight,
+        width: Math.max(element.offsetWidth, ...children.map((child) => child.offsetWidth)),
+      };
+      const box = room.getBoundingClientRect();
+      const style = getComputedStyle(room);
+      const scale = thumbnailScale(content, {
+        height: box.height - Number.parseFloat(style.paddingBlockStart) - Number.parseFloat(style.paddingBlockEnd),
+        width: box.width - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd),
+      });
+
+      element.style.setProperty("--thumbnail-scale", String(scale));
+    };
+    const observer = new ResizeObserver(fit);
+
+    fit();
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div
+      className="pointer-events-none flex w-88 shrink-0 origin-center scale-(--thumbnail-scale) justify-center select-none [--thumbnail-scale:0.9]"
+      ref={ref}
+    >
+      <Demo />
+    </div>
+  );
 }
 
 /**
@@ -240,18 +300,16 @@ function ComponentCard({ entry }: { readonly entry: GalleryEntry }): JSX.Element
     <li className="relative flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring has-[a:hover]:shadow-md has-[a:hover]:ring-foreground/20">
       <div
         aria-hidden
-        className="flex h-[200px] items-center justify-center overflow-hidden border-b border-border bg-muted/50 p-6"
+        className="flex h-[200px] items-center justify-center overflow-hidden border-b border-border bg-muted/50 p-6 *:flex *:w-full *:justify-center"
         data-demo={componentDemo(entry.slug)}
         inert
       >
-        <div className="pointer-events-none flex w-full origin-center scale-90 justify-center select-none">
-          <Suspense fallback={null}>
-            {/* `split={false}`: the loader or the card's reveal already started the demo's chunk. */}
-            <Hydrate split={false} when={visible()}>
-              <Thumbnail slug={entry.slug} />
-            </Hydrate>
-          </Suspense>
-        </div>
+        <Suspense fallback={null}>
+          {/* `split={false}`: the loader or the card's reveal already started the demo's chunk. */}
+          <Hydrate split={false} when={visible()}>
+            <Thumbnail slug={entry.slug} />
+          </Hydrate>
+        </Suspense>
       </div>
       <div className="flex flex-col gap-1 p-3">
         <Link className="text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']" to={url}>
