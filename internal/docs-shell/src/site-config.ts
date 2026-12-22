@@ -118,7 +118,7 @@ interface PackageSite {
  * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
  */
 const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
-  cli: { dev: true, group: "Tooling", live: false, monogram: ">_", runsInBrowser: false },
+  cli: { dev: true, group: "Tooling", live: true, monogram: ">_", runsInBrowser: false },
   di: { dev: false, group: "Architecture", live: true, monogram: "di", runsInBrowser: true },
   "di-testing": { dev: true, group: "Architecture", live: true, monogram: "dt", runsInBrowser: false },
   theme: { dev: false, group: "Interface", live: false, monogram: "th", runsInBrowser: true },
