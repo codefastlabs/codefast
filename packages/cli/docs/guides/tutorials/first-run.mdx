@@ -1,0 +1,48 @@
+---
+title: Run your first audit
+description: Install the CLI in a TypeScript package, run every audit over it, fix what it finds, and gate CI on it.
+apis:
+  - codefast audit
+  - audit:links
+  - exports:generate --check
+---
+
+`codefast` works on a single TypeScript package or a pnpm workspace with no config file. This tutorial installs it in a
+package, runs every audit over it, reads one finding and fixes it, then adds the run to CI.
+
+## Install
+
+The CLI is a dev dependency: it runs in development and CI, never in what you ship.
+
+<InstallCommand package="@codefast/cli" dev />
+
+## Run every audit
+
+From anywhere inside the package, run `pnpm exec codefast audit`. The nearest `package.json` above the working directory
+marks the project root; a `pnpm-workspace.yaml` above it would make the whole workspace the root instead.
+
+Each audit reports under its own name. A finding sits under its file as `line: text → message`, and the run ends with
+one summary line: [`audit`](/commands/audit) shows the whole report from a sample project.
+
+## Read one finding
+
+A finding reads `3: ./docs/guide.md → path does not exist` under the file it sits in: `3` is the line, `./docs/guide.md`
+the text the audit matched, and the message after the arrow says what is wrong. Fix the path, or create the file, and
+run [`audit:links`](/commands/audit-links) alone to check it: each audit is also a command of its own.
+
+## Fix what can be fixed for you
+
+Some findings carry a mechanical fix, such as a physical Tailwind class that has a logical twin. `codefast audit --fix`
+writes those fixes in place and reports what is left.
+
+## Gate CI on it
+
+The exit code says what happened: `0` passed, `1` the run found something to fix, `2` the run itself could not happen. A
+CI step that runs `pnpm exec codefast audit` fails on any finding, and one that runs
+`pnpm exec codefast exports:generate --check` fails when a package's `exports` no longer matches its build.
+
+## Next
+
+- [Configure the CLI](/guides/how-to/configure-the-cli) to turn an audit off, narrow its target or accept a finding.
+- [Read JSON output and exit codes](/guides/how-to/read-json-output-and-exit-codes) to drive the CLI from a script.
+- [Every command](/commands), with its options and a captured run.

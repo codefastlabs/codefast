@@ -1,0 +1,8 @@
+{
+  "args": [
+    "audit:engines",
+    "--json"
+  ],
+  "exitCode": 0,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:engines\",\"ok\":true,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[],\"scannedFiles\":0,\"scannedPackages\":1,\"fixedFiles\":[],\"floors\":[{\"packageName\":\"@acme/kit\",\"directory\":\".\",\"floor\":\"24.15.0\"}],\"allowlisted\":0}}\n"
+}

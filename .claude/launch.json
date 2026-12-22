@@ -49,6 +49,13 @@
       "runtimeArgs": ["--filter", "@apps/di-testing", "exec", "vite", "dev"],
       "port": 3014,
       "autoPort": true
+    },
+    {
+      "name": "cli",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev"],
+      "port": 3015,
+      "autoPort": true
     }
   ]
 }

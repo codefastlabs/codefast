@@ -74,3 +74,19 @@ parses it as plain JSON. A reader who meets `cache: false` there should not have
 
 **Consequences.** Every `pnpm check` still reruns every example, twice. The reason stays here; the config only points to
 it.
+
+## The cli reference runs in memory on a fixed clock
+
+**Status:** Accepted
+
+**Context.** The cli site shows each command's usage and options and a run of it. Its `--json` report names the
+project's absolute root and every report prints how long the run took, so a capture over files on disk differs between
+machines and between runs.
+
+**Decision.** Two targets write `packages/cli/docs/`. `cli-commands` writes `commands.json` from `describeCommands()`,
+each command with the file its spec lives in. `cli-captures` reads `captures/runs.json`, a sample project's files and
+the command lines to run, and runs each through `runCli` in one child process, with the project in memory at its fixed
+root and a clock that never moves, writing the exit code and everything printed beside the list.
+
+**Consequences.** A capture needs no build and writes nothing to disk. A command that reaches past the CLI's filesystem
+(git, the type checker) reports what it finds in memory, which the capture shows as it is.

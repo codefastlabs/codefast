@@ -1,0 +1,9 @@
+{
+  "args": [
+    "publish:prepare",
+    "--dry-run",
+    "--json"
+  ],
+  "exitCode": 0,
+  "output": "{\"schemaVersion\":3,\"command\":\"publish:prepare\",\"ok\":true,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"packages\":[{\"name\":\"@acme/kit\",\"directory\":\".\",\"reason\":null,\"files\":[],\"dropped\":{\"filesSrc\":false,\"exportsSource\":0,\"importsSource\":0,\"importsUnshipped\":0,\"scripts\":0,\"devDependencies\":0,\"sourceMaps\":0,\"sourceMappingComments\":0},\"status\":\"unchanged\"}]}}\n"
+}

@@ -1,0 +1,8 @@
+{
+  "args": [
+    "audit:links",
+    "--json"
+  ],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:links\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"README.md\",\"line\":3,\"text\":\"./docs/guide.md\",\"message\":\"path does not exist\"},{\"file\":\"README.md\",\"line\":3,\"text\":\"#setup\",\"message\":\"anchor not found in this document\"}],\"scannedFiles\":2,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

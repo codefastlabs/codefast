@@ -91,9 +91,11 @@
     "@codefast/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/picomatch": "catalog:",
+    "@types/react": "catalog:",
     "@types/semver": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "github-slugger": "catalog:",
+    "react": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

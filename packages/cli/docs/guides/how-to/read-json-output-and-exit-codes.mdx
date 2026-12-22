@@ -1,0 +1,37 @@
+---
+title: Read JSON output and exit codes
+description:
+  "Drive the CLI from a script: ask any command for one JSON document on stdout, and branch on its exit code."
+apis:
+  - --json
+  - runCli
+---
+
+Every command shares one output contract, so a script written against one command reads them all.
+
+## Ask for JSON
+
+Add `--json` to any command. It prints one JSON document on stdout instead of the report: the schema version, the
+command, whether it passed, the project root, the target, how long it took, and the command's own `result`. Warnings go
+to stderr, so stdout always parses.
+
+`result` is an audit's findings, a full `audit` run's entry per audit with its status (`clean`, `findings`, `skipped` or
+`error`), or a writing command's outcome per package. Each command's page shows its document under the `--json` tab:
+[`audit:links`](/commands/audit-links) holds a finding, [`since:stamp`](/commands/since-stamp) a package outcome.
+
+A run that could not happen prints `ok: false` with an `error` that has a `code` and a `message` instead of a `result`.
+
+## Branch on the exit code
+
+| Code | Meaning                                                                                                |
+| ---- | ------------------------------------------------------------------------------------------------------ |
+| `0`  | Success.                                                                                               |
+| `1`  | The run finished and reported a failure: findings, a package that failed, a failed `afterWrite` hook.  |
+| `2`  | The run could not do its job: an unknown command or option, invalid config, a missing target, a crash. |
+
+A `1` asks for a change to the code; a `2` asks for a change to the invocation or the config.
+
+## Run it in-process
+
+`runCli` runs the same CLI inside your process and resolves to the exit code it would have exited with. It still writes
+to stdout and stderr, so read stdout for the JSON. The [API tab](/api) documents its options.

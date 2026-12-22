@@ -6,8 +6,9 @@
     "customConditions": ["source"],
     "experimentalDecorators": false,
     "types": ["node", "vitest/globals"],
+    // For the site's demos under docs/demos; the build config compiles src/ alone.
     "jsx": "react-jsx"
   },
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,0 +1,8 @@
+{
+  "args": [
+    "audit:tailwind-rtl",
+    "--json"
+  ],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:tailwind-rtl\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"src/badge.tsx\",\"line\":5,\"text\":\"ml-2\",\"message\":\"use ms-2\"}],\"scannedFiles\":3,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

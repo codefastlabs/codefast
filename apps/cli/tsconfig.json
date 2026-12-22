@@ -1,0 +1,14 @@
+{
+  "extends": "@codefast/typescript-config/react.json",
+  "include": ["**/*.ts", "**/*.tsx"],
+  "compilerOptions": {
+    "types": [
+      "node",
+      "vite/client",
+      "@internal/docs-content/client",
+
+      "@internal/docs-shell/client"
+    ],
+    "customConditions": ["source"]
+  }
+}

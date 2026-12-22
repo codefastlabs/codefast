@@ -49,7 +49,8 @@ the run places it in its file.
 | Area                               | Role                                                                                                                                                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`bin.ts`](src/bin.ts)             | Process entry: runs `runCli` and sets `process.exitCode`, never `process.exit`, which cuts a piped stdout short.                                                                                               |
-| [`cli.ts`](src/cli.ts)             | Composition root: the program, `--no-color`, and one `createCommand` per spec; run bare, it lists the commands.                                                                                                |
+| [`cli.ts`](src/cli.ts)             | Composition root: the program, `--no-color`, and the run's filesystem, directory and clock; run bare, it lists the commands.                                                                                   |
+| [`commands.ts`](src/commands.ts)   | The one command list, each with its group and config key: the program is built from it, and `describeCommands` reads it.                                                                                       |
 | [`core/`](src/core/)               | The command model, the workspace and target, the report vocabulary, `Result` and `AppError`, the filesystem port, `logger` and `paint`, and the AST helpers.                                                   |
 | [`core/config/`](src/core/config/) | The strict Zod schema, the loader, `defineConfig`, and the selector that reads a per-package record by name or glob.                                                                                           |
 | [`audit/`](src/audit/)             | `audit` and every `audit:<name>`: one directory per audit holding its `Audit` (`command.ts`), its scan (`run.ts`) and its pure `domain/` detectors; the allowlist, the presenters and the full run are shared. |
@@ -75,10 +76,9 @@ Internal code uses the `#…` alias (see `package.json#imports`): `#core/…`, `
 ## Testing
 
 Tests live under [`tests/`](tests/) only, in three of the workspace's categories (`unit`, `integration`, `e2e`). A unit
-test drives a run over [`createMemoryFilesystem`](tests/unit/support/memory-filesystem.ts) through the same
-`loadWorkspace` and `resolveTarget` the pipeline uses ([`createCommandContext`](tests/unit/support/command-context.ts));
-what needs a real disk — a JS config, the type server, the built binary — is an integration or e2e test over a temporary
-directory.
+test drives a run over [`createMemoryFilesystem`](src/core/filesystem/memory.ts) through the same `loadWorkspace` and
+`resolveTarget` the pipeline uses ([`createCommandContext`](tests/unit/support/command-context.ts)); what needs a real
+disk — a JS config, the type server, the built binary — is an integration or e2e test over a temporary directory.
 
 ## License
 

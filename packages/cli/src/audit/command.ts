@@ -1,7 +1,5 @@
 import path from "node:path";
 
-import type { Command } from "commander";
-
 import { assertionsAudit } from "#audit/assertions/command";
 import { commentsAudit } from "#audit/comments/command";
 import { diDisplayNamesAudit } from "#audit/di-display-names/command";
@@ -26,14 +24,17 @@ import { publishAudit } from "#audit/publish/command";
 import { sinceVersionsAudit } from "#audit/since-versions/command";
 import { tailwindRtlAudit } from "#audit/tailwind-rtl/command";
 import type { CommandSpec } from "#core/command";
-import { createCommand, deriveContext } from "#core/command";
+import { deriveContext } from "#core/command";
 import type { CodefastConfig } from "#core/config/schema";
 import type { AppError } from "#core/errors";
 import { unexpectedError } from "#core/errors";
 import type { Result } from "#core/result";
 import { err, ok } from "#core/result";
 
-const AUDITS: ReadonlyArray<Audit> = [
+/**
+ * Every audit, in the order a full `audit` run reports them.
+ */
+export const AUDITS: ReadonlyArray<Audit> = [
   tailwindRtlAudit,
   linksAudit,
   docsAudit,
@@ -80,7 +81,10 @@ function fixedPaths(rootDir: string, reports: ReadonlyArray<AuditReport>): Array
   return reports.flatMap((report) => report.fixedFiles.map((file) => path.join(rootDir, file)));
 }
 
-function auditSpec(audit: Audit): CommandSpec<AuditReport, "fix", AuditOption> {
+/**
+ * The `audit:<name>` command of one audit.
+ */
+export function auditSpec(audit: Audit): CommandSpec<AuditReport, "fix", AuditOption> {
   return {
     name: `audit:${audit.name}`,
     description: audit.description,
@@ -112,7 +116,10 @@ async function runFor(audit: Audit, parent: AuditContext): Promise<AuditRun> {
   };
 }
 
-const auditAllSpec: CommandSpec<AuditAllReport, "fix"> = {
+/**
+ * The `audit` command, which runs every audit and reports each under its name.
+ */
+export const auditAllSpec: CommandSpec<AuditAllReport, "fix"> = {
   name: "audit",
   description: "Run every audit and report each under its name",
   targetHelp: "A file or directory every audit scans (default: each audit's configured target, else the project root)",
@@ -137,12 +144,3 @@ const auditAllSpec: CommandSpec<AuditAllReport, "fix"> = {
       report.audits.flatMap((run) => (run.status === "clean" || run.status === "findings" ? [run.result] : [])),
     ),
 };
-
-/**
- * Creates the `audit` command, which runs every audit, followed by one `audit:<name>` command per audit.
- *
- * @since 0.16.0
- */
-export function createAuditCommands(): Array<Command> {
-  return [createCommand(auditAllSpec), ...AUDITS.map((audit) => createCommand(auditSpec(audit)))];
-}

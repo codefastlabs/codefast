@@ -26,3 +26,40 @@ declare module "virtual:docs-shell/packages" {
     >
   >;
 }
+
+declare module "virtual:docs-shell/commands" {
+  /** One flag or value option of a command, as its usage spells it. */
+  export interface CommandOption {
+    readonly flags: string;
+    readonly help: string;
+    /** The placeholder of an option that takes a value; absent for a boolean flag. */
+    readonly value?: string | undefined;
+  }
+
+  /** A command as `describeCommands()` gives it, with the file its spec lives in. */
+  export interface CommandEntry {
+    readonly configKey?: string | undefined;
+    readonly description: string;
+    readonly group: "audit" | "write";
+    readonly name: string;
+    readonly options: ReadonlyArray<CommandOption>;
+    readonly source: string;
+    readonly target: { readonly help: string };
+  }
+
+  /** One captured run: its arguments after `codefast`, its exit code and everything it printed. */
+  export interface CommandCapture {
+    readonly args: ReadonlyArray<string>;
+    readonly exitCode: number;
+    readonly output: string;
+  }
+
+  /** The site's command reference, or `null` on a site whose package has none. */
+  export const commandReference: {
+    readonly commands: ReadonlyArray<CommandEntry>;
+    /** The file the CLI registers its commands in, from the repository root. */
+    readonly source: string;
+  } | null;
+  /** Every captured run, by file name without `.json`. */
+  export const captures: Readonly<Record<string, CommandCapture>>;
+}

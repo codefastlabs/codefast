@@ -1,0 +1,54 @@
+---
+title: Exports, @since tags and audits, from one CLI.
+description:
+  "A dependency-light CLI for TypeScript packages, in a pnpm workspace or on their own. It writes package.json#exports
+  from dist/, slims the tarball at publish, stamps @since, and gates CI on the conventions you choose."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-run" label="Get started" variant="primary" />
+  <Action href="/commands" label="All commands" />
+  <InstallCommand package="@codefast/cli" dev />
+  <Requirements />
+  <ComponentSource name="codefast-config" region="config" title="codefast.config.ts" />
+</Hero>
+
+<Section title="One report, whatever you run">
+  Every command prints findings at `file:line`, one row per package it wrote, and one summary line. The exit code tells
+  a script whether the code or the invocation needs fixing.
+
+  <Demo name="command-runs" />
+</Section>
+
+<Section title="What it does for the codefast monorepo">
+  The CLI was written to hold this repository's conventions, and it still does, at three moments.
+
+  <Demo name="monorepo-moments" />
+</Section>
+
+<Section title="The commands" href="/commands" label="Every command and flag">
+  Commands that write, and `audit` with one audit per convention. Turn any audit off with `audit: { comments: false }`.
+
+  <Demo name="command-table" />
+</Section>
+
+<Section title="What it is not">
+  <FeatureGrid variant="list">
+    <Feature
+      title="A general linter"
+      description="It holds a handful of conventions, not a rule engine. Keep your linter."
+    />
+    <Feature
+      title="For npm or Yarn workspaces"
+      description="Only `pnpm-workspace.yaml` marks a workspace. A single package works anywhere."
+    />
+    <Feature
+      title="Safe on code you do not trust"
+      description="A JS or TS config is executed when it loads, so run it only in repositories you trust."
+    />
+  </FeatureGrid>
+</Section>
+
+<Section title="Reference">
+  <Reference description="Every export: defineConfig and the config types, runCli to run the CLI in-process, and describeCommands, with their signatures and TSDoc." />
+</Section>

@@ -1,0 +1,8 @@
+{
+  "args": [
+    "audit:di-display-names",
+    "--json"
+  ],
+  "exitCode": 1,
+  "output": "{\"schemaVersion\":3,\"command\":\"audit:di-display-names\",\"ok\":false,\"rootDir\":\"/acme-kit\",\"target\":\".\",\"elapsedSeconds\":0,\"result\":{\"findings\":[{\"file\":\"src/tokens.ts\",\"line\":7,\"text\":\"token<Console>(\\\"logger\\\")\",\"message\":\"token display name 'logger' has no namespace — write '<namespace>:logger'\"}],\"scannedFiles\":1,\"scannedPackages\":0,\"fixedFiles\":[],\"allowlisted\":0}}\n"
+}

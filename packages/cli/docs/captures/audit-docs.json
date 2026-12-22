@@ -1,0 +1,7 @@
+{
+  "args": [
+    "audit:docs"
+  ],
+  "exitCode": 0,
+  "output": "\n✓ audit:docs: no findings in 2 files (0.00s)\n"
+}

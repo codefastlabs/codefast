@@ -8,6 +8,7 @@ import { nitro } from "nitro/vite";
 import type { UserConfig } from "vite";
 import { defaultClientConditions } from "vite";
 
+import { commandPaths, docsCommands } from "#node/commands";
 import { packageMetadata, readPackagePeers } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { docsSiteOutput } from "#node/site-output";
@@ -37,7 +38,8 @@ export interface DocsSiteConfigOptions {
  * prerendering every page, Nitro for Vercel, React, and the files written beside the prerendered pages.
  *
  * @remarks
- * - A package with `docs/api.json` gets an API tab built from its `dist/`, and one with `examples/` may show them.
+ * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `examples/` may show them, and one
+ *   with `docs/commands.json` gets a Commands tab with its captured runs.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
@@ -72,6 +74,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         // The API and gallery pages are built from the outline, so a page may link them like its own.
         generatedPages: [
           ...apiPaths(options.docsDir),
+          ...commandPaths(options.docsDir),
           ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
         ],
         installPackages: installs,
@@ -87,6 +90,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
               repoRoot: options.repoRoot,
             },
       ),
+      docsCommands({ docsDir: options.docsDir }),
       packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },

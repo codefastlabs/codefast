@@ -5,6 +5,10 @@
       "entry": ["package.json", "codefast.config.js", ".claude/skills/*/*.js"],
       "ignoreBinaries": ["read"]
     },
+    "apps/cli": {
+      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "vite": false
+    },
     "apps/di": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
       "vite": false
@@ -47,6 +51,9 @@
     "packages/di": {
       "entry": ["examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
+    },
+    "packages/cli": {
+      "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/di-testing": {
       "entry": ["docs/demos/*.{ts,tsx}"],

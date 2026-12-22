@@ -73,8 +73,8 @@ export interface CommandSpec<Report, Flag extends string = never, Option extends
   readonly targetHelp: string;
   /** Boolean flags by camelCase name, each spelled `--kebab-case` on the command line, with their help. */
   readonly flags?: Readonly<Record<Flag, string>> | undefined;
-  /** Options taking a value by camelCase name, each spelled `--kebab-case <value>` on the command line, with their help. */
-  readonly options?: Readonly<Record<Option, string>> | undefined;
+  /** Options taking a value by camelCase name, each spelled `--kebab-case <value>` on the command line. */
+  readonly options?: Readonly<Record<Option, ValueOption>> | undefined;
   /** The target the config names for this command, used when the command line names none. */
   readonly configuredTarget?: ((config: CodefastConfig) => string | undefined) | undefined;
   readonly run: (context: CommandContext<Flag, Option>) => Promise<Result<Report, AppError>>;
@@ -87,13 +87,52 @@ export interface CommandSpec<Report, Flag extends string = never, Option extends
     | undefined;
 }
 
+/**
+ * An option that takes a value: what its value is called on the command line, and its help.
+ */
+export interface ValueOption {
+  readonly help: string;
+  /** The placeholder the usage shows, such as `ref` in `--base <ref>`. */
+  readonly value: string;
+}
+
+/**
+ * The flags every command takes, as the command line spells them, with their help.
+ */
+export const COMMON_FLAGS: ReadonlyArray<{ readonly flags: string; readonly help: string }> = [
+  { flags: "--json", help: "Print one JSON document on stdout instead of the human-readable report" },
+  { flags: "-v, --verbose", help: "Print the stack trace behind an unexpected failure" },
+];
+
+/**
+ * Where a command runs: the files it reads and writes, the directory it starts from, and the clock its elapsed time
+ * is read from, in milliseconds.
+ */
+export interface CommandRuntime {
+  readonly fs: Filesystem;
+  readonly cwd: () => string;
+  readonly clock: () => number;
+}
+
+/**
+ * The runtime of a real run: the disk, the process's working directory and its monotonic clock.
+ */
+export const nodeRuntime: CommandRuntime = {
+  fs: nodeFilesystem,
+  cwd: () => process.cwd(),
+  clock: () => performance.now(),
+};
+
 const exitCodes: Readonly<Record<Verdict, number>> = {
   pass: CLI_EXIT_SUCCESS,
   fail: CLI_EXIT_FAILURE,
   error: CLI_EXIT_ERROR,
 };
 
-function flagSpelling(flag: string): string {
+/**
+ * Spells a camelCase flag or option name as the command line writes it, `--kebab-case`.
+ */
+export function flagSpelling(flag: string): string {
   return `--${flag.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 }
 
@@ -106,7 +145,7 @@ function readFlags<Flag extends string>(
 }
 
 function readOptions<Option extends string>(
-  declared: Readonly<Record<Option, string>> | undefined,
+  declared: Readonly<Record<Option, ValueOption>> | undefined,
   options: Readonly<Record<string, unknown>>,
 ): Readonly<Partial<Record<Option, string>>> {
   const given: Partial<Record<Option, string>> = {};
@@ -183,13 +222,14 @@ async function runAfterWrite(
 
 async function runPipeline<Report, Flag extends string, Option extends string>(
   spec: CommandSpec<Report, Flag, Option>,
-  fs: Filesystem,
+  runtime: CommandRuntime,
   givenTarget: string | undefined,
   options: Readonly<Record<string, unknown>>,
   output: Output,
 ): Promise<number> {
-  const startedAt = performance.now();
-  const currentWorkingDirectory = process.cwd();
+  const { fs } = runtime;
+  const startedAt = runtime.clock();
+  const currentWorkingDirectory = runtime.cwd();
 
   const workspace = await loadWorkspace(fs, currentWorkingDirectory);
   if (!workspace.ok) {
@@ -224,7 +264,7 @@ async function runPipeline<Report, Flag extends string, Option extends string>(
   }
   const report = outcome.value;
   const hookError = await runAfterWrite(workspace.value.config, spec.name, spec.writtenFiles?.(report, context) ?? []);
-  const elapsedSeconds = (performance.now() - startedAt) / 1000;
+  const elapsedSeconds = (runtime.clock() - startedAt) / 1000;
 
   let verdict = spec.verdict(report, context);
   if (hookError !== null && verdict === "pass") {
@@ -255,13 +295,13 @@ async function runPipeline<Report, Flag extends string, Option extends string>(
 // A throw no run anticipated is reported like any error and exits `2`, rather than escaping to Node's exit `1`.
 async function execute<Report, Flag extends string, Option extends string>(
   spec: CommandSpec<Report, Flag, Option>,
-  fs: Filesystem,
+  runtime: CommandRuntime,
   givenTarget: string | undefined,
   options: Readonly<Record<string, unknown>>,
 ): Promise<number> {
   const output: Output = { json: options.json === true, verbose: options.verbose === true };
   try {
-    return await runPipeline(spec, fs, givenTarget, options, output);
+    return await runPipeline(spec, runtime, givenTarget, options, output);
   } catch (caughtError: unknown) {
     reportError(spec.name, unexpectedError(caughtError), output);
     return CLI_EXIT_ERROR;
@@ -271,25 +311,27 @@ async function execute<Report, Flag extends string, Option extends string>(
 /**
  * Creates the Commander command for a spec, wiring `[target]`, `--json`, `--verbose` and its own flags and options.
  *
+ * @remarks A `fs` alone runs over those files from the process's working directory; a `runtime` sets all three.
+ *
  * @since 0.16.0
  */
 export function createCommand<Report, Flag extends string, Option extends string = never>(
   spec: CommandSpec<Report, Flag, Option>,
   fs: Filesystem = nodeFilesystem,
+  runtime: CommandRuntime = { ...nodeRuntime, fs },
 ): Command {
-  const command = new Command(spec.name)
-    .description(spec.description)
-    .argument("[target]", spec.targetHelp)
-    .option("--json", "Print one JSON document on stdout instead of the human-readable report")
-    .option("-v, --verbose", "Print the stack trace behind an unexpected failure");
+  const command = new Command(spec.name).description(spec.description).argument("[target]", spec.targetHelp);
+  for (const { flags, help } of COMMON_FLAGS) {
+    command.option(flags, help);
+  }
   for (const [flag, help] of Object.entries<string>(spec.flags ?? {})) {
     command.option(flagSpelling(flag), help);
   }
-  for (const [option, help] of Object.entries<string>(spec.options ?? {})) {
-    command.option(`${flagSpelling(option)} <value>`, help);
+  for (const [option, { help, value }] of Object.entries<ValueOption>(spec.options ?? {})) {
+    command.option(`${flagSpelling(option)} <${value}>`, help);
   }
   command.action(async (givenTarget: string | undefined, options: Record<string, unknown>) => {
-    process.exitCode = await execute(spec, fs, givenTarget, options);
+    process.exitCode = await execute(spec, runtime, givenTarget, options);
   });
   return command;
 }

@@ -5,28 +5,8 @@ import type { JSX, ReactNode } from "react";
 import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
 import { ScrollRegion } from "#components/scroll-region";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { CodeBlock } from "#tags/code-block";
-
-const TABLE_CLASS =
-  "w-full text-sm [&_tbody_tr]:hover:bg-muted/50 [&_td]:border-t [&_td]:border-border [&_td]:p-2 [&_td]:align-top [&_th]:h-10 [&_th]:px-2 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap [&_thead+tbody_tr:first-child_td]:border-t-0 max-md:[&_tbody_tr]:block max-md:[&_tbody_tr]:border-t max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:py-2 max-md:[&_td]:block max-md:[&_td]:border-0 max-md:[&_td]:py-0.5 max-md:[&_thead]:hidden max-md:[&_tbody_tr:first-child]:border-0";
-// A cell keeps an identifier whole and the table scrolls; only a phone, where rows stack, breaks inside one.
-const CELL_CODE = "font-mono text-[0.875em] max-md:wrap-anywhere";
-
-function MobileLabel({ children }: { readonly children: ReactNode }): JSX.Element {
-  return <span className="me-2 text-xs text-muted-foreground md:hidden">{children}</span>;
-}
-
-function TableFrame({ children, label }: { readonly children: ReactNode; readonly label: string }): JSX.Element {
-  return (
-    <ScrollRegion
-      as="section"
-      aria-label={`${label}, scrolls sideways`}
-      className="overflow-x-auto rounded-lg border border-border"
-    >
-      <table className={TABLE_CLASS}>{children}</table>
-    </ScrollRegion>
-  );
-}
 
 function memberLabel(member: ApiMember): string {
   return member.kind === "method" ? `${member.name}(${member.parameters ?? ""})` : member.name;
@@ -63,7 +43,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
 
   if (symbol.members.some((member) => member.kind === "method")) {
     return (
-      <TableFrame label={`${symbol.name} members`}>
+      <StackedTable label={`${symbol.name} members`}>
         <caption className="sr-only">
           Members of the {symbol.name} {symbol.kinds.includes("class") ? "class" : "interface"}
         </caption>
@@ -79,12 +59,12 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
           {collapseOverloads(symbol.members).map((member) => (
             <tr key={member.name}>
               <td>
-                <code className={CELL_CODE}>{memberLabel(member)}</code>
+                <code className={CELL_CODE_CLASS}>{memberLabel(member)}</code>
                 <Inherited member={member} />
               </td>
               <td>
                 <MobileLabel>Returns</MobileLabel>
-                <code className={CELL_CODE}>
+                <code className={CELL_CODE_CLASS}>
                   {member.readonly ? "readonly " : ""}
                   {member.type || "—"}
                 </code>
@@ -92,7 +72,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
             </tr>
           ))}
         </tbody>
-      </TableFrame>
+      </StackedTable>
     );
   }
 
@@ -100,7 +80,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
 
   return (
     <>
-      <TableFrame label={`${symbol.name} properties`}>
+      <StackedTable label={`${symbol.name} properties`}>
         <caption className="sr-only">Properties of {owner}</caption>
         <thead>
           <tr>
@@ -113,7 +93,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
           {symbol.members.map((member) => (
             <tr key={member.name}>
               <td>
-                <code className={CELL_CODE}>{member.name}</code>
+                <code className={CELL_CODE_CLASS}>{member.name}</code>
                 {member.optional || member.readonly ? (
                   <span className="ms-1.5 text-xs text-muted-foreground">
                     {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
@@ -123,15 +103,16 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
               </td>
               <td>
                 <MobileLabel>Type</MobileLabel>
-                <code className={CELL_CODE}>{member.type || "—"}</code>
+                <code className={CELL_CODE_CLASS}>{member.type || "—"}</code>
               </td>
               <td className="text-muted-foreground">
-                <ApiBlocks blocks={member.summary} className="text-pretty" />
+                <MobileLabel>Description</MobileLabel>
+                {member.summary.length === 0 ? "—" : <ApiBlocks blocks={member.summary} className="text-pretty" />}
               </td>
             </tr>
           ))}
         </tbody>
-      </TableFrame>
+      </StackedTable>
       {remarked.map((member) => (
         <Labelled
           key={member.name}
@@ -157,9 +138,9 @@ function CompanionNote({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element 
 
   return (
     <p className="text-sm text-muted-foreground">
-      The name is both an interface and a value: <code className={CELL_CODE}>interface {symbol.name}</code> is the
-      instance surface, and the <code className={CELL_CODE}>{symbol.name}</code> constant is the factory, typed{" "}
-      <code className={CELL_CODE}>{valueType}</code>.
+      The name is both an interface and a value: <code className={CELL_CODE_CLASS}>interface {symbol.name}</code> is the
+      instance surface, and the <code className={CELL_CODE_CLASS}>{symbol.name}</code> constant is the factory, typed{" "}
+      <code className={CELL_CODE_CLASS}>{valueType}</code>.
     </p>
   );
 }
@@ -219,7 +200,7 @@ export function ApiSymbolSection({
       </CodeBlock>
       <MemberTable symbol={symbol} />
       {comment.params.length === 0 ? null : (
-        <TableFrame label={`${symbol.name} parameters`}>
+        <StackedTable label={`${symbol.name} parameters`}>
           <caption className="sr-only">Parameters of {symbol.name}</caption>
           <thead>
             <tr>
@@ -231,15 +212,16 @@ export function ApiSymbolSection({
             {comment.params.map((param) => (
               <tr key={param.name}>
                 <td>
-                  <code className={CELL_CODE}>{param.name}</code>
+                  <code className={CELL_CODE_CLASS}>{param.name}</code>
                 </td>
                 <td className="text-muted-foreground">
-                  <ApiBlocks blocks={param.content} />
+                  <MobileLabel>Description</MobileLabel>
+                  {param.content.length === 0 ? "—" : <ApiBlocks blocks={param.content} />}
                 </td>
               </tr>
             ))}
           </tbody>
-        </TableFrame>
+        </StackedTable>
       )}
       {comment.returns === undefined ? null : (
         <Labelled label="Returns">

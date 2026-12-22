@@ -1,0 +1,7 @@
+{
+  "args": [
+    "audit:links"
+  ],
+  "exitCode": 1,
+  "output": "\nREADME.md\n  3: ./docs/guide.md → path does not exist\n  3: #setup → anchor not found in this document\n\n✗ audit:links: 2 findings in 2 files (0.00s)\n"
+}

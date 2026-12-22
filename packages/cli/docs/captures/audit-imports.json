@@ -1,0 +1,7 @@
+{
+  "args": [
+    "audit:imports"
+  ],
+  "exitCode": 1,
+  "output": "\nsrc/badge.tsx\n  1: import * as React from \"react\"; → namespace import of \"react\" — Import React by name\n\n✗ audit:imports: 1 finding in 3 files (0.00s)\n"
+}

@@ -591,3 +591,22 @@ that the part count be computed, and that no example claim what a component does
 **Consequences.** A new component in the outline fails the build until it has a page and a demo, and a component dropped
 from it fails the build until its page goes. A demo is a thumbnail too, so it stays compact and starts with any overlay
 closed, and it takes its ids from `useId`, since a page may show it more than once.
+
+## A package site adds a Commands tab by convention
+
+**Status:** Accepted
+
+**Context.** The cli site documents each command from `describeCommands()` and shows a captured run of it, as the
+"Command" and "Commands index" boards draw. That data is generated, like the API reference, and a site renders it only
+through the generator that owns it.
+
+**Decision.** `docsSiteConfig` looks beside `docs/` again: a `docs/commands.json`, which `docs-capture` writes with the
+runs under `docs/captures/`, serves `virtual:docs-shell/commands` and adds `/commands` and one `/commands/<name>` page
+per command, a name's `:` written as `-`. The index groups the commands Write then Audit, from each one's `group`. A
+command page shows the usage, the captured report and `--json` document behind `Tabs`, a table of the target and
+options, and the exit code and config key sentence, which it drops for a command that reads no config. docs-content
+skips `docs/captures/`, as it skips `docs/demos/`.
+
+**Consequences.** Command pages are prerendered and searched like API pages and, like them, have no Markdown twin, no
+page actions and no `llms.txt` entry. A `--json` capture is shown indented, the same document as the one line the CLI
+prints; a report is shown as printed, its marks kept and named for a screen reader.

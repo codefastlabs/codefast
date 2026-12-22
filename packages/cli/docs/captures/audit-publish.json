@@ -1,0 +1,7 @@
+{
+  "args": [
+    "audit:publish"
+  ],
+  "exitCode": 0,
+  "output": "\n✓ audit:publish: no findings in 3 files and 1 package (0.00s)\n"
+}

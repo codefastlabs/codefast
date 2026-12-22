@@ -1,0 +1,401 @@
+{
+  "source": "packages/cli/src/commands.ts",
+  "commands": [
+    {
+      "name": "exports:generate",
+      "group": "write",
+      "description": "Generate package.json exports from dist/ for the packages the target reaches",
+      "target": {
+        "help": "A package, or a directory holding packages (default: the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--dry-run",
+          "help": "Report what would change without writing package.json"
+        },
+        {
+          "flags": "--check",
+          "help": "Write nothing, and fail when any package's exports would change"
+        }
+      ],
+      "configKey": "exports",
+      "source": "packages/cli/src/exports/command.ts"
+    },
+    {
+      "name": "publish:prepare",
+      "group": "write",
+      "description": "Prepare published packages for publish: strip src, source conditions, unshipped imports, dev-only scripts, devDependencies and dist source maps",
+      "target": {
+        "help": "A package, or a directory holding packages (default: the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--dry-run",
+          "help": "Report what would change without touching any file"
+        },
+        {
+          "flags": "--force",
+          "help": "Run even if the git working tree has uncommitted tracked changes"
+        }
+      ],
+      "source": "packages/cli/src/publish/command.ts"
+    },
+    {
+      "name": "since:stamp",
+      "group": "write",
+      "description": "Stamp @since <version> TSDoc tags on the exported declarations that lack one",
+      "target": {
+        "help": "A package, a directory holding packages, or a source file (default: the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--dry-run",
+          "help": "Report what would be stamped without writing"
+        }
+      ],
+      "configKey": "since",
+      "source": "packages/cli/src/since/command.ts"
+    },
+    {
+      "name": "audit",
+      "group": "audit",
+      "description": "Run every audit and report each under its name",
+      "target": {
+        "help": "A file or directory every audit scans (default: each audit's configured target, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit",
+      "source": "packages/cli/src/audit/command.ts"
+    },
+    {
+      "name": "audit:tailwind-rtl",
+      "group": "audit",
+      "description": "Report physical-direction Tailwind classes that should be logical or rtl:-paired",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.tailwindRtl",
+      "source": "packages/cli/src/audit/tailwind-rtl/command.ts"
+    },
+    {
+      "name": "audit:links",
+      "group": "audit",
+      "description": "Report markdown links pointing at a missing path or an anchor the target does not offer",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.links",
+      "source": "packages/cli/src/audit/links/command.ts"
+    },
+    {
+      "name": "audit:docs",
+      "group": "audit",
+      "description": "Report docs that narrate history, quote performance figures or section numbers, outgrow their caps, or leave a decision without a status",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        },
+        {
+          "flags": "--base <ref>",
+          "help": "A git ref to measure the derived docs' net growth against, failing past the configured budget",
+          "value": "ref"
+        }
+      ],
+      "configKey": "audit.docs",
+      "source": "packages/cli/src/audit/docs/command.ts"
+    },
+    {
+      "name": "audit:imports",
+      "group": "audit",
+      "description": "Report import forms the config's audit.imports.rules ban",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.imports",
+      "source": "packages/cli/src/audit/imports/command.ts"
+    },
+    {
+      "name": "audit:assertions",
+      "group": "audit",
+      "description": "Report double type assertions through unknown or any (x as unknown as T), tests included",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.assertions",
+      "source": "packages/cli/src/audit/assertions/command.ts"
+    },
+    {
+      "name": "audit:di-display-names",
+      "group": "audit",
+      "description": "Report @codefast/di token(), tag() and module display names that break the <namespace>:<Name> convention",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.diDisplayNames",
+      "source": "packages/cli/src/audit/di-display-names/command.ts"
+    },
+    {
+      "name": "audit:props",
+      "group": "audit",
+      "description": "Report component props aliases joined with & that an interface could express, judged by the type checker",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.props",
+      "source": "packages/cli/src/audit/props/command.ts"
+    },
+    {
+      "name": "audit:comments",
+      "group": "audit",
+      "description": "Report comment defects: off-form section dividers, banned content, invalid TSDoc and dangling links",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.comments",
+      "source": "packages/cli/src/audit/comments/command.ts"
+    },
+    {
+      "name": "audit:since-versions",
+      "group": "audit",
+      "description": "Report @since tags that name no version, or a version newer than their package's own",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.sinceVersions",
+      "source": "packages/cli/src/audit/since-versions/command.ts"
+    },
+    {
+      "name": "audit:layers",
+      "group": "audit",
+      "description": "Report value imports that point up a package's configured layers, and modules sitting in no layer",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.layers",
+      "source": "packages/cli/src/audit/layers/command.ts"
+    },
+    {
+      "name": "audit:publish",
+      "group": "audit",
+      "description": "Report what breaks a consumer's install: #/ imports, unshipped exports/imports targets, and stylesheet @source paths reaching nothing shipped",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.publish",
+      "source": "packages/cli/src/audit/publish/command.ts"
+    },
+    {
+      "name": "audit:engines",
+      "group": "audit",
+      "description": "Report Node floors (engines.node) that are missing, malformed, outside a dependency's engines, or off their @types/node line",
+      "target": {
+        "help": "A file or directory to scan (default: the target the config names, else the project root)"
+      },
+      "options": [
+        {
+          "flags": "--json",
+          "help": "Print one JSON document on stdout instead of the human-readable report"
+        },
+        {
+          "flags": "-v, --verbose",
+          "help": "Print the stack trace behind an unexpected failure"
+        },
+        {
+          "flags": "--fix",
+          "help": "Apply the mechanical fixes the findings carry, writing the files in place"
+        }
+      ],
+      "configKey": "audit.engines",
+      "source": "packages/cli/src/audit/engines/command.ts"
+    }
+  ]
+}
