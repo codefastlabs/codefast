@@ -236,6 +236,11 @@
       "types": "./dist/components/page-actions.d.ts",
       "import": "./dist/components/page-actions.js"
     },
+    "./components/page-content": {
+      "source": "./src/components/page-content.tsx",
+      "types": "./dist/components/page-content.d.ts",
+      "import": "./dist/components/page-content.js"
+    },
     "./components/page-main": {
       "source": "./src/components/page-main.tsx",
       "types": "./dist/components/page-main.d.ts",

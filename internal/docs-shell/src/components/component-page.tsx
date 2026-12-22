@@ -10,12 +10,12 @@ import { CategoryNav, galleryModel } from "#components/component-gallery";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
+import { PageContent } from "#components/page-content";
 import { PageMain } from "#components/page-main";
 import { githubEditUrl } from "#github";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
-import { mdxComponents } from "#tags/mdx-components";
 
 /**
  * The outline entry of the preview a component page opens with, which has no heading of its own.
@@ -56,7 +56,6 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const slug = componentSlug(page);
   const module = use(pageModule(page.slug));
   const reference = use(apiPageModule(slug)).default;
-  const Content = module.default;
   const parts = componentParts(reference.symbols).length;
   const importPath = `${apiIndex?.packageName ?? ""}/${slug}`;
   const { categories } = galleryModel(apiIndex?.categories ?? []);
@@ -90,7 +89,7 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
           </div>
           <div className="docs-prose">
             <LeadDemoContext value={componentDemo(slug)}>
-              <Content components={mdxComponents} />
+              <PageContent page={page} />
             </LeadDemoContext>
           </div>
           <div data-pagefind-ignore="">
