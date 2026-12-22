@@ -18,7 +18,6 @@ type InputOTPProps = ComponentProps<typeof OTPInput>;
 function InputOTP({ className, containerClassName, ...props }: InputOTPProps): JSX.Element {
   return (
     <OTPInput
-      aria-label="One-time password"
       className={cn("disabled:cursor-not-allowed", className)}
       containerClassName={cn("flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
       data-slot="input-otp"
@@ -70,7 +69,7 @@ function InputOTPSlot({ className, index, ...props }: InputOTPSlotProps): JSX.El
   if (slot === undefined) {
     throw new Error(`InputOTPSlot: no slot at index ${index}`);
   }
-  const { char, hasFakeCaret, isActive } = slot;
+  const { char, hasFakeCaret, isActive, placeholderChar } = slot;
 
   return (
     <div
@@ -82,7 +81,7 @@ function InputOTPSlot({ className, index, ...props }: InputOTPSlotProps): JSX.El
       data-slot="input-otp-slot"
       {...props}
     >
-      {char}
+      {char ?? (placeholderChar === null ? null : <span className="text-muted-foreground">{placeholderChar}</span>)}
       {hasFakeCaret ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-4 w-px animate-caret-blink bg-foreground animation-duration-1000" />

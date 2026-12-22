@@ -341,7 +341,7 @@ function ChartLegendContent({
 
   return (
     <div className={cn("flex items-center justify-center gap-4", verticalAlign === "top" ? "pb-3" : "pt-3", className)}>
-      {payload.map((item) => {
+      {payload.map((item, index) => {
         let key = "value";
 
         if (nameKey) {
@@ -353,10 +353,7 @@ function ChartLegendContent({
         const itemConfig = getPayloadConfigFromPayload(config, item, key);
 
         return (
-          <div
-            key={nameKey ? safeToString(itemConfig?.color ?? "") : safeToString(item.value ?? "")}
-            className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
-          >
+          <div key={index} className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground">
             {itemConfig?.icon && !hideIcon ? (
               <itemConfig.icon />
             ) : (

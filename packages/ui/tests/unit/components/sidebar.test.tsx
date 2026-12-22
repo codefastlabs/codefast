@@ -251,4 +251,40 @@ describe("sidebar", () => {
       expect(screen.getByRole("dialog", { name: "Điều hướng" })).toBeInTheDocument();
     });
   });
+
+  describe("props", () => {
+    function PropsShell(): ReactNode {
+      return (
+        <SidebarProvider>
+          <Sidebar className="custom-class" id="app-sidebar" style={{ color: "red" }}>
+            <SidebarContent>nav</SidebarContent>
+          </Sidebar>
+          <SidebarInset>
+            <SidebarTrigger />
+          </SidebarInset>
+        </SidebarProvider>
+      );
+    }
+
+    test("docked, className styles the container alone", () => {
+      stubViewport({ isBelowBreakpoint: false });
+      const { container } = render(<PropsShell />);
+
+      expect(container.querySelectorAll(".custom-class")).toHaveLength(1);
+      expect(container.querySelector('[data-slot="sidebar-container"]')).toHaveClass("custom-class");
+    });
+
+    test("as a sheet, props reach the panel and style keeps its width", async () => {
+      stubViewport({ isBelowBreakpoint: true });
+      const user = userEvent.setup();
+      render(<PropsShell />);
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+
+      const sheet = screen.getByRole("dialog");
+      expect(sheet).toHaveAttribute("id", "app-sidebar");
+      expect(sheet.style.color).toBe("red");
+      expect(sheet.style.getPropertyValue("--sidebar-width")).toBe("18rem");
+    });
+  });
 });

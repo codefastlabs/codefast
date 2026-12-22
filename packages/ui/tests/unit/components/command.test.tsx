@@ -12,4 +12,14 @@ describe("command", () => {
 
     expect(screen.getByRole("button", { name: "Đóng" })).toBeInTheDocument();
   });
+
+  test("accepts an undefined className, as its host element does", () => {
+    render(
+      <CommandDialog className={undefined} open title="Commands">
+        <p>List</p>
+      </CommandDialog>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Commands" })).toBeInTheDocument();
+  });
 });

@@ -51,6 +51,7 @@ reads the state from any part below the provider.
   left alone in text fields and while an input method is composing.
 - Each toggle writes the open state to a `sidebar_state` cookie for a week. The provider does not read it back: pass it
   to `defaultOpen` from the server to keep the state across reloads.
+- `className` styles the docked sidebar only; the other props reach the sheet too.
 - The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. Set `--sidebar-width` in the provider's `style`
   to change it.
 - `SidebarMenuButton` shows its `tooltip` only while the sidebar is collapsed and not a sheet. It has `default`, `sm`

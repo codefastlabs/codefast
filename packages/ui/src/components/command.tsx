@@ -35,7 +35,7 @@ function Command({ className, ...props }: CommandProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface CommandDialogProps extends ComponentProps<typeof Dialog> {
-  className?: string;
+  className?: string | undefined;
   /**
    * The accessible name of the close button `showCloseButton` adds.
    *

@@ -284,7 +284,6 @@ function CheckboxGroupItem({
   return (
     <RovingFocus.Item asChild {...rovingFocusGroupScope} active={checked} focusable={!isDisabled}>
       <CheckboxPrimitive.Root
-        aria-label={props.value}
         checked={checked}
         disabled={isDisabled}
         name={context.name}

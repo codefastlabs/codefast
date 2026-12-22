@@ -1,6 +1,7 @@
 import { SearchIcon, XIcon } from "lucide-react";
-import { useControllableState } from "radix-ui/internal";
+import { useComposedRefs, useControllableState } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
+import { useRef } from "react";
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "#components/input-group";
 
@@ -34,6 +35,7 @@ function InputSearch({
   disabled,
   onChange,
   readOnly,
+  ref,
   value: valueProperty,
   ...props
 }: InputSearchProps): JSX.Element {
@@ -43,12 +45,16 @@ function InputSearch({
     ...(onChange === undefined ? {} : { onChange }),
   });
 
+  const inputRef = useRef<HTMLInputElement>(null);
+  const composedRef = useComposedRefs(ref, inputRef);
+
   return (
     <InputGroup className={className} data-disabled={disabled ? "true" : undefined} data-slot="input-search">
       <InputGroupAddon align="inline-start">
         <SearchIcon />
       </InputGroupAddon>
       <InputGroupInput
+        ref={composedRef}
         disabled={disabled}
         readOnly={readOnly}
         type="search"
@@ -69,6 +75,8 @@ function InputSearch({
           variant="ghost"
           onClick={() => {
             setValue("");
+            // The button unmounts with the text it clears, which would drop focus to the body.
+            inputRef.current?.focus();
           }}
         >
           <XIcon />

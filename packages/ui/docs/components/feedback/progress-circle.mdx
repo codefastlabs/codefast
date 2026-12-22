@@ -15,10 +15,10 @@ description: A ring that shows how far a task has come.
 - Three stroke weights through `thickness`, `thin`, `regular` and `thick`, each in proportion to the size; `strokeWidth`
   sets an exact width.
 - Two variants, `default` and `destructive`, which colour the ring and its track.
-- `showValue` prints `value` with a percent sign in the centre, which reads right while `max` is `100`. `renderLabel`
-  prints anything else.
+- `showValue` prints how far `value` is between `min` and `max` as a percentage in the centre, or the text `formatValue`
+  returns. `renderLabel` prints anything else.
 - The ring eases to a new `value` over `animationDuration` milliseconds, `1000` by default. With `animated`, on by
-  default, the printed value counts along with it; with `animated={false}` it jumps.
+  default, the printed percentage counts along with it; with `animated={false}` both jump.
 - `thresholds` recolours the ring and track by value: each entry has a `value`, a `color` and a `background`, and the
   first entry whose `value` is at or above the current value applies.
 - `classNames` styles each part: `root`, `svg`, `track`, `indicator` and `label`.
@@ -44,10 +44,11 @@ The five size presets with the value shown.
 
 ## Accessibility
 
-- The ring's `svg` is a progressbar named Progress, with its minimum, maximum and current value. A screen reader reads
-  the value as a rounded percentage, or as the text `formatValue` returns.
+- The ring's `svg` is a progressbar with its minimum, maximum and current value. A screen reader reads the value as a
+  rounded percentage, or as the text `formatValue` returns.
 - `value={null}` leaves out the current value, for work whose progress is unknown.
-- The progressbar's name is fixed; describe what is loading in text next to the ring.
+- The progressbar is named Progress; pass `aria-label` or `aria-labelledby` to say what is progressing, as the demo
+  does.
 
 ## Related
 

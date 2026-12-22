@@ -30,6 +30,7 @@ from 0 up to `maxLength` minus one. `InputOTPSeparator` draws a dash between gro
 - `autoComplete` defaults to `one-time-code`, so phones offer a code received by text message, and `inputMode` defaults
   to `numeric`.
 - The active slot shows a focus ring and a blinking caret; a disabled input fades every slot.
+- While the code is empty, each slot shows its character of `placeholder`, muted.
 
 ## Examples
 
@@ -53,8 +54,7 @@ phones.
 
 ## Accessibility
 
-- The input is named `One-time password` through `aria-label`, which wins over a `Label` pointing at its `id`; pass your
-  own `aria-label` to name it differently, as the pattern demo does.
+- Name the input with a `Label` pointing at its `id`, or with `aria-label`, as the demos do.
 - Each `InputOTPGroup` has the `group` role and each `InputOTPSeparator` the `separator` role.
 - Tell the reader how many characters to expect and where the code was sent, as the controlled demo does.
 

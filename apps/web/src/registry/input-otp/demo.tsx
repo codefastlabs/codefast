@@ -5,7 +5,7 @@ export function InputOTPDemo() {
   const [value, setValue] = useState("123456");
 
   return (
-    <InputOTP maxLength={6} onChange={setValue} value={value}>
+    <InputOTP aria-label="One-time password" maxLength={6} onChange={setValue} value={value}>
       <InputOTPGroup>
         <InputOTPSlot index={0} />
         <InputOTPSlot index={1} />

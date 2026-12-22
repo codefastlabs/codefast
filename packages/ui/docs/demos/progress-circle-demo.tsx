@@ -5,7 +5,7 @@ import { ProgressCircle } from "@codefast/ui/progress-circle";
 export default function ProgressCircleDemo() {
   return (
     // #region usage
-    <ProgressCircle showValue size="xl" value={72} />
+    <ProgressCircle aria-label="Upload" showValue size="xl" value={72} />
     // #endregion
   );
 }

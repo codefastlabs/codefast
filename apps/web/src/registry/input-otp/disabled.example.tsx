@@ -2,7 +2,7 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@codef
 
 export function InputOTPDisabled() {
   return (
-    <InputOTP id="disabled" maxLength={6} disabled value="123456">
+    <InputOTP aria-label="One-time password" id="disabled" maxLength={6} disabled value="123456">
       <InputOTPGroup>
         <InputOTPSlot index={0} />
         <InputOTPSlot index={1} />

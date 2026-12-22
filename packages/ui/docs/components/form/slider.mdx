@@ -48,8 +48,9 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 - Each thumb is a slider that announces its value, minimum, maximum and orientation.
 - Under `dir="rtl"` on a horizontal slider, Left increases and Right decreases.
-- With two thumbs, Radix names them Minimum and Maximum; with more, Value 1 of 3 and so on. A single thumb gets no name
-  of its own, and `Slider` passes no props to its thumbs.
+- With two thumbs, Radix names them Minimum and Maximum; with more, Value 1 of 3 and so on. Then the slider is a group,
+  and `aria-label` names the group.
+- A single thumb takes the `aria-label`, `aria-labelledby` and `aria-describedby` you pass to `Slider`. Always name it.
 
 ## Related
 

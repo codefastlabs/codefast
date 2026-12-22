@@ -1,6 +1,5 @@
 import * as SliderPrimitive from "radix-ui/slider";
 import type { ComponentProps, JSX } from "react";
-import { useMemo } from "react";
 
 import { cn } from "#lib/utils";
 
@@ -14,14 +13,26 @@ type SliderProps = ComponentProps<typeof SliderPrimitive.Root>;
 /**
  * @since 0.3.16-canary.0
  */
-function Slider({ className, defaultValue, max = 100, min = 0, value, ...props }: SliderProps): JSX.Element {
-  const _values = useMemo(() => {
-    if (Array.isArray(value)) {
-      return value;
-    }
-
-    return Array.isArray(defaultValue) ? defaultValue : [min, max];
-  }, [value, defaultValue, min, max]);
+function Slider({
+  "aria-describedby": ariaDescribedby,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  className,
+  defaultValue,
+  max = 100,
+  min = 0,
+  value,
+  ...props
+}: SliderProps): JSX.Element {
+  // With no value given, Radix holds a single one at `min`.
+  const thumbCount = (value ?? defaultValue ?? [min]).length;
+  const labelProps = {
+    "aria-describedby": ariaDescribedby,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+  };
+  // Radix names each thumb of a set but not a lone one, and the root has no role for a name to land on.
+  const isSet = thumbCount > 1;
 
   return (
     <SliderPrimitive.Root
@@ -32,6 +43,8 @@ function Slider({ className, defaultValue, max = 100, min = 0, value, ...props }
       data-slot="slider"
       max={max}
       min={min}
+      role={isSet ? "group" : undefined}
+      {...(isSet ? labelProps : {})}
       {...(defaultValue === undefined ? {} : { defaultValue })}
       {...(value === undefined ? {} : { value })}
       {...props}
@@ -45,11 +58,12 @@ function Slider({ className, defaultValue, max = 100, min = 0, value, ...props }
           data-slot="slider-range"
         />
       </SliderPrimitive.Track>
-      {Array.from({ length: _values.length }, (_, index) => (
+      {Array.from({ length: thumbCount }, (_, index) => (
         <SliderPrimitive.Thumb
           key={index}
           className="relative block size-3 shrink-0 rounded-full border border-ring bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           data-slot="slider-thumb"
+          {...(isSet ? {} : labelProps)}
         />
       ))}
     </SliderPrimitive.Root>

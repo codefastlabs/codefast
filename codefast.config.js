@@ -90,13 +90,15 @@ const config = {
     },
     tailwindRtl: {
       target: "packages/ui/src",
-      // Sheet: slides live in tv() side (left/right) buckets — the side is physical,
-      // so the physical slide is correct; the detector cannot see that tv() context.
+      // Drawer: vaul's direction is a physical side, already mirrored for right-to-left layouts,
+      // so the classes behind it stay physical; the detector knows only the `data-side` variants.
       allowlist: [
-        "packages/ui/src/variants/sheet.ts:data-open:slide-in-from-left-10",
-        "packages/ui/src/variants/sheet.ts:data-closed:slide-out-to-left-10",
-        "packages/ui/src/variants/sheet.ts:data-open:slide-in-from-right-10",
-        "packages/ui/src/variants/sheet.ts:data-closed:slide-out-to-right-10",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=left]:left-0",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=left]:rounded-r-xl",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=left]:border-r",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=right]:right-0",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=right]:rounded-l-xl",
+        "packages/ui/src/components/drawer.tsx:data-[vaul-drawer-direction=right]:border-l",
       ],
     },
   },

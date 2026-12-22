@@ -6,15 +6,20 @@ import type { ComponentProps } from "react";
 /**
  * @since 0.4.0-canary.4
  */
-interface DirectionProviderProps extends ComponentProps<typeof Direction.DirectionProvider> {
-  direction?: ComponentProps<typeof Direction.DirectionProvider>["dir"];
+interface DirectionProviderProps extends Omit<ComponentProps<typeof Direction.DirectionProvider>, "dir"> {
+  dir?: ComponentProps<typeof Direction.DirectionProvider>["dir"] | undefined;
+  direction?: ComponentProps<typeof Direction.DirectionProvider>["dir"] | undefined;
 }
 
 /**
  * @since 0.4.0-canary.4
  */
 function DirectionProvider({ dir, direction, children }: DirectionProviderProps) {
-  return <Direction.DirectionProvider dir={direction ?? dir}>{children}</Direction.DirectionProvider>;
+  const inheritedDirection = Direction.useDirection();
+
+  return (
+    <Direction.DirectionProvider dir={direction ?? dir ?? inheritedDirection}>{children}</Direction.DirectionProvider>
+  );
 }
 
 /**

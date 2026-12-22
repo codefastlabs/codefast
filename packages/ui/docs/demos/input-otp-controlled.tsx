@@ -8,6 +8,7 @@ export default function InputOtpControlled() {
   return (
     <div className="flex flex-col gap-3">
       <InputOTP
+        aria-label="Verification code"
         maxLength={4}
         pattern={REGEXP_ONLY_DIGITS}
         value={code}

@@ -152,4 +152,36 @@ describe("carousel", () => {
       expect(mocks.options).toHaveBeenCalledWith(expect.objectContaining({ direction: "ltr" }));
     });
   });
+
+  describe("vertical", () => {
+    test.each([
+      ["orientation", { orientation: "vertical" }],
+      ["opts.axis", { opts: { axis: "y" } }],
+    ] as const)("set through %s, scrolls on Up and Down and leaves Left and Right alone", (_source, props) => {
+      render(
+        <Carousel {...props}>
+          <CarouselContent>
+            <CarouselItem>1</CarouselItem>
+          </CarouselContent>
+        </Carousel>,
+      );
+      const region = screen.getByRole("region");
+
+      expect(mocks.options).toHaveBeenLastCalledWith(expect.objectContaining({ axis: "y" }));
+
+      fireEvent.keyDown(region, { key: "ArrowRight" });
+      fireEvent.keyDown(region, { key: "ArrowLeft" });
+
+      expect(mocks.scrollNext).not.toHaveBeenCalled();
+      expect(mocks.scrollPrev).not.toHaveBeenCalled();
+
+      fireEvent.keyDown(region, { key: "ArrowDown" });
+
+      expect(mocks.scrollNext).toHaveBeenCalledTimes(1);
+
+      fireEvent.keyDown(region, { key: "ArrowUp" });
+
+      expect(mocks.scrollPrev).toHaveBeenCalledTimes(1);
+    });
+  });
 });

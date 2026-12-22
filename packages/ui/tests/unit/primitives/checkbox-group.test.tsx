@@ -127,6 +127,19 @@ describe("checkbox-group", () => {
       });
     });
 
+    describe("Naming", () => {
+      test("an item takes its name from its label, not its value", () => {
+        render(
+          <CheckboxGroup>
+            <label htmlFor="monday">Monday</label>
+            <CheckboxGroupItem id="monday" value="mon" />
+          </CheckboxGroup>,
+        );
+
+        expect(screen.getByRole("checkbox", { name: "Monday" })).toBeInTheDocument();
+      });
+    });
+
     describe("Disabled state", () => {
       test("disables all checkboxes when CheckboxGroup is disabled", () => {
         render(
@@ -143,8 +156,10 @@ describe("checkbox-group", () => {
       test("individual checkboxes can be disabled independently", () => {
         render(
           <CheckboxGroup>
-            <CheckboxGroupItem disabled value="item1" />
-            <CheckboxGroupItem value="item2" />
+            <CheckboxGroupItem disabled value="item1">
+              item1
+            </CheckboxGroupItem>
+            <CheckboxGroupItem value="item2">item2</CheckboxGroupItem>
           </CheckboxGroup>,
         );
 
@@ -158,8 +173,10 @@ describe("checkbox-group", () => {
 
         render(
           <CheckboxGroup defaultValue={[]} onValueChange={onValueChange}>
-            <CheckboxGroupItem disabled value="item1" />
-            <CheckboxGroupItem value="item2" />
+            <CheckboxGroupItem disabled value="item1">
+              item1
+            </CheckboxGroupItem>
+            <CheckboxGroupItem value="item2">item2</CheckboxGroupItem>
           </CheckboxGroup>,
         );
 

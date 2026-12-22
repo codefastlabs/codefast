@@ -194,6 +194,7 @@ function Sidebar({
   collapsible = "offcanvas",
   mobileTitle = "Sidebar",
   side = "left",
+  style,
   variant = "sidebar",
   ...props
 }: SidebarProps): JSX.Element {
@@ -204,6 +205,7 @@ function Sidebar({
       <div
         className={cn("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", className)}
         data-slot="sidebar"
+        style={style}
         {...props}
       >
         {children}
@@ -213,7 +215,7 @@ function Sidebar({
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
         <SheetContent
           aria-describedby={undefined}
           className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
@@ -224,8 +226,10 @@ function Sidebar({
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
+              ...style,
             } as CSSProperties
           }
+          {...props}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>{mobileTitle}</SheetTitle>
@@ -238,7 +242,7 @@ function Sidebar({
 
   return (
     <div
-      className={cn("group peer hidden text-sidebar-foreground sidebar:block", className)}
+      className="group peer hidden text-sidebar-foreground sidebar:block"
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-side={side}
       data-slot="sidebar"
@@ -265,6 +269,7 @@ function Sidebar({
         )}
         data-side={side}
         data-slot="sidebar-container"
+        style={style}
         {...props}
       >
         <div

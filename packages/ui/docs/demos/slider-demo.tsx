@@ -5,7 +5,7 @@ import { Slider } from "@codefast/ui/slider";
 export default function SliderDemo() {
   return (
     // #region usage
-    <Slider className="w-60" defaultValue={[50]} max={100} step={1} />
+    <Slider aria-label="Volume" className="w-60" defaultValue={[50]} max={100} step={1} />
     // #endregion
   );
 }
