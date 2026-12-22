@@ -12,6 +12,9 @@ import { FeatureGridVariantContext } from "#tags/feature-grid";
  */
 export type FeatureProps = TagProps<"Feature">;
 
+/** A title that is one `backtick` span: the name of an option or an export. */
+const CODE_TITLE = /^`([^`]+)`$/;
+
 const CARD_CLASS = "flex w-full flex-col gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10";
 
 /**
@@ -36,7 +39,7 @@ export function withInlineCode(text: string): Array<ReactNode> {
 /**
  * One card of a {@link FeatureGrid}; with `href` the whole card links to the page that explains it, and names that
  * page's kind ("Example 03", "Explanation", "API") above its title, unless `eyebrow` names something else there, such as
- * when a step happens; with `problem`, the problem it removes opens the card.
+ * when a step happens; with `problem`, the problem it removes opens the card. A `title` in backticks is a name in code.
  */
 export function Feature({ description, eyebrow, href, problem, title }: FeatureProps): JSX.Element {
   const variant = use(FeatureGridVariantContext);
@@ -50,12 +53,17 @@ export function Feature({ description, eyebrow, href, problem, title }: FeatureP
     );
   }
 
+  const codeTitle = CODE_TITLE.exec(title)?.[1];
   const kind = eyebrow ?? (href === undefined ? undefined : linkKind(href));
   const body = (
     <>
       {kind === undefined ? null : <span className="text-xs font-medium text-muted-foreground">{kind}</span>}
       {problem === undefined ? null : <span className="text-sm text-muted-foreground">{withInlineCode(problem)}</span>}
-      <span className="text-sm font-medium text-foreground">{title}</span>
+      {codeTitle === undefined ? (
+        <span className="text-sm font-medium text-foreground">{title}</span>
+      ) : (
+        <code className="font-mono text-sm font-medium wrap-anywhere text-foreground">{codeTitle}</code>
+      )}
       <span className="text-sm text-muted-foreground">{withInlineCode(description)}</span>
     </>
   );

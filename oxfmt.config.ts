@@ -33,6 +33,12 @@ export default defineConfig({
       excludeFiles: ["**/CHANGELOG.md"],
       options: { proseWrap: "always" },
     },
+    // Configs a docs page shows for a reader to copy: written as JSON, without the trailing commas JSONC allows, and
+    // narrow enough for a code block beside text.
+    {
+      files: ["packages/*/docs/demos/*.jsonc"],
+      options: { printWidth: 80, trailingComma: "none" },
+    },
   ],
 
   // ── Ignored paths (shared with oxlint — see oxc.shared.ts) ─────────────────────────────────────────────────────────

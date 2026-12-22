@@ -14,7 +14,7 @@ import type { ShownRegion } from "#vocabulary";
  * Options for {@link remarkDemoSources}.
  */
 export interface DemoSourcesOptions {
-  /** Absolute path of the folder that holds `<name>.tsx` and `<name>.ts` demos. */
+  /** Absolute path of the folder that holds the demos, one file each: {@link demoFile}. */
   readonly demosDir: string;
   /** Path the shown file name is made relative to, usually the repository root. */
   readonly displayRoot: string;
@@ -34,18 +34,28 @@ export function readDemoSource(demosDir: string, name: string, region?: string):
   return region === undefined ? readRegions(source).whole : regionOf(source, region, `Demo file "${name}"`);
 }
 
-/**
- * The language demo sources are fenced and highlighted as: the only code a page can show.
- */
-export const DEMO_SOURCE_LANG = "tsx";
+const CONFIG_EXTENSION = ".jsonc";
 
 /**
- * Resolves a demo name to its file: the component `<name>.tsx`, or else the module `<name>.ts`.
+ * The language a demo file is fenced and highlighted as: `jsonc` for a config, `tsx` for any other.
+ */
+export function demoLang(file: string): "jsonc" | "tsx" {
+  return file.endsWith(CONFIG_EXTENSION) ? "jsonc" : "tsx";
+}
+
+/**
+ * The languages demo sources are highlighted in.
+ */
+export const DEMO_SOURCE_LANGS: ReadonlyArray<ReturnType<typeof demoLang>> = ["tsx", "jsonc"];
+
+/**
+ * Resolves a demo name to its file: the component `<name>.tsx`, or else the module `<name>.ts`, or else the config
+ * `<name>.jsonc`.
  */
 export function demoFile(demosDir: string, name: string): string {
-  const component = path.join(demosDir, `${name}.tsx`);
+  const candidates = [".tsx", ".ts", CONFIG_EXTENSION].map((extension) => path.join(demosDir, `${name}${extension}`));
 
-  return existsSync(component) ? component : path.join(demosDir, `${name}.ts`);
+  return candidates.find((candidate) => existsSync(candidate)) ?? path.join(demosDir, `${name}.ts`);
 }
 
 /**
@@ -55,7 +65,8 @@ export function demoFile(demosDir: string, name: string): string {
  * `ComponentPreview` gets the text of the heading above it as `heading`, so its controls can name which demo they switch.
  *
  * @remarks
- * Runs after the guard, so the shown code is always the file `tsc` checks, never text written into the page.
+ * Runs after the guard, so the shown code is always a file in the repository, which `tsc` checks, never text written
+ * into the page.
  */
 export function remarkDemoSources(options: DemoSourcesOptions) {
   return (tree: Root, file: VFile): void => {
@@ -99,7 +110,9 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
         element.attributes.push({ name: "heading", type: "mdxJsxAttribute", value: heading });
       }
 
-      element.children = [fence(code)];
+      const lang = demoLang(sourceFile);
+
+      element.children = [fence(code, lang)];
 
       if (element.name === "Demo") {
         const regions: Array<ShownRegion> = [...readRegions(readFileSync(sourceFile, "utf8")).regions].map(
@@ -108,13 +121,13 @@ export function remarkDemoSources(options: DemoSourcesOptions) {
 
         if (regions.length > 0) {
           element.attributes.push(expressionAttribute("regions", regions));
-          element.children.push(...regions.map((shown) => fence(shown.code)));
+          element.children.push(...regions.map((shown) => fence(shown.code, lang)));
         }
       }
     });
   };
 }
 
-function fence(code: string): Code {
-  return { lang: DEMO_SOURCE_LANG, meta: null, type: "code", value: code };
+function fence(code: string, lang: string): Code {
+  return { lang, meta: null, type: "code", value: code };
 }

@@ -1,7 +1,9 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+import { countWord } from "@internal/docs-content/facts";
 
 import { componentPageProblems, galleryPaths, siteFacts } from "#node/site-sources";
 
@@ -24,6 +26,18 @@ describe("siteFacts", () => {
     );
 
     expect(siteFacts(path.join(repoRoot, "packages/di/docs")).examples).toBe(String(folders.length));
+  });
+
+  it("counts the preset files in words, and the presets without the build overlays", () => {
+    const file = path.join(repoRoot, "packages/typescript-config/docs/presets.json");
+    const { presets } = JSON.parse(readFileSync(file, "utf8")) as {
+      readonly presets: ReadonlyArray<{ readonly overlays?: string }>;
+    };
+    const facts = siteFacts(path.dirname(file));
+
+    expect(facts.presetFiles).toBe(countWord(presets.length));
+    expect(facts.presets).toBe(countWord(presets.filter((preset) => preset.overlays === undefined).length));
+    expect(facts.presets).not.toBe(facts.presetFiles);
   });
 
   it("holds no fact a package lacks", () => {

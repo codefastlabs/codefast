@@ -60,10 +60,24 @@ export interface PageModule {
 }
 
 /**
+ * Props of the block a site draws code in.
+ */
+export interface DemoCodeBlockProps {
+  /** The code as shown, colored or not. */
+  readonly children: ReactNode;
+  /** The code as copied. */
+  readonly code: string;
+  /** The file name in the block's header. */
+  readonly label: string;
+}
+
+/**
  * What a `Demo` hands its component: the highlighted code of the file its `source` names, that file's path from the
- * repository root, and each region the file marks, highlighted, by name.
+ * repository root, each region the file marks, highlighted, by name, and the site's own code block, for code the demo
+ * writes as it runs.
  */
 export interface DemoComponentProps {
+  readonly CodeBlock?: ComponentType<DemoCodeBlockProps> | undefined;
   readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
   readonly source?: ReactNode;

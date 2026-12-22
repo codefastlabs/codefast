@@ -12,7 +12,7 @@ import type { Plugin, ViteDevServer } from "vite";
 import { SHIKI_THEMES } from "#code-theme";
 import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocsCollection } from "#collect";
-import { DEMO_SOURCE_LANG, demoFile, remarkDemoSources } from "#demo-sources";
+import { DEMO_SOURCE_LANGS, demoFile, remarkDemoSources } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, remarkExampleSources } from "#example-sources";
 import { remarkFacts } from "#facts";
 import type { DocsFacts } from "#facts";
@@ -57,6 +57,8 @@ export interface DocsContentOptions {
   readonly generatedPages?: ReadonlyArray<string> | undefined;
   /** What the Markdown twin of an `<InstallCommand>` installs: {@link PageToMarkdownOptions.installPackages}. */
   readonly installPackages?: PageToMarkdownOptions["installPackages"];
+  /** The reference the Markdown twin of a `<Reference>` links: {@link PageToMarkdownOptions.reference}. */
+  readonly reference?: PageToMarkdownOptions["reference"];
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
@@ -123,9 +125,12 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
   const mdxPlugin = mdx({
     include: [path.join(docsDir, "**/*.mdx")],
-    // Only the demo language: without `langs`, Shiki loads every bundled grammar on each build.
+    // Only the languages a page shows: without `langs`, Shiki loads every bundled grammar on each build.
     rehypePlugins: [
-      [rehypeShiki, { defaultColor: "light", langs: [DEMO_SOURCE_LANG, EXAMPLE_SOURCE_LANG], themes: SHIKI_THEMES }],
+      [
+        rehypeShiki,
+        { defaultColor: "light", langs: [...DEMO_SOURCE_LANGS, EXAMPLE_SOURCE_LANG], themes: SHIKI_THEMES },
+      ],
     ],
     remarkPlugins: [
       remarkFrontmatter,
@@ -186,6 +191,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
               facts,
               installPackages: options.installPackages,
               pages: collection.pages,
+              reference: options.reference,
             }),
           ]),
         );
@@ -214,7 +220,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
     }
 
     // An edited demo changes only the pages that show it.
-    if (event === "change" && file.endsWith(".tsx")) {
+    if (event === "change" && path.dirname(file) === demosDir) {
       invalidate(server, dependents.get(file) ?? []);
       server.ws.send({ type: "full-reload" });
 

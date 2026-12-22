@@ -87,6 +87,8 @@ export function SectionIndex(): JSX.Element | null {
     return null;
   }
 
+  const groups = sectionGroups(folder, manifest.pages);
+  const hasApis = groups.some((group) => group.items.some((item) => (item.chips ?? []).length > 0));
   const plural = folder.title.toLowerCase();
   const singular = plural.replace(/s$/, "");
 
@@ -97,10 +99,10 @@ export function SectionIndex(): JSX.Element | null {
           From each page’s front matter, in <code className={CAPTION_CODE_CLASS}>meta.json</code> order
         </>
       }
-      groups={sectionGroups(folder, manifest.pages)}
+      groups={groups}
       label={`Filter ${plural}`}
       noun={[singular, plural]}
-      placeholder="Title or API, like scoped"
+      placeholder={hasApis ? "Title or API, like scoped" : "Title or word"}
     />
   );
 }

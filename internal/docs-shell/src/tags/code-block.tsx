@@ -68,10 +68,11 @@ export function Pre({ children, className, ...props }: ComponentProps<"pre">): J
   const language = (props as Record<string, unknown>)["data-language"];
   const header = use(CodeBlockHeaderContext);
   const bare = use(BareCodeContext);
+  const name = header?.name ?? (typeof header?.label === "string" ? header.label : undefined);
   const pre = (
     <ScrollRegion
       as="pre"
-      aria-label={header?.name === undefined ? "Code, scrollable" : `${header.name}, scrollable code`}
+      aria-label={name === undefined ? "Code, scrollable" : `${name}, scrollable code`}
       className={cn(
         CODE_PRE_CLASS,
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",

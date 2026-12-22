@@ -11,7 +11,7 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 
 import type { DocPage } from "#collect";
-import { readDemoSource } from "#demo-sources";
+import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import { applyFacts } from "#facts";
 import type { DocsFacts } from "#facts";
@@ -25,7 +25,7 @@ import type { TagName } from "#vocabulary";
  * Options for {@link pageToMarkdown}.
  */
 export interface PageToMarkdownOptions {
-  /** Absolute path of the folder that holds `<name>.tsx` and `<name>.ts` demos. */
+  /** Absolute path of the folder that holds the demos. */
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
@@ -38,7 +38,19 @@ export interface PageToMarkdownOptions {
   readonly installPackages?: ((packageName: string, dev: boolean) => ReadonlyArray<string>) | undefined;
   /** Every page of the site, for a `<SectionIndex>`. */
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
+  /** The generated reference a `<Reference>` opens; the API reference without this. */
+  readonly reference?: ReferenceLink | undefined;
 }
+
+/**
+ * The generated reference of a site: its title and the path of its index.
+ */
+export interface ReferenceLink {
+  readonly href: string;
+  readonly title: string;
+}
+
+const API_REFERENCE: ReferenceLink = { href: "/api", title: "API reference" };
 
 interface HandlerContext extends PageToMarkdownOptions {
   readonly pageFile: string;
@@ -137,7 +149,7 @@ const handlers = {
   FeatureGrid: (element) => [
     bulletList(
       childTags(element).map((props) => {
-        const title: PhrasingContent = { children: [text(String(props.title))], type: "strong" };
+        const title: PhrasingContent = { children: inlineCode(String(props.title)), type: "strong" };
 
         return [
           ...(typeof props.eyebrow === "string" ? [text(`${props.eyebrow}: `)] : []),
@@ -149,6 +161,7 @@ const handlers = {
       }),
     ),
   ],
+  Fit: (element) => element.children,
   Hero: (element) => element.children,
   InstallCommand: (_element, { installPackages, props }) => {
     const dev = props.dev === true;
@@ -201,8 +214,8 @@ const handlers = {
     ...(element.children as Array<RootContent>),
     paragraph([link(String(props.href), [text(String(props.label))])]),
   ],
-  Reference: (_element, { props }) => [
-    paragraph([link("/api", [text("API reference")]), text(` — ${String(props.description)}`)]),
+  Reference: (_element, { props, reference = API_REFERENCE }) => [
+    paragraph([link(reference.href, [text(reference.title)]), text(` — ${String(props.description)}`)]),
   ],
   Related: (element) => element.children,
   ReleaseList: () => [],
@@ -372,7 +385,12 @@ function calloutTitle(title: unknown): Array<Paragraph> {
 }
 
 function demoCode(demosDir: string, name: string, region?: string): Code {
-  return { lang: "tsx", meta: null, type: "code", value: readDemoSource(demosDir, name, region) };
+  return {
+    lang: demoLang(demoFile(demosDir, name)),
+    meta: null,
+    type: "code",
+    value: readDemoSource(demosDir, name, region),
+  };
 }
 
 /**

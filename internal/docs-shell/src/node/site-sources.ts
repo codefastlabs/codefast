@@ -1,7 +1,8 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { readOutline } from "@internal/docs-api/outline";
+import { countWord } from "@internal/docs-content/facts";
 
 import {
   categoryId,
@@ -11,6 +12,7 @@ import {
   componentCount,
   componentDemo,
 } from "#component-catalog";
+import { PRESETS_FILE } from "#node/presets";
 
 /**
  * The file name of a package's API outline, beside its pages in `docs/`.
@@ -123,10 +125,20 @@ export function componentPageProblems(docsDir: string): Array<string> {
   return problems;
 }
 
+function readPresetEntries(docsDir: string): ReadonlyArray<{ readonly overlays?: string }> {
+  const file = path.join(docsDir, PRESETS_FILE);
+
+  return existsSync(file)
+    ? (JSON.parse(readFileSync(file, "utf8")) as { readonly presets: ReadonlyArray<{ readonly overlays?: string }> })
+        .presets
+    : [];
+}
+
 /**
  * The facts a site's pages may name as `{{name}}`: `components`, how many components its API outline holds;
- * `palettes`, how many themes its package ships in `src/css/themes/`; and `examples`, how many numbered example folders
- * its package keeps in `examples/`; each only when the package has them.
+ * `palettes`, how many themes its package ships in `src/css/themes/`; `examples`, how many numbered example folders
+ * its package keeps in `examples/`; and, in words up to ten, `presetFiles`, how many files its preset reference holds,
+ * and `presets`, how many of them are no build overlay; each only when the package has them.
  */
 export function siteFacts(docsDir: string): Record<string, string> {
   const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
@@ -140,9 +152,17 @@ export function siteFacts(docsDir: string): Record<string, string> {
           (entry) => entry.isDirectory() && /^\d+-/.test(entry.name),
         ).length;
 
+  const presets = readPresetEntries(docsDir);
+
   return {
     ...(components === 0 ? {} : { components: String(components) }),
     ...(palettes === 0 ? {} : { palettes: String(palettes) }),
     ...(examples === 0 ? {} : { examples: String(examples) }),
+    ...(presets.length === 0
+      ? {}
+      : {
+          presetFiles: countWord(presets.length),
+          presets: countWord(presets.filter((preset) => preset.overlays === undefined).length),
+        }),
   };
 }

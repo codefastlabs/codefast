@@ -33,9 +33,10 @@ export const DEMOS_FOLDER = "demos";
 export const CAPTURES_FOLDER = "captures";
 
 /**
- * A demo file: a component (`.tsx`) or a module a page shows the code of (`.ts`), never a declaration file.
+ * A demo file: a component (`.tsx`), or a module (`.ts`) or config (`.jsonc`) a page shows the code of, never a
+ * declaration file.
  */
-const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.tsx?$/;
+const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.(?:tsx?|jsonc)$/;
 
 /**
  * A folder's `meta.json`.

@@ -20,6 +20,7 @@ import { Demo } from "#tags/demo";
 import { Example } from "#tags/example";
 import { Feature } from "#tags/feature";
 import { FeatureGrid } from "#tags/feature-grid";
+import { Fit } from "#tags/fit";
 import { Action, Hero } from "#tags/hero";
 import { InstallCommand } from "#tags/install-command";
 import { PackageGrid } from "#tags/package-grid";
@@ -64,6 +65,7 @@ export const tagComponents: TagComponents = {
   Example,
   Feature,
   FeatureGrid,
+  Fit,
   Hero,
   InstallCommand,
   LatestRelease,
