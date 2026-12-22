@@ -107,7 +107,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
               </td>
               <td className="text-muted-foreground">
                 <MobileLabel>Description</MobileLabel>
-                <ApiBlocks blocks={member.summary} className="text-pretty" />
+                {member.summary.length === 0 ? "—" : <ApiBlocks blocks={member.summary} className="text-pretty" />}
               </td>
             </tr>
           ))}
@@ -216,7 +216,7 @@ export function ApiSymbolSection({
                 </td>
                 <td className="text-muted-foreground">
                   <MobileLabel>Description</MobileLabel>
-                  <ApiBlocks blocks={param.content} />
+                  {param.content.length === 0 ? "—" : <ApiBlocks blocks={param.content} />}
                 </td>
               </tr>
             ))}
