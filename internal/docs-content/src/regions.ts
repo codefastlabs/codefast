@@ -1,6 +1,6 @@
 /** Reads the `// #region` spans a shown source file marks. */
 
-const REGION_START = /^\s*\/\/ #region\s+(\S.*?)\s*$/;
+const REGION_START = /^\s*\/\/ #region\s+(\S.*)/;
 const REGION_END = /^\s*\/\/ #endregion\b/;
 
 /**
@@ -31,7 +31,7 @@ export function readRegions(source: string): SourceRegions {
     const start = REGION_START.exec(line);
 
     if (start !== null) {
-      const names = (start[1] ?? "").split(/\s+/);
+      const names = (start[1] ?? "").trimEnd().split(/\s+/);
 
       open.push(
         names.map((name) => {

@@ -39,6 +39,12 @@ describe("readRegions", () => {
     expect(readRegions(SOURCE).regions.get("inner")).toBe("inner();");
   });
 
+  it("ignores whitespace after a marker's last name, a carriage return included", () => {
+    const { regions } = readRegions("// #region first second  \t\r\nit(1);\r\n// #endregion\r\n");
+
+    expect([...regions.keys()]).toEqual(["first", "second"]);
+  });
+
   it("fails on a marker left open or an end that closes nothing", () => {
     expect(() => readRegions("// #region open\nx;")).toThrow(/never closed/);
     expect(() => readRegions("x;\n// #endregion")).toThrow(/closes no/);
