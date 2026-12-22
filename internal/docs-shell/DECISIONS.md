@@ -551,7 +551,8 @@ draws phone controls at their desktop size instead, and WCAG 2.2 AA (2.5.8) asks
 tap.
 
 - **Controls.** A button, tab, toggle item or standalone link takes the `hit-area` utility from `styles.css`: below
-  768px an invisible layer 44px tall, or as tall as the control if it is taller, centred on it and as wide as it.
+  768px an invisible layer 44px tall, or as tall as the control if it is taller, centred on it and as wide as it. In a
+  row that wraps, such as a toggle group or the 404's package chips, the layer stops halfway into the gap between rows.
 - **Stacked rows.** Phone menu links, footer links, menu items, search results, the on-this-page list, a file tree and
   the rows of a list keep their desktop height and take no layer, since a layer would reach the next row.
 - **Fields.** A text field keeps its desktop height; it takes no layer.

@@ -1,4 +1,5 @@
 import { Button } from "@codefast/ui/button";
+import { cn } from "@codefast/ui/lib/utils";
 import { CheckIcon, CopyIcon, XIcon } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useEffect, useState } from "react";
@@ -22,10 +23,10 @@ const STATUS: Record<Exclude<CopyState, "idle">, string> = {
 };
 
 /**
- * Copies text and shows the outcome for two seconds; the block's live region announces it, the button only swaps its
+ * Copies text and shows the outcome for two seconds, with a phone hit area; the block's live region announces it, the button only swaps its
  * icon and name.
  */
-export function CopyButton({ label = "Copy code", onStatus, text, ...props }: CopyButtonProps): JSX.Element {
+export function CopyButton({ className, label = "Copy code", onStatus, text, ...props }: CopyButtonProps): JSX.Element {
   const [state, setState] = useState<CopyState>("idle");
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export function CopyButton({ label = "Copy code", onStatus, text, ...props }: Co
   return (
     <Button
       aria-label={ariaLabel}
+      className={cn("hit-area", className)}
       data-state={state}
       size="icon-sm"
       variant="ghost"

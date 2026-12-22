@@ -87,12 +87,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
               </TabsTrigger>
             ))}
           </TabsList>
-          <CopyButton
-            className="hit-area"
-            label="Copy install command"
-            text={command(manager, packages, dev)}
-            onStatus={setStatus}
-          />
+          <CopyButton label="Copy install command" text={command(manager, packages, dev)} onStatus={setStatus} />
         </div>
         {MANAGERS.map((candidate) => (
           <TabsContent key={candidate} value={candidate}>

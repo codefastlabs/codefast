@@ -64,7 +64,7 @@ export function NotFoundPage(): JSX.Element {
           <ul className="flex flex-wrap justify-center gap-1.5">
             {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (
               <li key={entry.id}>
-                <Button asChild className="hit-area rounded-full" size="sm" variant="outline">
+                <Button asChild className="hit-area rounded-full [--hit-area-reach:3px]" size="sm" variant="outline">
                   <a href={siteHref(entry.id)}>
                     {entry.name}
                     {entry.live ? null : <ExternalLinkLabel />}
