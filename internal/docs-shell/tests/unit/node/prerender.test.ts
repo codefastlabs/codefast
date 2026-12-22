@@ -1,37 +1,60 @@
 // @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { docsPrerender } from "#node/prerender";
-import { siteFacts } from "#node/site-sources";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-
+// A fixture, not a package's docs: the plan only lists what the folder holds, and collecting parses every page.
 describe("docsPrerender", () => {
-  it("lists the authored pages, then the API pages, for Start to render without crawling", () => {
-    const docsDir = path.join(repoRoot, "packages/di/docs");
-    const plan = docsPrerender({ docsDir, facts: siteFacts(docsDir) });
+  let docsDir = "";
 
-    expect(plan.paths[0]).toBe("/");
-    expect(plan.paths).toContain("/api");
-    expect(plan.paths.indexOf("/api")).toBeGreaterThan(plan.paths.findLastIndex((url) => !url.startsWith("/api")));
+  beforeAll(() => {
+    docsDir = path.join(mkdtempSync(path.join(tmpdir(), "docs-shell-prerender-")), "docs");
+    mkdirSync(docsDir);
+
+    writeFileSync(path.join(docsDir, "meta.json"), JSON.stringify({ pages: ["start"] }));
+    writeFileSync(path.join(docsDir, "index.mdx"), "---\ntitle: Home\ndescription: The home page.\n---\n");
+    writeFileSync(path.join(docsDir, "start.mdx"), "---\ntitle: Start\ndescription: Where to start.\n---\n");
+    writeFileSync(
+      path.join(docsDir, "api.json"),
+      JSON.stringify({
+        categories: [
+          {
+            pages: [{ description: "A listbox.", modules: ["components/select"], slug: "select", title: "Select" }],
+            title: "Form",
+          },
+          {
+            pages: [{ description: "Hooks.", modules: ["hooks/use-latest"], slug: "hooks", title: "Hooks" }],
+            title: "Building blocks",
+          },
+        ],
+      }),
+    );
+  });
+
+  afterAll(() => {
+    rmSync(path.dirname(docsDir), { force: true, recursive: true });
+  });
+
+  it("lists the authored pages, then the API pages, for Start to render without crawling", () => {
+    const plan = docsPrerender({ docsDir });
+
+    expect(plan.paths).toEqual(["/", "/start", "/api", "/api/select", "/api/hooks"]);
     expect(plan.startOptions.pages).toEqual(plan.paths.map((url) => ({ path: url })));
     expect(plan.startOptions.prerender).toMatchObject({ autoStaticPathsDiscovery: false, crawlLinks: false });
   });
 
   it("lists a gallery's pages after the API pages on a site that has one", () => {
-    const docsDir = path.join(repoRoot, "packages/ui/docs");
-    const plan = docsPrerender({ docsDir, facts: siteFacts(docsDir), gallery: true });
-
-    expect(plan.paths).toContain("/components");
-    expect(plan.paths).toContain("/components/form");
-    expect(plan.paths.indexOf("/components")).toBeGreaterThan(plan.paths.lastIndexOf("/api"));
-    expect(docsPrerender({ docsDir, facts: siteFacts(docsDir) }).paths).not.toContain("/components");
+    expect(docsPrerender({ docsDir, gallery: true }).paths).toEqual([
+      ...docsPrerender({ docsDir }).paths,
+      "/components",
+      "/components/form",
+    ]);
   });
 
   it("reports every listed page Start has not written", () => {
-    const docsDir = path.join(repoRoot, "packages/ui/docs");
-    const plan = docsPrerender({ docsDir, facts: siteFacts(docsDir) });
+    const plan = docsPrerender({ docsDir });
     const [first, ...rest] = plan.paths;
 
     expect(plan.unrendered()).toEqual(plan.paths);
