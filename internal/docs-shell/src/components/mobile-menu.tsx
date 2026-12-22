@@ -52,7 +52,7 @@ export function MobileMenu(): JSX.Element {
           <SheetTitle className="text-sm font-medium">
             {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? "Menu")}
           </SheetTitle>
-          <SheetClose aria-label="Close" className="hit-area" size="icon" variant="ghost">
+          <SheetClose aria-label="Close menu" className="hit-area" size="icon" variant="ghost">
             <XIcon aria-hidden />
           </SheetClose>
         </SheetHeader>
