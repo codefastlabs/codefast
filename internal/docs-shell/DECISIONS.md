@@ -610,3 +610,24 @@ skips `docs/captures/`, as it skips `docs/demos/`.
 **Consequences.** Command pages are prerendered and searched like API pages and, like them, have no Markdown twin, no
 page actions and no `llms.txt` entry. A `--json` capture is shown indented, the same document as the one line the CLI
 prints; a report is shown as printed, its marks kept and named for a screen reader.
+
+## A board may draw what does not exist yet
+
+**Status:** Accepted
+
+**Context.** [The canvas leads what it draws](#the-canvas-leads-what-it-draws) put the design before the site, but the
+design review still rejected a board for a feature, page or content no package, `docs/` page or decision held, and for a
+note the code contradicted. Boards were redrawn to match unfinished code: the "UiGallery" board was cut to the cards a
+placeholder gallery showed. A site that is not finished cannot judge its own design.
+
+**Decision.** A board is never at fault for drawing what the site, a package or `docs/` does not have.
+
+- **In review.** Gate 1 lists such a difference as a note that the board is ahead of the code. It does not block, it
+  does not wait for the owner, and the board is not redrawn or removed for it.
+- **On the site.** What a board draws ahead becomes a GitHub issue when it is to be built. Until its source exists, a
+  page leaves it out, as before; the board keeps it.
+- **What still blocks a board.** Its own faults: accessibility, rendered defects, missing states, parts drawn
+  inconsistently, and an active decision or Non-goal that rules it out.
+
+**Consequences.** A board changes for a design reason or a decision, never to match what has shipped. The canvas alone
+does not say what exists; the packages and the sites do.
