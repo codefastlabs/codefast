@@ -46,16 +46,35 @@ board wins.
 What the site, a package or `docs/` lacks is never a fault of the board: not **blocking**, not **needs the owner**, and
 never a reason to redraw or remove it.
 
+## What blocks
+
+[The design review blocks only on serious faults](../../internal/docs-shell/DECISIONS.md#the-design-review-blocks-only-on-serious-faults).
+Give each finding one level, at both gates:
+
+- **blocking:** a control or state that does not work; an accessibility failure; a broken layout (clipped or overlapping
+  content, sideways overflow); a missing state; structure or behaviour that differs from the board, or between two
+  boards of one part; a page built from a frame, tag or home section that has no board; a rule conflict.
+- **should-fix:** every other fault, such as a label, a caption, a link target that still leads somewhere sensible, a
+  stale note, a needless fade or a small visual difference. It must be fixed, but never counts against the verdict.
+- **needs the owner:** a choice no decision settles. It never counts against the verdict.
+- **note:** nothing to fix.
+
+When unsure between blocking and should-fix, name what a visitor cannot do or gets wrong because of the fault. If you
+cannot, it is should-fix.
+
+**On a re-review,** the prompt names the issue or pull request with the earlier verdict. Check only its blocking items
+and what their fixes changed: a blocking item is resolved, or still blocking with the evidence, and a serious fault a
+fix brought in is blocking. Report a fault the first review missed as should-fix, and do not go looking for more.
+
 ## Gate 1: accept the design
 
-Scope: the boards named in the prompt, or every board on one canvas page. On a re-review the prompt names the issue with
-the earlier verdicts: read them, judge the boards in scope afresh, and do not reopen boards outside it. Read each
-board's source, then open each one rendered with the [canvas-check](../skills/canvas-check/SKILL.md) skill: the
-claude.ai canvas refuses clicks in the Browser pane, so the skill serves the boards locally with the type's runtime. Run
-its checks on every board in scope and report each failure as a rendered defect. Then view each board at its own width
-(1440, 900 or 390), scroll its full height, and exercise every control a prototype draws, by mouse and keyboard: the
-checks measure; they do not judge sources, decisions or behaviour. Count the boards you opened against the boards in
-scope; a board you did not open is listed as not verified, never passed. For each board, report:
+Scope: the boards named in the prompt, or every board on one canvas page. Read each board's source, then open each one
+rendered with the [canvas-check](../skills/canvas-check/SKILL.md) skill: the claude.ai canvas refuses clicks in the
+Browser pane, so the skill serves the boards locally with the type's runtime. Run its checks on every board in scope and
+report each failure as a rendered defect, at the level it has under [What blocks](#what-blocks). Then view each board at
+its own width (1440, 900 or 390), scroll its full height, and exercise every control a prototype draws, by mouse and
+keyboard: the checks measure; they do not judge sources, decisions or behaviour. Count the boards you opened against the
+boards in scope; a board you did not open is listed as not verified, never passed. For each board, report:
 
 - **Ahead of the code.** A part, page, flow, feature or content the site, a package or `docs/` does not have yet. Always
   a **note**, listed so the work can get an issue; it never counts against the verdict.
@@ -93,10 +112,9 @@ that folder for each site under **Verification**; a page served from another che
 - **A change no board draws** is compared with the shipped site and the shared parts: it reuses the parts and tokens,
   keeps the same part the same across pages and sites, and has its phone, dark and empty states.
 
-A difference from a board on either path is **blocking** only when it is one of the things a board fixes. A decision on
-the base branch that rules a board out is a **note**, citing its heading. A page the change builds from a frame, tag or
-home section that has no board is **blocking**: it needs gate 1 first. Accessibility and rendered defects, as in gate 1,
-are blocking on both paths.
+A difference from a board is a finding only when it is one of the things a board fixes; [What blocks](#what-blocks) sets
+its level. A decision on the base branch that rules a board out is a **note**, citing its heading. A page the change
+builds from a frame, tag or home section that has no board needs gate 1 first.
 
 If the browser tools are not available, say so, review the code against the board, and mark every rendered-only item as
 not verified.
@@ -104,9 +122,9 @@ not verified.
 ## When done, return exactly 5 sections
 
 1. **Scope:** the gate, the boards and pages reviewed, and the files and canvas paths read.
-2. **Findings:** grouped as **blocking**, **needs the owner**, and **note**. Each finding names the board, the page or
-   file, what the board shows, and what you found.
+2. **Findings:** grouped as **blocking**, **should-fix**, **needs the owner**, and **note**. Each finding names the
+   board, the page or file, what the board shows, and what you found.
 3. **Verification:** the commands, viewports and interactions you ran, or "not verified" with the reason.
-4. **Verdict:** **ACCEPT** when nothing is blocking and nothing needs the owner. Otherwise **REJECT**, listing the
+4. **Verdict:** **ACCEPT** when nothing is blocking, whatever else is listed. Otherwise **REJECT**, listing the blocking
    items.
 5. **Suggested next step.**

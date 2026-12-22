@@ -23,16 +23,23 @@ For `design`, first run the [canvas-check](../skills/canvas-check/SKILL.md) skil
 proof for each decision the boards answer, and every changed control tried by hand. A board that fails goes back to its
 fix, not to review.
 
-Pass the agent only the gate, the link, the scope and, on a re-review, the issue that holds the earlier verdicts. A
-re-review's scope is the boards changed since the last verdict and the parts they import, not the whole canvas page. Do
-not pass your own reading, the check output, the designer's intent, or the implementer's reasons. The review is
-independent only if the agent forms its own view.
+Pass the agent only the gate, the link, the scope and, on a re-review, the issue or pull request that holds the earlier
+verdict. A re-review's scope is the boards or pages with a blocking item and those its fix changed, not the whole canvas
+page or site. Do not pass your own reading, the check output, the designer's intent, or the implementer's reasons. The
+review is independent only if the agent forms its own view.
 
 Do not edit files, the canvas or `DECISIONS.md` during `/design-review`. When the agent finishes:
 
-1. Present its **ACCEPT** / **REJECT** verdict and its findings grouped by **blocking**, **needs the owner** and
-   **note**.
+1. Present its **ACCEPT** / **REJECT** verdict and its findings grouped by **blocking**, **should-fix**, **needs the
+   owner** and **note**.
 2. List what it verified (viewports, interactions, commands) and what it left unverified.
 3. Resolve each **needs the owner** item from
    [The canvas designs what the sites lack](../../internal/docs-shell/DECISIONS.md#the-canvas-designs-what-the-sites-lack)
    and the other decisions; ask the owner only when none settles it. No entry records a difference from a board.
+4. Say what comes next, under
+   [The design review blocks only on serious faults](../../internal/docs-shell/DECISIONS.md#the-design-review-blocks-only-on-serious-faults):
+   - **ACCEPT:** list the should-fix items in the issue or pull request. They and the owner's items are settled before
+     the work is built or merged, with no further review.
+   - **REJECT, first review:** fix the blocking and should-fix items, then run one re-review.
+   - **REJECT, re-review:** fix what still blocks and record a proof of each fix (the canvas-check result, or the page
+     opened at the width and theme that failed). Do not run a third review.

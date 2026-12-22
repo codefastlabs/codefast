@@ -100,5 +100,6 @@ Space; Escape for anything that opens; arrow keys for a roving `tabindex` group.
 
 ## Handing over to review
 
-Pass `design-reviewer` the gate, the canvas link, the boards changed since its last verdict, and the issue that holds
-the earlier verdicts. Do not pass the check output or your reading: the reviewer runs this skill itself.
+Pass `design-reviewer` the gate, the canvas link and the boards in scope. On the one re-review, the scope is the boards
+with a blocking item and those its fix changed, and the issue that holds the earlier verdict goes with it. Do not pass
+the check output or your reading: the reviewer runs this skill itself.
