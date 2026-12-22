@@ -3,34 +3,36 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 const ITEMS = [
   { name: "Design review", hours: 6, total: "$720.00" },
   { name: "Frontend build", hours: 24, total: "$2,880.00" },
-  { name: "Accessibility audit", hours: 8, total: "$960.00" },
+  { name: "Content audit", hours: 8, total: "$960.00" },
 ] as const;
 
 export default function TableFooterDemo() {
   return (
-    <Table className="w-96">
-      <TableHeader>
-        <TableRow>
-          <TableHead>Task</TableHead>
-          <TableHead className="text-end">Hours</TableHead>
-          <TableHead className="text-end">Total</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {ITEMS.map((item) => (
-          <TableRow key={item.name}>
-            <TableCell>{item.name}</TableCell>
-            <TableCell className="text-end">{item.hours}</TableCell>
-            <TableCell className="text-end">{item.total}</TableCell>
+    <div className="w-96">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Task</TableHead>
+            <TableHead className="text-end">Hours</TableHead>
+            <TableHead className="text-end">Total</TableHead>
           </TableRow>
-        ))}
-      </TableBody>
-      <TableFooter>
-        <TableRow>
-          <TableCell colSpan={2}>Total</TableCell>
-          <TableCell className="text-end">$4,560.00</TableCell>
-        </TableRow>
-      </TableFooter>
-    </Table>
+        </TableHeader>
+        <TableBody>
+          {ITEMS.map((item) => (
+            <TableRow key={item.name}>
+              <TableCell>{item.name}</TableCell>
+              <TableCell className="text-end">{item.hours}</TableCell>
+              <TableCell className="text-end">{item.total}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell colSpan={2}>Total</TableCell>
+            <TableCell className="text-end">$4,560.00</TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+    </div>
   );
 }

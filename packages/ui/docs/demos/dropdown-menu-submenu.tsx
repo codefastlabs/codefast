@@ -17,7 +17,7 @@ export default function DropdownMenuSubmenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="outline">Team</Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48">
+      <DropdownMenuContent className="w-44">
         <DropdownMenuItem>Members</DropdownMenuItem>
         <DropdownMenuSub defaultOpen>
           <DropdownMenuSubTrigger>

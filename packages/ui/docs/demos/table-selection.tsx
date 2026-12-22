@@ -27,43 +27,45 @@ export default function TableSelection() {
   }
 
   return (
-    <Table className="w-96">
-      <TableHeader>
-        <TableRow>
-          <TableHead className="w-8">
-            <Checkbox
-              aria-label="Select all members"
-              checked={allSelected ? true : selected.size > 0 ? "indeterminate" : false}
-              onCheckedChange={(checked) => {
-                setSelected(checked === true ? new Set(MEMBERS.map((member) => member.email)) : new Set());
-              }}
-            />
-          </TableHead>
-          <TableHead>Name</TableHead>
-          <TableHead>Role</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {MEMBERS.map((member) => {
-          const isSelected = selected.has(member.email);
+    <div className="w-96">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-8">
+              <Checkbox
+                aria-label="Select all members"
+                checked={allSelected ? true : selected.size > 0 ? "indeterminate" : false}
+                onCheckedChange={(checked) => {
+                  setSelected(checked === true ? new Set(MEMBERS.map((member) => member.email)) : new Set());
+                }}
+              />
+            </TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead>Role</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {MEMBERS.map((member) => {
+            const isSelected = selected.has(member.email);
 
-          return (
-            <TableRow key={member.email} data-selected={isSelected}>
-              <TableCell>
-                <Checkbox
-                  aria-label={`Select ${member.name}`}
-                  checked={isSelected}
-                  onCheckedChange={(checked) => {
-                    toggle(member.email, checked === true);
-                  }}
-                />
-              </TableCell>
-              <TableCell className="font-medium">{member.name}</TableCell>
-              <TableCell>{member.role}</TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+            return (
+              <TableRow key={member.email} data-selected={isSelected}>
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Select ${member.name}`}
+                    checked={isSelected}
+                    onCheckedChange={(checked) => {
+                      toggle(member.email, checked === true);
+                    }}
+                  />
+                </TableCell>
+                <TableCell className="font-medium">{member.name}</TableCell>
+                <TableCell>{member.role}</TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

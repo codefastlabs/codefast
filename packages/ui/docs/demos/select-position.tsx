@@ -7,7 +7,7 @@ function FruitSelect({ position }: { readonly position: "item-aligned" | "popper
     <div className="flex flex-col gap-10">
       <span className="font-mono text-xs text-muted-foreground">{position}</span>
       <Select defaultOpen defaultValue="banana">
-        <SelectTrigger aria-label={`Fruit, ${position}`} className="w-36">
+        <SelectTrigger aria-label={`Fruit, ${position}`} className="w-32">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position={position}>
@@ -24,7 +24,7 @@ function FruitSelect({ position }: { readonly position: "item-aligned" | "popper
 
 export default function SelectPosition() {
   return (
-    <div className="flex gap-4 sm:gap-16">
+    <div className="flex gap-6 sm:gap-16">
       <FruitSelect position="item-aligned" />
       <FruitSelect position="popper" />
     </div>
