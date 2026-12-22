@@ -223,7 +223,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
           {group} command
         </p>
-        <h1 className="font-mono text-3xl font-semibold tracking-tight wrap-anywhere">{command.name}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{command.name}</h1>
         <p className="text-lg text-pretty text-muted-foreground">{command.description}</p>
       </header>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">

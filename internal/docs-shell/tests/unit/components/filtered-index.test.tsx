@@ -173,4 +173,21 @@ describe("FilteredIndex", () => {
 
     expect(screen.getByTestId("palette").textContent).toBe("closed");
   });
+
+  it("says the filter reads titles and summaries when no row names an API", () => {
+    render(
+      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+        <FilteredIndex
+          caption="From describeCommands()"
+          groups={[GROUPS[0]!]}
+          label="Filter commands"
+          noun={["command", "commands"]}
+          placeholder="Name"
+        />
+      </TestSite>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Filter commands"), { target: { value: "zzz" } });
+    expect(screen.getByText(/^The filter reads titles and summaries\./)).toBeDefined();
+  });
 });
