@@ -36,7 +36,7 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * page may only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each
  * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
  * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
- * the demo file its `source` names.
+ * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
  */
 export interface TagPropsMap {
   Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
@@ -46,11 +46,18 @@ export interface TagPropsMap {
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   ComponentPreview: { align?: "center" | "start" | undefined; name: string };
   ComponentSource: { name: string; region?: string | undefined; title?: string | undefined };
+  ConsentFigure: Record<string, never>;
   Demo: { name: string; source?: string | undefined };
   Download: { file: string; label: string; note: string };
   Downloads: Record<string, never>;
   Example: { name: string; region?: string | undefined };
-  Feature: { description: string; href?: string | undefined; problem?: string | undefined; title: string };
+  Feature: {
+    description: string;
+    eyebrow?: string | undefined;
+    href?: string | undefined;
+    problem?: string | undefined;
+    title: string;
+  };
   FeatureGrid: { variant?: "cards" | "list" | "pairs" | undefined };
   Hero: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
@@ -153,6 +160,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       title: z.string().min(1).optional(),
     }),
   },
+  ConsentFigure: { children: "none", props: z.strictObject({}) },
   Demo: {
     children: "none",
     props: z.strictObject({ name: demoName, source: demoName.optional() }),
@@ -179,6 +187,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     parent: "FeatureGrid",
     props: z.strictObject({
       description: z.string().min(1),
+      eyebrow: z.string().min(1).optional(),
       href: sitePath.optional(),
       problem: z.string().min(1).optional(),
       title: z.string().min(1),

@@ -85,6 +85,7 @@ const handlers = {
   ComponentSource: (_element, { demosDir, props }) => [
     demoCode(demosDir, String(props.name), stringOrUndefined(props.region)),
   ],
+  ConsentFigure: () => [],
   Demo: (_element, { demosDir, props }) => (typeof props.source === "string" ? [demoCode(demosDir, props.source)] : []),
   Download: () => {
     throw new Error("<Download> is serialized by its <Downloads>");
@@ -134,6 +135,7 @@ const handlers = {
         const title: PhrasingContent = { children: [text(String(props.title))], type: "strong" };
 
         return [
+          ...(typeof props.eyebrow === "string" ? [text(`${props.eyebrow}: `)] : []),
           ...(typeof props.problem === "string" ? [...inlineCode(props.problem), text(": ")] : []),
           typeof props.href === "string" ? link(props.href, [title]) : title,
           text(" — "),

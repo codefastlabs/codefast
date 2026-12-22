@@ -62,4 +62,14 @@ describe("Feature", () => {
     expect(screen.getByRole("listitem").textContent).toBe("A bind() per collaboratorAuto-mockingBuilt for you.");
     expect(screen.getByText("bind()").tagName).toBe("CODE");
   });
+
+  it("names the eyebrow above the title, in place of the target's kind", () => {
+    render(
+      <ul>
+        <Feature description="Once." eyebrow="After hydration" href="/examples/basics/03-scopes" title="One request" />
+      </ul>,
+    );
+
+    expect(screen.getByRole("listitem").textContent).toBe("After hydrationOne requestOnce.");
+  });
 });

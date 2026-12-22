@@ -1,3 +1,4 @@
+import { cn } from "@codefast/ui/lib/utils";
 import type { ApiBlock, ApiInline } from "@internal/docs-api/model";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
@@ -8,7 +9,7 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 
 /**
- * One run of comment text: plain, `code`, or a `{@link}` to an export's heading or to another site.
+ * One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site.
  */
 export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
   if (inline.kind === "text") {
@@ -17,6 +18,14 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
 
   if (inline.kind === "code") {
     return <code className={INLINE_CODE_CLASS}>{inline.text}</code>;
+  }
+
+  if (inline.kind === "strong") {
+    return <strong>{inline.text}</strong>;
+  }
+
+  if (inline.kind === "emphasis") {
+    return <em>{inline.text}</em>;
   }
 
   if (/^https?:\/\//.test(inline.target)) {
@@ -39,8 +48,18 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
   );
 }
 
+function ApiInlines({ inlines }: { readonly inlines: ReadonlyArray<ApiInline> }): JSX.Element {
+  return (
+    <>
+      {inlines.map((inline, index) => (
+        <ApiInlineContent key={index} inline={inline} />
+      ))}
+    </>
+  );
+}
+
 /**
- * Comment prose: each paragraph, and fenced code from an `@example` as a plain block.
+ * Comment prose: each paragraph and list, and fenced code from an `@example` as a plain block.
  */
 export function ApiBlocks({
   blocks,
@@ -51,14 +70,33 @@ export function ApiBlocks({
 }): JSX.Element {
   return (
     <>
-      {blocks.map((block, index) =>
-        block.kind === "paragraph" ? (
-          <p key={index} className={className}>
-            {block.content.map((inline, inlineIndex) => (
-              <ApiInlineContent key={inlineIndex} inline={inline} />
-            ))}
-          </p>
-        ) : (
+      {blocks.map((block, index) => {
+        if (block.kind === "paragraph") {
+          return (
+            <p key={index} className={className}>
+              <ApiInlines inlines={block.content} />
+            </p>
+          );
+        }
+
+        if (block.kind === "list") {
+          const List = block.ordered ? "ol" : "ul";
+
+          return (
+            <List
+              key={index}
+              className={cn(className, "flex flex-col gap-1 ps-5", block.ordered ? "list-decimal" : "list-disc")}
+            >
+              {block.items.map((item, itemIndex) => (
+                <li key={itemIndex}>
+                  <ApiInlines inlines={item} />
+                </li>
+              ))}
+            </List>
+          );
+        }
+
+        return (
           <ScrollRegion
             as="pre"
             key={index}
@@ -67,8 +105,8 @@ export function ApiBlocks({
           >
             <code>{block.code}</code>
           </ScrollRegion>
-        ),
-      )}
+        );
+      })}
     </>
   );
 }

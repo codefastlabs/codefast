@@ -21,6 +21,11 @@
 
 /* Anchored headings land below the sticky header, which sets --header-height on <html>. */
 :target,
+/* A long name or URL in running text breaks instead of widening the page on a phone. */
+body {
+  overflow-wrap: break-word;
+}
+
 .docs-prose :is(h2, h3) {
   scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }

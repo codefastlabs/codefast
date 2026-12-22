@@ -69,13 +69,16 @@ describe("pageToMarkdown", () => {
       [
         '<Hero>\n  <Action href="/guides" label="Get started" />\n  <Requirements />\n</Hero>',
         '<Section title="Packages">\n  Install only what you need.\n\n  <PackageGrid />\n</Section>',
-        '<FeatureGrid variant="list">\n  <Feature title="Tokens" description="Bind a `token` once." />\n</FeatureGrid>',
+        '<FeatureGrid variant="list">\n  <Feature title="Tokens" description="Bind a `token` once." />\n  <Feature eyebrow="Then" title="Resolve" description="Get it." />\n</FeatureGrid>',
+        "<ConsentFigure />",
       ].join("\n\n"),
     );
 
     expect(markdown).toContain("[Get started](/guides)");
     expect(markdown).toContain("## Packages\n\nInstall only what you need.");
     expect(markdown).toContain("- **Tokens** — Bind a `token` once.");
+    expect(markdown).toContain("- Then: **Resolve** — Get it.");
+    expect(markdown).not.toContain("ConsentFigure");
     expect(markdown).not.toContain("PackageGrid");
     expect(markdown).not.toContain("Requirements");
   });

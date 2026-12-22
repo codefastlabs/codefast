@@ -1,7 +1,7 @@
 import { Badge } from "@codefast/ui/badge";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
-import { use } from "react";
+import { Fragment, use } from "react";
 
 import { apiAnchors } from "#api-anchors";
 import { apiPageList, apiPageModule } from "#api-loader";
@@ -11,7 +11,6 @@ import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { githubBlobUrl, githubEditUrl } from "#github";
-import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
 /**
@@ -24,7 +23,7 @@ import { useSite } from "#site-context";
 export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
   const { config } = useSite();
   const page = use(apiPageModule(slug)).default;
-  const packageName = siteEntry(config.id).packageName ?? "";
+  const importPaths = [...new Set(page.symbols.map((symbol) => symbol.importPath))];
   const anchors = apiAnchors(page.symbols.map((symbol) => symbol.name));
   const toc = page.symbols.map((symbol) => ({
     depth: 2 as const,
@@ -51,13 +50,22 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
         <p className="text-lg text-pretty text-muted-foreground">
-          {page.description} Imported from <code className={INLINE_CODE_CLASS}>{packageName}</code>.
+          {page.description} Imported from{" "}
+          {importPaths.map((importPath, index) => (
+            <Fragment key={importPath}>
+              {index === 0 ? null : index === importPaths.length - 1 ? " and " : ", "}
+              <code className={INLINE_CODE_CLASS}>{importPath}</code>
+            </Fragment>
+          ))}
+          .
         </p>
       </header>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-        <Badge className="font-mono" variant="outline">
-          {packageName}
-        </Badge>
+        {importPaths.map((importPath) => (
+          <Badge key={importPath} className="font-mono" variant="outline">
+            {importPath}
+          </Badge>
+        ))}
         {source === undefined ? null : (
           <a
             className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
@@ -80,7 +88,12 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
       </p>
       <div className="flex flex-col gap-5">
         {page.symbols.map((symbol) => (
-          <ApiSymbolSection key={symbol.name} anchor={anchors.get(symbol.name) ?? ""} symbol={symbol} />
+          <ApiSymbolSection
+            key={symbol.name}
+            anchor={anchors.get(symbol.name) ?? ""}
+            showsImport={importPaths.length > 1}
+            symbol={symbol}
+          />
         ))}
       </div>
       <div data-pagefind-ignore="">

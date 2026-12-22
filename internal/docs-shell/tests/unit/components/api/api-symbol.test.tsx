@@ -46,6 +46,7 @@ function member(overrides: Partial<ApiMember> & Pick<ApiMember, "name">): ApiMem
 const BASE: ApiSymbol = {
   comment: { examples: [], params: [], see: [], summary: text("The public surface."), throws: [] },
   declaredIn: "dist/container/container.d.ts",
+  importPath: "@codefast/di",
   kinds: ["interface", "const"],
   members: [],
   name: "Container",

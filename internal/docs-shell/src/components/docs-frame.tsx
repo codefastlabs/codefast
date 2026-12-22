@@ -33,7 +33,7 @@ export function DocsFrame({ children, crumbs, editUrl, section, toc }: DocsFrame
         className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-2 md:justify-end xl:hidden"
         data-pagefind-ignore=""
       >
-        <DocsBreadcrumb className="min-w-0 md:hidden" page={crumbs} withoutRoot />
+        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" page={crumbs} withoutRoot />
         <TableOfContentsPopover editUrl={editUrl} toc={toc} />
       </div>
       <div className="flex min-w-0 flex-1">

@@ -31,6 +31,8 @@ export function ApiIndexPage(): JSX.Element | null {
     title: category.title,
   }));
 
+  const example = apiIndex.categories[0]?.pages[0]?.leading[0];
+
   return (
     <DocsFrame
       crumbs={{ section: [], title: "API" }}
@@ -56,7 +58,7 @@ export function ApiIndexPage(): JSX.Element | null {
         groups={groups}
         label="Filter the API"
         noun={["page", "pages"]}
-        placeholder="Page or export, like validate"
+        placeholder={example === undefined ? "Page or export" : `Page or export, like ${example}`}
       />
     </DocsFrame>
   );

@@ -159,9 +159,12 @@ function Labelled({ children, label }: { readonly children: ReactNode; readonly 
  */
 export function ApiSymbolSection({
   anchor,
+  showsImport = false,
   symbol,
 }: {
   readonly anchor: string;
+  /** Whether to name what the export is imported from, for a page whose exports come from several subpaths. */
+  readonly showsImport?: boolean | undefined;
   readonly symbol: ApiSymbol;
 }): JSX.Element {
   const { comment } = symbol;
@@ -252,7 +255,14 @@ export function ApiSymbolSection({
       )}
       <CompanionNote symbol={symbol} />
       <p className="text-xs text-muted-foreground">
-        Declared in <code className={CAPTION_CODE_CLASS}>{symbol.declaredIn}</code>
+        {showsImport ? (
+          <>
+            Imported from <code className={CAPTION_CODE_CLASS}>{symbol.importPath}</code> · declared in{" "}
+          </>
+        ) : (
+          "Declared in "
+        )}
+        <code className={CAPTION_CODE_CLASS}>{symbol.declaredIn}</code>
       </p>
     </section>
   );
