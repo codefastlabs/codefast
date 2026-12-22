@@ -358,14 +358,23 @@ function SidebarRail({ className, ...props }: SidebarRailProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type SidebarInsetProps = ComponentProps<"main">;
+interface SidebarInsetProps extends ComponentProps<"main"> {
+  /**
+   * Renders the child element in place of the `main`, for a layout that already has one.
+   *
+   * @defaultValue false
+   */
+  asChild?: boolean;
+}
 
 /**
  * @since 0.3.16-canary.0
  */
-function SidebarInset({ className, ...props }: SidebarInsetProps): JSX.Element {
+function SidebarInset({ asChild = false, className, ...props }: SidebarInsetProps): JSX.Element {
+  const Component = asChild ? Slot.Root : "main";
+
   return (
-    <main
+    <Component
       className={cn(
         "relative flex w-full flex-1 flex-col bg-background sidebar:peer-data-[variant=inset]:m-2 sidebar:peer-data-[variant=inset]:ms-0 sidebar:peer-data-[variant=inset]:rounded-xl sidebar:peer-data-[variant=inset]:shadow-sm sidebar:peer-data-[variant=inset]:peer-data-collapsed:ms-2",
         className,

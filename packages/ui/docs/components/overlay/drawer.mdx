@@ -59,8 +59,9 @@ the package's declarations.
 ## Accessibility
 
 Vaul builds the drawer on the Radix dialog primitive, so it is a modal dialog: named by `DrawerTitle`, described by
-`DrawerDescription`, and Escape closes it. Focus stays on the trigger as it opens, unless you set `autoFocus` on
-`Drawer`; once inside, it is kept there.
+`DrawerDescription`, and Escape closes it. Focus moves into the drawer as it opens and is kept there;
+`autoFocus={false}` on `Drawer` leaves it on the trigger, for a first field whose on-screen keyboard would cover the
+drawer.
 
 ## Related
 

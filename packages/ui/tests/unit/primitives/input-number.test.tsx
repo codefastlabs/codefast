@@ -1106,6 +1106,23 @@ describe("input-number", () => {
       expect(input).toHaveValue("1.234,56\u00A0€");
     });
 
+    test.each([
+      ["letters typed with Shift", "{Shift>}A$ {/Shift}7", "7"],
+      ["a space", " 7", "7"],
+      ["the parentheses of a negative amount", "(7)", "(7)"],
+    ])("types only what a number is written with: %s", async (_, keys, value) => {
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber>
+          <InputNumberField data-testid="input" />
+        </InputNumber>,
+      );
+      await user.type(screen.getByTestId("input"), keys);
+
+      expect(screen.getByTestId("input")).toHaveValue(value);
+    });
+
     test("handles invalid user input gracefully", async () => {
       const handleChange = vi.fn();
       const user = userEvent.setup();

@@ -34,7 +34,7 @@ const LIST_SELECTOR = "[role=listbox], [role=menu]";
 const OVERLAY_SELECTOR = `[role=alertdialog], [role=dialog], ${LIST_SELECTOR}`;
 
 /**
- * What a keyboard can stop at, for an overlay that asks for no element of its own, as `Drawer` does not.
+ * What a keyboard can stop at, for an overlay that asks for no element of its own, such as a `Drawer` without `autoFocus`.
  */
 const CONTROL_SELECTOR =
   "a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex='0']";
