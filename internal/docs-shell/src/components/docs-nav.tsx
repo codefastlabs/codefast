@@ -4,6 +4,8 @@ import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
 import { API_PATH, apiPageList } from "#api-loader";
+import { COMMAND_GROUPS, commandList, isCommandPath } from "#command-loader";
+import { COMMANDS_PATH } from "#command-paths";
 import { pageLabel } from "#page-kind";
 
 const LINK_CLASS =
@@ -89,6 +91,23 @@ export function apiNavGroups(): Array<NavGroup> {
 }
 
 /**
+ * The Commands tab's groups: the index, then each group's commands in reference order.
+ */
+export function commandNavGroups(): Array<NavGroup> {
+  const commands = commandList();
+
+  return [
+    { links: [{ title: "All commands", url: COMMANDS_PATH }] },
+    ...COMMAND_GROUPS.map((group) => ({
+      links: commands
+        .filter((command) => command.group === group.id)
+        .map((command) => ({ title: command.name, url: command.url })),
+      title: group.title,
+    })).filter((group) => group.links.length > 0),
+  ];
+}
+
+/**
  * Props for {@link DocsNav}.
  */
 export interface DocsNavProps {
@@ -104,7 +123,11 @@ export interface DocsNavProps {
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();
   const inApi = pathname === API_PATH || pathname.startsWith(`${API_PATH}/`);
-  const groups = inApi ? apiNavGroups() : navGroups(manifest.tree, pathname);
+  const groups = inApi
+    ? apiNavGroups()
+    : isCommandPath(pathname)
+      ? commandNavGroups()
+      : navGroups(manifest.tree, pathname);
 
   if (groups.length === 0) {
     return null;

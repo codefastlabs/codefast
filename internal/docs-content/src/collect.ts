@@ -27,6 +27,11 @@ import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
 export const DEMOS_FOLDER = "demos";
 
 /**
+ * The folder beside the pages that holds captured command runs, which `docs-capture` writes; it holds no pages.
+ */
+export const CAPTURES_FOLDER = "captures";
+
+/**
  * A demo file: a component (`.tsx`) or a module a page shows the code of (`.ts`), never a declaration file.
  */
 const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.tsx?$/;
@@ -126,7 +131,11 @@ function readFolder(
   );
   const folderNames = new Set(
     entries
-      .filter((entry) => entry.isDirectory() && !(folder === docsDir && entry.name === DEMOS_FOLDER))
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          !(folder === docsDir && (entry.name === DEMOS_FOLDER || entry.name === CAPTURES_FOLDER)),
+      )
       .map((entry) => entry.name),
   );
   const metaFile = path.relative(docsDir, path.join(folder, "meta.json"));

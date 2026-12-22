@@ -1,5 +1,6 @@
 import { collectDocs } from "@internal/docs-content/collect";
 
+import { commandPaths } from "#node/commands";
 import { apiPaths, galleryPaths } from "#node/site-sources";
 
 /**
@@ -44,8 +45,8 @@ export interface DocsPrerender {
  * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
  *
  * @remarks
- * - Pages come from the docs folder and the API outline (its API pages, and the gallery's on a site with one), so the
- *   list is complete; crawling and Start's own path
+ * - Pages come from the docs folder, the API outline (its API pages, and the gallery's on a site with one) and the
+ *   command reference, so the list is complete; crawling and Start's own path
  *   discovery are off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
@@ -57,6 +58,7 @@ export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
   const paths = [
     ...pages.map((page) => page.url),
     ...apiPaths(options.docsDir),
+    ...commandPaths(options.docsDir),
     ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
   ];
   const rendered = new Set<string>();

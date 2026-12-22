@@ -13,6 +13,8 @@ import type { CapturedFile, CaptureTarget } from "#capture";
  * The command reference a cli site renders, as `docs-capture` writes it beside the site's pages.
  */
 export interface CommandReference {
+  /** The file the CLI registers its commands in, from the repository root. */
+  readonly source: string;
   readonly commands: ReadonlyArray<CommandDescription & { readonly source: string }>;
 }
 
@@ -63,6 +65,9 @@ export function commandSourcePath(name: string): string {
   return area === "audit" && verb !== undefined ? `src/audit/${verb}/command.ts` : `src/${area}/command.ts`;
 }
 
+// The module `runCli` builds its program from and `describeCommands()` reads.
+const REGISTRY_SOURCE = "src/commands.ts";
+
 function json(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
@@ -97,7 +102,13 @@ export function cliCommands(options: CliReferenceOptions): CaptureTarget {
 
         return { ...command, source };
       });
-      const reference: CommandReference = { commands };
+      const source = path.posix.join(options.packageDir, REGISTRY_SOURCE);
+
+      if (!existsSync(path.join(repoRoot, source))) {
+        throw new Error(`cli-commands: no command registry at ${source}`);
+      }
+
+      const reference: CommandReference = { source, commands };
 
       return [{ content: json(reference), path: file }];
     },

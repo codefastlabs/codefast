@@ -1,4 +1,5 @@
 {
+  "source": "packages/cli/src/commands.ts",
   "commands": [
     {
       "name": "exports:generate",

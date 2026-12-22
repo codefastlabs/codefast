@@ -61,10 +61,20 @@
       "types": "./dist/code-styles.d.ts",
       "import": "./dist/code-styles.js"
     },
+    "./command-loader": {
+      "source": "./src/command-loader.ts",
+      "types": "./dist/command-loader.d.ts",
+      "import": "./dist/command-loader.js"
+    },
     "./command-palette-store": {
       "source": "./src/command-palette-store.ts",
       "types": "./dist/command-palette-store.d.ts",
       "import": "./dist/command-palette-store.js"
+    },
+    "./command-paths": {
+      "source": "./src/command-paths.ts",
+      "types": "./dist/command-paths.d.ts",
+      "import": "./dist/command-paths.js"
     },
     "./component-catalog": {
       "source": "./src/component-catalog.ts",
@@ -110,6 +120,16 @@
       "source": "./src/components/command-palette.tsx",
       "types": "./dist/components/command-palette.d.ts",
       "import": "./dist/components/command-palette.js"
+    },
+    "./components/commands/command-page": {
+      "source": "./src/components/commands/command-page.tsx",
+      "types": "./dist/components/commands/command-page.d.ts",
+      "import": "./dist/components/commands/command-page.js"
+    },
+    "./components/commands/commands-index-page": {
+      "source": "./src/components/commands/commands-index-page.tsx",
+      "types": "./dist/components/commands/commands-index-page.d.ts",
+      "import": "./dist/components/commands/commands-index-page.js"
     },
     "./components/component-gallery": {
       "source": "./src/components/component-gallery.tsx",
@@ -250,6 +270,11 @@
       "source": "./src/home-context.ts",
       "types": "./dist/home-context.d.ts",
       "import": "./dist/home-context.js"
+    },
+    "./node/commands": {
+      "source": "./src/node/commands.ts",
+      "types": "./dist/node/commands.d.ts",
+      "import": "./dist/node/commands.js"
     },
     "./node/package-metadata": {
       "source": "./src/node/package-metadata.ts",

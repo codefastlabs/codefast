@@ -104,6 +104,8 @@ export function FilteredIndex({
     .map((group) => ({ ...group, items: group.items.filter((item) => matches(item, query)) }))
     .filter((group) => group.items.length > 0);
   const count = shown.reduce((total, group) => total + group.items.length, 0);
+  // With no chips on any row, the empty state does not claim the filter reads APIs.
+  const hasChips = groups.some((group) => group.items.some((item) => item.chips.length > 0));
 
   return (
     <div className="not-prose flex flex-col gap-5">
@@ -138,8 +140,11 @@ export function FilteredIndex({
             No {emptyNoun ?? noun[0]} matches “{query}”
           </span>
           <span className="text-sm text-muted-foreground">
-            {explain ?? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`} Search every page, or
-            clear the filter.
+            {explain ??
+              (hasChips
+                ? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`
+                : "The filter reads titles and summaries.")}{" "}
+            Search every page, or clear the filter.
           </span>
           <span className="flex flex-wrap gap-2">
             <Button

@@ -31,6 +31,15 @@ export default defineConfig({
       name: "docs-api-stubs",
       resolveId: (id) => (id.startsWith("virtual:docs-api/") ? `\0${id}` : undefined),
     },
+    // And the shell's own command reference, which a site without one serves empty too.
+    {
+      load: (id) =>
+        id === "\0virtual:docs-shell/commands"
+          ? "export const commandReference = null; export const captures = {};"
+          : undefined,
+      name: "docs-shell-commands-stub",
+      resolveId: (id) => (id === "virtual:docs-shell/commands" ? `\0${id}` : undefined),
+    },
   ],
   // jsdom tests resolve through the client pipeline, so `#` is gated on the
   // `source` condition here (not `ssr.resolve`) to run against `src`, not `dist`.
