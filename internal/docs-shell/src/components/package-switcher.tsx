@@ -50,7 +50,7 @@ export function PackageSwitcher(): JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="text-muted-foreground max-md:min-h-11" size="sm" variant="ghost">
+        <Button className="hit-area text-muted-foreground" size="sm" variant="ghost">
           Packages
           <ChevronDownIcon aria-hidden />
         </Button>

@@ -22,7 +22,7 @@ export type ActionProps = TagProps<"Action">;
  * A large button link: a page on this site, a fragment of this page, or another site with the external arrow.
  */
 export function Action({ href, label, variant = "outline" }: ActionProps): JSX.Element {
-  const className = "max-md:min-h-11";
+  const className = "hit-area";
   const buttonVariant = variant === "primary" ? "default" : "outline";
 
   if (href.startsWith("/")) {

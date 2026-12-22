@@ -117,7 +117,6 @@ export function FilteredIndex({
           <Input
             aria-describedby={countId}
             autoComplete="off"
-            className="max-md:min-h-11"
             id={inputId}
             placeholder={placeholder}
             ref={inputRef}
@@ -144,7 +143,7 @@ export function FilteredIndex({
           </span>
           <span className="flex flex-wrap gap-2">
             <Button
-              className="max-md:min-h-11"
+              className="hit-area"
               size="sm"
               variant="outline"
               onClick={() => {
@@ -157,7 +156,7 @@ export function FilteredIndex({
             </Button>
             <Button
               aria-keyshortcuts={shortcut.keys}
-              className="max-md:min-h-11"
+              className="hit-area"
               size="sm"
               variant="ghost"
               onClick={() => {

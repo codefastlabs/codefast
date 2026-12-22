@@ -104,7 +104,7 @@ function buildFileTree(files: ReadonlyArray<ExampleFile>): FileTreeFolder {
   return root;
 }
 
-const TREE_ITEM_CLASS = "flex min-h-7 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs max-md:min-h-11";
+const TREE_ITEM_CLASS = "flex min-h-7 items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs";
 
 function FileTreeList({
   folder,
@@ -134,7 +134,7 @@ function FileTreeList({
       ))}
       {[...folder.folders].map(([name, child]) => (
         <li key={`${name}/`}>
-          <span className={`${TREE_ITEM_CLASS} text-muted-foreground max-md:min-h-9`}>
+          <span className={`${TREE_ITEM_CLASS} text-muted-foreground`}>
             <FolderIcon aria-hidden className="size-3.5 shrink-0" />
             <span className="truncate">{name}</span>
           </span>

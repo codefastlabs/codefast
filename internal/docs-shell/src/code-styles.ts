@@ -4,11 +4,10 @@
 export const CODE_FRAME_CLASS = "overflow-hidden rounded-xl border border-border bg-muted/50";
 
 /**
- * A code block's header row: the file name or language, or a tab list, and the copy button. It grows below 768px to
- * fit 44px controls.
+ * A code block's header row: the file name or language, or a tab list, and the copy button.
  */
 export const CODE_HEAD_CLASS =
-  "flex min-h-10 items-center justify-between gap-2 border-b border-border py-1 pe-1 text-xs text-muted-foreground max-md:min-h-13";
+  "flex min-h-10 items-center justify-between gap-2 border-b border-border py-1 pe-1 text-xs text-muted-foreground";
 
 /**
  * The one code text style: every `<pre>` of a code block, install command, captured output and signature.

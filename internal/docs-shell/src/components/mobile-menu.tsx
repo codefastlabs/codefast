@@ -1,10 +1,18 @@
 import { appearances, isAppearance, useAppearance } from "@codefast/theme";
 import { Button } from "@codefast/ui/button";
 import { Separator } from "@codefast/ui/separator";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@codefast/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@codefast/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { Link, useLocation } from "@tanstack/react-router";
-import { MenuIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useState } from "react";
 
@@ -16,7 +24,7 @@ import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, PACKAGE_ENTRIES, siteEntry, s
 import { useSite } from "#site-context";
 
 const LINK_CLASS =
-  "flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
+  "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
 
 /**
  * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
@@ -35,15 +43,18 @@ export function MobileMenu(): JSX.Element {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button aria-label="Menu" className="max-md:size-11 lg:hidden" size="icon-sm" variant="ghost">
+        <Button aria-label="Menu" className="hit-area lg:hidden" size="icon-sm" variant="ghost">
           <MenuIcon aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[min(340px,88%)] gap-0 p-0" side="right">
-        <SheetHeader className="h-14 justify-center border-b border-border px-4">
+      <SheetContent className="w-[min(340px,88%)] gap-0 p-0" showCloseButton={false} side="right">
+        <SheetHeader className="h-14 flex-row items-center justify-between border-b border-border ps-4 pe-3">
           <SheetTitle className="text-sm font-medium">
             {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? "Menu")}
           </SheetTitle>
+          <SheetClose aria-label="Close menu" className="hit-area" size="icon" variant="ghost">
+            <XIcon aria-hidden />
+          </SheetClose>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
           <nav aria-label="Main" className="flex flex-col gap-1">
@@ -108,17 +119,17 @@ export function MobileMenu(): JSX.Element {
             }}
           >
             {appearances.map((option) => (
-              <ToggleGroupItem key={option} className="min-h-11 flex-1" value={option}>
+              <ToggleGroupItem key={option} className="hit-area flex-1" value={option}>
                 {APPEARANCE_OPTIONS[option].label}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
           <div className="flex gap-2">
-            <Button asChild className="min-h-11 flex-1" variant="outline">
+            <Button asChild className="hit-area flex-1" variant="outline">
               <a href={GITHUB_REPOSITORY}>GitHub</a>
             </Button>
             <Button
-              className="min-h-11 flex-1"
+              className="hit-area flex-1"
               variant="outline"
               onClick={() => {
                 close();

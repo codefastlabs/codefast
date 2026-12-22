@@ -37,12 +37,12 @@ export function NotFoundPage(): JSX.Element {
             : `The ${site.name} docs have no page here. Search them, or start from the overview.`}
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
-          <Button asChild className="max-md:min-h-11">
+          <Button asChild className="hit-area">
             <Link to="/">{isHub ? "Go to the home page" : "Go to the overview"}</Link>
           </Button>
           <Button
             aria-keyshortcuts={shortcut.keys}
-            className="max-md:min-h-11"
+            className="hit-area"
             variant="outline"
             onClick={() => {
               setCommandPaletteOpen(true);
@@ -64,7 +64,7 @@ export function NotFoundPage(): JSX.Element {
           <ul className="flex flex-wrap justify-center gap-1.5">
             {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (
               <li key={entry.id}>
-                <Button asChild className="rounded-full max-md:min-h-11" size="sm" variant="outline">
+                <Button asChild className="hit-area rounded-full [--hit-area-reach:3px]" size="sm" variant="outline">
                   <a href={siteHref(entry.id)}>
                     {entry.name}
                     {entry.live ? null : <ExternalLinkLabel />}

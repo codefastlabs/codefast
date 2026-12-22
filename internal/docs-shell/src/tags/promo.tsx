@@ -29,7 +29,7 @@ export function Promo({ children, eyebrow, href, label, lang, result, sample, ti
           <div className="flex flex-col gap-3 text-sm text-muted-foreground [&>p:first-child]:text-base">
             {children}
           </div>
-          <Button asChild className="self-start max-md:min-h-11" size="lg" variant="outline">
+          <Button asChild className="hit-area self-start" size="lg" variant="outline">
             <a href={href}>
               {label}
               <ExternalLinkLabel />

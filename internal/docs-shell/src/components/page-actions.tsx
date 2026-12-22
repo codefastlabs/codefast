@@ -69,7 +69,7 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
     <div className="flex items-center">
       <ButtonGroup>
         <Button
-          className="max-md:min-h-11"
+          className="hit-area"
           size="sm"
           variant="outline"
           onClick={() => {
@@ -90,7 +90,7 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button aria-label="More page actions" className="max-md:size-11" size="icon-sm" variant="outline">
+            <Button aria-label="More page actions" className="hit-area" size="icon-sm" variant="outline">
               <ChevronDownIcon aria-hidden />
             </Button>
           </DropdownMenuTrigger>

@@ -25,6 +25,30 @@
   scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }
 
+/*
+ * Below 768px a control keeps its desktop size and takes taps on an invisible layer 44px tall (or its own height, if
+ * taller), centred on it and as wide as it. `::before`, because a tab trigger draws its indicator with `::after`.
+ * Stacked rows take none: their layer would reach the next row. In a row that wraps, `--hit-area-reach` stops the layer
+ * halfway into the gap between rows, so it never covers a control on the next one.
+ */
+@utility hit-area {
+  @variant max-md {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      inset-inline: 0;
+      inset-block: max(calc(-1 * var(--hit-area-reach, 1.375rem)), min(0px, calc(50% - 1.375rem)));
+      content: "";
+    }
+
+    /* A toggle group sits 8px from the next row. */
+    &[data-slot="toggle-group-item"] {
+      --hit-area-reach: 0.25rem;
+    }
+  }
+}
+
 /* -------------------------------------------------------------------------
  * Shiki: highlighted at build time with both themes as CSS variables; the
  * light colors are inline, and `.dark` swaps to the dark set.

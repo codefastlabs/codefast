@@ -232,7 +232,7 @@ export function Download({ file, label, note }: DownloadProps): JSX.Element {
       </span>
       <span className="ms-auto flex items-center gap-4">
         <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">{format}</span>
-        <Button asChild className="max-md:min-h-11" variant="outline">
+        <Button asChild className="hit-area" variant="outline">
           <a aria-label={`Download ${label}`} download="" href={file}>
             <DownloadIcon aria-hidden />
             Download

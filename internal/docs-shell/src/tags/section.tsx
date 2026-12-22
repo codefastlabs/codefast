@@ -61,7 +61,7 @@ const CODE_TAGS: ReadonlyArray<unknown> = [ComponentSource, Example];
 function MoreLink({ href, label }: { readonly href: string; readonly label: string }): JSX.Element {
   return (
     <Link
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4 max-md:min-h-11"
+      className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
       to={href}
     >
       {label}
