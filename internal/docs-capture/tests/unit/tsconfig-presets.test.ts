@@ -83,6 +83,16 @@ describe("parseDiagnostics", () => {
     ]);
   });
 
+  it("reads a line in time that grows with its length", () => {
+    // A line separator inside the line fails the match at its end, which makes a pattern that can backtrack do so.
+    const line = `error TS9: ${"a(9,9): error TS9: a".repeat(20_000)}\u2028!`;
+    const started = performance.now();
+
+    parseDiagnostics(line);
+
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+
   it("skips the indented lines that explain a diagnostic", () => {
     expect(parseDiagnostics("a.ts(1,1): error TS1: One.\n  Because of two.\n")).toEqual([
       { code: "TS1", message: "One." },

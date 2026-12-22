@@ -224,7 +224,7 @@ export const DIAGNOSTICS_SAMPLE_FILE = "sample.json";
  */
 export function parseDiagnostics(output: string): ReadonlyArray<TscDiagnostic> {
   return output.split("\n").flatMap((line) => {
-    const match = /^(?:.+\(\d+,\d+\): )?error (TS\d+): (.+)$/.exec(line.trimEnd());
+    const match = /^(?:[^()]+\(\d+,\d+\): )?error (TS\d+): (.+)$/.exec(line.trimEnd());
 
     return match?.[1] !== undefined && match[2] !== undefined ? [{ code: match[1], message: match[2] }] : [];
   });
