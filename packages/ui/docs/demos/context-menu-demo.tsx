@@ -1,4 +1,3 @@
-// #region usage
 import {
   ContextMenu,
   ContextMenuContent,
@@ -7,11 +6,9 @@ import {
   ContextMenuShortcut,
   ContextMenuTrigger,
 } from "@codefast/ui/context-menu";
-// #endregion
 
 export default function ContextMenuDemo() {
   return (
-    // #region usage
     <ContextMenu>
       <ContextMenuTrigger className="flex h-36 w-72 items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
         Right-click or long-press here
@@ -33,6 +30,5 @@ export default function ContextMenuDemo() {
         <ContextMenuItem variant="destructive">Close tab</ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
-    // #endregion
   );
 }

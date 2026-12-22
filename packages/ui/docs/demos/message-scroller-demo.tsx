@@ -1,4 +1,3 @@
-// #region usage
 import { Bubble, BubbleContent } from "@codefast/ui/bubble";
 import { Message, MessageContent } from "@codefast/ui/message";
 import {
@@ -18,11 +17,9 @@ const MESSAGES = [
   { id: "m5", mine: false, text: "Can you push a fix today?" },
   { id: "m6", mine: true, text: "Already up for review." },
 ] as const;
-// #endregion
 
 export default function MessageScrollerDemo() {
   return (
-    // #region usage
     <MessageScrollerProvider>
       <MessageScroller className="h-44 w-80 rounded-xl border">
         <MessageScrollerViewport aria-label="Conversation with the build team">
@@ -43,6 +40,5 @@ export default function MessageScrollerDemo() {
         <MessageScrollerButton />
       </MessageScroller>
     </MessageScrollerProvider>
-    // #endregion
   );
 }

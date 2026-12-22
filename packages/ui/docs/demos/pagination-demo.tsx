@@ -1,4 +1,3 @@
-// #region usage
 import {
   Pagination,
   PaginationContent,
@@ -8,11 +7,9 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@codefast/ui/pagination";
-// #endregion
 
 export default function PaginationDemo() {
   return (
-    // #region usage
     <Pagination>
       <PaginationContent>
         <PaginationItem>
@@ -37,6 +34,5 @@ export default function PaginationDemo() {
         </PaginationItem>
       </PaginationContent>
     </Pagination>
-    // #endregion
   );
 }

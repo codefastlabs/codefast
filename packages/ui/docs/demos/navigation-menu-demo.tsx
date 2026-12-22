@@ -1,4 +1,3 @@
-// #region usage
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -14,11 +13,9 @@ const GUIDES = [
   { description: "Pick a palette and switch between light and dark.", href: "#theming", title: "Theming" },
   { description: "Mirror the layout for right-to-left languages.", href: "#rtl", title: "Right to left" },
 ] as const;
-// #endregion
 
 export default function NavigationMenuDemo() {
   return (
-    // #region usage
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
@@ -59,6 +56,5 @@ export default function NavigationMenuDemo() {
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
-    // #endregion
   );
 }

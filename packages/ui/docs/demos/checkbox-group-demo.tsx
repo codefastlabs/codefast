@@ -1,4 +1,3 @@
-// #region usage
 import { CheckboxGroup, CheckboxGroupItem } from "@codefast/ui/checkbox-group";
 import { Field, FieldLabel, FieldLegend, FieldSet } from "@codefast/ui/field";
 import { useId } from "react";
@@ -8,15 +7,11 @@ const CHANNELS = [
   { label: "Push notifications", value: "push" },
   { label: "Text messages", value: "sms" },
 ] as const;
-// #endregion
 
 export default function CheckboxGroupDemo() {
-  // #region usage
   const id = useId();
-  // #endregion
 
   return (
-    // #region usage
     <FieldSet>
       <FieldLegend variant="label">Notify me by</FieldLegend>
       <CheckboxGroup defaultValue={["email"]} name="channels">
@@ -28,6 +23,5 @@ export default function CheckboxGroupDemo() {
         ))}
       </CheckboxGroup>
     </FieldSet>
-    // #endregion
   );
 }

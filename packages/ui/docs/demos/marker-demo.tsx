@@ -1,12 +1,9 @@
-// #region usage
 import { Marker, MarkerContent, MarkerIcon } from "@codefast/ui/marker";
 import { Spinner } from "@codefast/ui/spinner";
 import { GitBranchIcon } from "lucide-react";
-// #endregion
 
 export default function MarkerDemo() {
   return (
-    // #region usage
     <div className="flex w-72 flex-col gap-6">
       <Marker>
         <MarkerIcon>
@@ -26,6 +23,5 @@ export default function MarkerDemo() {
         </output>
       </Marker>
     </div>
-    // #endregion
   );
 }

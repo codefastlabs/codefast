@@ -1,10 +1,7 @@
-// #region usage
 import { CheckboxCards, CheckboxCardsItem } from "@codefast/ui/checkbox-cards";
-// #endregion
 
 export default function CheckboxCardsDemo() {
   return (
-    // #region usage
     <CheckboxCards aria-label="Add-ons" className="grid w-80 gap-2" defaultValue={["backups"]}>
       <CheckboxCardsItem value="backups">
         <div className="grid gap-1">
@@ -19,6 +16,5 @@ export default function CheckboxCardsDemo() {
         </div>
       </CheckboxCardsItem>
     </CheckboxCards>
-    // #endregion
   );
 }

@@ -1,4 +1,3 @@
-// #region usage
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -7,11 +6,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@codefast/ui/breadcrumb";
-// #endregion
 
 export default function BreadcrumbDemo() {
   return (
-    // #region usage
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
@@ -27,6 +24,5 @@ export default function BreadcrumbDemo() {
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
-    // #endregion
   );
 }

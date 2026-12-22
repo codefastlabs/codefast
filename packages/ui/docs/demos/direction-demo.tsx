@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { DirectionProvider, useDirection } from "@codefast/ui/direction";
 import {
@@ -10,9 +9,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
-// #endregion
 
-// #region usage
 function CurrentDirection() {
   const direction = useDirection();
 
@@ -22,11 +19,9 @@ function CurrentDirection() {
     </code>
   );
 }
-// #endregion
 
 export default function DirectionDemo() {
   return (
-    // #region usage
     <DirectionProvider dir="rtl">
       <div className="flex flex-col items-start gap-3" dir="rtl" lang="ar">
         <DropdownMenu>
@@ -47,6 +42,5 @@ export default function DirectionDemo() {
         <CurrentDirection />
       </div>
     </DirectionProvider>
-    // #endregion
   );
 }

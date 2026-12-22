@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
@@ -14,15 +13,11 @@ import {
   SheetTrigger,
 } from "@codefast/ui/sheet";
 import { useId } from "react";
-// #endregion
 
 export default function SheetDemo() {
-  // #region usage
   const id = useId();
-  // #endregion
 
   return (
-    // #region usage
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="outline">Edit profile</Button>
@@ -50,6 +45,5 @@ export default function SheetDemo() {
         </SheetFooter>
       </SheetContent>
     </Sheet>
-    // #endregion
   );
 }

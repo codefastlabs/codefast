@@ -1,4 +1,3 @@
-// #region usage
 import {
   Command,
   CommandEmpty,
@@ -10,11 +9,9 @@ import {
   CommandShortcut,
 } from "@codefast/ui/command";
 import { CalculatorIcon, CalendarIcon, CreditCardIcon, SettingsIcon, SmileIcon, UserIcon } from "lucide-react";
-// #endregion
 
 export default function CommandDemo() {
   return (
-    // #region usage
     <Command className="max-w-sm rounded-lg border" label="Command menu">
       <CommandInput placeholder="Type a command or search..." />
       <CommandList className="max-h-48">
@@ -53,6 +50,5 @@ export default function CommandDemo() {
         </CommandGroup>
       </CommandList>
     </Command>
-    // #endregion
   );
 }

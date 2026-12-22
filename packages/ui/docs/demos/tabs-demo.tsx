@@ -1,10 +1,7 @@
-// #region usage
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
-// #endregion
 
 export default function TabsDemo() {
   return (
-    // #region usage
     <Tabs className="w-80" defaultValue="overview">
       <TabsList>
         <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -21,6 +18,5 @@ export default function TabsDemo() {
         Notifications are on for this project.
       </TabsContent>
     </Tabs>
-    // #endregion
   );
 }

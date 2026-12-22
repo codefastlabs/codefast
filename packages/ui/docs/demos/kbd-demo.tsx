@@ -1,10 +1,7 @@
-// #region usage
 import { Kbd, KbdGroup } from "@codefast/ui/kbd";
-// #endregion
 
 export default function KbdDemo() {
   return (
-    // #region usage
     <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
       <p>
         Press{" "}
@@ -23,6 +20,5 @@ export default function KbdDemo() {
         for a new line.
       </p>
     </div>
-    // #endregion
   );
 }

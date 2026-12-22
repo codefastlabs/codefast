@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import {
   Dialog,
@@ -13,15 +12,11 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
 import { useId } from "react";
-// #endregion
 
 export default function DialogDemo() {
-  // #region usage
   const id = useId();
-  // #endregion
 
   return (
-    // #region usage
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline">Edit profile</Button>
@@ -51,6 +46,5 @@ export default function DialogDemo() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    // #endregion
   );
 }

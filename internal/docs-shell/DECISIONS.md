@@ -606,7 +606,8 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 
 ## Each component has a page and a demo
 
-**Status:** Accepted
+**Status:** Accepted; where Usage takes its code is superseded by
+[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders)
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
 because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
@@ -735,3 +736,21 @@ at most twice.
 
 **Consequences.** An accepted board can still have faults to fix; the issue or pull request lists them until they are
 done. A serious fault found late no longer rejects the work, so its fix rests on the proof, not on a reviewer.
+
+## Usage shows the least code that renders
+
+**Status:** Accepted; supersedes where Usage takes its code in
+[Each component has a page and a demo](#each-component-has-a-page-and-a-demo)
+
+**Context.** A component page's Usage was a region of its first demo. That demo is also the gallery thumbnail, so it
+shows several variants with realistic content, and Usage repeated the code its Code tab already held. Where the demo
+kept its data in a constant outside the region, the code a reader copied named something it never declared. The
+"UiComponentPage" board draws Usage as the few parts a component needs.
+
+**Decision.** Usage is the `usage` region of `docs/demos/<slug>-usage.tsx`: the imports and the least code that renders
+the component with an accessible name where it needs one. No page runs the file; type-checking and lint cover it like
+any demo. A component whose first demo is already that short keeps the region in the demo. A region declares everything
+it names, apart from a `children` prop.
+
+**Consequences.** A component with a rich first demo has two files to change when its parts change. A reader copies code
+that stands alone, and the rest of what a component does is left to Features and Examples.

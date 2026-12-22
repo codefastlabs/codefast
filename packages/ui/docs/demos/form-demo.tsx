@@ -1,4 +1,3 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@codefast/ui/form";
 import { Input } from "@codefast/ui/input";
@@ -7,15 +6,11 @@ import { useForm } from "react-hook-form";
 interface ProfileValues {
   username: string;
 }
-// #endregion
 
 export default function FormDemo() {
-  // #region usage
   const form = useForm<ProfileValues>({ defaultValues: { username: "" } });
-  // #endregion
 
   return (
-    // #region usage
     <Form {...form}>
       <form
         className="grid w-72 gap-4"
@@ -46,6 +41,5 @@ export default function FormDemo() {
         </Button>
       </form>
     </Form>
-    // #endregion
   );
 }

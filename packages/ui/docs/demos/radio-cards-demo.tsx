@@ -1,6 +1,4 @@
-// #region usage
 import { RadioCards, RadioCardsItem } from "@codefast/ui/radio-cards";
-// #endregion
 
 const SHIPPING = [
   { description: "4 to 10 business days", title: "Standard", value: "standard" },
@@ -9,7 +7,6 @@ const SHIPPING = [
 
 export default function RadioCardsDemo() {
   return (
-    // #region usage
     <RadioCards aria-label="Shipping" className="grid w-72 gap-2" defaultValue="standard">
       {SHIPPING.map((option) => (
         <RadioCardsItem key={option.value} value={option.value}>
@@ -20,6 +17,5 @@ export default function RadioCardsDemo() {
         </RadioCardsItem>
       ))}
     </RadioCards>
-    // #endregion
   );
 }

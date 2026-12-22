@@ -1,12 +1,9 @@
-// #region usage
 import { Button } from "@codefast/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@codefast/ui/empty";
 import { FolderIcon } from "lucide-react";
-// #endregion
 
 export default function EmptyDemo() {
   return (
-    // #region usage
     <Empty className="w-80 p-0">
       <EmptyHeader>
         <EmptyMedia variant="icon">
@@ -19,6 +16,5 @@ export default function EmptyDemo() {
         <Button size="sm">Create project</Button>
       </EmptyContent>
     </Empty>
-    // #endregion
   );
 }

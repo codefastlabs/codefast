@@ -1,4 +1,3 @@
-// #region usage
 import {
   Sidebar,
   SidebarContent,
@@ -15,11 +14,9 @@ import {
 } from "@codefast/ui/sidebar";
 import { CalendarIcon, FolderIcon, InboxIcon } from "lucide-react";
 import type { CSSProperties } from "react";
-// #endregion
 
 export default function SidebarDemo() {
   return (
-    // #region usage
     <SidebarProvider
       className="h-44 min-h-0 w-80 overflow-hidden rounded-lg border"
       shortcutKey={false}
@@ -58,6 +55,5 @@ export default function SidebarDemo() {
       </Sidebar>
       <SidebarInset className="p-4 text-sm text-muted-foreground">4 unread messages</SidebarInset>
     </SidebarProvider>
-    // #endregion
   );
 }

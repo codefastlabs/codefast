@@ -1,11 +1,8 @@
-// #region usage
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
-// #endregion
 
 export default function ToggleGroupDemo() {
   return (
-    // #region usage
     <ToggleGroup aria-label="Text style" type="multiple" variant="outline">
       <ToggleGroupItem aria-label="Bold" value="bold">
         <BoldIcon />
@@ -17,6 +14,5 @@ export default function ToggleGroupDemo() {
         <UnderlineIcon />
       </ToggleGroupItem>
     </ToggleGroup>
-    // #endregion
   );
 }

@@ -1,4 +1,3 @@
-// #region usage
 import {
   Select,
   SelectContent,
@@ -9,11 +8,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@codefast/ui/select";
-// #endregion
 
 export default function SelectDemo() {
   return (
-    // #region usage
     <Select>
       <SelectTrigger aria-label="Fruit">
         <SelectValue placeholder="Select a fruit" />
@@ -36,6 +33,5 @@ export default function SelectDemo() {
         </SelectGroup>
       </SelectContent>
     </Select>
-    // #endregion
   );
 }

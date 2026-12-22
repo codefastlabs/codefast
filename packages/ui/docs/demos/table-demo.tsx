@@ -1,4 +1,3 @@
-// #region usage
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@codefast/ui/table";
 
 const INVOICES = [
@@ -6,11 +5,9 @@ const INVOICES = [
   { amount: "$150.00", id: "INV-002", status: "Pending" },
   { amount: "$350.00", id: "INV-003", status: "Unpaid" },
 ] as const;
-// #endregion
 
 export default function TableDemo() {
   return (
-    // #region usage
     <Table className="w-80">
       <TableCaption>Invoices from the last 30 days.</TableCaption>
       <TableHeader>
@@ -30,6 +27,5 @@ export default function TableDemo() {
         ))}
       </TableBody>
     </Table>
-    // #endregion
   );
 }
