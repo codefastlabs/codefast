@@ -62,8 +62,9 @@ describe("mergeLiveIndexes", () => {
       "https://di-testing.codefastlabs.com",
       "https://tracking.codefastlabs.com",
       "https://cli.codefastlabs.com",
+      "https://typescript-config.codefastlabs.com",
     ]);
-    expect(sites).toEqual(["tv", "theme", "di", "di-testing", "tracking", "cli"]);
+    expect(sites).toEqual(["tv", "theme", "di", "di-testing", "tracking", "cli", "typescript-config"]);
     expect(merged).toEqual([
       "https://tv.codefastlabs.com/pagefind/",
       "https://theme.codefastlabs.com/pagefind/",
@@ -71,6 +72,7 @@ describe("mergeLiveIndexes", () => {
       "https://di-testing.codefastlabs.com/pagefind/",
       "https://tracking.codefastlabs.com/pagefind/",
       "https://cli.codefastlabs.com/pagefind/",
+      "https://typescript-config.codefastlabs.com/pagefind/",
     ]);
   });
 
@@ -90,6 +92,7 @@ describe("mergeLiveIndexes", () => {
       "di-testing",
       "tracking",
       "cli",
+      "typescript-config",
     ]);
     expect(calls).toEqual([
       ["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/"],
@@ -99,6 +102,7 @@ describe("mergeLiveIndexes", () => {
       ["https://di-testing.codefastlabs.com/pagefind/", "https://di-testing.codefastlabs.com/"],
       ["https://tracking.codefastlabs.com/pagefind/", "https://tracking.codefastlabs.com/"],
       ["https://cli.codefastlabs.com/pagefind/", "https://cli.codefastlabs.com/"],
+      ["https://typescript-config.codefastlabs.com/pagefind/", "https://typescript-config.codefastlabs.com/"],
     ]);
   });
 
@@ -113,6 +117,7 @@ describe("mergeLiveIndexes", () => {
       "di-testing",
       "tracking",
       "cli",
+      "typescript-config",
     ]);
   });
 });

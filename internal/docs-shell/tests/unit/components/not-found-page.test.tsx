@@ -41,23 +41,17 @@ describe("NotFoundPage", () => {
     );
   });
 
-  it("links every other package by short name, marking those without a live site as another site", () => {
+  it("links every other package's site by short name", () => {
     const others = screen.getByRole("navigation", { name: "Looking for another package?" });
 
     expect(
       within(others)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(
-      PACKAGE_ENTRIES.filter((entry) => entry.id !== "ui").map((entry) =>
-        entry.live ? entry.name : `${entry.name}(opens another site)`,
-      ),
+    ).toEqual(PACKAGE_ENTRIES.filter((entry) => entry.id !== "ui").map((entry) => entry.name));
+    expect(within(others).getByRole("link", { name: "typescript-config" }).getAttribute("href")).toBe(
+      "https://typescript-config.codefastlabs.com",
     );
-    expect(
-      within(others)
-        .getByRole("link", { name: /^typescript-config\b/ })
-        .getAttribute("href"),
-    ).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/typescript-config");
     expect(within(others).getByRole("link", { name: "di" }).getAttribute("href")).toBe("https://di.codefastlabs.com");
   });
 });
