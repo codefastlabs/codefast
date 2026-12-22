@@ -6,7 +6,7 @@ export function InputOTPControlled() {
 
   return (
     <div className="space-y-2">
-      <InputOTP maxLength={6} value={value} onChange={(value) => setValue(value)}>
+      <InputOTP aria-label="One-time password" maxLength={6} value={value} onChange={(value) => setValue(value)}>
         <InputOTPGroup>
           <InputOTPSlot index={0} />
           <InputOTPSlot index={1} />

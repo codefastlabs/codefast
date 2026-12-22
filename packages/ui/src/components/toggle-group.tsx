@@ -63,7 +63,7 @@ function ToggleGroup({
   __scopeToggleGroup,
   children,
   className,
-  orientation = "horizontal",
+  orientation,
   size,
   spacing = 2,
   variant,
@@ -85,7 +85,7 @@ function ToggleGroup({
     <ToggleGroupProvider
       checkedValue={props.type === "single" && singleValue !== "" ? singleValue : undefined}
       pendingKeyboardMovesRef={pendingKeyboardMovesRef}
-      orientation={orientation}
+      orientation={orientation ?? "horizontal"}
       scope={__scopeToggleGroup}
       size={size}
       spacing={spacing}
@@ -96,12 +96,15 @@ function ToggleGroup({
           "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[spacing=0]:data-[variant=outline]:shadow-xs data-vertical:flex-col data-vertical:items-stretch",
           className,
         )}
-        data-orientation={orientation}
+        aria-orientation={orientation}
+        data-orientation={orientation ?? "horizontal"}
         data-size={size}
         data-slot="toggle-group"
         data-spacing={spacing}
         data-variant={variant}
         style={{ "--gap": spacing } as CSSProperties}
+        // Only an orientation the caller sets limits the arrow keys to one axis; Radix moves on every arrow without one.
+        {...(orientation === undefined ? {} : { orientation })}
         {...toggleGroupScope}
         {...rootProps}
         // Owned: a single group is a radio group, so a key that moves focus also checks the item it lands on. The

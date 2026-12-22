@@ -24,21 +24,26 @@ function RadioCards(props: RadioCardsProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type RadioCardsItemProps = ComponentProps<typeof RadioGroupPrimitive.Item>;
+interface RadioCardsItemProps extends ComponentProps<typeof RadioGroupPrimitive.Item> {
+  radioClassName?: string | undefined;
+}
 
 /**
  * @since 0.3.16-canary.0
  */
-function RadioCardsItem({ children, className, ...props }: RadioCardsItemProps): JSX.Element {
+function RadioCardsItem({ children, className, radioClassName, ...props }: RadioCardsItemProps): JSX.Element {
   return (
     <Label
-      className="flex items-start gap-2.5 rounded-lg border border-input p-2.5 transition has-focus-visible:border-ring has-disabled:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10"
+      className={cn(
+        "flex items-start gap-2.5 rounded-lg border border-input p-2.5 transition has-focus-visible:border-ring has-disabled:opacity-50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5 dark:has-data-checked:border-primary/20 dark:has-data-checked:bg-primary/10",
+        className,
+      )}
       data-slot="radio-card"
     >
       <RadioGroupPrimitive.Item
         className={cn(
           "peer relative mt-0.5 flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
-          className,
+          radioClassName,
         )}
         data-slot="radio-card-item"
         {...props}

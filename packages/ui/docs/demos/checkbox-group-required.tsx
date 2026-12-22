@@ -27,7 +27,7 @@ export default function CheckboxGroupRequired() {
       >
         {DAYS.map((day) => (
           <Field key={day.value} className="w-auto" orientation="horizontal">
-            <CheckboxGroupItem aria-label={day.label} id={`${id}-${day.value}`} value={day.value} />
+            <CheckboxGroupItem id={`${id}-${day.value}`} value={day.value} />
             <FieldLabel htmlFor={`${id}-${day.value}`}>{day.label}</FieldLabel>
           </Field>
         ))}

@@ -1,0 +1,62 @@
+import { render, screen } from "@testing-library/react";
+
+import { Slider } from "#components/slider";
+
+describe("slider", () => {
+  // Radix measures each thumb with it, and jsdom has none.
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        disconnect(): void {}
+        observe(): void {}
+        unobserve(): void {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test("gives a single thumb the name and description passed to it", () => {
+    render(
+      <>
+        <p id="volume-hint">In percent</p>
+        <Slider aria-describedby="volume-hint" aria-label="Volume" defaultValue={[50]} />
+      </>,
+    );
+
+    const thumb = screen.getByRole("slider", { name: "Volume" });
+
+    expect(thumb).toHaveAccessibleDescription("In percent");
+    expect(document.querySelector('[data-slot="slider"]')).not.toHaveAttribute("aria-label");
+  });
+
+  test("names a single thumb from an element", () => {
+    render(
+      <>
+        <span id="volume">Volume</span>
+        <Slider aria-labelledby="volume" value={[50]} />
+      </>,
+    );
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeInTheDocument();
+  });
+
+  test("groups several thumbs under the name and leaves each its own", () => {
+    render(<Slider aria-label="Price" defaultValue={[20, 80]} />);
+
+    expect(screen.getByRole("group", { name: "Price" })).toBeInTheDocument();
+    expect(screen.getAllByRole("slider").map((thumb) => thumb.getAttribute("aria-label"))).toStrictEqual([
+      "Minimum",
+      "Maximum",
+    ]);
+  });
+
+  test("draws one thumb, at the minimum, when given no value", () => {
+    render(<Slider aria-label="Volume" min={10} />);
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveAttribute("aria-valuenow", "10");
+  });
+});

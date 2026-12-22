@@ -8,6 +8,9 @@ import { Button } from "#components/button";
 import { cn } from "#lib/utils";
 import { buttonVariants } from "#variants/button";
 
+/** Holds DayPicker's own default, since the runtime's locale can differ between the server and the browser. */
+const DEFAULT_LOCALE_CODE = "en-US";
+
 // ── Component: Calendar ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -121,7 +124,7 @@ function Calendar({
         ...components,
       }}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString(locale?.code, { month: "short" }),
+        formatMonthDropdown: (date) => date.toLocaleString(locale?.code ?? DEFAULT_LOCALE_CODE, { month: "short" }),
         ...formatters,
       }}
       locale={locale}
@@ -192,7 +195,7 @@ function CalendarDayButton({ className, day, locale, modifiers, ...props }: Cale
         defaultClassNames.day,
         className,
       )}
-      data-day={day.date.toLocaleDateString(locale?.code)}
+      data-day={day.date.toLocaleDateString(locale?.code ?? DEFAULT_LOCALE_CODE)}
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       data-range-start={modifiers.range_start}

@@ -29,7 +29,7 @@ You write every part. `Form` is react-hook-form's `FormProvider`, so the `form` 
 - `FormItem` gives its parts one generated id, so the label, control, description and message find each other without
   ids of your own.
 - `FormControl` passes the control an `id`, `aria-invalid` while the field has an error, and an `aria-describedby` that
-  names the description and, with an error, the message.
+  names the description and the message, whichever are shown.
 - `FormLabel` points its `htmlFor` at the control and turns the destructive colour while the field has an error.
 - `FormMessage` shows the field's error message, or its own children when there is no error, and renders nothing when it
   has neither.
@@ -54,9 +54,9 @@ the props of the element they render: [Form in the API tab](/api/form).
 - The label is tied to the control through `htmlFor`, and the description and the error through `aria-describedby`, so a
   screen reader reads them when the control takes focus.
 - `aria-invalid` on the control reports the error state.
-- `FormMessage` is not a live region, so a new error is read when the control takes focus, not when it appears. Move
-  focus to the first invalid field on submit; react-hook-form's `shouldFocusError`, on by default, does this for a
-  control that receives the field's `ref`.
+- An error in `FormMessage` has `role="alert"`, so it is read when it appears; helper text does not. Still move focus to
+  the first invalid field on submit; react-hook-form's `shouldFocusError`, on by default, does this for a control that
+  receives the field's `ref`.
 
 ## Related
 

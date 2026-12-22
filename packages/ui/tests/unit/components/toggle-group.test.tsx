@@ -254,4 +254,38 @@ describe("toggle-group", () => {
     expect(onFocus).toHaveBeenCalled();
     expect(screen.getByRole("radio", { name: "Interface" })).toHaveAttribute("aria-checked", "true");
   });
+
+  describe("orientation", () => {
+    test("one the caller sets is announced and limits the arrow keys to its axis", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <ToggleGroup aria-label="Align" orientation="vertical" type="multiple">
+          <ToggleGroupItem value="top">Top</ToggleGroupItem>
+          <ToggleGroupItem value="bottom">Bottom</ToggleGroupItem>
+        </ToggleGroup>,
+      );
+
+      expect(screen.getByRole("toolbar", { name: "Align" })).toHaveAttribute("aria-orientation", "vertical");
+
+      await user.tab();
+      await user.keyboard("{ArrowRight}");
+      expect(screen.getByRole("button", { name: "Top" })).toHaveFocus();
+
+      await user.keyboard("{ArrowDown}");
+      expect(screen.getByRole("button", { name: "Bottom" })).toHaveFocus();
+    });
+
+    test("none set keeps every arrow moving focus", async () => {
+      const user = userEvent.setup();
+
+      render(<SingleFilter />);
+      await user.click(screen.getByRole("button", { name: "Before" }));
+      await user.tab();
+      await user.keyboard("{ArrowDown}");
+
+      expect(screen.getByRole("radiogroup")).not.toHaveAttribute("aria-orientation");
+      expect(screen.getByRole("radio", { name: "Interface" })).toHaveFocus();
+    });
+  });
 });

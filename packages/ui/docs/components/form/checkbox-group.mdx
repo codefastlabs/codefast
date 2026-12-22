@@ -59,8 +59,8 @@ props to the Radix checkbox: [Checkbox group in the API tab](/api/checkbox-group
 | Space       | Checks or unchecks the focused item.                           |
 
 - The group has the `group` role and each item the `checkbox` role.
-- An item's accessible name defaults to its `value`, through `aria-label`, and an `aria-label` wins over a `label`
-  element. Pass `aria-label` with the visible text, as the demos do.
+- An item takes its name from the `label` that points at its `id`, as in the demos, or from an `aria-label`. Without
+  either it has no name.
 - Under `dir="rtl"`, Left and Right swap.
 
 ## Related

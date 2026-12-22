@@ -22,7 +22,7 @@ export default function CheckboxGroupDemo() {
       <CheckboxGroup defaultValue={["email"]} name="channels">
         {CHANNELS.map((channel) => (
           <Field key={channel.value} orientation="horizontal">
-            <CheckboxGroupItem aria-label={channel.label} id={`${id}-${channel.value}`} value={channel.value} />
+            <CheckboxGroupItem id={`${id}-${channel.value}`} value={channel.value} />
             <FieldLabel htmlFor={`${id}-${channel.value}`}>{channel.label}</FieldLabel>
           </Field>
         ))}
