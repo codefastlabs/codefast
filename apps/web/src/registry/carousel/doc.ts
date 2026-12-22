@@ -75,7 +75,7 @@ export const carouselDoc: ComponentDoc = {
   ],
   features: [
     "Built on Embla; setApi exposes the live Embla instance to read the current index or call scrollTo() imperatively.",
-    "Arrow-key navigation follows reading direction — in RTL, Left advances instead of Right.",
+    "Arrow-key navigation follows reading direction — in RTL, Left advances instead of Right. A vertical carousel takes Up and Down instead.",
     "CarouselPrevious/CarouselNext disable themselves automatically at the ends of an unlooped carousel.",
   ],
   api: [

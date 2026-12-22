@@ -57,7 +57,7 @@ function EmptyMedia({ className, variant = "default", ...props }: EmptyMediaProp
   return (
     <div
       className={emptyMediaVariants({ className, variant })}
-      data-slot="empty-icon"
+      data-slot="empty-media"
       data-variant={variant}
       {...props}
     />

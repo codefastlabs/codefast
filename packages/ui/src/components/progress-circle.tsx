@@ -14,6 +14,16 @@ import { progressCircleVariants } from "#variants/progress-circle";
 interface ProgressCircleProps
   extends Omit<ComponentProps<typeof ProgressCirclePrimitive.Provider>, "children" | "size">, ProgressCircleVariants {
   /**
+   * Names the progressbar, "Progress" by default
+   */
+  "aria-label"?: string | undefined;
+
+  /**
+   * Names the progressbar by the id of an element
+   */
+  "aria-labelledby"?: string | undefined;
+
+  /**
    * Enables animation effect when value changes
    */
   animated?: boolean;
@@ -81,6 +91,8 @@ interface ProgressCircleProps
  * @since 0.3.16-canary.0
  */
 function ProgressCircle({
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   animated = true,
   animationDuration = 1000,
   className,
@@ -95,7 +107,8 @@ function ProgressCircle({
   variant = "default",
   ...props
 }: ProgressCircleProps): JSX.Element {
-  const displayValue = useAnimatedValue(value, animationDuration, animated);
+  const percentage = getPercentage(value ?? 0, props.min ?? 0, props.max ?? 100);
+  const displayValue = useAnimatedValue(renderLabel ? value : percentage, animationDuration, animated);
 
   const actualSize = useMemo(() => sizeInPixels ?? getActualSize(size), [sizeInPixels, size]);
 
@@ -113,18 +126,23 @@ function ProgressCircle({
       return renderLabel({ value: displayValue });
     }
 
-    return `${displayValue.toString()}%`;
-  }, [renderLabel, displayValue]);
+    // With `formatValue`, the primitive prints the same text it announces.
+    return props.formatValue ? undefined : `${displayValue.toString()}%`;
+  }, [renderLabel, displayValue, props.formatValue]);
 
   return (
     <ProgressCirclePrimitive.Provider size={actualSize} strokeWidth={actualThickness} value={value} {...props}>
       <ProgressCirclePrimitive.Root className={slots.root({ className: [className, classNames?.root] })}>
-        <ProgressCirclePrimitive.SVG className={slots.svg({ className: classNames?.svg })}>
+        <ProgressCirclePrimitive.SVG
+          aria-labelledby={ariaLabelledby}
+          className={slots.svg({ className: classNames?.svg })}
+          {...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel })}
+        >
           <ProgressCirclePrimitive.Track className={slots.track({ className: classNames?.track })} />
           <ProgressCirclePrimitive.Indicator
             className={slots.indicator({ className: classNames?.indicator })}
             style={{
-              transitionDuration: `${animationDuration.toString()}ms`,
+              transitionDuration: `${(animated ? animationDuration : 0).toString()}ms`,
               transitionProperty: "stroke-dashoffset",
             }}
           />
@@ -156,6 +174,16 @@ const getActualSize = (size?: ProgressCircleVariants["size"]): number => {
   };
 
   return size ? sizeMap[size] : 48;
+};
+
+/**
+ * Converts a value to its share of the range, clamped, with a reversed range swapped as the primitive does
+ */
+const getPercentage = (value: number, min: number, max: number): number => {
+  const lower = Math.min(min, max);
+  const range = Math.max(min, max) - lower;
+
+  return range > 0 ? Math.min(100, Math.max(0, ((value - lower) / range) * 100)) : 0;
 };
 
 /**

@@ -66,12 +66,13 @@ function Carousel({
 }: ScopedProps<CarouselProps>): JSX.Element {
   const direction = useDirection();
 
+  const resolvedOrientation = orientation ?? (opts?.axis === "y" ? "vertical" : "horizontal");
   const [carouselRef, api] = useEmblaCarousel(
     {
       // Mirror Embla's drag/snap physics under RTL; explicit opts.direction wins.
       direction,
       ...opts,
-      axis: orientation === "vertical" ? "y" : "x",
+      axis: resolvedOrientation === "vertical" ? "y" : "x",
     },
     plugins,
   );
@@ -115,9 +116,11 @@ function Carousel({
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      // Arrow keys follow reading direction: in RTL the left key advances.
-      const previousKey = direction === "rtl" ? "ArrowRight" : "ArrowLeft";
-      const nextKey = direction === "rtl" ? "ArrowLeft" : "ArrowRight";
+      const isVertical = resolvedOrientation === "vertical";
+      // Horizontal arrow keys follow reading direction: in RTL the left key advances.
+      const [startKey, endKey] = direction === "rtl" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+      const previousKey = isVertical ? "ArrowUp" : startKey;
+      const nextKey = isVertical ? "ArrowDown" : endKey;
 
       if (event.key === previousKey) {
         event.preventDefault();
@@ -127,7 +130,7 @@ function Carousel({
         scrollNext();
       }
     },
-    [direction, scrollPrevious, scrollNext],
+    [direction, resolvedOrientation, scrollPrevious, scrollNext],
   );
 
   useEffect(() => {
@@ -145,7 +148,7 @@ function Carousel({
       canScrollPrev={canScrollPrevious}
       carouselRef={carouselRef}
       opts={opts}
-      orientation={orientation ?? (opts?.axis === "y" ? "vertical" : "horizontal")}
+      orientation={resolvedOrientation}
       scope={__scopeCarousel}
       scrollNext={scrollNext}
       scrollPrev={scrollPrevious}
