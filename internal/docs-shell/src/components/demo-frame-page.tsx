@@ -1,13 +1,37 @@
-import type { JSX } from "react";
-import { Suspense, use, useEffect, useEffectEvent, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import type { JSX, RefObject } from "react";
+import {
+  Suspense,
+  use,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { demoFrameName } from "#demo-frame";
 import { demoModule } from "#page-loader";
 
 /**
- * How long a demo's overlays have to open and place themselves before the frame lets anything take focus.
+ * How long a demo's overlays have to open and place themselves before the frame lets the demo move the focus.
  */
 const SETTLE_MS = 500;
+
+/**
+ * How long a frame's width has to stay the same before its demo starts again at the new one.
+ */
+const RESIZE_MS = 150;
+
+/**
+ * An open list of options or commands: it ignores Tab, so the frame lets Tab leave it.
+ */
+const LIST_SELECTOR = "[role=listbox], [role=menu]";
+
+/**
+ * An open overlay, whatever it holds.
+ */
+const OVERLAY_SELECTOR = `[role=alertdialog], [role=dialog], ${LIST_SELECTOR}`;
 
 function stopPropagation(event: Event): void {
   event.stopPropagation();
@@ -15,23 +39,41 @@ function stopPropagation(event: Event): void {
 
 function doNothing(): void {}
 
+interface HoldStillProps {
+  /** Takes the element the demo first tried to focus, which is where its overlay wants the keyboard to start. */
+  readonly onFirstFocus: (element: HTMLElement) => void;
+}
+
 /**
  * Keeps an overlay that opens with its demo from moving the page around the frame, for as long as this is mounted.
  *
  * @remarks
- * - An overlay focuses its content as it opens, and focus inside a frame leaves the page. Focusing an element in an
- *   inert body does nothing.
- * - `scrollIntoView` also scrolls the page a same-origin frame is in, so a method that does nothing shadows it.
+ * - An overlay focuses its content as it opens, and focus inside a frame leaves the page. `focus` only notes the first
+ *   element asked for, so {@link useKeyboardEntry} can go there once a visitor tabs into the frame.
+ * - `scrollIntoView` also scrolls the page a same-origin frame is in, so it does nothing.
  * - It renders before the demo, so its layout effect runs before any of the demo's.
  */
-function HoldStill(): null {
+function HoldStill({ onFirstFocus }: HoldStillProps): null {
+  const noteFirstFocus = useEffectEvent(onFirstFocus);
+
   useLayoutEffect(() => {
+    const nativeFocus = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "focus");
+    let isNoted = false;
+
     HTMLElement.prototype.scrollIntoView = doNothing;
-    document.body.inert = true;
+    HTMLElement.prototype.focus = function focus(this: HTMLElement) {
+      if (!isNoted && this !== document.body) {
+        isNoted = true;
+        noteFirstFocus(this);
+      }
+    };
 
     return () => {
       Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
-      document.body.inert = false;
+
+      if (nativeFocus) {
+        Object.defineProperty(HTMLElement.prototype, "focus", nativeFocus);
+      }
     };
   }, []);
 
@@ -55,6 +97,94 @@ function passScrollToPage(): () => void {
   };
 }
 
+/**
+ * Lets a visitor tab into a frame's open overlay and out again.
+ *
+ * @remarks
+ * - **In.** The demo has not taken the focus, so Tab would land on the trigger the overlay covers. It goes to the
+ *   element the overlay asked for instead.
+ * - **Out.** A menu or a listbox cancels Tab, which would hold a visitor who only passes by. The frame takes the key
+ *   first and is inert while the browser looks for the next stop, so that stop is in the page.
+ * - **Away.** A menu or a listbox closes when its window loses the focus, and then takes the focus back to its trigger.
+ *   The frame's window does not tell it.
+ */
+function useKeyboardEntry(firstFocus: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const enterOverlay = (event: FocusEvent): void => {
+      const { relatedTarget, target } = event;
+      const wanted = firstFocus.current;
+
+      if (relatedTarget !== null || !(target instanceof HTMLElement) || !wanted?.isConnected) {
+        return;
+      }
+
+      if (target.matches(":focus-visible") && wanted.closest(OVERLAY_SELECTOR)?.contains(target) === false) {
+        wanted.focus({ preventScroll: true });
+      }
+    };
+    const leaveList = (event: KeyboardEvent): void => {
+      if (event.key === "Tab" && event.target instanceof Element && event.target.closest(LIST_SELECTOR)) {
+        event.stopPropagation();
+        document.body.inert = true;
+        setTimeout(() => {
+          document.body.inert = false;
+        });
+      }
+    };
+    const keepBlur = (event: Event): void => {
+      // An element's own `blur` passes through here on its way down, and the demo needs it.
+      if (!(event.target instanceof Node)) {
+        event.stopImmediatePropagation();
+      }
+    };
+
+    document.addEventListener("focusin", enterOverlay);
+    window.addEventListener("keydown", leaveList, { capture: true });
+    window.addEventListener("blur", keepBlur, { capture: true });
+
+    return () => {
+      document.removeEventListener("focusin", enterOverlay);
+      window.removeEventListener("keydown", leaveList, { capture: true });
+      window.removeEventListener("blur", keepBlur, { capture: true });
+    };
+  }, [firstFocus]);
+}
+
+/**
+ * How many times the frame has changed width, for a demo that starts again each time.
+ *
+ * @remarks
+ * An open `Select` closes when its window resizes and takes the focus back to its trigger, out of the page. The window
+ * takes the event first, and the demo opens again at the new width.
+ */
+function useWidthChanges(): number {
+  const [changes, setChanges] = useState(0);
+
+  useEffect(() => {
+    let width = window.innerWidth;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const restart = (event: Event): void => {
+      event.stopImmediatePropagation();
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (window.innerWidth !== width) {
+          width = window.innerWidth;
+          setChanges((count) => count + 1);
+        }
+      }, RESIZE_MS);
+    };
+
+    window.addEventListener("resize", restart, { capture: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("resize", restart, { capture: true });
+    };
+  }, []);
+
+  return changes;
+}
+
 interface FramedDemoProps {
   readonly name: string;
   readonly onSettle: () => void;
@@ -62,7 +192,6 @@ interface FramedDemoProps {
 
 function FramedDemo({ name, onSettle }: FramedDemoProps): JSX.Element {
   const { default: Component } = use(demoModule(name));
-
   const settle = useEffectEvent(onSettle);
 
   useEffect(() => {
@@ -100,19 +229,30 @@ function serverFrameName(): undefined {
  */
 export function DemoFramePage(): JSX.Element {
   const name = useSyncExternalStore(subscribeToNothing, frameName, serverFrameName);
-  const [isSettled, setIsSettled] = useState(false);
+  const run = useWidthChanges();
+  const [settledRun, setSettledRun] = useState<number>();
+  const firstFocus = useRef<HTMLElement>(null);
 
   useEffect(passScrollToPage, []);
+  useKeyboardEntry(firstFocus);
 
   return (
     <main className="flex justify-center px-6 py-10">
-      {isSettled ? null : <HoldStill />}
+      {settledRun === run ? null : (
+        <HoldStill
+          key={run}
+          onFirstFocus={(element) => {
+            firstFocus.current = element;
+          }}
+        />
+      )}
       {name === undefined ? null : (
         <Suspense>
           <FramedDemo
+            key={run}
             name={name}
             onSettle={() => {
-              setIsSettled(true);
+              setSettledRun(run);
             }}
           />
         </Suspense>

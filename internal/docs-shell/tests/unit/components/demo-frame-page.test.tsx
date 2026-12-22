@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { JSX } from "react";
 import { useLayoutEffect, useRef } from "react";
 
@@ -12,12 +12,18 @@ function OpenDemo(): JSX.Element {
 
   useLayoutEffect(() => {
     button.current?.scrollIntoView();
+    button.current?.focus();
   }, []);
 
   return (
-    <button ref={button} type="button">
-      Open demo
-    </button>
+    <>
+      <button type="button">Trigger</button>
+      <div role="menu">
+        <button ref={button} type="button">
+          Open demo
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -35,6 +41,12 @@ async function renderFrame(search: string): Promise<void> {
   });
 }
 
+function settle(): void {
+  act(() => {
+    vi.runAllTimers();
+  });
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   Element.prototype.scrollIntoView = scrollIntoView;
@@ -48,17 +60,52 @@ afterEach(() => {
 });
 
 describe("DemoFramePage", () => {
-  it("runs the demo its query names, inert until its overlays have settled", async () => {
+  it("runs the demo its query names, and does not let it take the focus", async () => {
     await renderFrame("?name=open-demo");
 
     expect(screen.getByText("Open demo")).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("sends a visitor who tabs in to the element the overlay asked for", async () => {
+    await renderFrame("?name=open-demo");
+    settle();
+    screen.getByText("Trigger").focus();
+
+    expect(document.activeElement).toBe(screen.getByText("Open demo"));
+  });
+
+  it("lets Tab leave an open menu, which would cancel it", async () => {
+    const cancel = vi.fn<() => void>();
+
+    await renderFrame("?name=open-demo");
+    settle();
+    document.addEventListener("keydown", cancel);
+    fireEvent.keyDown(screen.getByText("Open demo"), { key: "Tab" });
+
+    expect(cancel).not.toHaveBeenCalled();
     expect(document.body.inert).toBe(true);
 
-    act(() => {
-      vi.runAllTimers();
-    });
+    settle();
+    fireEvent.keyDown(screen.getByText("Open demo"), { key: "ArrowDown" });
+    document.removeEventListener("keydown", cancel);
 
     expect(document.body.inert).toBe(false);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it("does not tell the demo that the frame lost the focus or changed size", async () => {
+    const close = vi.fn<() => void>();
+
+    await renderFrame("?name=open-demo");
+    window.addEventListener("blur", close);
+    window.addEventListener("resize", close);
+    window.dispatchEvent(new Event("blur"));
+    window.dispatchEvent(new Event("resize"));
+    window.removeEventListener("blur", close);
+    window.removeEventListener("resize", close);
+
+    expect(close).not.toHaveBeenCalled();
   });
 
   it("does not let a demo scroll the page around the frame as it opens, and lets it scroll afterwards", async () => {
@@ -66,9 +113,7 @@ describe("DemoFramePage", () => {
 
     expect(scrollIntoView).not.toHaveBeenCalled();
 
-    act(() => {
-      vi.runAllTimers();
-    });
+    settle();
     screen.getByText("Open demo").scrollIntoView();
 
     expect(scrollIntoView).toHaveBeenCalledOnce();

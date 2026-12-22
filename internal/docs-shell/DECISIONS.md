@@ -769,8 +769,13 @@ overlay with `defaultOpen` or its counterpart. Every frame shows one page of the
 the demo's name from its query and has the site's styles and appearance but no chrome. The page is prerendered once and
 empty, so a demo renders only in the browser and never shows a state it has only before hydration.
 
-- **Focus and scroll.** The frame's body is inert, and `scrollIntoView` does nothing, until the overlays have settled.
-  After that the demo works like any other.
+- **Opening.** `focus` and `scrollIntoView` do nothing until the overlays have settled, so the page keeps its focus and
+  its place.
+- **Keyboard.** A visitor who tabs into the frame lands where the overlay would have put the focus. Tab leaves an open
+  menu or listbox, which on its own would cancel the key, and moves on to the page. A dialog keeps Tab until Escape
+  closes it, as it does anywhere.
+- **Blur and resize.** The frame's window does not pass these on, since a list closes on them and takes the focus back.
+  At a new width the demo starts again, open.
 - **Wheel and touch.** The frame's window stops these events before a modal overlay's scroll lock cancels them, so the
   page scrolls while the pointer is over the frame.
 - **Listing.** The page is `noindex` and absent from the sitemap and the search index.
