@@ -90,3 +90,21 @@ root and a clock that never moves, writing the exit code and everything printed 
 
 **Consequences.** A capture needs no build and writes nothing to disk. A command that reaches past the CLI's filesystem
 (git, the type checker) reports what it finds in memory, which the capture shows as it is.
+
+## The preset reference is read from the JSON and from tsc
+
+**Status:** Accepted
+
+**Context.** The typescript-config site lists what each preset sets and shows which code type-checks under it. A list
+kept by hand drifts from the preset files, and a diagnostic written from memory drifts from the compiler. `tsc` reports
+some diagnostics, such as a missing global type, with no position, so one program holding every sample line cannot say
+which line caused them.
+
+**Decision.** Two targets write `packages/typescript-config/docs/`. `tsconfig-presets` writes `presets.json` from the
+files the package exports: what each one sets, and every option after `extends` with the file that decides it. A file
+named `<preset>-build.json` is that preset's build overlay. `tsconfig-diagnostics` reads `captures/sample.json` and
+type-checks each of its lines as a program of its own, against each preset, with and without `types: ["node"]`. The
+compiler and the Node and React types are this package's own dependencies.
+
+**Consequences.** A new preset is captured once `package.json#exports` lists it, and must carry a `display`. A
+TypeScript upgrade that rewords a diagnostic makes the check fail until it is captured again.

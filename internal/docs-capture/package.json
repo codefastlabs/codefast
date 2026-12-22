@@ -68,6 +68,11 @@
       "types": "./dist/targets.d.ts",
       "import": "./dist/targets.js"
     },
+    "./tsconfig-presets": {
+      "source": "./src/tsconfig-presets.ts",
+      "types": "./dist/tsconfig-presets.d.ts",
+      "import": "./dist/tsconfig-presets.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -83,14 +88,15 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@codefast/cli": "workspace:*"
+    "@codefast/cli": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
   },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
-    "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "tsx": "catalog:",
-    "typescript": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
