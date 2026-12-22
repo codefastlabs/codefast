@@ -311,14 +311,11 @@ async function execute<Report, Flag extends string, Option extends string>(
 /**
  * Creates the Commander command for a spec, wiring `[target]`, `--json`, `--verbose` and its own flags and options.
  *
- * @remarks A `fs` alone runs over those files from the process's working directory; a `runtime` sets all three.
- *
  * @since 0.16.0
  */
 export function createCommand<Report, Flag extends string, Option extends string = never>(
   spec: CommandSpec<Report, Flag, Option>,
-  fs: Filesystem = nodeFilesystem,
-  runtime: CommandRuntime = { ...nodeRuntime, fs },
+  runtime: CommandRuntime = nodeRuntime,
 ): Command {
   const command = new Command(spec.name).description(spec.description).argument("[target]", spec.targetHelp);
   for (const { flags, help } of COMMON_FLAGS) {
