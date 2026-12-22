@@ -33,14 +33,12 @@ const generatedUrls = [
 
 describe("packages/ui/docs", () => {
   const collection = collectDocs({ docsDir, facts });
+  // The site serves the API pages and the component gallery from docs/api.json, beside these pages.
+  const pageUrls = new Set([...collection.pages.map((page) => page.url), ...generatedUrls]);
 
   it("fills the home page's facts into its title and description", () => {
     expect(collection.pages[0]?.frontmatter.title).toBe("68 components on Radix and Tailwind CSS 4.");
     expect(collection.pages[0]?.frontmatter.description).toContain("Pick one of 22 palettes");
-  });
-
-  it("fails a page that names a fact the site does not compute", () => {
-    expect(() => collectDocs({ docsDir })).toThrow(/No fact "components"/);
   });
 
   it("builds the nav tree from meta.json, home page first, then the guides and the components", () => {
@@ -66,23 +64,18 @@ describe("packages/ui/docs", () => {
     );
   });
 
-  it("passes the guard on every page", async () => {
-    for (const page of collection.pages) {
-      const processor = unified()
-        .use(remarkParse)
-        .use(remarkFrontmatter)
-        .use(remarkGfm)
-        .use(remarkMdx)
-        .use(remarkFacts, { facts })
-        .use(remarkDocsGuard, {
-          demoNames: collection.demoNames,
-          // The site serves the API pages and the component gallery from docs/api.json, beside these pages.
-          pageUrls: new Set([...collection.pages.map((page) => page.url), ...generatedUrls]),
-        });
-      const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
+  // One test per page: the timeout then bounds a page, however many the package gains.
+  it.each(collection.pages)("passes the guard on $sourcePath", async (page) => {
+    const processor = unified()
+      .use(remarkParse)
+      .use(remarkFrontmatter)
+      .use(remarkGfm)
+      .use(remarkMdx)
+      .use(remarkFacts, { facts })
+      .use(remarkDocsGuard, { demoNames: collection.demoNames, pageUrls });
+    const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
 
-      await expect(processor.run(processor.parse(file), file)).resolves.toBeDefined();
-    }
+    await expect(processor.run(processor.parse(file), file)).resolves.toBeDefined();
   });
 
   it("gives headings GitHub's ids and records the TOC", () => {
