@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from "react";
+import { Fragment } from "react";
 
 const CODE = "self-start rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em]";
 
@@ -52,10 +53,10 @@ export default function MonorepoMoments(): JSX.Element {
             {moment.commands.map((words) => (
               <code className={CODE} key={words.join(" ")}>
                 {words.map((word, at) => (
-                  <span className="whitespace-nowrap" key={word}>
+                  <Fragment key={word}>
                     {at === 0 ? "" : " "}
-                    {word}
-                  </span>
+                    <span className="whitespace-nowrap">{word}</span>
+                  </Fragment>
                 ))}
               </code>
             ))}

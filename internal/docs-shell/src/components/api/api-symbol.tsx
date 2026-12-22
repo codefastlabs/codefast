@@ -106,6 +106,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
                 <code className={CELL_CODE_CLASS}>{member.type || "—"}</code>
               </td>
               <td className="text-muted-foreground">
+                <MobileLabel>Description</MobileLabel>
                 <ApiBlocks blocks={member.summary} className="text-pretty" />
               </td>
             </tr>
@@ -214,6 +215,7 @@ export function ApiSymbolSection({
                   <code className={CELL_CODE_CLASS}>{param.name}</code>
                 </td>
                 <td className="text-muted-foreground">
+                  <MobileLabel>Description</MobileLabel>
                   <ApiBlocks blocks={param.content} />
                 </td>
               </tr>

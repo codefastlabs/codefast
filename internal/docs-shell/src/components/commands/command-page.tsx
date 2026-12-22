@@ -275,7 +275,10 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
               <MobileLabel>Kind</MobileLabel>
               argument, optional
             </td>
-            <td className="text-muted-foreground">{command.target.help}</td>
+            <td className="text-muted-foreground">
+              <MobileLabel>What it does</MobileLabel>
+              {command.target.help}
+            </td>
           </tr>
           {command.options.map((option) => (
             <tr key={option.flags}>
@@ -286,7 +289,10 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
                 <MobileLabel>Kind</MobileLabel>
                 {option.value === undefined ? "flag" : "option"}
               </td>
-              <td className="text-muted-foreground">{option.help}</td>
+              <td className="text-muted-foreground">
+                <MobileLabel>What it does</MobileLabel>
+                {option.help}
+              </td>
             </tr>
           ))}
         </tbody>
