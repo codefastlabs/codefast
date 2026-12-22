@@ -7,7 +7,7 @@ import { tv } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 const scrollAreaScrollbarVariants = tv({
-  base: "flex touch-none p-px transition-colors select-none data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:w-2.5 data-vertical:border-s data-vertical:border-s-transparent",
+  base: "flex touch-none p-px transition-colors select-none data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent data-vertical:h-full data-vertical:border-s data-vertical:border-s-transparent",
   compoundVariants: [
     {
       className: "w-1.5",
@@ -42,7 +42,7 @@ const scrollAreaScrollbarVariants = tv({
   ],
   defaultVariants: {
     orientation: "vertical",
-    size: "md",
+    size: "lg",
   },
   variants: {
     orientation: {

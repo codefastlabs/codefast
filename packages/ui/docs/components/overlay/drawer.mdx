@@ -31,6 +31,8 @@ top on its own.
 - Drag the panel towards its edge to close it, or press Escape or click the overlay.
 - `direction` on `Drawer` picks the edge: `bottom` by default, or `top`, `left` or `right`. Top and bottom drawers stop
   at 80% of the screen height; side drawers take three quarters of the width, up to 24rem from the `sm` breakpoint.
+- `left` and `right` follow the reading direction: under a `DirectionProvider` set to `rtl`, a `right` drawer opens from
+  the left edge.
 - `DrawerClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
 - `shouldScaleBackground` is on: a page element marked with the `data-vaul-drawer-wrapper` attribute scales back while
   the drawer is open.
