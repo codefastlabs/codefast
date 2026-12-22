@@ -23,8 +23,8 @@ const STATUS: Record<Exclude<CopyState, "idle">, string> = {
 };
 
 /**
- * Copies text and shows the outcome for two seconds, with a phone hit area; the block's live region announces it, the button only swaps its
- * icon and name.
+ * Copies text and shows the outcome for two seconds, with a phone hit area; the block's live region announces it, the
+ * button only swaps its icon and name.
  */
 export function CopyButton({ className, label = "Copy code", onStatus, text, ...props }: CopyButtonProps): JSX.Element {
   const [state, setState] = useState<CopyState>("idle");

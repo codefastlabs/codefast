@@ -1,10 +1,18 @@
 import { appearances, isAppearance, useAppearance } from "@codefast/theme";
 import { Button } from "@codefast/ui/button";
 import { Separator } from "@codefast/ui/separator";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@codefast/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@codefast/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { Link, useLocation } from "@tanstack/react-router";
-import { MenuIcon } from "lucide-react";
+import { MenuIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useState } from "react";
 
@@ -39,11 +47,14 @@ export function MobileMenu(): JSX.Element {
           <MenuIcon aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[min(340px,88%)] gap-0 p-0" side="right">
-        <SheetHeader className="h-14 justify-center border-b border-border px-4">
+      <SheetContent className="w-[min(340px,88%)] gap-0 p-0" showCloseButton={false} side="right">
+        <SheetHeader className="h-14 flex-row items-center justify-between border-b border-border ps-4 pe-3">
           <SheetTitle className="text-sm font-medium">
             {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? "Menu")}
           </SheetTitle>
+          <SheetClose aria-label="Close" className="hit-area" size="icon" variant="ghost">
+            <XIcon aria-hidden />
+          </SheetClose>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
           <nav aria-label="Main" className="flex flex-col gap-1">

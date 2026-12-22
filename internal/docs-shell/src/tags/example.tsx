@@ -134,7 +134,7 @@ function FileTreeList({
       ))}
       {[...folder.folders].map(([name, child]) => (
         <li key={`${name}/`}>
-          <span className={`${TREE_ITEM_CLASS} text-muted-foreground max-md:min-h-9`}>
+          <span className={`${TREE_ITEM_CLASS} text-muted-foreground`}>
             <FolderIcon aria-hidden className="size-3.5 shrink-0" />
             <span className="truncate">{name}</span>
           </span>

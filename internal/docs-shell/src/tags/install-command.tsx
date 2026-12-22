@@ -80,7 +80,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
         }}
       >
         <div className={`${CODE_HEAD_CLASS} ps-1`}>
-          <TabsList aria-label="Package manager" className="max-md:h-auto" variant="line">
+          <TabsList aria-label="Package manager" variant="line">
             {MANAGERS.map((candidate) => (
               <TabsTrigger className="hit-area" key={candidate} value={candidate}>
                 {candidate}

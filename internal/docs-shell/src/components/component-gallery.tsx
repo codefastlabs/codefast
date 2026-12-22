@@ -155,7 +155,7 @@ function CategoryNav({
             {categories.map((category) => (
               <CategoryLink
                 category={category}
-                className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
+                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
                 current={category.name === current.name}
                 key={category.name}
               />
