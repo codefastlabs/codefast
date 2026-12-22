@@ -47,7 +47,9 @@ describe("isTabCurrent", () => {
 describe("siteHref", () => {
   it("links a live site and sends a planned one to its package on GitHub", () => {
     expect(siteHref("ui")).toBe("https://ui.codefastlabs.com");
-    expect(siteHref("theme")).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/theme");
+    expect(siteHref("typescript-config")).toBe(
+      "https://github.com/codefastlabs/codefast/tree/main/packages/typescript-config",
+    );
   });
 });
 

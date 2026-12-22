@@ -55,9 +55,9 @@ describe("NotFoundPage", () => {
     );
     expect(
       within(others)
-        .getByRole("link", { name: /^theme\b/ })
+        .getByRole("link", { name: /^typescript-config\b/ })
         .getAttribute("href"),
-    ).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/theme");
+    ).toBe("https://github.com/codefastlabs/codefast/tree/main/packages/typescript-config");
     expect(within(others).getByRole("link", { name: "di" }).getAttribute("href")).toBe("https://di.codefastlabs.com");
   });
 });
