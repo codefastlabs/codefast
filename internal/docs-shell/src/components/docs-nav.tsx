@@ -7,6 +7,8 @@ import { API_PATH, apiPageList } from "#api-loader";
 import { COMMAND_GROUPS, commandList, isCommandPath } from "#command-loader";
 import { COMMANDS_PATH } from "#command-paths";
 import { pageLabel } from "#page-kind";
+import { isPresetPath, presetList } from "#preset-loader";
+import { PRESETS_PATH } from "#preset-paths";
 
 const LINK_CLASS =
   "flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground";
@@ -108,6 +110,25 @@ export function commandNavGroups(): Array<NavGroup> {
 }
 
 /**
+ * The Presets tab's groups: the index, then the presets, then the build overlays, each in reference order.
+ */
+export function presetNavGroups(): Array<NavGroup> {
+  const presets = presetList();
+  const links = (overlay: boolean) =>
+    presets
+      .filter((preset) => (preset.overlays !== undefined) === overlay)
+      .map((preset) => ({ title: preset.name, url: preset.url }));
+
+  return [
+    { links: [{ title: "All presets", url: PRESETS_PATH }] },
+    ...[
+      { links: links(false), title: "Presets" },
+      { links: links(true), title: "Overlays" },
+    ].filter((group) => group.links.length > 0),
+  ];
+}
+
+/**
  * Props for {@link DocsNav}.
  */
 export interface DocsNavProps {
@@ -127,7 +148,9 @@ export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | 
     ? apiNavGroups()
     : isCommandPath(pathname)
       ? commandNavGroups()
-      : navGroups(manifest.tree, pathname);
+      : isPresetPath(pathname)
+        ? presetNavGroups()
+        : navGroups(manifest.tree, pathname);
 
   if (groups.length === 0) {
     return null;

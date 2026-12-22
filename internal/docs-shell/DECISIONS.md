@@ -783,3 +783,20 @@ empty, so a demo renders only in the browser and never shows a state it has only
 **Consequences.** A framed demo is not in the page's HTML: without JavaScript its box is empty. Each frame loads the
 site's scripts again from cache, as it nears the screen. Only an example whose subject is the open overlay uses one. A
 demo's media queries read the frame's width, not the window's.
+
+## A package site adds a Presets tab by convention
+
+**Status:** Accepted
+
+**Context.** The typescript-config site documents JSON files, which have no exported symbols, so an API tab would be
+empty. The "PresetReference" board draws what a reader needs from each file instead, all of it read from the preset
+JSON.
+
+**Decision.** `docsSiteConfig` looks beside `docs/` once more: a `docs/presets.json`, which `docs-capture` writes,
+serves `virtual:docs-shell/presets` and adds `/presets` and one `/presets/<name>` page per preset. A preset page shows
+how a project extends it, the options it sets, every option it resolves to with the file that sets each, and what the
+build overlay changes. A preset that extends nothing drops the resolved options, which would repeat its own; an overlay
+shows how to layer it and its own options. The index lists the presets first, under no heading, then the overlays.
+
+**Consequences.** Preset pages are prerendered and searched like command pages and, like them, have no Markdown twin, no
+page actions and no `llms.txt` entry. A typescript-config site has no API tab.

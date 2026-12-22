@@ -48,6 +48,8 @@ export interface Preset {
  * The preset reference a typescript-config site renders, as `docs-capture` writes it beside the site's pages.
  */
 export interface PresetReference {
+  /** The manifest that exports the presets, from the repository root. */
+  readonly source: string;
   /** Every preset in the order `exports` lists them, the overlays last. */
   readonly presets: ReadonlyArray<Preset>;
 }
@@ -138,6 +140,7 @@ export function readPresets(repoRoot: string, packageDir: string): PresetReferen
   });
 
   return {
+    source: path.posix.join(packageDir, "package.json"),
     presets: [
       ...presets.filter((preset) => preset.overlays === undefined),
       ...presets.filter((preset) => preset.overlays !== undefined),

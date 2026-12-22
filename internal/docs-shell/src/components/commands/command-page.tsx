@@ -1,7 +1,6 @@
 import { cn } from "@codefast/ui/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import { Link } from "@tanstack/react-router";
-import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 import type { CommandCapture } from "virtual:docs-shell/commands";
@@ -10,11 +9,10 @@ import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS, 
 import { commandCaptures, commandGroupTitle, commandList } from "#command-loader";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
-import { ExternalLinkLabel } from "#components/external-link-label";
+import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { ScrollRegion } from "#components/scroll-region";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
-import { githubBlobUrl, githubEditUrl } from "#github";
-import { useSite } from "#site-context";
+import { githubEditUrl } from "#github";
 import { CodeBlock } from "#tags/code-block";
 import { CopyButton } from "#tags/copy-button";
 
@@ -32,8 +30,6 @@ const TOC = [
   { depth: 2 as const, id: "options", title: "Arguments and options" },
   { depth: 2 as const, id: "exit-codes", title: "Exit codes and config" },
 ];
-
-const H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-2xl font-semibold tracking-tight";
 
 /**
  * What the CLI's report marks mean, for a screen reader; each mark stays on screen as the CLI printed it.
@@ -78,15 +74,6 @@ function indentedJson(output: string): string {
   } catch {
     return output;
   }
-}
-
-function SourceCaption({ children }: { readonly children: ReactNode }): JSX.Element {
-  return (
-    <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
-      <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
-      <span>{children}</span>
-    </p>
-  );
 }
 
 function CapturedRun({ capture, json }: { readonly capture: CapturedPanel; readonly json: boolean }): JSX.Element {
@@ -137,7 +124,7 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
 
   return (
     <>
-      <h2 className={H2_CLASS} id="output">
+      <h2 className={REFERENCE_H2_CLASS} id="output">
         Output
       </h2>
       <figure className={cn("not-prose", CODE_FRAME_CLASS)} data-slot="command-output">
@@ -194,7 +181,6 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
  * The page has no Markdown twin, so it carries no "Copy page" actions.
  */
 export function CommandPage({ name }: { readonly name: string }): JSX.Element | null {
-  const { config } = useSite();
   const list = commandList();
   const index = list.findIndex((candidate) => candidate.name === name);
   const command = list[index];
@@ -209,7 +195,6 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
 
     return entry === undefined ? undefined : { label: entry.name, url: entry.url };
   };
-  const slash = command.source.lastIndexOf("/") + 1;
   const usage = `codefast ${command.name} [options] [target]`;
 
   return (
@@ -226,24 +211,13 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{command.name}</h1>
         <p className="text-lg text-pretty text-muted-foreground">{command.description}</p>
       </header>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-        <a
-          className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
-          href={githubBlobUrl(config.ref, command.source)}
-        >
-          {command.source.slice(0, slash)}
-          <span className="whitespace-nowrap">
-            {command.source.slice(slash)}
-            <ExternalLinkLabel />
-          </span>
-        </a>
-      </div>
+      <SourceFileRow source={command.source} />
       <SourceCaption>
         Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>: the description, usage, target
         and options on this page
       </SourceCaption>
 
-      <h2 className={H2_CLASS} id="usage">
+      <h2 className={REFERENCE_H2_CLASS} id="usage">
         Usage
       </h2>
       <CodeBlock code={usage} copyLabel="Copy usage" label="Usage">
@@ -254,7 +228,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
 
       <Output name={command.name} />
 
-      <h2 className={H2_CLASS} id="options">
+      <h2 className={REFERENCE_H2_CLASS} id="options">
         Arguments and options
       </h2>
       <StackedTable label="Arguments and options">
@@ -301,7 +275,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
       </SourceCaption>
 
-      <h2 className={H2_CLASS} id="exit-codes">
+      <h2 className={REFERENCE_H2_CLASS} id="exit-codes">
         Exit codes and config
       </h2>
       <p className="leading-7">

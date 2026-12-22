@@ -241,6 +241,21 @@
       "types": "./dist/components/page-main.d.ts",
       "import": "./dist/components/page-main.js"
     },
+    "./components/presets/preset-page": {
+      "source": "./src/components/presets/preset-page.tsx",
+      "types": "./dist/components/presets/preset-page.d.ts",
+      "import": "./dist/components/presets/preset-page.js"
+    },
+    "./components/presets/presets-index-page": {
+      "source": "./src/components/presets/presets-index-page.tsx",
+      "types": "./dist/components/presets/presets-index-page.d.ts",
+      "import": "./dist/components/presets/presets-index-page.js"
+    },
+    "./components/reference-parts": {
+      "source": "./src/components/reference-parts.tsx",
+      "types": "./dist/components/reference-parts.d.ts",
+      "import": "./dist/components/reference-parts.js"
+    },
     "./components/scroll-region": {
       "source": "./src/components/scroll-region.tsx",
       "types": "./dist/components/scroll-region.d.ts",
@@ -316,6 +331,11 @@
       "types": "./dist/node/prerender.d.ts",
       "import": "./dist/node/prerender.js"
     },
+    "./node/presets": {
+      "source": "./src/node/presets.ts",
+      "types": "./dist/node/presets.d.ts",
+      "import": "./dist/node/presets.js"
+    },
     "./node/site-output": {
       "source": "./src/node/site-output.ts",
       "types": "./dist/node/site-output.d.ts",
@@ -370,6 +390,16 @@
       "source": "./src/preferences-route.ts",
       "types": "./dist/preferences-route.d.ts",
       "import": "./dist/preferences-route.js"
+    },
+    "./preset-loader": {
+      "source": "./src/preset-loader.ts",
+      "types": "./dist/preset-loader.d.ts",
+      "import": "./dist/preset-loader.js"
+    },
+    "./preset-paths": {
+      "source": "./src/preset-paths.ts",
+      "types": "./dist/preset-paths.d.ts",
+      "import": "./dist/preset-paths.js"
     },
     "./privacy-choices-store": {
       "source": "./src/privacy-choices-store.ts",

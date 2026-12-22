@@ -40,6 +40,12 @@ export default defineConfig({
       name: "docs-shell-commands-stub",
       resolveId: (id) => (id === "virtual:docs-shell/commands" ? `\0${id}` : undefined),
     },
+    // And its preset reference.
+    {
+      load: (id) => (id === "\0virtual:docs-shell/presets" ? "export const presetReference = null;" : undefined),
+      name: "docs-shell-presets-stub",
+      resolveId: (id) => (id === "virtual:docs-shell/presets" ? `\0${id}` : undefined),
+    },
   ],
   // jsdom tests resolve through the client pipeline, so `#` is gated on the
   // `source` condition here (not `ssr.resolve`) to run against `src`, not `dist`.

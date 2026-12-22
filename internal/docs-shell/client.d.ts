@@ -63,3 +63,36 @@ declare module "virtual:docs-shell/commands" {
   /** Every captured run, by file name without `.json`. */
   export const captures: Readonly<Record<string, CommandCapture>>;
 }
+
+declare module "virtual:docs-shell/presets" {
+  /** One compiler option a preset file sets, with its value as the JSON holds it. */
+  export interface PresetOption {
+    readonly name: string;
+    readonly value: unknown;
+  }
+
+  /** One preset of a typescript-config package, as `docs-capture` reads it from the preset JSON. */
+  export interface PresetEntry {
+    /** What the file says it is, in its `display`. */
+    readonly description: string;
+    /** The preset file it extends. */
+    readonly extends?: string | undefined;
+    readonly file: string;
+    readonly name: string;
+    /** For a build overlay, the preset file it goes over. */
+    readonly overlays?: string | undefined;
+    /** The options the file sets itself. */
+    readonly own: ReadonlyArray<PresetOption>;
+    /** Every option a project gets, by name, each with the file that decides it. */
+    readonly resolved: ReadonlyArray<{ readonly name: string; readonly setIn: string; readonly value: unknown }>;
+    readonly source: string;
+  }
+
+  /** The site's preset reference, or `null` on a site whose package has none. */
+  export const presetReference: {
+    /** Every preset, the build overlays last. */
+    readonly presets: ReadonlyArray<PresetEntry>;
+    /** The manifest that exports the presets, from the repository root. */
+    readonly source: string;
+  } | null;
+}

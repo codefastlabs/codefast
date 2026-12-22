@@ -11,6 +11,7 @@ import { defaultClientConditions } from "vite";
 import { commandPaths, docsCommands } from "#node/commands";
 import { packageMetadata, readPackagePeers } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
+import { docsPresets, presetPaths } from "#node/presets";
 import { docsSiteOutput } from "#node/site-output";
 import { apiPaths, componentPageProblems, galleryPaths, siteFacts, siteSources } from "#node/site-sources";
 import { installPackages } from "#package-facts";
@@ -39,7 +40,8 @@ export interface DocsSiteConfigOptions {
  *
  * @remarks
  * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `examples/` may show them, and one
- *   with `docs/commands.json` gets a Commands tab with its captured runs.
+ *   with `docs/commands.json` gets a Commands tab with its captured runs, and one with `docs/presets.json` a Presets
+ *   tab.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
@@ -75,6 +77,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         generatedPages: [
           ...apiPaths(options.docsDir),
           ...commandPaths(options.docsDir),
+          ...presetPaths(options.docsDir),
           ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
         ],
         installPackages: installs,
@@ -91,6 +94,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
             },
       ),
       docsCommands({ docsDir: options.docsDir }),
+      docsPresets({ docsDir: options.docsDir }),
       packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
