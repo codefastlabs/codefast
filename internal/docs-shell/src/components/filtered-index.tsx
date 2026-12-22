@@ -1,6 +1,4 @@
-import { Button } from "@codefast/ui/button";
 import { Input } from "@codefast/ui/input";
-import { Kbd } from "@codefast/ui/kbd";
 import { Label } from "@codefast/ui/label";
 import { Link } from "@tanstack/react-router";
 import { FileCodeIcon } from "lucide-react";
@@ -8,10 +6,7 @@ import type { JSX, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
 import { INLINE_CODE_CLASS } from "#code-styles";
-import { setCommandPaletteOpen } from "#command-palette-store";
-import { useSearchShortcut } from "#components/search-trigger";
-import { searchLabel } from "#site-config";
-import { useSite } from "#site-context";
+import { NoMatches } from "#components/no-matches";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
@@ -94,8 +89,6 @@ export function FilteredIndex({
   noun,
   placeholder,
 }: FilteredIndexProps): JSX.Element {
-  const { config } = useSite();
-  const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -133,46 +126,22 @@ export function FilteredIndex({
           {count} {count === 1 ? noun[0] : noun[1]}
         </p>
       </div>
-      {/* A live status; its content is phrasing only, so lines are spans laid out by the flex column. */}
       {count === 0 ? (
-        <output className="flex flex-col items-start gap-2 rounded-xl bg-card p-6 shadow-xs ring-1 ring-foreground/10">
-          <span className="font-medium">
-            No {emptyNoun ?? noun[0]} matches “{query}”
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {explain ??
-              (hasChips
-                ? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`
-                : "The filter reads titles and summaries.")}{" "}
-            Search every page, or clear the filter.
-          </span>
-          <span className="flex flex-wrap gap-2">
-            <Button
-              className="hit-area"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setQuery("");
-                // The button leaves with the empty state, so focus moves to the filter, ready for a new query.
-                inputRef.current?.focus();
-              }}
-            >
-              Clear filter
-            </Button>
-            <Button
-              aria-keyshortcuts={shortcut.keys}
-              className="hit-area"
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setCommandPaletteOpen(true);
-              }}
-            >
-              {searchLabel(config.id)}
-              <Kbd aria-hidden>{shortcut.label}</Kbd>
-            </Button>
-          </span>
-        </output>
+        <NoMatches
+          explain={`${
+            explain ??
+            (hasChips
+              ? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`
+              : "The filter reads titles and summaries.")
+          } Search every page, or clear the filter.`}
+          noun={emptyNoun ?? noun[0]}
+          query={query}
+          onClear={() => {
+            setQuery("");
+            // The button leaves with the empty state, so focus moves to the filter, ready for a new query.
+            inputRef.current?.focus();
+          }}
+        />
       ) : null}
       {shown.map((group) => (
         <section

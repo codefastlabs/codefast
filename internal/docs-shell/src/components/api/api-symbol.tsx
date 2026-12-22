@@ -43,7 +43,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
 
   if (symbol.members.some((member) => member.kind === "method")) {
     return (
-      <StackedTable label={`${symbol.name} members`}>
+      <StackedTable titled label={`${symbol.name} members`}>
         <caption className="sr-only">
           Members of the {symbol.name} {symbol.kinds.includes("class") ? "class" : "interface"}
         </caption>

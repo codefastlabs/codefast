@@ -156,7 +156,7 @@ describe("ComponentGallery", () => {
 
     fireEvent.change(screen.getByLabelText("Filter components"), { target: { value: "sliderr" } });
 
-    expect(screen.getByRole("status").textContent).toContain("No components match “sliderr”");
+    expect(screen.getByRole("status").textContent).toContain("No component matches “sliderr”");
 
     fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
 

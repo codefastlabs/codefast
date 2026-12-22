@@ -1,6 +1,5 @@
 import { Button } from "@codefast/ui/button";
 import { Input } from "@codefast/ui/input";
-import { Kbd } from "@codefast/ui/kbd";
 import { cn } from "@codefast/ui/lib/utils";
 import type { ApiPageSummary } from "@internal/docs-api/model";
 import { Link } from "@tanstack/react-router";
@@ -13,7 +12,6 @@ import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
 import { CAPTION_CODE_CLASS } from "#code-styles";
-import { setCommandPaletteOpen } from "#command-palette-store";
 import {
   categoryId,
   COMPONENTS_PATH,
@@ -22,10 +20,9 @@ import {
   componentDemo,
   componentPageUrl,
 } from "#component-catalog";
+import { NoMatches } from "#components/no-matches";
 import { PageMain } from "#components/page-main";
-import { useSearchShortcut } from "#components/search-trigger";
 import { demoModule } from "#page-loader";
-import { searchLabel } from "#site-config";
 import { useSite } from "#site-context";
 
 /**
@@ -339,7 +336,6 @@ export interface ComponentGalleryProps {
  */
 export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Element | null {
   const { config } = useSite();
-  const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const inputId = useId();
@@ -406,36 +402,18 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
           </div>
         </header>
         {matches.length === 0 ? (
-          <output className="flex flex-col items-center gap-2 rounded-xl bg-card px-4 py-12 text-center shadow-xs ring-1 ring-foreground/10">
-            <span className="text-base font-medium">No components match “{query}”</span>
-            <span className="text-sm text-muted-foreground">Check the spelling, or search every component page.</span>
-            <span className="mt-2 flex flex-wrap justify-center gap-2">
-              <Button
-                className="hit-area"
-                variant="outline"
-                onClick={() => {
-                  // The button leaves with the empty state: keep the reader on the filter they just cleared.
-                  flushSync(() => {
-                    setQuery("");
-                  });
-                  inputRef.current?.focus();
-                }}
-              >
-                Clear filter
-              </Button>
-              <Button
-                aria-keyshortcuts={shortcut.keys}
-                className="hit-area"
-                variant="ghost"
-                onClick={() => {
-                  setCommandPaletteOpen(true);
-                }}
-              >
-                {searchLabel(config.id)}
-                <Kbd aria-hidden>{shortcut.label}</Kbd>
-              </Button>
-            </span>
-          </output>
+          <NoMatches
+            explain="Check the spelling, or search every component page."
+            noun="component"
+            query={query}
+            onClear={() => {
+              // The button leaves with the empty state: keep the reader on the filter they just cleared.
+              flushSync(() => {
+                setQuery("");
+              });
+              inputRef.current?.focus();
+            }}
+          />
         ) : (
           <>
             <ul
