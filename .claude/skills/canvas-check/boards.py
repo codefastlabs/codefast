@@ -18,6 +18,8 @@ from pathlib import Path
 BOARD_GAP = 80
 ROW_GAP = 120
 TITLE_SPACE = 300
+PHONE = 390
+FLAGS = {True: "{{yes}}", False: "{{no}}"}
 SUFFIX = ".dc.html"
 PREVIEW = re.compile(r'"\$preview":\s*\{\s*"width":\s*(\d+),\s*"height":\s*(\d+)\s*\}')
 IMPORT = re.compile(r'<dc-import name="(\w+)"')
@@ -42,7 +44,7 @@ TEMPLATE = """<!doctype html>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{{{dark_prop}"$preview":{{"width":{w},"height":{h}}}}}'>
 class Component extends DCLogic {{
-  renderVals() {{ return {{ yes: true, dark: {dark} }}; }}
+  renderVals() {{ var dark = {dark}; return {{ yes: true, no: false, dark: dark, scheme: dark ? 'dark' : '' }}; }}
 }}
 </script>
 </body>
@@ -56,14 +58,20 @@ def derived_file(board: dict, width: int, height: int) -> str:
     # A viewport is one screen: the page under the fold is cut on purpose, which canvas-check reads from the attribute.
     viewport = board.get("viewport", False)
     if width == 1440 and not viewport:
-        frame = f'<div class="cf{" dark" if dark else ""}" style="min-height: 100%;">'
+        frame = f'<div class="cf{" dark" if dark else ""}" style="min-height: 100vh;">'
         hint = f"100%,{height}px"
     else:
         mark = "data-viewport " if viewport else ""
-        frame = f'<div {mark}style="position: relative; width: {width}px; height: {height}px; overflow: hidden;">'
+        # `.cf` is the page the layout rules measure, so a part narrower than a page takes the tokens alone: at 720px it
+        # would otherwise draw its phone layout.
+        root = "cf" if width == PHONE or width >= 768 else "cf-part"
+        frame = (
+            f'<div {mark}class="{root}{" dark" if dark else " {{scheme}}"}" style="position: relative; '
+            f'width: {width}px; height: {height}px; overflow: hidden; background: var(--background);">'
+        )
         hint = f"{width}px,{height}px"
     props = "".join(
-        f' {name}="{"{{yes}}" if value is True else html.escape(str(value))}"'
+        f' {name}="{FLAGS[value] if isinstance(value, bool) else html.escape(str(value))}"'
         for name, value in board.get("props", {}).items()
     )
     return TEMPLATE.format(

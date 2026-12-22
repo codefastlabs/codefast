@@ -284,6 +284,34 @@ function needlessFades() {
 
 // --- Focus after a click ---------------------------------------------------------------------------------------------
 
+// Text that starts above the board's top edge, which no scroll reaches: the frame cuts it off.
+function cutAtEdge() {
+  return [...document.body.querySelectorAll("*")]
+    .filter((node) => isShown(node) && !node.closest(".sr-only, .skip-link, [aria-hidden='true'], svg"))
+    .filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.data.trim()))
+    .filter((node) => node.getBoundingClientRect().top < -1)
+    .map(describe);
+}
+
+// A radio group or tab list with a roving tabindex, whose arrow keys do not move focus: a keyboard reaches one item only.
+async function deadArrowGroups() {
+  const dead = [];
+  for (const group of document.querySelectorAll('[role="radiogroup"], [role="tablist"]')) {
+    const items = [...group.querySelectorAll('[role="radio"], [role="tab"]')].filter(isShown);
+    const start = items.find((item) => item.tabIndex === 0);
+    if (!start || !items.some((item) => item.tabIndex < 0)) {
+      continue;
+    }
+    start.focus();
+    start.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    await sleep(50);
+    if (document.activeElement === start) {
+      dead.push(describe(group));
+    }
+  }
+  return dead;
+}
+
 // Clicks each control the way a keyboard user would activate it, and records the ones after which focus falls to the
 // page. A control that is still busy is checked again once it settles.
 async function focusLosses(limit) {
@@ -329,8 +357,9 @@ async function focusLosses(limit) {
  * @param {{ frameHeight: number, clicks?: number }} options `frameHeight` is the board's `h` in `canvas.json`; `clicks`
  *   caps how many controls the focus check activates (default 80). Run it last: it changes the board's state.
  * @returns {Promise<object>} The report; `pass` is false when a frame clips, the page overflows sideways, text fails
- *   contrast, focus is lost, an anchor leads nowhere, a binding is left unrendered, a fade covers a strip's last item or
- *   a block reaches past its parent into the space beside it.
+ *   contrast, focus is lost, an anchor leads nowhere, a binding is left unrendered, a fade covers a strip's last item,
+ *   a block reaches past its parent into the space beside it, text starts above the frame, or a choice group ignores
+ *   the arrow keys.
  */
 export async function check({ frameHeight, clicks = 80 }) {
   window.scrollTo(0, 0);
@@ -344,6 +373,8 @@ export async function check({ frameHeight, clicks = 80 }) {
   const bindings = unrenderedBindings();
   const fades = needlessFades();
   const overlaps = escapes();
+  const cut = cutAtEdge();
+  const arrows = await deadArrowGroups();
   const focus = await focusLosses(clicks);
   const pass =
     frame.fits &&
@@ -353,8 +384,10 @@ export async function check({ frameHeight, clicks = 80 }) {
     anchors.length === 0 &&
     bindings.length === 0 &&
     fades.length === 0 &&
-    overlaps.length === 0;
-  return { pass, frame, overflowX, contrast, targets, anchors, bindings, fades, overlaps, focus };
+    overlaps.length === 0 &&
+    cut.length === 0 &&
+    arrows.length === 0;
+  return { pass, frame, overflowX, contrast, targets, anchors, bindings, fades, overlaps, cut, arrows, focus };
 }
 
 /**
@@ -425,6 +458,12 @@ export function summary() {
       }
       if (result.focus.losses.length) {
         failed.push(`focus lost after ${result.focus.losses.join(", ")}`);
+      }
+      if (result.cut.length) {
+        failed.push(`cut off at the top ${result.cut.join(", ")}`);
+      }
+      if (result.arrows.length) {
+        failed.push(`arrow keys do nothing in ${result.arrows.join(", ")}`);
       }
       if (result.anchors.length) {
         failed.push(`anchors to nothing ${result.anchors.join(", ")}`);

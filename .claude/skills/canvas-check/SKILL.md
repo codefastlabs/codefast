@@ -2,8 +2,9 @@
 name: canvas-check
 description:
   Render "Codefast sites" canvas boards locally and run the measurable checks on them (frame fit, overflow, contrast,
-  focus after a click, dead anchors, unrendered bindings, needless fades); then prove each fix against its decision and
-  try every control by hand. Use before a board goes to design-reviewer, and inside the review to render boards.
+  focus after a click, dead anchors, unrendered bindings, needless fades, arrow keys); then prove each fix against its
+  decision and try every control by hand. Use before a board goes to design-reviewer, and inside the review to render
+  boards.
 ---
 
 # Check canvas boards before review
@@ -37,9 +38,10 @@ a folder that holds the whole canvas:
 python3 -I .claude/skills/canvas-check/boards.py <folder>
 ```
 
-A drawn board takes its size from its `$preview`. A derived one names the board it shows in `of`, with `dark`, `props`,
-`w` and `h` as it needs. `--check` writes nothing and fails when a file differs from the list. Publish the changed
-boards, `boards.json` and `canvas.json` together, and remove a renamed board's old file in the same publish.
+A page is drawn from its parts, so a new page type is a row in `PageRecipes`, not a board. A drawn board takes its size
+from its `$preview`. A derived one names the board it shows in `of`, with `dark`, `props`, `w` and `h` as it needs.
+`--check` writes nothing and fails when a file differs from the list. Publish the changed boards, `boards.json` and
+`canvas.json` together, and remove a renamed board's old file in the same publish.
 
 ## 2. Run the checks
 
@@ -63,12 +65,14 @@ Each board loads in an iframe at its own width and frame height from `canvas.jso
 | Bindings  | a `{{name}}` the runtime did not fill is left in the text                               |
 | Fades     | a `.scroll-x` strip draws its end fade while nothing lies past the edge                 |
 | Overlap   | a block reaches past its parent's edge onto another element (the parent does not clip)  |
+| Top edge  | text starts above the board's top edge, so the frame cuts it off                        |
+| Arrows    | the arrow keys do not move focus in a radio group or tab list with a roving tabindex    |
 
 A board that draws one screen (an open menu, a dialog, a banner over a page) marks its frame `data-viewport`: the page
 under the fold is cut on purpose, and frame fit counts only that frame's edge.
 
-No phone board is drawn in dark, so check each phone board in scope a second time with its `dark` default set to `true`
-in the local copy only.
+Not every board has a dark one, and no phone board does. Check each board in scope that has a `dark` prop a second time
+with its default set to `true`, in a local copy only.
 
 It also lists targets under 24px with no hit area, marking links inside running text; WCAG 2.5.8 exempts those and
 passes others by spacing, so judge each. The focus check clicks controls and changes state: `check()` on one board runs
