@@ -101,6 +101,8 @@ jobs:
       - name: Build
         run: pnpm turbo run build --filter="@apps/${SITE}" --force
 
+      # `--archive=tgz`: the team's plan allows 5,000 uploaded files a day across every project, and a build has up to
+      # 2,200 files, many of them new on each commit; an archive uploads as a few parts.
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -108,4 +110,4 @@ jobs:
           VERCEL_PROJECT_ID="$(node -e 'console.log(JSON.parse(process.env.VERCEL_PROJECTS)[process.env.SITE])')"
           export VERCEL_PROJECT_ID
           cd "apps/${SITE}"
-          pnpm dlx vercel@64.7.0 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN"
+          pnpm dlx vercel@64.7.0 deploy --prebuilt --archive=tgz --prod --yes --token "$VERCEL_TOKEN"
