@@ -201,6 +201,11 @@
       "types": "./dist/components/mobile-menu.d.ts",
       "import": "./dist/components/mobile-menu.js"
     },
+    "./components/no-matches": {
+      "source": "./src/components/no-matches.tsx",
+      "types": "./dist/components/no-matches.d.ts",
+      "import": "./dist/components/no-matches.js"
+    },
     "./components/not-found-page": {
       "source": "./src/components/not-found-page.tsx",
       "types": "./dist/components/not-found-page.d.ts",
