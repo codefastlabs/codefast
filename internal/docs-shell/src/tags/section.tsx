@@ -85,7 +85,7 @@ const TEXT_CLASS = cn(
 
 /** A paragraph after a home section's content, which holds a link drawn as the "more" link is. */
 const CLOSING_CLASS =
-  "[&>p]:text-sm [&>p_a]:font-medium [&>p_a]:text-primary [&>p_a:hover]:underline [&>p_a:hover]:underline-offset-4";
+  "[&>p]:text-sm [&>p_a]:hit-area [&>p_a]:font-medium [&>p_a]:text-primary [&>p_a:hover]:underline [&>p_a:hover]:underline-offset-4";
 
 function MoreLink({ href, label }: { readonly href: string; readonly label: string }): JSX.Element {
   return (
