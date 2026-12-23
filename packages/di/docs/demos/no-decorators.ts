@@ -30,7 +30,7 @@ container.bind(LoggerToken).toConstantValue({ info: console.log });
 container.bind(MailConfigToken).toConstantValue({ host: "smtp.example.com" });
 container
   .bind(SmtpMailer)
-  .toResolved((logger, config) => new SmtpMailer(logger, config), [LoggerToken, MailConfigToken] as const)
+  .toResolved((logger, config) => new SmtpMailer(logger, config), [LoggerToken, MailConfigToken])
   .singleton();
 
 // ada@example.com through smtp.example.com

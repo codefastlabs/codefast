@@ -14,11 +14,7 @@ Decorators are optional. To avoid this step, [wire without decorators](/guides/h
 
 Vite leaves standard decorators as they are, so Babel lowers them. Install the plugin and the transform:
 
-<InstallCommand package="@babel/core" dev />
-
-<InstallCommand package="@babel/plugin-proposal-decorators" dev />
-
-<InstallCommand package="@rolldown/plugin-babel" dev />
+<InstallCommand package="@babel/core @babel/plugin-proposal-decorators @rolldown/plugin-babel" dev />
 
 Then add the preset to `vite.config.ts`. Vitest reads the same plugin from `vitest.config.ts`.
 

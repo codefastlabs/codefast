@@ -20,13 +20,12 @@ so the two cannot disagree.
 
 <ComponentSource name="no-decorators" region="factory" />
 
-`as const` matters: without it TypeScript sees an array of either type, not one of each in order. Because the list is
-declared, `validate` can check it, which it cannot do inside a `toDynamic` factory.
+Because the list is declared, `validate` can check it, which it cannot do inside a `toDynamic` factory. If you keep the
+list in a variable of its own, write `as const` after it, or TypeScript forgets which type comes first.
 
 ## Write a module as a list
 
-With several bindings, `Module.fromBindings` holds them as data. The keys have the names of the calls they replace, and
-`deps` needs no `as const` here.
+With several bindings, `Module.fromBindings` holds them as data. The keys have the names of the calls they replace.
 
 <ComponentSource name="no-decorators" region="list" />
 

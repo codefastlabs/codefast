@@ -78,9 +78,8 @@ container.bind(ConfigToken).toConstantValue({ smtpHost: "smtp.example.com", env:
 // toResolved: factory + deps array — no context, no manual resolve()
 container.bind(MailerToken).toResolved(
   (logger, config) => new SmtpMailer(logger, config),
-  // `as const` tells TypeScript to treat the array as a tuple so it can
-  // infer each factory parameter's type individually.
-  [LoggerToken, ConfigToken] as const,
+  // Each factory parameter takes its type from the token in the same place.
+  [LoggerToken, ConfigToken],
 );
 
 const mailer = container.resolve(MailerToken);

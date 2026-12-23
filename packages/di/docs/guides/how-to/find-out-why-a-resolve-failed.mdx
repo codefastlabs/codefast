@@ -34,11 +34,11 @@ changes.
   />
   <Feature
     title="NO_MATCHING_BINDING"
-    description="The token is bound, but only under names or tags the request did not state. The message lists them."
+    description="The token is bound, but no binding fits what the request states. The message lists what each one is bound under."
   />
   <Feature
     title="AMBIGUOUS_BINDING"
-    description="Several bindings match and none is more specific. State one more name or tag, or ask for all of them with `resolveAll`."
+    description="Several bindings match and none is more specific. State fewer conditions, add a binding that declares more of them, or take them all with `resolveAll`."
   />
   <Feature title="CIRCULAR_DEPENDENCY" description="Two services need each other. Move what they share into a third." />
   <Feature
@@ -48,6 +48,10 @@ changes.
   <Feature
     title="MISSING_SCOPE_CONTEXT"
     description="A scoped service was asked for outside a child container. Open one with `createChild`."
+  />
+  <Feature
+    title="MISSING_METADATA"
+    description="A class whose constructor takes arguments has no `@injectable`. Add it, or bind the class with `toResolved`."
   />
   <Feature
     title="SCOPE_VIOLATION"
@@ -68,14 +72,16 @@ Here the only binding has a name the request did not state, so it was passed ove
 
 ## Catch it at startup
 
-`validate` walks every singleton and throws the error a later `resolve` would. Call it once your modules are loaded,
-before the first request.
+`validate` checks every singleton without building anything. It reports a dependency nothing binds, a cycle, and a
+singleton that holds a shorter-lived service. Call it once your modules are loaded, before the first request.
 
 <ComponentSource name="failed-resolve" region="validate" />
 
 The check on `NODE_ENV` lets a bundler leave `validate` out of the production build.
 
-It cannot look inside a `toDynamic` factory, so prefer `toResolved` where you want the check.
+It says nothing about what a transient or scoped service needs, since a child container may still bind that. Transient
+is the default, so a silent `validate` does not prove that every resolve will work. It cannot look inside a `toDynamic`
+factory either, so prefer `toResolved` where you want the check.
 
 ## Draw the whole graph
 
@@ -87,4 +93,5 @@ which GitHub draws in a `mermaid` code block.
 ## Next
 
 - [Choosing a scope](/guides/explanation/choosing-a-scope) explains the rule behind `SCOPE_VIOLATION`.
-- The [error handling example](/examples/diagnostics/09-error-handling) provokes each error and recovers from it.
+- The [error handling example](/examples/diagnostics/09-error-handling) provokes most of these errors and recovers from
+  each.
