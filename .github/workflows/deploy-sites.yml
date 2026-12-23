@@ -81,9 +81,9 @@ jobs:
       id-token: write
     strategy:
       fail-fast: false
-      # Three at a time, in the order given: when the plan's daily limit leaves room for a few deploys, they go to the
-      # sites named first.
-      max-parallel: 3
+      # One at a time, in the order given: when the plan's daily limit leaves room for a few deploys, they go to the sites
+      # named first. Side by side, a site that builds faster would take the room of one named before it.
+      max-parallel: 1
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.sites) }}
     concurrency:

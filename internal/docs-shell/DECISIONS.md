@@ -831,8 +831,8 @@ and spent the deployments the others waited for. Nothing retried a site until th
 **Decision.** `.github/scripts/stale-sites.mjs` asks Vercel which commit each site's live deployment was built from, and
 the workflow deploys the sites whose build the changes since their own reach, by the task inputs in `turbo.jsonc`: a
 test or one of the shell's own notes reaches none. A live commit newer than the run's is left alone, so running the
-whole workflow again from an older commit takes no site back. The sites longest behind deploy first, a few at a time.
-The workflow also runs on a schedule, which catches up what a push left behind, and a run by hand does the same;
+whole workflow again from an older commit takes no site back. The sites longest behind deploy first, one at a time. The
+workflow also runs on a schedule, which catches up what a push left behind, and a run by hand does the same;
 `.github/workflows/deploy-sites.yml` redeploys the sites it is given even when they are up to date. Each deploy ends
 with a request to the live site. `.github/sites.json` lists the sites, their Vercel projects and their addresses.
 
