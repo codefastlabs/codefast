@@ -1,0 +1,97 @@
+---
+title: Find out why a resolve failed
+description: Read the path in the error, look its code up, and catch the same mistake at startup next time.
+apis:
+  - TokenNotBoundError
+  - validate
+  - explain
+  - toMermaidGraph
+---
+
+An error from the container says what is missing and who asked for it. Most are fixed by reading that one line.
+
+## Read the path
+
+The error's path starts at what you asked for and ends at what could not be resolved. Fix the end, not the start.
+
+<Chain caption="Each one needs the next. You asked for UserService, and it is the logger that has no binding.">
+  <ChainLink name="UserService" note="asked for" />
+  <ChainLink name="UserRepository" note="needed by UserService" />
+  <ChainLink name="app:Logger" note="not bound" tone="fault" />
+</Chain>
+
+The message ends with the same path. In code, branch on the error's `code`, which stays the same when the wording
+changes.
+
+<ComponentSource name="failed-resolve" region="path" />
+
+## Look the code up
+
+<FeatureGrid variant="list">
+  <Feature
+    title="TOKEN_NOT_BOUND"
+    description="Nothing binds the token. Bind it, load the module that does, or use `injectOptional` if the class can do without it."
+  />
+  <Feature
+    title="NO_MATCHING_BINDING"
+    description="The token is bound, but no binding fits what the request states. The message lists what each one is bound under."
+  />
+  <Feature
+    title="AMBIGUOUS_BINDING"
+    description="Several bindings match and none is more specific. State fewer conditions, add a binding that declares more of them, or take them all with `resolveAll`."
+  />
+  <Feature title="CIRCULAR_DEPENDENCY" description="Two services need each other. Move what they share into a third." />
+  <Feature
+    title="ASYNC_RESOLUTION"
+    description="Something on the path is built by an async factory. Use `resolveAsync`."
+  />
+  <Feature
+    title="MISSING_SCOPE_CONTEXT"
+    description="A scoped service was asked for outside a child container. Open one with `createChild`."
+  />
+  <Feature
+    title="MISSING_METADATA"
+    description="A class whose constructor takes arguments has no `@injectable`. Add it, or bind the class with `toResolved`."
+  />
+  <Feature
+    title="SCOPE_VIOLATION"
+    description="`validate` found a singleton that holds a shorter-lived service. Shorten the one or lengthen the other."
+  />
+</FeatureGrid>
+
+The [errors reference](/api/errors) has the rest.
+
+## See which binding a request gets
+
+When the token is bound and you still get the wrong answer, or none, `explain` says what became of each binding. It
+builds nothing.
+
+<ComponentSource name="failed-resolve" region="explain" />
+
+Here the only binding has a name the request did not state, so it was passed over.
+
+## Catch it at startup
+
+`validate` checks every singleton without building anything. It reports a dependency nothing binds, a cycle, and a
+singleton that holds a shorter-lived service. Call it once your modules are loaded, before the first request.
+
+<ComponentSource name="failed-resolve" region="validate" />
+
+The check on `NODE_ENV` lets a bundler leave `validate` out of the production build.
+
+It says nothing about what a transient or scoped service needs, since a child container may still bind that. Transient
+is the default, so a silent `validate` does not prove that every resolve will work. It cannot look inside a `toDynamic`
+factory either, so prefer `toResolved` where you want the check.
+
+## Draw the whole graph
+
+`generateDependencyGraph` returns every binding and what it needs. `toMermaidGraph` writes it as a Mermaid diagram,
+which GitHub draws in a `mermaid` code block.
+
+<ComponentSource name="failed-resolve" region="graph" />
+
+## Next
+
+- [Choosing a scope](/guides/explanation/choosing-a-scope) explains the rule behind `SCOPE_VIOLATION`.
+- The [error handling example](/examples/diagnostics/09-error-handling) provokes most of these errors and recovers from
+  each.

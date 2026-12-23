@@ -472,6 +472,11 @@
       "types": "./dist/tags/callout.d.ts",
       "import": "./dist/tags/callout.js"
     },
+    "./tags/chain": {
+      "source": "./src/tags/chain.tsx",
+      "types": "./dist/tags/chain.d.ts",
+      "import": "./dist/tags/chain.js"
+    },
     "./tags/code-block": {
       "source": "./src/tags/code-block.tsx",
       "types": "./dist/tags/code-block.d.ts",

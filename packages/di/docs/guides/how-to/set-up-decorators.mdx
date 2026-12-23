@@ -1,0 +1,39 @@
+---
+title: Set up decorators in your build
+description: Lower standard decorators with the tool you build with, so a decorated class loads instead of throwing.
+apis:
+  - injectable
+---
+
+No JavaScript engine runs decorators yet, so your build has to turn them into plain code. If it does not, nothing warns
+you: the build succeeds, and the bundle throws `SyntaxError: Invalid or unexpected token` when it loads.
+
+Decorators are optional. To avoid this step, [wire without decorators](/guides/how-to/wire-without-decorators).
+
+## Vite and Vitest
+
+Vite leaves standard decorators as they are, so Babel lowers them. Install the plugin and the transform:
+
+<InstallCommand package="@babel/core @babel/plugin-proposal-decorators @rolldown/plugin-babel" dev />
+
+Then add the preset to `vite.config.ts`. Vitest reads the same plugin from `vitest.config.ts`.
+
+<ComponentSource name="vite-decorators" title="vite.config.ts" />
+
+Keep the filter as the plain `"@"`. A narrower one can miss a file, and a missed file ships its decorators as they are.
+
+## Other tools
+
+`tsx` and recent versions of Bun need nothing. esbuild, SWC and `tsc` each need a setting, and `tsc` one more line at
+your entry point. The README's
+[toolchain table](https://github.com/codefastlabs/codefast/blob/main/packages/di/README.md#toolchain) lists what to set
+for each, and the tools that cannot lower them yet.
+
+## Check your TypeScript config
+
+Leave `experimentalDecorators` and `emitDecoratorMetadata` off. They select the older kind of decorator, which this
+package does not use.
+
+## Next
+
+- [Inject your first classes](/guides/tutorials/first-classes).

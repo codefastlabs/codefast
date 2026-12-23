@@ -44,6 +44,9 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  * A `Fit` holds level-3 headings, each with a list under it: when a package suits a project, and when another serves it
  * better.
  *
+ * A `Chain` holds what needs what, in order, and its `caption` says what the arrows mean; `tone` marks the one
+ * `ChainLink` at fault or picked, and its note says why.
+ *
  * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
  * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
  * page. A `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
@@ -56,6 +59,8 @@ export interface TagPropsMap {
   Baseline: Record<string, never>;
   BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
+  Chain: { caption: string };
+  ChainLink: { name: string; note: string; tone?: "fault" | "picked" | undefined };
   ComponentPreview: {
     align?: "center" | "start" | undefined;
     frame?: "lg" | "md" | "sm" | undefined;
@@ -139,6 +144,8 @@ export interface TagDefinition<Props> {
   readonly props: z.ZodType<unknown, Props>;
 }
 
+const PACKAGE_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
+
 /**
  * The one tag vocabulary every docs page is written in; the guard rejects anything else.
  */
@@ -166,6 +173,16 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     props: z.strictObject({
       title: z.string().min(1).optional(),
       type: z.enum(["note", "tip", "warning", "danger"]).default("note"),
+    }),
+  },
+  Chain: { children: ["ChainLink"], props: z.strictObject({ caption: z.string().min(1) }) },
+  ChainLink: {
+    children: "none",
+    parent: "Chain",
+    props: z.strictObject({
+      name: z.string().min(1),
+      note: z.string().min(1),
+      tone: z.enum(["fault", "picked"]).optional(),
     }),
   },
   ComponentPreview: {
@@ -227,7 +244,12 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({
       dev: z.boolean().default(false),
-      package: z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, "an npm package name"),
+      package: z
+        .string()
+        .refine(
+          (value) => value.split(" ").every((name) => PACKAGE_NAME.test(name)),
+          "npm package names, one space apart",
+        ),
     }),
   },
   LatestRelease: { children: "none", props: z.strictObject({}) },

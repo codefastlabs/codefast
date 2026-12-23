@@ -98,6 +98,19 @@ const handlers = {
       type: "blockquote",
     },
   ],
+  Chain: (element, { props }) => [
+    paragraph(
+      childTags(element).flatMap(({ name, note, tone }, index): Array<PhrasingContent> => [
+        ...(index === 0 ? [] : [text(" → ")]),
+        { type: "inlineCode", value: String(name) },
+        text(` (${tone === undefined ? "" : `${tone === "fault" ? "at fault" : "picked"}: `}${String(note)})`),
+      ]),
+    ),
+    paragraph([text(String(props.caption))]),
+  ],
+  ChainLink: () => {
+    throw new Error("<ChainLink> is serialized by its <Chain>");
+  },
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
   ComponentSource: (_element, { demosDir, props }) => [
     demoCode(demosDir, String(props.name), stringOrUndefined(props.region)),
@@ -165,14 +178,15 @@ const handlers = {
   Hero: (element) => element.children,
   InstallCommand: (_element, { installPackages, props }) => {
     const dev = props.dev === true;
-    const packageName = String(props.package);
+    const names = String(props.package).split(" ");
+    const packages = new Set(names.flatMap((name) => installPackages?.(name, dev) ?? [name]));
 
     return [
       {
         lang: "bash",
         meta: null,
         type: "code",
-        value: `pnpm add ${dev ? "-D " : ""}${(installPackages?.(packageName, dev) ?? [packageName]).join(" ")}`,
+        value: `pnpm add ${dev ? "-D " : ""}${[...packages].join(" ")}`,
       },
     ];
   },

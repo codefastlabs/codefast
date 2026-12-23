@@ -281,15 +281,15 @@ container.bind(App).toDynamic((ctx) => {
 // toResolved — deps declared explicitly, the factory receives the right types
 container.bind(App).toResolved(
   (logger, config) => new App(logger, config),
-  [Logger, Config] as const, // `as const` is required — TypeScript infers a tuple, not a union
+  [Logger, Config], // inferred as a tuple, so each parameter takes the type of its token
 );
 
 // toResolvedAsync — explicit deps, async factory
-container.bind(Cache).toResolvedAsync(async (config) => Cache.connect(config.redisUrl), [Config] as const);
+container.bind(Cache).toResolvedAsync(async (config) => Cache.connect(config.redisUrl), [Config]);
 ```
 
-With `deps: [Logger, Config] as const`, TypeScript infers the factory params as `[LoggerService, AppConfig]` — no manual
-annotation needed.
+With `deps: [Logger, Config]`, TypeScript infers the factory params as `[LoggerService, AppConfig]` — no manual
+annotation needed. A list held in a variable needs `as const`: declared alone, it widens to an array of either type.
 
 > **`toResolved`/`toResolvedAsync` and named/tagged deps.** Each element of `deps` is an `InjectableDependency`: a plain
 > token, or a descriptor from `inject(token, { name, tag, tags })`, `injectOptional(token, ...)` or
@@ -300,10 +300,7 @@ annotation needed.
 ```ts
 container
   .bind(Audit)
-  .toResolved((logger, plugins) => new Audit(logger, plugins), [
-    inject(Logger, { name: "file" }),
-    injectAll(Plugin),
-  ] as const);
+  .toResolved((logger, plugins) => new Audit(logger, plugins), [inject(Logger, { name: "file" }), injectAll(Plugin)]);
 ```
 
 ## `BindingIdentifier` — precise unbinding
