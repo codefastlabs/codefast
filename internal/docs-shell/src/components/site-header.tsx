@@ -100,11 +100,13 @@ export function SiteHeader(): JSX.Element {
       {isHub ? null : (
         <div className="border-t border-border">
           <div className="flex h-12 items-center gap-4 px-4 md:px-6">
-            <span className="flex shrink-0 items-center gap-2">
-              <Link className="text-base font-semibold" to="/">
-                {/* The longest name and its version fill a 320px screen without the scope. */}
-                <span className="font-medium text-muted-foreground max-[359px]:sr-only">@codefast/</span>
-                {site.name}
+            {/* The version always shows whole; a name with no room left fades out beside it and scrolls sideways. */}
+            <span className="flex min-w-0 items-center md:shrink-0">
+              <Link className="min-w-0 text-base font-semibold" to="/">
+                <span className="-me-1 block [scrollbar-width:none] overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-12px),transparent)] pe-3 whitespace-nowrap rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-12px),transparent)] [&::-webkit-scrollbar]:hidden">
+                  <span className="font-medium text-muted-foreground">@codefast/</span>
+                  {site.name}
+                </span>
               </Link>
               {config.version === undefined ? null : <VersionBadge version={config.version} />}
             </span>
