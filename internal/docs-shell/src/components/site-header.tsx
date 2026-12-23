@@ -102,7 +102,8 @@ export function SiteHeader(): JSX.Element {
           <div className="flex h-12 items-center gap-4 px-4 md:px-6">
             <span className="flex shrink-0 items-center gap-2">
               <Link className="text-base font-semibold" to="/">
-                <span className="font-medium text-muted-foreground">@codefast/</span>
+                {/* The longest name and its version fill a 320px screen without the scope. */}
+                <span className="font-medium text-muted-foreground max-[359px]:sr-only">@codefast/</span>
                 {site.name}
               </Link>
               {config.version === undefined ? null : <VersionBadge version={config.version} />}

@@ -45,7 +45,7 @@ export default function MonorepoMoments(): JSX.Element {
     <ol className="m-0 flex max-w-[720px] list-none flex-col p-0">
       {MOMENTS.map((moment, index) => (
         <li
-          className={`grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-border py-4 ${index === MOMENTS.length - 1 ? "border-b" : ""}`}
+          className={`grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-1 border-t border-border py-4 max-[389px]:grid-cols-1 ${index === MOMENTS.length - 1 ? "border-b" : ""}`}
           key={moment.when}
         >
           <span className="text-sm font-medium">{moment.when}</span>

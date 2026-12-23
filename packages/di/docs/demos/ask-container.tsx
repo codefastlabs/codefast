@@ -242,7 +242,9 @@ export default function AskContainer({
   return (
     <div className="flex flex-col gap-2">
       <div className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 min-[1200px]:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4 p-6 max-md:order-last max-md:p-4">
+        {/* On a phone this comes first in the page and last on screen, so the browser would hold it still and move the
+            page whenever an answer above it changes height. */}
+        <div className="flex min-w-0 flex-col gap-4 p-6 max-md:order-last max-md:p-4 max-md:[overflow-anchor:none]">
           <Graph asker={asker} scope={scope} violated={violation !== null} />
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-sm font-medium">
