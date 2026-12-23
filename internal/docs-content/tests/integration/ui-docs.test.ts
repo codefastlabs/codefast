@@ -45,8 +45,17 @@ describe("packages/ui/docs", () => {
     const urls = collection.pages.map((page) => page.url);
     const components = componentCategories;
 
-    expect(urls.slice(0, 3)).toEqual(["/", "/guides", "/guides/how-to/confirm-a-destructive-action"]);
-    expect(urls.slice(3)).toEqual(
+    const guides = [
+      "/guides/tutorials/build-your-first-screen",
+      "/guides/how-to/make-it-look-like-your-product",
+      "/guides/how-to/add-light-and-dark-mode",
+      "/guides/how-to/restyle-one-component",
+      "/guides/how-to/find-out-why-the-styles-are-missing",
+      "/guides/how-to/confirm-a-destructive-action",
+    ];
+
+    expect(urls.slice(0, 2 + guides.length)).toEqual(["/", "/guides", ...guides]);
+    expect(urls.slice(2 + guides.length)).toEqual(
       components.flatMap((category) =>
         category.pages.map((page) => `/components/${category.title.toLowerCase()}/${page.slug}`),
       ),
@@ -102,6 +111,15 @@ describe("packages/ui/docs", () => {
     expect(markdown).not.toContain("---\ntitle:");
   });
 
+  it("serializes a stylesheet as css, without its region markers", () => {
+    const page = collection.pages.find((candidate) => candidate.slug.endsWith("make-it-look-like-your-product"));
+    const markdown = page ? pageToMarkdown(page, { demosDir }) : "";
+
+    expect(markdown).toContain('```css\n@import "tailwindcss";');
+    expect(markdown).toContain("```css\n:root {\n  --primary:");
+    expect(markdown).not.toContain("#region");
+  });
+
   it("serializes the home page's actions, install command and reference link", () => {
     const page = collection.pages[0];
     const markdown = page ? pageToMarkdown(page, { demosDir, facts }) : "";
@@ -109,7 +127,8 @@ describe("packages/ui/docs", () => {
     expect(markdown).toMatch(/^# 68 components on Radix and Tailwind CSS 4\.\n/);
     expect(markdown).toContain("```bash\npnpm add @codefast/ui\n```");
     expect(markdown).toContain("[Browse components](/components)");
-    expect(markdown).toContain("Every rendered element carries a `data-slot`");
+    expect(markdown).toContain("[Get started](/guides/tutorials/build-your-first-screen)");
+    expect(markdown).toContain("Elements carry a `data-slot`");
     expect(markdown).toContain("[API reference](/api) — ");
     expect(markdown.replaceAll(/```[\s\S]*?```/g, "")).not.toMatch(/<[A-Z]\w+/);
   });
@@ -136,8 +155,8 @@ describe("packages/ui/docs", () => {
     expect(llms).toContain(`(https://ui.codefastlabs.com${markdownPath("")})`);
     expect(llms).toContain("(https://ui.codefastlabs.com/guides/how-to/confirm-a-destructive-action.md)");
     expect(buildSearchRecords(collection.pages)[2]).toMatchObject({
-      section: "Guides / How-to guides",
-      title: "Confirm a destructive action",
+      section: "Guides / Tutorials",
+      title: "Build your first screen",
     });
   });
 });

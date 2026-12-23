@@ -22,6 +22,8 @@ function demosDir(): string {
   fixture = writeDocsFixture({
     "demos/button-demo.tsx": BUTTON_DEMO,
     "demos/app.jsonc": '// #region app\n{ "include": ["src"] }\n// #endregion\n',
+    "demos/styles.css":
+      '@import "tailwindcss";\n/* #region tokens */\n:root {\n  --radius: 1rem;\n}\n/* #endregion */\n',
     "demos/card.ts": "export const card = 1;\n",
     "demos/bed.ts": "// #region a b\nconst bed = 1;\n// #endregion\n// #region b\nbed;\n// #endregion\n",
   });
@@ -49,21 +51,24 @@ function attribute(element: MdxJsxFlowElement, name: string): unknown {
 }
 
 describe("demoFile", () => {
-  it("resolves a name to its component, or else to its module, or else to its config", () => {
+  it("resolves a name to its component, or else to its module, its config or its stylesheet", () => {
     const dir = demosDir();
 
     expect(demoFile(dir, "button-demo")).toBe(path.join(dir, "button-demo.tsx"));
     expect(demoFile(dir, "card")).toBe(path.join(dir, "card.ts"));
     expect(demoFile(dir, "app")).toBe(path.join(dir, "app.jsonc"));
+    expect(demoFile(dir, "styles")).toBe(path.join(dir, "styles.css"));
   });
 });
 
 describe("remarkDemoSources", () => {
-  it("fences a config as jsonc and a component as tsx", () => {
+  it("fences a config as jsonc, a stylesheet as css and a component as tsx", () => {
     const dir = demosDir();
     const config = compile(dir, '<ComponentSource name="app" region="app" />');
+    const stylesheet = compile(dir, '<ComponentSource name="styles" region="tokens" />');
 
     expect(config.children).toMatchObject([{ lang: "jsonc", value: '{ "include": ["src"] }' }]);
+    expect(stylesheet.children).toMatchObject([{ lang: "css", value: ":root {\n  --radius: 1rem;\n}" }]);
     expect(compile(dir, '<ComponentSource name="button-demo" />').children).toMatchObject([{ lang: "tsx" }]);
   });
 

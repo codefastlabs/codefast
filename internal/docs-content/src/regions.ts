@@ -1,7 +1,9 @@
-/** Reads the `// #region` spans a shown source file marks. */
+/** Reads the `// #region` spans a shown source file marks; a stylesheet marks them as `/* #region … *\/`. */
 
-const REGION_START = /^\s*\/\/ #region\s+(?=\S)/;
-const REGION_END = /^\s*\/\/ #endregion\b/;
+const REGION_START = /^\s*(?:\/\/|\/\*) #region\s+(?=\S)/;
+const REGION_END = /^\s*(?:\/\/|\/\*) #endregion\b/;
+/** What closes a stylesheet's marker, after the last name it lists. */
+const COMMENT_END = /\s*\*\/\s*$/;
 
 /**
  * A source file split into what a page shows: the whole file without its markers, and each named region.
@@ -14,7 +16,7 @@ export interface SourceRegions {
 }
 
 /**
- * Splits `source` at its `// #region <name>…` and `// #endregion` markers.
+ * Splits `source` at its `// #region <name>…` and `// #endregion` markers, or the same in `/* … *\/` comments.
  *
  * @remarks
  * A marker may name several regions, so lines two excerpts share are written once, and a region may be marked in several
@@ -31,7 +33,7 @@ export function readRegions(source: string): SourceRegions {
     const start = REGION_START.exec(line);
 
     if (start !== null) {
-      const names = line.slice(start[0].length).trimEnd().split(/\s+/);
+      const names = line.slice(start[0].length).replace(COMMENT_END, "").trimEnd().split(/\s+/);
 
       open.push(
         names.map((name) => {
@@ -49,7 +51,7 @@ export function readRegions(source: string): SourceRegions {
 
     if (REGION_END.test(line)) {
       if (open.pop() === undefined) {
-        throw new Error("A // #endregion closes no // #region");
+        throw new Error("An #endregion closes no #region");
       }
 
       continue;
@@ -65,7 +67,7 @@ export function readRegions(source: string): SourceRegions {
   }
 
   if (open.length > 0) {
-    throw new Error("A // #region is never closed by a // #endregion");
+    throw new Error("A #region is never closed by an #endregion");
   }
 
   return {

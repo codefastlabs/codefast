@@ -34,26 +34,32 @@ export function readDemoSource(demosDir: string, name: string, region?: string):
   return region === undefined ? readRegions(source).whole : regionOf(source, region, `Demo file "${name}"`);
 }
 
-const CONFIG_EXTENSION = ".jsonc";
+/**
+ * The languages of the demo files that hold no TypeScript, each also the file's extension.
+ */
+const DATA_LANGS = ["jsonc", "css"] as const;
+
+type DemoLang = (typeof DATA_LANGS)[number] | "tsx";
 
 /**
- * The language a demo file is fenced and highlighted as: `jsonc` for a config, `tsx` for any other.
+ * The language a demo file is fenced and highlighted as: `jsonc` for a config, `css` for a stylesheet, `tsx` for any
+ * other.
  */
-export function demoLang(file: string): "jsonc" | "tsx" {
-  return file.endsWith(CONFIG_EXTENSION) ? "jsonc" : "tsx";
+export function demoLang(file: string): DemoLang {
+  return DATA_LANGS.find((lang) => file.endsWith(`.${lang}`)) ?? "tsx";
 }
 
 /**
  * The languages demo sources are highlighted in.
  */
-export const DEMO_SOURCE_LANGS: ReadonlyArray<ReturnType<typeof demoLang>> = ["tsx", "jsonc"];
+export const DEMO_SOURCE_LANGS: ReadonlyArray<DemoLang> = ["tsx", ...DATA_LANGS];
 
 /**
  * Resolves a demo name to its file: the component `<name>.tsx`, or else the module `<name>.ts`, or else the config
- * `<name>.jsonc`.
+ * `<name>.jsonc`, or else the stylesheet `<name>.css`.
  */
 export function demoFile(demosDir: string, name: string): string {
-  const candidates = [".tsx", ".ts", CONFIG_EXTENSION].map((extension) => path.join(demosDir, `${name}${extension}`));
+  const candidates = ["tsx", "ts", ...DATA_LANGS].map((extension) => path.join(demosDir, `${name}.${extension}`));
 
   return candidates.find((candidate) => existsSync(candidate)) ?? path.join(demosDir, `${name}.ts`);
 }
@@ -65,8 +71,8 @@ export function demoFile(demosDir: string, name: string): string {
  * `ComponentPreview` gets the text of the heading above it as `heading`, so its controls can name which demo they switch.
  *
  * @remarks
- * Runs after the guard, so the shown code is always a file in the repository, which `tsc` checks, never text written
- * into the page.
+ * Runs after the guard, so the shown code is always a file in the repository, which its own check covers, never text
+ * written into the page.
  */
 export function remarkDemoSources(options: DemoSourcesOptions) {
   return (tree: Root, file: VFile): void => {

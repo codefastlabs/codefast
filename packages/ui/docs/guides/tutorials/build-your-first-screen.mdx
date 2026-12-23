@@ -1,0 +1,78 @@
+---
+title: Build your first screen
+description: Go from an empty project to a settings card that looks right, with Tailwind CSS set up on the way.
+---
+
+You start with nothing and end with this card on a page of your own.
+
+<ComponentPreview name="settings-card" />
+
+The tutorial uses TanStack Start. If you have a TanStack Start project with Tailwind CSS 4 already, begin at
+[Add the package](#add-the-package).
+
+## Create the project
+
+Run `npx @tanstack/cli@latest create my-app --blank --yes`, then `cd my-app`. With `--blank` you get one page with a
+welcome text. Without it you get a starter with a header, a footer and colors of its own, which you would have to remove
+first. `--yes` takes the defaults instead of asking.
+
+The new project uses npm, so pick npm for the commands below.
+
+## Set up Tailwind CSS
+
+The components are styled with Tailwind classes, and your own Tailwind turns those classes into CSS. Install it with its
+Vite plugin:
+
+<InstallCommand package="tailwindcss @tailwindcss/vite" />
+
+Then add the plugin to `vite.config.ts`: the first import and the first entry of `plugins`. Leave the rest of your file
+as it is.
+
+<ComponentSource name="vite-tailwind" title="vite.config.ts" />
+
+## Add the package
+
+`@codefast/theme` comes along because one component, the toast region, needs it.
+
+<InstallCommand package="@codefast/ui" />
+
+Now replace everything in `src/styles.css` with three imports. In a project you already had, put them at the top, in
+place of its import of `tailwindcss`:
+
+<ComponentSource name="styles" title="src/styles.css" />
+
+- The first is Tailwind itself. It goes first, because it contains a reset that the preset builds on.
+- The second is a palette: the value of every color, in light and in dark.
+- The third is the preset. It tells Tailwind which classes the components use, and what a class like `bg-primary` means.
+
+Your project already loads this file, in `src/routes/__root.tsx`.
+
+## Build the card
+
+Save this as `src/components/settings-card.tsx`:
+
+<ComponentSource name="settings-card" title="src/components/settings-card.tsx" />
+
+Every component has its own import path. The [Card](/components/layout/card) parts give the screen its shape. Each
+[Field](/components/form/field) holds one setting: a label, its control, and a description if it needs one. The ids tie
+a label to its control, so a click on "Weekly digest" flips the switch.
+
+## Put it on the page
+
+In `src/routes/index.tsx`, import the card with `import SettingsCard from "../components/settings-card";` and render it
+in place of the welcome text:
+
+<ComponentSource name="home-route" region="route" title="src/routes/index.tsx" />
+
+Start the project with `npm run dev` and open `http://localhost:3000`. You see the card from the top of this page, in
+black and white: this site uses the `sky` palette, and you imported `neutral`.
+
+If it looks different in any other way,
+[find out why the styles are missing](/guides/how-to/find-out-why-the-styles-are-missing).
+
+## Next
+
+- [Make it look like your product](/guides/how-to/make-it-look-like-your-product), with your own colors, corners and
+  font.
+- [Add light and dark mode](/guides/how-to/add-light-and-dark-mode).
+- [Browse the components](/components) for the next part of your screen.

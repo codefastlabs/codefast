@@ -84,7 +84,7 @@
       "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/ui": {
-      "entry": ["docs/demos/*.tsx"]
+      "entry": ["docs/demos/*.{css,ts,tsx}"]
     }
   },
   "rules": {

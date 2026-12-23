@@ -1,0 +1,64 @@
+---
+title: Restyle one component
+description: Change one button, or every button of one kind, without copying the component into your project.
+---
+
+There are four ways to do it. They go from the smallest change to the largest, so take the first that does the job. If
+every component should change, [change a token](/guides/how-to/make-it-look-like-your-product) instead.
+
+## In one place: pass `className`
+
+Your classes are added to the component's own. Where both set the same thing, yours stays and the component's is
+dropped. A component that draws several elements puts your classes on one of them, usually the outer one.
+
+<ComponentPreview name="restyle-class-name" />
+
+A class with a condition counts as a different thing. `bg-success` changes the button at rest and leaves the color it
+has under the pointer, so write `hover:bg-success/90` next to it.
+
+## A part you cannot reach: select its `data-slot`
+
+Some parts are drawn by the component, so there is nowhere to pass a class. Nearly every part has a `data-slot` with its
+name, and a class on an element around it can select it. The filled part of a `Progress` is its `progress-indicator`:
+
+<ComponentPreview name="restyle-by-slot" />
+
+`*:` selects direct children, and `**:` anything inside. To find a part's name, inspect it in the browser. The layer
+behind a dialog, a sheet or a drawer is drawn outside your components, so it needs a rule in your stylesheet.
+
+<Callout type="warning" title="In a stylesheet, a slot rule wins everywhere">
+  A rule such as `[data-slot="button"]` outside any layer changes nearly every button of the app, and beats the classes
+  in `className`. Inside `@layer components` it does the opposite and loses to the component's own classes. For a change
+  across the app, use a token or a component of your own.
+</Callout>
+
+## An element of your own: call its variants
+
+`buttonVariants` is the function `Button` gets its classes from. Call it to give the same look to an element that is not
+a `Button`, such as a download link:
+
+<ComponentPreview name="restyle-own-element" />
+
+You get the classes and nothing else, so what the element does is up to you. The other functions are in
+[Variants](/api/variants). `Button` can also take on your element with `asChild`, as its
+[page](/components/form/button#as-a-link) shows.
+
+## In many places: wrap it
+
+When you pass the same classes for the third time, give them a name. This component adds a `tone` to `Button` and leaves
+everything else to it:
+
+<ComponentPreview name="restyle-wrapper" />
+
+<ComponentSource name="restyle-wrapper" region="wrapper" title="src/components/action-button.tsx" />
+
+- `ButtonProps` keeps every prop of `Button`: `variant`, `size`, `asChild`, `disabled`.
+- `className` goes through your variants too, so one place can still change one button.
+
+`Button` stays in the package, so you still get its fixes when you update.
+
+## Next
+
+- [Your first variant component](https://tv.codefastlabs.com/guides/tutorials/first-component), to build one from the
+  start.
+- [Make it look like your product](/guides/how-to/make-it-look-like-your-product), to change them all at once.
