@@ -138,6 +138,19 @@ describe("carousel", () => {
       expect(mocks.options).toHaveBeenCalledWith(expect.objectContaining({ direction: "rtl" }));
     });
 
+    test("jumps between slides under reduced motion, and keeps breakpoints of its own", () => {
+      render(<Carousel opts={{ breakpoints: { "(min-width: 48rem)": { slidesToScroll: 2 } } }} />);
+
+      expect(mocks.options).toHaveBeenCalledWith(
+        expect.objectContaining({
+          breakpoints: {
+            "(min-width: 48rem)": { slidesToScroll: 2 },
+            "(prefers-reduced-motion: reduce)": { duration: 0 },
+          },
+        }),
+      );
+    });
+
     test("lets an explicit opts.direction override the context", () => {
       render(
         <DirectionProvider dir="rtl">

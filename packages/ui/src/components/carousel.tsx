@@ -73,6 +73,8 @@ function Carousel({
       direction,
       ...opts,
       axis: resolvedOrientation === "vertical" ? "y" : "x",
+      // Embla animates in JavaScript, out of reach of the stylesheet's reduced motion rule; no duration means a jump.
+      breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 }, ...opts?.breakpoints },
     },
     plugins,
   );
