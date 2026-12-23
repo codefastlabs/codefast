@@ -112,9 +112,10 @@ describe("newestFirst", () => {
       { id: "ui", release: { breaking: false, date: "2026-11-21" } },
       { id: "di", release: { breaking: false, date: "2026-12-06" } },
       { id: "cli", release: { breaking: false, date: "2026-12-06" } },
+      { id: "theme", release: { breaking: false, date: "2026-10-01" } },
     ]);
 
-    expect(released.map(({ id }) => id)).toEqual(["di", "cli", "ui", "tv"]);
+    expect(released.map(({ id }) => id)).toEqual(["di", "cli", "ui", "theme", "tv"]);
   });
 });
 

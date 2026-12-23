@@ -45,8 +45,8 @@ function ReleaseIntro(): JSX.Element {
 }
 
 /**
- * Every package's current version and the day it was released, newest first, each opening the package's changelog on GitHub; a
- * version whose changelog entry marks a breaking change says so. The site never renders a changelog.
+ * Every package's current version and the day it was released, newest first, each opening the package's changelog on
+ * GitHub; a version whose changelog entry marks a breaking change says so. The site never renders a changelog.
  */
 function ReleaseListBody(): JSX.Element {
   const packages = newestFirst(allPackageFacts());
