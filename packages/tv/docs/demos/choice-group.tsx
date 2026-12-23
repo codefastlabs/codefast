@@ -20,10 +20,10 @@ export function ChoiceGroup<Value extends string>({
   return (
     <fieldset className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
       <legend className="mb-1 font-mono text-xs text-muted-foreground">{label}</legend>
-      <div className="inline-flex w-fit rounded-md bg-muted p-0.5">
+      <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <label
-            className="cursor-pointer rounded-[5px] px-3 py-1 font-mono text-sm text-muted-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ring"
+            className="hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 font-mono text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
             key={option}
           >
             <input

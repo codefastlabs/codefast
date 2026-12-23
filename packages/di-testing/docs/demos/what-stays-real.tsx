@@ -55,10 +55,10 @@ export default function WhatStaysReal({
             <span className="text-sm font-medium" id={labelId}>
               <span className="font-mono">DiscountPolicy</span> in the sociable bed
             </span>
-            <div className="inline-flex w-fit rounded-md bg-muted p-0.5">
+            <div className="flex flex-wrap gap-2">
               {MODES.map(([value, label]) => (
                 <label
-                  className="relative flex min-h-9 cursor-pointer items-center rounded-[5px] px-3 text-sm text-muted-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ring max-md:min-h-11"
+                  className="hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
                   key={value}
                 >
                   <input

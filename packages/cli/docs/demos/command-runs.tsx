@@ -89,14 +89,14 @@ export default function CommandRuns(): JSX.Element {
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6">
         <fieldset className="m-0 min-w-0 border-0 p-0">
           <legend className="sr-only">Command</legend>
-          <div className="flex overflow-x-auto">
-            <div className="inline-flex w-max rounded-md bg-muted p-0.5">
+          <div className="-m-1 flex overflow-x-auto p-1">
+            <div className="flex w-max gap-2 md:w-auto md:flex-wrap">
               {RUNS.map((candidate, index) => {
                 const label = candidate.capture.args.join(" ");
 
                 return (
                   <label
-                    className="hit-area cursor-pointer rounded-[5px] px-3 py-1 font-mono text-sm whitespace-nowrap text-muted-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-ring"
+                    className="hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 font-mono text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
                     key={label}
                   >
                     <input

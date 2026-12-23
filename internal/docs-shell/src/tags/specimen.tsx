@@ -224,14 +224,14 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
           )}
         </h2>
         <RadioRow
-          className="inline-flex rounded-lg bg-muted p-0.5"
+          className="inline-flex gap-2"
           label="Reading direction"
           options={DIRECTIONS.map((id) => ({ id, label: id.toUpperCase() }))}
           renderOption={(option, checked) => (
             <span
               className={cn(
-                "inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium max-md:h-11",
-                checked ? "bg-background text-foreground shadow-xs" : "text-muted-foreground",
+                "hit-area inline-flex h-8 items-center rounded-lg px-2.5 text-sm font-medium",
+                checked ? "bg-muted" : "hover:bg-muted/50",
               )}
             >
               {option.label}
