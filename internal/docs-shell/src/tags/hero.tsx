@@ -10,6 +10,7 @@ import { HeroContext, usePageLayout } from "#home-context";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
 import { Example } from "#tags/example";
+import { withInlineCode } from "#tags/feature";
 import { LatestRelease } from "#tags/releases";
 import { Specimen } from "#tags/specimen";
 
@@ -70,7 +71,7 @@ export function Hero({ children }: { readonly children?: ReactNode }): JSX.Eleme
         {page.title}
       </h1>
       <p className={cn("text-lg text-pretty text-muted-foreground", split ? "max-w-[540px]" : "max-w-[640px]")}>
-        {page.description}
+        {withInlineCode(page.lead ?? page.description)}
       </p>
       {actions.length === 0 ? null : <div className="flex flex-wrap gap-2">{actions}</div>}
       <div className="flex flex-col gap-6 empty:hidden *:data-[slot=install-command]:max-w-[480px] [&>p]:text-xs [&>p]:text-muted-foreground">

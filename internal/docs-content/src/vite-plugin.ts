@@ -273,6 +273,7 @@ function pagesModule(collection: DocsCollection, demosDir: string): string {
       apis: page.frontmatter.apis,
       demos: page.demos,
       description: page.frontmatter.description,
+      lead: page.frontmatter.lead,
       section: page.section,
       slug: page.slug,
       sourcePath: page.sourcePath,

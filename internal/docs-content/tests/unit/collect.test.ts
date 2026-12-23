@@ -30,6 +30,18 @@ describe("collectDocs", () => {
     expect([...collection.demoNames]).toEqual(["button-demo"]);
   });
 
+  it("keeps the code spans of a description in the lead, and the description itself plain", () => {
+    const { frontmatter } =
+      collect({
+        "index.mdx": '---\ntitle: Home\ndescription: "Run `track()` once."\n---\n',
+        "guides/a.mdx": page("A"),
+        "guides/meta.json": meta(["a"], "Guides"),
+        "meta.json": meta(["guides"]),
+      }).pages[0] ?? {};
+
+    expect(frontmatter).toMatchObject({ description: "Run track() once.", lead: "Run `track()` once." });
+  });
+
   it("lists the first demo of each component a page's Related links, so its cards load with the page", () => {
     const collection = collect({
       "index.mdx": page("Home", "<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>"),

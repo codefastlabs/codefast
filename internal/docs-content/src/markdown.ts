@@ -289,7 +289,7 @@ export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: Pag
   const document: Root = {
     children: [
       { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
-      { children: [{ type: "text", value: frontmatter.description }], type: "paragraph" },
+      { children: inlineCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
       ...body,
     ],
     type: "root",

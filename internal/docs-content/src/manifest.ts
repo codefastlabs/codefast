@@ -100,6 +100,8 @@ export interface ManifestPage {
   /** The demos the page names; a route loads them with the page. */
   readonly demos: ReadonlyArray<string>;
   readonly description: string;
+  /** The description with its `backtick` spans, when it names code; the page header shows it. */
+  readonly lead?: string | undefined;
   readonly section: ReadonlyArray<string>;
   readonly slug: string;
   /** The page's path under `docs/` without `.mdx`, for "Edit on GitHub". */
