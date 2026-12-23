@@ -78,11 +78,11 @@ export function PropSwitch({
           onChange(!checked);
         }}
       />
+      {label}
       <span
         aria-hidden
         className="relative h-5 w-9 rounded-full bg-input transition-colors peer-checked:bg-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring after:absolute after:start-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-background after:transition-transform peer-checked:after:translate-x-4 rtl:peer-checked:after:-translate-x-4"
       />
-      {label}
     </label>
   );
 }
