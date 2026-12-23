@@ -59,7 +59,7 @@ export default function FirstPaint(): JSX.Element {
   const flashes = resolved !== DEFAULT_COLOR_SCHEME;
 
   return (
-    <div className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6 max-md:p-4">
+    <div className="flex flex-col gap-6 rounded-xl border border-border bg-card p-6">
       <div className="flex flex-wrap gap-x-6 gap-y-4">
         <ChoiceGroup inline label="Saved preference" options={SAVED} value={saved} onChange={setSaved} />
         <ChoiceGroup inline label="OS" options={SYSTEMS} value={system} onChange={setSystem} />

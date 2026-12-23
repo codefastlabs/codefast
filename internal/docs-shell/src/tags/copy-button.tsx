@@ -17,6 +17,13 @@ export interface CopyButtonProps extends Omit<ComponentProps<typeof Button>, "ch
   readonly text: string;
 }
 
+/** The outcome colors the icon, which the block's header row would mute. */
+const COLOR: Record<CopyState, string> = {
+  copied: "text-success hover:text-success",
+  failed: "text-destructive hover:text-destructive",
+  idle: "text-foreground",
+};
+
 const STATUS: Record<Exclude<CopyState, "idle">, string> = {
   copied: "Copied to clipboard",
   failed: "Copy failed. Select the code and copy it.",
@@ -48,7 +55,7 @@ export function CopyButton({ className, label = "Copy code", onStatus, text, ...
   return (
     <Button
       aria-label={ariaLabel}
-      className={cn("hit-area", className)}
+      className={cn("hit-area", COLOR[state], className)}
       data-state={state}
       size="icon-sm"
       variant="ghost"

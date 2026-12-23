@@ -8,6 +8,8 @@ import { sendCopyCode } from "./visitor-gate";
 const VISITORS: ReadonlyArray<Visitor> = ["Germany", "Vietnam", "United States", "No header"];
 const SAVED: ReadonlyArray<Saved> = ["None yet", "Accept all", "Reject all"];
 const CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em]";
+/** Code in a 12px note, kept at the note's size as the shell keeps it in a caption. */
+const NOTE_CODE = "rounded-sm bg-muted px-1 font-mono text-[1em]";
 
 const VERDICTS: Readonly<Record<Receipt, { readonly label: string; readonly tone: string }>> = {
   limited: { label: "Limited", tone: "text-success" },
@@ -166,7 +168,7 @@ export default function ConsentResolution(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-8 rounded-xl border border-border bg-card p-6 max-md:p-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-8 rounded-xl border border-border bg-card p-6">
         <div className="flex min-w-0 flex-col gap-6">
           <Choice hint="x-vercel-ip-country" label="Visitor" options={VISITORS} value={visitor} onChange={setVisitor} />
           <Choice label="Saved decision" options={SAVED} value={saved} onChange={setSaved} />
@@ -232,13 +234,13 @@ export default function ConsentResolution(): JSX.Element {
           <Note>
             Vercel Analytics sets no cookie and gets no identifier, so it may run without consent where the law exempts
             audience measurement. Not every opt-in region does, so{" "}
-            <code className={CODE}>{'isExemptionAllowed: () => mode === "opt-out"'}</code> claims it here only in
+            <code className={NOTE_CODE}>{'isExemptionAllowed: () => mode === "opt-out"'}</code> claims it here only in
             opt-out mode, where it also counts a visitor who rejected.
           </Note>
           <Note>
             Meta here is created with{" "}
-            <code className={CODE}>{'isLimitedDataUseAllowed: () => mode === "opt-out"'}</code>. Without that option it
-            is withheld whenever ads is denied.
+            <code className={NOTE_CODE}>{'isLimitedDataUseAllowed: () => mode === "opt-out"'}</code>. Without that
+            option it is withheld whenever ads is denied.
           </Note>
         </div>
       </div>

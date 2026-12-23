@@ -143,7 +143,7 @@ export default function PresetPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-8 rounded-xl border border-border bg-card p-6 max-md:p-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-8 rounded-xl border border-border bg-card p-6">
         <div className="flex min-w-0 flex-col gap-6">
           <PresetChoice value={preset} onChange={setPreset} />
           <NodeSwitch checked={node} onChange={setNode} />

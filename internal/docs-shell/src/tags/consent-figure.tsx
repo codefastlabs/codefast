@@ -12,7 +12,7 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "pointer-events-
  */
 export function ConsentFigure(): JSX.Element {
   return (
-    <div className="flex justify-center rounded-xl bg-muted p-6 max-md:p-4">
+    <div className="flex justify-center rounded-xl bg-muted p-6">
       <figure
         aria-label="The consent banner, as a visitor sees it"
         className="m-0 flex w-full max-w-[380px] flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-popover p-4 text-sm leading-5 text-popover-foreground shadow-lg ring-1 ring-foreground/10"

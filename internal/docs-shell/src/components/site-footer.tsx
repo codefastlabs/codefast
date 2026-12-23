@@ -128,7 +128,7 @@ export function SiteFooter(): JSX.Element {
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-4">
           <p className="text-sm text-muted-foreground">Released under the MIT License.</p>
           <Button
-            className="hit-area text-muted-foreground"
+            className="hit-area -ms-2.5 text-muted-foreground"
             size="sm"
             variant="ghost"
             onClick={() => {

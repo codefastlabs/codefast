@@ -1,11 +1,12 @@
 import { Button } from "@codefast/ui/button";
+import { cn } from "@codefast/ui/lib/utils";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import { DownloadIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import type { MarkTone } from "#brand";
 import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#brand";
-import { ScrollRegion } from "#components/scroll-region";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 
 import themeCss from "@codefast/ui/css/themes/sky.css?raw";
 
@@ -110,13 +111,13 @@ function Swatch({ value }: { readonly value: string | undefined }): JSX.Element 
   return value === undefined ? (
     <span className="text-muted-foreground">—</span>
   ) : (
-    <span className="inline-flex items-center gap-2">
+    <span className="flex items-start gap-2">
       <span
         aria-hidden
-        className="size-4 shrink-0 rounded-sm ring-1 ring-foreground/10"
+        className="mt-0.5 size-4 shrink-0 rounded-sm ring-1 ring-foreground/10"
         style={{ background: value }}
       />
-      <code className="font-mono text-[0.875em] whitespace-nowrap">{value}</code>
+      <code className={cn(CELL_CODE_CLASS, "leading-5 md:whitespace-nowrap")}>{value}</code>
     </span>
   );
 }
@@ -126,9 +127,6 @@ function Swatch({ value }: { readonly value: string | undefined }): JSX.Element 
  */
 export type ThemeTokenProps = TagProps<"ThemeToken">;
 
-const CELL_CLASS =
-  "px-2 py-2 align-middle max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1 max-md:before:text-xs max-md:before:font-medium max-md:before:text-muted-foreground max-md:before:content-[attr(data-label)]";
-
 /**
  * One row of {@link ThemeTokens}: the token, the role the page gives it, and its light and dark values from the theme
  * file the sites load.
@@ -137,17 +135,20 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
   const values = tokenValues(name);
 
   return (
-    <tr className="border-t border-border max-md:block max-md:rounded-xl max-md:border max-md:p-3 max-md:not-last:mb-3">
-      <td className={CELL_CLASS} data-label="Token">
-        <code className="font-mono text-[0.875em]">{name}</code>
+    <tr>
+      <td>
+        <code className={CELL_CODE_CLASS}>{name}</code>
       </td>
-      <td className={CELL_CLASS} data-label="Role">
+      <td>
+        <MobileLabel>Role</MobileLabel>
         {role}
       </td>
-      <td className={CELL_CLASS} data-label="Light">
+      <td>
+        <MobileLabel>Light</MobileLabel>
         <Swatch value={values.light} />
       </td>
-      <td className={CELL_CLASS} data-label="Dark">
+      <td>
+        <MobileLabel>Dark</MobileLabel>
         <Swatch value={values.dark} />
       </td>
     </tr>
@@ -160,25 +161,19 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
  */
 export function ThemeTokens({ children }: { readonly children?: ReactNode }): JSX.Element {
   return (
-    <ScrollRegion
-      as="section"
-      aria-label="Interface tokens, scrolls sideways"
-      className="overflow-x-auto rounded-xl border border-border max-md:rounded-none max-md:border-0"
-    >
-      <table className="w-full text-sm max-md:block">
-        <caption className="sr-only">Interface tokens, light and dark</caption>
-        <thead className="max-md:sr-only">
-          <tr className="text-start">
-            {["Token", "Role", "Light", "Dark"].map((heading) => (
-              <th key={heading} className="px-2 py-2 text-start font-medium" scope="col">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="max-md:block">{children}</tbody>
-      </table>
-    </ScrollRegion>
+    <StackedTable label="Interface tokens">
+      <caption className="sr-only">Interface tokens, light and dark</caption>
+      <thead>
+        <tr>
+          {["Token", "Role", "Light", "Dark"].map((heading) => (
+            <th key={heading} scope="col">
+              {heading}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>{children}</tbody>
+    </StackedTable>
   );
 }
 
