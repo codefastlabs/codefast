@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["package.json", "codefast.config.js", ".claude/skills/*/*.js"],
+      "entry": ["package.json", "codefast.config.js", ".claude/skills/*/*.js", ".github/scripts/*.mjs"],
       "ignoreBinaries": ["read"]
     },
     "apps/cli": {

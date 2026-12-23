@@ -123,7 +123,7 @@ anonymous-id cookie). `@codefast/tracking` ships no storage names — every one 
 
 The `codefastlabs` Vercel project keeps no Git connection, so pull requests get no Vercel preview.
 [deploy-affected.yml](../../.github/workflows/deploy-affected.yml) deploys the app prebuilt when Turbo reports
-`@apps/web` affected by the changes on `main` since its last successful run.
+`@apps/web` affected by the changes on `main` since the commit it was last deployed from.
 
 The app deploys to Vercel through Nitro's `vercel` preset (`vite.config.ts`). Rendering is split per route, because a
 prerendered file and a server function are mutually exclusive on Vercel:

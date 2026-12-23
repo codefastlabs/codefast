@@ -1,17 +1,21 @@
 name: Deploy Affected Sites
 
-# Deploys each site a push to main changed since the last successful run of this workflow, through deploy-sites.yml. No
-# Vercel project keeps a Git connection, which would build every pull request commit and every push. Turbo decides what a
-# change reaches: a site's own code, a workspace package it imports, the lockfile or a global input. Measuring from the
-# last success, not from the push's parent, keeps the changes of a cancelled or failed run for the next one. The hub is
-# not here until it serves codefastlabs.com.
+# Deploys, through deploy-sites.yml, each site whose live deployment is behind main. No Vercel project keeps a Git
+# connection, which would build every pull request commit and every push. Vercel holds the commit each site was last
+# deployed from, and Turbo decides whether the changes since then reach the site: its own code, a workspace package it
+# imports, the lockfile or a global input. The sites are listed in .github/sites.json; the hub is not there until it
+# serves codefastlabs.com.
 on:
   push:
     branches:
       - main
+  # Catches up a site that a push left behind: Vercel refused it past the plan's daily limit, or its run was cancelled.
+  # With every site up to date it deploys nothing.
+  schedule:
+    - cron: "23 */4 * * *"
   workflow_dispatch:
 
-# A newer push cancels a run still going; its range covers the cancelled one.
+# A newer run cancels one still going: each site is measured from what it serves, so nothing the older run left is lost.
 concurrency:
   group: deploy-affected
   cancel-in-progress: true
@@ -19,21 +23,21 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  SITES: web ui di tv di-testing cli theme tracking typescript-config
-
 jobs:
   affected:
     name: Find Affected Sites
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      actions: read
       contents: read
+      # Traded for a short-lived Turborepo Remote Cache token, without which every run would save a copy of `.turbo`.
+      id-token: write
+    env:
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     outputs:
-      sites: ${{ steps.affected.outputs.sites }}
+      sites: ${{ steps.stale.outputs.sites }}
     steps:
-      # Full history: the range starts at the last deployed commit, and with too shallow a clone Turbo calls everything
+      # Full history: a site's range starts at its live commit, and with too shallow a clone Turbo calls everything
       # affected.
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -43,38 +47,14 @@ jobs:
 
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
-        with:
-          enable-remote-cache: false
 
-      - name: Resolve Sites
-        id: affected
+      - name: Compare Live Sites with This Commit
+        id: stale
         env:
-          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          all="$(printf '%s\n' $SITES | paste -sd, -)"
-          finish() {
-            echo "sites=$1" >> "$GITHUB_OUTPUT"
-            echo "$2" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          }
-
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            finish "$all" "Run by hand: deploying ${all}."
-          fi
-
-          base="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-affected.yml --branch main \
-            --status success --limit 1 --json headSha --jq '.[0].headSha // ""')"
-          if [ -z "$base" ] || ! git merge-base --is-ancestor "$base" "$GITHUB_SHA"; then
-            finish "$all" "No earlier successful deploy on this history: deploying ${all}."
-          fi
-
-          filters=()
-          for site in $SITES; do filters+=("--filter=@apps/${site}"); done
-          affected="$(TURBO_SCM_BASE="$base" TURBO_SCM_HEAD="$GITHUB_SHA" \
-            npx turbo ls --affected "${filters[@]}" --output=json | jq -r '.packages.items[].name | sub("^@apps/"; "")')"
-          list="$(printf '%s\n' $affected | paste -sd, -)"
-          short="${base:0:7}..${GITHUB_SHA:0:7}"
-          finish "$list" "Changes ${short} affect: ${list:-no site}."
+          set -o pipefail
+          node .github/scripts/stale-sites.mjs 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2) >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy
@@ -87,4 +67,5 @@ jobs:
       id-token: write
     with:
       sites: ${{ needs.affected.outputs.sites }}
-    secrets: inherit
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
