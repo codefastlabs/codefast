@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { githubBlobUrl } from "#github";
-import { formatDay, latestRelease, listOf } from "#package-facts";
+import { formatDay, latestRelease, listOf, newestFirst } from "#package-facts";
 import { allPackageFacts } from "#site-config";
 import type { SectionParts } from "#tags/section";
 
@@ -45,11 +45,11 @@ function ReleaseIntro(): JSX.Element {
 }
 
 /**
- * Every package's current version and the day it was released, each opening the package's changelog on GitHub; a
+ * Every package's current version and the day it was released, newest first, each opening the package's changelog on GitHub; a
  * version whose changelog entry marks a breaking change says so. The site never renders a changelog.
  */
 function ReleaseListBody(): JSX.Element {
-  const packages = allPackageFacts();
+  const packages = newestFirst(allPackageFacts());
 
   return (
     <div className="flex flex-col gap-3">

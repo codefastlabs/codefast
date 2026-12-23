@@ -119,6 +119,15 @@ export function latestRelease(
 }
 
 /**
+ * Packages by the day of their release, newest first; one with no release tag comes last, and a tie keeps its order.
+ */
+export function newestFirst<Facts extends Pick<PackageFacts, "release">>(packages: ReadonlyArray<Facts>): Array<Facts> {
+  const day = (facts: Facts): string => facts.release.date ?? "";
+
+  return packages.toSorted((left, right) => (day(left) === day(right) ? 0 : day(left) < day(right) ? 1 : -1));
+}
+
+/**
  * One edge between two packages: `from` depends on `to`, installed with it, or takes it as a peer.
  */
 export interface PackageEdge {

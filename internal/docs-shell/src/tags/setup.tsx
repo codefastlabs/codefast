@@ -12,13 +12,30 @@ import { useSite } from "#site-context";
  */
 const FIRST_COMPONENT = "button";
 
-function Step({ children, label }: { readonly children: ReactNode; readonly label: string }): JSX.Element {
+// The colors `SHIKI_THEMES` gives these tokens in the blocks highlighted at build; this code holds the picked theme.
+const KEYWORD_CLASS = "text-[#cf222e] dark:text-[#f97583]";
+const STRING_CLASS = "text-[#032f62] dark:text-[#9ecbff]";
+
+/** Import lines with their keywords and strings colored. */
+function highlighted(code: string): ReadonlyArray<ReactNode> {
+  return code.split(/(@import|\bimport\b|\bfrom\b|"[^"]*")/).map((part, index) =>
+    index % 2 === 0 ? (
+      part
+    ) : (
+      <span key={index} className={part.startsWith('"') ? STRING_CLASS : KEYWORD_CLASS}>
+        {part}
+      </span>
+    ),
+  );
+}
+
+function Step({ children, label }: { readonly children: string; readonly label: string }): JSX.Element {
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <figure className={`m-0 ${CODE_FRAME_CLASS}`}>
         <ScrollRegion as="pre" aria-label="Code, scrollable" className={CODE_PRE_CLASS}>
-          <code>{children}</code>
+          <code>{highlighted(children)}</code>
         </ScrollRegion>
       </figure>
     </li>

@@ -12,10 +12,11 @@ import { githubBlobUrl, githubEditUrl } from "#github";
 import { pageEyebrow } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
+import { withInlineCode } from "#tags/feature";
 
 /**
- * A docs page in its {@link DocsFrame}: the header, actions, the compiled MDX and, unless it is a section's index, the
- * pager.
+ * A docs page in its {@link DocsFrame}: the header, the actions and the compiled MDX, then the pager; a section's index
+ * has neither actions nor pager.
  *
  * @remarks
  * The route loader has already awaited the page chunk (see `loadDocsPage`), so `use()` reads it without suspending and
@@ -41,7 +42,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
           </p>
         )}
         <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
-        <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
+        <p className="text-lg text-pretty text-muted-foreground">{withInlineCode(page.lead ?? page.description)}</p>
         {page.apis === undefined ? null : (
           <ul aria-label="Concepts" className="flex flex-wrap gap-1.5">
             {page.apis.map((api) => (
@@ -54,19 +55,24 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
           </ul>
         )}
       </header>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-        <PageActions slug={page.slug} />
-        <a
-          className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
-          href={githubBlobUrl(config.ref, sourceFile)}
+      {isSectionIndex ? null : (
+        <div
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5"
+          data-pagefind-ignore=""
         >
-          {sourceFile.slice(0, slash)}
-          <span className="whitespace-nowrap">
-            {sourceFile.slice(slash)}
-            <ExternalLinkLabel />
-          </span>
-        </a>
-      </div>
+          <PageActions slug={page.slug} />
+          <a
+            className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
+            href={githubBlobUrl(config.ref, sourceFile)}
+          >
+            {sourceFile.slice(0, slash)}
+            <span className="whitespace-nowrap">
+              {sourceFile.slice(slash)}
+              <ExternalLinkLabel />
+            </span>
+          </a>
+        </div>
+      )}
       <div className="docs-prose">
         <PageContent page={page} />
       </div>

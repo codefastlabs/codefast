@@ -8,8 +8,7 @@ import { useSite } from "#site-context";
 /**
  * A section heading on a generated reference page, such as a command's or a preset's.
  */
-export const REFERENCE_H2_CLASS =
-  "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-2xl font-semibold tracking-tight";
+export const REFERENCE_H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl font-semibold";
 
 /**
  * The line under a generated block, or under a generated page's header, that says what it comes from.

@@ -13,6 +13,7 @@ import {
   installPackages,
   latestRelease,
   listOf,
+  newestFirst,
   nodeFloor,
   packageEdges,
   pascalName,
@@ -101,6 +102,19 @@ describe("latestRelease", () => {
 
   it("has none when no current version is tagged", () => {
     expect(latestRelease([{ id: "di", release: { breaking: false } }])).toBeUndefined();
+  });
+});
+
+describe("newestFirst", () => {
+  it("puts the newest release first, keeps the order of a tie and leaves an untagged package last", () => {
+    const released = newestFirst([
+      { id: "tv", release: { breaking: false } },
+      { id: "ui", release: { breaking: false, date: "2026-11-21" } },
+      { id: "di", release: { breaking: false, date: "2026-12-06" } },
+      { id: "cli", release: { breaking: false, date: "2026-12-06" } },
+    ]);
+
+    expect(released.map(({ id }) => id)).toEqual(["di", "cli", "ui", "tv"]);
   });
 });
 
