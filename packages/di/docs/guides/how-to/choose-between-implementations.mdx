@@ -43,7 +43,8 @@ When every binding should run, mark each with `many()` and read them with `resol
 
 <ComponentSource name="choose-implementation" region="all" />
 
-Without `many()`, the second binding would replace the first: they state the same conditions.
+Without `many()`, the second binding would replace the first: they state the same conditions. A plain `resolve` never
+picks a binding marked `many()`, so this suits a token you only ever read as a list.
 
 ## Next
 

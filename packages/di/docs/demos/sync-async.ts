@@ -1,5 +1,5 @@
 /** What a synchronous resolve does when something on its path is async, before and after the singletons are built. */
-import { AsyncResolutionError, Container, injectable, token } from "@codefast/di";
+import { AsyncResolutionError, Container, injectable, Module, token } from "@codefast/di";
 
 // #region chain
 const RatesToken = token<ReadonlyMap<string, number>>("shop:Rates");
@@ -14,14 +14,16 @@ class Checkout {
   constructor(readonly prices: Prices) {}
 }
 
-const container = Container.create();
+const ShopModule = Module.create("shop:Prices", (builder) => {
+  builder
+    .bind(RatesToken)
+    .toDynamicAsync(async () => new Map([["EUR", 1.1]]))
+    .singleton();
+  builder.bind(Prices).toSelf().singleton();
+  builder.bind(Checkout).toSelf();
+});
 
-container
-  .bind(RatesToken)
-  .toDynamicAsync(async () => new Map([["EUR", 1.1]]))
-  .singleton();
-container.bind(Prices).toSelf().singleton();
-container.bind(Checkout).toSelf();
+const container = Container.fromModules(ShopModule);
 // #endregion
 
 // #region refused
@@ -41,7 +43,9 @@ console.log(checkout.prices.rates.get("EUR")); // 1.1
 // #endregion
 
 // #region warm
-await container.initializeAsync();
+const warmed = Container.fromModules(ShopModule);
 
-container.resolve(Checkout); // works: the rates are already there
+await warmed.initializeAsync();
+
+console.log(warmed.resolve(Checkout).prices.rates.get("EUR")); // 1.1
 // #endregion

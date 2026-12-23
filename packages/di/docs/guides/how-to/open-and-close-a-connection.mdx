@@ -24,16 +24,19 @@ request. From then on a plain `resolve` works, because the connection is already
 
 <ComponentSource name="connection" region="start" />
 
-A singleton bound with a `when()` condition is left out, and is built the first time something asks for it.
+Two kinds of singleton are left out: those bound with a `when()` condition, and, if you call it on a child container,
+those of the parent. They are built the first time something asks, and with an async factory that has to be
+`resolveAsync`.
 
 ## Close it at shutdown
 
-Call `disposeAsync` from your server's shutdown handler, after it has stopped taking requests.
+Call `disposeAsync` from your server's shutdown handler, after it has stopped taking requests. Call it as well when
+startup fails, since what was opened before the failure stays open.
 
 <ComponentSource name="connection" region="stop" />
 
 Things close in the reverse of the order they were built, so a service that uses the connection is torn down before the
-connection is. A singleton nobody asked for was never opened, and is not closed.
+connection is. A connection nobody asked for was never opened, and is not closed.
 
 In a script, `await using container = Container.create()` disposes the container when the block ends, even if it throws.
 

@@ -27,7 +27,8 @@ request matches more bindings, never fewer.
 The default binding, the one with no conditions, is the exception. It answers only a request that states nothing.
 
 A binding can also carry a `when()` condition, a function that reads who is asking. It is checked last, and a binding it
-refuses no longer counts.
+refuses no longer counts. It adds to the other conditions and does not replace them: a binding with only a `when()` is
+still a default one, and answers only a request that states nothing.
 
 ## Which one wins
 
@@ -42,7 +43,8 @@ When several match, the container goes through these in order and stops at the f
 Two bindings with the same conditions do not compete. The later one replaces the earlier. That is how a test swaps a
 value, and also how a binding can disappear when two modules bind the same token.
 
-Two kinds are kept side by side instead: bindings with a `when()` condition, and those marked `many()`.
+Two kinds are kept side by side instead. Bindings with only a `when()` condition compete as above. Bindings marked
+`many()` do not compete at all: `resolve` never picks one, and only `resolveAll` returns them.
 
 ## Child containers
 
@@ -51,8 +53,8 @@ binding that states more conditions.
 
 ## Taking all of them
 
-`resolveAll` skips the contest and returns every binding that matches. If the request states nothing, that is every
-binding of the token.
+`resolveAll` skips the contest and returns every binding that matches, the parent containers' included. If the request
+states nothing, named and tagged bindings match as well. Only one whose `when()` refuses is left out.
 
 ## Next
 

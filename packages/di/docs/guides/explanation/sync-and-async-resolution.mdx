@@ -40,13 +40,16 @@ so the waiting happens at startup and later calls stay plain.
 
 <ComponentSource name="sync-async" region="warm" />
 
-This covers singletons only. A transient or scoped binding with an async factory is not built at startup, so ask for it
-with `resolveAsync`.
+This covers singletons only, and not one bound with a `when()` condition. A transient or scoped binding with an async
+factory is not built at startup, so ask for it with `resolveAsync`.
 
 ## Hooks count too
 
-An `onActivation` or `@postConstruct` that returns a promise makes its service async in the same way. The error is then
+An `onActivation` or `@postConstruct` that returns a promise makes its service async too. The error is then
 `ASYNC_ACTIVATION`, and the answer is the same: `resolveAsync`, or build it at startup.
+
+There is one difference. The container finds out by running the hook, so the hook has already started when the error is
+thrown, and it starts again at the next plain `resolve`. If it opens a connection, each attempt opens one.
 
 ## Next
 
