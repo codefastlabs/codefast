@@ -142,58 +142,10 @@ operation on the children still open on it; tear it down only at shutdown.
 
 ## TanStack Start
 
-Server functions and server routes run per request on the server, so they are where the scope opens. A route `loader` or
-`beforeLoad` is the wrong hook: on a prerendered or ISR deployment the loader runs at build time, not per visitor, and
-`beforeLoad` re-runs on the client.
-
-### Server functions — function middleware
-
-A function middleware wraps the handler: `next()` runs it, so a `scope` opened before `next()` and disposed after it
-brackets exactly one call. The middleware hands the scope down through `context`, which stays on the server.
-
-```ts
-import { createMiddleware, createServerFn } from "@tanstack/react-start";
-
-const requestScope = createMiddleware({ type: "function" }).server(async ({ next }) => {
-  const root = await getRoot();
-  await using scope = root.createChild();
-
-  scope.bind(RequestId).toConstantValue(crypto.randomUUID());
-
-  return await next({ context: { scope } });
-});
-
-export const placeOrder = createServerFn({ method: "POST" })
-  .middleware([requestScope])
-  .validator(parseOrder)
-  .handler(async ({ context, data }) => context.scope.resolve(OrderService).place(data));
-```
-
-### Server routes — the handler is the block
-
-A server route handler receives the `Request` and returns a `Response`, so the scope is simply its first line. Build the
-body before returning: a `Response` whose stream reads from a scoped service is consumed after the handler has returned
-and the scope is gone.
-
-```ts
-import { createFileRoute } from "@tanstack/react-router";
-
-export const Route = createFileRoute("/api/orders/$id")({
-  server: {
-    handlers: {
-      GET: async ({ request, params }) => {
-        const root = await getRoot();
-        await using scope = root.createChild();
-        scope.bind(RequestContext).toConstantValue({ request, requestId: crypto.randomUUID() });
-
-        const order = await scope.resolve(OrderService).find(params.id);
-
-        return Response.json(order); // the body is serialised now, while the scope is open
-      },
-    },
-  },
-});
-```
+Server functions and server routes run per request on the server, so they are where the scope opens: a function
+middleware brackets a server function, and a route handler opens it in its first lines. The guide
+[Open a request scope](../../docs/guides/how-to/open-a-request-scope.mdx) has the code for both, type-checked against
+the framework, and says why a loader is the wrong hook.
 
 ---
 

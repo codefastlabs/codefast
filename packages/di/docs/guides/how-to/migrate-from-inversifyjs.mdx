@@ -1,0 +1,104 @@
+---
+title: Migrate from InversifyJS
+description: What changes without telling you, what stops working, and the order to change your code in.
+apis:
+  - token
+  - injectable
+  - many
+  - Module.create
+---
+
+Most ideas carry over from InversifyJS 8: singletons, named and tagged bindings, modules, activation hooks. The names
+differ, and so does some behavior. Read that part first, because part of it changes without an error.
+
+## What changes without an error
+
+<FeatureGrid variant="list">
+  <Feature
+    title="Two bindings of one identifier"
+    description="InversifyJS keeps both, and `getAll` returns both. Here the later one replaces the earlier, unless you mark each with `many()`."
+  />
+  <Feature
+    title="Lists read through a parent"
+    description="`getAll` on a child that has bindings of its own returns only those. `resolveAll` returns the parent's as well."
+  />
+  <Feature
+    title="A parent's singleton, first asked for through a child"
+    description="In InversifyJS it is built with the child's bindings and keeps them. Here it always gets the parent's."
+  />
+  <Feature
+    title="A module loaded twice"
+    description="InversifyJS runs it twice and binds twice. Here the second load changes nothing."
+  />
+</FeatureGrid>
+
+Search your code for `getAll` and `multiInject` before you start. Each one is a place to add `many()`.
+
+## What throws
+
+<FeatureGrid variant="list">
+  <Feature
+    title="Asking for a name nobody bound"
+    description="InversifyJS falls back to the plain binding. Here the request fails with `NO_MATCHING_BINDING`."
+  />
+  <Feature
+    title="A rebind with nothing to replace"
+    description="It fails with `REBIND_UNBOUND_TOKEN`. Use `bind` for the first binding."
+  />
+</FeatureGrid>
+
+`inRequestScope` has no counterpart. It shares an instance inside one `get` call. The closest thing here is `scoped()`,
+which shares one for as long as a [child container](/guides/how-to/open-a-request-scope) lives.
+
+## Change the code in this order
+
+<Steps>
+
+### Create the tokens
+
+A `token<Value>()` replaces the symbol and carries the type, so you no longer repeat it at each call.
+
+<ComponentSource name="migrate-inversify" region="tokens" />
+
+### Rewrite the bindings
+
+Conditions such as `whenNamed` move in front of `to`. A `ContainerModule` becomes a `Module.create` with a name, and it
+imports the modules it needs.
+
+<ComponentSource name="migrate-inversify" region="bindings" />
+
+A class can keep its InversifyJS decorators for now: bind it with
+[`toResolved`](/guides/how-to/wire-without-decorators), which reads none.
+
+### Switch the decorators
+
+Turn off `experimentalDecorators` and `emitDecoratorMetadata`, remove `reflect-metadata`, and
+[set up standard decorators](/guides/how-to/set-up-decorators). This step is for the whole project at once, since the
+compiler reads one kind or the other.
+
+What you wrote on each parameter moves into the list `@injectable` takes, in the same order.
+
+<ComponentSource name="migrate-inversify" region="class" />
+
+`@multiInject` becomes `injectAll`, and `@optional` becomes `injectOptional`. `@postConstruct` and `@preDestroy` keep
+their names. A subclass states its own list: nothing is taken from the base class.
+
+### Load and resolve
+
+<ComponentSource name="migrate-inversify" region="use" />
+
+Call `validate(container)` once after loading. It finds the bindings you missed before a user does.
+
+</Steps>
+
+## Look up a name
+
+The
+[mapping in the decisions](https://github.com/codefastlabs/codefast/blob/main/packages/di/DECISIONS.md#inversifyjs-v8-is-a-reference-not-a-compatibility-target)
+lists the calls that have another name here, and those that have no counterpart.
+
+## Next
+
+- [How the container picks a binding](/guides/explanation/how-the-container-picks-a-binding) explains the first two
+  differences.
+- [Split bindings into modules](/guides/how-to/split-bindings-into-modules) for what `import` does.

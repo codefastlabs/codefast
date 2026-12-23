@@ -343,6 +343,8 @@
     "@babel/plugin-proposal-decorators": "catalog:",
     "@codefast/typescript-config": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
