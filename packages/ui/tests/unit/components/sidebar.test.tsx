@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -7,6 +7,9 @@ import {
   Sidebar,
   SidebarContent,
   SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -64,9 +67,19 @@ function sidebarState(): string | null {
 
 beforeEach(() => {
   stubViewport({ isBelowBreakpoint: false });
+  // jsdom has none, and an open tooltip measures its trigger with one.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      disconnect() {}
+      observe() {}
+      unobserve() {}
+    },
+  );
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   document.documentElement.style.removeProperty("--sidebar-breakpoint");
 });
 
@@ -250,6 +263,121 @@ describe("sidebar", () => {
       await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
 
       expect(screen.getByRole("dialog", { name: "Điều hướng" })).toBeInTheDocument();
+    });
+
+    function MenuShell(): ReactNode {
+      return (
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Inbox">Inbox</SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </Sidebar>
+          <SidebarInset>
+            <SidebarTrigger />
+          </SidebarInset>
+        </SidebarProvider>
+      );
+    }
+
+    test("closes on the first Escape while a menu button with a tooltip has the focus", async () => {
+      stubViewport({ isBelowBreakpoint: true });
+      const user = userEvent.setup();
+      render(<MenuShell />);
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(screen.getByRole("button", { name: "Inbox" })).toHaveFocus();
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    test("returns the focus to the button that opened it", async () => {
+      stubViewport({ isBelowBreakpoint: true });
+      const user = userEvent.setup();
+      render(<MenuShell />);
+      const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+
+      await user.click(trigger);
+      await user.keyboard("{Escape}");
+
+      await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    test("returns the focus in a browser that does not focus a clicked button", async () => {
+      stubViewport({ isBelowBreakpoint: true });
+      const user = userEvent.setup();
+      render(<MenuShell />);
+      const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+
+      // `fireEvent` clicks without moving the focus, as Safari does.
+      fireEvent.click(trigger);
+      await user.keyboard("{Escape}");
+
+      await waitFor(() => expect(trigger).toHaveFocus());
+    });
+  });
+
+  describe("menu button tooltip", () => {
+    function DockedShell({ hidden }: { readonly hidden?: boolean }): ReactNode {
+      return (
+        <SidebarProvider>
+          <Sidebar collapsible="icon">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip={hidden === undefined ? "Go to Inbox" : { children: "Go to Inbox", hidden }}>
+                  Inbox
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </Sidebar>
+          <SidebarInset>
+            <SidebarTrigger />
+          </SidebarInset>
+        </SidebarProvider>
+      );
+    }
+
+    test("opens only while the sidebar is collapsed", async () => {
+      const user = userEvent.setup();
+      render(<DockedShell />);
+      const inbox = screen.getByRole("button", { name: "Inbox" });
+
+      act(() => inbox.focus());
+      expect(inbox).not.toHaveAttribute("aria-describedby");
+      act(() => inbox.blur());
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      act(() => inbox.focus());
+
+      expect(screen.getByRole("tooltip")).toHaveTextContent("Go to Inbox");
+    });
+
+    test("closes with the expansion, and stays closed when the sidebar collapses again", () => {
+      render(<DockedShell />);
+      const inbox = screen.getByRole("button", { name: "Inbox" });
+      const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+
+      fireEvent.click(trigger);
+      act(() => inbox.focus());
+      expect(screen.getByRole("tooltip")).toBeInTheDocument();
+      fireEvent.click(trigger);
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      act(() => inbox.blur());
+      fireEvent.click(trigger);
+
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    });
+
+    test("keeps `hidden: false` as the way to show it beside an expanded sidebar", () => {
+      render(<DockedShell hidden={false} />);
+
+      act(() => screen.getByRole("button", { name: "Inbox" }).focus());
+
+      expect(screen.getByRole("tooltip")).toBeInTheDocument();
     });
   });
 
