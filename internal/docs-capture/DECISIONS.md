@@ -108,3 +108,19 @@ compiler and the Node and React types are this package's own dependencies.
 
 **Consequences.** A new preset is captured once `package.json#exports` lists it, and must carry a `display`. A
 TypeScript upgrade that rewords a diagnostic makes the check fail until it is captured again.
+
+## A home's demo shows answers captured from its file
+
+**Status:** Accepted
+
+**Context.** The "DiHome" board lets a reader ask a container which binding a service gets and whether its graph is safe
+to serve. Running it in the page would ship decorated classes and a container to every visitor of the home for a fixed
+set of answers, and answers written into the demo by hand would drift from the library.
+
+**Decision.** `nodeScript` runs one script as `nodeExamples` runs an example and writes what it prints to one file. The
+`di-ask-why` target runs `packages/di/docs/demos/ask-why.ts`, which asks each question once per choice and prints the
+answers as JSON to `docs/captures/ask-why.json`. The demo shows the bindings from that file's regions and the answers
+from the capture.
+
+**Consequences.** A change to `explain()`, `validate()` or an error message that alters an answer fails the check until
+it is captured again. The words around an answer are the demo's own, and are reread when a capture changes.

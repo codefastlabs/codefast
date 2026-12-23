@@ -3,7 +3,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { runCapture } from "#capture";
-import { listExampleFiles, listExamples, nodeExamples, readCapturedExample, runExample } from "#node-examples";
+import {
+  listExampleFiles,
+  listExamples,
+  nodeExamples,
+  nodeScript,
+  readCapturedExample,
+  runExample,
+} from "#node-examples";
 import { writeRepoFixture } from "#tests/support/repo-fixture";
 
 const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -61,6 +68,26 @@ describe("nodeExamples", () => {
     expect(report.problems).toEqual([
       { kind: "nondeterministic", path: `${fixturesFromRoot}/random/01-random/output.txt`, target: "fixture" },
     ]);
+  });
+});
+
+describe("nodeScript", () => {
+  const script = "tests/integration/fixtures/ordered/02-goodbye/main.ts";
+
+  it("produces what the script printed, at the output's path", async () => {
+    const target = nodeScript({ name: "fixture", output: "docs/out.txt", packageDir: packageFromRoot, script });
+
+    await expect(target.produce({ repoRoot })).resolves.toEqual([
+      { content: "goodbye\n", path: `${packageFromRoot}/docs/out.txt` },
+    ]);
+  });
+
+  it("owns the output only once it is on disk", () => {
+    const missing = nodeScript({ name: "fixture", output: "docs/out.txt", packageDir: packageFromRoot, script });
+    const written = nodeScript({ name: "fixture", output: "package.json", packageDir: packageFromRoot, script });
+
+    expect(missing.existing({ repoRoot })).toEqual([]);
+    expect(written.existing({ repoRoot })).toEqual([`${packageFromRoot}/package.json`]);
   });
 });
 

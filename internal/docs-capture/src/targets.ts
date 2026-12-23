@@ -1,6 +1,6 @@
 import type { CaptureTarget } from "#capture";
 import { cliCaptures, cliCommands } from "#cli-reference";
-import { nodeExamples } from "#node-examples";
+import { nodeExamples, nodeScript } from "#node-examples";
 import { tsconfigDiagnostics, tsconfigPresets } from "#tsconfig-presets";
 
 /**
@@ -11,6 +11,12 @@ import { tsconfigDiagnostics, tsconfigPresets } from "#tsconfig-presets";
  */
 export const CAPTURE_TARGETS: ReadonlyArray<CaptureTarget> = [
   nodeExamples({ examplesDir: "packages/di/examples", name: "di-examples", packageDir: "packages/di" }),
+  nodeScript({
+    name: "di-ask-why",
+    output: "docs/captures/ask-why.json",
+    packageDir: "packages/di",
+    script: "docs/demos/ask-why.ts",
+  }),
   cliCommands({ packageDir: "packages/cli" }),
   cliCaptures({ packageDir: "packages/cli" }),
   tsconfigPresets({ packageDir: "packages/typescript-config" }),

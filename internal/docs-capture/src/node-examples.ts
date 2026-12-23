@@ -70,11 +70,46 @@ export function nodeExamples(options: NodeExamplesOptions): CaptureTarget {
 }
 
 /**
+ * Options for {@link nodeScript}.
+ */
+export interface NodeScriptOptions {
+  readonly name: string;
+  /** The file what the script prints is written to, from `packageDir`. */
+  readonly output: string;
+  /** The folder the script runs from, from the repository root; its `node_modules` must hold `tsx`. */
+  readonly packageDir: string;
+  /** The script, from `packageDir`. */
+  readonly script: string;
+}
+
+/**
+ * A capture target that runs one script, as {@link nodeExamples} runs an example, and writes what it printed to a file.
+ */
+export function nodeScript(options: NodeScriptOptions): CaptureTarget {
+  const file = path.posix.join(options.packageDir, options.output);
+
+  return {
+    existing: ({ repoRoot }) => (existsSync(path.join(repoRoot, file)) ? [file] : []),
+    name: options.name,
+    produce: async ({ repoRoot }) => {
+      const packageDir = path.join(repoRoot, options.packageDir);
+      const content = await runProgram(packageDir, path.join(packageDir, options.script), options.script);
+
+      return [{ content, path: file }];
+    },
+  };
+}
+
+/**
  * Runs one example and returns what it printed.
  *
  * @throws When the example exits with a non-zero code or a signal.
  */
 export async function runExample(packageDir: string, exampleDir: string): Promise<string> {
+  return runProgram(packageDir, path.join(exampleDir, EXAMPLE_ENTRY), path.basename(exampleDir));
+}
+
+async function runProgram(packageDir: string, file: string, name: string): Promise<string> {
   const scratch = mkdtempSync(path.join(tmpdir(), "docs-capture-"));
   const outputFile = path.join(scratch, EXAMPLE_OUTPUT);
   const descriptor = openSync(outputFile, "w");
@@ -82,15 +117,11 @@ export async function runExample(packageDir: string, exampleDir: string): Promis
 
   try {
     const code = await new Promise<number | null>((resolve, reject) => {
-      const child = spawn(
-        process.execPath,
-        ["--conditions=source", "--import", "tsx/esm", path.join(exampleDir, EXAMPLE_ENTRY)],
-        {
-          cwd: packageDir,
-          env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" },
-          stdio: ["ignore", descriptor, descriptor],
-        },
-      );
+      const child = spawn(process.execPath, ["--conditions=source", "--import", "tsx/esm", file], {
+        cwd: packageDir,
+        env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" },
+        stdio: ["ignore", descriptor, descriptor],
+      });
 
       child.on("error", reject);
       child.on("close", resolve);
@@ -102,7 +133,7 @@ export async function runExample(packageDir: string, exampleDir: string): Promis
     const output = readFileSync(outputFile, "utf8");
 
     if (code !== 0) {
-      throw new Error(`${path.basename(exampleDir)} exited with ${String(code)}:\n${output}`);
+      throw new Error(`${name} exited with ${String(code)}:\n${output}`);
     }
 
     return output;
