@@ -1,0 +1,61 @@
+---
+title: Add light and dark mode
+description: Put one class on the page, let the theme package manage it, and give people a switch.
+---
+
+The components need one thing for dark mode: the class `dark` on `<html>`. Every palette has its dark colors in it
+already. The class can come from anywhere, and `@codefast/theme`, which you installed with this package, takes care of
+it for you.
+
+This switch changes this whole site, just as it will change yours:
+
+<ComponentPreview name="appearance-switch" />
+
+## What the class does
+
+With `dark` on `<html>`, the palette's dark values apply, and so do your own `dark:` classes. Without it the page is
+light, whatever the system prefers.
+
+<Callout type="note" title="If you used dark: before">
+  In plain Tailwind, `dark:` follows the system's setting. The preset makes it follow the class instead, so your own
+  styles and the components always switch together.
+</Callout>
+
+If your app is always dark, write that into your document, `<html className="dark" style={{ colorScheme: "dark" }}>`,
+and stop here. The one exception is [Toaster](/components/feedback/sonner): it always needs the provider below, so give
+that `appearance="dark"`. That is only the starting value: a choice the browser saved earlier still wins.
+
+## Let the theme package set it
+
+In `src/routes/__root.tsx`, add these imports and replace `RootDocument`:
+
+<ComponentSource name="appearance-root" region="document" title="src/routes/__root.tsx" />
+
+- **The provider** keeps what the person chose: light, dark, or automatic, which follows their system. It puts the class
+  on `<html>`, and sets the browser's own `color-scheme` with it.
+- **The script** sets the same class before the first paint, so a page that comes from the server does not flash.
+- **`Toaster`** follows the provider, so it has to be inside it.
+
+The values on `<html>` are what the server sends before it knows anything about the visitor.
+[Render without a flash](https://theme.codefastlabs.com/guides/how-to/render-without-a-flash) explains why they are
+there.
+
+## Add the switch
+
+`useAppearance` gives you the choice and a function to change it. Put the switch anywhere under the provider:
+
+<ComponentSource name="appearance-switch" title="src/components/appearance-switch.tsx" />
+
+Pick `automatic` and change your system's setting: the page follows. Reload, and your choice is still there.
+
+<Callout type="warning" title="If you set the class yourself">
+  Set `color-scheme` on `<html>` as well. This package's stylesheets do not, and without it the browser keeps drawing its
+  own parts, such as a date picker, for a light page.
+</Callout>
+
+## Next
+
+- [Your first appearance switch](https://theme.codefastlabs.com/guides/tutorials/first-switch), for the provider and the
+  hook step by step.
+- [Share one preference across subdomains](https://theme.codefastlabs.com/guides/how-to/share-across-subdomains).
+- [Make it look like your product](/guides/how-to/make-it-look-like-your-product), with your own dark colors.

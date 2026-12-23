@@ -1,0 +1,84 @@
+---
+title: Find out why the styles are missing
+description: Match what you see on the page to its cause, and fix the line that is behind it.
+---
+
+Nearly every styling problem comes from the stylesheet that imports the package, not from the component. This is what it
+should look like:
+
+<ComponentSource name="styles" title="src/styles.css" />
+
+Now find what you see. These are the ones that are easy to miss:
+
+<ComponentPreview name="broken-styles" />
+
+## Nothing has a style
+
+**Gray buttons from the browser and a serif font.** The page does not load your stylesheet. In TanStack Start, the root
+route imports it with `?url` and lists it in `links`.
+
+**Plain text where the components should be.** The classes are there, but there is no CSS for them. Look at an element
+of your own that has a Tailwind class:
+
+- It has no style either: Tailwind is not running. Add its plugin to `vite.config.ts`, as in
+  [the tutorial](/guides/tutorials/build-your-first-screen#set-up-tailwind-css). Without it, `vite build` warns about
+  `Unknown at rule: @theme`.
+- It looks right: the import of `preset.css` is missing. Tailwind does not look for classes in `node_modules`, and the
+  preset is what sends it to this package.
+
+**The build stops with** `` Cannot apply unknown utility class `size-2` ``**.** The import of `tailwindcss` is missing.
+
+## Shapes, but no colors
+
+The corners and the spacing are right, but fills are transparent and lines are as strong as the text. The palette is
+missing: import one file from `@codefast/ui/css/themes/`.
+
+If only some colors are gone and the palette is your own, it does not have those tokens. Compare it with the file you
+copied.
+
+## One line stands out
+
+The line above a card's footer is as strong as the text, and so is every other line that uses the default border color.
+Tailwind's reset came after the preset and undid it. There are two ways to get there:
+
+**The order is wrong.** Move `@import "tailwindcss"` to the top. The palette and the preset can be in either order.
+
+**Tailwind is built twice.** A second stylesheet also imports `tailwindcss`, or a library ships its CSS with Tailwind
+already in it, and it loads after yours. The font can change too, and a dialog's buttons can stay stacked on a wide
+screen. To be sure, search the page's CSS in the browser for `text-size-adjust`, which is part of Tailwind's reset. It
+should be there once.
+
+Import `tailwindcss` in one stylesheet only. A second one that needs your tokens or `@apply` can refer to the first,
+which adds no CSS of its own:
+
+<ComponentSource name="second-stylesheet" title="src/invoice.css" />
+
+If the second build is in a library, load its stylesheet before yours.
+
+## The padding is gone
+
+Your stylesheet has a reset of its own, such as `* { margin: 0; padding: 0; }`. Tailwind's classes are in a cascade
+layer, and a rule outside any layer beats them all. Delete the reset, since Tailwind has one, or move it into
+`@layer base`.
+
+## Your own color or corner is ignored
+
+The token is set, but too early or in the wrong place. Put your tokens below every import and outside any layer, as in
+[Change a few tokens](/guides/how-to/make-it-look-like-your-product#change-a-few-tokens).
+
+- Above the imports, the palette and the preset both come later and win.
+- Between the palette and the preset, your colors work, but `--radius` does not: the preset sets it.
+- Inside `@layer base`, your colors and `--radius` both lose, wherever the layer is.
+
+## It stays light in dark mode
+
+The components follow the class `dark` on `<html>`, not the system.
+[Add light and dark mode](/guides/how-to/add-light-and-dark-mode) sets it.
+
+## Something else
+
+Inspect the element, pick one of its classes, such as `bg-primary`, and look at its rule:
+
+- There is no rule: Tailwind did not compile the class.
+- There is a rule, but its token has no value: the palette is missing or incomplete.
+- The rule is struck through: another one wins, and the browser names the file it is in.

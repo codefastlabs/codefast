@@ -143,5 +143,5 @@ function readPalette(path: string, scheme: ColorScheme, contrast: ContrastPrefer
   };
 }
 
-export { contrastRatio, mixOklab, readPalette, tintOver };
+export { contrastRatio, mixOklab, parseOklch, readPalette, tintOver };
 export type { ColorScheme, Oklab };

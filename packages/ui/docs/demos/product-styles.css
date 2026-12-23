@@ -1,0 +1,25 @@
+/* #region imports */
+@import "tailwindcss";
+@import "@codefast/ui/css/themes/stone.css";
+@import "@codefast/ui/css/preset.css";
+/* #endregion */
+
+/* #region tokens */
+:root {
+  --primary: oklch(0.5 0.2 290);
+  --primary-foreground: oklch(0.985 0 0);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --primary: oklch(0.8 0.11 290);
+  --primary-foreground: oklch(0.205 0 0);
+}
+/* #endregion */
+
+/* #region fonts */
+:root {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fraunces Variable", ui-serif, serif;
+}
+/* #endregion */

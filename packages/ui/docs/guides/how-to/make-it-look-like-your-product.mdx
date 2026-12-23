@@ -1,0 +1,94 @@
+---
+title: Make it look like your product
+description: Pick a palette, set your own colors, corners and font, or write a palette of your own.
+---
+
+The components take their colors, corners and fonts from CSS custom properties, called _tokens_. You change the tokens
+in your stylesheet, and the components follow. This is the card from the
+[first tutorial](/guides/tutorials/build-your-first-screen) with three of them changed:
+
+<ComponentPreview name="product-card" />
+
+## Pick a palette
+
+Each file in `@codefast/ui/css/themes/` is a whole palette, for light and for dark. Try them on the [home page](/), then
+name the one you like in the second import:
+
+<ComponentSource name="product-styles" region="imports" title="src/styles.css" />
+
+## Change a few tokens
+
+Write your own values below the imports. These are the ones the card above uses:
+
+<ComponentSource name="product-styles" region="tokens" title="src/styles.css" />
+
+- **Set a color in both blocks.** A value on `:root` also applies in dark mode, until `.dark` gives another one.
+- **Set the text color with it.** `--primary` is the fill, and `--primary-foreground` is the text on that fill. Keep the
+  two at a contrast of 4.5:1 or more.
+- **`--radius` moves the corners.** The larger and smaller ones are calculated from it, and `0rem` makes them square. A
+  switch or an avatar stays round, and a small button stops at 10 or 12 pixels.
+
+These are the tokens you are most likely to change:
+
+<FeatureGrid variant="list">
+  <Feature title="--background, --foreground" description="The page and its text." />
+  <Feature
+    title="--card, --popover"
+    description="Cards, and most things that float: menus, dialogs, popovers. Each has a `-foreground`."
+  />
+  <Feature
+    title="--primary"
+    description="The main button, the text of a link button, and the fill of a checked box, a switch, a slider and a progress bar."
+  />
+  <Feature
+    title="--muted, --accent, --secondary"
+    description="Quiet fills: a card's footer, the highlighted item of a menu, the secondary button."
+  />
+  <Feature title="--border, --control" description="Lines between things, and the borders of form controls." />
+  <Feature title="--ring" description="The outline around most controls while they have the keyboard's focus." />
+  <Feature title="--destructive" description="Errors, and actions that delete something." />
+</FeatureGrid>
+
+<Callout type="warning" title="Below the imports, and outside any layer">
+  Above the imports, or inside `@layer base`, your colors and `--radius` lose to the package's and nothing tells you.
+  [Find out why the styles are missing](/guides/how-to/find-out-why-the-styles-are-missing) explains why.
+</Callout>
+
+## Set your font
+
+Load the font the way you usually do, then give its name to these tokens:
+
+<ComponentSource name="product-styles" region="fonts" title="src/styles.css" />
+
+`--font-sans` is the font of the whole page. `--font-heading` is for the titles of cards, dialogs, sheets, drawers and
+empty states, and is the same as `--font-sans` until you set it. `--font-mono` is for code, and for the numbers in a
+chart's tooltip.
+
+## Write a palette of your own
+
+When you find yourself changing most of the colors, write the whole palette instead.
+
+<Steps>
+
+### Copy one that is close
+
+Copy a file from `node_modules/@codefast/ui/src/css/themes/` to `src/palette.css`, and change the second import to
+`@import "./palette.css";`.
+
+### Change the values, keep the names
+
+Delete a token, and what reads it loses that color, or keeps the light one in dark mode. Keep the block at the end too:
+it draws clearer borders around form controls for people who ask their system for more contrast.
+
+### Check the contrast
+
+Text needs 4.5:1 against what is behind it, and the focus outline 3:1. The palettes in the package are tested for this;
+yours is up to you. Check it in light and in dark.
+
+</Steps>
+
+## Next
+
+- [Add light and dark mode](/guides/how-to/add-light-and-dark-mode), so people can reach the second half of your
+  palette.
+- [Restyle one component](/guides/how-to/restyle-one-component), when only one should change.

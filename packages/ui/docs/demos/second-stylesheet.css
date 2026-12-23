@@ -1,0 +1,5 @@
+@reference "./styles.css";
+
+.invoice-total {
+  @apply rounded-lg bg-primary px-4 text-primary-foreground;
+}
