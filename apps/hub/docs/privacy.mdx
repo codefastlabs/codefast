@@ -13,4 +13,14 @@ you as opt-in.
 Your choice is saved once for codefastlabs.com and every site under it. Change it from **Privacy choices** in the
 footer, or with the switch on this page.
 
-The page lists the two cookies and the browser storage keys the sites set, by the names the code gives them.
+## What the sites store
+
+| Name                            | Where           | Lasts                           | Purpose                                             |
+| ------------------------------- | --------------- | ------------------------------- | --------------------------------------------------- |
+| `codefast-consent`              | Cookie          | 180 days from your choice       | Whether you allowed analytics, shared by every site |
+| `codefast-appearance`           | Cookie          | 400 days; removed for Automatic | Your light or dark choice, shared by every site     |
+| `codefast-initial-consent`      | Session storage | Until the tab closes            | Your region's default, looked up once a session     |
+| `codefast-preferences-reissued` | Session storage | Until the tab closes            | Marks that the cookies were refreshed this session  |
+| `codefast-package-manager`      | Local storage   | Until you clear it              | The package manager the install tabs show           |
+
+Google Analytics adds its own two cookies, `_ga` and `_ga_<id>`, only while analytics is allowed.

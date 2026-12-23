@@ -6,7 +6,16 @@ import {
   INITIAL_CONSENT_SESSION_KEY,
   PACKAGE_MANAGER_STORAGE_KEY,
   PREFERENCE_REISSUE_SESSION_KEY,
-} from "@internal/docs-shell/preferences";
+} from "#preferences";
+
+/**
+ * The regions whose law asks for consent first, as the privacy page names them.
+ *
+ * @remarks
+ * `@codefast/tracking` decides them by country code in a server-only module, so this restates that list, and a unit
+ * test holds it, the page's Markdown and the code equal.
+ */
+export const OPT_IN_REGIONS = "the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam";
 
 /**
  * One thing the sites keep in a visitor's browser, as the privacy page lists it.

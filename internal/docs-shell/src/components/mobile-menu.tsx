@@ -47,7 +47,14 @@ export function MobileMenu(): JSX.Element {
           <MenuIcon aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[min(340px,88%)] gap-0 p-0" showCloseButton={false} side="right">
+      {/* Named for what it is, not by its visible title, which names the site. */}
+      <SheetContent
+        aria-label="Menu"
+        aria-labelledby={undefined}
+        className="w-[min(340px,88%)] gap-0 p-0"
+        showCloseButton={false}
+        side="right"
+      >
         <SheetHeader className="h-14 flex-row items-center justify-between border-b border-border ps-4 pe-3">
           <SheetTitle className="text-sm font-medium">
             {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? "Menu")}

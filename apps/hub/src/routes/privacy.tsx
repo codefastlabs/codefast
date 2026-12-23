@@ -4,11 +4,11 @@ import { ScrollRegion } from "@internal/docs-shell/components/scroll-region";
 import { pageHead } from "@internal/docs-shell/head";
 import { loadPageAt } from "@internal/docs-shell/page-route";
 import { CONSENT_MAX_AGE_DAYS, SHARED_COOKIE_DOMAIN } from "@internal/docs-shell/preferences";
+import { OPT_IN_REGIONS, STORED_ITEMS } from "@internal/docs-shell/privacy-facts";
 import { createFileRoute } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 
 import { PrivacyChoices } from "#privacy-choices";
-import { STORED_ITEMS } from "#privacy-storage";
 import { siteConfig } from "#site";
 
 const H2_CLASS = "text-xl font-semibold";
@@ -153,7 +153,7 @@ function Privacy(): JSX.Element {
 
           <h2 className={`${H2_CLASS} mt-6`}>Your region sets the default</h2>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
-            <RegionPanel caption="Opt-in" label="The EU, the UK, Iceland, Liechtenstein, Norway and Vietnam">
+            <RegionPanel caption="Opt-in" label={capitalize(OPT_IN_REGIONS)}>
               Nothing is measured until you allow it.
             </RegionPanel>
             <RegionPanel caption="Opt-out" label="US and elsewhere">
