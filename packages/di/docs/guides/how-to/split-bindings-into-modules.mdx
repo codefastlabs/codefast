@@ -1,0 +1,57 @@
+---
+title: Split bindings into modules
+description: Keep each feature's bindings beside the feature, and load them together at startup.
+apis:
+  - Module.create
+  - Container.fromModules
+  - load
+  - unload
+---
+
+One file of `bind` calls stops being readable long before the app is large. A module holds the bindings of one feature
+and names the modules it needs.
+
+## Give a feature its own module
+
+`Module.create` takes a name, used in error messages, and a function that binds. `builder.import` pulls in what the
+feature depends on.
+
+<ComponentSource name="app-modules" region="feature" />
+
+The module keeps no state. You can load the same one into the app's container and into a test's.
+
+## Load the app from its top module
+
+A module that imports the others is the app. Here `LoggingModule` is imported twice, and it is set up once.
+
+<ComponentSource name="app-modules" region="app" />
+
+What makes two imports the same is the module object, not its name. Export one `const` and import that, rather than
+calling a function that creates the module each time.
+
+## Load and remove one while running
+
+`load` adds a module to a container that already runs, and `unload` takes its bindings out again. What the module
+imported stays while another loaded module imports it too.
+
+<ComponentSource name="app-modules" region="unload" />
+
+Three things to know before you rely on it:
+
+- Unload only a module you loaded yourself. Unloading one that others import can take its bindings away from them.
+- If the module replaced a binding, unloading does not bring the old one back. The token is then not bound.
+- Services that are already built keep what they were given.
+
+If a binding of the module closes something asynchronously, use `unloadAsync`.
+
+## When the setup itself has to wait
+
+If a module must fetch something before it can bind, such as remote config, create it with `Module.createAsync` and load
+it with `Container.fromModulesAsync`. An async module can import both kinds. A plain one cannot import an async one, and
+the compiler says so. To open a connection you do not need this: an
+[async factory](/guides/how-to/open-and-close-a-connection) is enough.
+
+## Next
+
+- [Wire without decorators](/guides/how-to/wire-without-decorators) shows a module written as a list.
+- The [modules example](/examples/basics/04-modules) wires a larger app this way.

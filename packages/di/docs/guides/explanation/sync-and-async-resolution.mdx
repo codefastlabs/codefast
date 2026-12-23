@@ -1,0 +1,57 @@
+---
+title: Sync and async resolution
+description: Why resolve throws instead of returning a promise, what makes a service async, and how to keep calls plain.
+apis:
+  - resolve
+  - resolveAsync
+  - initializeAsync
+  - AsyncResolutionError
+---
+
+`resolve` returns the value itself. If something the value needs is built by an async factory, there is no value to
+return yet. The container throws, rather than hand you a promise where the type says there is a service.
+
+## One async factory is enough
+
+Async spreads upward. Nothing in `Checkout` or `Prices` is async, but the rates they end up needing are.
+
+<Chain caption="Each one needs the next, so asking for Checkout has to wait for the rates.">
+  <ChainLink name="Checkout" note="a plain class" />
+  <ChainLink name="Prices" note="a plain class" />
+  <ChainLink name="shop:Rates" note="built by an async factory" />
+</Chain>
+
+<ComponentSource name="sync-async" region="chain" />
+
+A plain `resolve` of the first fails with `ASYNC_RESOLUTION`, and the error names the cause.
+
+<ComponentSource name="sync-async" region="refused" />
+
+`resolveAsync` waits for the whole chain.
+
+<ComponentSource name="sync-async" region="awaited" />
+
+If two callers ask for the same async singleton at once, the factory still runs once, and both get its result.
+
+## Do the waiting once
+
+You rarely want `await` at every place a service is used. `initializeAsync` builds the container's singletons up front,
+so the waiting happens at startup and later calls stay plain.
+
+<ComponentSource name="sync-async" region="warm" />
+
+This covers singletons only, and not one bound with a `when()` condition. A transient or scoped binding with an async
+factory is not built at startup, so ask for it with `resolveAsync`.
+
+## Hooks count too
+
+An `onActivation` or `@postConstruct` that returns a promise makes its service async too. The error is then
+`ASYNC_ACTIVATION`, and the answer is the same: `resolveAsync`, or build it at startup.
+
+There is one difference. The container finds out by running the hook, so the hook has already started when the error is
+thrown, and it starts again at the next plain `resolve`. If it opens a connection, each attempt opens one.
+
+## Next
+
+- [Open and close a connection](/guides/how-to/open-and-close-a-connection) is the usual reason for all this.
+- [Choosing a scope](/guides/explanation/choosing-a-scope) covers what a singleton is, and who owns it.

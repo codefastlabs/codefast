@@ -1,0 +1,52 @@
+---
+title: Choose between implementations
+description: Bind several values to one token, and say which one each service gets.
+apis:
+  - whenNamed
+  - whenTagged
+  - whenParentIs
+  - resolveAll
+---
+
+Two loggers, a storage bucket for each region, a list of checks: one token can have several bindings. What differs is
+who decides which one is used.
+
+## The service asks by name
+
+Give the second binding a name, and ask for it with `inject`. The binding without a name stays the default.
+
+<ComponentSource name="choose-implementation" region="named" />
+
+The second type argument lists the names the token has, so a misspelled one does not compile. Leave it out, and any
+string is accepted.
+
+## The caller asks by tag
+
+A tag is a key with a value, for a choice that several tokens share, such as a region.
+
+<ComponentSource name="choose-implementation" region="tagged" />
+
+With no default binding, asking for the storage without a region throws `NO_MATCHING_BINDING`.
+
+## The binding decides by who asks
+
+Sometimes the service should not know there is a choice. `whenParentIs` hands one service another value, and the service
+asks for the token as usual.
+
+<ComponentSource name="choose-implementation" region="parent" />
+
+It looks at the service that asks directly. To match one anywhere above, use `whenAnyAncestorIs`.
+
+## Take all of them
+
+When every binding should run, mark each with `many()` and read them with `resolveAll`, or `injectAll` in a constructor.
+
+<ComponentSource name="choose-implementation" region="all" />
+
+Without `many()`, the second binding would replace the first: they state the same conditions. A plain `resolve` never
+picks a binding marked `many()`, so this suits a token you only ever read as a list.
+
+## Next
+
+- [How the container picks a binding](/guides/explanation/how-the-container-picks-a-binding) when more than one matches.
+- [Find out why a resolve failed](/guides/how-to/find-out-why-a-resolve-failed), if you get the wrong one or none.
