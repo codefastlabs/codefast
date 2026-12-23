@@ -1,0 +1,45 @@
+---
+title: Open and close a connection
+description: Await a database once at startup, share it, and close it when the app shuts down.
+apis:
+  - toResolvedAsync
+  - onDeactivation
+  - initializeAsync
+  - disposeAsync
+---
+
+A connection takes time to open and has to be closed. Bind it as a singleton with an async factory, and the container
+does both at the right moment.
+
+## Bind the connection
+
+The factory may return a promise. `onDeactivation` is what to run when the container is done with the value.
+
+<ComponentSource name="connection" region="bind" />
+
+## Open it at startup
+
+`initializeAsync` builds every singleton of the container. If the database is down, it rejects here, before you accept a
+request. From then on a plain `resolve` works, because the connection is already there.
+
+<ComponentSource name="connection" region="start" />
+
+A singleton bound with a `when()` condition is left out, and is built the first time something asks for it.
+
+## Close it at shutdown
+
+Call `disposeAsync` from your server's shutdown handler, after it has stopped taking requests.
+
+<ComponentSource name="connection" region="stop" />
+
+Things close in the reverse of the order they were built, so a service that uses the connection is torn down before the
+connection is. A singleton nobody asked for was never opened, and is not closed.
+
+In a script, `await using container = Container.create()` disposes the container when the block ends, even if it throws.
+
+## Next
+
+- [Sync and async resolution](/guides/explanation/sync-and-async-resolution) explains what `initializeAsync` changes.
+- [Open a request scope](/guides/how-to/open-a-request-scope) for what lives only as long as one request.
+- The [async lifecycle example](/examples/lifecycle/05-async-lifecycle) adds a cache and a module that fetches its
+  config.

@@ -17,6 +17,12 @@ export const CAPTURE_TARGETS: ReadonlyArray<CaptureTarget> = [
     packageDir: "packages/di",
     script: "docs/demos/ask-why.ts",
   }),
+  nodeScript({
+    name: "di-pick-binding",
+    output: "docs/captures/pick-binding.json",
+    packageDir: "packages/di",
+    script: "docs/demos/pick-binding.ts",
+  }),
   cliCommands({ packageDir: "packages/cli" }),
   cliCaptures({ packageDir: "packages/cli" }),
   tsconfigPresets({ packageDir: "packages/typescript-config" }),

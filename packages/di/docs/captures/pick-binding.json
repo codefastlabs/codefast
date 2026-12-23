@@ -1,0 +1,117 @@
+[
+  {
+    "id": "nothing",
+    "written": "container.resolve(LoggerToken);",
+    "bindings": [
+      {
+        "name": "consoleLogger",
+        "verdict": "eligible"
+      },
+      {
+        "name": "auditLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euAuditLogger",
+        "verdict": "slot-mismatch"
+      }
+    ],
+    "name": "consoleLogger"
+  },
+  {
+    "id": "name",
+    "written": "container.resolve(LoggerToken, { name: \"audit\" });",
+    "bindings": [
+      {
+        "name": "consoleLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "auditLogger",
+        "verdict": "eligible"
+      },
+      {
+        "name": "euLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euAuditLogger",
+        "verdict": "slot-mismatch"
+      }
+    ],
+    "name": "auditLogger"
+  },
+  {
+    "id": "tag",
+    "written": "container.resolve(LoggerToken, { tag: region.of(\"eu\") });",
+    "bindings": [
+      {
+        "name": "consoleLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "auditLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euLogger",
+        "verdict": "eligible"
+      },
+      {
+        "name": "euAuditLogger",
+        "verdict": "slot-mismatch"
+      }
+    ],
+    "name": "euLogger"
+  },
+  {
+    "id": "both",
+    "written": "container.resolve(LoggerToken, { name: \"audit\", tag: region.of(\"eu\") });",
+    "bindings": [
+      {
+        "name": "consoleLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "auditLogger",
+        "verdict": "eligible"
+      },
+      {
+        "name": "euLogger",
+        "verdict": "eligible"
+      },
+      {
+        "name": "euAuditLogger",
+        "verdict": "eligible"
+      }
+    ],
+    "name": "euAuditLogger"
+  },
+  {
+    "id": "unknown",
+    "written": "container.resolve(LoggerToken, { name: \"debug\" });",
+    "bindings": [
+      {
+        "name": "consoleLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "auditLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euLogger",
+        "verdict": "slot-mismatch"
+      },
+      {
+        "name": "euAuditLogger",
+        "verdict": "slot-mismatch"
+      }
+    ],
+    "error": "No binding for 'orders:Logger' matching {\"name\":\"debug\"}. Available slots: [default, name:audit, tag:orders:region=eu, name:audit,tag:orders:region=eu]."
+  }
+]

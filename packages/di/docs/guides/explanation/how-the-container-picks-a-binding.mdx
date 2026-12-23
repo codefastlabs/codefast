@@ -1,0 +1,64 @@
+---
+title: How the container picks a binding
+description: What makes a binding match a request, which one wins when several do, and when none does.
+apis:
+  - whenNamed
+  - whenTagged
+  - when
+  - explain
+---
+
+A token can have several bindings. Each may state conditions: a name, one or more tags, or both. A request states some
+too, and the container compares the two.
+
+Here are four bindings of one logger.
+
+<ComponentSource name="pick-binding" region="bindings" />
+
+Pick a request, and see what becomes of each.
+
+<Demo name="binding-picker" />
+
+## What matches
+
+A binding matches when the request states every one of its conditions. The request may state more than that. So a longer
+request matches more bindings, never fewer.
+
+The default binding, the one with no conditions, is the exception. It answers only a request that states nothing.
+
+A binding can also carry a `when()` condition, a function that reads who is asking. It is checked last, and a binding it
+refuses no longer counts.
+
+## Which one wins
+
+When several match, the container goes through these in order and stops at the first that settles it:
+
+1. Only one of them has a `when()` condition. It wins.
+2. One states more conditions than each of the others. It wins.
+3. Neither helps. The container throws `AMBIGUOUS_BINDING` rather than guess.
+
+## Bindings that replace each other
+
+Two bindings with the same conditions do not compete. The later one replaces the earlier. That is how a test swaps a
+value, and also how a binding can disappear when two modules bind the same token.
+
+Two kinds are kept side by side instead: bindings with a `when()` condition, and those marked `many()`.
+
+## Child containers
+
+A child container looks at its own bindings first. If one matches, the parent is not asked, even when the parent has a
+binding that states more conditions.
+
+## Taking all of them
+
+`resolveAll` skips the contest and returns every binding that matches. If the request states nothing, that is every
+binding of the token.
+
+## Next
+
+- [Choose between implementations](/guides/how-to/choose-between-implementations) puts this to use.
+- `explain`, in [Find out why a resolve failed](/guides/how-to/find-out-why-a-resolve-failed), gives the same answer for
+  your own container.
+- The
+  [specification](https://github.com/codefastlabs/codefast/blob/main/packages/di/spec/binding.md#the-more-specific-rule)
+  has the exact rule.
