@@ -20,7 +20,7 @@ export function Promo({ children, eyebrow, href, label, lang, result, sample, ti
 
   return (
     <aside aria-labelledby={id} className="border-t border-border pt-16 pb-24 max-md:pt-10">
-      <div className="flex flex-wrap items-center gap-12 rounded-xl bg-muted p-8 max-md:p-6">
+      <div className="flex flex-wrap items-center gap-12 rounded-xl bg-muted p-8">
         <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-3">
           <span className="text-xs font-medium text-muted-foreground">{eyebrow}</span>
           <h2 className="text-2xl font-semibold tracking-tight" id={id} lang={lang}>

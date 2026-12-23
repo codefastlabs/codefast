@@ -22,4 +22,4 @@ export const INLINE_CODE_CLASS = "rounded-sm bg-muted px-1 py-0.5 font-mono text
 /**
  * Inline code in a 12px caption, kept at the caption's size.
  */
-export const CAPTION_CODE_CLASS = "rounded-sm bg-muted px-1 font-mono";
+export const CAPTION_CODE_CLASS = "rounded-sm bg-muted px-1 font-mono text-[1em]";

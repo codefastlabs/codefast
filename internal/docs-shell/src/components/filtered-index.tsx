@@ -175,7 +175,7 @@ export function FilteredIndex({
                     <span className="text-sm text-muted-foreground">{item.summary}</span>
                   </span>
                   {item.chips.length === 0 ? null : (
-                    <span className="flex flex-wrap gap-1">
+                    <span className="flex flex-wrap gap-1 text-sm">
                       {item.chips.map((chip) => (
                         <code key={chip} className={INLINE_CODE_CLASS}>
                           {chip}

@@ -24,10 +24,10 @@ export default function CommandTable(): JSX.Element {
         <table className="w-full text-sm">
           <thead>
             <tr>
-              <th className="px-4 py-2.5 text-start font-medium whitespace-nowrap" scope="col">
+              <th className="px-2 py-2 text-start font-medium whitespace-nowrap" scope="col">
                 Command
               </th>
-              <th className="px-4 py-2.5 text-start font-medium" scope="col">
+              <th className="px-2 py-2 text-start font-medium" scope="col">
                 What it does
               </th>
             </tr>
@@ -35,7 +35,7 @@ export default function CommandTable(): JSX.Element {
           <tbody>
             {commands.map((command) => (
               <tr key={command.name}>
-                <td className="border-t border-border px-4 py-2.5 align-top">
+                <td className="border-t border-border px-2 py-2 align-top">
                   <a
                     className="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em] whitespace-nowrap text-primary hover:underline hover:underline-offset-4"
                     href={`/commands/${command.name.replaceAll(":", "-")}`}
@@ -43,9 +43,7 @@ export default function CommandTable(): JSX.Element {
                     {command.name}
                   </a>
                 </td>
-                <td className="border-t border-border px-4 py-2.5 align-top text-muted-foreground">
-                  {command.description}
-                </td>
+                <td className="border-t border-border px-2 py-2 align-top">{command.description}</td>
               </tr>
             ))}
           </tbody>

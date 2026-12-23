@@ -49,7 +49,7 @@ export default function WhatStaysReal({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-8 rounded-xl border border-border p-6 max-md:p-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-8 rounded-xl border border-border bg-card p-6 max-md:p-4">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2" role="radiogroup" aria-labelledby={labelId}>
             <span className="text-sm font-medium" id={labelId}>
