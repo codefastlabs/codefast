@@ -61,7 +61,7 @@
       "ignore": ["tests/integration/fixtures/**"]
     },
     "packages/di": {
-      "entry": ["examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],
+      "entry": ["docs/demos/*.{ts,tsx}", "examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],
       "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
     },
     "packages/cli": {

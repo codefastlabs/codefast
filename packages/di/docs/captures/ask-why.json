@@ -1,0 +1,51 @@
+{
+  "explain": [
+    {
+      "asker": "PaymentGateway",
+      "outcome": "selected",
+      "rule": "sole-predicate",
+      "candidates": [
+        {
+          "kind": "constant",
+          "selected": false,
+          "verdict": "eligible"
+        },
+        {
+          "kind": "constant",
+          "selected": true,
+          "verdict": "eligible"
+        }
+      ]
+    },
+    {
+      "asker": "CheckoutService",
+      "outcome": "selected",
+      "rule": "sole-candidate",
+      "candidates": [
+        {
+          "kind": "constant",
+          "selected": true,
+          "verdict": "eligible"
+        },
+        {
+          "kind": "constant",
+          "selected": false,
+          "verdict": "predicate-refused"
+        }
+      ]
+    }
+  ],
+  "validate": [
+    {
+      "scope": "scoped",
+      "violation": null
+    },
+    {
+      "scope": "singleton",
+      "violation": {
+        "message": "Scope violation: 'CheckoutService' (singleton) depends on 'OrderRepository' (scoped). Path: CheckoutService → OrderRepository",
+        "name": "ScopeViolationError"
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { PageContent } from "#components/page-content";
 import { demoModule, pageModule } from "#page-loader";
 import { Demo } from "#tags/demo";
 import { Section } from "#tags/section";
+import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
 vi.mock("@tanstack/react-router", async (importActual) => ({
   ...(await importActual<object>()),
@@ -72,6 +73,33 @@ describe("PageContent", () => {
     // What the loader does on a `#fragment` navigation: the same page, as a new object.
     await act(async () => {
       root.render(<PageContent layout="home" page={{ ...PAGE }} />);
+    });
+
+    expect(screen.getByText("The demo")).toBe(demo);
+  });
+
+  it("keeps a waiting demo's server HTML when the document around it renders again", async () => {
+    await Promise.all([pageModule("index"), demoModule("tall-demo")]);
+    const consent = createTestRuntime(createMemoryConsentStorage());
+    // The page is one element, as the router's outlet is: only the site around it renders again.
+    const page = <PageContent layout="home" page={PAGE} />;
+
+    vi.stubGlobal("window", undefined);
+    const html = renderToString(<TestSite consent={consent}>{page}</TestSite>);
+    vi.unstubAllGlobals();
+    vi.stubGlobal("IntersectionObserver", IdleIntersectionObserver);
+
+    const container = document.createElement("div");
+
+    container.innerHTML = html;
+    document.body.append(container);
+
+    const root = await act(async () => hydrateRoot(container, <TestSite consent={consent}>{page}</TestSite>));
+
+    const demo = screen.getByText("The demo");
+
+    await act(async () => {
+      root.render(<TestSite consent={consent}>{page}</TestSite>);
     });
 
     expect(screen.getByText("The demo")).toBe(demo);

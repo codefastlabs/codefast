@@ -10,8 +10,16 @@ description:
   <Action href="#start-from-what-you-are-building" label="Browse examples" />
   <InstallCommand package="@codefast/di" />
   <Requirements />
-  <Example name="01-basic-tokens" region="setup" />
+  <ComponentSource name="checkout" region="hero" />
 </Hero>
+
+<Section title="Ask the container why">
+  Two loggers are bound to one token: a plain one, and an audit logger that only `PaymentGateway` should get.
+  `explain()` shows which one a request selects and the rule that decided, and `validate()` checks the whole graph before
+  anything is built.
+
+  <Demo name="ask-container" source="ask-why" />
+</Section>
 
 <Section title="Start from what you are building" href="/examples" label="All examples">
   <Paths intro="{{examples}} runnable examples, each type-checked in the repository, with its output captured beside it. {{Paths}} ways in:">
@@ -46,7 +54,7 @@ description:
     />
   </FeatureGrid>
 
-[Testing services wired with di: `@codefast/di-testing`](https://di-testing.codefastlabs.com)
+[Testing services wired with di: @codefast/di-testing](https://di-testing.codefastlabs.com)
 
 </Section>
 

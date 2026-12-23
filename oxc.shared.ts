@@ -10,6 +10,7 @@ export const ignorePatterns: Array<string> = [
   "packages/cli/docs/commands.json",
   "packages/cli/docs/captures/*.json",
   "!packages/cli/docs/captures/runs.json",
+  "packages/di/docs/captures/ask-why.json",
   "packages/typescript-config/docs/presets.json",
   "packages/typescript-config/docs/captures/diagnostics.json",
 ];

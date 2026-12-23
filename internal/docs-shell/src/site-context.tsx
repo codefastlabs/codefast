@@ -1,6 +1,6 @@
 import type { ConsentRuntime } from "@codefast/tracking/client/consent-runtime";
 import type { JSX, ReactNode } from "react";
-import { createContext, use } from "react";
+import { createContext, use, useMemo } from "react";
 
 import type { SiteConfig } from "#site-config";
 
@@ -23,9 +23,15 @@ export interface SiteProviderProps extends SiteContextValue {
 
 /**
  * Provides the site's config and consent runtime to the shell.
+ *
+ * @remarks
+ * The document renders again on every navigation. A new value then would make React update every `<Hydrate>` that is
+ * still waiting, whether it reads the context or not, and drop its server HTML.
  */
 export function SiteProvider({ children, config, consent }: SiteProviderProps): JSX.Element {
-  return <SiteContext value={{ config, consent }}>{children}</SiteContext>;
+  const value = useMemo(() => ({ config, consent }), [config, consent]);
+
+  return <SiteContext value={value}>{children}</SiteContext>;
 }
 
 /**

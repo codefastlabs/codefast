@@ -83,6 +83,10 @@ const TEXT_CLASS = cn(
   "flex max-w-[65ch] flex-col gap-2 text-base text-muted-foreground [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:ps-4 [&_ul]:text-sm [&_ul]:text-foreground",
 );
 
+/** A paragraph after a home section's content, which holds a link drawn as the "more" link is. */
+const CLOSING_CLASS =
+  "[&>p]:text-sm [&>p_a]:hit-area [&>p_a]:font-medium [&>p_a]:text-primary [&>p_a:hover]:underline [&>p_a:hover]:underline-offset-4";
+
 function MoreLink({ href, label }: { readonly href: string; readonly label: string }): JSX.Element {
   return (
     <Link
@@ -182,7 +186,7 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
       aria-labelledby={id}
       className={cn(
         "flex flex-col [&>h3]:text-lg [&>h3]:font-semibold [&>h3:not(:nth-child(2))]:mt-3",
-        home ? "gap-8 border-t border-border py-16 max-md:py-10" : "gap-5",
+        home ? cn(CLOSING_CLASS, "gap-8 border-t border-border py-16 max-md:py-10") : "gap-5",
       )}
     >
       <div className="flex flex-wrap items-end justify-between gap-4">

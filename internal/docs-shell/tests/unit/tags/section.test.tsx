@@ -55,6 +55,21 @@ function renderSection(layout: SectionLayout, content: ReactNode): HTMLElement {
 const CODE = <ComponentSource code="import x;" name="migrate" path="docs/demos/migrate.ts" />;
 
 describe("Section", () => {
+  it("draws the link of a home section's closing paragraph as a more link, and leaves other layouts alone", () => {
+    const closing = (
+      <>
+        <dl />
+        <p>
+          <a href="https://example.com">Elsewhere</a>
+        </p>
+      </>
+    );
+
+    expect(renderSection("home", closing).className).toContain("[&>p_a]:text-primary");
+    cleanup();
+    expect(renderSection("page", closing).className).not.toContain("[&>p_a]:text-primary");
+  });
+
   it("draws a home section whose only content is code as a card, with the link under the intro", () => {
     const section = renderSection("home", CODE);
     const [text, code] = section.firstElementChild?.children ?? [];
