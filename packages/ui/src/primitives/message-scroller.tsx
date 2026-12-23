@@ -8,7 +8,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import type { KeyboardEvent, MouseEvent, TouchEvent, UIEvent, WheelEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, TouchEvent, UIEvent, WheelEvent } from "react";
 
 import { useMessageScrollerController } from "#hooks/use-message-scroller-controller";
 import { USER_SCROLL_KEYS } from "#lib/message-scroller/types";
@@ -131,6 +131,7 @@ function MessageScrollerViewport({
   "aria-label": ariaLabel,
   children,
   onKeyDown,
+  onPointerDown,
   onScroll,
   onTouchMove,
   onWheel,
@@ -142,6 +143,7 @@ function MessageScrollerViewport({
 }: MessageScrollerViewportProps) {
   const {
     preserveScrollOnPrependRef,
+    releaseLanding,
     scheduleResize,
     setViewportElement,
     syncAfterScroll,
@@ -177,6 +179,12 @@ function MessageScrollerViewport({
     onTouchMove?.(event);
   }
 
+  // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    releaseLanding();
+    onPointerDown?.(event);
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (USER_SCROLL_KEYS.has(event.key)) {
       userScrollIntent();
@@ -210,6 +218,7 @@ function MessageScrollerViewport({
       aria-label={ariaLabel ?? "Messages"}
       tabIndex={tabIndex ?? 0}
       onKeyDown={handleKeyDown}
+      onPointerDown={handlePointerDown}
       onScroll={handleScroll}
       onTouchMove={handleTouchMove}
       onWheel={handleWheel}

@@ -32,6 +32,7 @@ import type {
   MessageScrollerRegisterMessage,
   MessageScrollerScrollEdges,
   MessageScrollerScrollable,
+  MessageScrollerTarget,
 } from "#lib/message-scroller/types";
 
 // Builds a ref callback that stores the node and runs onMount once it attaches.
@@ -78,6 +79,8 @@ function useMessageScrollerController({
     defaultScrollPositionAppliedRef,
     firstItemRef,
     itemCountRef,
+    landingFrameRef,
+    landingRef,
     lastScrollTopRef,
     messageElementsRef,
     modeRef,
@@ -90,7 +93,6 @@ function useMessageScrollerController({
     scrollMarginRef,
     scrollPreviousItemPeekRef,
     spacerGapRef,
-    spacerHeightRef,
     spacerRef,
     stateFrameRef,
     stateStore,
@@ -156,7 +158,9 @@ function useMessageScrollerController({
       return;
     }
 
-    if (modeRef.current === "following-bottom" && scrollable.end && scrolledUp && !autoscrollingRef.current) {
+    const isScrollingItself = autoscrollingRef.current || landingRef.current?.isTravelling === true;
+
+    if (modeRef.current === "following-bottom" && scrollable.end && scrolledUp && !isScrollingItself) {
       modeRef.current = "free-scrolling";
       lastScrollTopRef.current = scrollTop;
       return;
@@ -165,7 +169,7 @@ function useMessageScrollerController({
     // The baseline advances only outside autoscroll suppression and only
     // downward, so a suppressed or sub-epsilon upward drag keeps accumulating
     // toward a release instead of being consumed commit by commit.
-    if (!autoscrollingRef.current && scrollTop > lastScrollTopRef.current) {
+    if (!isScrollingItself && scrollTop > lastScrollTopRef.current) {
       lastScrollTopRef.current = scrollTop;
     }
   }, []);
@@ -236,12 +240,16 @@ function useMessageScrollerController({
   }, [visibilityStore]);
 
   const {
+    canResizeSpacer,
+    correctLanding,
     flushPendingScrollToMessage,
+    land,
     reanchorToAnchoredMessage,
     scrollToElement,
     scrollToEnd,
     scrollToMessage,
     scrollToStart,
+    watchLanding,
   } = useMessageScrollerCommands({
     refs,
     commitScrollState,
@@ -314,40 +322,36 @@ function useMessageScrollerController({
     });
   }, [capturePrependAnchor, flushPendingScrollToMessage]);
 
+  const resolveLastAnchorTarget = useCallback((): MessageScrollerTarget => {
+    const content = contentRef.current;
+    const viewport = viewportRef.current;
+    const anchor =
+      content && viewport ? getLastScrollAnchor(getMessageScrollerItems(content, spacerRef.current)) : null;
+
+    if (!content || !viewport || !anchor) {
+      return "end";
+    }
+
+    const contentBottom = getContentBottom({ content, spacer: spacerRef.current, viewport });
+
+    // A short last turn already fits below the anchor, so opening at the end
+    // shows the whole turn without leaving a blank gap beneath it.
+    return contentBottom - getElementTop(anchor, viewport) <= viewport.clientHeight
+      ? "end"
+      : { element: anchor, keepPreviousPeek: true };
+  }, []);
+
   const applyDefaultScrollPosition = useCallback(() => {
     if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemCountRef.current === 0) {
       return false;
     }
 
-    let handled = false;
-
-    if (defaultScrollPosition === "last-anchor") {
-      const content = contentRef.current;
-      const viewport = viewportRef.current;
-      const anchor =
-        content && viewport ? getLastScrollAnchor(getMessageScrollerItems(content, spacerRef.current)) : null;
-
-      if (!content || !viewport || !anchor) {
-        handled = scrollToEnd({ behavior: "auto" });
-      } else {
-        const anchorTop = getElementTop(anchor, viewport);
-        const contentBottom = getContentBottom({
-          content,
-          spacer: spacerRef.current,
-          viewport,
-        });
-        // A short last turn already fits below the anchor, so opening at the end
-        // shows the whole turn without leaving a blank gap beneath it.
-        const lastTurnFits = contentBottom - anchorTop <= viewport.clientHeight;
-
-        handled = lastTurnFits
+    const handled =
+      defaultScrollPosition === "last-anchor"
+        ? land(resolveLastAnchorTarget)
+        : defaultScrollPosition === "end"
           ? scrollToEnd({ behavior: "auto" })
-          : scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true });
-      }
-    } else {
-      handled =
-        defaultScrollPosition === "end" ? scrollToEnd({ behavior: "auto" }) : scrollToStart({ behavior: "auto" });
-    }
+          : scrollToStart({ behavior: "auto" });
 
     if (!handled) {
       return false;
@@ -356,7 +360,7 @@ function useMessageScrollerController({
     defaultScrollPositionAppliedRef.current = true;
 
     return true;
-  }, [defaultScrollPosition, scrollToElement, scrollToEnd, scrollToStart]);
+  }, [defaultScrollPosition, land, resolveLastAnchorTarget, scrollToEnd, scrollToStart]);
 
   const handleContentChange = useCallback(() => {
     const content = contentRef.current;
@@ -469,6 +473,10 @@ function useMessageScrollerController({
 
     previousViewportHeightRef.current = viewportHeight;
 
+    if (correctLanding()) {
+      return;
+    }
+
     if (modeRef.current === "following-bottom" && autoScrollRef.current) {
       scrollToEnd({ behavior: "auto" });
       return;
@@ -483,13 +491,13 @@ function useMessageScrollerController({
 
     scheduleStateCommit();
     scheduleVisibilitySync();
-  }, [reanchorToAnchoredMessage, scheduleStateCommit, scheduleVisibilitySync, scrollToEnd]);
+  }, [correctLanding, reanchorToAnchoredMessage, scheduleStateCommit, scheduleVisibilitySync, scrollToEnd]);
 
   // Runs the resize pass synchronously only when no spacer write can occur;
   // otherwise it coalesces onto one shared frame, since resizing the observed
   // spacer during ResizeObserver delivery fires the loop-completed error.
   const scheduleResize = useCallback(() => {
-    if (modeRef.current !== "anchored-to-message" && spacerHeightRef.current === 0) {
+    if (!canResizeSpacer()) {
       if (resizeFrameRef.current !== null) {
         window.cancelAnimationFrame(resizeFrameRef.current);
         resizeFrameRef.current = null;
@@ -507,7 +515,7 @@ function useMessageScrollerController({
       resizeFrameRef.current = null;
       handleResize();
     });
-  }, [handleResize]);
+  }, [canResizeSpacer, handleResize]);
 
   const observeVisibility = useCallback(() => {
     const viewport = viewportRef.current;
@@ -594,7 +602,13 @@ function useMessageScrollerController({
     [schedulePendingScrollToMessageFlush, scheduleVisibilitySync],
   );
 
+  const releaseLanding = useCallback(() => {
+    landingRef.current = null;
+  }, []);
+
   const userScrollIntent = useCallback(() => {
+    releaseLanding();
+
     if (
       modeRef.current === "following-bottom" ||
       modeRef.current === "anchored-to-message" ||
@@ -605,7 +619,7 @@ function useMessageScrollerController({
       streamingTurnRef.current = null;
       modeRef.current = "free-scrolling";
     }
-  }, []);
+  }, [releaseLanding]);
 
   const mirrorStateAttributes = useCallback(
     () => writeStateAttributes(stateStore.getSnapshot()),
@@ -635,6 +649,7 @@ function useMessageScrollerController({
       handleContentChange,
       observeVisibility,
       preserveScrollOnPrependRef,
+      releaseLanding,
       scheduleResize,
       scrollToEnd,
       scrollToMessage,
@@ -653,6 +668,7 @@ function useMessageScrollerController({
     [
       handleContentChange,
       observeVisibility,
+      releaseLanding,
       scheduleResize,
       scrollToEnd,
       scrollToMessage,
@@ -681,6 +697,9 @@ function useMessageScrollerController({
   }, [applyDefaultScrollPosition, defaultScrollPosition]);
 
   useEffect(() => {
+    // A StrictMode replay cancels the frame below but keeps the landing, so pick its watch up again.
+    watchLanding();
+
     return () => {
       // Reset every ref after cancelling. StrictMode replays effects on the same
       // refs (unmount then remount), so a frame id left non-null here makes the
@@ -710,10 +729,15 @@ function useMessageScrollerController({
         resizeFrameRef.current = null;
       }
 
+      if (landingFrameRef.current !== null) {
+        window.cancelAnimationFrame(landingFrameRef.current);
+        landingFrameRef.current = null;
+      }
+
       visibilityObserverRef.current?.disconnect();
       visibilityObserverRef.current = null;
     };
-  }, []);
+  }, [watchLanding]);
 
   useLayoutEffect(() => {
     if (autoScroll && modeRef.current === "following-bottom" && itemCountRef.current > 0) {

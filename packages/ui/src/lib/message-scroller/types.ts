@@ -42,6 +42,12 @@ const SCROLL_POSITION_EPSILON = 0.5;
 const AUTOSCROLLING_CLEAR_DELAY = 180;
 
 /**
+ * Animation frames a jump keeps its target after it arrives, while the browser draws the rows there and swaps their
+ * estimated heights for real ones.
+ */
+const LANDING_FRAMES = 10;
+
+/**
  * Viewport keys that count as deliberate scroll intent and release follow-bottom.
  *
  * @since 0.5.0-canary.3
@@ -101,6 +107,32 @@ type MessageScrollerScrollOptions = {
   behavior?: ScrollBehavior;
   // Margin on the aligned edge, in pixels. Defaults to the provider scrollMargin.
   scrollMargin?: number;
+};
+
+/**
+ * What a move aims at: the end of the transcript, or a row and where it goes in the view.
+ */
+type MessageScrollerTarget =
+  | "end"
+  | {
+      element: HTMLElement;
+      align?: MessageScrollerScrollAlign | undefined;
+      // Leaves the previous row showing above, and holds the row there as a reply streams in below it.
+      keepPreviousPeek?: boolean;
+      scrollMargin?: number | undefined;
+    };
+
+/**
+ * A jump that has not settled. It keeps the target rather than a position, which is only as right as the heights known
+ * when it was read.
+ */
+type MessageScrollerLanding = {
+  framesLeft: number;
+  // A native smooth scroll is still on its way; correcting it now would cut it short.
+  isTravelling: boolean;
+  // Asked again on every correction, since the choice itself can hang on a height.
+  resolveTarget: () => MessageScrollerTarget;
+  scrollTop: number;
 };
 
 /**
@@ -269,6 +301,7 @@ type MessageScrollerContextValue = {
   handleContentChange: () => void;
   observeVisibility: () => void;
   preserveScrollOnPrependRef: RefObject<boolean>;
+  releaseLanding: () => void;
   scheduleResize: () => void;
   scrollToEnd: (options?: MessageScrollerScrollOptions) => boolean;
   scrollToMessage: (messageId: string, options?: MessageScrollerScrollOptions) => boolean;
@@ -321,6 +354,7 @@ export {
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
+  LANDING_FRAMES,
   SCROLL_POSITION_EPSILON,
   USER_SCROLL_KEYS,
 };
@@ -333,6 +367,7 @@ export type {
   MessageScrollerContextValue,
   MessageScrollerDefaultScrollPosition,
   MessageScrollerItemProps,
+  MessageScrollerLanding,
   MessageScrollerMode,
   MessageScrollerProps,
   MessageScrollerProviderProps,
@@ -342,6 +377,7 @@ export type {
   MessageScrollerScrollOptions,
   MessageScrollerScrollable,
   MessageScrollerStore,
+  MessageScrollerTarget,
   MessageScrollerViewportProps,
   MessageScrollerVisibilityState,
   MessageScrollerVisibilityStore,

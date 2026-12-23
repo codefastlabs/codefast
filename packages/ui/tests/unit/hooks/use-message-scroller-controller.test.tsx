@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { act, createRef, useEffect } from "react";
 import type { RefObject } from "react";
 
@@ -13,6 +13,7 @@ import {
   useMessageScrollerScrollable,
 } from "#components/message-scroller";
 import type { MessageScrollerDefaultScrollPosition, MessageScrollerScrollable } from "#components/message-scroller";
+import { LANDING_FRAMES } from "#lib/message-scroller/types";
 import { createDomRect } from "#tests/unit/support/dom-rect";
 import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 
@@ -34,6 +35,7 @@ interface TestScrollerOptions {
   autoScroll?: boolean | undefined;
   commandsRef?: RefObject<ScrollCommands | null> | undefined;
   defaultScrollPosition?: MessageScrollerDefaultScrollPosition | undefined;
+  isStrict?: boolean | undefined;
   messages: Array<TestMessage>;
 }
 
@@ -316,7 +318,9 @@ function queryElement<Result extends HTMLElement>(container: HTMLElement, select
 async function renderScroller(options: TestScrollerOptions) {
   const stateRef = createRef<MessageScrollerScrollable | null>();
   let currentOptions = options;
-  const view = render(<TestScroller {...currentOptions} stateRef={stateRef} />);
+  const view = render(<TestScroller {...currentOptions} stateRef={stateRef} />, {
+    reactStrictMode: options.isStrict ?? false,
+  });
 
   await act(async () => {
     await flushAnimationFrames();
@@ -687,6 +691,193 @@ describe("useMessageScrollerController default scroll position", () => {
     await rendered.rerender(messages, { defaultScrollPosition: "end" });
 
     expect(rendered.viewport().scrollTop).toBe(140);
+  });
+});
+
+describe("useMessageScrollerController landing on rows the browser has not drawn", () => {
+  const ESTIMATED_HEIGHT = 40;
+  const DRAWN_HEIGHT = 150;
+  const lastIndex = 11;
+  const maxScrollTop = (viewport: HTMLElement): number => viewport.scrollHeight - viewport.clientHeight;
+  const estimatedMessages = Array.from({ length: lastIndex + 1 }, (_, index) => ({
+    id: `message-${index}`,
+    height: ESTIMATED_HEIGHT,
+  }));
+
+  // Stands in for `content-visibility: auto`: a row takes its real height once it is in or near view, and keeps it.
+  async function drawRowsInView(rendered: Awaited<ReturnType<typeof renderScroller>>): Promise<void> {
+    for (let pass = 0; pass < 8; pass++) {
+      const undrawnRows = getMessageElements(rendered.content()).filter((element) => {
+        const { bottom, top } = element.getBoundingClientRect();
+
+        return getElementHeight(element) === ESTIMATED_HEIGHT && bottom > -VIEWPORT_HEIGHT && top < 2 * VIEWPORT_HEIGHT;
+      });
+
+      if (undrawnRows.length === 0) {
+        return;
+      }
+
+      for (const element of undrawnRows) {
+        element.dataset.testHeight = String(DRAWN_HEIGHT);
+      }
+
+      await act(async () => {
+        for (const observer of resizeObservers) {
+          observer.trigger();
+        }
+
+        await flushAnimationFrames(1);
+      });
+    }
+  }
+
+  async function renderWithCommands(options: Omit<TestScrollerOptions, "messages"> & Partial<TestScrollerOptions>) {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ commandsRef, messages: estimatedMessages, ...options });
+
+    return { ...rendered, commands: () => commandsRef.current };
+  }
+
+  test("opens at the end without autoScroll", async () => {
+    const rendered = await renderWithCommands({ defaultScrollPosition: "end" });
+
+    await drawRowsInView(rendered);
+
+    expect(rendered.viewport().scrollTop).toBe(maxScrollTop(rendered.viewport()));
+    expect(rendered.state()).toMatchObject({ end: false, following: false });
+  });
+
+  test("opens at the last anchor when its reply turns out taller than the view", async () => {
+    const rendered = await renderWithCommands({
+      defaultScrollPosition: "last-anchor",
+      messages: estimatedMessages.map((message, index) => ({ ...message, isScrollAnchor: index === lastIndex - 1 })),
+    });
+
+    expect(rendered.viewport().scrollTop).toBe(maxScrollTop(rendered.viewport()));
+
+    await drawRowsInView(rendered);
+
+    // The default `scrollPreviousItemPeek` leaves the previous row showing above the anchor.
+    expect(rendered.message(`message-${lastIndex - 1}`).getBoundingClientRect().top).toBe(64);
+  });
+
+  test.each([
+    { align: "start", offset: 0 },
+    { align: "center", offset: (VIEWPORT_HEIGHT - DRAWN_HEIGHT) / 2 },
+    { align: "end", offset: VIEWPORT_HEIGHT - DRAWN_HEIGHT },
+    { align: "nearest", offset: 0 },
+  ] as const)("scrolls a message to its $align", async ({ align, offset }) => {
+    const rendered = await renderWithCommands({ defaultScrollPosition: "end" });
+
+    await drawRowsInView(rendered);
+    await act(async () => {
+      rendered.commands()?.scrollToMessage("message-5", { align });
+      await flushAnimationFrames(1);
+    });
+    await drawRowsInView(rendered);
+
+    expect(rendered.message("message-5").getBoundingClientRect().top).toBe(offset);
+  });
+
+  test.each([{ autoScroll: false }, { autoScroll: true }])(
+    "lets a smooth scroll travel before it corrects the landing, with autoScroll $autoScroll",
+    async ({ autoScroll }) => {
+      const rendered = await renderWithCommands({ autoScroll, defaultScrollPosition: "end" });
+      const viewport = rendered.viewport();
+
+      await act(async () => {
+        rendered.commands()?.scrollToStart();
+        await flushAnimationFrames(1);
+      });
+
+      const scrollTo = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(function scrollTo(
+        this: HTMLElement,
+        options?: ScrollToOptions | number,
+      ) {
+        // jsdom does not animate: a smooth scroll stays put until the test moves it.
+        if (typeof options === "object" && options.behavior !== "smooth") {
+          this.scrollTop = options.top ?? 0;
+        }
+      });
+
+      await act(async () => {
+        rendered.button().click();
+        await flushAnimationFrames(1);
+      });
+
+      const aimedScrollTop = maxScrollTop(viewport);
+
+      // Longer than `AUTOSCROLLING_CLEAR_DELAY`, past which a scroll up can read as the reader's.
+      for (const share of [0.1, 0.25, 0.5, 0.75, 1]) {
+        viewport.scrollTop = aimedScrollTop * share;
+        fireEvent.scroll(viewport);
+        await drawRowsInView(rendered);
+        await act(async () => {
+          await flushAnimationFrames(3);
+        });
+
+        expect(rendered.state().following).toBe(autoScroll);
+      }
+
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+      expect(viewport.scrollTop).toBe(aimedScrollTop);
+      expect(maxScrollTop(viewport)).toBeGreaterThan(aimedScrollTop);
+
+      // Standing still for a while is what tells that the scroll has arrived.
+      await act(async () => {
+        await flushAnimationFrames(LANDING_FRAMES);
+      });
+      await drawRowsInView(rendered);
+
+      expect(viewport.scrollTop).toBe(maxScrollTop(viewport));
+      expect(rendered.state()).toMatchObject({ end: false, following: autoScroll });
+    },
+  );
+
+  test("settles under StrictMode, which replays the effects", async () => {
+    const rendered = await renderWithCommands({ defaultScrollPosition: "end", isStrict: true });
+
+    await drawRowsInView(rendered);
+
+    expect(rendered.viewport().scrollTop).toBe(maxScrollTop(rendered.viewport()));
+
+    await act(async () => {
+      await flushAnimationFrames(2 * LANDING_FRAMES);
+    });
+
+    rendered.message(`message-${lastIndex}`).dataset.testHeight = "400";
+    await triggerResize(rendered.content());
+
+    expect(rendered.state().end).toBe(true);
+  });
+
+  // A press on the scrollbar sends no wheel, touch or key event, only the pointer one.
+  test.each(["wheel", "touchMove", "pointerDown"] as const)("gives way to the reader's %s at once", async (gesture) => {
+    const rendered = await renderWithCommands({ defaultScrollPosition: "end" });
+    const viewport = rendered.viewport();
+
+    fireEvent[gesture](viewport);
+    viewport.scrollTop = 120;
+    await drawRowsInView(rendered);
+
+    expect(viewport.scrollTop).toBe(120);
+  });
+
+  test("leaves the view alone once it has landed", async () => {
+    const rendered = await renderWithCommands({ defaultScrollPosition: "end" });
+
+    await drawRowsInView(rendered);
+    await act(async () => {
+      await flushAnimationFrames(2 * LANDING_FRAMES);
+    });
+
+    const landedScrollTop = rendered.viewport().scrollTop;
+
+    rendered.message(`message-${lastIndex}`).dataset.testHeight = "400";
+    await triggerResize(rendered.content());
+
+    expect(rendered.viewport().scrollTop).toBe(landedScrollTop);
+    expect(rendered.state().end).toBe(true);
   });
 });
 

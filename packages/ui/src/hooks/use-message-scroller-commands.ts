@@ -8,10 +8,11 @@ import {
   getElementScrollTop,
   getElementViewportTop,
   getMaxScrollTop,
+  getNearestScrollAlign,
   getTailSpacerHeight,
 } from "#lib/message-scroller/geometry";
-import { AUTOSCROLLING_CLEAR_DELAY, SCROLL_POSITION_EPSILON } from "#lib/message-scroller/types";
-import type { MessageScrollerScrollOptions } from "#lib/message-scroller/types";
+import { AUTOSCROLLING_CLEAR_DELAY, LANDING_FRAMES, SCROLL_POSITION_EPSILON } from "#lib/message-scroller/types";
+import type { MessageScrollerScrollOptions, MessageScrollerTarget } from "#lib/message-scroller/types";
 
 /**
  * Imperative scroll primitives, split from the controller so the move mechanics
@@ -39,6 +40,8 @@ function useMessageScrollerCommands({
     contentRef,
     defaultScrollPositionAppliedRef,
     itemCountRef,
+    landingFrameRef,
+    landingRef,
     messageElementsRef,
     modeRef,
     pendingScrollToMessageRef,
@@ -124,8 +127,7 @@ function useMessageScrollerCommands({
 
       viewport.scrollTo({
         top: nextScrollTop,
-        // A scripted scroll is out of reach of the stylesheet's reduced motion rule.
-        behavior: behavior === "smooth" && evaluateMediaQuery(REDUCED_MOTION_QUERY)?.matches ? "instant" : behavior,
+        behavior: behavior === "smooth" && !isSmoothScroll(behavior) ? "instant" : behavior,
       });
       scheduleStateCommit();
     },
@@ -138,6 +140,7 @@ function useMessageScrollerCommands({
         return false;
       }
 
+      landingRef.current = null;
       setTailSpacerHeight(0);
       streamingTurnRef.current = null;
       modeRef.current = "free-scrolling";
@@ -149,8 +152,8 @@ function useMessageScrollerCommands({
     [scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
   );
 
-  const scrollToEnd = useCallback(
-    ({ behavior = "auto" }: MessageScrollerScrollOptions = {}) => {
+  const moveToEnd = useCallback(
+    (behavior: ScrollBehavior) => {
       const viewport = viewportRef.current;
 
       if (!viewport) {
@@ -171,39 +174,47 @@ function useMessageScrollerCommands({
     [scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
   );
 
-  const scrollToElement = useCallback(
-    (
-      element: HTMLElement,
-      { align = "start", behavior = "auto", scrollMargin = scrollMarginRef.current }: MessageScrollerScrollOptions = {},
-      {
-        keepPreviousPeek = false,
-      }: {
-        keepPreviousPeek?: boolean;
-      } = {},
-    ) => {
-      const content = contentRef.current;
-      const viewport = viewportRef.current;
+  const getPlacement = useCallback((target: MessageScrollerTarget) => {
+    const content = contentRef.current;
+    const viewport = viewportRef.current;
 
-      if (!content || !viewport || !content.contains(element)) {
+    if (target === "end" || !content || !viewport || !content.contains(target.element)) {
+      return null;
+    }
+
+    const { align = "start", element, keepPreviousPeek = false, scrollMargin = scrollMarginRef.current } = target;
+    const scrollTop = getElementScrollTop({
+      align,
+      element,
+      scrollMargin: keepPreviousPeek ? scrollMargin + scrollPreviousItemPeekRef.current : scrollMargin,
+      spacer: spacerRef.current,
+      viewport,
+    });
+
+    return {
+      element,
+      keepPreviousPeek,
+      scrollTop,
+      spacerHeight: getTailSpacerHeight({ content, scrollTop, spacer: spacerRef.current, viewport }),
+      viewport,
+    };
+  }, []);
+
+  const moveToTarget = useCallback(
+    (target: MessageScrollerTarget, behavior: ScrollBehavior) => {
+      if (target === "end") {
+        return moveToEnd(behavior);
+      }
+
+      const placement = getPlacement(target);
+
+      if (!placement) {
         return false;
       }
 
-      const scrollTop = getElementScrollTop({
-        align,
-        element,
-        scrollMargin: keepPreviousPeek ? scrollMargin + scrollPreviousItemPeekRef.current : scrollMargin,
-        spacer: spacerRef.current,
-        viewport,
-      });
+      const { element, keepPreviousPeek, scrollTop, spacerHeight, viewport } = placement;
 
-      const nextSpacerHeight = getTailSpacerHeight({
-        content,
-        scrollTop,
-        spacer: spacerRef.current,
-        viewport,
-      });
-
-      setTailSpacerHeight(nextSpacerHeight);
+      setTailSpacerHeight(spacerHeight);
       // Seed the prepend anchor with the jump target so a prepend that lands
       // before this scroll settles still preserves the jumped-to row; once it
       // settles, syncAfterScroll's capturePrependAnchor re-captures it from the
@@ -221,7 +232,145 @@ function useMessageScrollerCommands({
 
       return true;
     },
-    [scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
+    [getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
+  );
+
+  const watchLanding = useCallback(() => {
+    const watchFrame = () => {
+      landingFrameRef.current = window.requestAnimationFrame(() => {
+        landingFrameRef.current = null;
+
+        const landing = landingRef.current;
+        const viewport = viewportRef.current;
+
+        if (!landing || !viewport) {
+          return;
+        }
+
+        const isMoving = landing.isTravelling && viewport.scrollTop !== landing.scrollTop;
+
+        landing.scrollTop = viewport.scrollTop;
+        landing.framesLeft = isMoving ? LANDING_FRAMES : landing.framesLeft - 1;
+
+        if (landing.framesLeft === 0) {
+          if (!landing.isTravelling) {
+            landingRef.current = null;
+
+            return;
+          }
+
+          landing.isTravelling = false;
+          landing.framesLeft = LANDING_FRAMES;
+          moveToTarget(landing.resolveTarget(), "instant");
+        }
+
+        watchFrame();
+      });
+    };
+
+    if (landingRef.current && landingFrameRef.current === null) {
+      watchFrame();
+    }
+  }, [moveToTarget]);
+
+  // The browser sizes a row it has not drawn by an estimate, so a position read now can be far off once the rows at
+  // the destination are drawn. A jump therefore holds on to its target until they are.
+  const land = useCallback(
+    (resolveTarget: () => MessageScrollerTarget, behavior: ScrollBehavior = "auto") => {
+      landingRef.current = null;
+
+      if (!moveToTarget(resolveTarget(), behavior)) {
+        return false;
+      }
+
+      landingRef.current = {
+        framesLeft: LANDING_FRAMES,
+        isTravelling: isSmoothScroll(behavior),
+        resolveTarget,
+        scrollTop: viewportRef.current?.scrollTop ?? 0,
+      };
+      watchLanding();
+
+      return true;
+    },
+    [moveToTarget, watchLanding],
+  );
+
+  // Reports whether a landing answers for the resize; one still travelling lets it pass, to be corrected on arrival.
+  const correctLanding = useCallback(() => {
+    const landing = landingRef.current;
+
+    if (!landing) {
+      return false;
+    }
+
+    if (landing.isTravelling) {
+      scheduleStateCommit();
+      scheduleVisibilitySync();
+
+      return true;
+    }
+
+    return moveToTarget(landing.resolveTarget(), "instant");
+  }, [moveToTarget, scheduleStateCommit, scheduleVisibilitySync]);
+
+  // Whether the next resize pass can resize the tail spacer, which has to wait for a frame of its own.
+  const canResizeSpacer = useCallback(() => {
+    if (spacerHeightRef.current > 0) {
+      return true;
+    }
+
+    const landing = landingRef.current;
+
+    if (!landing) {
+      return modeRef.current === "anchored-to-message";
+    }
+
+    return !landing.isTravelling && (getPlacement(landing.resolveTarget())?.spacerHeight ?? 0) > 0;
+  }, [getPlacement]);
+
+  const scrollToEnd = useCallback(
+    ({ behavior = "auto" }: MessageScrollerScrollOptions = {}) => {
+      // Follow mode goes back to the end on every resize, so only a scroll that takes time needs a landing there.
+      if (autoScrollRef.current && !isSmoothScroll(behavior)) {
+        landingRef.current = null;
+
+        return moveToEnd(behavior);
+      }
+
+      return land(() => "end", behavior);
+    },
+    [land, moveToEnd],
+  );
+
+  const scrollToElement = useCallback(
+    (
+      element: HTMLElement,
+      { align = "start", behavior = "auto", scrollMargin }: MessageScrollerScrollOptions = {},
+      {
+        keepPreviousPeek = false,
+      }: {
+        keepPreviousPeek?: boolean;
+      } = {},
+    ) => {
+      const viewport = viewportRef.current;
+      // Settled once: asked again after the move, "nearest" could pick the other edge of a row taller than the view.
+      const settledAlign =
+        align === "nearest" && viewport
+          ? getNearestScrollAlign({ element, spacer: spacerRef.current, viewport })
+          : align;
+      const target = { align: settledAlign ?? align, element, keepPreviousPeek, scrollMargin };
+
+      // An anchored turn is placed again on every resize, and a row in view is drawn, so neither needs a landing.
+      if (keepPreviousPeek || settledAlign === null) {
+        landingRef.current = null;
+
+        return moveToTarget(target, behavior);
+      }
+
+      return land(() => target, behavior);
+    },
+    [land, moveToTarget],
   );
 
   const reanchorToAnchoredMessage = useCallback(
@@ -341,13 +490,22 @@ function useMessageScrollerCommands({
   }, [scrollToElement]);
 
   return {
+    canResizeSpacer,
+    correctLanding,
     flushPendingScrollToMessage,
+    land,
     reanchorToAnchoredMessage,
     scrollToElement,
     scrollToEnd,
     scrollToMessage,
     scrollToStart,
+    watchLanding,
   };
+}
+
+// A scripted scroll is out of reach of the stylesheet's reduced motion rule, so the preference is asked for here.
+function isSmoothScroll(behavior: ScrollBehavior): boolean {
+  return behavior === "smooth" && !evaluateMediaQuery(REDUCED_MOTION_QUERY)?.matches;
 }
 
 export { useMessageScrollerCommands };
