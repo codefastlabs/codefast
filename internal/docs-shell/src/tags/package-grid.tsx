@@ -47,7 +47,7 @@ function PackageFilter(): JSX.Element {
   const filter = useFilter();
 
   return (
-    <div className="max-w-full min-w-0 overflow-x-auto pb-1 max-md:flex-[1_1_100%] md:overflow-visible md:pb-0">
+    <div className="segment-strip max-md:flex-[1_1_100%]">
       <ToggleGroup
         aria-label="Show packages"
         className="flex-nowrap"
@@ -62,7 +62,16 @@ function PackageFilter(): JSX.Element {
         }}
       >
         {FILTERS.map((option) => (
-          <ToggleGroupItem key={option} className="hit-area" value={option}>
+          <ToggleGroupItem
+            key={option}
+            className="hit-area"
+            value={option}
+            // An arrow key clicks the item it lands on, so this follows every pick. On focus the strip would move
+            // between the press and the release of a pointer, and the browser would drop the click.
+            onClick={({ currentTarget }) => {
+              currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+          >
             {option}
           </ToggleGroupItem>
         ))}

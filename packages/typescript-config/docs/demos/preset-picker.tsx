@@ -72,12 +72,9 @@ function PresetChoice({
       <span className="text-sm font-medium" id={labelId}>
         Preset
       </span>
-      <div className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap gap-2">
         {PRESETS.map((preset) => (
-          <label
-            className="hit-area relative flex min-h-9 cursor-pointer items-center rounded-md px-3 font-mono text-sm whitespace-nowrap text-muted-foreground hover:bg-muted/50 has-checked:bg-muted has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
-            key={preset.name}
-          >
+          <label className="segment font-mono" key={preset.name}>
             <input
               checked={preset.name === value}
               className="sr-only"

@@ -35,7 +35,9 @@ const [BUTTON, FIELD, SWITCH, BADGE, TABS, PROGRESS] = shows;
 function Cell({ children, path }: { readonly children: ReactNode; readonly path: string }): JSX.Element {
   return (
     <div className="-ms-px -mt-px flex min-w-0 flex-col gap-2 border-s border-t border-border p-4">
-      <span className="font-mono text-xs text-muted-foreground">{path}</span>
+      <span className="self-start font-mono text-xs text-muted-foreground" dir="ltr">
+        {path}
+      </span>
       {children}
     </div>
   );
