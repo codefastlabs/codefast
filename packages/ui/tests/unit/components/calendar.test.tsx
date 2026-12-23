@@ -1,6 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import { Calendar } from "#components/calendar";
+import { DirectionProvider } from "#components/direction";
 
 const JANUARY = new Date(2026, 0, 1);
 
@@ -41,5 +43,41 @@ describe("calendar", () => {
 
     expect(screen.getByRole("option", { name: "May" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Mai" })).not.toBeInTheDocument();
+  });
+
+  describe("reading direction", () => {
+    async function pressLeftFromThe14th(): Promise<string | null> {
+      const user = userEvent.setup();
+      act(() => screen.getByRole("button", { name: /January 14/ }).focus());
+      await user.keyboard("{ArrowLeft}");
+
+      return document.activeElement?.textContent ?? null;
+    }
+
+    test("takes the arrow keys' direction from the provider", async () => {
+      render(
+        <DirectionProvider dir="rtl">
+          <Calendar defaultMonth={JANUARY} mode="single" />
+        </DirectionProvider>,
+      );
+
+      expect(await pressLeftFromThe14th()).toBe("15");
+    });
+
+    test("lets its own `dir` win over the provider", async () => {
+      render(
+        <DirectionProvider dir="rtl">
+          <Calendar defaultMonth={JANUARY} dir="ltr" mode="single" />
+        </DirectionProvider>,
+      );
+
+      expect(await pressLeftFromThe14th()).toBe("13");
+    });
+
+    test("sets no `dir` without a provider, so the page's own still applies", () => {
+      const { container } = render(<Calendar defaultMonth={JANUARY} mode="single" />);
+
+      expect(container.querySelector('[data-slot="calendar"]')).not.toHaveAttribute("dir");
+    });
   });
 });
