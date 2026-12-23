@@ -9,16 +9,19 @@ import * as z from "zod";
 export interface Frontmatter {
   /** Exports the page is about, shown as chips beside its title and matched by an index's filter. */
   apis?: Array<string> | undefined;
+  /** The page in a sentence or two of plain text: the meta description, search and `llms.txt`. */
   description: string;
+  /** The description as written, set only when `backtick` spans in it name code: what the page header shows. */
+  lead?: string | undefined;
   /** Outside references the page header lists, such as the upstream primitive's docs. */
   links?: Array<{ href: string; label: string }> | undefined;
   title: string;
 }
 
 /**
- * The frontmatter every page carries: what the page header, `<title>`, search and `llms.txt` show.
+ * The frontmatter a page is written with: what the page header, `<title>`, search and `llms.txt` show.
  */
-export const frontmatterSchema: z.ZodType<Frontmatter> = z.strictObject({
+export const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictObject({
   apis: z.array(z.string().min(1)).min(1).optional(),
   description: z.string().min(1),
   links: z
@@ -33,7 +36,8 @@ export const frontmatterSchema: z.ZodType<Frontmatter> = z.strictObject({
 });
 
 /**
- * Reads and validates the `yaml` node at the top of a page, failing the file with its position.
+ * Reads and validates the `yaml` node at the top of a page, failing the file with its position; code spans in its
+ * description stay in `lead` alone.
  */
 export function readFrontmatter(tree: Root, file: VFile): Frontmatter {
   const node = tree.children[0];
@@ -56,5 +60,9 @@ export function readFrontmatter(tree: Root, file: VFile): Frontmatter {
     return file.fail(`Frontmatter:\n${z.prettifyError(result.error)}`, node, "docs-guard:frontmatter");
   }
 
-  return result.data;
+  const { description } = result.data;
+
+  return description.includes("`")
+    ? { ...result.data, description: description.replaceAll("`", ""), lead: description }
+    : result.data;
 }
