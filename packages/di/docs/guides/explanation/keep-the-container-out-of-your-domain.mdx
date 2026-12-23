@@ -1,0 +1,67 @@
+---
+title: Keep the container out of your domain
+description: Which files may know about the container, and why your business rules should not be among them.
+apis:
+  - token
+  - injectable
+  - Module.create
+  - validate
+---
+
+A container is useful at the edge of an app, where the pieces are put together. The further in it reaches, the more of
+your code can only run with one around.
+
+Think of the app in layers, from the outside in.
+
+<Chain caption="Each layer may import the ones after it, and none before it.">
+  <ChainLink name="root" note="binds everything, and starts the app" />
+  <ChainLink name="adapters" note="the database, the clock, HTTP" />
+  <ChainLink name="use cases" note="what the app does, and what it needs" />
+  <ChainLink name="domain" note="the rules, with no container in sight" />
+</Chain>
+
+## The domain imports nothing
+
+The rules of your business are plain classes and functions. They take values and return values, so a test needs no
+container and no mocks.
+
+<ComponentSource name="layers" region="domain" />
+
+## A use case says what it needs
+
+A use case loads something, applies the rules and saves the result. It needs storage, but not a certain database, so it
+states an interface. That interface is called a port. Its token sits beside it.
+
+<ComponentSource name="layers" region="use-case" />
+
+This layer does import the container's `token` and `injectable`. They only describe the class: `new WithdrawMoney(…)`
+still works without a container.
+
+## An adapter fits the port
+
+The adapter is where the real database, or a map in memory, meets that interface. Swapping one for another touches no
+use case.
+
+<ComponentSource name="layers" region="adapter" />
+
+## One place puts it together
+
+Only the root knows which adapter goes with which port. `resolve` belongs here too, and in the few places where work
+enters the app, such as a request handler.
+
+<ComponentSource name="layers" region="root" />
+
+If a class deep in the app calls `container.resolve`, what it needs is hidden from its constructor, and `validate`
+cannot see it either. Put it in the class's list of dependencies instead.
+
+## How far to take it
+
+If you want no trace of the container in the use cases either, leave out `@injectable`, move the token to the root, and
+state the list there with [`toResolved`](/guides/how-to/wire-without-decorators). You trade a line on the class for a
+line in the root. For a small app, the decorator is usually the better deal.
+
+## Next
+
+- [Replace a binding in a test](/guides/how-to/replace-a-binding-in-a-test) to swap an adapter.
+- The [ports and adapters example](/examples/architecture/20-explicit-architecture) is a whole app in this shape, with
+  one folder for each layer.

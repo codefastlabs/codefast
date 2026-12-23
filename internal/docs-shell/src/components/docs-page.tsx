@@ -5,10 +5,10 @@ import { use } from "react";
 
 import { DocsFrame } from "#components/docs-frame";
 import { DocsPager } from "#components/docs-pager";
-import { ExternalLinkLabel } from "#components/external-link-label";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
-import { githubBlobUrl, githubEditUrl } from "#github";
+import { SourceLink } from "#components/reference-parts";
+import { githubEditUrl } from "#github";
 import { pageEyebrow } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
@@ -31,7 +31,6 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
   // `api.json`.
   const editUrl = githubEditUrl(isSectionIndex ? sourceFile.replace(/index\.mdx$/, "meta.json") : sourceFile);
   const eyebrow = pageEyebrow(page.url, page.section);
-  const slash = sourceFile.lastIndexOf("/") + 1;
 
   return (
     <DocsFrame crumbs={page} editUrl={editUrl} section={page.section[0]} toc={module.toc}>
@@ -61,16 +60,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
           data-pagefind-ignore=""
         >
           <PageActions slug={page.slug} />
-          <a
-            className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
-            href={githubBlobUrl(config.ref, sourceFile)}
-          >
-            {sourceFile.slice(0, slash)}
-            <span className="whitespace-nowrap">
-              {sourceFile.slice(slash)}
-              <ExternalLinkLabel />
-            </span>
-          </a>
+          <SourceLink source={sourceFile} />
         </div>
       )}
       <div className="docs-prose">

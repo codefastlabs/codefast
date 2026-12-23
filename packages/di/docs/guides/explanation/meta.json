@@ -1,5 +1,10 @@
 {
   "title": "Explanation",
   "description": "How the container works, and why it works that way.",
-  "pages": ["choosing-a-scope", "how-the-container-picks-a-binding", "sync-and-async-resolution"]
+  "pages": [
+    "choosing-a-scope",
+    "how-the-container-picks-a-binding",
+    "sync-and-async-resolution",
+    "keep-the-container-out-of-your-domain"
+  ]
 }

@@ -16,7 +16,47 @@ throws.
 
 <Example name="22-per-request-scope" region="handle" />
 
+Finish everything that resolves from the scope before the handler returns. A stream or a callback that runs later finds
+it closed, and fails with `DISPOSED_CONTAINER`.
+
 ## Check the graph at boot
 
 Call `validate(container)` once the root is wired. It rejects a singleton that depends on a scoped service — a singleton
 would keep the first request's instance for its whole life — before any request arrives.
+
+## In TanStack Start
+
+Build the root once, and keep the promise, so requests that arrive together share it. If building it fails, forget the
+promise, or every later request gets the same failure.
+
+<ComponentSource name="start-container" />
+
+The first request builds the root, so that is when `validate` runs. To find a wiring mistake before anyone does, call
+`getRoot()` once when the server starts.
+
+### A server function
+
+A function middleware runs around the handler, so it can open the scope and hand it on.
+
+<ComponentSource name="start-server-function" />
+
+Write `return await next(…)`, not `return next(…)`. Without `await`, the scope closes while the handler is still
+running.
+
+### A server route
+
+The handler receives the request itself, so the scope is its first lines.
+
+<ComponentSource name="start-server-route" />
+
+### Not in a loader
+
+A route's `loader` and `beforeLoad` also run in the browser when a visitor moves between pages, and a prerendered page
+runs its loader at build time. Call a server function from the loader instead.
+
+## Next
+
+- [Choosing a scope](/guides/explanation/choosing-a-scope) for what belongs on the root and what on the request.
+- The
+  [example's notes](https://github.com/codefastlabs/codefast/blob/main/packages/di/examples/22-per-request-scope/README.md)
+  cover errors thrown while a scope closes.

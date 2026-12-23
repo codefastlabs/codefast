@@ -8,6 +8,8 @@
     "choose-between-implementations",
     "open-and-close-a-connection",
     "open-a-request-scope",
-    "find-out-why-a-resolve-failed"
+    "replace-a-binding-in-a-test",
+    "find-out-why-a-resolve-failed",
+    "migrate-from-inversifyjs"
   ]
 }

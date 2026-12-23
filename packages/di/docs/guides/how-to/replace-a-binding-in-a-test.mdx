@@ -1,0 +1,56 @@
+---
+title: Replace a binding in a test
+description: Run your real wiring with one value swapped, without the swap reaching the next test.
+apis:
+  - rebind
+  - createChild
+  - disposeAsync
+---
+
+A test often wants the app as it is, with one thing changed: a fixed clock, a payment service that charges nobody. Swap
+the binding, not the class.
+
+The examples use this module.
+
+<ComponentSource name="replace-binding" region="module" />
+
+## Start from a fresh container
+
+Load your modules into a new container for each test, then `rebind` the one you want to change. This is the way to reach
+for first.
+
+<ComponentSource name="replace-binding" region="fresh" />
+
+Swap before you resolve anything. A singleton that is already built keeps what it was given.
+
+`rebind` removes every binding of the token, the named ones as well. To change only one of several, use `bind` with the
+same name or tags: it replaces that one and leaves the others. Bindings with a `when()` or `many()` are not replaced
+this way, so use `rebind` for those.
+
+Dispose the container after each test, so what it opened is closed.
+
+## Override in a child container
+
+If building the container is slow, share one and open a child for each test. What you bind on the child is seen first,
+and the shared container does not change.
+
+<ComponentSource name="replace-binding" region="child" />
+
+Mind the singletons. One that is bound on the shared container is built from that container, and never sees the child's
+bindings. Your test then runs with the real value, and nothing tells you. Bind such a service on the child again, as
+above. If several singletons stand between the one you test and the one you swapped, bind each of them again. When that
+gets long, start from a fresh container.
+
+`rebind` does not work here. The child has no binding of its own to replace, so it throws `REBIND_UNBOUND_TOKEN`.
+
+## Mock everything around one class
+
+To test a class by itself, you want a mock for each thing it needs, not your real modules. The `@codefast/di-testing`
+package builds them from the class's own list of dependencies. Start with its
+[tutorial](https://di-testing.codefastlabs.com/guides/tutorials/first-test-bed).
+
+## Next
+
+- [Split bindings into modules](/guides/how-to/split-bindings-into-modules), so a test can load only what it needs.
+- The [testing patterns example](/examples/testing/16-testing-patterns) shows the first two, and a few more, in a small
+  harness.
