@@ -6,6 +6,9 @@
     "add-light-and-dark-mode",
     "restyle-one-component",
     "find-out-why-the-styles-are-missing",
+    "build-a-form-that-validates",
+    "build-a-data-table",
+    "lay-out-an-app-with-a-sidebar",
     "confirm-a-destructive-action"
   ]
 }

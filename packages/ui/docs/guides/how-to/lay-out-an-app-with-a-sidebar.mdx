@@ -1,0 +1,67 @@
+---
+title: Lay out an app with a sidebar
+description: Put a sidebar beside every page, mark the current one, and keep it open or closed across visits.
+---
+
+A sidebar suits an app whose pages people move between all day. For a site with a few top-level pages, use a
+[Navigation menu](/components/navigation/navigation-menu).
+
+<ComponentPreview name="app-sidebar-demo" />
+
+The code below is for TanStack Start, which you have if you followed
+[the tutorial](/guides/tutorials/build-your-first-screen). Its icons are from Lucide:
+
+<InstallCommand package="lucide-react" />
+
+## Link the pages
+
+Put your own pages in `PAGES`. Each `to` has to be a route you have. TypeScript reports one that is missing, but the
+build does not:
+
+<ComponentSource name="app-sidebar" title="src/components/app-sidebar.tsx" />
+
+- **The current page** gets its color from `data-active`, which `activeProps` sets. The router adds
+  `aria-current="page"`, so a screen reader hears it too.
+- **Pages below a link's address** count too: "Projects" stays marked on `/projects/42`. Only `/` is different: "Inbox"
+  is marked on that page alone.
+- **`tooltip`** shows a page's name while the sidebar is only icons.
+- **`setOpenMobile(false)`** closes the sidebar on a phone. Following a link does not close it by itself.
+
+## Put it beside every page
+
+Create `src/routes/_app.tsx`, and import the sidebar in it with
+`import { AppSidebar } from "../components/app-sidebar";`:
+
+<ComponentSource name="app-layout-route" region="route" title="src/routes/_app.tsx" />
+
+A route whose name starts with `_` adds nothing to the address. Move the pages that need the sidebar into
+`src/routes/_app/`, where their relative imports need one more `../`. Leave the others, such as a sign-in page, where
+they are.
+
+`SidebarInset` is the page's `<main>`, so take that element out of the pages you move.
+
+## Keep it open or closed
+
+`SidebarProvider` writes a cookie, `sidebar_state`, each time the sidebar opens or closes on a wide screen. The cookie
+lasts a week. The provider does not read it. The server function above does, before the first HTML is sent, so the
+sidebar does not move while the page loads.
+
+`gcTime: 0` is for people who leave the layout, to a sign-in page for example, and come back. Without it the router
+gives its earlier answer, and the sidebar forgets the last change.
+
+<Callout type="note" title="Prerendered pages">
+  A prerendered page is made once for everyone, so it has no cookie to read. There the sidebar starts open.
+</Callout>
+
+## On a phone
+
+Below 48rem the sidebar is a [Sheet](/components/overlay/sheet), closed until the `SidebarTrigger` opens it. Keep the
+trigger in the layout's header, since nothing else opens the sidebar by touch. `mobileTitle` is the name a screen reader
+gives the sheet.
+
+[Sidebar](/components/layout/sidebar#features) tells how to move that width.
+
+## Next
+
+- [Sidebar](/components/layout/sidebar), for its other shapes, groups and badges.
+- [Choose an overlay](/guides/explanation/choose-an-overlay), for what opens on top of a page.

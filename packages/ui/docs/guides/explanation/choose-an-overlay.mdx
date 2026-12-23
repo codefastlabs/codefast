@@ -1,0 +1,63 @@
+---
+title: Choose an overlay
+description: A dialog, a sheet, a popover or a tooltip? Ask first whether the person has to stop what they are doing.
+---
+
+An overlay either stops the page or leaves it alone. Decide that first, and three or four components are left to choose
+from. Try them:
+
+<ComponentPreview name="overlay-kinds" />
+
+## It stops the page
+
+Use one of these when the task cannot go on without an answer, or needs all the attention for a moment. The page behind
+cannot be clicked, scrolled or read by a screen reader. The keyboard stays inside, and goes back to the button that
+opened it.
+
+They behave alike, so choose by the task:
+
+| Component                                        | Use it for                                          | A click outside |
+| ------------------------------------------------ | --------------------------------------------------- | --------------- |
+| [Dialog](/components/overlay/dialog)             | A short task, such as a new name or an invite.      | Closes it.      |
+| [Alert dialog](/components/overlay/alert-dialog) | A question before something that cannot be undone.  | Does nothing.   |
+| [Sheet](/components/overlay/sheet)               | A longer task, while the page stays partly in view. | Closes it.      |
+| [Drawer](/components/overlay/drawer)             | A few choices, mostly on a phone.                   | Closes it.      |
+
+Escape closes all four, and in an alert dialog it counts as "no". What was typed goes away with the overlay, unless you
+keep it in state outside. So a long form is safer on a page of its own.
+
+## It leaves the page alone
+
+The page stays usable behind these. They sit next to the control they belong to. The keyboard moves into a popover and
+stays there until Escape. It never enters the other two.
+
+| Component                                    | Opens on                | Use it for                                             |
+| -------------------------------------------- | ----------------------- | ------------------------------------------------------ |
+| [Popover](/components/overlay/popover)       | A press                 | Settings or a small form, next to what they change.    |
+| [Hover card](/components/overlay/hover-card) | The pointer or keyboard | A preview of the page a link opens.                    |
+| [Tooltip](/components/overlay/tooltip)       | The pointer or keyboard | What an icon button does, beside its own `aria-label`. |
+
+Put controls only in the popover. The mouse can reach a link in a hover card, but the keyboard cannot. The other two are
+extras, and some people never see them, so whatever they say must be somewhere else too.
+
+## On a phone
+
+- **Dialog and alert dialog** stay in the middle of the screen.
+- **Sheet** comes from the side and covers three quarters of the width.
+- **Drawer** comes up from the bottom, near the thumb, and can be dragged away.
+- **Popover** opens as on a wide screen, and moves to where there is room.
+- **Hover card and tooltip** have no pointer to wait for. A tap follows the link or presses the button, so do not count
+  on either being seen.
+
+## When none of them fits
+
+- A list of actions is a [Dropdown menu](/components/overlay/dropdown-menu), and a list of values a
+  [Select](/components/form/select).
+- Something people link to, or come back to later, is a page.
+- A message that something worked or failed is in
+  [Tell the user what happened](/guides/explanation/tell-the-user-what-happened).
+
+## Next
+
+- [Confirm a destructive action](/guides/how-to/confirm-a-destructive-action), step by step with an alert dialog.
+- [Build a form that validates](/guides/how-to/build-a-form-that-validates), for what goes inside a dialog.

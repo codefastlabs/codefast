@@ -1,0 +1,72 @@
+---
+title: Build a form that validates
+description:
+  Check a form against one schema, and put every error where the person can fix it, the server's errors included.
+---
+
+Use `Form` when several fields have rules, or when a server can refuse what was typed. For a single field,
+[`Field` alone](#one-field-field-alone) is less code.
+
+Send this form empty. Then try `ada@example.com`, who is already a member, and `down@example.com`, which makes the
+server fail:
+
+<ComponentPreview name="invite-form" />
+
+## Install
+
+`Form` is made for react-hook-form, and the resolver connects that to a schema from Zod:
+
+<InstallCommand package="react-hook-form @hookform/resolvers zod" />
+
+## Write the rules once
+
+The form and the server both use this file. Each message says what to do, not what went wrong:
+
+<ComponentSource name="invite-schema" title="src/components/invite-schema.ts" />
+
+## Build the form
+
+Put this next to the schema. It also needs `sendInvite` from `./invite-server`, which you write in the next step:
+
+<ComponentSource name="invite-form" region="form" title="src/components/invite-form.tsx" />
+
+There are three kinds of errors, and each has its place:
+
+- **A rule fails.** The message goes in the field's `FormMessage`, and the first field with an error gets the focus.
+  Errors first appear when the form is sent, then follow what the person types.
+- **The server refuses one answer.** `setError("email", …)` puts the message in the same place, and `shouldFocus` moves
+  the person there. It goes away when they change the answer.
+- **The server fails.** No field is wrong, so the message is an [Alert](/components/feedback/alert) above the button.
+  `setError("root", …)` holds it until the form is sent again.
+
+Two more things to keep: `noValidate` turns off the browser's own error bubbles, and the button is not disabled while
+the form is sent. A disabled button loses the keyboard's focus, so the form ignores a second press instead.
+
+## Check again on the server
+
+Anyone can call the server without your form, so it checks the same schema. This is a server function of TanStack Start:
+
+<ComponentSource name="invite-server" region="server" title="src/components/invite-server.ts" />
+
+Return an error the person can fix, and throw the rest. Data that does not pass the schema makes the call throw, so the
+form shows its message for a server that failed.
+
+`isMember` and `deliver` stand for your own database and mail service.
+
+## One field: `Field` alone
+
+`Field` lays out the same parts without react-hook-form. Here the browser does the check:
+
+<ComponentPreview name="email-field" />
+
+What the `Form` parts and react-hook-form do for you is now yours to write:
+
+- `htmlFor` and `id` connect the label to the input.
+- `aria-invalid` marks the input, and `aria-describedby` names the error while there is one.
+- `data-invalid` on `Field` colors the label and what is typed.
+- The focus goes back to the input when it is wrong.
+
+## Next
+
+- [Form](/components/form/form) and [Field](/components/form/field), for checkboxes, groups of fields and layouts.
+- [Tell the user what happened](/guides/explanation/tell-the-user-what-happened), for the messages outside a form.
