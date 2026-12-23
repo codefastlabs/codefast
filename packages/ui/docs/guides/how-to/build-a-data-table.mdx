@@ -1,0 +1,90 @@
+---
+title: Build a data table
+description: Sort, filter, page and select rows. TanStack Table keeps the state, and Table draws it.
+---
+
+Use this when people have to find rows in a long list. If they only read a few rows, [Table](/components/display/table)
+is enough without a library.
+
+<ComponentPreview name="invoices-table" />
+
+## Install
+
+`Table` draws rows and knows nothing about sorting. TanStack Table does the rest and draws nothing, so the two fit
+together. This page is for its version 9, with icons from Lucide:
+
+<InstallCommand package="@tanstack/react-table lucide-react" />
+
+Copy the component from the Code tab of the demo. The sections below explain its parts.
+
+## Turn on what the table does
+
+<ComponentSource name="invoices-table" region="features" title="src/components/invoices-table.tsx" />
+
+Sorting, filtering and paging each need two entries. The feature keeps the state, and the row model does the work.
+Without `sortedRowModel`, a press on a header changes its icon and the rows stay where they are. `filterFns` and
+`sortFns` hold the functions that the columns name.
+
+Keep `features`, `columns` and the rows outside the component, or in state. A new array on every render makes the table
+do all its work again.
+
+## Describe the columns
+
+<ComponentSource name="invoices-table" region="columns" title="src/components/invoices-table.tsx" />
+
+An `accessor` column shows a value of the row, and a `display` column shows anything else. The checkboxes have no text
+beside them, so each `aria-label` says what it selects.
+
+## Create the table
+
+<ComponentSource name="invoices-table" region="table" title="src/components/invoices-table.tsx" />
+
+`table.getRowModel().rows` is now what to draw: the rows of this page, sorted and filtered.
+
+## Make the headers sort
+
+<ComponentSource name="invoices-table" region="head" title="src/components/invoices-table.tsx" />
+
+- A header that sorts is a `Button`, so the keyboard reaches it. `aria-sort` on `TableHead` tells a screen reader what
+  the arrow shows.
+- The first press sorts text from A to Z and numbers from the largest. The second turns that around, and the third
+  brings back the original order.
+
+## Filter
+
+<ComponentSource name="invoices-table" region="filter" title="src/components/invoices-table.tsx" />
+
+A new filter also goes back to the first page. When no row is left, the demo says so in a row of the table.
+
+## Page
+
+<ComponentSource name="invoices-table" region="pager" title="src/components/invoices-table.tsx" />
+
+- "Previous" and "Next" use `aria-disabled`. With `disabled`, the button loses the keyboard's focus on the last page.
+- The line with "1–3 of 9" is an `<output>`, so a screen reader hears what a new page or filter did.
+
+## Keep the selection right
+
+- **Give every row its own id.** `getRowId` returns one. Without it a row is known by its position, and when the server
+  sends the next page, another row is selected in its place.
+- **Show how many are selected.** A row stays selected when a filter or another page hides it.
+- **Say what the top checkbox does.** `toggleAllPageRowsSelected` selects the page you see, and `toggleAllRowsSelected`
+  every loaded row that passes the filter.
+
+## When the server has the rows
+
+Set `manualSorting`, `manualFiltering` and `manualPagination`, and pass the number of rows in all as `rowCount`. The
+flags only stop the browser from doing that work. Keep the page, the sorting and the filter in your own state, with
+`state` and `onPaginationChange`, `onSortingChange` and `onColumnFiltersChange`, and send them with your request. When
+the filter changes, also set `pageIndex` back to 0. The table does that only when it does the paging itself.
+
+Set all three together. If only the paging is on the server, sorting orders the one page the browser has.
+
+For an action on selected rows, use `table.getSelectedRowIds()`. `getSelectedRowModel()` only has the rows that are
+loaded.
+
+## Next
+
+- [Table](/components/display/table), for a footer with totals and a caption people can see.
+- [Empty](/components/display/empty), for a list with no rows yet. No match for a filter is a row in the table.
+- [TanStack Table's guides](https://tanstack.com/table/latest/docs/overview), for hidden columns, groups and long lists.

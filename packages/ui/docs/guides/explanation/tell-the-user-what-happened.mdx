@@ -1,0 +1,60 @@
+---
+title: Tell the user what happened
+description: A toast, an alert, a message at the field or an empty state? Ask what the person has to do next.
+---
+
+Every message answers one question: what does the person do now? The answer decides where the message goes, how long it
+stays, and whether it may interrupt.
+
+<ComponentPreview name="message-kinds" />
+
+| What they do now  | Use                                             | A screen reader                                 |
+| ----------------- | ----------------------------------------------- | ----------------------------------------------- |
+| Nothing           | [Toast](/components/feedback/sonner)            | Reads it when it has finished speaking.         |
+| Something else    | [Alert](/components/feedback/alert)             | Interrupts itself to read it.                   |
+| Changes an answer | [An error at the field](/components/form/field) | Does the same, and reads it again at the field. |
+| Starts something  | [Empty](/components/display/empty)              | Says nothing until the person gets there.       |
+
+## It worked: a toast
+
+A toast is for news that needs no answer: saved, sent, archived. It may offer "Undo", because nothing is lost when
+nobody presses it.
+
+It is gone after a few seconds, and people miss it. So a toast is the wrong place for an error they have to act on, a
+link they need, or a text they have to copy.
+
+If the page already shows the result, such as a new row in the list, leave the toast out.
+
+## Something does not work: an alert
+
+An alert stays in the page, next to the part it is about. Say what does not work and what to do about it.
+
+It stays until the cause is gone. `Alert` has the role `alert`, which interrupts a screen reader when the message
+appears. For a message that can wait, give it `role="status"`.
+
+If the person has to answer before going on, it is a question, not a message. Use an
+[Alert dialog](/components/overlay/alert-dialog).
+
+## One answer is wrong: at the field
+
+The message belongs under the field, where the person fixes it. `FieldError` and `FormMessage` are read when they
+appear. When `aria-describedby` names them, they are read again each time the field gets the focus.
+
+An alert at the top of a long form cannot do that. Keep it for an error that belongs to no field, such as a server that
+does not answer. [Build a form that validates](/guides/how-to/build-a-form-that-validates) shows both.
+
+## There is nothing: an empty state
+
+An empty list looks like a page that is broken or still loading. `Empty` says that this is right, and offers the first
+step.
+
+It is silent, which is fine when the page opens that way. When the last item disappears while the person watches, say so
+in an `<output>` that is already on the page, as the count under [the data table](/guides/how-to/build-a-data-table)
+does.
+
+While the list is still loading, show a [Skeleton](/components/feedback/skeleton) instead.
+
+## Next
+
+- [Choose an overlay](/guides/explanation/choose-an-overlay), when the message is really a task.
+- [Sonner](/components/feedback/sonner), for toasts that follow a promise.

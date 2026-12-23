@@ -51,7 +51,12 @@ describe("packages/ui/docs", () => {
       "/guides/how-to/add-light-and-dark-mode",
       "/guides/how-to/restyle-one-component",
       "/guides/how-to/find-out-why-the-styles-are-missing",
+      "/guides/how-to/build-a-form-that-validates",
+      "/guides/how-to/build-a-data-table",
+      "/guides/how-to/lay-out-an-app-with-a-sidebar",
       "/guides/how-to/confirm-a-destructive-action",
+      "/guides/explanation/choose-an-overlay",
+      "/guides/explanation/tell-the-user-what-happened",
     ];
 
     expect(urls.slice(0, 2 + guides.length)).toEqual(["/", "/guides", ...guides]);
