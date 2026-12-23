@@ -318,6 +318,27 @@ describe("sidebar", () => {
 
       await waitFor(() => expect(trigger).toHaveFocus());
     });
+
+    test("closes without a focus to return when an SVG element had it", async () => {
+      stubViewport({ isBelowBreakpoint: true });
+      const user = userEvent.setup();
+      render(
+        <>
+          <svg>
+            <a aria-label="March" data-testid="bar" href="#march" />
+          </svg>
+          <MenuShell />
+        </>,
+      );
+      act(() => screen.getByTestId("bar").focus());
+      expect(screen.getByTestId("bar")).toHaveFocus();
+
+      await user.keyboard("{Control>}b{/Control}");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   describe("menu button tooltip", () => {
