@@ -2,7 +2,7 @@ import { PanelLeftIcon } from "lucide-react";
 import { Context } from "radix-ui/internal";
 import * as Slot from "radix-ui/slot";
 import type { ComponentProps, CSSProperties, Dispatch, JSX, SetStateAction } from "react";
-import { useCallback, useEffect, useEffectEvent, useId, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import { Button } from "#components/button";
 import { Input } from "#components/input";
@@ -204,6 +204,7 @@ function Sidebar({
   ...props
 }: SidebarProps): JSX.Element {
   const { isMobile, openMobile, setOpenMobile, state } = useSidebar(SIDEBAR_NAME);
+  const sheetOpenerRef = useRef<Element | null>(null);
 
   if (collapsible === "none") {
     return (
@@ -234,6 +235,17 @@ function Sidebar({
               ...style,
             } as CSSProperties
           }
+          // The sheet has no trigger part to give the focus back to, so it goes to what had it before.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+
+            if (sheetOpenerRef.current instanceof HTMLElement) {
+              sheetOpenerRef.current.focus();
+            }
+          }}
+          onOpenAutoFocus={() => {
+            sheetOpenerRef.current = document.activeElement;
+          }}
           {...props}
         >
           <SheetHeader className="sr-only">
@@ -302,7 +314,7 @@ type SidebarTriggerProps = ComponentProps<typeof Button>;
  * @since 0.3.16-canary.0
  */
 function SidebarTrigger({ onClick, ...props }: SidebarTriggerProps): JSX.Element {
-  const { toggleSidebar } = useSidebar(SIDEBAR_TRIGGER_NAME);
+  const { isMobile, toggleSidebar } = useSidebar(SIDEBAR_TRIGGER_NAME);
 
   return (
     <Button
@@ -312,6 +324,12 @@ function SidebarTrigger({ onClick, ...props }: SidebarTriggerProps): JSX.Element
       variant="ghost"
       onClick={(event) => {
         onClick?.(event);
+
+        // Safari does not focus a clicked button, and the sheet gives the focus back to what had it.
+        if (isMobile) {
+          event.currentTarget.focus();
+        }
+
         toggleSidebar();
       }}
       {...props}
@@ -660,6 +678,7 @@ function SidebarMenuButton({
 }: SidebarMenuButtonProps): JSX.Element {
   const Component = asChild ? Slot.Root : "button";
   const { isMobile, state } = useSidebar(SIDEBAR_MENU_BUTTON_NAME);
+  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
 
   const button = (
     <Component
@@ -676,16 +695,23 @@ function SidebarMenuButton({
     return button;
   }
 
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    };
+  const { hidden: isTooltipHidden = state !== "collapsed" || isMobile, ...tooltipProps } =
+    typeof tooltip === "string" ? { children: tooltip } : tooltip;
+
+  // An open tooltip takes the next Escape even while hidden, so a hidden one stays closed.
+  if (isTooltipHidden && isTooltipOpen) {
+    setIsTooltipOpen(false);
   }
 
   return (
-    <Tooltip>
+    <Tooltip
+      open={isTooltipOpen}
+      onOpenChange={(isOpen) => {
+        setIsTooltipOpen(isOpen && !isTooltipHidden);
+      }}
+    >
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent align="center" hidden={state !== "collapsed" || isMobile} side="right" {...tooltip} />
+      <TooltipContent align="center" side="right" {...tooltipProps} />
     </Tooltip>
   );
 }
