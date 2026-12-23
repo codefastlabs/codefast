@@ -40,7 +40,7 @@ export default function CardSlots({ source }: { readonly source?: ReactNode }): 
           {source}
           <code className="font-mono text-sm">{`const { base, header, title, body } = card(${args.length === 0 ? "" : `{ ${args.join(", ")} }`});`}</code>
         </div>
-        <div className="flex min-w-0 flex-col gap-4 border-border bg-muted/50 p-6 md:border-s">
+        <div className="flex min-w-0 flex-col gap-4 border-border p-6 md:border-s">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
             <ChoiceGroup label="size" options={SIZES} value={size} onChange={setSize} />
             <PropSwitch checked={elevated} label="elevated" onChange={setElevated} />
