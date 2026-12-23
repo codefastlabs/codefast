@@ -3,7 +3,8 @@
  * `$GITHUB_OUTPUT`, and the reason for each on stderr.
  *
  * Vercel holds the commit each site was last deployed from, so a deploy it refused, a cancelled run and a deploy by
- * hand all count for what they did. A site is behind when a change between that commit and this one reaches its build, by the inputs in turbo.jsonc.
+ * hand all count for what they did. A site is behind when a change between that commit and this one reaches its build,
+ * by the inputs in turbo.jsonc.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -43,7 +44,7 @@ function isAncestor(ancestor, commit) {
 
 const affectedSince = new Map();
 
-/** The apps whose build the changes between `base` and this commit reach; sites often share a base, so each is asked once. */
+/** The apps whose build the changes since `base` reach; sites often share a base, so Turbo is asked once for each. */
 function affectedApps(base) {
   let apps = affectedSince.get(base);
 
