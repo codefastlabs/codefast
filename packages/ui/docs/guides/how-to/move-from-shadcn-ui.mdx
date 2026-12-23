@@ -1,0 +1,136 @@
+---
+title: Move from shadcn/ui
+description: Move part by part, know what will look and feel different, and which differences give no error.
+---
+
+`@codefast/ui` has a look and habits of its own, and people who use your app will notice the move. What makes it easy is
+the code: most parts have the same names, and so do the color variables. There is also nothing to keep up to date by
+hand, because the components stay in the package.
+
+This guide is for a project with Tailwind CSS 4 whose `components.json` has a `style` that starts with `radix-`. It was
+checked with `radix-nova`. From another style you move the same way, but sizes may change too. If your `style` starts
+with `base-`, read [On Base UI](#on-base-ui) as well.
+
+## What looks and feels different
+
+| What           | Here                                                                                      | In shadcn/ui                           |
+| -------------- | ----------------------------------------------------------------------------------------- | -------------------------------------- |
+| Focus          | A solid line, set off from the control                                                    | A soft glow around it                  |
+| Depth          | Outline buttons, fields and cards have a light shadow                                     | They are flat                          |
+| Motion         | Menus, popovers, dialogs and sheets each have their pace, and close faster than they open | A dialog and a menu take the same time |
+| Reduced motion | Overlays appear at once                                                                   | Dialogs and sheets still move          |
+| Status colors  | Success and warning, in every palette                                                     | Neither                                |
+
+The two can run in one app, so you do not have to move everything at once. Side by side, though, the focus gives them
+away. Move what sits together, such as the buttons and the fields of a form, in one go.
+
+## Move part by part
+
+<Steps>
+
+### Install it beside what you have
+
+<InstallCommand package="@codefast/ui" />
+
+Then add the preset to your stylesheet, after its other imports:
+
+<ComponentSource name="preset-beside" title="src/styles.css" />
+
+Do not import a palette yet. The colors and corners you have now apply to the new components too, so the two fit
+together. The old ones keep their look.
+
+What the preset changes in the whole app:
+
+- Scrollbars get thinner.
+- A number field loses its small arrows, and a search field its cross. [InputNumber](/components/form/input-number) and
+  [InputSearch](/components/form/input-search) bring their own.
+- What has no focus style of its own, such as a plain link, gets the solid line.
+- Animations stop for people who ask their system for less motion.
+
+Do not skip the preset. Without it a `Sheet` is only as wide as its text.
+
+### Change the imports of one component
+
+Replace `@/components/ui/dialog` with `@codefast/ui/dialog`, in every file that has it. Then run TypeScript. It stops at
+each name that is different. These are the ones you are most likely to meet:
+
+| In shadcn/ui                                                                    | Here                                                     |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `buttonVariants` from `button`                                                  | From `@codefast/ui/variants/button`; the others likewise |
+| `navigationMenuTriggerStyle`                                                    | `navigationMenuTriggerVariants`                          |
+| `ResizablePanelGroup`, `ResizableHandle`                                        | `ResizableGroup`, `ResizableSeparator`                   |
+| `ScrollBar`                                                                     | `ScrollAreaScrollbar`                                    |
+| `useSidebar()`                                                                  | `useSidebar("AppMenu")`, with your component's name      |
+| `DialogOverlay`, `DialogPortal`, and the same parts of other overlays and menus | Drawn by the content part; take them out                 |
+
+If it cannot find the module at all, there is no such component here. Leave that one, and what it imports, on shadcn/ui.
+
+### Look for what gives no error
+
+These compile and then behave differently:
+
+- **A button in a form stops sending it.** `Button` is `type="button"` here. Add `type="submit"` to the one that sends.
+- **`SheetClose` and `DrawerClose` are buttons already.** Around an outline `Button` they mix the two looks, and in dark
+  mode the text can hardly be read. Write `<SheetClose variant="outline">Cancel</SheetClose>` instead.
+- **`Toaster` stops the page** when it has no `AppearanceProvider` around it.
+  [Add light and dark mode](/guides/how-to/add-light-and-dark-mode) shows where that goes.
+- **`Spinner` is silent.** It has no "Loading" for a screen reader, so say what is loading in text next to it.
+- **`Slider` without a value** has one thumb, where shadcn/ui draws two. Pass `defaultValue={[20, 80]}` for a range.
+- **An arrow key picks** in a `ToggleGroup` with `type="single"`, as it does in a radio group. It does not only move.
+- **Styles that select a trigger miss it.** In `<DialogTrigger asChild><Button>` the element is `data-slot="button"`,
+  not `dialog-trigger`. [Here is why](/guides/how-to/use-your-routers-links#what-happens-to-data-slot).
+
+### Clean up
+
+When nothing imports from `@/components/ui`, delete that folder. In your stylesheet, take out what the preset does
+already:
+
+- `@import "tw-animate-css";`
+- `@import "shadcn/tailwind.css";`
+- `@custom-variant dark (&:is(.dark *));`
+- The `@layer base` block that shadcn/ui wrote. Its `outline-ring/50` draws the focus line of a plain link at half
+  strength.
+
+Then uninstall `shadcn`, and `tw-animate-css` and `class-variance-authority` if your own code does not use them.
+
+### Choose whose colors to keep
+
+`:root`, `.dark` and `@theme` still hold the colors, the corners and the font you brought along. There are two ways on:
+
+- **Keep them**, and your app keeps its brand. Copy `--success`, `--success-foreground`, `--warning` and
+  `--warning-foreground` from a palette in `node_modules/@codefast/ui/src/css/themes/`, for classes such as
+  `bg-success`. `--control`, the border of form controls, is your `--input` until you set it.
+- **Take a palette from here**, and you get the whole look. Take out the `:root`, `.dark` and `@theme` blocks that
+  shadcn/ui wrote, and import the palette before the preset, as in
+  [the tutorial](/guides/tutorials/build-your-first-screen#add-the-package). The corners are a little tighter then, gray
+  text is darker in light mode, charts and errors get other colors, and the font is the system's until you set
+  `--font-sans`.
+
+</Steps>
+
+## On Base UI
+
+A `style` that starts with `base-` means that your components are built on Base UI. The ones here are built on Radix, so
+some props have other names. TypeScript finds each of these:
+
+| On Base UI                            | Here                                                  |
+| ------------------------------------- | ----------------------------------------------------- |
+| `render={<Link to="/" />}`            | `asChild`, with the link as the child                 |
+| `<ToggleGroup defaultValue={["a"]}>`  | `type="single"` and `defaultValue="a"`                |
+| `<ToggleGroup multiple>`              | `type="multiple"`                                     |
+| `<Accordion defaultValue={["a"]}>`    | `type="single"`, `collapsible` and `defaultValue="a"` |
+| `<Slider defaultValue={33}>`          | `defaultValue={[33]}`                                 |
+| `<Checkbox indeterminate>`            | `checked="indeterminate"`                             |
+| `closeOnClick={false}` on a menu item | `onSelect={(event) => event.preventDefault()}`        |
+| `delay` on `TooltipProvider`          | `delayDuration`                                       |
+| `items` on `Select`                   | Nothing; the `SelectItem`s are enough                 |
+| `@/components/ui/toast`               | `Toaster` and `toast` from `@codefast/ui/sonner`      |
+
+Some differences give no error here either. An arrow key opens the next of the [Tabs](/components/navigation/tabs) here,
+where on Base UI it only moves to it; `activationMode="manual"` on `Tabs` brings that back. And a menu closes when
+someone picks a checkbox or a radio item in it. To keep it open, call `event.preventDefault()` in the item's `onSelect`.
+
+## Next
+
+- [Restyle one component](/guides/how-to/restyle-one-component), for the changes you had made in your copies.
+- [Make it look like your product](/guides/how-to/make-it-look-like-your-product), for what each color is used for.

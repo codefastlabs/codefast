@@ -39,7 +39,8 @@ An item with a `CommandShortcut` leaves the check out.
 
 - Typing in `CommandInput` filters and sorts the items by how well each one matches, and hides a group left with no
   match. `CommandEmpty` shows when nothing matches.
-- `CommandItem` runs `onSelect` on a click or on Enter. A `disabled` item is dimmed and skipped.
+- `CommandItem` runs `onSelect` on a click or on Enter. A `disabled` item is dimmed and skipped. It draws a check after
+  its children, so it cannot take `asChild`; go to a page from `onSelect`.
 - `CommandShortcut` shows a key combination at the item's end. It is text only and binds no key.
 - `CommandList` scrolls past 18rem.
 - `CommandDialog` puts a `Command` in a modal dialog, with a title and description that only screen readers get.

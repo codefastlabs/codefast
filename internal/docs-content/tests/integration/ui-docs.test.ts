@@ -53,10 +53,14 @@ describe("packages/ui/docs", () => {
       "/guides/how-to/find-out-why-the-styles-are-missing",
       "/guides/how-to/build-a-form-that-validates",
       "/guides/how-to/build-a-data-table",
+      "/guides/how-to/use-your-routers-links",
       "/guides/how-to/lay-out-an-app-with-a-sidebar",
       "/guides/how-to/confirm-a-destructive-action",
+      "/guides/how-to/support-right-to-left-languages",
+      "/guides/how-to/move-from-shadcn-ui",
       "/guides/explanation/choose-an-overlay",
       "/guides/explanation/tell-the-user-what-happened",
+      "/guides/explanation/what-accessibility-leaves-to-you",
     ];
 
     expect(urls.slice(0, 2 + guides.length)).toEqual(["/", "/guides", ...guides]);
