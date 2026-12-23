@@ -3,7 +3,7 @@
 const REGION_START = /^\s*(?:\/\/|\/\*) #region\s+(?=\S)/;
 const REGION_END = /^\s*(?:\/\/|\/\*) #endregion\b/;
 /** What closes a stylesheet's marker, after the last name it lists. */
-const COMMENT_END = /\s*\*\/\s*$/;
+const COMMENT_END = "*/";
 
 /**
  * A source file split into what a page shows: the whole file without its markers, and each named region.
@@ -33,7 +33,7 @@ export function readRegions(source: string): SourceRegions {
     const start = REGION_START.exec(line);
 
     if (start !== null) {
-      const names = line.slice(start[0].length).replace(COMMENT_END, "").trimEnd().split(/\s+/);
+      const names = namesOf(line.slice(start[0].length));
 
       open.push(
         names.map((name) => {
@@ -89,6 +89,13 @@ export function regionOf(source: string, region: string, file: string): string {
   }
 
   return code;
+}
+
+/** The names a marker lists, without the end of the comment it is in. */
+function namesOf(marker: string): ReadonlyArray<string> {
+  const listed = marker.trimEnd();
+
+  return (listed.endsWith(COMMENT_END) ? listed.slice(0, -COMMENT_END.length).trimEnd() : listed).split(/\s+/);
 }
 
 function dedent(lines: ReadonlyArray<string>): string {
