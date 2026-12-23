@@ -244,7 +244,7 @@ export default function AskContainer({
       <div className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 min-[1200px]:grid-cols-2">
         {/* On a phone this comes first in the page and last on screen, so the browser would hold it still and move the
             page whenever an answer above it changes height. */}
-        <div className="flex min-w-0 flex-col gap-4 p-6 max-md:order-last max-md:p-4 max-md:[overflow-anchor:none]">
+        <div className="flex min-w-0 flex-col gap-4 p-6 max-md:order-last max-md:[overflow-anchor:none]">
           <Graph asker={asker} scope={scope} violated={violation !== null} />
           <div className="flex min-w-0 flex-col gap-2">
             <span className="text-sm font-medium">
@@ -254,7 +254,7 @@ export default function AskContainer({
             {regions?.[scope]}
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-6 border-border p-6 max-md:border-b max-md:p-4 min-[1200px]:border-s md:max-[1200px]:border-t">
+        <div className="flex min-w-0 flex-col gap-6 border-border p-6 max-md:border-b min-[1200px]:border-s md:max-[1200px]:border-t">
           <div className="flex min-w-0 flex-col gap-3">
             <ChoiceGroup label="Which logger does a service get?" options={ASKERS} value={asker} onChange={setAsker} />
             <LoggerAnswer asker={asker} />

@@ -70,7 +70,7 @@ function Panel({
   const { appearance, colorScheme, isPending, setAppearance } = state;
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-8 rounded-xl border border-border bg-card p-6 max-md:p-4">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-8 rounded-xl border border-border bg-card p-6">
       <div className="flex min-w-0 flex-col gap-6">
         <ChoiceGroup
           hint="setAppearance(…)"

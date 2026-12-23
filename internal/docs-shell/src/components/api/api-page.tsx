@@ -62,7 +62,11 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
       </header>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
         {importPaths.map((importPath) => (
-          <Badge key={importPath} className="font-mono" variant="outline">
+          <Badge
+            key={importPath}
+            className="h-auto max-w-full shrink font-mono wrap-anywhere whitespace-normal"
+            variant="outline"
+          >
             {importPath}
           </Badge>
         ))}

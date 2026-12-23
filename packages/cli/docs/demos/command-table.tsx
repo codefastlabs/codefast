@@ -19,15 +19,15 @@ export default function CommandTable(): JSX.Element {
       <ScrollRegion
         aria-label="Commands, scrolls sideways"
         as="section"
-        className="overflow-x-auto rounded-xl border border-border"
+        className="overflow-x-auto rounded-lg border border-border"
       >
         <table className="w-full text-sm">
           <thead>
             <tr>
-              <th className="px-2 py-2 text-start font-medium whitespace-nowrap" scope="col">
+              <th className="h-10 px-2 text-start font-medium whitespace-nowrap" scope="col">
                 Command
               </th>
-              <th className="px-2 py-2 text-start font-medium" scope="col">
+              <th className="h-10 px-2 text-start font-medium" scope="col">
                 What it does
               </th>
             </tr>

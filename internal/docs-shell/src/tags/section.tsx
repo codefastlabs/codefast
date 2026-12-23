@@ -122,7 +122,7 @@ function SplitSection({
 }): JSX.Element {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-8 border-t border-border py-16 max-md:py-10">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-center gap-x-8 gap-y-6 rounded-xl border border-border p-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-center gap-x-8 gap-y-6 rounded-xl border border-border bg-card p-6">
         <div className="flex min-w-0 flex-col gap-2">
           <h2 className={TITLE_CLASS} id={id}>
             {title}
