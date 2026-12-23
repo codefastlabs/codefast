@@ -53,13 +53,6 @@ function PackageFilter(): JSX.Element {
         className="flex-nowrap"
         type="single"
         value={filter}
-        // An arrow key clicks the item it lands on, so this follows every pick. On focus the strip would move between the
-        // press and the release of a pointer, and the browser would drop the click.
-        onClick={({ target }) => {
-          if (target instanceof Element) {
-            target.closest('[role="radio"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-          }
-        }}
         onValueChange={(value) => {
           const next = FILTERS.find((candidate) => candidate === value);
 
@@ -69,7 +62,16 @@ function PackageFilter(): JSX.Element {
         }}
       >
         {FILTERS.map((option) => (
-          <ToggleGroupItem key={option} className="hit-area" value={option}>
+          <ToggleGroupItem
+            key={option}
+            className="hit-area"
+            value={option}
+            // An arrow key clicks the item it lands on, so this follows every pick. On focus the strip would move
+            // between the press and the release of a pointer, and the browser would drop the click.
+            onClick={({ currentTarget }) => {
+              currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }}
+          >
             {option}
           </ToggleGroupItem>
         ))}
