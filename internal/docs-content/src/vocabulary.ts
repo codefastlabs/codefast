@@ -144,6 +144,8 @@ export interface TagDefinition<Props> {
   readonly props: z.ZodType<unknown, Props>;
 }
 
+const PACKAGE_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
+
 /**
  * The one tag vocabulary every docs page is written in; the guard rejects anything else.
  */
@@ -242,7 +244,12 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "none",
     props: z.strictObject({
       dev: z.boolean().default(false),
-      package: z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, "an npm package name"),
+      package: z
+        .string()
+        .refine(
+          (value) => value.split(" ").every((name) => PACKAGE_NAME.test(name)),
+          "npm package names, one space apart",
+        ),
     }),
   },
   LatestRelease: { children: "none", props: z.strictObject({}) },

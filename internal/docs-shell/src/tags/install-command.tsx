@@ -57,13 +57,19 @@ function command(manager: PackageManager, packageName: string, dev: boolean): st
   return manager === "npm" ? `npm install${flag} ${packageName}` : `${manager} add${flag} ${packageName}`;
 }
 
+function withPeers(packageName: string, dev: boolean): Array<string> {
+  const facts = allPackageFacts().find((candidate) => siteEntry(candidate.id).packageName === packageName);
+
+  return installPackages(packageName, facts?.peers ?? [], dev);
+}
+
 /**
- * The install command in every package manager, one tab each; the choice is remembered across pages. A `@codefast/*`
+ * The install command in every package manager, one tab each; the choice is remembered across pages. `package` names one
+ * package, or several that are installed together, one space apart. A `@codefast/*`
  * package installs with the peers {@link installPackages} adds, as its Markdown twin and the hub's cards list them.
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
-  const facts = allPackageFacts().find((candidate) => siteEntry(candidate.id).packageName === packageName);
-  const packages = installPackages(packageName, facts?.peers ?? [], dev).join(" ");
+  const packages = [...new Set(packageName.split(" ").flatMap((name) => withPeers(name, dev)))].join(" ");
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
   const [status, setStatus] = useState("");
 
