@@ -46,4 +46,12 @@ describe("SiteHeader", () => {
 
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
+
+  it("names the package in full on one tab stop, although the name can scroll", () => {
+    renderInSite(<SiteHeader />);
+    const name = screen.getByRole("link", { name: "@codefast/ui" });
+
+    expect(name.getAttribute("href")).toBe("/");
+    expect(name.firstElementChild?.getAttribute("tabindex")).toBe("-1");
+  });
 });
