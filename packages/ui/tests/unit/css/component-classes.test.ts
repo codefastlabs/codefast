@@ -1,9 +1,12 @@
 import { join } from "node:path";
 
 import tailwindcss from "@tailwindcss/postcss";
+import { render, screen } from "@testing-library/react";
 import postcss from "postcss";
 import type { Root } from "postcss";
+import { createElement } from "react";
 
+import { Menubar, MenubarMenu, MenubarTrigger } from "#components/menubar";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { sheetContentVariants } from "#variants/sheet";
 
@@ -79,5 +82,14 @@ describe("component classes, compiled", () => {
       expect(isFromLeft.at(0)).toBe(side === "left");
       expect(isFromLeft.at(-1)).toBe(side === "right");
     }
+  });
+
+  test("a menubar trigger draws an outline while the keyboard is on it", () => {
+    render(createElement(Menubar, null, createElement(MenubarMenu, null, createElement(MenubarTrigger, null, "File"))));
+
+    const { className } = screen.getByRole("menuitem", { name: "File" });
+
+    expect(declaredValues(root, className, "outline-style").at(-1)).toBe("solid");
+    expect(declaredValues(root, className, "outline-color")).toEqual(["var(--ring)"]);
   });
 });
