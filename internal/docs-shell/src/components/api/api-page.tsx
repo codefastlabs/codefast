@@ -9,8 +9,8 @@ import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { ApiSymbolSection } from "#components/api/api-symbol";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
-import { ExternalLinkLabel } from "#components/external-link-label";
-import { githubBlobUrl, githubEditUrl } from "#github";
+import { SourceLink } from "#components/reference-parts";
+import { githubEditUrl } from "#github";
 import { useSite } from "#site-context";
 
 /**
@@ -40,7 +40,6 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
     return entry === undefined ? undefined : { label: entry.title, url: entry.url };
   };
   const crumbs = { section: ["API", page.category], title: page.title };
-  const slash = (source?.path.lastIndexOf("/") ?? -1) + 1;
 
   return (
     <DocsFrame crumbs={crumbs} editUrl={editUrl} section="API" toc={toc}>
@@ -70,18 +69,7 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
             {importPath}
           </Badge>
         ))}
-        {source === undefined ? null : (
-          <a
-            className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
-            href={githubBlobUrl(config.ref, source.path)}
-          >
-            {source.path.slice(0, slash)}
-            <span className="whitespace-nowrap">
-              {source.path.slice(slash)}
-              <ExternalLinkLabel />
-            </span>
-          </a>
-        )}
+        {source === undefined ? null : <SourceLink source={source.path} />}
       </div>
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />

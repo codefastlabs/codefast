@@ -23,24 +23,34 @@ export function SourceCaption({ children }: { readonly children: ReactNode }): J
 }
 
 /**
- * The row under a generated page's header: the file the page is generated from, linked on GitHub.
+ * A file on GitHub by its path. The file's name stays on one line with its arrow, and breaks only when it is longer than
+ * the row.
  */
-export function SourceFileRow({ source }: { readonly source: string }): JSX.Element {
+export function SourceLink({ source }: { readonly source: string }): JSX.Element {
   const { config } = useSite();
   const slash = source.lastIndexOf("/") + 1;
 
   return (
+    <a
+      className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
+      href={githubBlobUrl(config.ref, source)}
+    >
+      {source.slice(0, slash)}
+      <span className="inline-block max-w-full">
+        {source.slice(slash)}
+        <ExternalLinkLabel />
+      </span>
+    </a>
+  );
+}
+
+/**
+ * The row under a generated page's header: the file the page is generated from, linked on GitHub.
+ */
+export function SourceFileRow({ source }: { readonly source: string }): JSX.Element {
+  return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-      <a
-        className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
-        href={githubBlobUrl(config.ref, source)}
-      >
-        {source.slice(0, slash)}
-        <span className="whitespace-nowrap">
-          {source.slice(slash)}
-          <ExternalLinkLabel />
-        </span>
-      </a>
+      <SourceLink source={source} />
     </div>
   );
 }
