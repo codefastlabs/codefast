@@ -3,7 +3,7 @@
  * `$GITHUB_OUTPUT`, and the reason for each on stderr.
  *
  * Vercel holds the commit each site was last deployed from, so a deploy it refused, a cancelled run and a deploy by
- * hand all count for what they did. A site is behind when Turbo reports it affected between that commit and this one.
+ * hand all count for what they did. A site is behind when a change between that commit and this one reaches its build, by the inputs in turbo.jsonc.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -43,18 +43,21 @@ function isAncestor(ancestor, commit) {
 
 const affectedSince = new Map();
 
-/** The apps Turbo reports affected between `base` and this commit; sites often share a base, so each is asked once. */
+/** The apps whose build the changes between `base` and this commit reach; sites often share a base, so each is asked once. */
 function affectedApps(base) {
   let apps = affectedSince.get(base);
 
   if (!apps) {
-    const output = execFileSync("npx", ["turbo", "ls", "--affected", "--filter=./apps/*", "--output=json"], {
-      encoding: "utf8",
-      env: { ...process.env, TURBO_SCM_BASE: base, TURBO_SCM_HEAD: head },
-      stdio: ["ignore", "pipe", "inherit"],
-    });
+    const query = `query { affectedTasks(base: "${base}", head: "${head}", tasks: ["build"]) { items { package { name } } } }`;
+    const { data, errors } = JSON.parse(
+      execFileSync("npx", ["turbo", "query", query], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }),
+    );
 
-    apps = new Set(JSON.parse(output).packages.items.map((item) => item.name));
+    if (errors?.length > 0 || !data) {
+      throw new Error(`Turbo could not compare ${base} with ${head}: ${JSON.stringify(errors)}`);
+    }
+
+    apps = new Set(data.affectedTasks.items.map((item) => item.package.name));
     affectedSince.set(base, apps);
   }
 
