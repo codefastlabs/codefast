@@ -54,3 +54,19 @@ so it cannot be a `Demo`'s `name`.
 **Consequences.** Region markers are `//` comments, which JSONC allows. oxfmt writes these files without trailing
 commas, so what a reader copies is also JSON once its comments are gone. A component, a module and a config cannot share
 a name.
+
+## A demo file may be a stylesheet
+
+**Status:** Accepted
+
+**Context.** Half of using `@codefast/ui` is written in CSS: the imports, their order, the tokens an app overrides. The
+guides that teach it could only describe that code in prose, because a demo was a `.tsx`, `.ts` or `.jsonc` file and a
+code fence in a page is rejected.
+
+**Decision.** `docs/demos/` may hold `<name>.css` files, shown with `ComponentSource` as
+[a config is](#a-demo-file-may-be-a-config): whole or by region, highlighted and in the Markdown twin as `css`. Its
+region markers are `/* #region … */` comments, since CSS has no line comment. The package that shows a stylesheet
+compiles it in its own tests, which is the check `tsc` gives a `.ts` demo.
+
+**Consequences.** A stylesheet is shown, never loaded by the site, so it cannot change the page around it. A component,
+a module, a config and a stylesheet cannot share a name.

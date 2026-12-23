@@ -14,7 +14,7 @@ import type { TagName } from "#vocabulary";
  * Options for {@link remarkDocsGuard}.
  */
 export interface DocsGuardOptions {
-  /** The demo names a page may reference: the basenames of `docs/demos/*.{ts,tsx}`. */
+  /** The demo names a page may reference: the basenames of the files in `docs/demos/`. */
   readonly demoNames: ReadonlySet<string>;
   /** The example names an `<Example>` may reference: the folders under the package's `examples/`. */
   readonly exampleNames?: ReadonlySet<string> | undefined;

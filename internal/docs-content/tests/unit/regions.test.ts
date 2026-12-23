@@ -45,6 +45,18 @@ describe("readRegions", () => {
     expect([...regions.keys()]).toEqual(["first", "second"]);
   });
 
+  it("reads a stylesheet's markers from its comments", () => {
+    const { regions, whole } = readRegions(
+      "a {}\n/* #region tokens fonts */\n:root {\n  --radius: 1rem;\n}\n/* #endregion */\n",
+    );
+
+    expect([...regions]).toEqual([
+      ["tokens", ":root {\n  --radius: 1rem;\n}"],
+      ["fonts", ":root {\n  --radius: 1rem;\n}"],
+    ]);
+    expect(whole).toBe("a {}\n:root {\n  --radius: 1rem;\n}");
+  });
+
   it("fails on a marker left open or an end that closes nothing", () => {
     expect(() => readRegions("// #region open\nx;")).toThrow(/never closed/);
     expect(() => readRegions("x;\n// #endregion")).toThrow(/closes no/);
