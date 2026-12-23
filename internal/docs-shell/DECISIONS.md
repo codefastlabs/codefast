@@ -385,7 +385,8 @@ Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SI
 
 ## Package sites build from main
 
-**Status:** Accepted
+**Status:** Accepted; which sites a run deploys is set by
+[A site is measured from its live commit](#a-site-is-measured-from-its-live-commit)
 
 **Context.** A package site built its package's folder from the newest stable tag so that its pages matched the version
 badge. The newest stable tags of `@codefast/ui` and `@codefast/di` predate `packages/<pkg>/docs/`, so neither site could
@@ -817,3 +818,25 @@ waiting demo keeps its server HTML when the route hands the page over again.
 **Consequences.** This keeps [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view) true
 after a navigation within the page. A tag may not rely on a new render to read something that changes while the page is
 open; it subscribes to it.
+
+## A site is measured from its live commit
+
+**Status:** Accepted
+
+**Context.** `.github/workflows/deploy-affected.yml` measured every site from one commit, that of its last run in which
+all of them deployed. The Vercel plan limits how many deployments the account creates in a day, across its projects.
+Once it refused a few, no run succeeded as a whole, so every push deployed the sites that were already up to date again
+and spent the deployments the others waited for. Nothing retried a site until the next push.
+
+**Decision.** `.github/scripts/stale-sites.mjs` asks Vercel which commit each site's live deployment was built from, and
+the workflow deploys the sites whose build the changes since their own reach, by the task inputs in `turbo.jsonc`: a
+test or one of the shell's own notes reaches none. A live commit newer than the run's is left alone, so running the
+whole workflow again from an older commit takes no site back. The sites longest behind deploy first, a few at a time.
+The workflow also runs on a schedule, which catches up what a push left behind, and a run by hand does the same;
+`.github/workflows/deploy-sites.yml` redeploys the sites it is given even when they are up to date. Each deploy ends
+with a request to the live site. `.github/sites.json` lists the sites, their Vercel projects and their addresses.
+
+**Consequences.** A refused, failed or cancelled deploy costs only its own site, and needs no one to notice it. The
+state is Vercel's, so a deploy by hand counts, provided it is made from a commit on `main`. Finding the sites needs the
+`VERCEL_TOKEN` secret, and fails the run when Vercel does not answer. The site of a released package still deploys
+twice: when its version merges, and again once the tag that dates it exists.

@@ -100,4 +100,5 @@ jobs:
       id-token: write
     with:
       published-packages: ${{ needs.release.outputs.published-packages }}
-    secrets: inherit
+    secrets:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

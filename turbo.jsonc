@@ -4,6 +4,9 @@
   "noUpdateNotifier": true,
   "agentGuidance": false,
   "globalDependencies": [".node-version"],
+  // `turbo query affectedTasks` goes by each task's `inputs`, not by any file of the package; the deploy workflow asks it
+  // which sites' builds a change reaches.
+  "futureFlags": { "affectedUsingTaskInputs": true },
   "globalPassThroughEnv": ["SKIP_INSTALL_SIMPLE_GIT_HOOKS"],
   "tasks": {
     "//#format": {
@@ -25,6 +28,8 @@
     },
     "build": {
       "dependsOn": ["^build"],
+      // No build reads a test, so a change to one rebuilds and deploys nothing.
+      "inputs": ["$TURBO_DEFAULT$", "!tests/**"],
       "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
       "outputLogs": "new-only",
     },

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      // The shell's own notes reach no site, unlike a package's, which `apps/web` renders.
+      "inputs": ["$TURBO_EXTENDS$", "!*.md"],
+    },
+  },
+}

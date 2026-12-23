@@ -1,0 +1,41 @@
+{
+  "team": "team_oxE4FRS3BrhWXPt2kz3yftGY",
+  "sites": {
+    "ui": {
+      "project": "prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh",
+      "url": "https://ui.codefastlabs.com"
+    },
+    "di": {
+      "project": "prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2",
+      "url": "https://di.codefastlabs.com"
+    },
+    "tv": {
+      "project": "prj_KQvVLmtgQ25kHNEdmh8sznFU6F1S",
+      "url": "https://tv.codefastlabs.com"
+    },
+    "di-testing": {
+      "project": "prj_jnN6TJIla6GsZMiMX7tfBj198tnV",
+      "url": "https://di-testing.codefastlabs.com"
+    },
+    "cli": {
+      "project": "prj_g39JqyR92RHE3kI72retwKTfaBxF",
+      "url": "https://cli.codefastlabs.com"
+    },
+    "theme": {
+      "project": "prj_8O05oqui74GJF2j1wkPhoaKwYvsK",
+      "url": "https://theme.codefastlabs.com"
+    },
+    "tracking": {
+      "project": "prj_hSfBqCIIQPeMeS3AJ4kZEWIdwVDc",
+      "url": "https://tracking.codefastlabs.com"
+    },
+    "typescript-config": {
+      "project": "prj_ePfMEunpEYEhd6gc1pdouL4Ja3Z7",
+      "url": "https://typescript-config.codefastlabs.com"
+    },
+    "web": {
+      "project": "prj_mE6rVObUN5G30hhQjzORCOG3Nv8U",
+      "url": "https://codefastlabs.com"
+    }
+  }
+}

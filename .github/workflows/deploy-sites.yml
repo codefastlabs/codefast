@@ -1,9 +1,10 @@
 name: Deploy Sites
 
 # Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
-# no project keeps a Git connection. deploy-affected.yml calls it with the sites a push to main affects, the release
-# workflow with the packages it published (their release dates exist only once the tags do), and a run by hand
-# redeploys the named sites. The hub is not here until it serves codefastlabs.com.
+# no project keeps a Git connection. deploy-affected.yml calls it with the sites behind main, the release workflow with
+# the packages it published (their release dates exist only once the tags do), and a run by hand redeploys the sites it
+# names even when they are up to date, as after a change to a variable. The sites are listed in .github/sites.json; the
+# hub is not there until it serves codefastlabs.com.
 on:
   workflow_call:
     inputs:
@@ -13,10 +14,13 @@ on:
         required: false
         type: string
       sites:
-        description: "Comma-separated sites to deploy, instead of published-packages"
+        description: "Comma-separated sites to deploy, first to last, instead of published-packages"
         default: ""
         required: false
         type: string
+    secrets:
+      VERCEL_TOKEN:
+        required: true
   workflow_dispatch:
     inputs:
       sites:
@@ -28,11 +32,6 @@ on:
 permissions:
   contents: read
 
-env:
-  # One Vercel project per site; `web` is apps/web on codefastlabs.com. Ids are not secrets; the token is.
-  VERCEL_ORG_ID: team_oxE4FRS3BrhWXPt2kz3yftGY
-  VERCEL_PROJECTS: '{"ui":"prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh","di":"prj_XqV7QAqXIyrJdv6HXxzWcMxTCPk2","tv":"prj_KQvVLmtgQ25kHNEdmh8sznFU6F1S","di-testing":"prj_jnN6TJIla6GsZMiMX7tfBj198tnV","cli":"prj_g39JqyR92RHE3kI72retwKTfaBxF","theme":"prj_8O05oqui74GJF2j1wkPhoaKwYvsK","tracking":"prj_hSfBqCIIQPeMeS3AJ4kZEWIdwVDc","typescript-config":"prj_ePfMEunpEYEhd6gc1pdouL4Ja3Z7","web":"prj_mE6rVObUN5G30hhQjzORCOG3Nv8U"}'
-
 jobs:
   plan:
     name: Plan Sites
@@ -40,6 +39,11 @@ jobs:
     outputs:
       sites: ${{ steps.plan.outputs.sites }}
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
       # A release redeploys the site of each stable package it published; a prerelease changes no site. A caller or a
       # run by hand that names sites deploys exactly those.
       - name: Resolve Sites
@@ -49,19 +53,21 @@ jobs:
           REQUESTED: ${{ inputs.sites }}
         run: |
           node --input-type=module -e '
-            const projects = JSON.parse(process.env.VERCEL_PROJECTS);
+            import { readFileSync } from "node:fs";
+            const { sites: known, team } = JSON.parse(readFileSync(".github/sites.json", "utf8"));
             let sites;
             if (process.env.REQUESTED) {
               sites = process.env.REQUESTED.split(",").map((site) => site.trim()).filter(Boolean);
-              const unknown = sites.filter((site) => !(site in projects));
-              if (unknown.length > 0) throw new Error(`No Vercel project for: ${unknown.join(", ")}`);
+              const unknown = sites.filter((site) => !(site in known));
+              if (unknown.length > 0) throw new Error(`Not in .github/sites.json: ${unknown.join(", ")}`);
             } else {
               const stable = JSON.parse(process.env.PUBLISHED || "[]")
                 .filter((pkg) => !pkg.version.includes("-"))
                 .map((pkg) => pkg.name.replace(/^@codefast\//, ""));
-              sites = stable.filter((id) => id in projects);
+              sites = stable.filter((id) => id in known);
             }
-            console.log(`sites=${JSON.stringify([...new Set(sites)])}`);
+            const include = [...new Set(sites)].map((site) => ({ site, team, ...known[site] }));
+            console.log(`sites=${JSON.stringify(include)}`);
           ' >> "$GITHUB_OUTPUT"
 
   deploy:
@@ -75,8 +81,11 @@ jobs:
       id-token: write
     strategy:
       fail-fast: false
+      # Three at a time, in the order given: when the plan's daily limit leaves room for a few deploys, they go to the
+      # sites named first.
+      max-parallel: 3
       matrix:
-        site: ${{ fromJSON(needs.plan.outputs.sites) }}
+        include: ${{ fromJSON(needs.plan.outputs.sites) }}
     concurrency:
       group: deploy-site-${{ matrix.site }}
       cancel-in-progress: false
@@ -84,6 +93,8 @@ jobs:
       NODE_ENV: production
       SITE: ${{ matrix.site }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+      VERCEL_ORG_ID: ${{ matrix.team }}
+      VERCEL_PROJECT_ID: ${{ matrix.project }}
       VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
       # A package site's GitHub links point at the commit it was built from.
       VITE_RELEASE_REF: ${{ github.sha }}
@@ -93,6 +104,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
@@ -107,7 +119,11 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          VERCEL_PROJECT_ID="$(node -e 'console.log(JSON.parse(process.env.VERCEL_PROJECTS)[process.env.SITE])')"
-          export VERCEL_PROJECT_ID
           cd "apps/${SITE}"
           pnpm dlx vercel@64.7.0 deploy --prebuilt --archive=tgz --prod --yes --token "$VERCEL_TOKEN"
+
+      # Vercel calls a deployment ready once its files are up; only a request shows that the site answers.
+      - name: Check the Live Site
+        env:
+          SITE_URL: ${{ matrix.url }}
+        run: curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output /dev/null "$SITE_URL"
