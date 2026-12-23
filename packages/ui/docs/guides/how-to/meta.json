@@ -8,7 +8,10 @@
     "find-out-why-the-styles-are-missing",
     "build-a-form-that-validates",
     "build-a-data-table",
+    "use-your-routers-links",
     "lay-out-an-app-with-a-sidebar",
-    "confirm-a-destructive-action"
+    "confirm-a-destructive-action",
+    "support-right-to-left-languages",
+    "move-from-shadcn-ui"
   ]
 }

@@ -6,11 +6,11 @@ import type { ReactNode } from "react";
 export default function DirectionUsage({ children }: { readonly children: ReactNode }) {
   return (
     // #region usage
-    <DirectionProvider dir="rtl">
-      <div dir="rtl" lang="ar">
-        {children}
-      </div>
-    </DirectionProvider>
+    <html dir="rtl" lang="ar">
+      <body>
+        <DirectionProvider dir="rtl">{children}</DirectionProvider>
+      </body>
+    </html>
     // #endregion
   );
 }

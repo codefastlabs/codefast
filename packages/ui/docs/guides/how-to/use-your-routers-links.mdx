@@ -1,0 +1,89 @@
+---
+title: Use your router's links
+description: Turn a button, a menu item or a page number into a real link, with your router in charge of it.
+---
+
+When a press takes someone to another page, make it a link. People can open a link in a new tab, copy it, and see where
+it goes. A button that calls `navigate()` gives them none of that.
+
+The components have no link of their own that knows your router. Put your router's link inside one, add `asChild`, and
+the link takes on its look:
+
+<ComponentPreview name="router-links-demo" />
+
+Each of these leads to the page of its component. The code is for TanStack Router. Any link that renders an `<a>` and
+passes on the props it gets works the same way.
+
+## Give a button an address
+
+<ComponentSource name="projects-link" title="src/components/projects-link.tsx" />
+
+The page gets one element, an `<a>` with the button's classes. `Button` adds no element of its own.
+
+- **One child.** `asChild` takes exactly one element. An icon goes inside the link, next to the text.
+- **`className` goes on the `Button`.** There your classes replace the component's own. On the link they are only added,
+  and the component's can win.
+- **Enter follows it, Space does not.** That is how every link works, whatever it looks like.
+
+<Callout type="warning" title="Do not put a button inside a link">
+  A `Button` inside a `Link`, without `asChild`, looks right. But it is two controls, one inside the other, and the Tab
+  key stops at both.
+</Callout>
+
+## Put links in a menu
+
+<ComponentSource name="account-menu" title="src/components/account-menu.tsx" />
+
+A screen reader still finds a menu with items in it, and the arrow keys still move between them. Enter and Space both
+follow the link, and the menu closes. [Context menu](/components/overlay/context-menu) and
+[Menubar](/components/navigation/menubar) items work the same way.
+
+An item that draws something beside your text cannot take `asChild`, because it has two children to pass on. A
+[Command](/components/overlay/command) item is one: it holds a place for a check. With `asChild` the page stops with an
+error, and TypeScript does not warn you. Give it `onSelect={() => navigate({ to: "/billing" })}` instead, with
+`navigate` from `useNavigate()`.
+
+An item that leads to a section of the same page needs one thing more. When the menu closes, the focus goes back to its
+button, and the browser scrolls there too. In `onCloseAutoFocus` on `DropdownMenuContent`, call
+`event.preventDefault()`, and give the button the focus yourself with `focus({ preventScroll: true })`.
+
+## Mark the current page
+
+`BreadcrumbLink`, `NavigationMenuLink` and `SidebarMenuButton` take `asChild` too. The router puts `aria-current="page"`
+on a link to the current page by itself, so a screen reader hears it. It does the same for a link to a page above the
+current one. That suits a sidebar. In a breadcrumb every link is to a page above, so give those
+`activeOptions={{ exact: true }}`. The color is up to you. In a navigation menu and in a sidebar it comes from
+`data-active`, so add this to the link: `activeProps={{ "data-active": true }}`.
+
+`PaginationLink` is different. It is an `<a>` already and has no `asChild`, so let the router make a link of it:
+
+<ComponentSource name="invoice-pages" title="src/components/invoice-pages.tsx" />
+
+`createLink` keeps the props of `PaginationLink` and adds the router's. `isActive` is one of the first, and
+`activeProps` sets it on the current page. The route has to read `page` in its `validateSearch`, with `1` for an address
+that has none.
+
+## Turn a link off
+
+An `<a>` cannot be disabled. With `disabled`, on the `Button` or on the link, the router takes the address away, the Tab
+key skips the link, and a screen reader hears that it is off. It looks the same as before, though, so people press it
+and nothing happens. Render a button until there is somewhere to go: `<Button disabled>All projects</Button>`.
+
+## What happens to `data-slot`
+
+`data-slot` names the component an element gets its look from. That is what your own styles select:
+
+| You write                               | The element has                  |
+| --------------------------------------- | -------------------------------- |
+| `Button asChild` around a link          | `data-slot="button"`             |
+| `DropdownMenuItem asChild` around it    | `data-slot="dropdown-menu-item"` |
+| `DialogTrigger asChild` around a button | `data-slot="button"`             |
+| `DialogTrigger` on its own              | `data-slot="dialog-trigger"`     |
+
+`DialogTrigger` has no look of its own, so it leaves the name of the button inside it alone. A trigger that has one,
+such as `TabsTrigger`, puts its own name there. A `data-slot` you write on the link yourself wins over all of them.
+
+## Next
+
+- [Lay out an app with a sidebar](/guides/how-to/lay-out-an-app-with-a-sidebar), with links that know the current page.
+- [Restyle one component](/guides/how-to/restyle-one-component), to use `data-slot` in your styles.

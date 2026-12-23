@@ -27,8 +27,10 @@ description: Sets the reading direction for the components inside it.
 - Every part on a Radix primitive that takes a `dir` prop reads the direction as its default, so a submenu opens towards
   the end of the line, and arrow keys follow the reading order, without a `dir` prop on each component.
 - `useDirection` returns the nearest provider's direction, `ltr` with no provider.
-- It sets no `dir` attribute. Put `dir="rtl"` on an element around the same content too, so text runs right to left and
-  the `rtl:` classes the components carry apply.
+- It sets no `dir` attribute. Put `dir="rtl"` on `<html>` too, so text runs right to left and the `rtl:` classes the
+  components carry apply. On an element further in, it does not reach a dialog, a sheet, a popover or a tooltip, which
+  open at the end of `<body>`. [Support right-to-left languages](/guides/how-to/support-right-to-left-languages) has the
+  whole setup.
 
 ## API
 

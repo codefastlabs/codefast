@@ -1,0 +1,82 @@
+---
+title: Support right-to-left languages
+description: Set the direction in two places, then check your own classes and the parts that keep their side.
+---
+
+Arabic, Hebrew, Persian and Urdu are read from right to left, and a page in them is laid out that way too. Switch this
+one, and try the arrow keys on the slider:
+
+<ComponentPreview name="reading-direction" />
+
+## Set the direction twice
+
+<ComponentSource name="direction-root" region="document" title="src/routes/__root.tsx" />
+
+Each of the two turns its own half around:
+
+| You set                      | What turns around                                               |
+| ---------------------------- | --------------------------------------------------------------- |
+| `dir` on `<html>`            | The layout, the text, and every class that starts with `rtl:`.  |
+| `dir` on `DirectionProvider` | Menus, selects, sliders and tabs, and what their arrow keys do. |
+
+With the first alone, a slider still fills from the left and a menu still opens to the right. With the second alone, the
+page around them stays as it was.
+
+`lang` tells a screen reader which voice to use. If your app has several languages, take all three from the one the
+person chose.
+
+<Callout type="warning" title="On the html element, not further in">
+  Dialogs, sheets, popovers and tooltips are drawn at the end of `<body>`, outside the element that opened them. A `dir`
+  on an element inside the page does not reach them, and they stay left to right.
+</Callout>
+
+## Check your own classes
+
+The components mirror themselves. Your own classes do it only when they name a start and an end:
+
+| Keeps its side                 | Follows the direction          |
+| ------------------------------ | ------------------------------ |
+| `ml-4`, `mr-4`                 | `ms-4`, `me-4`                 |
+| `pl-4`, `pr-4`                 | `ps-4`, `pe-4`                 |
+| `left-4`, `right-4`            | `start-4`, `end-4`             |
+| `text-left`, `text-right`      | `text-start`, `text-end`       |
+| `border-l`, `border-r`         | `border-s`, `border-e`         |
+| `rounded-l-lg`, `rounded-r-lg` | `rounded-s-lg`, `rounded-e-lg` |
+
+`flex`, `grid`, `gap` and `space-x` need nothing.
+
+An icon does not turn around by itself. Add `rtl:rotate-180` to one that points along the line, such as the arrow in
+"Next". Leave the others alone: a check or a clock looks the same in every language.
+
+## The parts that keep their side
+
+Some things stay where they are on purpose. Decide about each one you use:
+
+- **`side="left"` on a popover, a tooltip or a menu** means the left of the screen in every language. For a side that
+  changes, call `useDirection()` and pass `side={direction === "rtl" ? "right" : "left"}`. `align="start"` changes by
+  itself, and so do the sides of a [Sheet](/components/overlay/sheet), a [Drawer](/components/overlay/drawer) and a
+  [Sidebar](/components/layout/sidebar).
+- **Toasts** stay in the corner on the right. Move them with `position="bottom-left"` on
+  [Toaster](/components/feedback/sonner).
+- **Charts** keep running from left to right. Set `reversed` on the chart's `XAxis`, and `orientation="right"` on its
+  `YAxis`.
+
+Two things turn around that should not:
+
+- **A one-time code** is a number, and numbers are read from the left. Put an element with `dir="ltr"` around
+  [InputOTP](/components/form/input-otp).
+- **A phone number** such as `+1 (555) 010-1234` comes out in the wrong order in a plain text field. `type="tel"` puts
+  it right. Anywhere else, set `dir="ltr"` on the element that holds it.
+
+## Translate what you cannot see
+
+Some components bring a few English words with them, and most are only heard: "Close" on the cross of a dialog, "Go to
+next page", "Show password". A prop changes each of these: `closeLabel` on `DialogContent`, `aria-label` on
+`PaginationNext`, `revealLabel` on `InputPassword`. Each component's page has its own.
+[Calendar](/components/form/calendar) takes its month and day names from `locale`.
+
+## Next
+
+- [What accessibility leaves to you](/guides/explanation/what-accessibility-leaves-to-you), for the names you write
+  yourself.
+- [Direction](/components/layout/direction), for the provider and its hook.

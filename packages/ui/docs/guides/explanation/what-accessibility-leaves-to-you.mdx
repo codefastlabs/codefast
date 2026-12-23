@@ -1,0 +1,90 @@
+---
+title: What accessibility leaves to you
+description:
+  The components know how they work. They do not know what your screen is about, and nothing warns you about that.
+---
+
+A dialog knows that it is a dialog. It tells a screen reader so, keeps the keyboard inside, and closes on Escape. It
+cannot know that it is there to rename a project. That half is yours, and leaving it out gives no error and no warning.
+
+## What you get
+
+- **Roles, states and keys.** A component's page tells what to expect, under Accessibility.
+- **A visible focus.** Every control shows where the keyboard is.
+- **The way back.** An overlay gives the focus back to the button that opened it.
+- **Colors you can read.** The palettes in the package are tested for contrast, in light and in dark.
+- **Less motion** for people who ask their system for it.
+
+The rest of this page is what you add.
+
+## Say what it is
+
+**An icon button** has no text, so a screen reader calls it "button". Give it an `aria-label`. A
+[Tooltip](/components/overlay/tooltip) does not count as a name, even while it is open.
+
+**A row of the same buttons** needs more than "Remove" three times. Say which one: "Remove report.pdf".
+
+**A field** needs a [Label](/components/form/label). A placeholder is gone as soon as someone types, and with it the
+question they are answering. [Form](/components/form/form) ties the label, the help text and the error to the field for
+you. [Field](/components/form/field) only lays them out, so there you pass the ids.
+
+**A dialog or a sheet** needs its title part, such as `DialogTitle`. If your design shows no title, keep it and add
+`className="sr-only"`.
+
+**A title in a card** is only large text. `CardTitle`, `AlertTitle`, `ItemTitle` and `EmptyTitle` do not know how deep
+in your page they are, so they are not headings. Put the right one inside, `<CardTitle><h2>Billing</h2></CardTitle>`,
+and it looks the same.
+
+## Keep it readable
+
+The contrast is right until you change a color. A new `--primary` changes every main button, and the text on it is
+another token, `--primary-foreground`, which stays as it was.
+[Check the contrast](/guides/how-to/make-it-look-like-your-product#check-the-contrast) after each change, in light and
+in dark.
+
+Do not let a color say something alone. A red [Badge](/components/display/badge) without the word "Failed" is only a
+badge to people who do not see red.
+
+## Look after the focus
+
+The components put the focus back when what had it is still there. When your action removes it, the focus is on nothing:
+Enter does nothing, and a screen reader has nothing to say.
+
+Remove a file with the keyboard, and see where the focus goes:
+
+<ComponentPreview name="focus-after-removing" />
+
+The demo moves the focus before it removes the file: to the next button, else to the one before, else to one that is
+always there.
+
+<ComponentSource name="focus-after-removing" region="remove" />
+
+The same happens when an overlay closes and has no button to go back to:
+
+- An alert dialog that deletes the row it was opened from.
+- A dialog that a menu item opened, because the menu is gone by then.
+- A dialog that you opened by setting `open` yourself.
+
+For these, `DialogContent`, `SheetContent` and `AlertDialogContent` have `onCloseAutoFocus`. Call
+`event.preventDefault()` in it and focus the element you want: the menu's button, or the heading of the list with
+`tabIndex={-1}`.
+
+## Say what changed
+
+Someone who cannot see the screen does not notice a new row or a saved form.
+[Tell the user what happened](/guides/explanation/tell-the-user-what-happened) shows which messages a screen reader
+reads by itself.
+
+## Try it yourself
+
+1. Put the mouse away and use the screen with Tab, the arrow keys, Enter and Escape. You should always see where you
+   are, and never be stuck.
+2. Turn on the screen reader your system came with, and close your eyes for one task.
+3. Run a checker such as axe. It finds a missing name and low contrast. It does not find a wrong name or a lost focus,
+   so it comes last.
+
+## Next
+
+- [Choose an overlay](/guides/explanation/choose-an-overlay), for which ones people can miss.
+- [Support right-to-left languages](/guides/how-to/support-right-to-left-languages), and translate the names you do not
+  see.
