@@ -67,6 +67,14 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("```bash\npnpm add @codefast/ui @codefast/theme\n```");
   });
 
+  it("writes a Chain as one line of names and notes, then its caption", () => {
+    const links = '<ChainLink name="A" note="needs B" />\n  <ChainLink name="app:B" note="not bound" tone="fault" />';
+
+    expect(markdownOf(`<Chain caption="Each needs the next.">\n  ${links}\n</Chain>`)).toContain(
+      "`A` (needs B) → `app:B` (not bound)\n\nEach needs the next.",
+    );
+  });
+
   it("writes an Anatomy as its list of parts, then what a reader writes and what the component renders", () => {
     const parts = "\n\n- `Select`\n  - `SelectTrigger` · `size`\n\n";
 

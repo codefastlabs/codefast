@@ -98,6 +98,19 @@ const handlers = {
       type: "blockquote",
     },
   ],
+  Chain: (element, { props }) => [
+    paragraph(
+      childTags(element).flatMap(({ name, note }, index): Array<PhrasingContent> => [
+        ...(index === 0 ? [] : [text(" → ")]),
+        { type: "inlineCode", value: String(name) },
+        text(` (${String(note)})`),
+      ]),
+    ),
+    paragraph([text(String(props.caption))]),
+  ],
+  ChainLink: () => {
+    throw new Error("<ChainLink> is serialized by its <Chain>");
+  },
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
   ComponentSource: (_element, { demosDir, props }) => [
     demoCode(demosDir, String(props.name), stringOrUndefined(props.region)),

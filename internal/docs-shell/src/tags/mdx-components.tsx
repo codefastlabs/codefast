@@ -12,6 +12,7 @@ import { Baseline } from "#tags/baseline";
 import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
 import { BuildingBlocks } from "#tags/building-blocks";
 import { Callout } from "#tags/callout";
+import { Chain, ChainLink } from "#tags/chain";
 import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
@@ -56,6 +57,8 @@ export const tagComponents: TagComponents = {
   Baseline,
   BuildingBlocks,
   Callout,
+  Chain,
+  ChainLink,
   ComponentPreview,
   ComponentSource,
   ConsentFigure,
