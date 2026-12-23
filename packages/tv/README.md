@@ -89,8 +89,8 @@ toggle({ pressed: true, disabled: true });
 ### Compound variants
 
 `compoundVariants` apply extra classes only when all listed conditions match. A condition value may be an array,
-matching any of its entries, and `undefined`, `null` and `false` match one another, so a condition on `false` also holds
-for an omitted boolean variant:
+matching any of its entries. Values compare by the group key they read as, so `1` matches `"1"`, and `undefined`, `null`
+and `false` match one another: a condition on `false` also holds for an omitted boolean variant:
 
 ```ts
 const alert = tv({
@@ -291,12 +291,17 @@ The configuration shape is the same — `base`, `variants`, `slots`, `defaultVar
 + import { tv, cn, cx } from "@codefast/tv";
 ```
 
-Resolution matches upstream `tailwind-variants` 4.1.0 — variant values, `extend`, compounds, slot props, `class` and
-`className`, and `""` for no classes. The differences to check for are in what the package exports and returns:
+Resolution matches upstream `tailwind-variants` — variant values, `extend`, compounds, slot props, `class` and
+`className`, and `""` for no classes. [A test](./tests/integration/conformance/behaviour-sweep.test.ts) asks both
+libraries the same calls, at the upstream version [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) installs. The
+differences to check for are in what the package accepts, exports and returns:
 
 - `createTV` returns an object `{ tv, cn }` sharing the global options, rather than a bare `tv` function — destructure
   instead of assigning directly.
+- `extend` takes one variant function, not an array of them. Extend one from the other to build a chain.
 - `cnMerge` and a mutable `defaultConfig` are not exported; use `createTV` to configure merging.
+- The experimental `debug` option is not read.
+- `defineVariants` has no counterpart; `VariantProps<typeof button>` reads the props off the function `tv` returns.
 - `clsx`, `twJoin`, `twMerge` and the default export are not re-exported; import them from `cn`, the merge engine this
   package is built on.
 - There is no `twMergeConfig`: pass `twMerge: extendTailwindMerge(config)` instead, with `extendTailwindMerge` from

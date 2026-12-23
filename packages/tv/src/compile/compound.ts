@@ -4,75 +4,66 @@ import { pickClassProp, toClassText, toPlanClasses } from "#compile/class-values
 import type { PlanClasses } from "#compile/class-values";
 import type { CompoundSlot, CompoundVariant, SlotCompoundVariant, VariantSchema } from "#types/config";
 
-/** Condition satisfied when the resolved value strictly equals the configured one. */
-const CONDITION_EQUAL = 0;
-/** Condition on `undefined`, `null` or `false`, which any of the three satisfies. */
-const CONDITION_ABSENT = 1;
-/** Condition satisfied when the resolved value satisfies any value of the configured list. */
-const CONDITION_LIST = 2;
-
-type ConditionKind = typeof CONDITION_ABSENT | typeof CONDITION_EQUAL | typeof CONDITION_LIST;
-
 /**
- * One `variant: value` test from a compound definition, with the configured default it falls
- * back to already resolved.
+ * One `variant: value` test from a compound definition, every value already reduced to the key it is compared by.
  *
  * @since 0.6.0
  */
 export interface CompoundCondition {
-  /** The value to equal, or a list's values other than `undefined`, `null` and `false`. */
+  /** The key to equal, or the list of keys any of which satisfies the condition. */
   readonly expected: unknown;
+  /** The configured default's key, which an omitted value takes. */
   readonly fallback: unknown;
-  readonly kind: ConditionKind;
-  /** Whether `undefined`, `null` and `false` satisfy the condition. */
-  readonly matchesAbsent: boolean;
+  readonly isList: boolean;
   readonly name: string;
 }
 
-/** Whether a value is one of the three a compound condition treats as the same absent value. */
-const isAbsent = (value: unknown): boolean => value === undefined || value === null || value === false;
+/**
+ * The key a compound condition compares a value by, whichever side of the comparison it is on.
+ *
+ * @remarks Every spelling a variant group reads alike has one key, and an absent value reads as `"false"`. A value
+ * no group key spells, an object or a `bigint`, is its own key, so it equals only itself.
+ */
+export const toConditionKey = (value: unknown): unknown => {
+  if (typeof value === "string") {
+    return value === "" ? "false" : value;
+  }
+
+  if (value === undefined || value === null || value === false) {
+    return "false";
+  }
+
+  if (value === true) {
+    return "true";
+  }
+
+  if (typeof value === "number") {
+    return Number.isNaN(value) ? "false" : String(value);
+  }
+
+  return value;
+};
 
 /**
  * Whether a value a call resolved satisfies one configured compound value, a list meaning any of its values.
  *
- * @remarks `undefined`, `null` and `false` satisfy one another; anything else must be strictly equal.
- *
  * @since 0.11.0
  */
 export const matchesCompoundValue = (expected: unknown, actual: unknown): boolean => {
-  if (!Array.isArray(expected)) {
-    return expected === actual || (isAbsent(expected) && isAbsent(actual));
-  }
+  const key = toConditionKey(actual);
 
-  for (const value of expected) {
-    if (value === actual || (isAbsent(value) && isAbsent(actual))) {
-      return true;
-    }
-  }
-
-  return false;
+  return Array.isArray(expected)
+    ? expected.some((value) => toConditionKey(value) === key)
+    : toConditionKey(expected) === key;
 };
 
 /**
- * The values a condition tells apart, so a selection key can keep them apart too.
- *
- * @remarks An absent value adds `null` and `false`; `undefined` is an omitted variant, which the key already separates.
+ * The keys a condition tells apart, so a selection key can keep them apart too.
  *
  * @since 0.11.0
  */
-export const listComparedValues = (condition: CompoundCondition): ReadonlyArray<unknown> => {
-  const values =
-    condition.kind === CONDITION_LIST
-      ? [...(condition.expected as ReadonlyArray<unknown>)]
-      : condition.kind === CONDITION_EQUAL
-        ? [condition.expected]
-        : [];
-
-  if (condition.matchesAbsent) {
-    values.push(null, false);
-  }
-
-  return values;
+export const listComparedKeys = (condition: CompoundCondition): ReadonlyArray<unknown> => {
+  return condition.isList ? (condition.expected as ReadonlyArray<unknown>) : [condition.expected];
 };
 
 /**
@@ -100,21 +91,14 @@ const EMPTY_COMPOUNDS: ReadonlyArray<CompoundPlanEntry> = [];
 const EMPTY_COMPOUND_SLOTS: ReadonlyArray<CompoundSlotPlanEntry> = [];
 
 const compileCondition = (name: string, expected: unknown, fallback: unknown): CompoundCondition => {
-  if (Array.isArray(expected)) {
-    const present = expected.filter((value) => !isAbsent(value));
+  const isList = Array.isArray(expected);
 
-    return {
-      expected: present,
-      fallback,
-      kind: CONDITION_LIST,
-      matchesAbsent: present.length < expected.length,
-      name,
-    };
-  }
-
-  return isAbsent(expected)
-    ? { expected, fallback, kind: CONDITION_ABSENT, matchesAbsent: true, name }
-    : { expected, fallback, kind: CONDITION_EQUAL, matchesAbsent: false, name };
+  return {
+    expected: isList ? expected.map(toConditionKey) : toConditionKey(expected),
+    fallback: toConditionKey(fallback),
+    isList,
+    name,
+  };
 };
 
 const compileConditions = (
@@ -221,22 +205,9 @@ export const matchesCompoundConditions = (
       value = variantProps[condition.name];
     }
 
-    if (value === undefined) {
-      value = condition.fallback;
-    }
+    const key = value === undefined ? condition.fallback : toConditionKey(value);
 
-    if (condition.kind === CONDITION_EQUAL) {
-      if (value !== condition.expected) {
-        return false;
-      }
-    } else if (value === undefined || value === null || value === false) {
-      if (!condition.matchesAbsent) {
-        return false;
-      }
-    } else if (
-      condition.kind === CONDITION_ABSENT ||
-      (condition.expected as ReadonlyArray<unknown>).indexOf(value) === -1
-    ) {
+    if (condition.isList ? !(condition.expected as ReadonlyArray<unknown>).includes(key) : key !== condition.expected) {
       return false;
     }
   }

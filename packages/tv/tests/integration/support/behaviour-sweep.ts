@@ -13,7 +13,8 @@ import { extendTailwindMerge } from "cn/config";
 import { createTV, tv } from "#index";
 import type { TailwindVariantsOptions } from "#types/common";
 
-type AnyConfig = Record<string, unknown>;
+/** A configuration as the corpus writes it, untyped. */
+export type AnyConfig = Record<string, unknown>;
 type AnyResolver = (props?: Record<string, unknown>) => unknown;
 
 interface SweepCase {
@@ -24,7 +25,20 @@ interface SweepCase {
   readonly isLarge?: boolean;
   readonly name: string;
   readonly options?: TailwindVariantsOptions;
+  /** The configuration of the resolver this case extends, defined by whichever library the sweep drives. */
+  readonly parent?: AnyConfig;
 }
+
+/**
+ * The library a sweep drives, behind this package's surface.
+ */
+export interface SweepLibrary {
+  readonly createTV: (options: TailwindVariantsOptions) => Pick<SweepLibrary, "tv">;
+  readonly tv: (config: AnyConfig, options?: TailwindVariantsOptions) => AnyResolver;
+}
+
+// tsc infers a resolver over `Record<string, never>` props for an untyped configuration, which the corpus is.
+const PACKAGE = { createTV, tv } as SweepLibrary;
 
 const BUTTON: AnyConfig = {
   base: "inline-flex px-4 py-2 text-sm",
@@ -97,10 +111,43 @@ const NO_VARIANTS: AnyConfig = { base: ["a", ["b", { c: true, d: false }]] };
 const EMPTY: AnyConfig = {};
 const SLOTS_ONLY: AnyConfig = { slots: { base: "flex", label: "text-sm" } };
 
+/** A child of `BUTTON`. */
 const EXTENDED: AnyConfig = {
   base: "font-medium",
-  extend: tv(BUTTON as never),
   variants: { size: { sm: "tracking-tight" }, tone: { dark: "bg-black" } },
+};
+
+/** A child of `BUTTON` that splits it into slots, so the parent's classes land in `base`. */
+const EXTENDED_WITH_SLOTS: AnyConfig = {
+  base: "px-6 font-medium",
+  slots: { icon: "size-4" },
+  variants: { size: { sm: { icon: "size-3" } }, tone: { dark: { base: "bg-black", icon: "text-white" } } },
+};
+
+/** A child of `CARD`, whose slots, values and compounds join the parent's. */
+const EXTENDED_SLOTS: AnyConfig = {
+  base: "shadow",
+  compoundSlots: [{ class: "mt-2", slots: ["footer", "badge"], tone: "loud" }],
+  compoundVariants: [{ class: { badge: "uppercase" }, elevated: false, size: "lg" }],
+  defaultVariants: { size: "sm" },
+  slots: { badge: "text-xs", title: "tracking-tight" },
+  variants: { size: { sm: { badge: "px-1", header: "p-2" } } },
+};
+
+/** Compound conditions written in another spelling than the group key, and values passed in either. */
+const SPELLINGS: AnyConfig = {
+  base: "grid",
+  compoundVariants: [
+    { class: "gap-1", cols: 1 },
+    { class: "gap-2", cols: "2" },
+    { class: "gap-x-3", cols: ["1", 2] },
+    { class: "ring", open: "true" },
+    { class: "outline", open: "false" },
+    { class: "isolate", open: "" },
+    { class: "italic", cols: Number.NaN },
+  ],
+  defaultVariants: { cols: 1 },
+  variants: { cols: { 1: "grid-cols-1", 2: "grid-cols-2" }, open: { true: "block" } },
 };
 
 /** Variant groups whose every value's classes name the group and the value, every other one a slot map when slotted. */
@@ -149,8 +196,13 @@ const CASES: ReadonlyArray<SweepCase> = [
   { config: NO_VARIANTS, name: "no-variants/merge" },
   { config: EMPTY, name: "empty/merge" },
   { config: SLOTS_ONLY, name: "slots-only/merge" },
-  { config: EXTENDED, name: "extended/merge" },
-  { config: EXTENDED, name: "extended/no-merge", options: { twMerge: false } },
+  { config: EXTENDED, name: "extended/merge", parent: BUTTON },
+  { config: EXTENDED, name: "extended/no-merge", options: { twMerge: false }, parent: BUTTON },
+  { config: EXTENDED_WITH_SLOTS, name: "extended-with-slots/merge", parent: BUTTON },
+  { config: EXTENDED_WITH_SLOTS, name: "extended-with-slots/no-merge", options: { twMerge: false }, parent: BUTTON },
+  { config: EXTENDED_SLOTS, name: "extended-slots/merge", parent: CARD },
+  { config: EXTENDED_SLOTS, name: "extended-slots/no-merge", options: { twMerge: false }, parent: CARD },
+  { config: SPELLINGS, name: "spellings/merge" },
   {
     config: WIDE,
     crossedPairs: [
@@ -350,13 +402,16 @@ const stable = (value: unknown): string => {
 };
 
 /**
- * How a sweep reaches its resolvers: one per case, or a fresh one for every call.
+ * How a sweep reaches its resolvers: one per case, or a fresh one for every call, of this package or another library.
  *
  * @remarks A fresh resolver per call keeps every answer on the first-call lane, which resolves the
  * configuration directly rather than through a compiled plan.
  */
 export interface SweepRun {
   readonly freshResolverPerCall?: boolean;
+  readonly library?: SweepLibrary;
+  /** Leaves out the selections that pass a symbol, which not every library can read. */
+  readonly skipsSymbols?: boolean;
 }
 
 /**
@@ -367,15 +422,28 @@ export interface SweepRun {
  */
 export const collectSweepOutcomes = (options: TailwindVariantsOptions, run: SweepRun = {}): ReadonlyArray<string> => {
   const lines: Array<string> = [];
+  const library = run.library ?? PACKAGE;
+  const sweepOf = (...shape: Parameters<typeof variantSweep>): ReadonlyArray<Record<string, unknown>> => {
+    const sweep = variantSweep(...shape);
+
+    return run.skipsSymbols
+      ? sweep.filter((selection) => Object.values(selection).every((value) => typeof value !== "symbol"))
+      : sweep;
+  };
 
   for (const sweepCase of CASES) {
+    const caseOptions = { ...sweepCase.options, ...options };
     const define = (): AnyResolver => {
-      // tsc infers a resolver over `Record<string, never>` props here, which the linter's checker misses.
-      return tv(sweepCase.config as never, { ...sweepCase.options, ...options }) as AnyResolver;
+      return library.tv(
+        sweepCase.parent === undefined
+          ? sweepCase.config
+          : { ...sweepCase.config, extend: library.tv(sweepCase.parent, caseOptions) },
+        caseOptions,
+      );
     };
     const shared = define();
     const resolver: AnyResolver = run.freshResolverPerCall ? (props) => define()(props) : shared;
-    const sweep = variantSweep(sweepCase.config, sweepCase.crossedPairs);
+    const sweep = sweepOf(sweepCase.config, sweepCase.crossedPairs);
     const overrides = sweepCase.isLarge ? [] : slotOverrides(sweepCase.config);
     const customClasses = sweepCase.isLarge ? LARGE_CUSTOM_CLASSES : CUSTOM_CLASSES;
 
@@ -447,11 +515,11 @@ export const collectSweepOutcomes = (options: TailwindVariantsOptions, run: Swee
 
   // The factory reaches `tv` by a different path, so it gets its own pass.
   for (const twMerge of [true, false]) {
-    const api = createTV({ ...options, twMerge });
-    const scoped = api.tv(BUTTON as never) as AnyResolver;
+    const api = library.createTV({ ...options, twMerge });
+    const scoped = api.tv(BUTTON);
 
-    for (const selection of variantSweep(BUTTON)) {
-      const answer = run.freshResolverPerCall ? (api.tv(BUTTON as never) as AnyResolver)(selection) : scoped(selection);
+    for (const selection of sweepOf(BUTTON)) {
+      const answer = run.freshResolverPerCall ? api.tv(BUTTON)(selection) : scoped(selection);
 
       lines.push(`createTV(${String(twMerge)}) :: ${stable(selection)} :: ${String(answer)}`);
     }

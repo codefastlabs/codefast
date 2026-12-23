@@ -135,8 +135,8 @@ const withBaseSlot = (configuration: SlotVariantConfig<VariantSchema, SlotSchema
 /**
  * The slots an extension resolves to, or `undefined` when neither side declares any.
  *
- * @remarks A slot child over a flat parent puts its own base first; over a slot parent, every slot
- * both declare joins with the parent's classes first.
+ * @remarks A slot both declare joins with the parent's classes first, and a flat parent's base counts as its
+ * `base` slot unless the child declares that slot itself.
  */
 const mergeSlots = (
   parent: Configuration,
@@ -149,7 +149,7 @@ const mergeSlots = (
     }
 
     return childSlots.base === undefined
-      ? { ...childSlots, base: parent.base ? cx(child.base, parent.base) : child.base }
+      ? { ...childSlots, base: parent.base ? cx(parent.base, child.base) : child.base }
       : childSlots;
   }
 

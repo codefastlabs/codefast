@@ -65,8 +65,9 @@ flattening each value separately gives the same answer as flattening them togeth
 **A variant value is read one way, everywhere.** `toVariantKey` in `compile/class-values.ts` turns what a caller passed
 into the group key every lane reads: a boolean or `0` is spelled as its key, `""`, `NaN` and `0n` read as `"false"`, and
 `null`, an array or an object selects nothing. Only `undefined` falls back to the default, and each lane answers that
-before asking. Compound conditions likewise share one rule: `undefined`, `null` and `false` satisfy one another, and
-anything else must be strictly equal.
+before asking. Compound conditions compare by that key too, on both sides, so a condition holds for every spelling the
+group reads alike. `toConditionKey` in `compile/compound.ts` adds what a condition needs of its own: an absent value,
+`undefined` or `null`, reads as `"false"`, and a value no key spells, such as an object, equals only itself.
 
 **An `extend` chain collapses into one configuration in `tv()`.** `mergeVariantConfigs` joins what parent and child both
 declare, the parent's classes first, and lists the child's variant names first, so the plan never knows a chain existed.
@@ -95,7 +96,7 @@ why a plain string class value can be assigned to `texts[0]` without a lookup.
 The first calls have no plan, so `resolve/cold.ts` walks the configuration itself. It is a second statement of the
 resolution rules, and every rule the plan settles at compile time it applies inline instead. The two share the pieces a
 rule lives in — `toVariantKey` and `toDefaultKey` for what a value selects, `pickClassProp` for what a call or a
-compound contributes, and the same absent-value rule for its conditions — and restate only the walk: a missing selection
+compound contributes, `toConditionKey` for what its conditions compare — and restate only the walk: a missing selection
 takes the configured default's key, or `"false"` without one; a slot prop left `null` or `undefined` keeps the call's
 selection; compound variants and compound slots read a slot's own props, then the call's, then the configured default.
 Where the plan reads a compiled group with no prototype, or a string-only flat group behind a type check, the cold lane
@@ -110,27 +111,25 @@ second call on. The two statements of the rules are held together by
 ## What the selection key may and may not collapse
 
 A key is a mixed-radix number, one digit per variant. Two calls sharing a key must be indistinguishable to _everything_
-downstream, and there are two different notions of "same value":
+downstream, and there are two notions of "same value", which part on a value that selects nothing:
 
 - **Resolution** only reads `entry.group[key]`, so two values with the same group key select the same classes and can
   share a digit — cheap, because it is an object read.
-- **A compound** compares against the value the caller passed. `true` and `"true"` share the group key `"true"` and
-  compare differently, so on any variant a compound tests, each **value the compounds compare against** gets an id of
-  its own, found in a `Map` keyed by SameValueZero — the partition every condition kind draws, `NaN` included. Such a
-  value also fixes its group key, so these ids come first and group ids follow, adding to the radix rather than
-  multiplying it. A value no compound names fails every condition alike and takes its group key's id. The answer is
+- **A compound** can name a key its group does not declare, and an absent value satisfies a condition on `"false"` while
+  selecting nothing. So on any variant a compound tests, each **key the compounds compare against** gets an id of its
+  own. Such a key also fixes the group key, so these ids come first and group ids follow, adding to the radix rather
+  than multiplying it. A value no compound names fails every condition alike and takes its group key's id. The answer is
   remembered per raw value in a second `Map`, so a repeated call costs one `Map.get` on those axes only.
 
 Everything else follows from having to make that distinction hold:
 
 - Id zero stands for the default: a call that omits the variant, and one that passes the value an omitted one resolves
-  as. On an axis no compound reads, that is the default's group key, since resolution reads only the key; on one a
-  compound reads, it is the configured default exactly as written and nothing else, since a compound compares the raw
-  value. So a page mixing `size: "md"` with no `size` at all fills one entry, not two.
+  as. On an axis no compound reads, that is any spelling of the default's group key; on one a compound reads, it is the
+  configured default as written, and another spelling of it resolves alike from an entry of its own. So a page mixing
+  `size: "md"` with no `size` at all fills one entry, not two.
 - Every value the group does not answer shares one id, because they all resolve to no classes — a value that selects
-  nothing (`null`, an array, an object) included. On an axis a compound reads, `null` and `false` keep ids of their own
-  when a condition matches an absent value, since they satisfy that condition and the other values the group does not
-  answer do not.
+  nothing (`null`, an array, an object) included. On an axis a compound reads, `null` keeps an id of its own when a
+  condition names `"false"`, since it satisfies that condition and the other values the group does not answer do not.
 - An own key the encoder did not count when sizing the axis — a non-enumerable or symbol-keyed one, or one added to the
   group after compile — can need an id past the radix. The encoder reports that selection as `UNENCODABLE` instead, and
   the call resolves without the store.
@@ -219,12 +218,13 @@ spaces wide enough to fill the store past its generation limit. It runs the corp
 remembers must answer the second pass exactly as it answered the first.
 
 [`tests/integration/conformance/behaviour-sweep.test.ts`](./tests/integration/conformance/behaviour-sweep.test.ts) holds
-the corpus to two properties that need no stored baseline: a resolver that remembers answers exactly what one that does
-not answers, and the cold lane, driven through a fresh resolver per call, answers exactly what a shared one does. The
-first cannot see a change that moves the remembering and the uncached flat lanes together, such as a reshape of
-`joinVariantClasses`; the second can, because the cold lane walks the configuration itself. Neither can see a change
-every lane shares, such as one to `toVariantKey`: for that, run `collectSweepOutcomes` under each build and diff the
-two.
+the corpus to three properties that need no stored baseline: a resolver that remembers answers exactly what one that
+does not answers; the cold lane, driven through a fresh resolver per call, answers exactly what a shared one does; and
+every answer is the one the installed `tailwind-variants` gives. The first cannot see a change that moves the
+remembering and the uncached flat lanes together, such as a reshape of `joinVariantClasses`; the second can, because the
+cold lane walks the configuration itself. Neither can see a change every lane shares, such as one to `toVariantKey`, and
+the third does. It is also what turns red when an upgrade of upstream changes a rule, which is where the drop-in promise
+is kept.
 
 ## Measuring a change
 

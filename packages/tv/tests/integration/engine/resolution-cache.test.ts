@@ -48,7 +48,7 @@ describe("resolution cache", () => {
     expect(button({ className: ["px-6", { "py-1": false }], size: "sm" })).toBe("px-6");
   });
 
-  test("distinguishes a boolean from the string that shares its group key", () => {
+  test("answers a boolean and the string that shares its group key alike", () => {
     const toggle = tv({
       base: "block",
       compoundVariants: [{ class: "ring", pressed: true }],
@@ -56,7 +56,7 @@ describe("resolution cache", () => {
     });
 
     expect(toggle({ pressed: true })).toBe("block opacity-100 ring");
-    expect(toggle({ pressed: "true" } as never)).toBe("block opacity-100");
+    expect(toggle({ pressed: "true" } as never)).toBe("block opacity-100 ring");
   });
 
   // The types reject this shape — a call could never satisfy the condition — but a JavaScript

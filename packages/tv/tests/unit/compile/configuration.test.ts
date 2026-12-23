@@ -50,7 +50,7 @@ describe("mergeVariantConfigs", () => {
     expect(answers).toEqual(everyLane(["rounded border shadow-lg", "p-4 font-bold"]));
   });
 
-  test("puts a slot child's base before a flat parent's", () => {
+  test("joins a slot child's base after a flat parent's", () => {
     const parent = tv({ base: "pb", variants: { tone: { loud: "font-bold" } } }, F);
     const answers = readEveryLane(
       () => untypedTv({ base: "cb", extend: parent, slots: { item: "ci" } }, F),
@@ -61,7 +61,7 @@ describe("mergeVariantConfigs", () => {
       },
     );
 
-    expect(answers).toEqual(everyLane(["cb pb font-bold", "ci"]));
+    expect(answers).toEqual(everyLane(["pb cb font-bold", "ci"]));
   });
 
   test("joins a variant value the child redeclares after the parent's", () => {
