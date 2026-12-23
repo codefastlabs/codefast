@@ -1,5 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
+import { evaluateMediaQuery } from "#lib/media-query";
+
 /**
  * Subscribes to a CSS media query and returns whether it matches.
  *
@@ -19,30 +21,22 @@ import { useCallback, useSyncExternalStore } from "react";
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
     (onChange: () => void): (() => void) => {
-      if (!canMatchMedia()) {
-        return () => {};
-      }
+      const mediaQueryList = evaluateMediaQuery(query);
 
-      const mediaQueryList = window.matchMedia(query);
-
-      mediaQueryList.addEventListener("change", onChange);
+      mediaQueryList?.addEventListener("change", onChange);
 
       return (): void => {
-        mediaQueryList.removeEventListener("change", onChange);
+        mediaQueryList?.removeEventListener("change", onChange);
       };
     },
     [query],
   );
 
-  const getSnapshot = useCallback((): boolean => canMatchMedia() && window.matchMedia(query).matches, [query]);
+  const getSnapshot = useCallback((): boolean => evaluateMediaQuery(query)?.matches ?? false, [query]);
 
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
 function getServerSnapshot(): boolean {
   return false;
-}
-
-function canMatchMedia(): boolean {
-  return typeof window !== "undefined" && typeof window.matchMedia === "function";
 }

@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 
 import { useAnimatedValue } from "#hooks/use-animated-value";
+import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 
 describe("useAnimatedValue", () => {
   let originalRequestAnimationFrame: typeof window.requestAnimationFrame;
@@ -52,6 +53,7 @@ describe("useAnimatedValue", () => {
     performance.now = originalPerformanceNow;
 
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   test("returns the target value immediately when animated is false", () => {
@@ -309,5 +311,18 @@ describe("useAnimatedValue", () => {
 
     // After the animation ends, the value should be 100
     expect(result.current).toBe(100);
+  });
+
+  test("jumps to a new target for people who ask for less motion", () => {
+    stubReducedMotion(true);
+
+    const { rerender, result } = renderHook(({ targetValue }) => useAnimatedValue(targetValue, 1000, true), {
+      initialProps: { targetValue: 0 },
+    });
+
+    rerender({ targetValue: 100 });
+
+    expect(result.current).toBe(100);
+    expect(requestAnimationFrameMock).not.toHaveBeenCalled();
   });
 });

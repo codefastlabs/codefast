@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 
 import type { MessageScrollerRefs } from "#hooks/use-message-scroller-refs";
+import { evaluateMediaQuery, REDUCED_MOTION_QUERY } from "#lib/media-query";
 import {
   getElementScrollTop,
   getElementViewportTop,
@@ -123,7 +124,8 @@ function useMessageScrollerCommands({
 
       viewport.scrollTo({
         top: nextScrollTop,
-        behavior,
+        // A scripted scroll is out of reach of the stylesheet's reduced motion rule.
+        behavior: behavior === "smooth" && evaluateMediaQuery(REDUCED_MOTION_QUERY)?.matches ? "instant" : behavior,
       });
       scheduleStateCommit();
     },

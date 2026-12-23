@@ -40,6 +40,7 @@ Each part is its own export and its own `data-slot`, except the provider, which 
   little of the previous message still showing above it.
 - `MessageScrollerButton` appears only when there is more to scroll to in its `direction`, and scrolls there smoothly
   when pressed. It hides while the view is already following new messages.
+- For people who ask their system for less motion, the button and the commands jump, even with `behavior: "smooth"`.
 - `useMessageScroller` gives `scrollToEnd`, `scrollToStart` and `scrollToMessage`; `useMessageScrollerScrollable`
   reports which edges can still be scrolled to; `useMessageScrollerVisibility` reports which messages are in view.
 

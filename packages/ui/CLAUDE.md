@@ -23,6 +23,8 @@ Every `*Props` type takes one of three forms → `pnpm cli:audit:props`.
 - `data-slot` names the component that styles the element and sits before `{...props}`, so a wrapper's slot wins.
 - A part that adds behaviour but no styling (an unstyled Radix `Trigger`, `Close`, `Anchor`) stamps its slot with
   `behaviorSlot(slot, props.asChild)` from `#lib/slot`; convert upstream shadcn's literal `data-slot` on every sync.
+- Motion a script drives (Embla, `scrollTo`, a frame loop) checks `REDUCED_MOTION_QUERY` from `#lib/media-query` where
+  it starts; the stylesheet's reduced motion rule cannot reach it.
 
 ## Tailwind
 

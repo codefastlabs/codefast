@@ -7,6 +7,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { Button } from "#components/button";
 import { useDirection } from "#components/direction";
+import { REDUCED_MOTION_QUERY } from "#lib/media-query";
 import { cn } from "#lib/utils";
 
 // ── Context: Carousel ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -74,7 +75,7 @@ function Carousel({
       ...opts,
       axis: resolvedOrientation === "vertical" ? "y" : "x",
       // Embla animates in JavaScript, out of reach of the stylesheet's reduced motion rule; no duration means a jump.
-      breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 }, ...opts?.breakpoints },
+      breakpoints: { [REDUCED_MOTION_QUERY]: { duration: 0 }, ...opts?.breakpoints },
     },
     plugins,
   );

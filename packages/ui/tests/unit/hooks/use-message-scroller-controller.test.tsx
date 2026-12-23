@@ -9,10 +9,12 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
+  useMessageScroller,
   useMessageScrollerScrollable,
 } from "#components/message-scroller";
 import type { MessageScrollerDefaultScrollPosition, MessageScrollerScrollable } from "#components/message-scroller";
 import { createDomRect } from "#tests/unit/support/dom-rect";
+import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 
 // jsdom has no layout, so this harness fakes it: element heights come from
 // data-test-height, rects and scroll math are derived from them, and rAF runs
@@ -26,8 +28,11 @@ interface TestMessage {
   isScrollAnchor?: boolean | undefined;
 }
 
+type ScrollCommands = ReturnType<typeof useMessageScroller>;
+
 interface TestScrollerOptions {
   autoScroll?: boolean | undefined;
+  commandsRef?: RefObject<ScrollCommands | null> | undefined;
   defaultScrollPosition?: MessageScrollerDefaultScrollPosition | undefined;
   messages: Array<TestMessage>;
 }
@@ -255,7 +260,23 @@ function ScrollableProbe({ stateRef }: { stateRef: RefObject<MessageScrollerScro
   return null;
 }
 
-function TestScroller({ autoScroll = false, defaultScrollPosition = "end", messages, stateRef }: TestScrollerProps) {
+function CommandsProbe({ commandsRef }: { commandsRef: RefObject<ScrollCommands | null> }) {
+  const commands = useMessageScroller();
+
+  useEffect(() => {
+    commandsRef.current = commands;
+  });
+
+  return null;
+}
+
+function TestScroller({
+  autoScroll = false,
+  commandsRef,
+  defaultScrollPosition = "end",
+  messages,
+  stateRef,
+}: TestScrollerProps) {
   return (
     <MessageScrollerProvider autoScroll={autoScroll} defaultScrollPosition={defaultScrollPosition}>
       <MessageScroller data-testid="scroller">
@@ -276,6 +297,7 @@ function TestScroller({ autoScroll = false, defaultScrollPosition = "end", messa
         </MessageScrollerViewport>
         <MessageScrollerButton data-testid="button" />
         <ScrollableProbe stateRef={stateRef} />
+        {commandsRef ? <CommandsProbe commandsRef={commandsRef} /> : null}
       </MessageScroller>
     </MessageScrollerProvider>
   );
@@ -665,5 +687,44 @@ describe("useMessageScrollerController default scroll position", () => {
     await rendered.rerender(messages, { defaultScrollPosition: "end" });
 
     expect(rendered.viewport().scrollTop).toBe(140);
+  });
+});
+
+describe("useMessageScrollerController reduced motion", () => {
+  const messages = [
+    { id: "message-1", height: 80 },
+    { id: "message-2", height: 80 },
+    { id: "message-3", height: 80 },
+  ];
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test.each([
+    { behavior: "smooth", isReduced: false },
+    { behavior: "instant", isReduced: true },
+  ])("a smooth scroll is $behavior when less motion is asked for: $isReduced", async ({ behavior, isReduced }) => {
+    stubReducedMotion(isReduced);
+
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ commandsRef, defaultScrollPosition: "start", messages });
+    const scrollTo = vi.spyOn(HTMLElement.prototype, "scrollTo");
+
+    await act(async () => {
+      rendered.button().click();
+      await flushAnimationFrames();
+    });
+
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior }));
+    expect(rendered.viewport().scrollTop).toBe(140);
+
+    await act(async () => {
+      commandsRef.current?.scrollToMessage("message-1", { behavior: "smooth" });
+      await flushAnimationFrames();
+    });
+
+    expect(scrollTo).toHaveBeenCalledTimes(2);
+    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior }));
   });
 });

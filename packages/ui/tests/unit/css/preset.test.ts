@@ -40,7 +40,7 @@ describe("preset reduced-motion rule", () => {
     expect(rule).toBeDefined();
   });
 
-  test("collapses animations and transitions to a near-zero duration", () => {
+  test("collapses animations and transitions to a near-zero duration, and smooth scrolling to a jump", () => {
     const declarations: Record<string, string> = {};
 
     rule?.walkDecls((declaration) => {
@@ -52,6 +52,7 @@ describe("preset reduced-motion rule", () => {
     expect(declarations).toStrictEqual({
       "animation-duration": "0.001ms",
       "animation-iteration-count": "1",
+      "scroll-behavior": "auto",
       "transition-duration": "0.001ms",
     });
   });
