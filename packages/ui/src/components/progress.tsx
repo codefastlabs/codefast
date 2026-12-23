@@ -32,7 +32,7 @@ function Progress({ className, max = 100, value = 0, ...props }: ProgressProps):
       {...props}
     >
       <ProgressPrimitive.Indicator
-        className="size-full flex-1 bg-primary transition-all"
+        className="size-full flex-1 bg-primary transition-all rtl:-scale-x-100"
         data-slot="progress-indicator"
         style={{
           transform: `translateX(-${(100 - filledPercent).toString()}%)`,

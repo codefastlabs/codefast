@@ -84,14 +84,19 @@ describe("form", () => {
     await user.click(screen.getByRole("button", { name: "Send" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter your email.");
-    expect(input).toHaveAccessibleDescription("We never share it. Enter your email.");
+    // The message joins the description in the render after the one that shows it.
+    await waitFor(() => {
+      expect(input).toHaveAccessibleDescription("We never share it. Enter your email.");
+    });
 
     await user.type(input, "ada@example.com");
 
     await waitFor(() => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
-    expect(input.getAttribute("aria-describedby")?.split(" ")).toHaveLength(1);
+    await waitFor(() => {
+      expect(input.getAttribute("aria-describedby")?.split(" ")).toHaveLength(1);
+    });
   });
 
   test("a description outside an item names itself in the error", () => {

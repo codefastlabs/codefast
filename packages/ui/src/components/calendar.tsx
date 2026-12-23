@@ -5,6 +5,7 @@ import type { ComponentProps, JSX } from "react";
 import { useEffect, useRef } from "react";
 
 import { Button } from "#components/button";
+import { useDirection } from "#components/direction";
 import { cn } from "#lib/utils";
 import { buttonVariants } from "#variants/button";
 
@@ -37,6 +38,7 @@ function Calendar({
   ...props
 }: CalendarProps): JSX.Element {
   const defaultClassNames = getDefaultClassNames();
+  const direction = useDirection();
 
   return (
     <DayPicker
@@ -129,6 +131,8 @@ function Calendar({
       }}
       locale={locale}
       showOutsideDays={showOutsideDays}
+      // The hook answers `ltr` without a provider too, where the page's own `dir` has to keep applying.
+      {...(direction === "rtl" ? { dir: direction } : {})}
       {...props}
     />
   );
