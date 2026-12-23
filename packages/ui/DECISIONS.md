@@ -122,6 +122,24 @@ radio group does, so the focused item, the checked item and the tab stop stay on
 item, as it does on a value the owner changes. Space on the checked item still unchecks it, as before. A disabled item
 is skipped by roving focus and never checked.
 
+## Motion a script drives asks for the preference itself
+
+**Status:** Accepted
+
+**Context.** One rule in `motion.css` ends every animation, transition and smooth scroll under
+`prefers-reduced-motion: reduce`. A stylesheet cannot reach motion a script drives: Embla moving the slides of
+`Carousel`, a `scrollTo` with `behavior: "smooth"` in the message scroller, a number `useAnimatedValue` counts up frame
+by frame.
+
+**Decision.** Such motion reads the preference with `#lib/media-query`, where it starts and not in each component above
+it, and goes straight to its end state. The preference wins over a prop that asks for motion, `behavior="smooth"` or
+`animated`, as the stylesheet's rule wins over a plain utility. `Carousel` states it as an Embla breakpoint, so an entry
+for the same query in `opts.breakpoints` replaces it. A library that asks for itself, as Recharts does while
+`isAnimationActive` is `"auto"`, is left alone.
+
+**Consequences.** The hook and the commands cover every component built on them, and an app that calls them. A new frame
+loop, scripted scroll or animation library needs the same check, and a test with the preference set.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

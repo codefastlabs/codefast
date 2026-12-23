@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useMediaQuery } from "#hooks/use-media-query";
+import { REDUCED_MOTION_QUERY } from "#lib/media-query";
+
 /**
  * Produces a smoothly animated numeric value in response to changes.
  *
  * Applies a time-based easing (easeOutQuad) between the current and target values
- * over the specified duration. When disabled, the value updates immediately.
+ * over the specified duration. When disabled, or for people who ask their system for less motion, the value updates
+ * immediately.
  *
  * @param targetValue - Target number to animate toward; null resolves to 0.
  * @param duration - Animation duration in milliseconds.
@@ -29,8 +33,11 @@ export function useAnimatedValue(targetValue: null | number, duration: number, a
   // Prevent stale closures inside RAF loop
   const animatedValueRef = useRef(actualTargetValue);
 
+  // The frame loop is out of reach of the stylesheet's reduced motion rule, so the hook asks for itself.
+  const isMotionReduced = useMediaQuery(REDUCED_MOTION_QUERY);
+
   // Animate only when asked and there is a positive window; otherwise the target is shown directly.
-  const shouldAnimate = animated === true && duration > 0;
+  const shouldAnimate = animated === true && duration > 0 && !isMotionReduced;
 
   // Pin the state to the target while animation is off, so re-enabling eases from the shown value.
   if (!shouldAnimate && animatedValue !== actualTargetValue) {

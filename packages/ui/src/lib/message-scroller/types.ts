@@ -97,7 +97,7 @@ type MessageScrollerScrollAlign = "start" | "center" | "end" | "nearest";
 type MessageScrollerScrollOptions = {
   // Viewport edge or center to align the target to.
   align?: MessageScrollerScrollAlign;
-  // Native scroll behavior.
+  // Native scroll behavior. "smooth" jumps for people who ask their system for less motion.
   behavior?: ScrollBehavior;
   // Margin on the aligned edge, in pixels. Defaults to the provider scrollMargin.
   scrollMargin?: number;
@@ -217,7 +217,7 @@ type MessageScrollerButtonRenderState = {
  * @since 0.5.0-canary.3
  */
 interface MessageScrollerButtonProps extends UseRenderComponentProps<"button", MessageScrollerButtonRenderState> {
-  // Native scroll behavior when clicked. Defaults to "smooth".
+  // Native scroll behavior when clicked. Defaults to "smooth", which jumps for people who ask for less motion.
   behavior?: ScrollBehavior;
   // Transcript edge to scroll toward. Defaults to "end".
   direction?: MessageScrollerButtonDirection;
