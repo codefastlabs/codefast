@@ -28,7 +28,10 @@ verdict. A re-review's scope is the boards or pages with a blocking item and tho
 page or site. Do not pass your own reading, the check output, the designer's intent, or the implementer's reasons. The
 review is independent only if the agent forms its own view.
 
-Do not edit files, the canvas or `DECISIONS.md` during `/design-review`. When the agent finishes:
+Run the agent in the background. While it reviews, go on with approved work that does not depend on the verdict, in a
+separate worktree: the checkout under review keeps its files, its `dist/` and its servers as they are until the verdict.
+
+Do not edit what is under review, the canvas or `DECISIONS.md` during `/design-review`. When the agent finishes:
 
 1. Present its **ACCEPT** / **REJECT** verdict and its findings grouped by **blocking**, **should-fix**, **needs the
    owner** and **note**.

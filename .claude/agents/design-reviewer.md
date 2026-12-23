@@ -119,6 +119,22 @@ builds from a frame, tag or home section that has no board needs gate 1 first.
 If the browser tools are not available, say so, review the code against the board, and mark every rendered-only item as
 not verified.
 
+### Measure in parallel
+
+A script of your own that opens pages covers everything the scope asks for, but never in one long loop over sites,
+widths and themes:
+
+- **Split it by site or by page group,** so that no part needs another's result and each ends in about a minute. Start
+  the parts together in one tool call, about four at a time: more of them slow the servers and make a page look broken.
+- **Wait for what the page shows,** such as an element, a state or the end of a scroll, with a time limit. A fixed pause
+  is only for a check of the timing itself.
+- **Never `sleep` until a result is ready.** Put a run that must be longer in the background and go on with the next
+  board, page or picture; you are told when it ends.
+- **Run a failure again on its own** before you report it. One that does not come back is a **note** that says so, never
+  a fault.
+
+Splitting changes the order of the work, never its scope: every site, width, theme and control is still checked.
+
 ## When done, return exactly 5 sections
 
 1. **Scope:** the gate, the boards and pages reviewed, and the files and canvas paths read.
