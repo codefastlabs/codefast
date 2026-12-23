@@ -15,8 +15,24 @@ differ, and so does some behavior. Read that part first, because part of it chan
 
 <FeatureGrid variant="list">
   <Feature
+    title="A scope set for the whole container or on the class"
+    description='`defaultScope` and `@injectable("Singleton")` have no counterpart, so those services become transient. Write `singleton()` on each binding. The `scope` option of `@injectable` here is only for auto-registration.'
+  />
+  <Feature
     title="Two bindings of one identifier"
     description="InversifyJS keeps both, and `getAll` returns both. Here the later one replaces the earlier, unless you mark each with `many()`."
+  />
+  <Feature
+    title="Lists with named bindings"
+    description="With no name, `getAll` returns only the plain bindings, and `resolveAll` returns the named ones too. With a name, `getAll` adds the plain ones, and `resolveAll` does not."
+  />
+  <Feature
+    title="An optional read by a name nobody bound"
+    description="InversifyJS returns the plain binding. Here you get `undefined`."
+  />
+  <Feature
+    title="Asking whether something is bound"
+    description="With only a named binding, `isBound` is false and `has` is true. Pass `has` the name to ask about that one."
   />
   <Feature
     title="Lists read through a parent"
@@ -32,7 +48,8 @@ differ, and so does some behavior. Read that part first, because part of it chan
   />
 </FeatureGrid>
 
-Search your code for `getAll` and `multiInject` before you start. Each one is a place to add `many()`.
+Search your code for `defaultScope`, `@injectable(` with a scope in it, `getAll` and `multiInject` before you start. The
+first two are bindings to mark `singleton()`, the other two are places to add `many()`.
 
 ## What throws
 
@@ -49,6 +66,9 @@ Search your code for `getAll` and `multiInject` before you start. Each one is a 
 
 `inRequestScope` has no counterpart. It shares an instance inside one `get` call. The closest thing here is `scoped()`,
 which shares one for as long as a [child container](/guides/how-to/open-a-request-scope) lives.
+
+`snapshot` and `restore` have none either. In tests, use
+[a fresh container or a child](/guides/how-to/replace-a-binding-in-a-test).
 
 ## Change the code in this order
 
@@ -83,11 +103,18 @@ What you wrote on each parameter moves into the list `@injectable` takes, in the
 `@multiInject` becomes `injectAll`, and `@optional` becomes `injectOptional`. `@postConstruct` and `@preDestroy` keep
 their names. A subclass states its own list: nothing is taken from the base class.
 
+`@inject` on a property has a counterpart too, on an `accessor` field; the
+[ambient container example](/examples/decorators/18-ambient-container) shows it. A constructor parameter is simpler.
+
 ### Load and resolve
 
 <ComponentSource name="migrate-inversify" region="use" />
 
-Call `validate(container)` once after loading. It finds the bindings you missed before a user does.
+Call `validate(container)` once after loading. It checks your singletons, and will likely complain at first: a singleton
+may not hold a transient service here, which InversifyJS allows. Make both singletons, or both transient.
+
+It does not check what a transient service needs. Resolve each entry point of the app once in a test to find a binding
+you missed there.
 
 </Steps>
 
@@ -95,7 +122,7 @@ Call `validate(container)` once after loading. It finds the bindings you missed 
 
 The
 [mapping in the decisions](https://github.com/codefastlabs/codefast/blob/main/packages/di/DECISIONS.md#inversifyjs-v8-is-a-reference-not-a-compatibility-target)
-lists the calls that have another name here, and those that have no counterpart.
+lists most calls by the name they have here.
 
 ## Next
 

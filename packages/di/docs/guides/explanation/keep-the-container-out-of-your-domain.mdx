@@ -56,9 +56,9 @@ cannot see it either. Put it in the class's list of dependencies instead.
 
 ## How far to take it
 
-If you want no trace of the container in the use cases either, leave out `@injectable` and state the list in the root
-with [`toResolved`](/guides/how-to/wire-without-decorators). You trade a line on the class for a line in the root. For a
-small app, the decorator is usually the better deal.
+If you want no trace of the container in the use cases either, leave out `@injectable`, move the token to the root, and
+state the list there with [`toResolved`](/guides/how-to/wire-without-decorators). You trade a line on the class for a
+line in the root. For a small app, the decorator is usually the better deal.
 
 ## Next
 

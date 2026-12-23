@@ -48,4 +48,6 @@ child.bind(ClockToken).toConstantValue({ now: () => "noon" });
 child.bind(Receipt).toSelf().singleton();
 
 console.log(child.resolve(Receipt).print()); // paid at noon
+
+await child.disposeAsync();
 // #endregion

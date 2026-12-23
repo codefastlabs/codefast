@@ -24,7 +24,8 @@ for first.
 Swap before you resolve anything. A singleton that is already built keeps what it was given.
 
 `rebind` removes every binding of the token, the named ones as well. To change only one of several, use `bind` with the
-same name or tags: it replaces that one and leaves the others.
+same name or tags: it replaces that one and leaves the others. Bindings with a `when()` or `many()` are not replaced
+this way, so use `rebind` for those.
 
 Dispose the container after each test, so what it opened is closed.
 
@@ -37,7 +38,8 @@ and the shared container does not change.
 
 Mind the singletons. One that is bound on the shared container is built from that container, and never sees the child's
 bindings. Your test then runs with the real value, and nothing tells you. Bind such a service on the child again, as
-above, or start from a fresh container.
+above. If several singletons stand between the one you test and the one you swapped, bind each of them again. When that
+gets long, start from a fresh container.
 
 `rebind` does not work here. The child has no binding of its own to replace, so it throws `REBIND_UNBOUND_TOKEN`.
 
@@ -50,4 +52,5 @@ package builds them from the class's own list of dependencies. Start with its
 ## Next
 
 - [Split bindings into modules](/guides/how-to/split-bindings-into-modules), so a test can load only what it needs.
-- The [testing patterns example](/examples/testing/16-testing-patterns) runs each of these in a small harness.
+- The [testing patterns example](/examples/testing/16-testing-patterns) shows the first two, and a few more, in a small
+  harness.

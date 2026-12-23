@@ -26,9 +26,13 @@ would keep the first request's instance for its whole life — before any reques
 
 ## In TanStack Start
 
-Build the root once, and keep the promise, so requests that arrive together share it.
+Build the root once, and keep the promise, so requests that arrive together share it. If building it fails, forget the
+promise, or every later request gets the same failure.
 
-<ComponentSource name="start-container" region="root" />
+<ComponentSource name="start-container" />
+
+The first request builds the root, so that is when `validate` runs. To find a wiring mistake before anyone does, call
+`getRoot()` once when the server starts.
 
 ### A server function
 

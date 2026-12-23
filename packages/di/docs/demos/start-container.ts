@@ -17,7 +17,6 @@ export class Orders {
   }
 }
 
-// #region root
 async function createRoot(): Promise<Container> {
   const container = Container.create();
 
@@ -31,8 +30,11 @@ async function createRoot(): Promise<Container> {
 let root: Promise<Container> | undefined;
 
 export function getRoot(): Promise<Container> {
-  root ??= createRoot();
+  root ??= createRoot().catch((error: unknown) => {
+    root = undefined; // The next request tries again.
+
+    throw error;
+  });
 
   return root;
 }
-// #endregion
