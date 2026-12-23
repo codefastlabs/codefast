@@ -9,6 +9,7 @@ import {
 } from "#lib/message-scroller/stores";
 import { EMPTY_MESSAGE_SCROLLER_SCROLLABLE } from "#lib/message-scroller/types";
 import type {
+  MessageScrollerLanding,
   MessageScrollerMode,
   MessageScrollerScrollable,
   MessageScrollerScrollOptions,
@@ -32,6 +33,8 @@ type MessageScrollerRefs = {
   defaultScrollPositionAppliedRef: RefObject<boolean>;
   firstItemRef: RefObject<HTMLElement | null>;
   itemCountRef: RefObject<number>;
+  landingFrameRef: RefObject<number | null>;
+  landingRef: RefObject<MessageScrollerLanding | null>;
   lastScrollTopRef: RefObject<number>;
   messageElementsRef: RefObject<Map<string, HTMLElement>>;
   modeRef: RefObject<MessageScrollerMode>;
@@ -86,6 +89,8 @@ function useMessageScrollerRefs({
   const scrollEdgeThresholdRef = useLatest(scrollEdgeThreshold);
   const itemCountRef = useRef(0);
   const firstItemRef = useRef<HTMLElement | null>(null);
+  const landingFrameRef = useRef<number | null>(null);
+  const landingRef = useRef<MessageScrollerLanding | null>(null);
   // The scrollTop seen by the previous state commit, so follow-release can tell
   // a reader scrolling up from content growing past the live edge.
   const lastScrollTopRef = useRef(0);
@@ -134,6 +139,8 @@ function useMessageScrollerRefs({
     defaultScrollPositionAppliedRef,
     firstItemRef,
     itemCountRef,
+    landingFrameRef,
+    landingRef,
     lastScrollTopRef,
     messageElementsRef,
     modeRef,

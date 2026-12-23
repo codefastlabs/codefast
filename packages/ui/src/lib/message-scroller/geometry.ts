@@ -228,7 +228,7 @@ function getElementScrollTop({
   scrollMargin: number;
   spacer: HTMLElement | null;
   viewport: HTMLElement;
-}) {
+}): number {
   const elementTop = getElementTop(element, viewport);
   const elementHeight = element.getBoundingClientRect().height;
   const contentPadding = getContentBlockPadding(spacer);
@@ -244,22 +244,37 @@ function getElementScrollTop({
   }
 
   if (align === "nearest") {
-    const elementBottom = elementTop + elementHeight;
-    const viewportTop = viewport.scrollTop + contentPadding.start;
-    const viewportBottom = viewport.scrollTop + viewport.clientHeight - contentPadding.end;
+    const nearestAlign = getNearestScrollAlign({ element, spacer, viewport });
 
-    if (elementTop >= viewportTop && elementBottom <= viewportBottom) {
-      return viewport.scrollTop;
-    }
-
-    if (elementTop < viewportTop) {
-      return elementTop - contentPadding.start - scrollMargin;
-    }
-
-    return elementBottom - viewport.clientHeight + contentPadding.end + scrollMargin;
+    return nearestAlign
+      ? getElementScrollTop({ align: nearestAlign, element, scrollMargin, spacer, viewport })
+      : viewport.scrollTop;
   }
 
   return elementTop - contentPadding.start - scrollMargin;
+}
+
+/**
+ * Names the edge a `"nearest"` move brings the element to, or `null` when it is in view already.
+ */
+function getNearestScrollAlign({
+  element,
+  spacer,
+  viewport,
+}: {
+  element: HTMLElement;
+  spacer: HTMLElement | null;
+  viewport: HTMLElement;
+}): "start" | "end" | null {
+  const elementTop = getElementViewportTop(element, viewport);
+  const elementBottom = elementTop + element.getBoundingClientRect().height;
+  const contentPadding = getContentBlockPadding(spacer);
+
+  if (elementTop < contentPadding.start) {
+    return "start";
+  }
+
+  return elementBottom > viewport.clientHeight - contentPadding.end ? "end" : null;
 }
 
 /**
@@ -393,6 +408,7 @@ export {
   getMessageScrollerItems,
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
+  getNearestScrollAlign,
   getNewScrollAnchor,
   getTailSpacerHeight,
   getUnanchoredScrollAnchor,

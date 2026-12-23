@@ -140,6 +140,25 @@ for the same query in `opts.breakpoints` replaces it. A library that asks for it
 **Consequences.** The hook and the commands cover every component built on them, and an app that calls them. A new frame
 loop, scripted scroll or animation library needs the same check, and a test with the preference set.
 
+## A jump in the message scroller keeps its target until it settles
+
+**Status:** Accepted
+
+**Context.** `MessageScrollerItem` sets `content-visibility: auto`, so the browser sizes a row it has not drawn by an
+estimate. A position read from those heights is wrong as soon as the rows at the destination are drawn: a list opened
+short of its newest message, and `scrollToMessage` missed the message. Follow mode and the hold on an anchored turn were
+right, because both place the view again on every resize.
+
+**Decision.** Every other jump does the same for a short while. It keeps what it aims at, the end or a row and its
+alignment, rather than a number of pixels, and aims again on each resize for a fixed number of frames after it arrives.
+A smooth scroll is left to travel and is corrected when it stands still. A choice that hangs on a height, as
+`last-anchor` does, is made again with the target. The reader ends it at once by wheel, touch, a scroll key or a press
+in the view.
+
+**Consequences.** Rows keep the cheap estimate, and no jump has to draw what lies between. The time is fixed rather than
+lasting until nothing changes, so a list without `autoScroll` never starts to follow a reply that streams in. A smooth
+scroll through rows not drawn before ends with a cut to its target.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
