@@ -47,12 +47,15 @@ function PackageFilter(): JSX.Element {
   const filter = useFilter();
 
   return (
-    <div className="max-w-full min-w-0 overflow-x-auto pb-1 max-md:flex-[1_1_100%] md:overflow-visible md:pb-0">
+    <div className="segment-strip max-md:flex-[1_1_100%]">
       <ToggleGroup
         aria-label="Show packages"
         className="flex-nowrap"
         type="single"
         value={filter}
+        onFocus={({ target }) => {
+          target.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }}
         onValueChange={(value) => {
           const next = FILTERS.find((candidate) => candidate === value);
 

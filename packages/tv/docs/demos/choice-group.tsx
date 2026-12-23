@@ -5,27 +5,37 @@ import { useId } from "react";
  * One prop's values as a row of chips: native radios, so arrow keys and the single tab stop come from the browser.
  */
 export function ChoiceGroup<Value extends string>({
+  inline = false,
   label,
   onChange,
   options,
   value,
 }: {
+  /** Whether the label sits beside the chips, not above them. */
+  readonly inline?: boolean | undefined;
   readonly label: string;
   readonly onChange: (value: Value) => void;
   readonly options: ReadonlyArray<Value>;
   readonly value: Value;
 }): JSX.Element {
   const name = useId();
+  const labelId = useId();
 
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0">
-      <legend className="mb-1 font-mono text-xs text-muted-foreground">{label}</legend>
+    <div
+      aria-labelledby={labelId}
+      className={inline ? "flex min-w-0 items-center gap-2" : "flex min-w-0 flex-col gap-1"}
+      role="radiogroup"
+    >
+      <span
+        className={inline ? "text-sm font-medium" : "font-mono text-xs font-medium text-muted-foreground"}
+        id={labelId}
+      >
+        {label}
+      </span>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label
-            className="hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 font-mono text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
-            key={option}
-          >
+          <label className="segment font-mono" key={option}>
             <input
               checked={option === value}
               className="sr-only"
@@ -40,7 +50,7 @@ export function ChoiceGroup<Value extends string>({
           </label>
         ))}
       </div>
-    </fieldset>
+    </div>
   );
 }
 

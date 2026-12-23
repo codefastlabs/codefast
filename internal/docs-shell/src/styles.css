@@ -54,6 +54,20 @@ body {
   }
 }
 
+/*
+ * A segmented control, one setting out of a few: `segment` is the label around one native radio, which it fills while
+ * checked. The classes match ui's `ToggleGroup`, which a home's demo cannot import. `segment-strip` holds a row that
+ * would wrap on a phone: there it scrolls sideways instead and fades at its end until it is scrolled there. Its scroll
+ * padding keeps a segment brought into view clear of the fade.
+ */
+@utility segment {
+  @apply hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring;
+}
+
+@utility segment-strip {
+  @apply -m-1 max-w-[calc(100%+0.5rem)] min-w-0 p-1 max-md:scroll-fade-e max-md:scroll-ps-1 max-md:scroll-pe-8 max-md:overflow-x-auto max-md:scroll-fade-e-8;
+}
+
 /* -------------------------------------------------------------------------
  * Shiki: highlighted at build time with both themes as CSS variables; the
  * light colors are inline, and `.dark` swaps to the dark set.

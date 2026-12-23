@@ -57,10 +57,7 @@ export default function WhatStaysReal({
             </span>
             <div className="flex flex-wrap gap-2">
               {MODES.map(([value, label]) => (
-                <label
-                  className="hit-area relative flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-sm font-medium whitespace-nowrap [--hit-area-reach:0.25rem] hover:bg-muted/50 has-checked:bg-muted has-focus-visible:outline-2 has-focus-visible:outline-ring"
-                  key={value}
-                >
+                <label className="segment" key={value}>
                   <input
                     checked={value === mode}
                     className="sr-only"

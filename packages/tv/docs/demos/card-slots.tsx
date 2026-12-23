@@ -41,8 +41,8 @@ export default function CardSlots({ source }: { readonly source?: ReactNode }): 
           <code className="font-mono text-sm">{`const { base, header, title, body } = card(${args.length === 0 ? "" : `{ ${args.join(", ")} }`});`}</code>
         </div>
         <div className="flex min-w-0 flex-col gap-4 border-border p-6 md:border-s">
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-            <ChoiceGroup label="size" options={SIZES} value={size} onChange={setSize} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ChoiceGroup inline label="size" options={SIZES} value={size} onChange={setSize} />
             <PropSwitch checked={elevated} label="elevated" onChange={setElevated} />
             <PropSwitch checked={override} label={`body({ className: "${OVERRIDE}" })`} onChange={setOverride} />
           </div>

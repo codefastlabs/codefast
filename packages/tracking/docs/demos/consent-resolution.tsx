@@ -61,21 +61,17 @@ function Choice<Value extends string>({
         {label}
         {hint === undefined ? null : <span className="font-normal text-muted-foreground"> — {hint}</span>}
       </span>
-      <div className="-my-1 max-w-full overflow-x-auto py-1">
-        <div className="inline-flex w-max gap-1">
+      <div className="segment-strip">
+        <div className="flex w-max gap-2 md:w-auto md:flex-wrap">
           {options.map((option) => (
-            <label
-              className="hit-area relative flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted/50 has-checked:bg-muted has-checked:text-foreground has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring"
-              key={option}
-            >
+            <label className="segment" key={option}>
               <input
                 checked={option === value}
                 className="sr-only"
                 name={name}
                 type="radio"
                 value={option}
-                onChange={(event) => {
-                  event.currentTarget.parentElement?.scrollIntoView({ block: "nearest", inline: "nearest" });
+                onChange={() => {
                   onChange(option);
                 }}
               />

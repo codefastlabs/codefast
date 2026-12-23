@@ -2,7 +2,7 @@ import type { DemoCodeBlockProps, DemoComponentProps } from "@internal/docs-cont
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import { Hydrate } from "@tanstack/react-start";
 import { visible } from "@tanstack/react-start/hydration";
-import type { JSX, ReactNode } from "react";
+import type { ChangeEvent, JSX, ReactNode } from "react";
 import { Children, use } from "react";
 
 import { demoModule } from "#page-loader";
@@ -30,6 +30,13 @@ function DemoCodeBlock({ children, code, label }: DemoCodeBlockProps): JSX.Eleme
       </Pre>
     </CodeBlockHeaderContext>
   );
+}
+
+/** Scrolls a radio just checked fully into view: focus alone leaves one that is partly in view where it is. */
+function revealChecked({ target }: ChangeEvent<HTMLElement>): void {
+  if (target instanceof HTMLInputElement && target.type === "radio") {
+    target.closest("label")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
 }
 
 function Run({ name, ...props }: RunProps): JSX.Element {
@@ -69,7 +76,7 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
         );
 
   return (
-    <div className="not-prose" data-demo={name}>
+    <div className="not-prose" data-demo={name} onChange={revealChecked}>
       {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
       <Hydrate split={false} when={visible()}>
         <Run CodeBlock={DemoCodeBlock} name={name} path={path} regions={shown} source={source} />
