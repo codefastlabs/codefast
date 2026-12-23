@@ -1,0 +1,46 @@
+---
+title: Wire without decorators
+description:
+  Bind plain classes with a typed list of what they need, when your build cannot lower decorators or the class is not
+  yours.
+apis:
+  - toResolved
+  - Module.fromBindings
+  - binding
+  - MetadataReader
+---
+
+A decorator only tells the container what a constructor needs. You can say the same where you bind the class, and leave
+the class as it is.
+
+## State the dependencies in the binding
+
+`toResolved` takes a factory and the list of what to pass it. The factory's parameters take their types from the list,
+so the two cannot disagree.
+
+<ComponentSource name="no-decorators" region="factory" />
+
+`as const` matters: without it TypeScript sees an array of either type, not one of each in order. Because the list is
+declared, `validate` can check it, which it cannot do inside a `toDynamic` factory.
+
+## Write a module as a list
+
+With several bindings, `Module.fromBindings` holds them as data. The keys have the names of the calls they replace, and
+`deps` needs no `as const` here.
+
+<ComponentSource name="no-decorators" region="list" />
+
+## Describe many classes you cannot edit
+
+When classes from a library or generated code are bound in many places, a `MetadataReader` can answer for them. The
+container asks it what a class needs, as it otherwise asks the decorators.
+
+<Example name="19-custom-metadata-reader" region="reader" />
+
+Pass it as `Container.create({ metadataReader })`, and let it fall back to `defaultMetadataReader`, or a class whose
+dependencies are declared by a decorator stops resolving. For one or two classes, `toResolved` is shorter.
+
+## Next
+
+- [Choose a scope](/guides/explanation/choosing-a-scope) for each binding.
+- The [bindings reference](/api/bindings) for every key `binding` takes.

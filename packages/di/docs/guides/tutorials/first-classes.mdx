@@ -1,0 +1,52 @@
+---
+title: Inject your first classes
+description: Declare what a class needs, bind it once, and let the container pass everything in.
+apis:
+  - injectable
+  - inject
+  - injectOptional
+  - toSelf
+---
+
+Your [first container](/guides/tutorials/first-container) built each value with a factory you wrote. A class can say
+what it needs instead, and the container then builds it for you. This tutorial wires a sign-up form's service.
+
+Decorators need a build step that lowers them. `tsx` does it with no setup, so run this tutorial's code with
+`pnpm dlx tsx main.ts`; for any other tool, [set up decorators](/guides/how-to/set-up-decorators) first.
+
+## Declare what each class needs
+
+`@injectable` lists the constructor's dependencies in the order of its parameters. A class can be listed as it is; an
+interface leaves nothing behind at run time, so it gets a token. `injectOptional` marks a dependency the class can work
+without.
+
+<ComponentSource name="first-classes" region="classes" />
+
+Swap `UserStore` and `inject(MailerToken)` in that list, and the code no longer compiles: the list is checked against
+the constructor.
+
+## Bind them
+
+`toSelf()` binds a class under its own name. The store is a singleton, so everyone who asks for it shares the same list
+of addresses. Nothing binds the logger yet.
+
+<ComponentSource name="first-classes" region="bind" />
+
+## Ask for the one you want
+
+You resolve `SignUp`, and the container builds the store and passes the mailer in.
+
+<ComponentSource name="first-classes" region="use" />
+
+The second call sends nothing. Each `resolve` built a new `SignUp`, but both got the same store.
+
+## Add the logger
+
+Bind the logger, and the next `SignUp` receives it. The class did not change.
+
+<ComponentSource name="first-classes" region="logger" />
+
+## Next
+
+- [Choose a scope](/guides/explanation/choosing-a-scope) for each service.
+- [Find out why a resolve failed](/guides/how-to/find-out-why-a-resolve-failed), for the first time one does.
