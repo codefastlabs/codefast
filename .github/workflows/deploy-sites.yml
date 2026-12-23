@@ -75,7 +75,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.sites != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
       id-token: write
@@ -119,8 +119,19 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
+          set -o pipefail
           cd "apps/${SITE}"
-          pnpm dlx vercel@64.7.0 deploy --prebuilt --archive=tgz --prod --yes --token "$VERCEL_TOKEN"
+          # Past the daily limit Vercel makes room for one deploy about every quarter of an hour. Waiting for it here keeps
+          # it from going to a site named later; any other failure ends the step at once.
+          for _ in $(seq 12); do
+            if pnpm dlx vercel@64.7.0 deploy --prebuilt --archive=tgz --prod --yes --token "$VERCEL_TOKEN" 2>&1 |
+              tee "$RUNNER_TEMP/deploy.log"; then
+              exit 0
+            fi
+            grep -q api-deployments-free-per-day "$RUNNER_TEMP/deploy.log" || exit 1
+            sleep 120
+          done
+          exit 1
 
       # Vercel calls a deployment ready once its files are up; only a request shows that the site answers.
       - name: Check the Live Site
