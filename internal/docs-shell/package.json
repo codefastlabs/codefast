@@ -411,6 +411,11 @@
       "types": "./dist/privacy-choices-store.d.ts",
       "import": "./dist/privacy-choices-store.js"
     },
+    "./privacy-facts": {
+      "source": "./src/privacy-facts.ts",
+      "types": "./dist/privacy-facts.d.ts",
+      "import": "./dist/privacy-facts.js"
+    },
     "./root-head": {
       "source": "./src/root-head.ts",
       "types": "./dist/root-head.d.ts",
