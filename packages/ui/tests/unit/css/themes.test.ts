@@ -33,6 +33,10 @@ function tokenPair(ink: string, ground: string, minimum: number, role: string): 
 }
 
 const pairs: Array<Pair> = [
+  ...["--background", "--muted"].map((ground) => tokenPair("--foreground", ground, textMinimum, "text")),
+  ...["--card", "--popover", "--secondary", "--accent", "--sidebar", "--sidebar-accent"].map((ground) =>
+    tokenPair(`${ground}-foreground`, ground, textMinimum, "text on its own fill"),
+  ),
   tokenPair("--primary-foreground", "--primary", textMinimum, "default Button"),
   {
     // Mirrors `--color-primary-hover`, the hover fill of the default Button, Badge link and Bubble.
