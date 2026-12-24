@@ -75,12 +75,27 @@ export function maskHtmlComments(text: string): string {
 }
 
 /**
+ * Returns an MDX text with every comment, written as an expression that holds nothing else, blanked.
+ */
+export function maskMdxComments(text: string): string {
+  return text.replaceAll(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, blank);
+}
+
+/**
  * Returns the text with every quoted span on one line blanked, so a phrase named as an example is not read as used.
  *
  * @since 0.17.0
  */
 export function maskQuotations(text: string): string {
   return text.replaceAll(/"[^"\n]*"|“[^”\n]*”/g, blank);
+}
+
+/**
+ * Returns an MDX text with its quoted spans blanked as {@link maskQuotations} does, but a tag's attribute values kept:
+ * a title or a description written there is copy the page shows, not a phrase it names.
+ */
+export function maskMdxQuotations(text: string): string {
+  return text.replaceAll(/="[^"\n]*"|"[^"\n]*"|“[^”\n]*”/g, (span) => (span.startsWith("=") ? span : blank(span)));
 }
 
 /**

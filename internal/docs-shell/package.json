@@ -326,6 +326,11 @@
       "types": "./dist/node/commands.d.ts",
       "import": "./dist/node/commands.js"
     },
+    "./node/legacy-redirects": {
+      "source": "./src/node/legacy-redirects.ts",
+      "types": "./dist/node/legacy-redirects.d.ts",
+      "import": "./dist/node/legacy-redirects.js"
+    },
     "./node/package-metadata": {
       "source": "./src/node/package-metadata.ts",
       "types": "./dist/node/package-metadata.d.ts",

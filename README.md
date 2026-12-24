@@ -139,14 +139,14 @@ git clone https://github.com/codefastlabs/codefast.git
 cd codefast
 pnpm install
 pnpm build:packages   # once on a fresh clone, and again after editing package source
-pnpm dev              # start all apps and packages in watch mode
+pnpm dev              # start every app's dev server
 ```
 
 ### Scripts
 
 | Command                | Description                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`             | Start all apps and packages in watch mode                                                                                       |
+| `pnpm dev`             | Start every app's dev server, building the packages they import first                                                           |
 | `pnpm build:packages`  | Build every library workspace, `packages/*` and `internal/*` (run after editing any package source)                             |
 | `pnpm check-types`     | Type-check the whole repo with native `tsc --noEmit`                                                                            |
 | `pnpm check`           | Type check + format check + knip + docs capture check, then lint once the builds it reads exist (no fixes)                      |

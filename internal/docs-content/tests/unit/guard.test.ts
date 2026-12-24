@@ -26,7 +26,7 @@ describe("remarkDocsGuard", () => {
     await expect(
       guard(
         [
-          "Prose with `code` and a [link](/x).",
+          "Prose with `code`, a [link](/guides/first#intro), a [fragment](#intro) and [a site](https://x.example).",
           "{/* a comment */}",
           '<ComponentPreview name="button-demo" />',
           '<ComponentSource name={"button-demo"} />',
@@ -43,6 +43,8 @@ describe("remarkDocsGuard", () => {
     ["an import", 'import x from "y";', "docs-guard:esm"],
     ["an export", "export const a = 1;", "docs-guard:esm"],
     ["an expression", "{1 + 1}", "docs-guard:expression"],
+    ["a link to no page", "See [the guide](/nope).", "docs-guard:link"],
+    ["a link definition to no page", "See [the guide][x].\n\n[x]: /nope", "docs-guard:link"],
     ["an unknown tag", "<Unknown />", "docs-guard:tag"],
     ["a raw HTML tag", "<div />", "docs-guard:tag"],
     ["an extra prop", '<ComponentPreview name="button-demo" foo="x" />', "docs-guard:props"],

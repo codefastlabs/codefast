@@ -173,3 +173,39 @@ describe("detectProseFindings — the directive", () => {
     expect(detect([`\`<!-- ${DOCS_DIRECTIVE} -->\``, "```", `<!-- ${DOCS_DIRECTIVE} -->`, "```"])).toStrictEqual([]);
   });
 });
+
+describe("detectProseFindings — MDX", () => {
+  function detectInMdx(lines: ReadonlyArray<string>) {
+    return detectProseFindings(lines.join("\n"), {
+      checksHistory: true,
+      historyPatterns: DEFAULT_HISTORY_PATTERNS,
+      isMdx: true,
+    }).map(({ line, raw }) => ({ line, raw }));
+  }
+
+  it("reads a tag's attributes as copy, and leaves comments, code and quoted phrases alone", () => {
+    expect(
+      detectInMdx([
+        '<Feature title="Fast" description="What used to be slow" />',
+        "{/* it used to be here */}",
+        'The phrase "used to be" and `formerly` are named.',
+        "It resolves in 12 ns.",
+      ]),
+    ).toStrictEqual([
+      { line: 1, raw: "used to be" },
+      { line: 4, raw: "12 ns" },
+    ]);
+  });
+
+  it("keeps a line under an expression comment, and reports one that keeps nothing", () => {
+    expect(
+      detectInMdx([
+        `{/* ${DOCS_DIRECTIVE}: the budget the page is about */}`,
+        "It resolves in 12 ns.",
+        "",
+        `{/* ${DOCS_DIRECTIVE}: nothing below */}`,
+        "Plain prose.",
+      ]),
+    ).toStrictEqual([{ line: 4, raw: `{/* ${DOCS_DIRECTIVE}: nothing below */}` }]);
+  });
+});
