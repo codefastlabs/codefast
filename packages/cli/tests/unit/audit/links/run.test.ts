@@ -23,6 +23,21 @@ describe("runLinkAudit", () => {
     expect(outcome.ok && outcome.value).toMatchObject({ findings: [], scannedFiles: 1 });
   });
 
+  it("checks no anchor for a link without one, or for a file that is not Markdown", async () => {
+    const { context } = await createAuditContext(
+      {
+        "docs/guide.md": ["[spec](../SPEC.md)", "[source](../src/index.ts#L3)"].join("\n"),
+        "SPEC.md": "# Spec",
+        "src/index.ts": "export {};",
+      },
+      { target: "docs" },
+    );
+
+    const outcome = runLinkAudit(context);
+
+    expect(outcome.ok && outcome.value).toMatchObject({ findings: [], scannedFiles: 1 });
+  });
+
   it("reports a missing path, a dangling own anchor, and a dangling cross-document anchor", async () => {
     const { context } = await createAuditContext(
       {
@@ -44,5 +59,33 @@ describe("runLinkAudit", () => {
       { file: "docs/guide.md", line: 3, text: "#not-a-heading", message: "anchor not found in this document" },
       { file: "docs/guide.md", line: 4, text: "../SPEC.md#removed", message: "anchor not found in SPEC.md" },
     ]);
+  });
+
+  it("reads MDX, and leaves a link to a path of the site to the site's build", async () => {
+    const { context } = await createAuditContext(
+      {
+        "docs/index.mdx": [
+          "## Install",
+          "[page](/guides/first)",
+          "[self](#install)",
+          "[nowhere](#not-a-heading)",
+          "[gone](./missing.mdx)",
+          "[stale](guide.mdx#removed)",
+        ].join("\n"),
+        "docs/guide.mdx": "## Guide",
+      },
+      { target: "docs" },
+    );
+
+    const outcome = runLinkAudit(context);
+
+    expect(outcome.ok && outcome.value).toMatchObject({
+      findings: [
+        { file: "docs/index.mdx", line: 4, text: "#not-a-heading" },
+        { file: "docs/index.mdx", line: 5, text: "./missing.mdx" },
+        { file: "docs/index.mdx", line: 6, text: "guide.mdx#removed" },
+      ],
+      scannedFiles: 2,
+    });
   });
 });

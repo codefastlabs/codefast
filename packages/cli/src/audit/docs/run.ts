@@ -27,7 +27,7 @@ import { relativePosixPath } from "#core/path";
 import type { Finding } from "#core/report";
 import type { Result } from "#core/result";
 import { err, ok } from "#core/result";
-import { walkMarkdownFiles } from "#core/workspace/markdown-walk";
+import { isMdxFile, walkMarkdownFiles } from "#core/workspace/markdown-walk";
 
 /**
  * The environment variable that approves derived docs growing past the budget.
@@ -60,7 +60,11 @@ function detectInDoc(file: string, text: string, rules: DocsRules): Array<Detect
   });
   return [
     ...(cap === undefined ? [] : detectLineCap(text, cap)),
-    ...detectProseFindings(text, { checksHistory: !mayNarrateHistory(file), historyPatterns: rules.historyPatterns }),
+    ...detectProseFindings(text, {
+      checksHistory: !mayNarrateHistory(file),
+      historyPatterns: rules.historyPatterns,
+      isMdx: isMdxFile(file),
+    }),
     ...(isSpecDoc(file) ? detectSpecRationale(text) : []),
     ...(isDecisionRecord(file) ? detectDecisionStatuses(text) : []),
     ...(isProposal(file) ? detectProposalStatus(text) : []),

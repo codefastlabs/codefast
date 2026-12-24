@@ -2,6 +2,12 @@ import { defineConfig } from "oxlint";
 
 import { ignorePatterns } from "#oxc.shared";
 
+const defaultReactImport = {
+  name: "react",
+  importNames: ["default"],
+  message: 'Import React members by name: import { useState } / import type { ComponentProps } from "react".',
+};
+
 export default defineConfig({
   env: {
     builtin: true,
@@ -46,13 +52,7 @@ export default defineConfig({
     "no-restricted-imports": [
       "error",
       {
-        paths: [
-          {
-            name: "react",
-            importNames: ["default"],
-            message: 'Import React members by name: import { useState } / import type { ComponentProps } from "react".',
-          },
-        ],
+        paths: [defaultReactImport],
       },
     ],
 
@@ -93,6 +93,27 @@ export default defineConfig({
       files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off",
+      },
+    },
+    {
+      // A docs site renders only the pages of its `docs/` folder, which `docsSiteConfig` compiles; README, DECISIONS and
+      // the other records stay on GitHub. `apps/web` renders those files until the hub replaces it. An override replaces
+      // the rule's options, so the ban on a default React import is stated again.
+      files: ["apps/*/**/*.{ts,tsx}"],
+      excludeFiles: ["apps/web/**"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [defaultReactImport],
+            patterns: [
+              {
+                group: ["*.md", "*.mdx", "*.md?*", "*.mdx?*"],
+                message: "A docs site's pages come only from its docs/ folder; link any other Markdown on GitHub.",
+              },
+            ],
+          },
+        ],
       },
     },
     {
