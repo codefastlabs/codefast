@@ -1,0 +1,50 @@
+---
+title: Teach the merge your own classes
+description: Keep the text color next to your own font size, and let one of your corners replace another.
+apis:
+  - createTV
+  - cn
+  - twMerge
+---
+
+You need this when your theme adds names to the ones Tailwind has, or when you write utilities of your own. New colors
+need nothing.
+
+<ComponentSource name="own-tokens" title="src/styles.css" />
+
+The same classes, before and after:
+
+<ComponentPreview name="own-tokens-merged" />
+
+## What goes wrong
+
+When two classes set the same thing, the merge keeps the later one. It goes by the name alone, and it knows Tailwind's
+names, not yours:
+
+- **After `text-`, an unknown name is taken for a color.** So `text-huge` takes `text-primary` out.
+- **Elsewhere, an unknown name is left alone.** `rounded-card` and `rounded-md` both stay, and your stylesheet decides
+  which one counts. The same goes for your shadows, spacing, line heights and the rest.
+
+## Tell it once
+
+Make a `tv` that knows your names, in a file of your own:
+
+<ComponentSource name="own-merge" title="src/lib/tv.ts" />
+
+A key in `theme` is the part of the token's name after the dashes: `--radius-card` goes under `radius`, `--shadow-panel`
+under `shadow`, `--spacing-gutter` under `spacing`. Write the last part of the name, not the class.
+
+A utility that Tailwind has nothing like gets a group. Of the classes in one group, only the last stays:
+
+<ComponentSource name="own-merge-utilities" />
+
+## Import it everywhere
+
+Take `tv` and `cn` from this file, not from the package. Search your code for `from "@codefast/tv"`: only the types may
+stay. A component made with `extend` does not take over the merge of the first one, so an import you missed still merges
+the old way.
+
+## Next
+
+- [How the class string is built](/guides/explanation/how-the-class-string-is-built) says what counts as the same thing.
+- [`createTV`](/api/tv) has the other options, among them `twMerge: false`, which keeps every class.

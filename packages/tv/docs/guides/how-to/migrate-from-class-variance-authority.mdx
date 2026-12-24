@@ -1,0 +1,63 @@
+---
+title: Migrate from class-variance-authority
+description:
+  The variants move as they are. Change the call that defines them, then check the three places where the result differs
+  without an error.
+apis:
+  - tv
+  - createTV
+  - cn
+  - cx
+  - VariantProps
+---
+
+`variants`, `compoundVariants` and `defaultVariants` keep their names and their meaning, and you call the result the
+same way. The two can run in one app, so move one component at a time.
+
+<Steps>
+
+### Install it beside what you have
+
+<InstallCommand package="@codefast/tv" />
+
+### Change one component
+
+The base classes move into the configuration, under `base`:
+
+| With class-variance-authority      | Here                                         |
+| ---------------------------------- | -------------------------------------------- |
+| `cva("inline-flex", { variants })` | `tv({ base: "inline-flex", variants })`      |
+| `cn(button({ size }), className)`  | `button({ className, size })`                |
+| `VariantProps<typeof button>`      | The same, from `@codefast/tv`                |
+| `size={null}`                      | A type error; add a value such as `none: ""` |
+| `cx`                               | The same, from `@codefast/tv`                |
+
+This is a whole component after the move:
+
+<ComponentSource name="badge" />
+
+### Look for what gives no error
+
+- **Classes that disagree.** `cva` returns both, and here only the later one stays. That is what the `cn(…)` around the
+  call was for. If your theme has names of its own, first
+  [teach the merge your own classes](/guides/how-to/teach-the-merge-your-own-classes).
+- **An on-off variant you leave out.** It counts as `false` here. A `false` value applies without being passed, and so
+  does a compound that asks for `false`. With `cva` both wait until you pass `false` or make it the default.
+- **`class` and `className` in one call.** `cva` uses both, and here only `className` counts.
+
+To take the first of these later, start with the merge off. Then a component gives the same string as before, apart from
+the other two:
+
+<ComponentSource name="migrate-create-tv" />
+
+### Clean up
+
+When nothing imports `cva`, uninstall `class-variance-authority`. Keep your own `cn` helper, or take the one from here:
+it joins and merges the same shapes.
+
+</Steps>
+
+## What you can do now
+
+- [Style a component with several parts](/guides/how-to/style-a-component-with-several-parts) with one configuration.
+- [Build one component from another](/guides/how-to/build-one-component-from-another) with `extend`.
