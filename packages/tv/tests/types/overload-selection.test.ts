@@ -79,6 +79,44 @@ describe("Overload selection", () => {
     expect(card().title()).toBe("t");
   });
 
+  test("merges the variants and the slots of every resolver in a list", () => {
+    const tone = tv({ variants: { tone: { loud: "text-loud", muted: "text-muted" } } });
+    const size = tv({ variants: { size: { lg: "p-8", sm: "p-2" }, tone: { quiet: "text-quiet" } } });
+    const card = tv({ slots: { base: "rounded", title: "text-xl" }, variants: { open: { true: "block" } } });
+    const chip = tv({ extend: [tone, size], variants: { size: { xl: "p-10" } } });
+    const panel = tv({ extend: [tone, card, size], slots: { footer: "mt-2" } });
+    const list = [tone, size] as const;
+
+    expectTypeOf<VariantProps<typeof chip>["tone"]>().toEqualTypeOf<"loud" | "muted" | "quiet" | undefined>();
+    expectTypeOf<VariantProps<typeof chip>["size"]>().toEqualTypeOf<"lg" | "sm" | "xl" | undefined>();
+    expectTypeOf(chip()).toEqualTypeOf<string>();
+    expectTypeOf<keyof ReturnType<typeof panel>>().toEqualTypeOf<"base" | "footer" | "title">();
+    expectTypeOf<keyof VariantProps<typeof panel>>().toEqualTypeOf<"open" | "size" | "tone">();
+    expectTypeOf<VariantProps<typeof panel>["open"]>().toEqualTypeOf<boolean | undefined>();
+    expectTypeOf(tv({ extend: list })).toEqualTypeOf(tv({ extend: [tone, size] }));
+
+    expect(chip({ size: "xl", tone: "quiet" })).toBe("p-10 text-quiet");
+    expect(panel({ open: true }).base()).toBe("rounded block");
+    expect(panel().title()).toBe("text-xl");
+  });
+
+  test("types a list of one as that one resolver", () => {
+    const card = tv({ slots: { base: "rounded", title: "text-xl" }, variants: { size: { sm: "p-2" } } });
+
+    expectTypeOf(tv({ extend: [card] })).toEqualTypeOf(tv({ extend: card }));
+    expect(tv({ extend: [card] })({ size: "sm" }).base()).toBe("rounded p-2");
+  });
+
+  test("reads the variants of a list whose entries extend others", () => {
+    const tone = tv({ variants: { tone: { loud: "text-loud" } } });
+    const size = tv({ extend: tone, variants: { size: { sm: "p-2" } } });
+    const wide = tv({ extend: [size, tone], variants: { wide: { true: "w-full" } } });
+    const last = tv({ extend: [wide, size] });
+
+    expectTypeOf<keyof VariantProps<typeof last>>().toEqualTypeOf<"size" | "tone" | "wide">();
+    expect(last({ size: "sm", tone: "loud", wide: true })).toBe("p-2 text-loud w-full");
+  });
+
   test("gives createTV's tv exactly the type of tv", () => {
     expectTypeOf(createTV().tv).toEqualTypeOf<typeof tv>();
   });

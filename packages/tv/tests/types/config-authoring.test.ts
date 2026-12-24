@@ -87,6 +87,29 @@ const rejectedConfigurations = (): void => {
   // @ts-expect-error — `notASlot` is neither the extended resolver's slot nor the extension's
   tv({ compoundVariants: [{ className: { notASlot: "p-3" } }], extend: card });
 
+  const size = tv({ variants: { size: { lg: "p-8", sm: "p-2" } } });
+
+  // @ts-expect-error — an array of resolvers no longer says which variants are in it, so a list is written in place
+  tv({ extend: Array.of(tone, size) });
+
+  // @ts-expect-error — every entry of a list is a variant resolver
+  tv({ extend: [tone, {}] });
+
+  // @ts-expect-error — `"huge"` is not one of the values either entry declares
+  tv({ defaultVariants: { size: "huge" }, extend: [tone, size] });
+
+  // @ts-expect-error — `tonee` is not a variant of any entry
+  tv({ compoundVariants: [{ class: "font-bold", tonee: "loud" }], extend: [tone, size] });
+
+  // @ts-expect-error — `"huge"` is not a value the last entry declares
+  tv({ extend: [tone, size] })({ size: "huge" });
+
+  // @ts-expect-error — `notASlot` is not a slot of any entry
+  tv({ extend: [tone, card], variants: { size: { sm: { notASlot: "p-3" } } } });
+
+  // @ts-expect-error — no entry has slots, so the call answers with a string
+  void tv({ extend: [tone, size] })().title;
+
   tv({
     // @ts-expect-error — `"huge"` is not one of `size`'s values, in an array or not
     compoundSlots: [{ class: "gap-1", size: ["sm", "huge"], slots: ["title"] }],

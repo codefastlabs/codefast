@@ -26,6 +26,9 @@ import type {
   VariantSchema,
 } from "#types/config";
 import type {
+  Extendable,
+  ExtendedSlots,
+  ExtendedVariants,
   FlatVariantResolver,
   SlotClassResolver,
   SlotVariantResolver,
@@ -134,21 +137,29 @@ export function tv<
 ): VariantResolver<Variants, Slots>;
 
 /**
- * Creates a class resolver that extends another resolver's configuration.
+ * Creates a class resolver that extends another resolver's configuration, or that of several.
  *
  * @since 0.3.16-canary.0
  */
 export function tv<
-  BaseVariants extends VariantSchema,
+  Extended extends Extendable,
   // Defaulted because an omitted `variants` or `slots` leaves its parameter no inference candidate, and the
   // constraint it would fall back to is a string index that widens every merged key.
   ExtensionVariants extends VariantSchema = Record<never, never>,
-  BaseSlots extends SlotSchema = Record<never, never>,
   ExtensionSlots extends SlotSchema = Record<never, never>,
 >(
-  config: ExtensionVariantConfig<BaseVariants, ExtensionVariants, BaseSlots, ExtensionSlots>,
+  config: ExtensionVariantConfig<
+    ExtendedVariants<Extended>,
+    ExtensionVariants,
+    ExtendedSlots<Extended>,
+    ExtensionSlots,
+    Extended
+  >,
   options?: TailwindVariantsOptions,
-): VariantResolver<MergedVariantSchema<BaseVariants, ExtensionVariants>, MergedSlotSchema<BaseSlots, ExtensionSlots>>;
+): VariantResolver<
+  MergedVariantSchema<ExtendedVariants<Extended>, ExtensionVariants>,
+  MergedSlotSchema<ExtendedSlots<Extended>, ExtensionSlots>
+>;
 
 /**
  * Wraps a configuration in a resolver that reads it directly for its first calls, then compiles it into a plan.
@@ -171,7 +182,7 @@ export function tv<Variants extends VariantSchema, Slots extends SlotSchema>(
   const mergedConfiguration: VariantConfig<VariantSchema> | SlotVariantConfig<VariantSchema, SlotSchema> =
     hasExtendConfig(configuration)
       ? mergeVariantConfigs(
-          configuration.extend.config,
+          configuration.extend,
           configuration as VariantConfig<VariantSchema> | SlotVariantConfig<VariantSchema, SlotSchema>,
         )
       : (configuration as VariantConfig<VariantSchema> | SlotVariantConfig<VariantSchema, SlotSchema>);

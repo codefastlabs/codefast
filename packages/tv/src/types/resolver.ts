@@ -3,7 +3,15 @@
  */
 
 import type { ClassValue } from "#types/common";
-import type { SlotSchema, SlotVariantConfig, VariantConfig, VariantSchema, VariantValues } from "#types/config";
+import type {
+  MergedSlotSchema,
+  MergedVariantSchema,
+  SlotSchema,
+  SlotVariantConfig,
+  VariantConfig,
+  VariantSchema,
+  VariantValues,
+} from "#types/config";
 
 /**
  * The props a resolver call takes: one value per variant, plus the caller's own classes.
@@ -81,6 +89,53 @@ export type VariantResolver<
   Variants extends VariantSchema,
   Slots extends SlotSchema = Record<never, never>,
 > = keyof Slots extends never ? FlatVariantResolver<Variants> : SlotVariantResolver<Variants, Slots>;
+
+/**
+ * What `extend` needs of a resolver, whatever its variants and slots.
+ */
+interface ExtendableResolver {
+  readonly config: object;
+  (props?: never): unknown;
+}
+
+/**
+ * What `extend` takes: one resolver, or a list of them that joins from first to last.
+ *
+ * @remarks A list is a tuple, because an array of mixed resolvers no longer says which variants are in it.
+ */
+export type Extendable = ExtendableResolver | readonly [ExtendableResolver, ...ReadonlyArray<ExtendableResolver>];
+
+/** The variants one resolver declares. */
+type ResolverVariants<Resolver> = Resolver extends
+  | FlatVariantResolver<infer Variants>
+  | SlotVariantResolver<infer Variants, infer _Slots>
+  ? Variants
+  : VariantSchema;
+
+/** The slots one resolver declares, none for a resolver that answers with a string. */
+type ResolverSlots<Resolver> = Resolver extends (props?: never) => string
+  ? Record<never, never>
+  : Resolver extends SlotVariantResolver<infer _Variants, infer Slots>
+    ? Slots
+    : Record<never, never>;
+
+/**
+ * The variants of what `extend` takes, a list's merged.
+ */
+export type ExtendedVariants<Extended> = Extended extends readonly [infer First, ...infer Rest]
+  ? Rest extends readonly []
+    ? ResolverVariants<First>
+    : MergedVariantSchema<ResolverVariants<First>, ExtendedVariants<Rest>>
+  : ResolverVariants<Extended>;
+
+/**
+ * The slots of what `extend` takes, a list's merged.
+ */
+export type ExtendedSlots<Extended> = Extended extends readonly [infer First, ...infer Rest]
+  ? Rest extends readonly []
+    ? ResolverSlots<First>
+    : MergedSlotSchema<ResolverSlots<First>, ExtendedSlots<Rest>>
+  : ResolverSlots<Extended>;
 
 /**
  * The variant props a resolver accepts, with `class` and `className` stripped, for a component's own props to extend.

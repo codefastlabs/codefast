@@ -1,26 +1,22 @@
 /**
- * What a raw configuration is: how to ask about its shape, and how to collapse an `extend` chain
- * into the single configuration a plan is compiled from.
+ * What a raw configuration is: how to ask about its shape, and how to collapse it and everything it
+ * extends into the single configuration a plan is compiled from.
  */
 
 import { cx } from "#class-names";
 import { isSlotClassMap } from "#compile/class-values";
 import type { ClassValue } from "#types/common";
-import type {
-  CompoundSlot,
-  ExtensionVariantConfig,
-  SlotSchema,
-  SlotVariantConfig,
-  VariantConfig,
-  VariantSchema,
-} from "#types/config";
-import type { VariantResolver } from "#types/resolver";
+import type { CompoundSlot, SlotSchema, SlotVariantConfig, VariantConfig, VariantSchema } from "#types/config";
 
 type Configuration = VariantConfig<VariantSchema> | SlotVariantConfig<VariantSchema, SlotSchema>;
 
-type ExtensionConfiguration =
-  | Configuration
-  | ExtensionVariantConfig<VariantSchema, VariantSchema, SlotSchema, SlotSchema>;
+/** The one thing a resolver brings to a configuration that extends it. */
+interface ExtendedResolver {
+  readonly config: Configuration;
+}
+
+/** Several resolvers to extend, whose falsy entries count for nothing. */
+type ExtendedResolverList = ReadonlyArray<ExtendedResolver | false | null | undefined>;
 
 /**
  * Whether a configuration declares slots.
@@ -34,19 +30,16 @@ export const hasSlotsConfig = <Variants extends VariantSchema, Slots extends Slo
 };
 
 /**
- * Whether a configuration extends another resolver's configuration.
+ * Whether a configuration extends another resolver, or a list of them.
  *
  * @since 0.3.16-canary.0
  */
-export const hasExtendConfig = <Variants extends VariantSchema, Slots extends SlotSchema>(
-  configuration:
-    | VariantConfig<Variants>
-    | SlotVariantConfig<Variants, Slots>
-    | ExtensionVariantConfig<VariantSchema, Variants, SlotSchema, Slots>,
-): configuration is ExtensionVariantConfig<VariantSchema, Variants, SlotSchema, Slots> & {
-  readonly extend: VariantResolver<VariantSchema>;
+export const hasExtendConfig = (
+  configuration: object,
+): configuration is {
+  readonly extend: ExtendedResolver | ExtendedResolverList;
 } => {
-  return "extend" in configuration && configuration.extend !== undefined;
+  return "extend" in configuration && Boolean(configuration.extend);
 };
 
 /**
@@ -80,6 +73,10 @@ const mergeRecords = <Value>(
  * Two class values declared for one place, the leading one's classes first; two strings stay one string.
  */
 const joinClassValues = (leadingValue: ClassValue, trailingValue: ClassValue): ClassValue => {
+  if (leadingValue === undefined || trailingValue === undefined) {
+    return leadingValue ?? trailingValue;
+  }
+
   return typeof leadingValue === "string" && typeof trailingValue === "string"
     ? cx(leadingValue, trailingValue)
     : [leadingValue, trailingValue];
@@ -125,73 +122,56 @@ const mergeVariantGroups = (
   );
 };
 
-/** A slot configuration's slots, with `base` taken from the top-level `base` when the slots leave it out. */
-const withBaseSlot = (configuration: SlotVariantConfig<VariantSchema, SlotSchema>): SlotSchema => {
-  const slots = configuration.slots ?? {};
+/** A configuration's slots, with `base` taken from the top-level `base` when the slots leave it out. */
+const slotsWithBase = (configuration: Configuration): SlotSchema => {
+  const slots = hasSlotsConfig(configuration) ? configuration.slots : undefined;
 
-  return slots.base === undefined ? { ...slots, base: configuration.base } : slots;
+  return slots?.base === undefined ? { ...slots, base: configuration.base } : slots;
+};
+
+/**
+ * The slots two configurations resolve to together, or `undefined` when neither declares any.
+ *
+ * @remarks A slot both declare joins, and the base of a configuration without slots counts as its `base` slot.
+ */
+const joinSlots = (leading: Configuration, trailing: Configuration): SlotSchema | undefined => {
+  return hasSlotsConfig(leading) || hasSlotsConfig(trailing)
+    ? mergeRecords(slotsWithBase(leading), slotsWithBase(trailing), joinClassValues)
+    : undefined;
 };
 
 /**
  * The slots an extension resolves to, or `undefined` when neither side declares any.
  *
- * @remarks A slot both declare joins with the parent's classes first, and a flat parent's base counts as its
- * `base` slot unless the child declares that slot itself.
+ * @remarks They join, except that a child's own `base` slot replaces the base of a parent without slots.
  */
-const mergeSlots = (
-  parent: Configuration,
-  child: ExtensionConfiguration,
-  childSlots: SlotSchema | undefined,
-): SlotSchema | undefined => {
-  if (!hasSlotsConfig(parent)) {
-    if (childSlots === undefined) {
-      return undefined;
-    }
-
-    return childSlots.base === undefined
-      ? { ...childSlots, base: parent.base ? cx(parent.base, child.base) : child.base }
-      : childSlots;
-  }
-
-  const ownSlots =
-    childSlots === undefined
-      ? { base: child.base }
-      : childSlots.base === undefined
-        ? { ...childSlots, base: child.base }
-        : childSlots;
-
-  return mergeRecords(withBaseSlot(parent), ownSlots, joinClassValues);
+const extendSlots = (parent: Configuration, child: Configuration): SlotSchema | undefined => {
+  return !hasSlotsConfig(parent) && hasSlotsConfig(child) && child.slots?.base !== undefined
+    ? child.slots
+    : joinSlots(parent, child);
 };
 
-const compoundSlotsOf = (
-  configuration: ExtensionConfiguration,
-): ReadonlyArray<CompoundSlot<VariantSchema, SlotSchema>> => {
+const compoundSlotsOf = (configuration: Configuration): ReadonlyArray<CompoundSlot<VariantSchema, SlotSchema>> => {
   return "compoundSlots" in configuration && Array.isArray(configuration.compoundSlots)
     ? (configuration.compoundSlots as ReadonlyArray<CompoundSlot<VariantSchema, SlotSchema>>)
     : [];
 };
 
 /**
- * Collapses a configuration and the one it extends into one configuration, resolving a chain of any depth.
+ * Two configurations as one, given the slots they resolve to.
  *
- * @remarks The base, each variant value, each slot and the compound lists join, the parent's classes first;
- * defaults merge with the child's winning, and the child's variant names lead.
- *
- * @since 0.3.16-canary.0
+ * @remarks The base, each variant value and the compound lists join, the leading one's classes first; the trailing
+ * one's defaults win, and its variant names lead.
  */
-export const mergeVariantConfigs = (
-  parentConfiguration: Configuration,
-  childConfiguration: ExtensionConfiguration,
+const joinConfigurations = (
+  leading: Configuration,
+  trailing: Configuration,
+  slots: SlotSchema | undefined,
 ): Configuration => {
-  const parent = hasExtendConfig(parentConfiguration)
-    ? mergeVariantConfigs(parentConfiguration.extend.config, parentConfiguration)
-    : parentConfiguration;
-  const childSlots = "slots" in childConfiguration ? childConfiguration.slots : undefined;
-  const slots = mergeSlots(parent, childConfiguration, childSlots);
-  const base = parent.base ? cx(parent.base, childConfiguration.base) : childConfiguration.base;
-  const compoundVariants = [...(parent.compoundVariants ?? []), ...(childConfiguration.compoundVariants ?? [])];
-  const defaultVariants = { ...parent.defaultVariants, ...childConfiguration.defaultVariants };
-  const variants = mergeVariantGroups(parent.variants, childConfiguration.variants, slots !== undefined);
+  const base = leading.base ? cx(leading.base, trailing.base) : trailing.base;
+  const compoundVariants = [...(leading.compoundVariants ?? []), ...(trailing.compoundVariants ?? [])];
+  const defaultVariants = { ...leading.defaultVariants, ...trailing.defaultVariants };
+  const variants = mergeVariantGroups(leading.variants, trailing.variants, slots !== undefined);
 
   if (slots === undefined) {
     return { base, compoundVariants, defaultVariants, variants };
@@ -199,10 +179,41 @@ export const mergeVariantConfigs = (
 
   return {
     base,
-    compoundSlots: [...compoundSlotsOf(parent), ...compoundSlotsOf(childConfiguration)],
+    compoundSlots: [...compoundSlotsOf(leading), ...compoundSlotsOf(trailing)],
     compoundVariants,
     defaultVariants,
     slots,
     variants,
   };
+};
+
+/** The one configuration a list of resolvers stands for: theirs joined in order, or an empty one for none. */
+const joinParents = (parents: ExtendedResolverList): Configuration => {
+  let joined: Configuration | undefined;
+
+  for (const parent of parents) {
+    if (parent) {
+      const { config } = parent;
+
+      joined = joined === undefined ? config : joinConfigurations(joined, config, joinSlots(joined, config));
+    }
+  }
+
+  return joined ?? {};
+};
+
+/**
+ * Collapses a configuration and everything it extends into one configuration.
+ *
+ * @remarks What it extends was collapsed when its own resolver was created, so a chain of any depth takes one join.
+ *
+ * @since 0.3.16-canary.0
+ */
+export const mergeVariantConfigs = (
+  extended: ExtendedResolver | ExtendedResolverList,
+  configuration: Configuration,
+): Configuration => {
+  const parent = "config" in extended ? extended.config : joinParents(extended);
+
+  return joinConfigurations(parent, configuration, extendSlots(parent, configuration));
 };

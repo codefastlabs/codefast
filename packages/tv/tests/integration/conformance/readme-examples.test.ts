@@ -76,6 +76,24 @@ describe("README code examples", () => {
     expect(destructiveCard.header()).toMatch(/text-destructive/);
   });
 
+  test("a list of functions to extend", () => {
+    const baseButton = tv({
+      base: "inline-flex items-center rounded-md",
+      defaultVariants: { size: "md" },
+      variants: { size: { md: "h-10 px-4", sm: "h-9 px-3" } },
+    });
+    const focusRing = tv({
+      base: "outline-none",
+      defaultVariants: { ring: "thin" },
+      variants: { ring: { thick: "ring-2", thin: "ring-1" } },
+    });
+    const linkButton = tv({ base: "underline", extend: [baseButton, focusRing] });
+
+    expect(linkButton({ ring: "thick", size: "sm" })).toBe(
+      "inline-flex items-center rounded-md outline-none underline ring-2 h-9 px-3",
+    );
+  });
+
   test("cn and cx utility functions", () => {
     expect(cn("px-4 py-2", "px-6 py-3")).toBe("px-6 py-3");
     const cxResult = cx("px-4 py-2", "px-6 py-3");

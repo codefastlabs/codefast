@@ -146,4 +146,69 @@ describe("mergeVariantConfigs", () => {
       "size",
     ]);
   });
+
+  test("joins a list from first to last, then the child", () => {
+    const first = tv({ base: "a", defaultVariants: { size: "sm" }, variants: { size: { lg: "a-lg", sm: "a-sm" } } }, F);
+    const second = tv(
+      {
+        base: "b",
+        compoundVariants: [{ class: "b-both", size: "lg", tone: "loud" }],
+        defaultVariants: { size: "lg" },
+        variants: { size: { lg: "b-lg" }, tone: { loud: "b-loud" } },
+      },
+      F,
+    );
+    const create = () => tv({ base: "c", extend: [first, second], variants: { wide: { true: "c-wide" } } }, F);
+
+    expect(readEveryLane(create, (resolver) => resolver({ tone: "loud", wide: true }))).toEqual(
+      everyLane("a b c c-wide a-lg b-lg b-loud b-both"),
+    );
+    expect(readEveryLane(create, (resolver) => resolver({ size: "sm" }))).toEqual(everyLane("a b c a-sm"));
+    expect(create().variantKeys).toEqual(["wide", "size", "tone"]);
+  });
+
+  test("joins the base of a list's flat resolver onto the base slot of the next", () => {
+    const flat = tv({ base: "flat" }, F);
+    const card = tv({ slots: { base: "card", title: "title" } }, F);
+    const answers = readEveryLane(
+      () => tv({ base: "own", extend: [flat, card, flat], slots: { title: "own-title" } }, F),
+      (resolver) => {
+        const slots = resolver();
+
+        return [slots.base(), slots.title()];
+      },
+    );
+
+    expect(answers).toEqual(everyLane(["flat card flat own", "title own-title"]));
+  });
+
+  test("counts a falsy entry of a list, a falsy parent and an empty list for nothing", () => {
+    const parent = tv({ base: "a" }, F);
+
+    for (const [extend, expected] of [
+      [[null, parent, undefined, false], "a b"],
+      [[], "b"],
+      [[null], "b"],
+      [null, "b"],
+      [false, "b"],
+    ] as const) {
+      const answers = readEveryLane(
+        () => untypedTv({ base: "b", extend }, F),
+        (resolver) => resolver(),
+      );
+
+      expect(answers).toEqual(everyLane(expected));
+      expect(tv({ base: "c", extend: untypedTv({ base: "b", extend }, F) as never }, F)()).toBe(`${expected} c`);
+    }
+  });
+
+  test("leaves the configurations a list names as they were", () => {
+    const first = tv({ base: "a", variants: { size: { sm: "a-sm" } } }, F);
+    const second = tv({ base: "b", variants: { size: { sm: "b-sm" } } }, F);
+    const before = structuredClone([first.config, second.config]);
+
+    tv({ extend: [first, second], variants: { size: { sm: "c-sm" } } }, F)({ size: "sm" });
+
+    expect([first.config, second.config]).toEqual(before);
+  });
 });
