@@ -4,7 +4,7 @@ import path from "node:path";
 import { readOutline } from "@internal/docs-api/outline";
 
 import { categoryId, COMPONENTS_PATH, componentCategories } from "#component-catalog";
-import { siteSources } from "#node/site-sources";
+import { API_OUTLINE_FILE } from "#node/site-sources";
 import { PACKAGE_IDS } from "#package-ids";
 import type { PackageId } from "#package-ids";
 import { productionOrigin } from "#site-origin";
@@ -106,14 +106,14 @@ function uiTargets(repoRoot: string): Record<string, string> {
   const origin = productionOrigin("ui");
   const gallery = `${origin}${COMPONENTS_PATH}`;
   const targets: Record<string, string> = { "/about": origin, "/ui": origin, "/ui/**": origin };
-  const { apiOutline } = siteSources(path.join(repoRoot, "packages/ui/docs"));
-  const categories = apiOutline === undefined ? [] : componentCategories(readOutline(apiOutline).categories);
+  // Read outright, so a moved outline fails the build and never drops the components' redirects unseen.
+  const { categories } = readOutline(path.join(repoRoot, "packages/ui/docs", API_OUTLINE_FILE));
 
   for (const base of ["/components", "/ui/components"]) {
     targets[base] = gallery;
     targets[`${base}/**`] = gallery;
 
-    for (const category of categories) {
+    for (const category of componentCategories(categories)) {
       for (const { slug } of category.pages) {
         targets[`${base}/${slug}`] = `${gallery}/${categoryId(category.title)}/${slug}`;
         targets[`${base}/${slug}.md`] = `${gallery}/${categoryId(category.title)}/${slug}.md`;

@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { legacyRedirects } from "#node/legacy-redirects";
@@ -34,6 +36,40 @@ describe("legacyRedirects", () => {
     expect(target("/components/button")).toBe(button);
     expect(target("/ui/components/button.md")).toBe(`${button}.md`);
     expect(target("/ui/components/**")).toBe("https://ui.codefastlabs.com/components");
+  });
+
+  describe("in a repository of its own", () => {
+    let root: string;
+
+    const write = (file: string, content: string) => {
+      mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+      writeFileSync(path.join(root, file), content);
+    };
+
+    beforeEach(() => {
+      root = mkdtempSync(path.join(tmpdir(), "docs-shell-redirects-"));
+    });
+
+    afterEach(() => {
+      rmSync(root, { recursive: true });
+    });
+
+    it("gives a redirect only to the Markdown pages of a record's folder", () => {
+      const pages = [{ description: "A button.", slug: "button", title: "Button" }];
+
+      write("packages/ui/docs/api.json", JSON.stringify({ categories: [{ pages, title: "Form" }] }));
+      write("packages/di/spec/Token.md", "# Token");
+      write("packages/di/spec/cases.json", "{}");
+      write("packages/di/spec/fixtures/case.json", "{}");
+
+      const spec = Object.keys(legacyRedirects(root)).filter((from) => from.startsWith("/docs/di/spec"));
+
+      expect(spec).toStrictEqual(["/docs/di/spec/token", "/docs/di/spec/token.md"]);
+    });
+
+    it("fails without the ui outline, whose components need their redirects", () => {
+      expect(() => legacyRedirects(root)).toThrow("api.json");
+    });
   });
 
   it("redirects no path the hub serves itself", () => {
