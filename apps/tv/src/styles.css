@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@internal/docs-shell/styles.css";
+/* The theme names a guide's demo adds, from the file the guide shows. */
+@import "../../../packages/tv/docs/demos/own-tokens.css";
 
-/* The home's demos live with the package's docs, outside this app. */
+/* The demos live with the package's docs, outside this app. */
 @source "../../../packages/tv/docs/demos";

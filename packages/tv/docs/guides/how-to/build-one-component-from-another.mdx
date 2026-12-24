@@ -1,0 +1,57 @@
+---
+title: Build one component from another
+description: Add a size or a shape to a button without copying it, and know which of the two wins when they disagree.
+apis:
+  - extend
+  - createTV
+---
+
+`extend` starts a component from one you have. The new one has every variant and default of the first, and what you add.
+When the first changes, so does the new one.
+
+<ComponentPreview name="call-to-action" />
+
+<ComponentSource name="call-to-action" region="extend" />
+
+The call accepts both sets of props: `size` is now `sm`, `md`, `lg` or `xl`. Parts work the same way. Slots are added to
+the ones that are there, and a part both have gets the classes of both.
+
+## Which one wins
+
+What both declare is joined, never replaced. When two classes disagree, the later one stays, and the new component is
+not always the later one:
+
+| You write the class in                            | It wins over                                 |
+| ------------------------------------------------- | -------------------------------------------- |
+| `base`                                            | The first one's `base`, but not its variants |
+| A value the first one has too, such as `size: lg` | Its `base`, and its classes for that value   |
+| A new variant                                     | Its `base`, but not its variants             |
+| `compoundVariants`                                | Everything except the caller's `className`   |
+
+So `base: "h-12"` changes nothing on the button above, because each of its sizes sets a height. Write the height under
+`size`. If a new variant has to win over an old one, put its classes in a compound with that variant alone:
+
+<ComponentSource name="square-button" />
+
+## Taking something away
+
+You cannot remove a class, but you can override it: `shadow-none` for `shadow-md`, `rounded-none` for `rounded-md`. An
+empty string for a value removes nothing.
+
+If you find yourself overriding most of the `base`, keep the variants and write your own:
+
+<ComponentSource name="own-base" />
+
+## From two components
+
+`extend` takes one. Build a chain: the second extends the first, and yours extends the second.
+
+## When not to extend
+
+`extend` shares the look and nothing else. If the element, its events and its accessibility should come along too, use
+the component itself and pass it a `className`.
+
+## Next
+
+- [How the class string is built](/guides/explanation/how-the-class-string-is-built) explains the order behind the
+  table.

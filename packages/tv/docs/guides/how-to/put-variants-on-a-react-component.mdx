@@ -1,0 +1,60 @@
+---
+title: Put variants on a React component
+description: Take the props from the configuration, let one place change a class, and give a link the same look.
+apis:
+  - tv
+  - VariantProps
+  - className
+---
+
+[The tutorial](/guides/tutorials/first-component) ends with a function that returns classes. Here it goes on an element,
+so the rest of your app writes `<Button size="sm">` and never sees a class.
+
+## Take the props from the function
+
+<ComponentPreview name="react-button" />
+
+<ComponentSource name="react-button" region="component" />
+
+`./button` is the configuration from the tutorial. `VariantProps<typeof button>` holds one prop per variant, with the
+values you listed and no others. Add a value to the configuration, and the component accepts it.
+
+Two things are easy to get wrong:
+
+- **Pass `className` into the call.** There `px-8` takes the place of the button's own `px-4`. Joined on afterwards,
+  both stay, and your stylesheet decides which one counts.
+- **Take the variant props out of `props`.** What stays in `props` ends up in the HTML, as `<button variant="outline">`.
+
+## A prop the element has too
+
+An `<input>` already has a `size`, and it is a number. Yours is a word, so TypeScript stops at the interface. Take out
+the one from the element:
+
+<ComponentPreview name="text-field" />
+
+There is no variant for disabled or invalid here. The element says so itself, and `disabled:` and `aria-invalid:` in the
+base follow it. Use a variant for what the HTML does not know.
+
+## A prop that must be there
+
+Every variant prop is optional. When there is no good default, leave it out of `defaultVariants` and make the prop
+required in the type:
+
+<ComponentPreview name="invoice-status" />
+
+Your data rarely uses the words of your variants. Put the two next to each other in one object, as `TONES` does, and
+TypeScript tells you when a new status has no tone.
+
+## The same look on a link
+
+A link is not a button, but it can look like one. The function returns a string, and any element takes it:
+
+<ComponentPreview name="button-link" />
+
+Export the function next to the component for this.
+
+## Next
+
+- [Style a component with several parts](/guides/how-to/style-a-component-with-several-parts), when one prop changes
+  more than one element.
+- [How the class string is built](/guides/explanation/how-the-class-string-is-built), for which class wins and why.

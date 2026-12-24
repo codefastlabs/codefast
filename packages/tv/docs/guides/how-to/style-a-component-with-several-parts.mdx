@@ -1,0 +1,61 @@
+---
+title: Style a component with several parts
+description: Keep the box, the title and the text in one configuration, so that one prop changes all of them.
+apis:
+  - slots
+  - compoundSlots
+  - VariantProps
+---
+
+Use this when one prop has to change more than one element, such as a border and the title inside it. For a single
+element you do not need slots.
+
+## Name the parts
+
+<ComponentPreview name="notice" />
+
+<ComponentSource name="notice" region="component" title="src/components/notice.tsx" />
+
+With `slots`, the call no longer returns a string. It returns one function per part, and you call each where its element
+is. A value of a variant names the parts it changes, and leaves the others as they are.
+
+<Callout type="warning" title="Call the outer part base">
+  A value written as a plain string, such as `danger: "border-destructive"`, goes to the part named `base`. That part
+  always exists, even when you named the outer one `root`. Then nothing draws it, and the classes are gone without an
+  error.
+</Callout>
+
+## Let one place change a class
+
+Give `className` to a part, as `slots.base({ className })` does above. In the first call, `notice({ className })`, it
+does nothing, and TypeScript does not say so.
+
+## One item that differs
+
+In a list, the parts repeat and one of them is selected. Pass the variant to the part instead of the first call:
+
+<ComponentPreview name="plan-picker" />
+
+It counts for that part only. The rest of the selection still comes from the first call.
+
+## Classes that several parts share
+
+List them once in `compoundSlots`, with the parts they are for. Add a variant, and they apply only when it is set:
+
+<ComponentSource name="pager" />
+
+## Parts in components of their own
+
+`<CardTitle>` is a component of its own, so it does not see how `<Card>` was called. Hand the parts down in a context:
+
+<ComponentPreview name="card-parts" />
+
+<ComponentSource name="card-parts" region="parts" />
+
+`./card` holds the `tv` call with its slots. The default value, `card()`, styles a title that is used outside a card. Do
+not change the object that `card()` returns: calls with the same props share it.
+
+## Next
+
+- [Build one component from another](/guides/how-to/build-one-component-from-another) works with parts too.
+- [Configuration](/api/configuration) has the type of every option.

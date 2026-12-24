@@ -1,0 +1,52 @@
+---
+title: How the class string is built
+description: The order the classes go in, why the later of two wins, and what counts as the same thing.
+apis:
+  - base
+  - variants
+  - compoundVariants
+  - className
+---
+
+A call puts the classes in a fixed order, then takes out each one that a later one replaces. Try it: what is crossed out
+was added first and removed after.
+
+<ComponentPreview name="string-steps" align="start" />
+
+## The order
+
+1. `base`.
+2. The variants, in the order the configuration lists them. The order in the call does not matter.
+3. `compoundVariants` that hold, from top to bottom.
+4. `compoundSlots` that hold, when the component has parts.
+5. `className` from the caller.
+
+So the caller has the last word, and a compound beats the variants it is made of. With `extend`, the
+[new component's variants go before the old one's](/guides/how-to/build-one-component-from-another#which-one-wins).
+
+## Why the later one wins
+
+In CSS it does not. A browser ignores the order of the names in `class`: when `px-4` and `px-6` are both there, the rule
+that comes later in the stylesheet counts, and Tailwind sorts that file its own way. The same button could change when
+an unrelated class is added somewhere else.
+
+So `tv` leaves one of the two in the string. With nothing to compete with, that one counts, wherever its rule is.
+
+## What counts as the same thing
+
+- **The same property.** `px-6` replaces `px-4`, and `bg-success` replaces `bg-primary`.
+- **A wider one replaces a narrower one.** `p-2` replaces an earlier `px-4`, and `size-7` replaces `h-9` and `w-9`. The
+  other way round both stay: `px-4` after `p-2` is padding with an exception.
+- **A font size takes the line height with it**, since `text-lg` sets both. Put `leading-6` after it.
+- **A condition makes it another thing.** `bg-success` leaves `hover:bg-primary` alone, and `md:p-6` leaves `p-4`.
+- **So does `!`.** `p-4!` stays next to a later `p-2`, and wins in the browser.
+
+It decides by the names, without reading your stylesheet. Names from your own theme are the ones you have to
+[teach it](/guides/how-to/teach-the-merge-your-own-classes).
+
+## Next
+
+- [Find out why a class is missing](/guides/how-to/find-out-why-a-class-is-missing) goes the other way, from what you
+  see to its cause.
+- [ARCHITECTURE.md](https://github.com/codefastlabs/codefast/blob/main/packages/tv/ARCHITECTURE.md) covers when this
+  work is done, and how it is remembered.

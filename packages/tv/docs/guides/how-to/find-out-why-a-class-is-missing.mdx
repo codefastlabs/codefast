@@ -1,0 +1,58 @@
+---
+title: Find out why a class is missing
+description: Look at the string first. Either the class is not in it, or it is there and does nothing.
+apis:
+  - twMerge
+  - defaultVariants
+  - compoundVariants
+---
+
+Inspect the element in the browser and read its `class`. These three look alike, and each has another cause:
+
+<ComponentPreview name="missing-classes" />
+
+The first string has its class, `bg-` and a color, but there is no CSS for it. In the second, `text-primary` is gone. In
+the third, `text-2xl` went to a part that is not on the page.
+
+## It is not in the string
+
+**A later class took its place.** Pass `{ twMerge: false }` as the second argument of `tv` for a moment. If the class
+comes back, the merge took it out.
+
+- The one that replaced it sets the same thing: put yours later.
+  [How the class string is built](/guides/explanation/how-the-class-string-is-built) has the order.
+- The one that replaced it sets something else, such as a size of yours that removed a color:
+  [teach the merge your own classes](/guides/how-to/teach-the-merge-your-own-classes).
+
+**The value selects nothing.** `null`, and any value that is not in the configuration, give no classes, and not the
+default either. Only `undefined` gives the default. TypeScript stops both, unless the value came in through an `as`.
+
+**The compound does not hold.** Every condition in it has to be true. A variant you leave out counts as its default, and
+an on-off variant without a default counts as `false`.
+
+**It went to another part.** With `slots`, a value written as a plain string goes to `base`, and a `className` in the
+first call goes nowhere. [Style a component with several parts](/guides/how-to/style-a-component-with-several-parts)
+shows where to put both.
+
+**You passed `class` and `className`.** Only `className` is used.
+
+## It is there, but nothing changes
+
+**Tailwind never saw the name.** It reads your files as text and makes CSS for the names it finds whole.
+`bg-${color}-700` is not one. Write each name out, as a value of a variant.
+
+**Tailwind did not read the file.** It skips `node_modules`, and what `.gitignore` lists. If the component is in a
+package, point your stylesheet at it with `@source`.
+
+**The name does not exist.** `bg-brand` needs a `--color-brand` in your theme.
+
+**Two classes set the same thing.** Then the order in the stylesheet decides, not the order in the string. It happens
+when classes are joined outside the call, as in `${button()} px-8`, and with `cx` or `twMerge: false`. Pass the class
+into the call, or join with `cn`.
+
+**It has a condition, or the other one does.** `bg-success` does not touch `hover:bg-primary`, so the old color is back
+under the pointer. Write `hover:bg-success` too.
+
+## Next
+
+- [Put variants on a React component](/guides/how-to/put-variants-on-a-react-component) shows where `className` goes.
