@@ -9,6 +9,7 @@ import type { UserConfig } from "vite";
 import { defaultClientConditions } from "vite";
 
 import { commandPaths, docsCommands } from "#node/commands";
+import { legacyRedirects } from "#node/legacy-redirects";
 import { packageMetadata, readPackagePeers } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { docsPresets, presetPaths } from "#node/presets";
@@ -46,6 +47,7 @@ export interface DocsSiteConfigOptions {
  *   tab.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
+ * - The hub answers the URLs codefastlabs.com served before it with {@link legacyRedirects}.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
  *
  * @since 0.0.1
@@ -114,6 +116,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         preset: process.env["NITRO_PRESET"] ?? "vercel",
         routeRules: {
           "/pagefind/**": { headers: { "access-control-allow-origin": "*" } },
+          ...(options.site === "hub" ? legacyRedirects(options.repoRoot) : {}),
         },
         traceDeps: ["react", "react-dom"],
         vercel: { immutableStaticFiles: true },

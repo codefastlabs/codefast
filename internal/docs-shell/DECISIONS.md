@@ -856,3 +856,21 @@ starts. Config-time code keeps loading from `dist/`; no config loader or Node co
 
 **Consequences.** `pnpm dev` waits for the builds the cache does not have. `vite dev` run by hand or through
 `pnpm --filter` builds nothing, and an edit to config-time code needs a build and a restart.
+
+## The hub answers the URLs it takes over
+
+**Status:** Accepted
+
+**Context.** The hub replaces the site that served `codefastlabs.com`, which rendered every package's records under
+`/docs/<pkg>` and the component pages under `/ui`. Published READMEs, search engines and other people's pages link to
+those URLs, and no site serves them.
+
+**Decision.** `src/node/legacy-redirects.ts` gives the hub's build a permanent redirect for each of them, read from the
+repository: a package's overview opens its site, a record such as `DECISIONS.md` or a page of `spec/` opens on GitHub,
+and a component opens its page on the ui site. A pattern under each package and under the components catches the paths
+no page is known for. Each `.md` twin follows its page. They are Nitro route rules, which the Vercel preset compiles
+into routes the CDN answers before any page.
+
+**Consequences.** A redirect follows its page: a component that changes category, or a record that moves into a folder,
+needs no edit here. A path outside these stays the hub's own, so a page of the hub may not live under `/docs`, `/ui`,
+`/components` or `/about`.
