@@ -23,6 +23,21 @@ describe("runLinkAudit", () => {
     expect(outcome.ok && outcome.value).toMatchObject({ findings: [], scannedFiles: 1 });
   });
 
+  it("checks no anchor for a link without one, or for a file that is not Markdown", async () => {
+    const { context } = await createAuditContext(
+      {
+        "docs/guide.md": ["[spec](../SPEC.md)", "[source](../src/index.ts#L3)"].join("\n"),
+        "SPEC.md": "# Spec",
+        "src/index.ts": "export {};",
+      },
+      { target: "docs" },
+    );
+
+    const outcome = runLinkAudit(context);
+
+    expect(outcome.ok && outcome.value).toMatchObject({ findings: [], scannedFiles: 1 });
+  });
+
   it("reports a missing path, a dangling own anchor, and a dangling cross-document anchor", async () => {
     const { context } = await createAuditContext(
       {
