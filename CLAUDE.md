@@ -47,7 +47,7 @@ owner wants the answer kept, the `researcher` agent (`/research`) writes it as a
 
 ```bash
 pnpm build:packages   # build packages/* and internal/*; once on a fresh clone and after editing package src
-pnpm dev              # every app and package in watch mode; builds nothing first
+pnpm dev              # every app's dev server; builds the packages they import first
 pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip + docs-capture:check, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
