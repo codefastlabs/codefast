@@ -135,6 +135,21 @@ manifest points at the `package.json` line it concerns. Allowlists live in the c
 **Consequences.** Adding an audit is writing a detector, and a script reads every audit from one shape. A new rule ships
 with a precise detector or not at all.
 
+## The docs and links audits read MDX
+
+**Status:** Accepted
+
+**Context.** A package's site pages are MDX, so history, figures and dead links in them passed the audits that catch the
+same faults in markdown.
+
+**Decision.** `audit:docs`, `audit:links` and `audit:di-display-names` read `.mdx` files beside `.md`. In MDX a tag's
+attribute is copy the page shows, so the prose rules read it, and the directive that keeps a line is an expression
+comment. A link that starts with `/` is a URL of the site the page is built for: the audit leaves it to that site's
+build, which knows its pages.
+
+**Consequences.** A project that already runs the audits can get findings in its MDX. An allowlist entry or the
+directive accepts one, as in markdown.
+
 ## `@since` versions are an audit of their own
 
 **Status:** Accepted

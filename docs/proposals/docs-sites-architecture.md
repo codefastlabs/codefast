@@ -187,9 +187,8 @@ subdomains needs each index served with CORS for every site's origin.
 | `audit:docs` and `audit:links` over `.mdx`           | History phrasing, figures and broken links in `docs/**/*.mdx`        |
 | Import rule for `apps/*`                             | A site importing markdown from outside `packages/*/docs/` or its own |
 
-[The rollout issue](https://github.com/codefastlabs/codefast/issues/1374) lists the ones that do not exist yet. The two
-audits read only `.md` today and need a CLI change; the docs rule's scope extends to `**/*.mdx` with it. Each check
-joins `pnpm check` and CI when it lands, and only then is it called enforced.
+The audits run in `pnpm cli:audit` and the import rule in `pnpm lint`; CI runs both, and the tests. A link to a page of
+the site itself is the guard's to check, since only the build knows every page.
 
 ## Decisions to record
 

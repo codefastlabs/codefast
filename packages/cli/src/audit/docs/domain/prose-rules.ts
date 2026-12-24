@@ -3,11 +3,18 @@
  * keeps one line past them.
  */
 
-import { maskCode, maskHtmlComments, maskQuotations } from "#audit/docs/domain/markdown-mask";
+import {
+  maskCode,
+  maskHtmlComments,
+  maskMdxComments,
+  maskMdxQuotations,
+  maskQuotations,
+} from "#audit/docs/domain/markdown-mask";
 import type { Detection } from "#audit/domain/types";
 
 /**
- * The HTML comment that keeps one line past the prose rules, with the reason it has to stay.
+ * The comment that keeps one line past the prose rules, with the reason it has to stay: an HTML comment in markdown, an
+ * expression comment in MDX, which has no other kind.
  *
  * @remarks It covers its own line and the line below it, and must carry a reason after the colon; one that covers
  * nothing is reported, so a kept line cannot outlive its cause.
@@ -36,13 +43,14 @@ export const DEFAULT_HISTORY_PATTERNS: ReadonlyArray<string> = [
 ];
 
 /**
- * What the prose rules read a file with: whether it may narrate history, and the phrases that do.
+ * What the prose rules read a file with: whether it may narrate history, the phrases that do, and whether it is MDX.
  *
  * @since 0.17.0
  */
 export interface ProseRuleOptions {
   readonly checksHistory: boolean;
   readonly historyPatterns: ReadonlyArray<string>;
+  readonly isMdx?: boolean | undefined;
 }
 
 const HISTORY_REASON = "narrates history — a living doc states what is; git and the PR keep what was";
@@ -121,10 +129,13 @@ function figuresAndSectionsOnLine(line: string): Array<{ readonly raw: string; r
   return found;
 }
 
-function parseDirectives(codeMasked: string): Array<Directive> {
+const HTML_DIRECTIVE = new RegExp(String.raw`<!--\s*${DOCS_DIRECTIVE}(?![\w-])(.*?)-->`, "g");
+const MDX_DIRECTIVE = new RegExp(String.raw`\{\s*/\*\s*${DOCS_DIRECTIVE}(?![\w-])(.*?)\*/\s*\}`, "g");
+
+function parseDirectives(codeMasked: string, pattern: RegExp): Array<Directive> {
   const directives: Array<Directive> = [];
   for (const [index, line] of codeMasked.split("\n").entries()) {
-    for (const match of line.matchAll(new RegExp(String.raw`<!--\s*${DOCS_DIRECTIVE}(?![\w-])(.*?)-->`, "g"))) {
+    for (const match of line.matchAll(pattern)) {
       const reason = /^\s*:\s*(\S.*?)\s*$/.exec(match[1] ?? "")?.[1] ?? "";
       directives.push({ line: index + 1, raw: match[0], reason, isUsed: false });
     }
@@ -136,17 +147,19 @@ function parseDirectives(codeMasked: string): Array<Directive> {
  * Scans one markdown text for history, performance figures and section numbers in its prose, and for directives that
  * keep nothing or give no reason.
  *
- * @remarks Fenced code, code spans and HTML comments are not prose, and a phrase in quotation marks is named rather
+ * @remarks Fenced code, code spans and comments are not prose, and a phrase in quotation marks is named rather
  * than used, so none of them is read.
  *
  * @since 0.17.0
  */
 export function detectProseFindings(text: string, options: ProseRuleOptions): Array<Detection> {
   const codeMasked = maskCode(text);
-  const directives = parseDirectives(codeMasked);
-  const proseLines = maskHtmlComments(codeMasked).split("\n");
+  const isMdx = options.isMdx ?? false;
+  const directives = parseDirectives(codeMasked, isMdx ? MDX_DIRECTIVE : HTML_DIRECTIVE);
+  const proseLines = (isMdx ? maskMdxComments(codeMasked) : maskHtmlComments(codeMasked)).split("\n");
+  const quotationMask = isMdx ? maskMdxQuotations : maskQuotations;
   const history = options.checksHistory
-    ? historyByLine(maskQuotations(proseLines.join("\n")), options.historyPatterns.map(historyMatcherOf))
+    ? historyByLine(quotationMask(proseLines.join("\n")), options.historyPatterns.map(historyMatcherOf))
     : new Map<number, Array<{ readonly raw: string; readonly reason: string }>>();
 
   const detections: Array<Detection> = [];

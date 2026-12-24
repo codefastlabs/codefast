@@ -13,6 +13,7 @@ import {
   componentDemo,
 } from "#component-catalog";
 import { PRESETS_FILE } from "#node/presets";
+import type { SiteId } from "#site-origin";
 
 /**
  * The file name of a package's API outline, beside its pages in `docs/`.
@@ -20,6 +21,15 @@ import { PRESETS_FILE } from "#node/presets";
  * @since 0.0.1
  */
 export const API_OUTLINE_FILE = "api.json";
+
+/**
+ * The one folder a site's authored pages come from: `packages/<pkg>/docs/`, or the hub's own `apps/hub/docs/`.
+ *
+ * @since 0.0.1
+ */
+export function siteDocsDir(repoRoot: string, site: SiteId): string {
+  return site === "hub" ? path.join(repoRoot, "apps/hub/docs") : path.join(repoRoot, "packages", site, "docs");
+}
 
 /**
  * Generated content a package site shows beside its authored pages, found by convention from its `docs/` folder.
