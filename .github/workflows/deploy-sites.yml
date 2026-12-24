@@ -9,7 +9,7 @@ on:
   workflow_call:
     inputs:
       published-packages:
-        description: "changesets/action's publishedPackages JSON; each stable package with a site deploys"
+        description: "changesets/action's published-packages JSON; each stable package with a site deploys"
         default: ""
         required: false
         type: string
@@ -61,7 +61,8 @@ jobs:
               const unknown = sites.filter((site) => !(site in known));
               if (unknown.length > 0) throw new Error(`Not in .github/sites.json: ${unknown.join(", ")}`);
             } else {
-              const stable = JSON.parse(process.env.PUBLISHED || "[]")
+              if (!process.env.PUBLISHED) throw new Error("Neither sites nor published-packages reached this workflow");
+              const stable = JSON.parse(process.env.PUBLISHED)
                 .filter((pkg) => !pkg.version.includes("-"))
                 .map((pkg) => pkg.name.replace(/^@codefast\//, ""));
               sites = stable.filter((id) => id in known);
