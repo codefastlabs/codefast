@@ -44,7 +44,16 @@ If you find yourself overriding most of the `base`, keep the variants and write 
 
 ## From two components
 
-Build a chain: the second extends the first, and yours extends the second.
+Give `extend` a list. It joins from first to last, and what you add comes after:
+
+<ComponentPreview name="saving-button" />
+
+<ComponentSource name="saving-button" region="extend" />
+
+The call takes the props of both. When two in the list disagree, the table above holds as well: a later one stands to
+those before it as the new component stands to the first.
+
+Write the list in the call. If you keep it in a variable, add `as const`, or TypeScript rejects it.
 
 ## When not to extend
 
