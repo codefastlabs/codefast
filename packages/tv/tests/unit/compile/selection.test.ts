@@ -8,7 +8,7 @@ type SlotResolver = (props?: Record<string, unknown>) => Record<string, () => st
 const untypedTv = tv as (configuration: object, options?: object) => FlatResolver;
 const untypedSlotsTv = tv as (configuration: object, options?: object) => SlotResolver;
 
-/** Values a caller may pass that a compound or a group key tells apart from one another. */
+/** Values a caller may pass that a compound or a group key reads as another, or tells apart from it. */
 const AWKWARD_VALUES: ReadonlyArray<unknown> = [
   undefined,
   true,
@@ -59,8 +59,11 @@ describe("compileSelectionEncoder", () => {
     const plan = compileVariantPlan(COMPOUND_CONFIG as never, null);
     const { keyOf } = compileSelectionEncoder(plan);
 
-    expect(keyOf({ pressed: true })).not.toBe(keyOf({ pressed: "true" }));
-    expect(keyOf({ size: 0 })).not.toBe(keyOf({ size: "0" }));
+    // A compound and a group read either spelling as one key, so both share an entry.
+    expect(keyOf({ pressed: true })).toBe(keyOf({ pressed: "true" }));
+    expect(keyOf({ size: 0 })).toBe(keyOf({ size: "0" }));
+    // `null` satisfies the same condition as `false`, but only `false` selects the group's own key.
+    expect(keyOf({ tone: null })).not.toBe(keyOf({ tone: false }));
     expect(keyOf({ tone: Number.NaN })).not.toBe(keyOf({ tone: "unknown" }));
     // Neither value is compared by a compound nor answered by the group, so they resolve alike.
     expect(keyOf({ tone: "unknown" })).toBe(keyOf({ tone: "other" }));

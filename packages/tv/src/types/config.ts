@@ -38,13 +38,13 @@ export type SlotSchema = Record<string, ClassValue>;
 /**
  * One value chosen per variant, with none of the class properties a call may also carry.
  *
- * @remarks This is what `defaultVariants` declares. Sharing the call-site type there would accept a
- * `className` the configuration has no use for.
+ * @remarks This is what `defaultVariants` declares, so it leaves out the `className` a call may carry. Its fields are
+ * not `readonly`, or an interface could not extend it and an element's props where both name one, such as `disabled`.
  *
  * @since 0.6.0
  */
 export type VariantValues<Variants extends VariantSchema> = {
-  readonly [Variant in keyof Variants]?: VariantValue<keyof Variants[Variant]> | undefined;
+  [Variant in keyof Variants]?: VariantValue<keyof Variants[Variant]> | undefined;
 };
 
 /**

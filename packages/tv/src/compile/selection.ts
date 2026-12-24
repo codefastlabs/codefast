@@ -2,7 +2,7 @@
 
 import { toVariantKey } from "#compile/class-values";
 import type { CompoundCondition } from "#compile/compound";
-import { listComparedValues } from "#compile/compound";
+import { listComparedKeys, toConditionKey } from "#compile/compound";
 import type { VariantPlan } from "#compile/plan";
 
 /**
@@ -23,7 +23,7 @@ type AxisKind = typeof AXIS_BY_GROUP_KEY | typeof AXIS_BY_RAW_VALUE;
 interface SelectionAxis {
   readonly group: Record<string, unknown>;
   readonly kind: AxisKind;
-  /** Ids for the values the compounds compare against, from one; empty on a group-key axis. */
+  /** Ids for the keys the compounds compare against, from one; empty on a group-key axis. */
   readonly matchIds: Map<unknown, number>;
   readonly name: string;
   nextId: number;
@@ -56,23 +56,25 @@ const EMPTY_IDS: Map<unknown, number> = new Map();
 const createValueIds = (): Record<string, number> => Object.create(null) as Record<string, number>;
 
 /**
- * The values each compound-tested name is compared against, keyed by name.
+ * The keys each compound-tested name is compared against, keyed by name.
  *
- * @remarks A `Map` keys by SameValueZero, which tells apart every pair of values a condition does.
+ * @remarks `null` satisfies a condition on `"false"` yet selects nothing in its group, so it takes an id of its own.
  */
-const collectComparedValues = (plan: VariantPlan): Map<string, Map<unknown, number>> => {
-  const comparedValues = new Map<string, Map<unknown, number>>();
+const collectComparedKeys = (plan: VariantPlan): Map<string, Map<unknown, number>> => {
+  const comparedKeys = new Map<string, Map<unknown, number>>();
   const addCondition = (condition: CompoundCondition): void => {
-    let ids = comparedValues.get(condition.name);
+    let ids = comparedKeys.get(condition.name);
 
     if (ids === undefined) {
       ids = new Map();
-      comparedValues.set(condition.name, ids);
+      comparedKeys.set(condition.name, ids);
     }
 
-    for (const value of listComparedValues(condition)) {
-      if (!ids.has(value)) {
-        ids.set(value, ids.size + 1);
+    for (const key of listComparedKeys(condition)) {
+      for (const compared of key === "false" ? [key, null] : [key]) {
+        if (!ids.has(compared)) {
+          ids.set(compared, ids.size + 1);
+        }
       }
     }
   };
@@ -85,7 +87,7 @@ const collectComparedValues = (plan: VariantPlan): Map<string, Map<unknown, numb
     compoundSlot.conditions.forEach(addCondition);
   }
 
-  return comparedValues;
+  return comparedKeys;
 };
 
 /**
@@ -96,16 +98,16 @@ const collectComparedValues = (plan: VariantPlan): Map<string, Map<unknown, numb
  * @since 0.6.0
  */
 export const compileSelectionEncoder = (plan: VariantPlan): SelectionEncoder => {
-  const comparedValues = plan.conditionNames.length > 0 ? collectComparedValues(plan) : null;
+  const comparedKeys = plan.conditionNames.length > 0 ? collectComparedKeys(plan) : null;
   const axes: Array<SelectionAxis> = [];
   let part = 0;
   let states = 1;
 
   // Id zero stands for the default, omitted or passed as what an omitted value resolves as, so a radix leaves room.
   const addAxis = (name: string, group: Record<string, unknown>, valueCount: number): SelectionAxis => {
-    const matchIds = comparedValues?.get(name);
+    const matchIds = comparedKeys?.get(name);
     const kind = matchIds === undefined ? AXIS_BY_GROUP_KEY : AXIS_BY_RAW_VALUE;
-    // A raw-value axis numbers its compared values first, then a group id for every other value.
+    // A raw-value axis numbers its compared keys first, then a group id for every other value.
     const unknownId = (matchIds === undefined ? 0 : matchIds.size) + valueCount + 1;
     const radix = unknownId + 1;
 
@@ -143,14 +145,14 @@ export const compileSelectionEncoder = (plan: VariantPlan): SelectionEncoder => 
     } else {
       const defaultValue = entry.defaultValue;
 
-      // A compound reads an omitted value as the configured default exactly as written, so only that value joins it.
+      // A compound reads an omitted value as the configured default, so passing that default joins it.
       if (defaultValue !== undefined && typeof defaultValue !== "object" && typeof defaultValue !== "function") {
         axis.rawIds.set(defaultValue, 0);
       }
     }
   }
 
-  if (comparedValues !== null) {
+  if (comparedKeys !== null) {
     const declaredNames = new Set(plan.entries.map((entry) => entry.name));
 
     // A compound may test a name no variant declares, and the call's value for it still decides.
@@ -195,8 +197,8 @@ export const compileSelectionEncoder = (plan: VariantPlan): SelectionEncoder => 
 
   /** The id of a value on a raw-value axis the first time it is seen. */
   const rawIdOf = (axis: SelectionAxis, selected: unknown): number => {
-    // A compared value fixes its group key too, so its own id stands for both.
-    const id = axis.matchIds.get(selected) ?? groupIdOf(axis, selected);
+    // A compared key fixes the group key too, so its own id stands for both.
+    const id = axis.matchIds.get(selected === null ? null : toConditionKey(selected)) ?? groupIdOf(axis, selected);
     const rawIds = axis.rawIds;
 
     // Only primitives are kept, and past a few only those the configuration names, so the map stays bounded.

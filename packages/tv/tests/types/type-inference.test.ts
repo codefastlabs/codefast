@@ -1,10 +1,24 @@
 import { extendTailwindMerge } from "cn/config";
+import type { ComponentProps } from "react";
 import { expectTypeOf } from "vitest";
 
 import type { VariantProps } from "#index";
 import { createTV, tv } from "#index";
 
+const pressable = tv({
+  base: "inline-flex",
+  variants: { disabled: { true: "opacity-50" }, tone: { danger: "bg-destructive", neutral: "bg-muted" } },
+});
+
+// Both bases declare `disabled`, which an interface accepts only while the two are identical, modifiers included.
+interface PressableProps extends ComponentProps<"button">, VariantProps<typeof pressable> {}
+
 describe("Real-World Type Inference Tests", () => {
+  test("lets an interface extend an element's props beside a variant of the same name", () => {
+    expectTypeOf<PressableProps["disabled"]>().toEqualTypeOf<boolean | undefined>();
+    expectTypeOf<PressableProps["tone"]>().toEqualTypeOf<"danger" | "neutral" | undefined>();
+  });
+
   test("should infer types for button component in real usage", () => {
     const buttonVariants = tv({
       base: "inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
