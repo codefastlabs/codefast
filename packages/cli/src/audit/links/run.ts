@@ -9,10 +9,13 @@ import { relativePosixPath } from "#core/path";
 import type { Finding } from "#core/report";
 import type { Result } from "#core/result";
 import { err, ok } from "#core/result";
-import { walkMarkdownFiles } from "#core/workspace/markdown-walk";
+import { isMarkdownFile, isMdxFile, walkMarkdownFiles } from "#core/workspace/markdown-walk";
 
 /**
  * Reports markdown links that point at nothing — a missing path, or an anchor the target does not offer.
+ *
+ * @remarks A link that starts with `/` in an MDX file is a URL of the site the page is built for. No file here answers
+ * it, so the site's build checks it.
  *
  * @since 0.5.0
  */
@@ -26,6 +29,7 @@ export function runLinkAudit({ fs, workspace, target }: AuditContext): Result<Au
       const scan = scanMarkdownLinks(fs.readFileSync(absolutePath, "utf8"));
       anchorsByFile.set(absolutePath, scan.anchors);
       const detections = scan.references
+        .filter((reference) => !(isMdxFile(absolutePath) && reference.targetPath.startsWith("/")))
         .map((reference) => inspectReference(fs, anchorsByFile, { absolutePath, reference, ownAnchors: scan.anchors }))
         .filter((detection) => detection !== null);
       findings.push(...findingsIn(relativePosixPath(workspace.rootDir, absolutePath), detections));
@@ -58,7 +62,7 @@ function inspectReference(
   if (!fs.existsSync(resolved)) {
     return { line: reference.line, raw, reason: "path does not exist" };
   }
-  if (reference.anchor === null || !resolved.endsWith(".md")) {
+  if (reference.anchor === null || !isMarkdownFile(resolved)) {
     return null;
   }
 

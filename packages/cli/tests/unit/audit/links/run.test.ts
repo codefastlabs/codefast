@@ -45,4 +45,32 @@ describe("runLinkAudit", () => {
       { file: "docs/guide.md", line: 4, text: "../SPEC.md#removed", message: "anchor not found in SPEC.md" },
     ]);
   });
+
+  it("reads MDX, and leaves a link to a path of the site to the site's build", async () => {
+    const { context } = await createAuditContext(
+      {
+        "docs/index.mdx": [
+          "## Install",
+          "[page](/guides/first)",
+          "[self](#install)",
+          "[nowhere](#not-a-heading)",
+          "[gone](./missing.mdx)",
+          "[stale](guide.mdx#removed)",
+        ].join("\n"),
+        "docs/guide.mdx": "## Guide",
+      },
+      { target: "docs" },
+    );
+
+    const outcome = runLinkAudit(context);
+
+    expect(outcome.ok && outcome.value).toMatchObject({
+      findings: [
+        { file: "docs/index.mdx", line: 4, text: "#not-a-heading" },
+        { file: "docs/index.mdx", line: 5, text: "./missing.mdx" },
+        { file: "docs/index.mdx", line: 6, text: "guide.mdx#removed" },
+      ],
+      scannedFiles: 2,
+    });
+  });
 });

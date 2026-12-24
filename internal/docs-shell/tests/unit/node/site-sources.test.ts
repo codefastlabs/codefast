@@ -5,9 +5,18 @@ import path from "node:path";
 
 import { countWord } from "@internal/docs-content/facts";
 
-import { componentPageProblems, galleryPaths, siteFacts } from "#node/site-sources";
+import { componentPageProblems, galleryPaths, siteDocsDir, siteFacts } from "#node/site-sources";
+import { PACKAGE_IDS } from "#package-ids";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
+
+describe("siteDocsDir", () => {
+  it("gives every site a folder that holds its home page", () => {
+    for (const site of ["hub", ...PACKAGE_IDS] as const) {
+      expect(readdirSync(siteDocsDir(repoRoot, site))).toContain("index.mdx");
+    }
+  });
+});
 
 describe("siteFacts", () => {
   it("counts the ui components and palettes", () => {

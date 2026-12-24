@@ -75,6 +75,14 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
             "docs-guard:code-fence",
           );
         }
+        case "definition":
+        case "link": {
+          if (isPagePath(content.url) && !options.pageUrls.has(pagePath(content.url))) {
+            return file.fail(`A link to \`${content.url}\` matches no page on this site`, content, "docs-guard:link");
+          }
+
+          return;
+        }
         case "mdxJsxTextElement": {
           return file.fail(
             `<${content.name ?? ""}> sits on its own block line, not inside a paragraph`,
@@ -132,7 +140,7 @@ function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file:
   }
 
   // A path must open a page; an `Action` or `Promo` may also link a #fragment or another site.
-  if (typeof props.href === "string" && props.href.startsWith("/") && !options.pageUrls.has(pagePath(props.href))) {
+  if (typeof props.href === "string" && isPagePath(props.href) && !options.pageUrls.has(pagePath(props.href))) {
     return file.fail(`<${name} href="${props.href}"> matches no page on this site`, element, "docs-guard:href");
   }
 
@@ -169,6 +177,11 @@ function checkChildren(element: JsxElement, name: TagName, file: VFile) {
       file.fail(`<${name}> holds only ${allowed.map((tag) => `<${tag}>`).join(", ")}`, child, "docs-guard:children");
     }
   }
+}
+
+/** Whether a link opens a path on this site, not a fragment of its own page or another site. */
+function isPagePath(href: string): boolean {
+  return href.startsWith("/") && !href.startsWith("//");
 }
 
 /** The page an internal link opens: its path without query, fragment or trailing slash. */

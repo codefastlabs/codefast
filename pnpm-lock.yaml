@@ -1372,6 +1372,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 5.1.2(vitest@5.1.2)
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.82.0
       react:
         specifier: 'catalog:'
         version: 19.3.1

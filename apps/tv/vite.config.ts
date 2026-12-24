@@ -9,7 +9,6 @@ const appDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig(({ command }) =>
   docsSiteConfig({
     command,
-    docsDir: path.resolve(appDir, "../../packages/tv/docs"),
     repoRoot: path.resolve(appDir, "../.."),
     site: "tv",
   }),

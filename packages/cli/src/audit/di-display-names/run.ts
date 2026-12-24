@@ -5,7 +5,7 @@ import { AppError, messageFrom } from "#core/errors";
 import { relativePosixPath } from "#core/path";
 import type { Result } from "#core/result";
 import { err, ok } from "#core/result";
-import { walkMarkdownFiles } from "#core/workspace/markdown-walk";
+import { isMarkdownFile, walkMarkdownFiles } from "#core/workspace/markdown-walk";
 import { walkTsxFiles } from "#core/workspace/typescript-walk";
 import type { Workspace } from "#core/workspace/workspace";
 import { owningPackage } from "#core/workspace/workspace";
@@ -31,7 +31,7 @@ function usesDi(workspace: Workspace, filePath: string, content: string): boolea
   if (owningPackage(workspace, filePath)?.name === DI_PACKAGE) {
     return true;
   }
-  return filePath.endsWith(".md") ? DI_MENTION.test(content) : DI_SPECIFIER.test(content);
+  return isMarkdownFile(filePath) ? DI_MENTION.test(content) : DI_SPECIFIER.test(content);
 }
 
 function isReached(relativePath: string): boolean {
