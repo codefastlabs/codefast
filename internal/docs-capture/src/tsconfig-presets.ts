@@ -8,6 +8,8 @@ import type { CaptureTarget } from "#capture";
 
 /**
  * One compiler option a preset file sets, with its value as the JSON holds it.
+ *
+ * @since 0.0.1
  */
 export interface PresetOption {
   readonly name: string;
@@ -16,6 +18,8 @@ export interface PresetOption {
 
 /**
  * One compiler option a project gets from a preset, with the file that decides it.
+ *
+ * @since 0.0.1
  */
 export interface ResolvedPresetOption extends PresetOption {
   /** The preset file the value comes from, such as `base.json`. */
@@ -24,6 +28,8 @@ export interface ResolvedPresetOption extends PresetOption {
 
 /**
  * One preset of a typescript-config package, read from its JSON.
+ *
+ * @since 0.0.1
  */
 export interface Preset {
   /** The file's name without its extension, such as `library`. */
@@ -46,6 +52,8 @@ export interface Preset {
 
 /**
  * The preset reference a typescript-config site renders, as `docs-capture` writes it beside the site's pages.
+ *
+ * @since 0.0.1
  */
 export interface PresetReference {
   /** The manifest that exports the presets, from the repository root. */
@@ -62,6 +70,8 @@ interface PresetJson {
 
 /**
  * Options for {@link tsconfigPresets} and {@link tsconfigDiagnostics}.
+ *
+ * @since 0.0.1
  */
 export interface TsconfigPresetsOptions {
   /** The typescript-config package, from the repository root, such as `packages/typescript-config`. */
@@ -102,6 +112,8 @@ function resolveOptions(
  * Reads every preset a typescript-config package exports.
  *
  * @throws When a preset has no `display`, or extends a file the package does not export.
+ *
+ * @since 0.0.1
  */
 export function readPresets(repoRoot: string, packageDir: string): PresetReference {
   const { exports } = readJson<{ readonly exports: Readonly<Record<string, string>> }>(
@@ -150,6 +162,8 @@ export function readPresets(repoRoot: string, packageDir: string): PresetReferen
 
 /**
  * A capture target that writes `docs/presets.json` from the preset JSON itself.
+ *
+ * @since 0.0.1
  */
 export function tsconfigPresets(options: TsconfigPresetsOptions): CaptureTarget {
   const file = path.posix.join(options.packageDir, "docs", "presets.json");
@@ -164,6 +178,8 @@ export function tsconfigPresets(options: TsconfigPresetsOptions): CaptureTarget 
 
 /**
  * One line of the sample the diagnostics are captured from.
+ *
+ * @since 0.0.1
  */
 export interface SampleLine {
   /** The line, as the site shows it. */
@@ -175,6 +191,8 @@ export interface SampleLine {
 /**
  * The sample the diagnostics are captured from: each line is compiled on its own, so a diagnostic belongs to it even
  * when `tsc` reports no position.
+ *
+ * @since 0.0.1
  */
 export interface DiagnosticsSample {
   /** The file name the site shows over the lines. */
@@ -184,6 +202,8 @@ export interface DiagnosticsSample {
 
 /**
  * One diagnostic `tsc` reported.
+ *
+ * @since 0.0.1
  */
 export interface TscDiagnostic {
   /** The code, such as `TS2584`. */
@@ -193,6 +213,8 @@ export interface TscDiagnostic {
 
 /**
  * What `tsc` reports for the sample under one preset.
+ *
+ * @since 0.0.1
  */
 export interface DiagnosticsRun {
   /** The preset's name, such as `library`. */
@@ -205,6 +227,8 @@ export interface DiagnosticsRun {
 
 /**
  * The captured diagnostics, as committed: the sample's lines and a run for each preset, with and without Node's types.
+ *
+ * @since 0.0.1
  */
 export interface CapturedDiagnostics {
   readonly file: string;
@@ -216,11 +240,15 @@ export interface CapturedDiagnostics {
 
 /**
  * The file in a typescript-config capture folder that lists the sample.
+ *
+ * @since 0.0.1
  */
 export const DIAGNOSTICS_SAMPLE_FILE = "sample.json";
 
 /**
  * Reads the diagnostics out of what `tsc --pretty false` printed.
+ *
+ * @since 0.0.1
  */
 export function parseDiagnostics(output: string): ReadonlyArray<TscDiagnostic> {
   return output.split("\n").flatMap((line) => {
@@ -291,6 +319,8 @@ async function mapInPool<Item, Result>(
  * @remarks
  * The sample may use React and Node, whose types come from this package's own dependencies. The build overlays are left
  * out: they are no preset to develop with.
+ *
+ * @since 0.0.1
  */
 export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTarget {
   const capturesDir = path.posix.join(options.packageDir, "docs", "captures");

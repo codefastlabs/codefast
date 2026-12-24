@@ -1,7 +1,11 @@
 /** Generated graphs that scale one dimension: a chain's depth, a tree's breadth, a registry's size. */
 import type { Graph, Lifetime, Node } from "#graph";
 
-/** `length` transient services, each depending on the next; `Chain0` is the head. */
+/**
+ * `length` transient services, each depending on the next; `Chain0` is the head.
+ *
+ * @since 0.11.4
+ */
 export function chain(length: number): Graph {
   const nodes: Array<Node> = [];
   for (let index = length - 1; index >= 0; index -= 1) {
@@ -14,7 +18,11 @@ export function chain(length: number): Graph {
   return nodes;
 }
 
-/** A transient tree with `depth` levels below its root, every inner node with `breadth` children; `Tree` is the root. */
+/**
+ * A transient tree with `depth` levels below its root, every inner node with `breadth` children; `Tree` is the root.
+ *
+ * @since 0.11.4
+ */
 export function tree(depth: number, breadth: number): Graph {
   const nodes: Array<Node> = [];
   const add = (id: string, level: number): void => {
@@ -28,12 +36,20 @@ export function tree(depth: number, breadth: number): Graph {
   return nodes;
 }
 
-/** `count` independent services with `lifetime`, named `Service0` up. */
+/**
+ * `count` independent services with `lifetime`, named `Service0` up.
+ *
+ * @since 0.11.4
+ */
 export function registry(count: number, lifetime: Lifetime): Graph {
   return Array.from({ length: count }, (_, index) => ({ id: `Service${String(index)}`, lifetime, deps: [] }));
 }
 
-/** `count` members with `lifetime` of the collection on `token`, each depending on one shared singleton logger. */
+/**
+ * `count` members with `lifetime` of the collection on `token`, each depending on one shared singleton logger.
+ *
+ * @since 0.11.4
+ */
 export function collection(count: number, token: string, lifetime: Lifetime): Graph {
   return [
     { id: "Logger", lifetime: "singleton", deps: [] },

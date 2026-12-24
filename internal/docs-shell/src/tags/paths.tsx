@@ -8,6 +8,8 @@ import type { SectionParts } from "#tags/section";
 
 /**
  * Props for {@link Paths}.
+ *
+ * @since 0.0.1
  */
 export interface PathsProps extends TagProps<"Paths"> {
   readonly children?: ReactNode;
@@ -24,6 +26,8 @@ function PathsIntro({ intro }: PathsProps): ReactNode {
 /**
  * Ways into a site's pages, side by side: one column per `Path`, as many 260px-wide columns as fit. Its `intro` joins
  * the section's header, where a page names the counts it leads into as facts.
+ *
+ * @since 0.0.1
  */
 export const Paths: ((props: PathsProps) => JSX.Element) & SectionParts<PathsProps> = Object.assign(PathsBody, {
   intro: PathsIntro,
@@ -31,6 +35,8 @@ export const Paths: ((props: PathsProps) => JSX.Element) & SectionParts<PathsPro
 
 /**
  * Props for {@link Path}.
+ *
+ * @since 0.0.1
  */
 export interface PathProps extends TagProps<"Path"> {
   readonly children?: ReactNode;
@@ -38,6 +44,8 @@ export interface PathProps extends TagProps<"Path"> {
 
 /**
  * One way in: who it is for, then the pages to read in order.
+ *
+ * @since 0.0.1
  */
 export function Path({ children, description, title }: PathProps): JSX.Element {
   return (
@@ -51,12 +59,16 @@ export function Path({ children, description, title }: PathProps): JSX.Element {
 
 /**
  * Props for {@link PathPage}.
+ *
+ * @since 0.0.1
  */
 export type PathPageProps = TagProps<"PathPage">;
 
 /**
  * One step of a `Path`: its label, or else the page's title from its front matter, after its example number when it is
  * an example.
+ *
+ * @since 0.0.1
  */
 export function PathPage({ href, label }: PathPageProps): JSX.Element {
   const page = manifest.pages.find((candidate) => candidate.url === href);

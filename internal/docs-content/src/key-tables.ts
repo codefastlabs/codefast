@@ -8,6 +8,8 @@ import { visit } from "unist-util-visit";
  *
  * @remarks
  * A page writes each key as a code span, which is also how its Markdown twin prints it.
+ *
+ * @since 0.0.1
  */
 export function remarkKeyTables() {
   return (tree: Root): void => {

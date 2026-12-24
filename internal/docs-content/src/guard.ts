@@ -12,6 +12,8 @@ import type { TagName } from "#vocabulary";
 
 /**
  * Options for {@link remarkDocsGuard}.
+ *
+ * @since 0.0.1
  */
 export interface DocsGuardOptions {
   /** The demo names a page may reference: the basenames of the files in `docs/demos/`. */
@@ -30,6 +32,8 @@ type JsxElement = Extract<RootContent, { type: "mdxJsxFlowElement" | "mdxJsxText
  * @remarks
  * Runs after `remark-mdx` and before any plugin that adds nodes, so it sees only what the author wrote. Every failure
  * carries the file, line and column.
+ *
+ * @since 0.0.1
  */
 export function remarkDocsGuard(options: DocsGuardOptions) {
   return (tree: Root, file: VFile): void => {

@@ -3,6 +3,8 @@ import type { SearchRecord } from "#manifest";
 
 /**
  * Builds the search metadata for a site's pages, in nav order.
+ *
+ * @since 0.0.1
  */
 export function buildSearchRecords(pages: ReadonlyArray<DocPage>): Array<SearchRecord> {
   return pages.map((page) => ({

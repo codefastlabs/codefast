@@ -1,5 +1,36 @@
 # @codefast/cli
 
+## 0.18.0
+
+### Minor Changes
+
+- [#1418](https://github.com/codefastlabs/codefast/pull/1418) `describeCommands()` returns every command as plain data — its name, group, description, target, flags and options, and
+  its config key — from the list the CLI registers. `runCli` takes `files`, `cwd` and `clock`, so a run can read in-memory
+  files and report a fixed elapsed time. A value option's usage names its value: `audit:docs --base <ref>`.
+
+### Patch Changes
+
+- [#1392](https://github.com/codefastlabs/codefast/pull/1392) `codefast --help` and the npm description now say the CLI serves a pnpm workspace or a single TypeScript package, not
+  only the Codefast monorepo.
+
+- [#1326](https://github.com/codefastlabs/codefast/pull/1326) `audit:docs` now reads Markdown under `benchmarks/*/baselines/`; keep generated benchmark notes out of it by moving them
+  under a `bench-results/` or `fixtures/` folder.
+
+- [#1343](https://github.com/codefastlabs/codefast/pull/1343) `audit:docs` reads a benchmark's `RESULTS.md` like any other doc, and explains a performance figure it flags by pointing
+  at the benchmark that measures it instead of at a committed results page.
+
+- [#1315](https://github.com/codefastlabs/codefast/pull/1315) `audit:engines` reads a private package's `engines.node` of `N.x` as the line it is deployed on rather than a floor: it
+  is held to the major `.node-version` names and is not listed among the floors CI plans legs for.
+
+- [#1456](https://github.com/codefastlabs/codefast/pull/1456) `audit:tailwind-rtl` accepts `space-x-*` and `divide-x-*` without an `rtl:` reverse companion, which under Tailwind 4
+  puts the spacing on the wrong side.
+
+- [#1305](https://github.com/codefastlabs/codefast/pull/1305) Audits no longer descend into nested checkouts, such as git worktrees under the repository, whose files belong to
+  another working tree.
+
+- [#1308](https://github.com/codefastlabs/codefast/pull/1308) Audits and `since:stamp` no longer follow symlinks, so skills pnpm links from `node_modules` into `.claude/skills/` are
+  not judged as repository files.
+
 ## 0.17.0
 
 ### Minor Changes

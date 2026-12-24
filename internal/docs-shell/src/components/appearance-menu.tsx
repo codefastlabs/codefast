@@ -16,6 +16,8 @@ import type { JSX } from "react";
 
 /**
  * The label and icon of each appearance, in the order and with the names `@codefast/theme` uses.
+ *
+ * @since 0.0.1
  */
 export const APPEARANCE_OPTIONS: Readonly<Record<Appearance, { icon: typeof SunIcon; label: string }>> = {
   automatic: { icon: MonitorIcon, label: "Automatic" },
@@ -31,6 +33,8 @@ const ICON_VISIBILITY: Readonly<Record<Appearance, string>> = {
 
 /**
  * The org bar's appearance menu: one icon per preference, so Automatic never reads as Light or Dark.
+ *
+ * @since 0.0.1
  */
 export function AppearanceMenu(): JSX.Element {
   const { appearance, isPending, setAppearance } = useAppearance();

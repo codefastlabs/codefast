@@ -9,11 +9,15 @@ import type { SectionParts } from "#tags/section";
 
 /**
  * Where the release list sits, for the link the `LatestRelease` badge opens.
+ *
+ * @since 0.0.1
  */
 export const RELEASES_ID = "releases";
 
 /**
  * The hero's badge: the day of the newest release, linking to the release list.
+ *
+ * @since 0.0.1
  */
 export function LatestRelease(): JSX.Element | null {
   const latest = latestRelease(allPackageFacts());
@@ -86,4 +90,7 @@ function ReleaseListBody(): JSX.Element {
   );
 }
 
+/**
+ * @since 0.0.1
+ */
 export const ReleaseList: (() => JSX.Element) & SectionParts = Object.assign(ReleaseListBody, { intro: ReleaseIntro });

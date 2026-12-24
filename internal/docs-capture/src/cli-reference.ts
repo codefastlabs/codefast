@@ -11,6 +11,8 @@ import type { CapturedFile, CaptureTarget } from "#capture";
 
 /**
  * The command reference a cli site renders, as `docs-capture` writes it beside the site's pages.
+ *
+ * @since 0.0.1
  */
 export interface CommandReference {
   /** The file the CLI registers its commands in, from the repository root. */
@@ -20,6 +22,8 @@ export interface CommandReference {
 
 /**
  * The sample project the cli captures run over, and the command lines they run.
+ *
+ * @since 0.0.1
  */
 export interface CaptureRuns {
   /** The project's root, an absolute path the reports name; it exists only in memory. */
@@ -32,6 +36,8 @@ export interface CaptureRuns {
 
 /**
  * One captured run, as committed: the command line, its exit code and everything it printed, in order.
+ *
+ * @since 0.0.1
  */
 export interface CommandCapture {
   readonly args: ReadonlyArray<string>;
@@ -41,11 +47,15 @@ export interface CommandCapture {
 
 /**
  * The file in a cli capture folder that lists the sample project and the runs.
+ *
+ * @since 0.0.1
  */
 export const CAPTURE_RUNS_FILE = "runs.json";
 
 /**
  * The file name a run's capture is written to: its arguments, lower-cased, with every other character run a hyphen.
+ *
+ * @since 0.0.1
  */
 export function captureFileName(args: ReadonlyArray<string>): string {
   return `${args
@@ -58,6 +68,8 @@ export function captureFileName(args: ReadonlyArray<string>): string {
 /**
  * The source file a command's spec lives in, from the package root, by the CLI's layout: `audit:<name>` in
  * `src/audit/<name>/`, any other `<area>:<verb>` or bare `<area>` in `src/<area>/`.
+ *
+ * @since 0.0.1
  */
 export function commandSourcePath(name: string): string {
   const [area = name, verb] = name.split(":");
@@ -74,6 +86,8 @@ function json(value: unknown): string {
 
 /**
  * Options for {@link cliCommands} and {@link cliCaptures}.
+ *
+ * @since 0.0.1
  */
 export interface CliReferenceOptions {
   /** The cli package, from the repository root, such as `packages/cli`. */
@@ -85,6 +99,8 @@ export interface CliReferenceOptions {
  * its spec.
  *
  * @throws When a command's spec is not where {@link commandSourcePath} says.
+ *
+ * @since 0.0.1
  */
 export function cliCommands(options: CliReferenceOptions): CaptureTarget {
   const file = path.posix.join(options.packageDir, "docs", "commands.json");
@@ -156,6 +172,8 @@ async function runCaptures(runs: CaptureRuns): Promise<ReadonlyArray<CommandCapt
  * @remarks
  * The project lives only in memory, so the reports name its fixed root and every write is thrown away; with the clock
  * fixed, two runs print the same bytes.
+ *
+ * @since 0.0.1
  */
 export function cliCaptures(options: CliReferenceOptions): CaptureTarget {
   const capturesDir = path.posix.join(options.packageDir, "docs", "captures");

@@ -13,6 +13,8 @@ import type { SectionParts } from "#tags/section";
 
 /**
  * Props for {@link ApiCategories}.
+ *
+ * @since 0.0.1
  */
 export type ApiCategoriesProps = TagProps<"ApiCategories">;
 
@@ -26,6 +28,8 @@ const NAMED_PAGES = 4;
  * the category's pages.
  *
  * @throws Error naming a category the outline lacks, or a page its category does not hold.
+ *
+ * @since 0.0.1
  */
 export function pickExamples(
   list: string,
@@ -155,6 +159,8 @@ function AllComponentsLink(): JSX.Element | null {
 
 /**
  * The component categories as cards, with a link to every component in the section's header.
+ *
+ * @since 0.0.1
  */
 export const ApiCategories: ((props: ApiCategoriesProps) => JSX.Element | null) & SectionParts = Object.assign(
   ApiCategoriesBody,

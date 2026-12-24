@@ -6,6 +6,8 @@ import { Children } from "react";
 
 /**
  * Props for {@link Chain}.
+ *
+ * @since 0.0.1
  */
 export interface ChainProps extends TagProps<"Chain"> {
   readonly children?: ReactNode;
@@ -17,6 +19,8 @@ const MOST_IN_A_ROW = 3;
 /**
  * What needs what, in order: cards joined by arrows, side by side from 768px and upright below it, over a caption that
  * says what the arrows mean.
+ *
+ * @since 0.0.1
  */
 export function Chain({ caption, children }: ChainProps): JSX.Element {
   const isUpright = Children.toArray(children).length > MOST_IN_A_ROW;
@@ -36,6 +40,8 @@ export function Chain({ caption, children }: ChainProps): JSX.Element {
 
 /**
  * Props for {@link ChainLink}.
+ *
+ * @since 0.0.1
  */
 export type ChainLinkProps = TagProps<"ChainLink">;
 
@@ -54,6 +60,8 @@ const TONE_ICON = { fault: CircleAlertIcon, picked: CircleCheckIcon } as const;
 /**
  * One card of a {@link Chain}, with the arrow that points at it. A `tone` colors the card and its arrow, puts an icon
  * before the note, and names itself to a screen reader.
+ *
+ * @since 0.0.1
  */
 export function ChainLink({ name, note, tone }: ChainLinkProps): JSX.Element {
   const Icon = tone === undefined ? undefined : TONE_ICON[tone];

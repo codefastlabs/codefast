@@ -9,11 +9,15 @@ import { sinceStampCommand } from "#since/command";
 
 /**
  * What a command does to the project: `write` commands change files, `audit` commands report findings.
+ *
+ * @since 0.18.0
  */
 export type CommandGroup = "audit" | "write";
 
 /**
  * One flag or value option of a command, as its usage spells it.
+ *
+ * @since 0.18.0
  */
 export interface CommandOptionDescription {
   /** The spelling on the command line, such as `-v, --verbose` or `--base <ref>`. */
@@ -25,6 +29,8 @@ export interface CommandOptionDescription {
 
 /**
  * A command as plain data: everything its usage and help say, its group, and the config section it reads.
+ *
+ * @since 0.18.0
  */
 export interface CommandDescription {
   readonly name: string;
@@ -78,6 +84,8 @@ const COMMANDS: ReadonlyArray<RegisteredCommand> = [
  * Describes every `codefast` command as plain data, in the order the CLI registers them.
  *
  * @remarks The program `runCli` runs is built from the same list, so the description cannot drift from the CLI.
+ *
+ * @since 0.18.0
  */
 export function describeCommands(): ReadonlyArray<CommandDescription> {
   return COMMANDS.map((command) => command.description);
@@ -85,6 +93,8 @@ export function describeCommands(): ReadonlyArray<CommandDescription> {
 
 /**
  * Creates the Commander command of every `codefast` command, each running in `runtime`.
+ *
+ * @since 0.18.0
  */
 export function createCommands(runtime: CommandRuntime): Array<Command> {
   return COMMANDS.map((command) => command.create(runtime));

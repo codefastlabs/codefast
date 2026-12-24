@@ -9,6 +9,8 @@ import type { RelatedPage } from "#vocabulary";
 
 /**
  * The component pages a `Related` tag's list links, in order; a component's first demo is `<slug>-demo`.
+ *
+ * @since 0.0.1
  */
 export function relatedPages(element: MdxJsxFlowElement): Array<RelatedPage> {
   const pages: Array<RelatedPage> = [];
@@ -26,6 +28,8 @@ export function relatedPages(element: MdxJsxFlowElement): Array<RelatedPage> {
  *
  * @remarks
  * Fails on a tag whose list links no page, or a page whose first demo is missing.
+ *
+ * @since 0.0.1
  */
 export function remarkRelated({ demoNames }: { readonly demoNames: ReadonlySet<string> }) {
   return (tree: Root, file: VFile): void => {

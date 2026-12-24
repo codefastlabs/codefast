@@ -10,6 +10,8 @@ import { useSite } from "#site-context";
 /**
  * What a filter shows when no row matches: the query, what to try next, and the two ways out. Its content is phrasing
  * only, as `output` allows, so lines are spans laid out by the flex column.
+ *
+ * @since 0.0.1
  */
 export function NoMatches({
   explain,

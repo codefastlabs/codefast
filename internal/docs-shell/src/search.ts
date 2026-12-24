@@ -11,6 +11,8 @@ function siteLabel(id: SiteId): string {
 
 /**
  * One full-text match, from this site's index or another site's merged into it.
+ *
+ * @since 0.0.1
  */
 export interface SearchHit {
   readonly excerpt: string;
@@ -24,6 +26,8 @@ export interface SearchHit {
 
 /**
  * What Pagefind returns for one result once its data has loaded.
+ *
+ * @since 0.0.1
  */
 export interface PagefindResultData {
   readonly excerpt: string;
@@ -33,6 +37,8 @@ export interface PagefindResultData {
 
 /**
  * The part of a Pagefind bundle that merging touches.
+ *
+ * @since 0.0.1
  */
 export interface MergeableIndex {
   readonly mergeIndex: (url: string, options?: { baseUrl?: string }) => Promise<void>;
@@ -46,6 +52,8 @@ interface Pagefind extends MergeableIndex {
 
 /**
  * The URL path every site serves its Pagefind bundle from; the hub reads the others' from their origins.
+ *
+ * @since 0.0.1
  */
 export const PAGEFIND_PATH = "/pagefind/";
 
@@ -53,6 +61,8 @@ let pagefind: Promise<Pagefind> | undefined;
 
 /**
  * Whether the site at `origin` answers for its Pagefind entry file.
+ *
+ * @since 0.0.1
  */
 export async function hasIndex(origin: string): Promise<boolean> {
   try {
@@ -70,6 +80,8 @@ export async function hasIndex(origin: string): Promise<boolean> {
  * @remarks
  * Pagefind loads a merged index lazily, at the first search, and one that fails rejects every search after; probing
  * first is what keeps a site that is down from breaking search on the others.
+ *
+ * @since 0.0.1
  */
 export async function mergeLiveIndexes(
   index: MergeableIndex,
@@ -91,6 +103,8 @@ const INDEX_HTML_SUFFIX = "/index.html";
 
 /**
  * A page URL as the manifest writes it: Pagefind indexes `…/index.html`, so its URLs end in `/` (or `index.html`).
+ *
+ * @since 0.0.1
  */
 export function normalizePageUrl(url: string): string {
   let end = url.length;
@@ -108,6 +122,8 @@ export function normalizePageUrl(url: string): string {
 
 /**
  * Turns loaded Pagefind results into hits: normalized URLs, each page once, labelled with the site it belongs to.
+ *
+ * @since 0.0.1
  */
 export function toSearchHits(entries: ReadonlyArray<PagefindResultData>, currentSite: SiteId): Array<SearchHit> {
   const seen = new Set<string>();
@@ -137,6 +153,8 @@ export function toSearchHits(entries: ReadonlyArray<PagefindResultData>, current
  * @remarks
  * Each bundle is static and served with `Access-Control-Allow-Origin: *`, so merging needs no server. A site whose
  * index does not answer is left out, so one missing index never breaks search on the others.
+ *
+ * @since 0.0.1
  */
 export function loadSearch(currentSite: SiteId): Promise<Pagefind> {
   pagefind ??= (async () => {
@@ -158,6 +176,8 @@ export function loadSearch(currentSite: SiteId): Promise<Pagefind> {
 
 /**
  * Searches every loaded index; resolves `undefined` when a newer query superseded this one.
+ *
+ * @since 0.0.1
  */
 export async function searchSites(currentSite: SiteId, query: string): Promise<Array<SearchHit> | undefined> {
   const index = await loadSearch(currentSite);

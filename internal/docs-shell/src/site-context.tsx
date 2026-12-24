@@ -6,6 +6,8 @@ import type { SiteConfig } from "#site-config";
 
 /**
  * What every shell part reads about the site it renders in.
+ *
+ * @since 0.0.1
  */
 export interface SiteContextValue {
   readonly config: SiteConfig;
@@ -16,6 +18,8 @@ const SiteContext = createContext<SiteContextValue | undefined>(undefined);
 
 /**
  * Props for {@link SiteProvider}.
+ *
+ * @since 0.0.1
  */
 export interface SiteProviderProps extends SiteContextValue {
   readonly children: ReactNode;
@@ -27,6 +31,8 @@ export interface SiteProviderProps extends SiteContextValue {
  * @remarks
  * The document renders again on every navigation. A new value then would make React update every `<Hydrate>` that is
  * still waiting, whether it reads the context or not, and drop its server HTML.
+ *
+ * @since 0.0.1
  */
 export function SiteProvider({ children, config, consent }: SiteProviderProps): JSX.Element {
   const value = useMemo(() => ({ config, consent }), [config, consent]);
@@ -36,6 +42,8 @@ export function SiteProvider({ children, config, consent }: SiteProviderProps): 
 
 /**
  * Reads the site the shell renders in.
+ *
+ * @since 0.0.1
  */
 export function useSite(): SiteContextValue {
   const value = use(SiteContext);

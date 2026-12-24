@@ -23,6 +23,8 @@ export interface CompoundCondition {
  *
  * @remarks Every spelling a variant group reads alike has one key, and an absent value reads as `"false"`. A value
  * no group key spells, an object or a `bigint`, is its own key, so it equals only itself.
+ *
+ * @since 0.13.0
  */
 export const toConditionKey = (value: unknown): unknown => {
   if (typeof value === "string") {

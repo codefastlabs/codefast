@@ -42,6 +42,8 @@ function ItemText({ description, name }: { readonly description: ReactNode; read
 /**
  * The org bar's "Packages" menu: the hub, every package site with its `package.json` description (the current one
  * checked), and Dấu.
+ *
+ * @since 0.0.1
  */
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();

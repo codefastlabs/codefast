@@ -14,11 +14,15 @@ import {
  * @remarks
  * `@codefast/tracking` decides them by country code in a server-only module, so this restates that list, and a unit
  * test holds it, the page's Markdown and the code equal.
+ *
+ * @since 0.0.1
  */
 export const OPT_IN_REGIONS = "the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam";
 
 /**
  * One thing the sites keep in a visitor's browser, as the privacy page lists it.
+ *
+ * @since 0.0.1
  */
 export interface StoredItem {
   readonly lasts: string;
@@ -37,6 +41,8 @@ function appearanceCookieName(): string {
 
 /**
  * Every cookie and storage key the codefastlabs.com sites set, named by the code that sets it.
+ *
+ * @since 0.0.1
  */
 export const STORED_ITEMS: ReadonlyArray<StoredItem> = [
   {

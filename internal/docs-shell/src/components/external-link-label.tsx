@@ -4,6 +4,8 @@ import type { JSX } from "react";
 /**
  * The arrow and screen-reader note every link to another site carries; a word joiner, on one line with the arrow, keeps
  * it beside the link's last word.
+ *
+ * @since 0.0.1
  */
 export function ExternalLinkLabel(): JSX.Element {
   return (

@@ -35,7 +35,11 @@ function twice(id: string): ReadonlyArray<string> {
   return [id, id];
 }
 
-/** Each row's workload, by id; the child entries build from this. */
+/**
+ * Each row's workload, by id; the child entries build from this.
+ *
+ * @since 0.11.4
+ */
 export const ROWS: ReadonlyArray<Row> = [
   {
     id: "constant",
@@ -328,6 +332,8 @@ function freshEveryCall(fresh: ReadonlySet<string>): (output: ReadonlyArray<Inst
 /**
  * The suite's scenarios; each checks one call's output against what its graph says it must be, and a row with nodes
  * every call must build afresh checks two calls, so an instance carried from one call to the next fails it.
+ *
+ * @since 0.11.4
  */
 export const scenarios = defineScenarios(
   ROWS.map(({ id, group, description, workload, batch }) => {

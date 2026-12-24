@@ -16,6 +16,8 @@ import { useSiteConsent } from "#use-site-consent";
 
 /**
  * What the banner asks, before its link to the privacy policy.
+ *
+ * @since 0.0.1
  */
 export const CONSENT_QUESTION =
   "We count page views with Google Analytics and Vercel Web Analytics. Whether counting waits for your choice depends on your region. Your choice applies to every codefastlabs.com site.";
@@ -39,6 +41,8 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "hit-area min-w-
  * decision is shared by every codefastlabs.com site, so asking once is worth more than staying quiet in opt-out regions.
  * Privacy choices in the footer or menu reopen it, focused, with Close and Escape keeping the current choice. After a
  * choice, a status line in the same place says what was saved and where to change it, then clears.
+ *
+ * @since 0.0.1
  */
 export function ConsentBanner(): JSX.Element | null {
   const { consent, isResolved } = useSiteConsent();

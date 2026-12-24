@@ -34,6 +34,8 @@ function throwInsteadOfExiting(command: Command): void {
 
 /**
  * Options for {@link runCli}: what a run reads and the clock it is timed by, so a capture can repeat byte for byte.
+ *
+ * @since 0.18.0
  */
 export interface RunCliOptions {
   /** A monotonic clock in milliseconds that times the run; a constant one fixes every reported elapsed time. */

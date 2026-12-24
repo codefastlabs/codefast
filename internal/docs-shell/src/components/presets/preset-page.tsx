@@ -243,6 +243,8 @@ function PresetBody({
  *
  * @remarks
  * The page has no Markdown twin, so it carries no "Copy page" actions.
+ *
+ * @since 0.0.1
  */
 export function PresetPage({ name }: { readonly name: string }): JSX.Element | null {
   const { config } = useSite();

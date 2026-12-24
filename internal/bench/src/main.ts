@@ -110,6 +110,8 @@ async function execute(suite: SuiteConfig, invocation: Invocation): Promise<Outc
  * ```ts
  * await runSuiteMain(suite); // in the suite's bench entry
  * ```
+ *
+ * @since 0.0.0
  */
 export async function runSuiteMain(
   suite: SuiteConfig,

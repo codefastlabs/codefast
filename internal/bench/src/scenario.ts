@@ -4,6 +4,8 @@
  * One row of a suite, declared once and shared by every library.
  *
  * @typeParam Output - What one call of the timed function returns, as `check` reads it.
+ *
+ * @since 0.0.0
  */
 export interface Scenario<Output = unknown> {
   readonly id: string;
@@ -28,16 +30,32 @@ export interface Scenario<Output = unknown> {
   readonly checkCalls?: number | undefined;
 }
 
-/** The function a builder returns: one call is one operation. */
+/**
+ * The function a builder returns: one call is one operation.
+ *
+ * @since 0.0.0
+ */
 export type Timed<Output = unknown> = () => Output;
 
-/** Prepares a scenario for one library outside the timed loop and returns the function to time. */
+/**
+ * Prepares a scenario for one library outside the timed loop and returns the function to time.
+ *
+ * @since 0.0.0
+ */
 export type Builder<Output = unknown> = () => Timed<Output>;
 
-/** What one call of a scenario's timed function returns, read from its `check`. */
+/**
+ * What one call of a scenario's timed function returns, read from its `check`.
+ *
+ * @since 0.0.0
+ */
 export type OutputOf<S> = S extends Scenario<infer Output> ? Output : never;
 
-/** A library's implementations, by scenario id; a missing id reads `—` in every report. */
+/**
+ * A library's implementations, by scenario id; a missing id reads `—` in every report.
+ *
+ * @since 0.0.0
+ */
 export type Implementations<Scenarios extends ReadonlyArray<Scenario<never>>> = {
   readonly [S in Scenarios[number] as S["id"]]?: Builder<OutputOf<S>>;
 };
@@ -46,6 +64,8 @@ export type Implementations<Scenarios extends ReadonlyArray<Scenario<never>>> = 
  * Declares a suite's scenarios, keeping each id literal so `Implementations` can key on it.
  *
  * @throws Error when two scenarios share an id or a batch factor is not a positive integer.
+ *
+ * @since 0.0.0
  */
 export function defineScenarios<const Scenarios extends ReadonlyArray<Scenario<never>>>(
   scenarios: Scenarios,

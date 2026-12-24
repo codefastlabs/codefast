@@ -12,6 +12,8 @@ import type { ShownRegion } from "#vocabulary";
 
 /**
  * Options for {@link remarkDemoSources}.
+ *
+ * @since 0.0.1
  */
 export interface DemoSourcesOptions {
   /** Absolute path of the folder that holds the demos, one file each: {@link demoFile}. */
@@ -26,6 +28,8 @@ export interface DemoSourcesOptions {
  * Reads a demo's source from its file, without its region markers; with `region`, that region alone.
  *
  * @throws Error when the file marks no such region.
+ *
+ * @since 0.0.1
  */
 export function readDemoSource(demosDir: string, name: string, region?: string): string {
   const file = demoFile(demosDir, name);
@@ -44,6 +48,8 @@ type DemoLang = (typeof DATA_LANGS)[number] | "tsx";
 /**
  * The language a demo file is fenced and highlighted as: `jsonc` for a config, `css` for a stylesheet, `tsx` for any
  * other.
+ *
+ * @since 0.0.1
  */
 export function demoLang(file: string): DemoLang {
   return DATA_LANGS.find((lang) => file.endsWith(`.${lang}`)) ?? "tsx";
@@ -51,12 +57,16 @@ export function demoLang(file: string): DemoLang {
 
 /**
  * The languages demo sources are highlighted in.
+ *
+ * @since 0.0.1
  */
 export const DEMO_SOURCE_LANGS: ReadonlyArray<DemoLang> = ["tsx", ...DATA_LANGS];
 
 /**
  * Resolves a demo name to its file: the component `<name>.tsx`, or else the module `<name>.ts`, or else the config
  * `<name>.jsonc`, or else the stylesheet `<name>.css`.
+ *
+ * @since 0.0.1
  */
 export function demoFile(demosDir: string, name: string): string {
   const candidates = ["tsx", "ts", ...DATA_LANGS].map((extension) => path.join(demosDir, `${name}.${extension}`));
@@ -73,6 +83,8 @@ export function demoFile(demosDir: string, name: string): string {
  * @remarks
  * Runs after the guard, so the shown code is always a file in the repository, which its own check covers, never text
  * written into the page.
+ *
+ * @since 0.0.1
  */
 export function remarkDemoSources(options: DemoSourcesOptions) {
   return (tree: Root, file: VFile): void => {

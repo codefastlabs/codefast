@@ -16,11 +16,15 @@ import { Specimen } from "#tags/specimen";
 
 /**
  * Props for {@link Action}.
+ *
+ * @since 0.0.1
  */
 export type ActionProps = TagProps<"Action">;
 
 /**
  * A large button link: a page on this site, a fragment of this page, or another site with the external arrow.
+ *
+ * @since 0.0.1
  */
 export function Action({ href, label, variant = "outline" }: ActionProps): JSX.Element {
   const className = "hit-area";
@@ -54,6 +58,8 @@ function isElementOf(child: unknown, types: ReadonlyArray<unknown>): child is Re
  * A home's opening: the page's title and description, the `Action`s under them, and whatever else the page puts there
  * (an install command, a note). A code tag (`Example`, `ComponentPreview`, `ComponentSource`, `Specimen`) moves beside
  * them, which splits the hero in two columns from 928px; a `LatestRelease` sits above the title.
+ *
+ * @since 0.0.1
  */
 export function Hero({ children }: { readonly children?: ReactNode }): JSX.Element {
   const { page } = usePageLayout("Hero");

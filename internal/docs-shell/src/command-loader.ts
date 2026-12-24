@@ -6,6 +6,8 @@ import { COMMANDS_PATH, commandSlug, commandUrl } from "#command-paths";
 
 /**
  * The groups a command sits in, in the order the index and the nav show them, with their titles.
+ *
+ * @since 0.0.1
  */
 export const COMMAND_GROUPS: ReadonlyArray<{ readonly id: CommandEntry["group"]; readonly title: string }> = [
   { id: "write", title: "Write" },
@@ -14,6 +16,8 @@ export const COMMAND_GROUPS: ReadonlyArray<{ readonly id: CommandEntry["group"];
 
 /**
  * The title of a command's group.
+ *
+ * @since 0.0.1
  */
 export function commandGroupTitle(group: CommandEntry["group"]): string {
   return COMMAND_GROUPS.find((candidate) => candidate.id === group)?.title ?? group;
@@ -21,6 +25,8 @@ export function commandGroupTitle(group: CommandEntry["group"]): string {
 
 /**
  * A command with the URL of its page.
+ *
+ * @since 0.0.1
  */
 export interface ListedCommand extends CommandEntry {
   readonly url: string;
@@ -29,6 +35,8 @@ export interface ListedCommand extends CommandEntry {
 /**
  * Every command, group by group in {@link COMMAND_GROUPS} order and in reference order within a group, for the index,
  * the nav and the pager.
+ *
+ * @since 0.0.1
  */
 export function commandList(): ReadonlyArray<ListedCommand> {
   const commands = commandReference?.commands ?? [];
@@ -42,6 +50,8 @@ export function commandList(): ReadonlyArray<ListedCommand> {
 
 /**
  * A command's captured runs: its report and its `--json` document, the first of each the capture list holds.
+ *
+ * @since 0.0.1
  */
 export function commandCaptures(name: string): {
   readonly json?: CommandCapture | undefined;
@@ -57,6 +67,8 @@ export function commandCaptures(name: string): {
 
 /**
  * What a command page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
+ *
+ * @since 0.0.1
  */
 export interface CommandPageData {
   readonly description: string;
@@ -66,6 +78,8 @@ export interface CommandPageData {
 
 /**
  * A command page route's loader body: the command, or the 404.
+ *
+ * @since 0.0.1
  */
 export function loadCommandPage(slug: string): CommandPageData {
   const command = commandReference?.commands.find((candidate) => commandSlug(candidate.name) === slug);
@@ -79,6 +93,8 @@ export function loadCommandPage(slug: string): CommandPageData {
 
 /**
  * The commands index route's loader body: the 404 on a site without a command reference.
+ *
+ * @since 0.0.1
  */
 export function loadCommandsIndex(): { readonly description: string } {
   if (commandReference === null) {
@@ -90,6 +106,8 @@ export function loadCommandsIndex(): { readonly description: string } {
 
 /**
  * Whether `pathname` is the commands index or a command's page.
+ *
+ * @since 0.0.1
  */
 export function isCommandPath(pathname: string): boolean {
   return commandReference !== null && (pathname === COMMANDS_PATH || pathname.startsWith(`${COMMANDS_PATH}/`));

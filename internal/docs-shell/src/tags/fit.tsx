@@ -3,6 +3,8 @@ import { Children, isValidElement } from "react";
 
 /**
  * Props for {@link Fit}.
+ *
+ * @since 0.0.1
  */
 export interface FitProps {
   readonly children?: ReactNode;
@@ -28,6 +30,8 @@ function groupsOf(children: ReactNode): ReadonlyArray<ReadonlyArray<ReactNode>> 
 /**
  * When a package suits a project and when another serves it better: a card per heading, as many 320px-wide columns as
  * fit.
+ *
+ * @since 0.0.1
  */
 export function Fit({ children }: FitProps): JSX.Element {
   return (

@@ -7,6 +7,8 @@ import { apiPaths, galleryPaths } from "#node/site-sources";
 
 /**
  * Options for {@link docsPrerender}.
+ *
+ * @since 0.0.1
  */
 export interface DocsPrerenderOptions {
   /** The site's authored docs folder. */
@@ -19,6 +21,8 @@ export interface DocsPrerenderOptions {
 
 /**
  * The `pages` and `prerender` keys of `tanstackStart()`'s options.
+ *
+ * @since 0.0.1
  */
 export interface DocsPrerenderStartOptions {
   pages: Array<{ path: string }>;
@@ -33,6 +37,8 @@ export interface DocsPrerenderStartOptions {
 
 /**
  * A site's prerender plan: what Start is told to render, and which of those pages it has written so far.
+ *
+ * @since 0.0.1
  */
 export interface DocsPrerender {
   /** Every URL path a visitor can open, for the sitemap: the authored pages, then the API pages. */
@@ -54,6 +60,8 @@ export interface DocsPrerender {
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
  *   the page without any error. {@link DocsPrerender.unrendered} lets the build fail on the list itself instead.
  * - Start's sitemap stays off (no `sitemap` key); the site build writes it from {@link DocsPrerender.paths}.
+ *
+ * @since 0.0.1
  */
 export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
   const { pages } = collectDocs({ docsDir: options.docsDir, facts: options.facts });

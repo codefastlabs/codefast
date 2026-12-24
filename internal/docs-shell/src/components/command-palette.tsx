@@ -40,6 +40,8 @@ type SearchState = SearchResult | { status: "idle" | "loading" };
 
 /**
  * One row of the palette: a title, where it sits, and where it goes.
+ *
+ * @since 0.0.1
  */
 export interface PaletteRow {
   readonly title: string;
@@ -49,6 +51,8 @@ export interface PaletteRow {
 
 /**
  * A titled group of rows.
+ *
+ * @since 0.0.1
  */
 export interface PaletteGroup {
   readonly kind: "package" | "page" | "section";
@@ -63,6 +67,8 @@ export interface PaletteGroup {
  * A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
  * full-text matches grouped by the site they come from. The hub lists the packages first, matched on name and
  * `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
+ *
+ * @since 0.0.1
  */
 export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray<SearchHit>): Array<PaletteGroup> {
   const needle = query.trim().toLowerCase();
@@ -133,6 +139,8 @@ function StateBlock({ children }: { readonly children: ReactNode }): JSX.Element
 /**
  * ⌘K: this site's pages and headings at once, full-text matches from every live site's index as they arrive, and on
  * the hub the packages; a footer row names the keys.
+ *
+ * @since 0.0.1
  */
 export function CommandPalette(): JSX.Element {
   const open = useCommandPaletteOpen();

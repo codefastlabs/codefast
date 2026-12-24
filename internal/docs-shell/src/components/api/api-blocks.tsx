@@ -10,6 +10,8 @@ import { ScrollRegion } from "#components/scroll-region";
 
 /**
  * One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site.
+ *
+ * @since 0.0.1
  */
 export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
   if (inline.kind === "text") {
@@ -60,6 +62,8 @@ function ApiInlines({ inlines }: { readonly inlines: ReadonlyArray<ApiInline> })
 
 /**
  * Comment prose: each paragraph and list, and fenced code from an `@example` as a plain block.
+ *
+ * @since 0.0.1
  */
 export function ApiBlocks({
   blocks,

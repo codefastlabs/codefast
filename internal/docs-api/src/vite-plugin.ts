@@ -11,6 +11,8 @@ import type { ApiReference, Highlight } from "#reference";
 
 /**
  * The module that exports the API overview and a loader per page; `null` on a site without a reference.
+ *
+ * @since 0.0.0
  */
 export const API_INDEX_MODULE_ID = "virtual:docs-api/index";
 
@@ -18,6 +20,8 @@ const PAGE_MODULE_PREFIX = "virtual:docs-api/page/";
 
 /**
  * Options for {@link docsApi}.
+ *
+ * @since 0.0.0
  */
 export interface DocsApiOptions {
   /** Highlights each signature at build time, so no highlighter reaches the browser. */
@@ -36,6 +40,8 @@ export interface DocsApiOptions {
  * @remarks
  * The reference is built once per build and never written to disk. Without options the plugin still serves the
  * modules, with a `null` index, so a site without an API tab compiles the same shell.
+ *
+ * @since 0.0.0
  */
 export function docsApi(options?: DocsApiOptions): Plugin {
   let reference: Promise<ApiReference> | undefined;

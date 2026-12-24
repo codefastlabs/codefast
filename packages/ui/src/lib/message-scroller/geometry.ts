@@ -256,6 +256,8 @@ function getElementScrollTop({
 
 /**
  * Names the edge a `"nearest"` move brings the element to, or `null` when it is in view already.
+ *
+ * @since 0.17.0
  */
 function getNearestScrollAlign({
   element,

@@ -9,6 +9,8 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "pointer-events-
 /**
  * The consent banner as a visitor sees it before choosing, drawn as a picture: the shell's own question, with no
  * landmark, link or button, so the page never holds a second set of privacy choices.
+ *
+ * @since 0.0.1
  */
 export function ConsentFigure(): JSX.Element {
   return (

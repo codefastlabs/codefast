@@ -5,11 +5,15 @@ import type { JSX } from "react";
 
 /**
  * Props for {@link PageLink}.
+ *
+ * @since 0.0.1
  */
 export type PageLinkProps = TagProps<"PageLink">;
 
 /**
  * A link to a page of this site on a line of its own, with an arrow.
+ *
+ * @since 0.0.1
  */
 export function PageLink({ href, label }: PageLinkProps): JSX.Element {
   return (

@@ -5,6 +5,8 @@ import { ScrollRegion } from "#components/scroll-region";
 
 /**
  * Props for {@link Anatomy}.
+ *
+ * @since 0.0.1
  */
 export interface AnatomyProps extends TagProps<"Anatomy"> {
   readonly children?: ReactNode;
@@ -25,6 +27,8 @@ function Note({ children, term }: { readonly children: string; readonly term: st
  *
  * @remarks
  * In an item the first code span names the part; what follows it, such as the props that matter there, is muted.
+ *
+ * @since 0.0.1
  */
 export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element {
   return (

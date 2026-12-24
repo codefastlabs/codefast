@@ -9,6 +9,8 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link DocsFrame}.
+ *
+ * @since 0.0.1
  */
 export interface DocsFrameProps {
   /** The article's body, under the breadcrumb. */
@@ -28,6 +30,8 @@ export interface DocsFrameProps {
 /**
  * The frame of every docs page: the phone bar, the article under its breadcrumb, 720px wide or 780px when `wide`, and the
  * TOC rail.
+ *
+ * @since 0.0.1
  */
 export function DocsFrame({
   children,

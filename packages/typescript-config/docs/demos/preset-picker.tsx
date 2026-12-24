@@ -128,6 +128,8 @@ function NodeSwitch({
 
 /**
  * What `tsc` reports for four lines of code under each preset, with and without Node's types, from the captured runs.
+ *
+ * @since 0.12.1
  */
 export default function PresetPicker({
   CodeBlock,

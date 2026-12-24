@@ -1,5 +1,104 @@
 # @codefast/ui
 
+## 0.17.0
+
+### Minor Changes
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) Form controls take their name from their label.
+
+  - **Breaking:** `CheckboxGroupItem`, `CheckboxCardsItem` and `InputOTP` no longer set a default `aria-label`, which
+    overrode a `Label`; give an unlabelled one an `aria-label`.
+  - A single-thumb `Slider` passes `aria-label`, `aria-labelledby` and `aria-describedby` to its thumb.
+  - `ProgressCircle` accepts `aria-label` and `aria-labelledby`.
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) `EmptyMedia` carries its own name as its `data-slot`.
+
+  - **Breaking:** `data-slot="empty-icon"` → `data-slot="empty-media"`; update any selector on it.
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) `className` on `RadioCardsItem` styles the card, as it does on `CheckboxCardsItem`.
+
+  - **Breaking:** `RadioCardsItem` `className` → `radioClassName` for classes meant for the radio button.
+
+### Patch Changes
+
+- [#1456](https://github.com/codefastlabs/codefast/pull/1456) Fix components that did less than they promise.
+
+  - `Drawer` moves focus inside as it opens, unless `autoFocus={false}`.
+  - `ItemTitle` cuts to one line, `AvatarGroup` overlaps under right to left, and `ChartContainer` and `NavigationMenu`
+    without a viewport fit a phone.
+  - `InputNumber` ignores letters typed with Shift.
+  - `SidebarInset` takes `asChild`.
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) Fix feedback and display components.
+
+  - `ProgressCircle` `showValue` prints the percentage of the `min` to `max` range, or the `formatValue` text, and
+    `animated={false}` stops the ring easing.
+  - A vertical `Carousel` scrolls with the up and down arrow keys, and `opts.axis` is respected.
+  - `Spinner` carries a `data-slot`.
+  - `ChartLegendContent` no longer repeats React keys.
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) Fix form control behaviour.
+
+  - `FormControl` is described only by what is on screen, and `FormMessage` errors are announced.
+  - `ToggleGroup` applies `orientation` to the arrow keys.
+  - `InputOTPSlot` shows the placeholder.
+  - Clearing `InputSearch` focuses the input.
+  - `Calendar` without a `locale` renders the same on server and client; a `Slider` without a value draws one thumb.
+
+- [#1498](https://github.com/codefastlabs/codefast/pull/1498) - `MenubarTrigger` shows the focus outline when the keyboard reaches it.
+  - `Carousel` changes slides without the animation under `prefers-reduced-motion: reduce`. An entry for the same query in
+    `opts.breakpoints` wins.
+
+- [#1501](https://github.com/codefastlabs/codefast/pull/1501) `MessageScroller` lands where it is asked to, also among messages it has not drawn yet.
+
+  - A list with long messages opens at the newest one without `autoScroll`, and at the right turn with `last-anchor`.
+  - `scrollToEnd`, `scrollToMessage` and `MessageScrollerButton` reach their target in one go.
+  - With `autoScroll`, the button's smooth scroll is no longer cut short.
+
+- [#1426](https://github.com/codefastlabs/codefast/pull/1426) Fix navigation, overlay and layout components.
+
+  - `Sheet` and `Drawer` slide from the edge they sit on under right to left.
+  - `ScrollArea` applies `size`, and an active `NavigationMenuLink` its style.
+  - `ContextMenu` animates out and portals its submenus.
+  - `Sidebar` props reach the phone sheet, and `className` only the container.
+  - `DirectionProvider` accepts `direction` alone.
+
+- [#1497](https://github.com/codefastlabs/codefast/pull/1497) Mirror two more parts under right to left.
+
+  - `Calendar` takes the direction of its arrow keys from `DirectionProvider`; `dir` on the calendar still wins.
+  - `Progress` fills from the right under `dir="rtl"`.
+
+- [#1500](https://github.com/codefastlabs/codefast/pull/1500) More motion stops under `prefers-reduced-motion: reduce`.
+
+  - Every smooth scroll of the message scroller jumps, from its button or a command.
+  - `useAnimatedValue`, and with it the number in `ProgressCircle`, goes straight to its target.
+  - `scroll-behavior: smooth` is off for the whole page.
+
+- [#1391](https://github.com/codefastlabs/codefast/pull/1391) Every `Select` part now has a doc comment, so editor hovers and the API reference describe what each part does.
+
+- [#1429](https://github.com/codefastlabs/codefast/pull/1429) Fix `Sidebar`, `CommandDialog` and `ToggleGroup`.
+
+  - Under right to left, a docked `Sidebar` sits on the edge its space and phone sheet use: `side="left"` is the right
+    edge. Drop any `side` swapped by hand.
+  - A closed `CommandDialog` no longer leaves its title and description in the page.
+  - `ToggleGroup` keeps its `spacing` when given a `style`.
+
+- [#1495](https://github.com/codefastlabs/codefast/pull/1495) Fix the keyboard in `Sidebar` on a narrow screen.
+
+  - The first Escape closes the sheet, also when a `SidebarMenuButton` with a `tooltip` has the focus.
+  - Closing the sheet gives the focus back to the button that opened it.
+  - A hidden `tooltip` no longer describes its button to a screen reader.
+
+- [#1364](https://github.com/codefastlabs/codefast/pull/1364) A `ToggleGroup` with `type="single"` now behaves as the radio group it announces: an arrow key, Home, End, PageUp or
+  PageDown that moves focus also checks the item it lands on and calls `onValueChange`, and only the checked item is a tab
+  stop, from the first render on. `type="multiple"` keeps moving focus only.
+
+- [#1363](https://github.com/codefastlabs/codefast/pull/1363) `Toggle` and `ToggleGroupItem` hover at half the muted background, lighter than the pressed or checked state, so a
+  hovered item no longer reads as a second selection.
+- Updated dependencies:
+  - @codefast/theme@0.13.0
+  - @codefast/tv@0.13.0
+
 ## 0.16.1
 
 ### Patch Changes

@@ -6,7 +6,11 @@ import { GraphModel, instancesDigest, teardownDigest } from "#graph";
 import type { DiLibrary, Selector, Style } from "#library";
 import { hasAsync, hasParentConstraint } from "#library";
 
-/** What one scenario does; one timed call runs it once and returns what it resolved. */
+/**
+ * What one scenario does; one timed call runs it once and returns what it resolved.
+ *
+ * @since 0.11.4
+ */
 export type Workload =
   | {
       /** Resolves `entries` from one container built before timing, or, `cold`, from a new one built per call. */
@@ -116,6 +120,8 @@ function builderForResolve<Plan, Container, Key>(
  *
  * @remarks Every plan — tokens, classes, decorator metadata — is built outside the timed loop, as an application
  * defines them once at module load; a cold row times the container and its registrations, not the declarations.
+ *
+ * @since 0.11.4
  */
 export function builderFor<Plan, Container, Key>(
   library: DiLibrary<Plan, Container, Key>,
@@ -294,6 +300,8 @@ export function builderFor<Plan, Container, Key>(
  * child owns — its scoped nodes and the non-constant nodes registered in it.
  *
  * @remarks A constant's value is the same object in every container by design, so it is never one of them.
+ *
+ * @since 0.11.4
  */
 export function freshIds(workload: Workload): ReadonlySet<string> {
   if (workload.kind === "throws") {
@@ -314,7 +322,11 @@ export function freshIds(workload: Workload): ReadonlySet<string> {
   );
 }
 
-/** Reduces one call's output to the string every library must produce for `workload`. */
+/**
+ * Reduces one call's output to the string every library must produce for `workload`.
+ *
+ * @since 0.11.4
+ */
 export function digestFor(workload: Workload): (output: unknown) => string {
   switch (workload.kind) {
     case "teardown":
@@ -326,7 +338,11 @@ export function digestFor(workload: Workload): (output: unknown) => string {
   }
 }
 
-/** The digest one call of `workload` must produce, worked out from its graph alone. */
+/**
+ * The digest one call of `workload` must produce, worked out from its graph alone.
+ *
+ * @since 0.11.4
+ */
 export function expectedDigest(workload: Workload): string {
   switch (workload.kind) {
     case "resolve":

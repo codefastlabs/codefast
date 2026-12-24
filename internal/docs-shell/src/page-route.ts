@@ -7,6 +7,8 @@ import type { DocsPageData } from "#page-loader";
 
 /**
  * A docs route's loader body: the page at `path`, loaded with its demos, or the 404.
+ *
+ * @since 0.0.1
  */
 export async function loadPageAt(path: string): Promise<DocsPageData> {
   const page = findPage(path);
@@ -21,6 +23,8 @@ export async function loadPageAt(path: string): Promise<DocsPageData> {
 /**
  * A component page route's loader body: the page at `path` with its demos, and the API page it shares its slug with,
  * whose exports give its part count; the 404 when either is missing.
+ *
+ * @since 0.0.1
  */
 export async function loadComponentPageAt(path: string): Promise<DocsPageData> {
   const page = findPage(path);

@@ -1,5 +1,25 @@
 # @codefast/tailwind-variants
 
+## 0.13.0
+
+### Minor Changes
+
+- [#1506](https://github.com/codefastlabs/codefast/pull/1506) `extend` takes a list of variant functions, as in `tailwind-variants`: `tv({ extend: [button, focusRing] })`.
+
+  - They join from first to last, then the configuration itself; props and slots of every one are typed.
+  - The overload with `extend` now has three type parameters, starting with what it extends. Only a call that writes them
+    out changes.
+
+### Patch Changes
+
+- [#1502](https://github.com/codefastlabs/codefast/pull/1502) A compound condition matches every spelling its variant group reads alike, as in `tailwind-variants` 4.1.0.
+
+  - `cols: 1` matches `"1"`, `true` matches `"true"`, and `false` matches `"false"` and `""`.
+  - A component that adds `slots` to a parent without them puts its own `base` last, so it wins, as in 4.2.0.
+
+- [#1502](https://github.com/codefastlabs/codefast/pull/1502) `interface Props extends ComponentProps<"button">, VariantProps<typeof button>` compiles when a variant shares a name
+  and a type with one of the element's props, such as `disabled`, as it does with `tailwind-variants`.
+
 ## 0.12.0
 
 ### Minor Changes

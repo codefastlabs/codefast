@@ -13,24 +13,38 @@ import { median } from "#stats";
  * How far a ratio has to move between two separate runs before a diff lists it: past `1 + DRIFT_THRESHOLD` times its
  * old value, or below its inverse. Separate runs share no rounds, so a ratio moves between them on its own; a move
  * inside this says nothing.
+ *
+ * @since 0.0.0
  */
 export const DRIFT_THRESHOLD = 0.25;
 
-/** A fingerprint field that differs between two runs. */
+/**
+ * A fingerprint field that differs between two runs.
+ *
+ * @since 0.0.0
+ */
 export interface MachineDifference {
   readonly field: keyof Fingerprint;
   readonly before: string;
   readonly after: string;
 }
 
-/** A library whose installed version differs between two runs. */
+/**
+ * A library whose installed version differs between two runs.
+ *
+ * @since 0.0.0
+ */
 export interface VersionChange {
   readonly library: string;
   readonly before: string | null;
   readonly after: string | null;
 }
 
-/** One subject-over-competitor ratio that moved past {@link DRIFT_THRESHOLD}. */
+/**
+ * One subject-over-competitor ratio that moved past {@link DRIFT_THRESHOLD}.
+ *
+ * @since 0.0.0
+ */
 export interface RatioChange {
   readonly id: string;
   readonly competitor: string;
@@ -40,7 +54,11 @@ export interface RatioChange {
   readonly change: number;
 }
 
-/** Everything a diff found: the document `diff --json` prints. */
+/**
+ * Everything a diff found: the document `diff --json` prints.
+ *
+ * @since 0.0.0
+ */
 export interface ResultDiff {
   readonly before: { readonly createdAt: string; readonly fingerprint: Fingerprint; readonly rounds: number };
   readonly after: { readonly createdAt: string; readonly fingerprint: Fingerprint; readonly rounds: number };
@@ -59,7 +77,11 @@ export interface ResultDiff {
 
 const FINGERPRINT_FIELDS: ReadonlyArray<keyof Fingerprint> = ["node", "v8", "platform", "arch", "cpu", "cpuCount"];
 
-/** Returns every fingerprint field that differs between two runs. */
+/**
+ * Returns every fingerprint field that differs between two runs.
+ *
+ * @since 0.0.0
+ */
 export function machineDifferences(before: Fingerprint, after: Fingerprint): Array<MachineDifference> {
   return FINGERPRINT_FIELDS.filter((field) => before[field] !== after[field]).map((field) => ({
     field,
@@ -72,7 +94,11 @@ function subjectOf(result: RunResult): string | undefined {
   return result.libraries.find((library) => library.role === "subject")?.name;
 }
 
-/** Compares the run `after` with the earlier run `before`. */
+/**
+ * Compares the run `after` with the earlier run `before`.
+ *
+ * @since 0.0.0
+ */
 export function compareResults(before: RunResult, after: RunResult): ResultDiff {
   const subject = subjectOf(after) ?? subjectOf(before) ?? "";
   const beforeIds = new Set(before.scenarios.map((row) => row.id));
@@ -137,7 +163,11 @@ function drift(threshold: number): string {
   return `+${String(Math.round(threshold * 100))}% or ${String(Math.round((1 / (1 + threshold) - 1) * 100))}%`;
 }
 
-/** Renders a diff for the terminal. */
+/**
+ * Renders a diff for the terminal.
+ *
+ * @since 0.0.0
+ */
 export function renderDiff(diff: ResultDiff): string {
   const sections = [
     `Before: ${diff.before.createdAt} · ${fingerprintLine(diff.before.fingerprint)} · ${String(diff.before.rounds)} rounds`,

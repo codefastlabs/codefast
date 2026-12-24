@@ -17,6 +17,8 @@ const ENV_MEASUREMENT_ID: unknown = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 
 /**
  * Props for {@link Analytics}.
+ *
+ * @since 0.0.1
  */
 export interface AnalyticsProps {
   /** The GA4 Measurement ID; defaults to `VITE_GA4_MEASUREMENT_ID`. GA4 stays off without one. */
@@ -34,6 +36,8 @@ export interface AnalyticsProps {
  *
  * Vercel Web Analytics injects its script once and never removes it, so it stays mounted from the first grant and its
  * `beforeSend` drops every event the effective consent read at send time does not allow.
+ *
+ * @since 0.0.1
  */
 export function Analytics({ gaMeasurementId = envMeasurementId() }: AnalyticsProps): JSX.Element | null {
   const { consent: runtime } = useSite();
@@ -89,6 +93,8 @@ export function Analytics({ gaMeasurementId = envMeasurementId() }: AnalyticsPro
 
 /**
  * A Vercel Analytics `beforeSend` that passes an event only while the runtime's effective consent allows analytics.
+ *
+ * @since 0.0.1
  */
 export function createConsentGate(runtime: ConsentRuntime): (event: BeforeSendEvent) => BeforeSendEvent | null {
   return (event) => (runtime.getEffectiveConsent().analytics ? event : null);

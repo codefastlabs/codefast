@@ -23,6 +23,8 @@ function items(presets: ReadonlyArray<ListedPreset>): IndexGroup["items"] {
 /**
  * The presets index: every preset with its one-line description, then the build overlays under their own heading, and
  * a filter; "Edit on GitHub" opens the manifest that exports the presets.
+ *
+ * @since 0.0.1
  */
 export function PresetsIndexPage(): JSX.Element | null {
   if (presetReference === null) {
