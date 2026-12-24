@@ -107,9 +107,11 @@ const config = {
     },
   },
 
-  // Keyed by package name or glob, like `exports`: the apps ship no API to stamp.
+  // Keyed by package name or glob, like `exports`: the apps ship no API to stamp, and neither do the JSON presets, whose
+  // package has no `src` and would have its docs samples stamped instead.
   since: {
     "@apps/*": false,
+    "@codefast/typescript-config": false,
   },
 };
 

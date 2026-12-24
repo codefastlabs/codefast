@@ -62,8 +62,6 @@ function Options({ preset }: { readonly preset: Preset }): JSX.Element {
 
 /**
  * Every file the package exports: what it extends, what it is for, and how what it resolves to differs from `base.json`.
- *
- * @since 0.12.1
  */
 export default function PresetTable(): JSX.Element {
   return (
