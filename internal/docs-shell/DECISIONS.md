@@ -841,3 +841,21 @@ with a request to the live site. `.github/sites.json` lists the sites, their Ver
 state is Vercel's, so a deploy by hand counts, provided it is made from a commit on `main`. Finding the sites needs the
 `VERCEL_TOKEN` secret, and fails the run when Vercel does not answer. The site of a released package still deploys
 twice: when its version merges, and again once the tag that dates it exists.
+
+## The hub answers the URLs it takes over
+
+**Status:** Accepted
+
+**Context.** The hub replaces the site that served `codefastlabs.com`, which rendered every package's records under
+`/docs/<pkg>` and the component pages under `/ui`. Published READMEs, search engines and other people's pages link to
+those URLs, and no site serves them.
+
+**Decision.** `src/node/legacy-redirects.ts` gives the hub's build a permanent redirect for each of them, read from the
+repository: a package's overview opens its site, a record such as `DECISIONS.md` or a page of `spec/` opens on GitHub,
+and a component opens its page on the ui site. A pattern under each package and under the components catches the paths
+no page is known for. Each `.md` twin follows its page. They are Nitro route rules, which the Vercel preset compiles
+into routes the CDN answers before any page.
+
+**Consequences.** A redirect follows its page: a component that changes category, or a record that moves into a folder,
+needs no edit here. A path outside these stays the hub's own, so a page of the hub may not live under `/docs`, `/ui`,
+`/components` or `/about`.
