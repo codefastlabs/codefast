@@ -3,13 +3,12 @@ name: Deploy Sites
 # Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
 # no project keeps a Git connection. deploy-affected.yml calls it with the sites behind main, the release workflow with
 # the packages it published (their release dates exist only once the tags do), and a run by hand redeploys the sites it
-# names even when they are up to date, as after a change to a variable. The sites are listed in .github/sites.json; the
-# hub is not there until it serves codefastlabs.com.
+# names even when they are up to date, as after a change to a variable. The sites are listed in .github/sites.json.
 on:
   workflow_call:
     inputs:
       published-packages:
-        description: "changesets/action's published-packages JSON; each stable package with a site deploys"
+        description: "changesets/action's published-packages JSON; each stable package with a site deploys, and the hub with them"
         default: ""
         required: false
         type: string
@@ -24,8 +23,8 @@ on:
   workflow_dispatch:
     inputs:
       sites:
-        description: "Comma-separated sites to redeploy (ui, di, tv, di-testing, cli, theme, tracking, typescript-config, web)"
-        default: "ui,di,tv,di-testing,cli,theme,tracking,typescript-config"
+        description: "Comma-separated sites to redeploy (hub, ui, di, tv, di-testing, cli, theme, tracking, typescript-config, web)"
+        default: "hub,ui,di,tv,di-testing,cli,theme,tracking,typescript-config"
         required: true
         type: string
 
@@ -44,8 +43,8 @@ jobs:
         with:
           persist-credentials: false
 
-      # A release redeploys the site of each stable package it published; a prerelease changes no site. A caller or a
-      # run by hand that names sites deploys exactly those.
+      # A release redeploys the site of each stable package it published, then the hub, whose cards show every package's
+      # version; a prerelease changes no site. A caller or a run by hand that names sites deploys exactly those.
       - name: Resolve Sites
         id: plan
         env:
@@ -65,7 +64,7 @@ jobs:
               const stable = JSON.parse(process.env.PUBLISHED)
                 .filter((pkg) => !pkg.version.includes("-"))
                 .map((pkg) => pkg.name.replace(/^@codefast\//, ""));
-              sites = stable.filter((id) => id in known);
+              sites = stable.length > 0 ? [...stable.filter((id) => id in known), "hub"] : [];
             }
             const include = [...new Set(sites)].map((site) => ({ site, team, ...known[site] }));
             console.log(`sites=${JSON.stringify(include)}`);
