@@ -3,6 +3,8 @@ import type { JSX, ReactNode } from "react";
 
 /**
  * The id of the page's `<main>`, which "Skip to content" and "Back to top" link to.
+ *
+ * @since 0.0.1
  */
 export const MAIN_ID = "main";
 
@@ -12,6 +14,8 @@ export const MAIN_ID = "main";
  *
  * @remarks
  * Each page frame renders it, not the document, because only the frame knows which of its parts are navigation.
+ *
+ * @since 0.0.1
  */
 export function PageMain({
   children,

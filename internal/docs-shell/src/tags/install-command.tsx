@@ -12,6 +12,8 @@ import { CopyButton } from "#tags/copy-button";
 
 /**
  * Props for {@link InstallCommand}.
+ *
+ * @since 0.0.1
  */
 export type InstallCommandProps = TagProps<"InstallCommand">;
 
@@ -67,6 +69,8 @@ function withPeers(packageName: string, dev: boolean): Array<string> {
  * The install command in every package manager, one tab each; the choice is remembered across pages. `package` names one
  * package, or several that are installed together, one space apart. A `@codefast/*`
  * package installs with the peers {@link installPackages} adds, as its Markdown twin and the hub's cards list them.
+ *
+ * @since 0.0.1
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
   const packages = [...new Set(packageName.split(" ").flatMap((name) => withPeers(name, dev)))].join(" ");

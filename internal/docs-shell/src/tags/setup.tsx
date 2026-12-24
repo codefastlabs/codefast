@@ -49,6 +49,8 @@ function Step({ children, label }: { readonly children: string; readonly label: 
  * @remarks
  * The theme and the component are ones the package's `package.json` and `src/css/themes/` show it ships; the theme is
  * the palette picked in the page's `Specimen`, its default palette before a pick.
+ *
+ * @since 0.0.1
  */
 export function Setup(): JSX.Element | null {
   const { config } = useSite();

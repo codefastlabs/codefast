@@ -1,6 +1,6 @@
 {
   "name": "@internal/docs-capture",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Runs the repository's examples and generators and commits their output beside them for the docs sites; --check fails on stale or nondeterministic output",
   "license": "MIT",

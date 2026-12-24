@@ -5,6 +5,8 @@ import * as z from "zod";
 
 /**
  * A page's validated frontmatter.
+ *
+ * @since 0.0.1
  */
 export interface Frontmatter {
   /** Exports the page is about, shown as chips beside its title and matched by an index's filter. */
@@ -20,6 +22,8 @@ export interface Frontmatter {
 
 /**
  * The frontmatter a page is written with: what the page header, `<title>`, search and `llms.txt` show.
+ *
+ * @since 0.0.1
  */
 export const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictObject({
   apis: z.array(z.string().min(1)).min(1).optional(),
@@ -38,6 +42,8 @@ export const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictO
 /**
  * Reads and validates the `yaml` node at the top of a page, failing the file with its position; code spans in its
  * description stay in `lead` alone.
+ *
+ * @since 0.0.1
  */
 export function readFrontmatter(tree: Root, file: VFile): Frontmatter {
   const node = tree.children[0];

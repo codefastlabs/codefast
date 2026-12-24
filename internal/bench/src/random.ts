@@ -12,7 +12,11 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-/** Returns a copy of `items` shuffled by `seed`; the same seed always gives the same order. */
+/**
+ * Returns a copy of `items` shuffled by `seed`; the same seed always gives the same order.
+ *
+ * @since 0.0.0
+ */
 export function shuffled<T>(items: ReadonlyArray<T>, seed: number): Array<T> {
   const random = seededRandom(seed);
   const copy = [...items];
@@ -25,7 +29,11 @@ export function shuffled<T>(items: ReadonlyArray<T>, seed: number): Array<T> {
   return copy;
 }
 
-/** Returns `items` rotated left by `offset`, so each round can start with a different library. */
+/**
+ * Returns `items` rotated left by `offset`, so each round can start with a different library.
+ *
+ * @since 0.0.0
+ */
 export function rotated<T>(items: ReadonlyArray<T>, offset: number): Array<T> {
   if (items.length === 0) {
     return [];

@@ -13,6 +13,8 @@ function kebab(name: string): string {
 /**
  * The heading id of each export on one API page, in page order: kebab-case (`ContainerOptions` → `container-options`),
  * with `-2`, `-3` on names that differ only in case, such as `Token` and `token`.
+ *
+ * @since 0.0.1
  */
 export function apiAnchors(names: ReadonlyArray<string>): ReadonlyMap<string, string> {
   const anchors = new Map<string, string>();
@@ -32,6 +34,8 @@ export function apiAnchors(names: ReadonlyArray<string>): ReadonlyMap<string, st
 /**
  * Where a `{@link}` target points: an export's heading on its API page, or `undefined` when the reference does not
  * name an export.
+ *
+ * @since 0.0.1
  */
 export function apiHref(target: string): string | undefined {
   const name = target.split(".")[0] ?? target;

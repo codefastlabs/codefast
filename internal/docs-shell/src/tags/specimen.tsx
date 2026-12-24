@@ -15,6 +15,8 @@ import { useSite } from "#site-context";
 
 /**
  * Props for {@link Specimen}.
+ *
+ * @since 0.0.1
  */
 export type SpecimenProps = TagProps<"Specimen">;
 
@@ -83,6 +85,8 @@ function RadioRow({
 /**
  * The palette grid's column counts: two rows of swatches on a wide screen and four on a phone, whatever the number of
  * palettes.
+ *
+ * @since 0.0.1
  */
 export function paletteGridStyle(count: number): CSSProperties {
   return {
@@ -194,6 +198,8 @@ function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
  * A picked palette re-colors the whole page through the tokens that carry its hue (`--primary`,
  * `--primary-foreground`, `--ring`), read from each theme's `:root` and `.dark` blocks, and `Setup` imports its theme;
  * the reading direction applies to the demo alone.
+ *
+ * @since 0.0.1
  */
 export function Specimen({ name }: SpecimenProps): JSX.Element {
   const { config } = useSite();

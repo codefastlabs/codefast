@@ -23,6 +23,8 @@ import type { TagName } from "#vocabulary";
 
 /**
  * Options for {@link pageToMarkdown}.
+ *
+ * @since 0.0.1
  */
 export interface PageToMarkdownOptions {
   /** Absolute path of the folder that holds the demos. */
@@ -44,6 +46,8 @@ export interface PageToMarkdownOptions {
 
 /**
  * The generated reference of a site: its title and the path of its index.
+ *
+ * @since 0.0.1
  */
 export interface ReferenceLink {
   readonly href: string;
@@ -291,6 +295,8 @@ const handlers = {
  *
  * @remarks
  * Works on the mdast, never on the raw text, so a tag shown inside a code fence stays as written.
+ *
+ * @since 0.0.1
  */
 export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
   const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
@@ -409,6 +415,8 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
 
 /**
  * Options for {@link buildLlmsTxt}.
+ *
+ * @since 0.0.1
  */
 export interface LlmsTxtOptions {
   readonly description: string;
@@ -420,6 +428,8 @@ export interface LlmsTxtOptions {
 
 /**
  * Builds a site's `llms.txt`: its title, summary and one link per page to that page's Markdown.
+ *
+ * @since 0.0.1
  */
 export function buildLlmsTxt(options: LlmsTxtOptions): string {
   const lines = [`# ${options.title}`, "", `> ${options.description}`, "", "## Pages", ""];

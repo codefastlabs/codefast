@@ -9,6 +9,8 @@ import type { VFile } from "vfile";
  *
  * @remarks
  * `{{Name}}`, capitalized, is the fact `name` with its first letter capitalized, for a count that opens a sentence.
+ *
+ * @since 0.0.1
  */
 export type DocsFacts = Readonly<Record<string, string>>;
 
@@ -18,6 +20,8 @@ const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "sev
 
 /**
  * A count as prose writes it: in words up to ten, in digits above.
+ *
+ * @since 0.0.1
  */
 export function countWord(count: number): string {
   return NUMBER_WORDS[count] ?? String(count);
@@ -36,6 +40,8 @@ function factOf(facts: DocsFacts, name: string): string | undefined {
 
 /**
  * `text` with each `{{name}}` replaced by its fact, or the name of the first fact `facts` lacks.
+ *
+ * @since 0.0.1
  */
 export function fillFacts(text: string, facts: DocsFacts): { readonly missing?: string; readonly text: string } {
   let missing: string | undefined;
@@ -71,6 +77,8 @@ function childTagCount(
  *
  * Runs right after parsing, before the frontmatter is read, so the page header, `<title>`, search and `llms.txt` all
  * show the filled text.
+ *
+ * @since 0.0.1
  */
 export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
   let paths = 0;
@@ -112,6 +120,8 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
 
 /**
  * The remark plugin form of {@link applyFacts}, which the docs compiler runs before its guard.
+ *
+ * @since 0.0.1
  */
 export function remarkFacts(options: { readonly facts: DocsFacts }) {
   return (tree: Root, file: VFile): void => {

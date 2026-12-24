@@ -6,12 +6,16 @@ import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 
 /**
  * Props for {@link Related}.
+ *
+ * @since 0.0.1
  */
 export type RelatedProps = InjectedTagProps["Related"];
 
 /**
  * The components a page points on to, each a card with its first demo as the thumbnail, as many 200px-wide columns as
  * fit.
+ *
+ * @since 0.0.1
  */
 export function Related({ pages }: RelatedProps): JSX.Element {
   return (

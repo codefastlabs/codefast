@@ -27,17 +27,23 @@ import { buildSearchRecords } from "#search";
 
 /**
  * The module that lists a site's pages, demos and nav tree.
+ *
+ * @since 0.0.1
  */
 export const PAGES_MODULE_ID = "virtual:docs-content/pages";
 
 /**
  * The module that holds every page as Markdown; only server routes import it.
+ *
+ * @since 0.0.1
  */
 export const MARKDOWN_MODULE_ID = "virtual:docs-content/markdown";
 
 /**
  * Highlights a snippet to HTML with the themes and colors MDX code blocks use, for generated content such as API
  * signatures.
+ *
+ * @since 0.0.1
  */
 export function highlightCode(code: string, lang: string): Promise<string> {
   return codeToHtml(code, { defaultColor: "light", lang, themes: SHIKI_THEMES });
@@ -45,6 +51,8 @@ export function highlightCode(code: string, lang: string): Promise<string> {
 
 /**
  * Options for {@link docsContent}.
+ *
+ * @since 0.0.1
  */
 export interface DocsContentOptions {
   /** Absolute path of the package's `docs/` folder. */
@@ -69,6 +77,8 @@ export interface DocsContentOptions {
  * @remarks
  * Each page is its own chunk behind a dynamic import, the guard runs on every compile, and highlighting happens here so
  * no highlighter reaches the browser.
+ *
+ * @since 0.0.1
  */
 export function docsContent(options: DocsContentOptions): Array<Plugin> {
   const docsDir = path.resolve(options.docsDir);

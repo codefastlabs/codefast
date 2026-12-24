@@ -10,6 +10,8 @@ import { githubEditUrl } from "#github";
 /**
  * The commands index: every command by group, each with its one-line description, and a filter; its outline is the
  * groups the filter leaves, and "Edit on GitHub" opens the file the CLI registers its commands in.
+ *
+ * @since 0.0.1
  */
 export function CommandsIndexPage(): JSX.Element | null {
   if (commandReference === null) {

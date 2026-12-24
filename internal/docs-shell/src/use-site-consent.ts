@@ -8,6 +8,8 @@ import { useSite } from "#site-context";
 
 /**
  * What {@link useSiteConsent} returns.
+ *
+ * @since 0.0.1
  */
 export interface SiteConsent {
   readonly consent: UseConsentResult;
@@ -18,6 +20,8 @@ export interface SiteConsent {
 
 /**
  * The visitor's consent on this site: the shared cookie's decision over the region default.
+ *
+ * @since 0.0.1
  */
 export function useSiteConsent(): SiteConsent {
   const { consent: runtime } = useSite();

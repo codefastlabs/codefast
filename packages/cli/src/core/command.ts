@@ -89,6 +89,8 @@ export interface CommandSpec<Report, Flag extends string = never, Option extends
 
 /**
  * An option that takes a value: what its value is called on the command line, and its help.
+ *
+ * @since 0.18.0
  */
 export interface ValueOption {
   readonly help: string;
@@ -98,6 +100,8 @@ export interface ValueOption {
 
 /**
  * The flags every command takes, as the command line spells them, with their help.
+ *
+ * @since 0.18.0
  */
 export const COMMON_FLAGS: ReadonlyArray<{ readonly flags: string; readonly help: string }> = [
   { flags: "--json", help: "Print one JSON document on stdout instead of the human-readable report" },
@@ -107,6 +111,8 @@ export const COMMON_FLAGS: ReadonlyArray<{ readonly flags: string; readonly help
 /**
  * Where a command runs: the files it reads and writes, the directory it starts from, and the clock its elapsed time
  * is read from, in milliseconds.
+ *
+ * @since 0.18.0
  */
 export interface CommandRuntime {
   readonly fs: Filesystem;
@@ -116,6 +122,8 @@ export interface CommandRuntime {
 
 /**
  * The runtime of a real run: the disk, the process's working directory and its monotonic clock.
+ *
+ * @since 0.18.0
  */
 export const nodeRuntime: CommandRuntime = {
   fs: nodeFilesystem,
@@ -131,6 +139,8 @@ const exitCodes: Readonly<Record<Verdict, number>> = {
 
 /**
  * Spells a camelCase flag or option name as the command line writes it, `--kebab-case`.
+ *
+ * @since 0.18.0
  */
 export function flagSpelling(flag: string): string {
   return `--${flag.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;

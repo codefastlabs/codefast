@@ -6,6 +6,8 @@ import { allPackageFacts } from "#site-config";
 
 /**
  * One cell of the baseline: what it is, its value, and a line on where it holds.
+ *
+ * @since 0.0.1
  */
 export interface BaselineFloor {
   readonly label: string;
@@ -20,6 +22,8 @@ function same<Value>(values: ReadonlyArray<Value>): boolean {
 /**
  * The floors and terms the packages share, each read from their `package.json`: the TypeScript and React peers, the
  * Node.js engines, the major version and the license.
+ *
+ * @since 0.0.1
  */
 export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<BaselineFloor> {
   const floors: Array<BaselineFloor> = [];
@@ -83,6 +87,8 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<Bas
 
 /**
  * What every package shares, one cell each, as hairline-divided tiles.
+ *
+ * @since 0.0.1
  */
 export function Baseline(): JSX.Element {
   return (

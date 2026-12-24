@@ -52,6 +52,8 @@ function withForegrounds(
 /**
  * The Shiki themes code blocks are highlighted with: GitHub's light and dark themes with every token color at 4.5:1 or
  * more on the shell's code frame; the shell switches between them by color scheme.
+ *
+ * @since 0.0.1
  */
 export const SHIKI_THEMES: Readonly<Record<"dark" | "light", ThemeRegistrationRaw>> = {
   dark: withForegrounds(githubDark, "docs-github-dark", READABLE_FOREGROUNDS.dark),

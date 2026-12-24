@@ -13,6 +13,8 @@ const THUMBNAIL_SCALE = 0.9;
 
 /**
  * The scale that fits a demo of `content` size into a thumbnail of `room` size, never above {@link THUMBNAIL_SCALE}.
+ *
+ * @since 0.0.1
  */
 export function thumbnailScale(
   content: { readonly height: number; readonly width: number },
@@ -76,12 +78,16 @@ function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
 
 /**
  * The surface of a card that holds a {@link DemoThumbnail} and a link whose overlay makes the whole card its target.
+ *
+ * @since 0.0.1
  */
 export const DEMO_CARD_CLASS =
   "relative flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring has-[a:hover]:shadow-md has-[a:hover]:ring-foreground/20";
 
 /**
  * Props for {@link DemoThumbnail}.
+ *
+ * @since 0.0.1
  */
 export interface DemoThumbnailProps {
   /** The box's height and padding, which the demo scales down to fit. */
@@ -95,6 +101,8 @@ export interface DemoThumbnailProps {
  * @remarks
  * It sits beside the link, not in it: a demo may hold links and buttons of its own. It hydrates once it scrolls into
  * view, as a preview does.
+ *
+ * @since 0.0.1
  */
 export function DemoThumbnail({ className, demo }: DemoThumbnailProps): JSX.Element {
   return (

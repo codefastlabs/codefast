@@ -102,6 +102,8 @@ interface ExtendableResolver {
  * What `extend` takes: one resolver, or a list of them that joins from first to last.
  *
  * @remarks A list is a tuple, because an array of mixed resolvers no longer says which variants are in it.
+ *
+ * @since 0.13.0
  */
 export type Extendable = ExtendableResolver | readonly [ExtendableResolver, ...ReadonlyArray<ExtendableResolver>];
 
@@ -121,6 +123,8 @@ type ResolverSlots<Resolver> = Resolver extends (props?: never) => string
 
 /**
  * The variants of what `extend` takes, a list's merged.
+ *
+ * @since 0.13.0
  */
 export type ExtendedVariants<Extended> = Extended extends readonly [infer First, ...infer Rest]
   ? Rest extends readonly []
@@ -130,6 +134,8 @@ export type ExtendedVariants<Extended> = Extended extends readonly [infer First,
 
 /**
  * The slots of what `extend` takes, a list's merged.
+ *
+ * @since 0.13.0
  */
 export type ExtendedSlots<Extended> = Extended extends readonly [infer First, ...infer Rest]
   ? Rest extends readonly []

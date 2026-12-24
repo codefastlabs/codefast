@@ -12,12 +12,16 @@ import { CodeBlockHeaderContext } from "#tags/code-block";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.
+ *
+ * @since 0.0.1
  */
 export const LEAD_PREVIEW_ID = "preview";
 
 /**
  * The demo a component page opens with: its preview is taller, starts at the top of its box so an opened list has room
  * under it, and carries {@link LEAD_PREVIEW_ID}. No page but a component's sets it.
+ *
+ * @since 0.0.1
  */
 export const LeadDemoContext: Context<string | undefined> = createContext<string | undefined>(undefined);
 
@@ -25,6 +29,8 @@ type InjectedComponentPreviewProps = InjectedTagProps["ComponentPreview"];
 
 /**
  * Props for {@link ComponentPreview}: the authored props plus the source the compiler adds.
+ *
+ * @since 0.0.1
  */
 export interface ComponentPreviewProps extends TagProps<"ComponentPreview">, InjectedComponentPreviewProps {
   readonly children?: ReactNode;
@@ -48,6 +54,8 @@ const FRAME_HEIGHT = { lg: "h-112", md: "h-80", sm: "h-44" } as const;
  *
  * With `frame`, the demo runs in the site's demo page inside a frame instead, which loads as it nears the screen
  * ([decision](../../DECISIONS.md#an-example-about-an-open-overlay-runs-in-a-frame)).
+ *
+ * @since 0.0.1
  */
 export function ComponentPreview({
   align = "center",

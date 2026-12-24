@@ -7,6 +7,8 @@ import { PRESETS_PATH, presetUrl } from "#preset-paths";
 
 /**
  * The id of the module that serves a typescript-config site's preset reference.
+ *
+ * @since 0.0.1
  */
 export const PRESETS_MODULE_ID = "virtual:docs-shell/presets";
 
@@ -14,6 +16,8 @@ const RESOLVED_ID = `\0${PRESETS_MODULE_ID}`;
 
 /**
  * The file name of a package's preset reference, beside its pages in `docs/`; `docs-capture` writes it.
+ *
+ * @since 0.0.1
  */
 export const PRESETS_FILE = "presets.json";
 
@@ -23,6 +27,8 @@ interface PresetName {
 
 /**
  * The URL paths of a site's presets index and preset pages, in reference order; empty without a reference.
+ *
+ * @since 0.0.1
  */
 export function presetPaths(docsDir: string): Array<string> {
   const file = path.join(docsDir, PRESETS_FILE);
@@ -38,6 +44,8 @@ export function presetPaths(docsDir: string): Array<string> {
 
 /**
  * Serves `virtual:docs-shell/presets`: the preset reference, or `null` on a site whose package has none.
+ *
+ * @since 0.0.1
  */
 export function docsPresets(options: { readonly docsDir: string }): Plugin {
   const file = path.join(options.docsDir, PRESETS_FILE);

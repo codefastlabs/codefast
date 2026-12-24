@@ -24,6 +24,8 @@ const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview
 
 /**
  * A component page's slug: the last segment of its URL, which is its API page's slug too.
+ *
+ * @since 0.0.1
  */
 export function componentSlug(page: Pick<ManifestPage, "url">): string {
   return page.url.slice(page.url.lastIndexOf("/") + 1);
@@ -50,6 +52,8 @@ function neighbours(page: ManifestPage): {
  * @remarks
  * The part count and the import path come from the API reference, so they follow the package with no edit to the page.
  * The route loader has already awaited the page, its demos and its API page (see `loadComponentPage`).
+ *
+ * @since 0.0.1
  */
 export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();

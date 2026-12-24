@@ -6,11 +6,15 @@ import type { ApiOutline } from "#outline";
 
 /**
  * Highlights a code snippet to HTML; the site build passes the one its code blocks use.
+ *
+ * @since 0.0.0
  */
 export type Highlight = (code: string, language: string) => Promise<string>;
 
 /**
  * A package's whole API reference: the overview and every page.
+ *
+ * @since 0.0.0
  */
 export interface ApiReference {
   readonly index: ApiIndex;
@@ -21,6 +25,8 @@ export interface ApiReference {
  * Builds the reference, failing when an export is unplaced, placed twice, or named by the outline but not exported.
  *
  * @throws Error listing every placement problem at once.
+ *
+ * @since 0.0.0
  */
 export async function buildReference(
   outline: ApiOutline,

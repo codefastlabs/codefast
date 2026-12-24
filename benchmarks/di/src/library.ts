@@ -1,13 +1,25 @@
 /** The surface every container library offers the suite. */
 import type { Graph, Instance } from "#graph";
 
-/** How a graph's services are declared: factories handed their dependencies, or classes wired in the library's idiom. */
+/**
+ * How a graph's services are declared: factories handed their dependencies, or classes wired in the library's idiom.
+ *
+ * @since 0.11.4
+ */
 export type Style = "factory" | "class";
 
-/** Which registration on a shared token a resolve asks for: the one with a name, or with a value of the `env` tag. */
+/**
+ * Which registration on a shared token a resolve asks for: the one with a name, or with a value of the `env` tag.
+ *
+ * @since 0.11.4
+ */
 export type Selector = { readonly name: string } | { readonly tag: string };
 
-/** What `plan` is asked for beside the graph. */
+/**
+ * What `plan` is asked for beside the graph.
+ *
+ * @since 0.11.4
+ */
 export interface PlanOptions {
   readonly style: Style;
   /** Called with each singleton as the container tears it down; registered only when given. */
@@ -24,6 +36,8 @@ export interface PlanOptions {
  *
  * @remarks A library that cannot express a workload leaves its method out, or answers `false` from `expresses`, and
  * every scenario needing it reads `—` for that library.
+ *
+ * @since 0.11.4
  */
 export interface DiLibrary<Plan, Container, Key> {
   /** Whether the library can register every node of `graph` with its lifetime; true when left out. */
@@ -57,23 +71,39 @@ export interface DiLibrary<Plan, Container, Key> {
   readonly dispose?: ((container: Container) => void | Promise<void>) | undefined;
 }
 
-/** Whether `graph` has a node an application builds with an async factory. */
+/**
+ * Whether `graph` has a node an application builds with an async factory.
+ *
+ * @since 0.11.4
+ */
 export function hasAsync(graph: Graph): boolean {
   return graph.some((node) => node.async === true);
 }
 
-/** Whether a node of `graph` answers only one parent's dependency on its token. */
+/**
+ * Whether a node of `graph` answers only one parent's dependency on its token.
+ *
+ * @since 0.11.4
+ */
 export function hasParentConstraint(graph: Graph): boolean {
   return graph.some((node) => node.parent !== undefined);
 }
 
-/** Whether a transient node of `graph` is another node's dependency, which a per-injector cache cannot express. */
+/**
+ * Whether a transient node of `graph` is another node's dependency, which a per-injector cache cannot express.
+ *
+ * @since 0.11.4
+ */
 export function hasTransientDependency(graph: Graph): boolean {
   const transient = new Set(graph.filter((node) => node.lifetime === "transient").map((node) => node.id));
   return graph.some((node) => node.deps.some((dep) => transient.has(dep)));
 }
 
-/** Whether a node of `graph` depends on itself, or on one registered after it, closing a cycle. */
+/**
+ * Whether a node of `graph` depends on itself, or on one registered after it, closing a cycle.
+ *
+ * @since 0.11.4
+ */
 export function hasCycle(graph: Graph): boolean {
   const ids = new Set(graph.map((node) => node.id));
   const earlier = new Set<string>();
@@ -85,7 +115,11 @@ export function hasCycle(graph: Graph): boolean {
   });
 }
 
-/** Whether `graph` has a node with `lifetime`. */
+/**
+ * Whether `graph` has a node with `lifetime`.
+ *
+ * @since 0.11.4
+ */
 export function hasLifetime(graph: Graph, lifetime: Graph[number]["lifetime"]): boolean {
   return graph.some((node) => node.lifetime === lifetime);
 }

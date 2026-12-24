@@ -6,6 +6,8 @@ import { PRESETS_PATH, presetUrl } from "#preset-paths";
 
 /**
  * A preset with the URL of its page.
+ *
+ * @since 0.0.1
  */
 export interface ListedPreset extends PresetEntry {
   readonly url: string;
@@ -13,6 +15,8 @@ export interface ListedPreset extends PresetEntry {
 
 /**
  * Every preset in reference order, the build overlays last, for the index, the nav and the pager.
+ *
+ * @since 0.0.1
  */
 export function presetList(): ReadonlyArray<ListedPreset> {
   return (presetReference?.presets ?? []).map((preset) => ({ ...preset, url: presetUrl(preset.name) }));
@@ -20,6 +24,8 @@ export function presetList(): ReadonlyArray<ListedPreset> {
 
 /**
  * The files a preset's options come from: its own, then each one it extends.
+ *
+ * @since 0.0.1
  */
 export function presetFiles(preset: PresetEntry): ReadonlyArray<string> {
   const parent = presetReference?.presets.find((candidate) => candidate.file === preset.extends);
@@ -29,6 +35,8 @@ export function presetFiles(preset: PresetEntry): ReadonlyArray<string> {
 
 /**
  * An option's value as the preset JSON spells it, on one line.
+ *
+ * @since 0.0.1
  */
 export function formatOptionValue(value: unknown): string {
   if (Array.isArray(value)) {
@@ -46,6 +54,8 @@ export function formatOptionValue(value: unknown): string {
 
 /**
  * What a preset page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
+ *
+ * @since 0.0.1
  */
 export interface PresetPageData {
   readonly description: string;
@@ -54,6 +64,8 @@ export interface PresetPageData {
 
 /**
  * A preset page route's loader body: the preset, or the 404.
+ *
+ * @since 0.0.1
  */
 export function loadPresetPage(name: string): PresetPageData {
   const preset = presetReference?.presets.find((candidate) => candidate.name === name);
@@ -67,6 +79,8 @@ export function loadPresetPage(name: string): PresetPageData {
 
 /**
  * The presets index route's loader body: the 404 on a site without a preset reference.
+ *
+ * @since 0.0.1
  */
 export function loadPresetsIndex(): { readonly description: string } {
   if (presetReference === null) {
@@ -78,6 +92,8 @@ export function loadPresetsIndex(): { readonly description: string } {
 
 /**
  * Whether `pathname` is the presets index or a preset's page.
+ *
+ * @since 0.0.1
  */
 export function isPresetPath(pathname: string): boolean {
   return presetReference !== null && (pathname === PRESETS_PATH || pathname.startsWith(`${PRESETS_PATH}/`));

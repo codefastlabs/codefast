@@ -6,6 +6,8 @@ import type { DirectoryEntry, Filesystem } from "#core/filesystem/filesystem";
 
 /**
  * An in-memory {@link Filesystem} and a view of the files it holds.
+ *
+ * @since 0.18.0
  */
 export interface MemoryFilesystem {
   readonly fs: Filesystem;
@@ -22,6 +24,8 @@ function missing(filePath: string): NodeJS.ErrnoException {
 /**
  * Creates a {@link Filesystem} over in-memory files keyed by absolute path; a directory exists while a file sits below
  * it, and every write lands in memory.
+ *
+ * @since 0.18.0
  */
 export function createMemoryFilesystem(files: Readonly<Record<string, string>>): MemoryFilesystem {
   const contents = new Map(Object.entries(files).map(([filePath, content]) => [path.resolve(filePath), content]));

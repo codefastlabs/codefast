@@ -14,12 +14,16 @@ const TITLED_HEAD_CLASS =
 
 /**
  * Code in a stacked table's cell: kept whole while the table scrolls, broken anywhere once a phone stacks the rows.
+ *
+ * @since 0.0.1
  */
 export const CELL_CODE_CLASS = "font-mono text-[0.875em] max-md:wrap-anywhere";
 
 /**
  * A cell's column heading, shown only below 768px, where the header row is hidden: it sits in its own column beside
  * the value.
+ *
+ * @since 0.0.1
  */
 export function MobileLabel({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
@@ -33,6 +37,8 @@ export function MobileLabel({ children }: { readonly children: ReactNode }): JSX
  * A reference table that scrolls sideways on a wide screen and stacks each row into a card below 768px: the first cell
  * titles the card, and every other cell sets its {@link MobileLabel} beside its value. The header row is hidden there,
  * unless the table is `titled`.
+ *
+ * @since 0.0.1
  */
 export function StackedTable({
   children,

@@ -249,6 +249,8 @@ function serverFrameName(): undefined {
  * @remarks
  * The page is prerendered once, empty, for every demo: the query is only known in the browser. A demo therefore never
  * shows a state it only has before hydration, such as a `Select` whose trigger does not name its default value yet.
+ *
+ * @since 0.0.1
  */
 export function DemoFramePage(): JSX.Element {
   const name = useSyncExternalStore(subscribeToNothing, frameName, serverFrameName);

@@ -179,6 +179,8 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
  *
  * @remarks
  * The page has no Markdown twin, so it carries no "Copy page" actions.
+ *
+ * @since 0.0.1
  */
 export function CommandPage({ name }: { readonly name: string }): JSX.Element | null {
   const list = commandList();

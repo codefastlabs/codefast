@@ -9,6 +9,8 @@ import { mdxComponents } from "#tags/mdx-components";
 
 /**
  * Props for {@link PageContent}.
+ *
+ * @since 0.0.1
  */
 export interface PageContentProps {
   /** How a home or standalone page lays out its sections; unset on a docs page, which has none. */
@@ -23,6 +25,8 @@ export interface PageContentProps {
  * A click on a `#fragment` link runs the route loader again, which hands the page over as a new object. Rendering the
  * content again for it would make React drop the server HTML of every demo that has not hydrated yet, so the page would
  * lose their height just as it scrolls to the target. One page's content never changes in a build, so the slug decides.
+ *
+ * @since 0.0.1
  */
 export const PageContent: ComponentType<PageContentProps> = memo(
   function PageContent({ layout, page }: PageContentProps): JSX.Element {

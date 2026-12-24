@@ -25,6 +25,8 @@ function PreferenceReissue(): null {
 
 /**
  * Props for {@link SiteDocument}.
+ *
+ * @since 0.0.1
  */
 export interface SiteDocumentProps {
   readonly children: ReactNode;
@@ -42,6 +44,8 @@ export interface SiteDocumentProps {
  *
  * The page a framed demo runs in takes the same styles, providers and appearance, and none of the chrome: no header,
  * footer, search, consent banner or analytics, which the page around the frame already has.
+ *
+ * @since 0.0.1
  */
 export function SiteDocument({ children, config, consent }: SiteDocumentProps): JSX.Element {
   const isDemoFrame = useRouterState({ select: (state) => isDemoFramePath(state.location.pathname) });

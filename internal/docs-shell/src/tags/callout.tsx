@@ -6,6 +6,8 @@ import type { JSX, ReactNode } from "react";
 
 /**
  * Props for {@link Callout}.
+ *
+ * @since 0.0.1
  */
 export interface CalloutProps extends TagProps<"Callout"> {
   readonly children?: ReactNode;
@@ -15,6 +17,8 @@ const ICONS = { danger: CircleAlertIcon, note: InfoIcon, tip: LightbulbIcon, war
 
 /**
  * A static note beside the prose: `role="note"`, never `alert`, so nothing is announced on page load.
+ *
+ * @since 0.0.1
  */
 export function Callout({ children, title, type = "note" }: CalloutProps): JSX.Element {
   const Icon = ICONS[type];

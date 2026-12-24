@@ -1,5 +1,7 @@
 /**
  * Button variant config and prop selections for the `simple` scenarios.
+ *
+ * @since 0.11.3
  */
 
 export const config = {
@@ -67,6 +69,9 @@ export const config = {
   },
 };
 
+/**
+ * @since 0.11.3
+ */
 export const calls = [
   {},
   { variant: "destructive" },

@@ -7,11 +7,15 @@ import { useSite } from "#site-context";
 
 /**
  * A section heading on a generated reference page, such as a command's or a preset's.
+ *
+ * @since 0.0.1
  */
 export const REFERENCE_H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl font-semibold";
 
 /**
  * The line under a generated block, or under a generated page's header, that says what it comes from.
+ *
+ * @since 0.0.1
  */
 export function SourceCaption({ children }: { readonly children: ReactNode }): JSX.Element {
   return (
@@ -25,6 +29,8 @@ export function SourceCaption({ children }: { readonly children: ReactNode }): J
 /**
  * A file on GitHub by its path. The file's name stays on one line with its arrow, and breaks only when it is longer than
  * the row.
+ *
+ * @since 0.0.1
  */
 export function SourceLink({ source }: { readonly source: string }): JSX.Element {
   const { config } = useSite();
@@ -46,6 +52,8 @@ export function SourceLink({ source }: { readonly source: string }): JSX.Element
 
 /**
  * The row under a generated page's header: the file the page is generated from, linked on GitHub.
+ *
+ * @since 0.0.1
  */
 export function SourceFileRow({ source }: { readonly source: string }): JSX.Element {
   return (

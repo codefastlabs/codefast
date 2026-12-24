@@ -44,6 +44,8 @@ const AUTOSCROLLING_CLEAR_DELAY = 180;
 /**
  * Animation frames a jump keeps its target after it arrives, while the browser draws the rows there and swaps their
  * estimated heights for real ones.
+ *
+ * @since 0.17.0
  */
 const LANDING_FRAMES = 10;
 
@@ -111,6 +113,8 @@ type MessageScrollerScrollOptions = {
 
 /**
  * What a move aims at: the end of the transcript, or a row and where it goes in the view.
+ *
+ * @since 0.17.0
  */
 type MessageScrollerTarget =
   | "end"
@@ -125,6 +129,8 @@ type MessageScrollerTarget =
 /**
  * A jump that has not settled. It keeps the target rather than a position, which is only as right as the heights known
  * when it was read.
+ *
+ * @since 0.17.0
  */
 type MessageScrollerLanding = {
   framesLeft: number;

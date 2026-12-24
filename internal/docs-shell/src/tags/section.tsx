@@ -13,6 +13,8 @@ import { Example } from "#tags/example";
 
 /**
  * Props for {@link Section}.
+ *
+ * @since 0.0.1
  */
 export interface SectionProps extends TagProps<"Section"> {
   readonly children?: ReactNode;
@@ -21,6 +23,8 @@ export interface SectionProps extends TagProps<"Section"> {
 /**
  * What a tag inside a `Section` may add to the section's header: a line of the intro drawn from data or from the tag's
  * props, or a control at the header's end, such as a filter. Each part renders with the props the tag was given.
+ *
+ * @since 0.0.1
  */
 export interface SectionParts<Props extends object = Record<string, never>> {
   readonly headerEnd?: ComponentType<Props> | undefined;
@@ -52,6 +56,8 @@ function partsOf(child: ReactNode): SectionParts<object> {
 
 /**
  * The id a section's heading takes: its title as GitHub slugs it, so a page links it as `#<slug>`.
+ *
+ * @since 0.0.1
  */
 export function sectionId(title: string): string {
   return slug(title);
@@ -151,6 +157,8 @@ function SplitSection({
  * beside the text before it and the "more" link under that text, as the `Hero` moves its code tag beside the title; text
  * after the piece sits under the card. A section whose content is several code tags sets them side by side, as many as
  * fit.
+ *
+ * @since 0.0.1
  */
 export function Section({ children, href, label, title }: SectionProps): JSX.Element {
   const { layout } = usePageLayout("Section");

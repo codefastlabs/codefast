@@ -8,6 +8,8 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 
 /**
  * Options for `createCookieConsentStorage`.
+ *
+ * @since 0.12.0
  */
 export interface CookieConsentStorageOptions {
   /** Letters, digits, `_` and `-` only, so the name never needs encoding. */
@@ -26,6 +28,8 @@ export interface CookieConsentStorageOptions {
 /**
  * Encodes a consent record as a cookie value — the record's plain JSON, URL-encoded, since a cookie value cannot carry
  * quotes, commas, semicolons or whitespace.
+ *
+ * @since 0.12.0
  */
 export function encodeConsentCookieValue(record: ConsentRecord): string {
   return encodeURIComponent(JSON.stringify(record));
@@ -34,6 +38,8 @@ export function encodeConsentCookieValue(record: ConsentRecord): string {
 /**
  * Decodes a consent cookie value — `undefined` for anything that is not a URL-encoded, well-formed `ConsentRecord`.
  * Never throws, so a server route can run it on an untrusted request cookie.
+ *
+ * @since 0.12.0
  */
 export function parseConsentCookieValue(value: string): ConsentRecord | undefined {
   try {
@@ -56,6 +62,8 @@ export function parseConsentCookieValue(value: string): ConsentRecord | undefine
  *
  * @throws `TypeError` when `cookieName` or `domain` holds a character outside the allowed set, or `maxAgeDays` is not
  *   a positive number.
+ *
+ * @since 0.12.0
  */
 export function createCookieConsentStorage(options: CookieConsentStorageOptions): ConsentStorage {
   const { cookieName, domain, legacyLocalStorageKey, maxAgeDays } = options;

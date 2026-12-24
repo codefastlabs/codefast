@@ -8,6 +8,8 @@ import { tsconfigDiagnostics, tsconfigPresets } from "#tsconfig-presets";
  *
  * @remarks
  * A new generated reference joins this list as one more target.
+ *
+ * @since 0.0.1
  */
 export const CAPTURE_TARGETS: ReadonlyArray<CaptureTarget> = [
   nodeExamples({ examplesDir: "packages/di/examples", name: "di-examples", packageDir: "packages/di" }),

@@ -7,6 +7,8 @@ import { COMMANDS_PATH, commandUrl } from "#command-paths";
 
 /**
  * The id of the module that serves a cli site's command reference and captured runs.
+ *
+ * @since 0.0.1
  */
 export const COMMANDS_MODULE_ID = "virtual:docs-shell/commands";
 
@@ -14,11 +16,15 @@ const RESOLVED_ID = `\0${COMMANDS_MODULE_ID}`;
 
 /**
  * The file name of a package's command reference, beside its pages in `docs/`; `docs-capture` writes it.
+ *
+ * @since 0.0.1
  */
 export const COMMANDS_FILE = "commands.json";
 
 /**
  * The folder of a package's captured command runs, beside its pages in `docs/`, and the run list in it.
+ *
+ * @since 0.0.1
  */
 export const CAPTURES_DIR = "captures";
 
@@ -30,6 +36,8 @@ interface CommandEntry {
 
 /**
  * The names of the commands in a site's reference, in its order; empty without one.
+ *
+ * @since 0.0.1
  */
 export function commandNames(docsDir: string): Array<string> {
   const file = path.join(docsDir, COMMANDS_FILE);
@@ -45,6 +53,8 @@ export function commandNames(docsDir: string): Array<string> {
 
 /**
  * The URL paths of a site's commands index and command pages, in reference order; empty without a reference.
+ *
+ * @since 0.0.1
  */
 export function commandPaths(docsDir: string): Array<string> {
   const names = commandNames(docsDir);
@@ -68,6 +78,8 @@ function readCaptures(capturesDir: string): Record<string, unknown> {
 /**
  * Serves `virtual:docs-shell/commands`: the command reference and every captured run, or `null` and none on a site
  * whose package has no reference.
+ *
+ * @since 0.0.1
  */
 export function docsCommands(options: { readonly docsDir: string }): Plugin {
   const file = path.join(options.docsDir, COMMANDS_FILE);

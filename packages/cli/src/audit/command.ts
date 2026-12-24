@@ -33,6 +33,8 @@ import { err, ok } from "#core/result";
 
 /**
  * Every audit, in the order a full `audit` run reports them.
+ *
+ * @since 0.18.0
  */
 export const AUDITS: ReadonlyArray<Audit> = [
   tailwindRtlAudit,
@@ -83,6 +85,8 @@ function fixedPaths(rootDir: string, reports: ReadonlyArray<AuditReport>): Array
 
 /**
  * The `audit:<name>` command of one audit.
+ *
+ * @since 0.18.0
  */
 export function auditSpec(audit: Audit): CommandSpec<AuditReport, "fix", AuditOption> {
   return {
@@ -118,6 +122,8 @@ async function runFor(audit: Audit, parent: AuditContext): Promise<AuditRun> {
 
 /**
  * The `audit` command, which runs every audit and reports each under its name.
+ *
+ * @since 0.18.0
  */
 export const auditAllSpec: CommandSpec<AuditAllReport, "fix"> = {
   name: "audit",
