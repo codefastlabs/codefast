@@ -841,3 +841,18 @@ with a request to the live site. `.github/sites.json` lists the sites, their Ver
 state is Vercel's, so a deploy by hand counts, provided it is made from a commit on `main`. Finding the sites needs the
 `VERCEL_TOKEN` secret, and fails the run when Vercel does not answer. The site of a released package still deploys
 twice: when its version merges, and again once the tag that dates it exists.
+
+## Dev builds the packages a site imports first
+
+**Status:** Accepted
+
+**Context.** Vite loads a site's config in Node, so the plugins this package and `internal/docs-content` give it come
+from their built `dist/`, and Node keeps them for the life of the process. The pages render from `src/`. On a `dist/`
+older than `src/`, every page answered 500 until the packages were rebuilt and the server restarted.
+[The research note](../../docs/research/docs-site-dev-stale-dist.md) compares the ways out.
+
+**Decision.** The `dev` task in `turbo.jsonc` depends on `^build`, so `pnpm dev` rebuilds a stale `dist/` before Vite
+starts. Config-time code keeps loading from `dist/`; no config loader or Node condition points it at `src/`.
+
+**Consequences.** `pnpm dev` waits for the builds the cache does not have. `vite dev` run by hand or through
+`pnpm --filter` builds nothing, and an edit to config-time code needs a build and a restart.
