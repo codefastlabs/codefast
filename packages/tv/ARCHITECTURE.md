@@ -36,7 +36,7 @@ That split is the directory layout:
 | `compile/plan.ts`           | `VariantPlan` and how it is built                                     |
 | `compile/compound.ts`       | compound variants and slots as flat condition lists, and testing them |
 | `compile/class-values.ts`   | flattening class values into plan form, and reading a variant value   |
-| `compile/configuration.ts`  | shape guards, and collapsing an `extend` chain into one configuration |
+| `compile/configuration.ts`  | shape guards, and collapsing what `extend` names into one             |
 | `compile/selection.ts`      | encoding a call's selection as one key                                |
 | `resolve/cold.ts`           | the cold lane: the first calls, read straight from the configuration  |
 | `resolve/flat.ts`           | the flat lane                                                         |
@@ -69,8 +69,11 @@ before asking. Compound conditions compare by that key too, on both sides, so a 
 group reads alike. `toConditionKey` in `compile/compound.ts` adds what a condition needs of its own: an absent value,
 `undefined` or `null`, reads as `"false"`, and a value no key spells, such as an object, equals only itself.
 
-**An `extend` chain collapses into one configuration in `tv()`.** `mergeVariantConfigs` joins what parent and child both
-declare, the parent's classes first, and lists the child's variant names first, so the plan never knows a chain existed.
+**Everything `extend` names collapses into one configuration in `tv()`.** `mergeVariantConfigs` joins what parent and
+child both declare, the parent's classes first, and lists the child's variant names first, so the plan never knows a
+chain or a list existed. A list joins its own entries first, each onto the ones before it. One rule differs between the
+two joins: over a parent without slots, a child's own `base` slot replaces the parent's base, while in a list the two
+join.
 
 **Slot maps carry slot positions, not slot names.** See below.
 

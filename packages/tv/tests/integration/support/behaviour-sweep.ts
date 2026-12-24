@@ -25,8 +25,8 @@ interface SweepCase {
   readonly isLarge?: boolean;
   readonly name: string;
   readonly options?: TailwindVariantsOptions;
-  /** The configuration of the resolver this case extends, defined by whichever library the sweep drives. */
-  readonly parent?: AnyConfig;
+  /** What this case extends, one configuration or a list, defined by whichever library the sweep drives. */
+  readonly parent?: AnyConfig | ReadonlyArray<AnyConfig | null>;
 }
 
 /**
@@ -134,6 +134,27 @@ const EXTENDED_SLOTS: AnyConfig = {
   variants: { size: { sm: { badge: "px-1", header: "p-2" } } },
 };
 
+/** Two resolvers a list extends beside `BUTTON`, one flat and one with slots, which overlap it and each other. */
+const FOCUSABLE: AnyConfig = {
+  base: "outline-none px-3",
+  compoundVariants: [{ class: "ring-4", disabled: false, size: "lg" }],
+  defaultVariants: { size: "lg" },
+  variants: { disabled: { true: "pointer-events-none" }, size: { lg: "ring-2", sm: "ring-1" } },
+};
+const LABELLED: AnyConfig = {
+  base: "px-5",
+  compoundSlots: [{ class: "gap-2", size: "sm", slots: ["base", "label"] }],
+  slots: { base: "grid", label: "text-sm" },
+  variants: { size: { lg: { label: "text-lg" }, sm: "leading-none" } },
+};
+
+/** A child of several, whose groups name what the parents declare, so the sweep reaches their values. */
+const EXTENDED_LIST: AnyConfig = {
+  base: "font-medium",
+  defaultVariants: { disabled: false },
+  variants: { disabled: { false: "visible" }, size: { sm: "tracking-tight" }, tone: { dark: "bg-black" } },
+};
+
 /** Compound conditions written in another spelling than the group key, and values passed in either. */
 const SPELLINGS: AnyConfig = {
   base: "grid",
@@ -202,6 +223,18 @@ const CASES: ReadonlyArray<SweepCase> = [
   { config: EXTENDED_WITH_SLOTS, name: "extended-with-slots/no-merge", options: { twMerge: false }, parent: BUTTON },
   { config: EXTENDED_SLOTS, name: "extended-slots/merge", parent: CARD },
   { config: EXTENDED_SLOTS, name: "extended-slots/no-merge", options: { twMerge: false }, parent: CARD },
+  { config: EXTENDED_LIST, name: "extended-list/merge", parent: [BUTTON, FOCUSABLE] },
+  { config: EXTENDED_LIST, name: "extended-list/no-merge", options: { twMerge: false }, parent: [FOCUSABLE, BUTTON] },
+  { config: EXTENDED_LIST, name: "extended-list/slots-last", parent: [FOCUSABLE, LABELLED] },
+  {
+    config: EXTENDED_LIST,
+    name: "extended-list/slots-first",
+    options: { twMerge: false },
+    parent: [LABELLED, null, FOCUSABLE, LABELLED],
+  },
+  { config: EXTENDED_WITH_SLOTS, name: "extended-list/slot-child", parent: [FOCUSABLE, BUTTON] },
+  { config: EXTENDED_LIST, name: "extended-list/one", parent: [LABELLED] },
+  { config: EXTENDED_LIST, name: "extended-list/none", parent: [] },
   { config: SPELLINGS, name: "spellings/merge" },
   {
     config: WIDE,
@@ -292,6 +325,12 @@ const toSelectionValue = (groupKey: string): unknown => {
   }
 
   return groupKey === "false" ? false : groupKey;
+};
+
+const isConfigList = (
+  parent: AnyConfig | ReadonlyArray<AnyConfig | null>,
+): parent is ReadonlyArray<AnyConfig | null> => {
+  return Array.isArray(parent);
 };
 
 const variantGroupsOf = (config: AnyConfig): Record<string, Record<string, unknown>> => {
@@ -432,14 +471,19 @@ export const collectSweepOutcomes = (options: TailwindVariantsOptions, run: Swee
   };
 
   for (const sweepCase of CASES) {
+    const { config, parent } = sweepCase;
     const caseOptions = { ...sweepCase.options, ...options };
+    const defineParent = (parentConfig: AnyConfig | null): AnyResolver | null => {
+      return parentConfig === null ? null : library.tv(parentConfig, caseOptions);
+    };
     const define = (): AnyResolver => {
-      return library.tv(
-        sweepCase.parent === undefined
-          ? sweepCase.config
-          : { ...sweepCase.config, extend: library.tv(sweepCase.parent, caseOptions) },
-        caseOptions,
-      );
+      if (parent === undefined) {
+        return library.tv(config, caseOptions);
+      }
+
+      const extend = isConfigList(parent) ? parent.map(defineParent) : defineParent(parent);
+
+      return library.tv({ ...config, extend }, caseOptions);
     };
     const shared = define();
     const resolver: AnyResolver = run.freshResolverPerCall ? (props) => define()(props) : shared;

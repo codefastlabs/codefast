@@ -192,6 +192,7 @@ export interface ExtensionVariantConfig<
   ExtensionVariants extends VariantSchema,
   BaseSlots extends SlotSchema,
   ExtensionSlots extends SlotSchema,
+  Extended = FlatVariantResolver<BaseVariants> | SlotVariantResolver<BaseVariants, BaseSlots>,
 > {
   /** Classes appended after the extended resolver's own base classes. */
   readonly base?: ClassValue;
@@ -216,10 +217,10 @@ export interface ExtensionVariantConfig<
   /** Defaults that override the extended resolver's, over the merged variants. */
   readonly defaultVariants?: VariantValues<NoInfer<MergedVariantSchema<BaseVariants, ExtensionVariants>>>;
   /**
-   * The resolver whose configuration this one inherits. Required: made optional, this overload
-   * would catch every configuration the earlier ones reject and widen every variant name to `string`.
+   * The resolver whose configuration this one inherits, or a list of them, joined from first to last. Required: made
+   * optional, this overload would catch every configuration the earlier ones reject and widen every variant name.
    */
-  readonly extend: FlatVariantResolver<BaseVariants> | SlotVariantResolver<BaseVariants, BaseSlots>;
+  readonly extend: Extended;
   /** Slots added to the extended resolver's; a slot both declare joins, the extended resolver's classes first. */
   readonly slots?: ExtensionSlots;
   /** Variants added to the extended resolver's; a value both declare joins, the extended resolver's classes first. */

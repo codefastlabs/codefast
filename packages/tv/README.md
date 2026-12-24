@@ -188,6 +188,25 @@ compactButton({ size: "sm" });
 // => "inline-flex items-center rounded-md h-9 px-3 text-xs" — the redeclared value joins the parent's
 ```
 
+A list extends several functions at once. They join from first to last by the same rules, so a later one's defaults win,
+and the configuration itself joins last:
+
+```ts
+const focusRing = tv({
+  base: "outline-none",
+  variants: { ring: { thin: "ring-1", thick: "ring-2" } },
+  defaultVariants: { ring: "thin" },
+});
+
+const linkButton = tv({ extend: [baseButton, focusRing], base: "underline" });
+
+linkButton({ size: "sm", ring: "thick" });
+// => "inline-flex items-center rounded-md outline-none underline ring-2 h-9 px-3"
+```
+
+Write the list in the call, or with `as const`: a plain array no longer says which functions are in it, and TypeScript
+rejects it.
+
 ## Options and `createTV`
 
 `tv(config, options)` takes an optional second argument:
@@ -298,7 +317,8 @@ differences to check for are in what the package accepts, exports and returns:
 
 - `createTV` returns an object `{ tv, cn }` sharing the global options, rather than a bare `tv` function — destructure
   instead of assigning directly.
-- `extend` takes one variant function, not an array of them. Extend one from the other to build a chain.
+- With `extend`, a variant value written as an array joins a slot map as classes of `base`; upstream drops that map and
+  writes its slot names out as classes.
 - `cnMerge` and a mutable `defaultConfig` are not exported; use `createTV` to configure merging.
 - The experimental `debug` option is not read.
 - `defineVariants` has no counterpart; `VariantProps<typeof button>` reads the props off the function `tv` returns.
