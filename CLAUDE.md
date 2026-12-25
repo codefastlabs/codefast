@@ -112,7 +112,8 @@ Workflow helpers in `.claude/`:
   `/bench-ab` (run a controlled `bench ab` comparison), `/design-review` (run `design-reviewer`), `/research` (run
   `researcher`).
 - **Skills** (`.claude/skills/`): `commit` (group and commit changes), `canvas-check` (render canvas boards locally and
-  check them before and during design review).
+  check them before and during design review), `site-check` (measure a docs site's build before its pull request and
+  first thing in a gate 2 review).
 
 ## Reasoning and verification discipline
 
