@@ -9,8 +9,13 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 
-const { VERCEL_TOKEN: token, ...buildEnv } = process.env;
-const { GITHUB_EVENT_NAME: event, GITHUB_STEP_SUMMARY: summary, PUBLISHED: published, REQUESTED: requested } = buildEnv;
+const {
+  GITHUB_EVENT_NAME: event,
+  GITHUB_STEP_SUMMARY: summary,
+  PUBLISHED: published,
+  REQUESTED: requested,
+  VERCEL_TOKEN: token,
+} = process.env;
 const { sites: known, team } = JSON.parse(readFileSync(new URL("../sites.json", import.meta.url), "utf8"));
 
 const DAILY_LIMIT = "api-deployments-free-per-day";
@@ -72,8 +77,8 @@ function run(command, args, options) {
 /** Builds, deploys and checks one site: `live`, `refused` for the daily limit, or what failed. */
 async function deploy(site) {
   const { project, url } = known[site];
-  // The build runs without the Vercel token.
-  const env = { ...buildEnv, VERCEL_ORG_ID: team, VERCEL_PROJECT_ID: project };
+  // The build runs without the Vercel token: a variable set to undefined does not reach the child.
+  const env = { ...process.env, VERCEL_ORG_ID: team, VERCEL_PROJECT_ID: project, VERCEL_TOKEN: undefined };
 
   // `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
   const build = await run("pnpm", ["turbo", "run", "build", `--filter=@apps/${site}`, "--force"], { env });
