@@ -3,7 +3,7 @@
  */
 export function ClassNames({ classes }: { readonly classes: string }) {
   return (
-    <code className="flex flex-wrap gap-x-[0.6em] font-mono text-xs text-muted-foreground">
+    <code className="flex flex-wrap gap-x-[0.6em] rounded-sm bg-muted px-1 py-0.5 font-mono text-xs text-muted-foreground">
       {classes.split(" ").map((name) => (
         <span className="whitespace-nowrap" key={name}>
           {name}

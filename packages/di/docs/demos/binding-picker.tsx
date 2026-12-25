@@ -8,7 +8,7 @@ import { ScrollRegion } from "./scroll-region";
 type Answer = (typeof answers)[number];
 
 const CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em]";
-const CAPTION_CODE = "rounded-sm bg-muted px-1 font-mono text-[1em]";
+const CAPTION_CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[1em]";
 // Below 768px each row is a card: a cell's heading sits in a column of its own beside the value.
 const LABEL = "float-start -ms-[131px] w-[119px] pt-0.5 text-xs leading-4 text-muted-foreground md:hidden";
 const CELL = "p-2 align-top max-md:flow-root max-md:py-0.5 max-md:ps-[131px] max-md:pe-0";
@@ -210,7 +210,7 @@ export default function BindingPicker(): JSX.Element | null {
                   key={name}
                 >
                   <td className="p-2 align-top max-md:block max-md:p-0 max-md:pb-1">
-                    <code className="bg-transparent p-0 font-mono text-[0.875em] max-md:font-medium">{name}</code>
+                    <code className="font-mono text-[0.875em] max-md:font-medium">{name}</code>
                   </td>
                   <td className={CELL}>
                     <span className={LABEL}>Its conditions</span>
