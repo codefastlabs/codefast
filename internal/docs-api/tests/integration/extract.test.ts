@@ -107,6 +107,94 @@ describe("extractPackage", () => {
   });
 });
 
+describe("extractPackage on types that wrap a library or an element", () => {
+  const wrappedDir = path.join(import.meta.dirname, "fixtures/wrapped");
+  const { symbols } = extractPackage({ packageDir: wrappedDir, repoRoot: wrappedDir });
+  const typeNamed = (name: string) => symbols.find((symbol) => symbol.name === name);
+  const typesOf = (name: string) =>
+    Object.fromEntries(typeNamed(name)?.members.map((member) => [member.name, member.type]) ?? []);
+
+  it("lists what the library declares, with its comment and default, and marks the library", () => {
+    expect(typesOf("DisclosureProps")).toEqual({
+      collapsible: "boolean",
+      dir: '"ltr" | "rtl"',
+      disabled: "boolean",
+      onOpenChange: "(open: boolean) => void",
+      onSelect: "(event: Event) => void",
+      type: '"multiple" | "single"',
+      value: "string | string[]",
+    });
+    expect(typeNamed("DisclosureProps")?.members.find((member) => member.name === "disabled")).toMatchObject({
+      defaultValue: "false",
+      kind: "property",
+      library: "@fixture/library",
+      optional: true,
+      signature: "disabled?: boolean",
+      summary: [{ content: [{ kind: "text", text: "Whether it takes no input." }], kind: "paragraph" }],
+    });
+  });
+
+  it("lists no HTML attribute or DOM event handler, whoever declares it", () => {
+    const names = symbols
+      .filter((symbol) => symbol.name.endsWith("Props"))
+      .flatMap((symbol) => symbol.members.map((member) => member.name));
+
+    // React's types declare these for every element, and the fixture library declares some of them again.
+    for (const attribute of ["children", "className", "onClick", "onKeyDown", "ref", "role", "style", "tabIndex"]) {
+      expect(names).not.toContain(attribute);
+    }
+
+    expect(Object.keys(typesOf("PanelProps"))).toEqual(["closeLabel", "side", "size"]);
+  });
+
+  it("keeps an attribute the package's own type declares, but not its className", () => {
+    expect(typesOf("BadgeProps")).toEqual({ "aria-label": "string | undefined", closeLabel: "string", id: "string" });
+    expect(typesOf("ClassError")).toEqual({ className: "string | undefined" });
+  });
+
+  it("shows the values of a variant in the order they are written, and of a type read from another property", () => {
+    expect(typesOf("PanelProps")).toMatchObject({ side: '"left" | "right"', size: '"sm" | "md" | "lg"' });
+  });
+
+  it("reads @defaultValue", () => {
+    expect(typeNamed("PanelProps")?.members.find((member) => member.name === "closeLabel")?.defaultValue).toBe(
+      '"Close"',
+    );
+  });
+
+  it("says what selects a member that only some sides of a union take", () => {
+    const conditions = (name: string) =>
+      typeNamed(name)?.members.map((member) => [member.name, member.optional, member.condition]);
+
+    expect(conditions("DisclosureProps")).toContainEqual([
+      "collapsible",
+      true,
+      { member: "type", values: ['"single"'] },
+    ]);
+    // `path?: never` and `mode?: never` say that a side does not take them.
+    expect(conditions("Storage")).toEqual([
+      ["kind", false, undefined],
+      ["maxAgeDays", false, { member: "kind", values: ['"cookie"'] }],
+      ["path", false, { member: "kind", values: ['"file"'] }],
+    ]);
+  });
+
+  it("names a library with too many members to list, and lists the package's own", () => {
+    expect(typeNamed("GridProps")).toMatchObject({
+      libraries: [{ homepage: "https://library.example.com", memberCount: 31, name: "@fixture/library" }],
+      members: [{ name: "gap" }],
+      signature: "interface GridProps extends ComponentProps<typeof Grid> {\n  gap?: number;\n}",
+    });
+    expect(typeNamed("DisclosureProps")?.libraries).toBeUndefined();
+  });
+
+  it("lists nothing for a type a table would mislead about", () => {
+    for (const name of ["Brand", "Compound", "Dependency"]) {
+      expect(typeNamed(name)?.members).toEqual([]);
+    }
+  });
+});
+
 describe("buildReference", () => {
   it("places exports by module and by name, explicit names first", async () => {
     const reference = await buildReference(
