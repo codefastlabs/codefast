@@ -1,6 +1,6 @@
 import { Badge } from "@codefast/ui/badge";
 import { Button } from "@codefast/ui/button";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
@@ -12,11 +12,12 @@ import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
 import { PackageSwitcher } from "#components/package-switcher";
 import { SearchTrigger } from "#components/search-trigger";
-import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, searchLabel, siteEntry, siteOrigin } from "#site-config";
+import { SiteTabLink } from "#components/site-tab-link";
+import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
 const TAB_CLASS =
-  "-mb-px inline-flex shrink-0 items-center border-b-2 border-transparent px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2 aria-[current=page]:border-foreground aria-[current=page]:text-foreground";
+  "-mb-px inline-flex shrink-0 items-center border-b-2 border-transparent px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2 aria-[current]:border-foreground aria-[current]:text-foreground";
 
 /**
  * The documented version as an outlined pill; links to the package's CHANGELOG on `main` when the site lists one.
@@ -52,7 +53,6 @@ export function SiteHeader(): JSX.Element {
   const { config } = useSite();
   const site = siteEntry(config.id);
   const isHub = config.id === "hub";
-  const { pathname } = useLocation();
 
   return (
     <header
@@ -71,13 +71,7 @@ export function SiteHeader(): JSX.Element {
           <nav aria-label="Main" className="flex items-center gap-0.5 max-md:hidden">
             {config.tabs.map((tab) => (
               <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
-                <Link
-                  aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
-                  className="aria-[current=page]:text-foreground"
-                  to={tab.url}
-                >
-                  {tab.label}
-                </Link>
+                <SiteTabLink className="aria-[current]:text-foreground" tab={tab} />
               </Button>
             ))}
             <Button asChild className="text-muted-foreground" size="sm" variant="ghost">
@@ -122,14 +116,7 @@ export function SiteHeader(): JSX.Element {
               className="flex h-full min-w-0 flex-1 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] items-stretch gap-1 overflow-x-auto overflow-y-hidden max-md:hidden"
             >
               {config.tabs.map((tab) => (
-                <Link
-                  key={tab.url}
-                  aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
-                  className={TAB_CLASS}
-                  to={tab.url}
-                >
-                  {tab.label}
-                </Link>
+                <SiteTabLink key={tab.url} className={TAB_CLASS} tab={tab} />
               ))}
             </nav>
           </div>

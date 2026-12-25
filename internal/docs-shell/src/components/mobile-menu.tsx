@@ -11,7 +11,7 @@ import {
   SheetTrigger,
 } from "@codefast/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
-import { Link, useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { MenuIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useState } from "react";
@@ -19,13 +19,14 @@ import { useState } from "react";
 import { APPEARANCE_OPTIONS } from "#components/appearance-menu";
 import { DocsNav } from "#components/docs-nav";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { SiteTabLink } from "#components/site-tab-link";
 import { setPrivacyChoicesOpen } from "#privacy-choices-store";
-import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, PACKAGE_ENTRIES, siteEntry, siteHref } from "#site-config";
+import { DAU_URL, GITHUB_REPOSITORY, PACKAGE_ENTRIES, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 import { useCurrentInView } from "#use-current-in-view";
 
 const LINK_CLASS =
-  "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
+  "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current]:bg-muted";
 
 /**
  * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
@@ -70,15 +71,7 @@ export function MobileMenu(): JSX.Element {
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" ref={currentInView}>
           <nav aria-label="Main" className="flex flex-col gap-1">
             {config.tabs.map((tab) => (
-              <Link
-                key={tab.url}
-                aria-current={isTabCurrent(tab, pathname) ? "page" : undefined}
-                className={LINK_CLASS}
-                to={tab.url}
-                onClick={close}
-              >
-                {tab.label}
-              </Link>
+              <SiteTabLink key={tab.url} className={LINK_CLASS} tab={tab} onClick={close} />
             ))}
             {isHub ? (
               <a className={LINK_CLASS} href={DAU_URL}>

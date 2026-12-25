@@ -114,9 +114,13 @@ export function ComponentPreview({
   );
 
   return lead ? (
-    <section aria-label="Preview" className="scroll-mt-[calc(var(--header-height)+1.5rem)]" id={LEAD_PREVIEW_ID}>
+    <div className="scroll-mt-[calc(var(--header-height)+1.5rem)]" id={LEAD_PREVIEW_ID}>
+      {/* The page starts here for a screen reader's heading list, and a demo's own headings come under it. */}
+      <h2 className="sr-only" data-pagefind-ignore="">
+        Preview
+      </h2>
       {tabs}
-    </section>
+    </div>
   ) : (
     tabs
   );

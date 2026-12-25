@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { PACKAGE_ENTRIES, allPackageFacts, installCommand, isTabCurrent, searchLabel, siteHref } from "#site-config";
+import { PACKAGE_ENTRIES, allPackageFacts, installCommand, searchLabel, siteHref, tabCurrent } from "#site-config";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -27,20 +27,28 @@ describe("allPackageFacts", () => {
   });
 });
 
-describe("isTabCurrent", () => {
-  it("matches the home tab on the home page only", () => {
+describe("tabCurrent", () => {
+  it("marks the home tab on the home page only", () => {
     const home = { label: "Overview", url: "/" };
 
-    expect(isTabCurrent(home, "/")).toBe(true);
-    expect(isTabCurrent(home, "/guides")).toBe(false);
+    expect(tabCurrent(home, "/")).toBe("page");
+    expect(tabCurrent(home, "/guides")).toBeUndefined();
   });
 
-  it("matches a section and everything under it, not a sibling that shares its prefix", () => {
+  it("calls a tab the page only where it opens it, and current in the rest of its section", () => {
     const guides = { label: "Guides", section: "/guides", url: "/guides/how-to/first" };
 
-    expect(isTabCurrent(guides, "/guides")).toBe(true);
-    expect(isTabCurrent(guides, "/guides/how-to/other")).toBe(true);
-    expect(isTabCurrent(guides, "/guidelines")).toBe(false);
+    expect(tabCurrent(guides, "/guides/how-to/first")).toBe("page");
+    expect(tabCurrent(guides, "/guides")).toBe("true");
+    expect(tabCurrent(guides, "/guides/how-to/other")).toBe("true");
+    expect(tabCurrent(guides, "/guidelines")).toBeUndefined();
+  });
+
+  it("takes a tab's own address as its section when it names none", () => {
+    const brand = { label: "Brand", url: "/brand" };
+
+    expect(tabCurrent(brand, "/brand")).toBe("page");
+    expect(tabCurrent(brand, "/brand/logo")).toBe("true");
   });
 });
 

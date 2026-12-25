@@ -43,14 +43,18 @@ export interface SiteTab {
 }
 
 /**
- * Whether `tab` is current at `pathname`: its section and everything under it.
+ * The `aria-current` of `tab` at `pathname`: `page` on the page it opens, `true` on the rest of its section.
  *
  * @since 0.0.1
  */
-export function isTabCurrent(tab: SiteTab, pathname: string): boolean {
-  const section = (tab.section ?? tab.url).replace(/\/$/, "");
+export function tabCurrent(tab: SiteTab, pathname: string): "page" | "true" | undefined {
+  if (pathname === tab.url) {
+    return "page";
+  }
 
-  return section === "" ? pathname === "/" : pathname === section || pathname.startsWith(`${section}/`);
+  const section = tab.section ?? tab.url;
+
+  return section !== "/" && (pathname === section || pathname.startsWith(`${section}/`)) ? "true" : undefined;
 }
 
 /**

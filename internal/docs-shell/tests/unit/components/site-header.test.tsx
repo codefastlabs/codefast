@@ -1,18 +1,9 @@
 import { cleanup, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { SiteHeader } from "#components/site-header";
 import type { SiteConfig } from "#site-config";
+import { atPath } from "#tests/unit/support/router";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to, ...props }: { readonly children: ReactNode; readonly to: string }) => (
-    <a href={to} {...props}>
-      {children}
-    </a>
-  ),
-  useLocation: () => ({ pathname: "/brand" }),
-}));
 
 vi.mock("#components/appearance-menu", () => ({ AppearanceMenu: () => null }));
 vi.mock("#components/mobile-menu", () => ({ MobileMenu: () => null }));
@@ -32,7 +23,7 @@ afterEach(() => {
 
 describe("SiteHeader", () => {
   it("lists every hub tab in the main navigation, then Dấu, and marks the current one", () => {
-    renderInSite(<SiteHeader />, HUB_SITE);
+    renderInSite(atPath("/brand", <SiteHeader />), HUB_SITE);
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
 
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/", "/brand", "https://dau.codefastlabs.com"]);
@@ -41,14 +32,30 @@ describe("SiteHeader", () => {
     expect(links[1]?.getAttribute("aria-current")).toBe("page");
   });
 
+  it("calls a tab the page only where the tab opens it, and current on the pages under it", () => {
+    const current = (pathname: string): ReadonlyArray<ReadonlyArray<string | null>> => {
+      cleanup();
+      renderInSite(atPath(pathname, <SiteHeader />));
+
+      return within(screen.getByRole("navigation", { name: "ui sections" }))
+        .getAllByRole("link")
+        .filter((link) => link.hasAttribute("aria-current"))
+        .map((link) => [link.textContent, link.getAttribute("aria-current")]);
+    };
+
+    expect(current("/")).toEqual([["Overview", "page"]]);
+    expect(current("/api")).toEqual([["API", "page"]]);
+    expect(current("/api/button")).toEqual([["API", "true"]]);
+  });
+
   it("gives a package site no main navigation in the org bar", () => {
-    renderInSite(<SiteHeader />);
+    renderInSite(atPath("/", <SiteHeader />));
 
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
   it("names the package in full on one tab stop, although the name can scroll", () => {
-    renderInSite(<SiteHeader />);
+    renderInSite(atPath("/", <SiteHeader />));
     const name = screen.getByRole("link", { name: "@codefast/ui" });
 
     expect(name.getAttribute("href")).toBe("/");
@@ -56,7 +63,7 @@ describe("SiteHeader", () => {
   });
 
   it("names the wide search button by the label it shows, and the icon button by an aria-label", () => {
-    renderInSite(<SiteHeader />);
+    renderInSite(atPath("/", <SiteHeader />));
     const [wide, icon] = screen.getAllByRole("button", { name: "Search components" });
 
     expect(wide?.textContent).toContain("Search components");

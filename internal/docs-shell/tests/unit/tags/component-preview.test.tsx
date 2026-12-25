@@ -149,7 +149,7 @@ describe("ComponentPreview", () => {
     },
   );
 
-  it("makes the page's lead demo a section its outline can link, and leaves every other preview alone", async () => {
+  it("gives the page's lead demo a heading its outline can link, and leaves every other preview alone", async () => {
     await demoModule("counter-demo");
 
     render(
@@ -158,7 +158,7 @@ describe("ComponentPreview", () => {
       </LeadDemoContext>,
     );
 
-    expect(screen.getByRole("region", { name: "Preview" }).id).toBe(LEAD_PREVIEW_ID);
+    expect(screen.getByRole("heading", { level: 2, name: "Preview" }).parentElement?.id).toBe(LEAD_PREVIEW_ID);
 
     cleanup();
     render(
@@ -167,7 +167,7 @@ describe("ComponentPreview", () => {
       </LeadDemoContext>,
     );
 
-    expect(screen.queryByRole("region", { name: "Preview" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Preview" })).toBeNull();
   });
 
   // jsdom lays nothing out, so this holds the classes the width comes from.

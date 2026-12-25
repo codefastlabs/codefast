@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
+import { useLocation } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
@@ -47,6 +48,7 @@ function ItemText({ description, name }: { readonly description: ReactNode; read
  */
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();
+  const { pathname } = useLocation();
   const hub = siteOrigin("hub");
 
   return (
@@ -69,7 +71,10 @@ export function PackageSwitcher(): JSX.Element {
           <DropdownMenuLabel>Packages</DropdownMenuLabel>
           {PACKAGE_ENTRIES.map((site) => (
             <DropdownMenuItem key={site.id} asChild className={ITEM_CLASS}>
-              <a aria-current={site.id === config.id ? "page" : undefined} href={siteHref(site.id)}>
+              <a
+                aria-current={site.id === config.id ? (pathname === "/" ? "page" : "true") : undefined}
+                href={siteHref(site.id)}
+              >
                 <Tile>{site.monogram}</Tile>
                 <ItemText description={site.description} name={site.name} />
                 {site.id === config.id ? <CheckIcon aria-hidden /> : null}
