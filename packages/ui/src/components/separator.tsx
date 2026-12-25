@@ -11,7 +11,20 @@ import { separatorVariants } from "#variants/separator";
  * @since 0.3.16-canary.0
  */
 interface SeparatorProps
-  extends ComponentProps<typeof SeparatorPrimitive.Root>, Omit<SeparatorVariants, "orientation"> {}
+  extends ComponentProps<typeof SeparatorPrimitive.Root>, Omit<SeparatorVariants, "orientation"> {
+  /**
+   * Whether the line is only for the eye, so screen readers skip it; `false` gives it the `separator` role.
+   *
+   * @defaultValue true
+   */
+  decorative?: ComponentProps<typeof SeparatorPrimitive.Root>["decorative"];
+  /**
+   * The way the line runs: `horizontal` across, or `vertical` down the height of its row.
+   *
+   * @defaultValue `"horizontal"`
+   */
+  orientation?: ComponentProps<typeof SeparatorPrimitive.Root>["orientation"];
+}
 
 /**
  * @since 0.3.16-canary.0

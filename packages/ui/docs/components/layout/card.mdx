@@ -29,8 +29,7 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 
 ## Features
 
-- Two sizes, `default` and `sm`, set the spacing between and inside the parts through one `--card-spacing` variable, and
-  `sm` makes the title smaller.
+- One `--card-spacing` variable holds the spacing between and inside the parts, which `size` sets.
 - `CardFooter` draws a top border on a muted background and sits flush with the card's bottom edge.
 - An `img` placed first or last directly in `Card` takes its rounded corners, and a first one sits flush with the top
   edge.
@@ -45,6 +44,8 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 <ComponentPreview name="card-size" />
 
 ## API
+
+<Props pick="Card: size" />
 
 Each part passes the rest of its props to the `div` it renders. Every part's props are on its API page, generated from
 the package's declarations.

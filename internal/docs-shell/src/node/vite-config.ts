@@ -77,10 +77,23 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const presets = presetPaths(docsDir);
   const reference = presets.length === 0 ? undefined : { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE };
 
+  const api = docsApi(
+    sources.apiOutline === undefined
+      ? undefined
+      : {
+          fromSource: isDev,
+          highlight: highlightCode,
+          outline: sources.apiOutline,
+          packageDir: sources.packageDir,
+          repoRoot: options.repoRoot,
+        },
+  );
+
   return {
     plugins: [
       tailwindcss(),
       docsContent({
+        apiPages: api.api.pages,
         docsDir,
         examplesDir: sources.examplesDir,
         facts,
@@ -95,17 +108,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         reference,
         repoRoot: options.repoRoot,
       }),
-      docsApi(
-        sources.apiOutline === undefined
-          ? undefined
-          : {
-              fromSource: isDev,
-              highlight: highlightCode,
-              outline: sources.apiOutline,
-              packageDir: sources.packageDir,
-              repoRoot: options.repoRoot,
-            },
-      ),
+      api,
       docsCommands({ docsDir }),
       docsPresets({ docsDir }),
       packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
@@ -125,6 +128,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
       }),
       viteReact(),
       docsSiteOutput({
+        apiPages: api.api.pages,
         docsDir,
         facts,
         installPackages: installs,

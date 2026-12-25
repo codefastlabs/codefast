@@ -7,9 +7,16 @@ import { cn } from "#lib/utils";
 // ── Component: Accordion ─────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * @remarks A type alias, since Radix's props are a union over `type` that only `&` distributes into.
+ *
  * @since 0.3.16-canary.0
  */
-type AccordionProps = ComponentProps<typeof AccordionPrimitive.Root>;
+type AccordionProps = ComponentProps<typeof AccordionPrimitive.Root> & {
+  /**
+   * Whether one section can be open at a time, or several.
+   */
+  type: ComponentProps<typeof AccordionPrimitive.Root>["type"];
+};
 
 /**
  * @since 0.3.16-canary.0

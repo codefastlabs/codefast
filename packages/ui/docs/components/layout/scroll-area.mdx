@@ -24,11 +24,7 @@ description: A scrolling region with styled scrollbars.
 ## Features
 
 - The content scrolls natively, with the browser's scrollbars hidden and thin rounded ones drawn over it.
-- A scrollbar appears only when its direction overflows. With the Radix default `type="hover"`, it shows while the
-  pointer is over the area and hides 600ms after it leaves.
-- `size` sets how thick the scrollbars are: `sm`, `md` or `lg`, the default. `none` draws none, and the content still
-  scrolls.
-- `type="always"`, `"scroll"` or `"auto"` change when the scrollbars show; `dir` sets which side the vertical one is on.
+- A scrollbar appears only when its direction overflows, even with `type="always"`.
 
 ## Examples
 
@@ -39,6 +35,8 @@ A row wider than the area scrolls sideways; give the content `w-max` so it does 
 <ComponentPreview name="scroll-area-horizontal" />
 
 ## API
+
+<Props pick="ScrollArea: type, scrollHideDelay, size, dir" />
 
 `ScrollArea` passes the rest of its props to the Radix scroll area primitive under it. Its props are on its API page,
 generated from the package's declarations.

@@ -11,10 +11,16 @@ interface DisclosureBaseProps extends Omit<ComponentPropsWithRef<"div">, "onSele
    * @default false
    */
   disabled?: boolean;
-  /** The reading direction. */
+  /**
+   * The reading direction.
+   *
+   * @default ltr
+   */
   dir?: Direction;
   /** Called with the native event, not React's. */
   onSelect?(event: Event): void;
+  /** @default ' : ' */
+  separator?: string;
   onOpenChange?(open: boolean): void;
   /** @internal */
   probe?: string;

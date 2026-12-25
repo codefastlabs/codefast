@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import type { ApiPage } from "@internal/docs-api/model";
 import { listExamples } from "@internal/docs-capture/node-examples";
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
@@ -55,6 +56,8 @@ export function highlightCode(code: string, lang: string): Promise<string> {
  * @since 0.0.1
  */
 export interface DocsContentOptions {
+  /** Reads the package's API reference, for the Markdown twin of a component page that shows `<Props>`. */
+  readonly apiPages?: (() => Promise<ReadonlyArray<ApiPage>>) | undefined;
   /** Absolute path of the package's `docs/` folder. */
   readonly docsDir: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
@@ -186,16 +189,26 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
         });
       }
     },
-    load(id) {
+    hotUpdate({ file }) {
+      // A twin holds what the reference says, which an edit of the package's source changes; nothing reloads for it.
+      const module = isInDocs(file) ? undefined : this.environment.moduleGraph.getModuleById(`\0${MARKDOWN_MODULE_ID}`);
+
+      if (module !== undefined) {
+        this.environment.moduleGraph.invalidateModule(module);
+      }
+    },
+    async load(id) {
       if (id === `\0${PAGES_MODULE_ID}`) {
         return pagesModule(collection, demosDir);
       }
 
       if (id === `\0${MARKDOWN_MODULE_ID}`) {
+        const apiPages = await options.apiPages?.();
         const markdown = Object.fromEntries(
           collection.pages.map((page) => [
             page.slug,
             pageToMarkdown(page, {
+              apiPages,
               demosDir,
               examplesDir,
               facts,
@@ -224,8 +237,12 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
     }
   }
 
+  function isInDocs(file: string): boolean {
+    return file === docsDir || file.startsWith(`${docsDir}${path.sep}`);
+  }
+
   function onFileEvent(server: ViteDevServer, event: string, file: string) {
-    if (file !== docsDir && !file.startsWith(`${docsDir}${path.sep}`)) {
+    if (!isInDocs(file)) {
       return;
     }
 

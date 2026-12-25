@@ -29,11 +29,12 @@ A panel can hold another group, as the demo's right panel does.
 
 ## Features
 
-- `orientation="horizontal"`, the default, lays the panels side by side; `vertical` stacks them.
+- A `horizontal` group lays its panels side by side; a `vertical` one stacks them.
 - Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
-- `minSize` and `maxSize` bound a panel. With `collapsible`, dragging it more than halfway from `minSize` to
-  `collapsedSize` collapses it; `collapsedThreshold` changes that distance.
-- `withHandle` draws a grip on the separator line.
+- With `collapsible`, dragging a panel more than halfway from `minSize` to `collapsedSize` collapses it;
+  `collapsedThreshold` changes that distance.
+- A layout maps each panel's `id` to its percentage of the group. Give every panel an `id`, save what `onLayoutChanged`
+  passes and hand it back as `defaultLayout`, and the sizes outlast a reload.
 - The group fills its parent, so give the parent a height. `className` on the group can limit its size, as with
   `max-w-md`, but not set its height or width: the library writes both inline.
 
@@ -47,6 +48,8 @@ separator.
 <ComponentPreview name="resizable-collapsible" />
 
 ## API
+
+<Props pick="ResizableGroup: orientation, defaultLayout, onLayoutChanged; ResizablePanel: defaultSize, minSize, maxSize, collapsible, collapsedSize; ResizableSeparator: withHandle" />
 
 Each part passes the rest of its props to the `react-resizable-panels` part under it. Every part's props are on its API
 page, generated from the package's declarations.
