@@ -5,11 +5,13 @@ import { ResizableGroup, ResizablePanel, ResizableSeparator } from "@codefast/ui
 export default function ResizableUsage() {
   return (
     // #region usage
-    <ResizableGroup className="h-44" orientation="horizontal">
-      <ResizablePanel>Files</ResizablePanel>
-      <ResizableSeparator />
-      <ResizablePanel>Editor</ResizablePanel>
-    </ResizableGroup>
+    <div className="h-44">
+      <ResizableGroup orientation="horizontal">
+        <ResizablePanel>Files</ResizablePanel>
+        <ResizableSeparator />
+        <ResizablePanel>Editor</ResizablePanel>
+      </ResizableGroup>
+    </div>
     // #endregion
   );
 }

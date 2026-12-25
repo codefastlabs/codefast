@@ -52,6 +52,9 @@ const FRAME_HEIGHT = { lg: "h-112", md: "h-80", sm: "h-44" } as const;
  * boundary. It hydrates once it scrolls into view and keeps its server HTML until then, because nothing above it
  * re-renders after hydration ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
  *
+ * The element `<Hydrate>` renders is a grid as wide as the box, so a demo whose root is `w-full` has a width to fill, and
+ * any other keeps its own.
+ *
  * With `frame`, the demo runs in the site's demo page inside a frame instead, which loads as it nears the screen
  * ([decision](../../DECISIONS.md#an-example-about-an-open-overlay-runs-in-a-frame)).
  *
@@ -81,9 +84,9 @@ export function ComponentPreview({
           "flex rounded-xl border border-border",
           frame === undefined
             ? cn(
-                "p-8",
+                "p-8 *:grid *:w-full *:grid-cols-1",
                 lead ? "min-h-85 items-start" : cn("min-h-56", align === "center" ? "items-center" : "items-start"),
-                align === "center" ? "justify-center" : "justify-start",
+                align === "center" ? "*:justify-items-center" : "*:justify-items-start",
               )
             : "overflow-hidden",
         )}
