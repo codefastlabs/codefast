@@ -313,6 +313,35 @@ const queue = [...pages];
 const report = [];
 const unmeasured = [];
 
+// An accessibility fault is named after its element, so once a live page has it, every page that draws the element has a
+// known fault. Without this, one fault in the shell sends every page of the run to the live site.
+const NAMES_ITS_ELEMENT = /^[a-z-]+: </;
+const liveElements = new Set();
+
+/** The page's faults split into those the build brings and those the live site has, and what to say about the page. */
+async function compared(page, names) {
+  if (live === undefined || names.every((name) => liveElements.has(name))) {
+    return { brought: live === undefined ? names : [], known: live === undefined ? [] : names, remark: "" };
+  }
+
+  const before = await measured(live, page, false);
+
+  for (const name of before?.faults.keys() ?? []) {
+    if (NAMES_ITS_ELEMENT.test(name)) {
+      liveElements.add(name);
+    }
+  }
+
+  const isKnown = (name) => liveElements.has(name) || before?.faults.has(name) === true;
+  const missing = before?.missing === true ? " (not on the live site)" : "";
+
+  return {
+    brought: names.filter((name) => !isKnown(name)),
+    known: names.filter((name) => isKnown(name)),
+    remark: before === undefined ? " (not compared: the live page was not measured)" : missing,
+  };
+}
+
 await Promise.all(
   Array.from({ length: PAGES_AT_ONCE }, async () => {
     for (let page = queue.shift(); page !== undefined; page = queue.shift()) {
@@ -321,15 +350,7 @@ await Promise.all(
       if (build === undefined) {
         unmeasured.push(page);
       } else if (build.faults.size > 0) {
-        const names = [...build.faults.keys()];
-        const before = live === undefined ? undefined : await measured(live, page, false);
-
-        report.push({
-          brought: names.filter((name) => !before?.faults.has(name)),
-          known: names.filter((name) => before?.faults.has(name)),
-          page,
-          unpublished: before?.missing ?? true,
-        });
+        report.push({ page, ...(await compared(page, [...build.faults.keys()])) });
       }
     }
   }),
@@ -356,8 +377,8 @@ console.log(
     : `Built ${built.toISOString()}, after the last commit.`,
 );
 
-for (const { brought, page, unpublished } of faulty) {
-  console.log(`\n${page}${unpublished ? " (not on the live site)" : ""}`);
+for (const { brought, page, remark } of faulty) {
+  console.log(`\n${page}${remark}`);
 
   for (const fault of brought) {
     console.log(`  ${fault}`);
