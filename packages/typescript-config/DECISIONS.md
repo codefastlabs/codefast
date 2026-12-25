@@ -176,6 +176,24 @@ build resolves the default conditions and reads `dist/`.
 **Consequences.** Type-checking a docs site needs no prior build; its production build does. `apps/web` and
 `benchmarks/*` set no custom condition and type-check against `dist/`.
 
+## Code a dev server loads in Node resolves `#` to one `.ts` target
+
+**Status:** Accepted
+
+**Context.** An app's dev server has Node load its Vite config under the `source` condition
+([decision](../../internal/docs-shell/DECISIONS.md#a-dev-server-runs-from-source)). Node takes the first candidate of a
+`source` list and probes no extension, so `./src/*` first throws `ERR_MODULE_NOT_FOUND`. Vite also takes the first
+candidate and probes it, so a list that starts with `./src/*.ts` would lose the `.tsx` and CSS files behind it.
+
+**Decision.** A package whose `src/` holds only `.ts` files and runs in that config maps the `source` lane of `#*` to
+the single string `./src/*.ts`: `internal/docs-api`, `docs-capture` and `docs-content`. `internal/docs-shell`, which
+also holds components and styles, keeps its candidate list and gives each config-time module a key with one `.ts`
+target. This is the benchmarks' rule ([decision](#every-benchmark-on-nodes-type-stripping-takes-the-one-ts-target)) for
+one more lane plain Node reads.
+
+**Consequences.** `docs-api`, `docs-content` and `docs-shell` set `erasableSyntaxOnly`, so syntax Node cannot strip
+fails `check-types`. The `types` and `default` lanes, and every published package, are unchanged.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

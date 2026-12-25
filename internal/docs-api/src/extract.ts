@@ -1,7 +1,6 @@
 /** Reads a package's exports from its emitted `.d.ts` files with the TypeScript 7 type server. */
 
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 import { SyntaxKind } from "typescript/ast";
@@ -15,10 +14,13 @@ import {
   isTypeAliasDeclaration,
   isTypeLiteralNode,
 } from "typescript/ast/is";
-import { API, SymbolFlags } from "typescript/sync";
+import { createFileSystemLayer } from "typescript/fs";
+import { API, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags } from "typescript/sync";
 import type { Checker, Project, Symbol as TypeSymbol } from "typescript/sync";
 
 import { EMPTY_COMMENT, isInternalComment, lastDocComment, parseComment } from "#comment";
+import { emitDeclarations } from "#declarations";
+import type { FileOverlay } from "#declarations";
 import type { ApiKind, ApiMember, ApiSymbol } from "#model";
 import { loadDeclarationMap } from "#source-map";
 import type { LineMapper } from "#source-map";
@@ -38,7 +40,12 @@ export const COLLAPSE_MEMBERS = 4;
 export interface ExtractOptions {
   /** `package.json#exports` keys whose `types` targets are read; defaults to the root entry. */
   readonly entries?: ReadonlyArray<string> | undefined;
-  /** Absolute path of the package directory; its `dist/` must be built. */
+  /**
+   * Whether to emit the declarations from `src/` for this call, in memory, instead of reading the built ones, so a dev
+   * server shows the source as it is and needs no build.
+   */
+  readonly fromSource?: boolean | undefined;
+  /** Absolute path of the package directory; its `dist/` must be built, unless `fromSource` is set. */
   readonly packageDir: string;
   /** Absolute path that source locations are relative to, usually the repository root. */
   readonly repoRoot: string;
@@ -76,8 +83,9 @@ interface PackageJson {
  * Reads every export of the given entries from the package's emitted declarations.
  *
  * @remarks
- * The type server runs on a throwaway project that lists only the entry files, so it reads exactly what a consumer
- * resolves: the `types` targets in `dist/`, never `src/`.
+ * The type server runs on a program that lists only the entry files, so it reads exactly what a consumer resolves: the
+ * `types` targets in `dist/`, never `src/`. With `fromSource` those targets are emitted first and laid over `dist/` in
+ * memory, and the workspace packages they import resolve to source.
  *
  * @throws Error when an entry is missing from `package.json#exports` or its declaration file was not built.
  *
@@ -85,41 +93,38 @@ interface PackageJson {
  */
 export function extractPackage(options: ExtractOptions): ExtractedPackage {
   const packageDir = realpathSync(options.packageDir);
-  const manifest = JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")) as PackageJson;
-  const entries = (options.entries ?? ["."]).map((entry) => ({
-    file: typesTarget(manifest, packageDir, entry),
-    importPath: `${manifest.name}${entry.slice(1)}`,
-  }));
-  const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), "docs-api-")));
-  const configFile = path.join(workDir, "tsconfig.json");
-
-  writeFileSync(
-    configFile,
-    JSON.stringify({
-      compilerOptions: {
-        lib: ["esnext", "esnext.decorators", "esnext.disposable"],
-        module: "nodenext",
-        moduleResolution: "nodenext",
-        noEmit: true,
-        skipLibCheck: true,
-        strict: true,
-        target: "esnext",
-        types: [],
-      },
-      files: entries.map((entry) => entry.file),
-    }),
-  );
-
-  const api = new API({ cwd: workDir });
+  const api = new API({ cwd: packageDir });
 
   try {
-    const project = api.createSnapshot({ openProjects: [configFile] }).getConfiguredProject(configFile);
-
-    if (project === undefined) {
-      throw new Error(`docs-api: the type server opened no project for ${packageDir}`);
-    }
-
-    const reader = new SymbolReader(project, packageDir, path.resolve(options.repoRoot));
+    const fromSource = options.fromSource === true;
+    const overlay: FileOverlay = fromSource ? emitDeclarations(api, packageDir) : new Map();
+    const manifest = JSON.parse(readFileSync(path.join(packageDir, "package.json"), "utf8")) as PackageJson;
+    const entries = (options.entries ?? ["."]).map((entry) => ({
+      file: typesTarget(manifest, packageDir, entry, overlay),
+      importPath: `${manifest.name}${entry.slice(1)}`,
+    }));
+    const { operation } = api.createSnapshot({
+      createPrograms: [
+        {
+          compilerOptions: {
+            // The overlaid manifest has no `source`, so only the workspace packages this one imports resolve to source.
+            customConditions: fromSource ? ["source"] : [],
+            lib: ["lib.esnext.d.ts", "lib.esnext.decorators.d.ts", "lib.esnext.disposable.d.ts"],
+            module: ModuleKind.NodeNext,
+            moduleResolution: ModuleResolutionKind.NodeNext,
+            noEmit: true,
+            skipLibCheck: true,
+            strict: true,
+            target: ScriptTarget.ESNext,
+            types: [],
+          },
+          rootFiles: entries.map((entry) => entry.file),
+        },
+      ],
+      fileSystem: createFileSystemLayer([...overlay]),
+    });
+    const project = operation.createdPrograms[0].getProject();
+    const reader = new SymbolReader(project, packageDir, path.resolve(options.repoRoot), overlay);
     const symbols = new Map<string, ExtractedSymbol>();
 
     for (const entry of entries) {
@@ -133,11 +138,10 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
     return { name: manifest.name, symbols: [...symbols.values()], version: manifest.version };
   } finally {
     api.close();
-    rmSync(workDir, { force: true, recursive: true });
   }
 }
 
-function typesTarget(manifest: PackageJson, packageDir: string, entry: string): string {
+function typesTarget(manifest: PackageJson, packageDir: string, entry: string, overlay: FileOverlay): string {
   const target = manifest.exports?.[entry];
   const types =
     typeof target === "string" ? target : (target as Readonly<Record<string, unknown>> | undefined)?.["types"];
@@ -147,6 +151,10 @@ function typesTarget(manifest: PackageJson, packageDir: string, entry: string): 
   }
 
   const file = path.join(packageDir, types);
+
+  if (overlay.has(file)) {
+    return file;
+  }
 
   try {
     return realpathSync(file);
@@ -175,13 +183,15 @@ class SymbolReader {
   readonly #checker: Checker;
   readonly #declarationRoot: string;
   readonly #lineMaps = new Map<string, LineMapper | undefined>();
+  readonly #overlay: FileOverlay;
   readonly #packageDir: string;
   readonly #project: Project;
   readonly #repoRoot: string;
 
-  constructor(project: Project, packageDir: string, repoRoot: string) {
+  constructor(project: Project, packageDir: string, repoRoot: string, overlay: FileOverlay) {
     this.#checker = project.checker;
     this.#declarationRoot = path.join(packageDir, "dist");
+    this.#overlay = overlay;
     this.#packageDir = packageDir;
     this.#project = project;
     this.#repoRoot = repoRoot;
@@ -303,7 +313,7 @@ class SymbolReader {
     let mapper = this.#lineMaps.get(file.fileName);
 
     if (!this.#lineMaps.has(file.fileName)) {
-      mapper = loadDeclarationMap(file.fileName);
+      mapper = loadDeclarationMap(file.fileName, this.#overlay);
       this.#lineMaps.set(file.fileName, mapper);
     }
 
