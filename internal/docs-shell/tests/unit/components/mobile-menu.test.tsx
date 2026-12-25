@@ -9,6 +9,7 @@ import { renderInSite } from "#tests/unit/support/site";
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
   useLocation: () => ({ pathname: "/" }),
+  useRouter: () => ({ subscribe: () => () => {} }),
 }));
 
 vi.mock("#components/docs-nav", () => ({ DocsNav: () => null }));

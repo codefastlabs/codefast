@@ -6,12 +6,13 @@ import { manifest } from "virtual:docs-content/pages";
 
 import { apiPageModule } from "#api-loader";
 import { COMPONENTS_PATH, componentDemo, componentParts } from "#component-catalog";
-import { CategoryNav, galleryModel } from "#components/component-gallery";
+import { galleryModel } from "#components/component-gallery";
+import { ComponentNav } from "#components/component-nav";
 import { DocsFrame } from "#components/docs-frame";
+import { DocsLayout } from "#components/docs-layout";
 import { Pager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
-import { PageMain } from "#components/page-main";
 import { githubEditUrl } from "#github";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
@@ -45,7 +46,7 @@ function neighbours(page: ManifestPage): {
 }
 
 /**
- * A component's page beside the gallery's category rail: its header with the page actions, how many parts the module
+ * A component's page beside the components of its category: its header with the page actions, how many parts the module
  * exports and its import path, then the compiled MDX, which opens with the component's first demo, and the previous and
  * next components.
  *
@@ -68,42 +69,39 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const toc = useMemo(() => [PREVIEW_ENTRY, ...module.toc], [module.toc]);
 
   return (
-    <div className="flex w-full flex-1 flex-col md:flex-row md:items-stretch">
-      {current === undefined ? null : <CategoryNav categories={categories} current={current} rail />}
-      <PageMain>
-        <DocsFrame
-          crumbs={page}
-          crumbUrls={[COMPONENTS_PATH, current?.url]}
-          editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
-          section={page.section[0]}
-          toc={toc}
-          wide
-        >
-          <header className="flex flex-col gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
-            <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
-          </header>
-          <div className="flex flex-wrap items-center gap-2" data-pagefind-ignore="">
-            <PageActions slug={page.slug} />
-            <span aria-hidden className="grow" />
-            <span className="text-xs text-muted-foreground">
-              {parts} {parts === 1 ? "part" : "parts"}
-            </span>
-            <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
-          </div>
-          <div className="docs-prose">
-            <LeadDemoContext value={componentDemo(slug)}>
-              <PageContent page={page} />
-            </LeadDemoContext>
-          </div>
-          <div data-pagefind-ignore="">
-            <Pager
-              next={next === undefined ? undefined : { label: next.title, url: next.url }}
-              previous={previous === undefined ? undefined : { label: previous.title, url: previous.url }}
-            />
-          </div>
-        </DocsFrame>
-      </PageMain>
-    </div>
+    <DocsLayout nav={<ComponentNav categories={categories} current={current} />}>
+      <DocsFrame
+        crumbs={page}
+        crumbUrls={[COMPONENTS_PATH, current?.url]}
+        editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
+        section={page.section[0]}
+        toc={toc}
+        wide
+      >
+        <header className="flex flex-col gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
+          <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
+        </header>
+        <div className="flex flex-wrap items-center gap-2" data-pagefind-ignore="">
+          <PageActions slug={page.slug} />
+          <span aria-hidden className="grow" />
+          <span className="text-xs text-muted-foreground">
+            {parts} {parts === 1 ? "part" : "parts"}
+          </span>
+          <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
+        </div>
+        <div className="docs-prose">
+          <LeadDemoContext value={componentDemo(slug)}>
+            <PageContent page={page} />
+          </LeadDemoContext>
+        </div>
+        <div data-pagefind-ignore="">
+          <Pager
+            next={next === undefined ? undefined : { label: next.title, url: next.url }}
+            previous={previous === undefined ? undefined : { label: previous.title, url: previous.url }}
+          />
+        </div>
+      </DocsFrame>
+    </DocsLayout>
   );
 }
