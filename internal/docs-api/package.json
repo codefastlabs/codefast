@@ -19,13 +19,7 @@
   "sideEffects": false,
   "imports": {
     "#*": {
-      "source": [
-        "./src/*",
-        "./src/*.ts",
-        "./src/*.tsx",
-        "./src/*/index.ts",
-        "./src/*/index.tsx"
-      ],
+      "source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
@@ -36,6 +30,11 @@
       "source": "./src/comment.ts",
       "types": "./dist/comment.d.ts",
       "import": "./dist/comment.js"
+    },
+    "./declarations": {
+      "source": "./src/declarations.ts",
+      "types": "./dist/declarations.d.ts",
+      "import": "./dist/declarations.js"
     },
     "./extract": {
       "source": "./src/extract.ts",

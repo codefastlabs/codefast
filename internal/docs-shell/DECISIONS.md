@@ -844,7 +844,7 @@ twice: when its version merges, and again once the tag that dates it exists.
 
 ## Dev builds the packages a site imports first
 
-**Status:** Accepted
+**Status:** Superseded by [A dev server runs from source](#a-dev-server-runs-from-source)
 
 **Context.** Vite loads a site's config in Node, so the plugins this package and `internal/docs-content` give it come
 from their built `dist/`, and Node keeps them for the life of the process. The pages render from `src/`. On a `dist/`
@@ -874,3 +874,23 @@ into routes the CDN answers before any page.
 **Consequences.** A redirect follows its page: a component that changes category, or a record that moves into a folder,
 needs no edit here. A path outside these stays the hub's own, so a page of the hub may not live under `/docs`, `/ui`,
 `/components` or `/about`.
+
+## A dev server runs from source
+
+**Status:** Accepted
+
+**Context.** A dev server that needs a build shows an edit to a docs plugin only after that build and a restart, and
+fails on a `dist/` older than the checkout. Pages already render from `src/`; the site's config, the plugins it loads
+and the API tab read `dist/`. Vite's default loader resolves a config's imports with conditions no option changes.
+
+**Decision.** Every app's `dev` script runs Vite as `node --watch --conditions=source … --configLoader native`. Node
+imports the config itself, so the `source` condition reaches every workspace package it loads, and restarts the server
+when one of those files changes. `docsSiteConfig` has `docs-api` read the API from `src/` in dev. `.claude/launch.json`
+runs the same scripts; a `PORT` in the environment wins over the port a script names. Builds keep Vite's default loader
+and read `dist/`.
+
+**Consequences.** A dev server starts on a fresh clone with no package built, and Turbo's `dev` task builds nothing. An
+edit to a component is a hot update; an edit to config-time code restarts the server, and the open page reloads. A
+config-time module outside `src/node/` needs a key of its own in `package.json#imports`
+([why](../../packages/typescript-config/DECISIONS.md#code-a-dev-server-loads-in-node-resolves--to-one-ts-target));
+`tests/e2e/node/vite-config.test.ts` fails without it.

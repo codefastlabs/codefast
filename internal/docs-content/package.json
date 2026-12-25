@@ -24,13 +24,7 @@
       "./tests/*/index.ts"
     ],
     "#*": {
-      "source": [
-        "./src/*",
-        "./src/*.ts",
-        "./src/*.tsx",
-        "./src/*/index.ts",
-        "./src/*/index.tsx"
-      ],
+      "source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }

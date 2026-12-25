@@ -47,7 +47,7 @@ owner wants the answer kept, the `researcher` agent (`/research`) writes it as a
 
 ```bash
 pnpm build:packages   # build packages/* and internal/*; once on a fresh clone and after editing package src
-pnpm dev              # every app's dev server; builds the packages they import first
+pnpm dev              # every app's dev server, from package src; needs no build
 pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip + docs-capture:check, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
@@ -58,7 +58,8 @@ pnpm verify           # build:packages, lint:fix, format, then check-types, test
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
 `pnpm lint` and `pnpm --filter <pkg> …` do not, and `apps/web`, `benchmarks/*`, every production build and type-aware
-lint read the built `dist/` (the docs sites `apps/{di,hub,ui}` resolve `source` in type-checking and dev).
+lint read the built `dist/`. Every dev server runs from `src/`, its Vite config included
+([decision](internal/docs-shell/DECISIONS.md#a-dev-server-runs-from-source)), and so does a docs site's type-check.
 
 ## Tests
 
@@ -73,10 +74,10 @@ one category with `pnpm --filter <pkg> test:unit`, one file with
   declares `paths`, and no Vite or Vitest config sets `resolve.tsconfigPaths`.
 - The prefix is a bare `#`, never `#/`: the shipped `dist/` keeps it verbatim, and Node below 24.14 rejects `#/` →
   `pnpm cli:audit:publish`.
-- Each `#*` target lists `./src/*` first, then its extension candidates (a benchmark on Node's type stripping maps it to
-  `./src/*.ts` alone); `packages/*` tsconfigs set `customConditions: ["source"]`; the `types` and `default` lanes are
-  single `dist/` strings and never point at `src`; never rename `source` to `development`, which bundlers enable in
-  every consumer's dev build. Why each holds:
+- Each `#*` target lists `./src/*` first, then its extension candidates (code Node runs from source, a benchmark or a
+  site's Vite config, maps to one `.ts` target); `packages/*` tsconfigs set `customConditions: ["source"]`; the `types`
+  and `default` lanes are single `dist/` strings and never point at `src`; never rename `source` to `development`, which
+  bundlers enable in every consumer's dev build. Why each holds:
   [packages/typescript-config/DECISIONS.md](packages/typescript-config/DECISIONS.md).
 - Keep `import type` separate from value imports; React imports are named only, Zod is a namespace import
   (`import * as z from "zod"`) → `pnpm cli:audit:imports`.

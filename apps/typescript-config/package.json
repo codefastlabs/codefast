@@ -15,7 +15,7 @@
   "scripts": {
     "build": "vite build",
     "check-types": "tsc --noEmit",
-    "dev": "vite dev --port 3018"
+    "dev": "node --watch --watch-preserve-output --conditions=source node_modules/vite/bin/vite.js dev --configLoader native --port 3018"
   },
   "dependencies": {
     "@codefast/tracking": "workspace:*",

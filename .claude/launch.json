@@ -11,70 +11,70 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/web", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/web", "run", "dev"],
       "port": 3000,
       "autoPort": true
     },
     {
       "name": "di",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/di", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/di", "run", "dev"],
       "port": 3012,
       "autoPort": true
     },
     {
       "name": "hub",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/hub", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/hub", "run", "dev"],
       "port": 3010,
       "autoPort": true
     },
     {
       "name": "ui",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/ui", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/ui", "run", "dev"],
       "port": 3011,
       "autoPort": true
     },
     {
       "name": "tv",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/tv", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/tv", "run", "dev"],
       "port": 3013,
       "autoPort": true
     },
     {
       "name": "di-testing",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/di-testing", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/di-testing", "run", "dev"],
       "port": 3014,
       "autoPort": true
     },
     {
       "name": "cli",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/cli", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/cli", "run", "dev"],
       "port": 3015,
       "autoPort": true
     },
     {
       "name": "theme",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/theme", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/theme", "run", "dev"],
       "port": 3016,
       "autoPort": true
     },
     {
       "name": "tracking",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/tracking", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/tracking", "run", "dev"],
       "port": 3017,
       "autoPort": true
     },
     {
       "name": "typescript-config",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/typescript-config", "exec", "vite", "dev"],
+      "runtimeArgs": ["--filter", "@apps/typescript-config", "run", "dev"],
       "port": 3018,
       "autoPort": true
     }
