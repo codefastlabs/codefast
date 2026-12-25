@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { apiPageModule } from "#api-loader";
 import { ComponentPage } from "#components/component-page";
+import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
 
@@ -126,6 +127,12 @@ afterEach(() => {
 });
 
 describe("ComponentPage", () => {
+  it("leads to the install command on the home page from its header", async () => {
+    await renderButton();
+
+    expect(screen.getByRole("link", { name: "Install and set up" }).getAttribute("href")).toBe(`/#${INSTALL_ID}`);
+  });
+
   it("lists the components of its category beside the page, outside the main landmark", async () => {
     await renderButton();
 
@@ -160,6 +167,7 @@ describe("ComponentPage", () => {
     expect(main.getByText("@codefast/ui/button")).toBeDefined();
     expect(main.getByText("The body")).toBeDefined();
     expect(main.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      `/#${INSTALL_ID}`,
       "/components/form/select",
       "/components/overlay/dialog",
     ]);

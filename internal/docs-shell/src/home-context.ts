@@ -50,3 +50,10 @@ export function usePageLayout(tag: string): PageLayoutValue {
  * @since 0.0.1
  */
 export const HeroContext: Context<boolean> = createContext(false);
+
+/**
+ * The id of the install command in a home's `Hero`, where a component page's "Install and set up" leads.
+ *
+ * @since 0.0.1
+ */
+export const INSTALL_ID = "install";

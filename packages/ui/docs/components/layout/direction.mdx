@@ -24,7 +24,7 @@ description: Sets the reading direction for the components inside it.
 
 ## Features
 
-- Every part on a Radix primitive that takes a `dir` prop reads the direction as its default, so a submenu opens towards
+- Every part on a Radix primitive that takes a `dir` prop reads the direction as its default, so a submenu opens toward
   the end of the line, and arrow keys follow the reading order, without a `dir` prop on each component.
 - `useDirection` returns the nearest provider's direction, `ltr` with no provider.
 - It sets no `dir` attribute. Put `dir="rtl"` on `<html>` too, so text runs right to left and the `rtl:` classes the
@@ -45,7 +45,8 @@ declarations.
 
 <Related>
 
-- [Dropdown menu](/components/overlay/dropdown-menu), whose submenu the demo opens to the left.
-- [Select](/components/form/select), whose chevron, check and padding mirror under `rtl`.
+- [Dropdown menu](/components/overlay/dropdown-menu), for a menu whose submenus open toward the end of the line, in
+  either direction.
+- [Select](/components/form/select), a listbox whose chevron, check and padding mirror under `rtl`.
 
 </Related>

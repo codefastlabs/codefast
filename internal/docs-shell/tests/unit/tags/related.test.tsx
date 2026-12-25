@@ -7,14 +7,15 @@ import { Related } from "#tags/related";
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
-    className,
     to,
+    ...props
   }: {
+    readonly "aria-describedby"?: string;
     readonly children: ReactNode;
     readonly className: string;
     readonly to: string;
   }) => (
-    <a className={className} href={to}>
+    <a {...props} href={to}>
       {children}
     </a>
   ),
@@ -45,7 +46,7 @@ afterEach(() => {
 describe("Related", () => {
   it("links each component from a card whose thumbnail stays out of the way", () => {
     const { container } = render(
-      <Related pages={[{ demo: "input-demo", href: "/components/form/input", title: "Input" }]} />,
+      <Related pages={[{ demo: "input-demo", href: "/components/form/input", reason: "For text.", title: "Input" }]} />,
     );
     const thumbnail = container.querySelector("[data-demo='input-demo']");
 
@@ -55,6 +56,23 @@ describe("Related", () => {
     expect(thumbnail?.hasAttribute("inert")).toBe(true);
     expect(thumbnail?.getAttribute("aria-hidden")).toBe("true");
     expect(thumbnail?.closest("a")).toBeNull();
+  });
+
+  it("describes each link with its own reason, and draws the code in it", () => {
+    const page = { demo: "input-demo", href: "/components/form/input" };
+
+    render(
+      <Related
+        pages={[
+          { ...page, reason: "For one line of text.", title: "Input" },
+          { ...page, href: "/components/form/textarea", reason: "When `rows` matter.", title: "Textarea" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { description: "For one line of text.", name: "Input" })).toBeDefined();
+    expect(screen.getByRole("link", { description: "When rows matter.", name: "Textarea" })).toBeDefined();
+    expect(screen.getByText("rows").tagName).toBe("CODE");
   });
 });
 
