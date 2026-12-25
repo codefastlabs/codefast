@@ -12,7 +12,7 @@ export function ExternalLinkLabel(): JSX.Element {
     <>
       <span className="whitespace-nowrap">
         {"\u2060"}
-        <ArrowUpRightIcon aria-hidden className="ms-0.5 inline-block size-3.5 align-[-2px] opacity-60" />
+        <ArrowUpRightIcon aria-hidden className="ms-0.5 inline-block size-3 align-[-1px] rtl:-scale-x-100" />
       </span>
       <span className="sr-only">(opens another site)</span>
     </>
