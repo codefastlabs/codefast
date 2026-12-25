@@ -7,7 +7,7 @@ export default function ResizableVertical() {
         <ResizablePanel defaultSize="60%" minSize="25%">
           <div className="flex h-full items-center justify-center p-4 text-sm font-medium">Query</div>
         </ResizablePanel>
-        <ResizableSeparator withHandle />
+        <ResizableSeparator aria-label="Query" withHandle />
         <ResizablePanel defaultSize="40%" minSize="25%">
           <div className="flex h-full items-center justify-center p-4 text-sm font-medium">Results</div>
         </ResizablePanel>

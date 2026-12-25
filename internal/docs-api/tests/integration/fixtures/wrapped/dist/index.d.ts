@@ -59,6 +59,8 @@ export interface ClassError {
 
 export type Dependency = ClassError | { optional: boolean };
 
+export { Grid } from "../library/index.js";
+
 export type Brand = number & { readonly brand: true };
 
 export type Compound<Variants> = VariantProps<Variants> & { classes?: string };

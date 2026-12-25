@@ -30,8 +30,10 @@ A panel can hold another group, as the demo's right panel does.
 ## Features
 
 - Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
-- With `collapsible`, dragging a panel more than halfway from `minSize` to `collapsedSize` collapses it;
-  `collapsedThreshold` changes that distance.
+- A `collapsible` panel closes when it is dragged past the middle between `minSize` and `collapsedSize`.
+  `collapsedThreshold` moves that point.
+- A double click on a separator puts the panel before it back to its `defaultSize`. When that panel has none, the one
+  after it goes back to its own.
 - The group fills its parent, so give the parent a height. `className` on the group can limit its size, as with
   `max-w-md`, but not set its height or width: the library writes both inline.
 
@@ -44,6 +46,13 @@ separator.
 
 <ComponentPreview name="resizable-collapsible" />
 
+### A button for a panel
+
+`usePanelRef` holds the panel's `collapse` and `expand`, and `isCollapsed`, which says where it stands. `onResize` runs
+for the button and for the separator alike, so the label always fits.
+
+<ComponentPreview name="resizable-toggle" />
+
 ### Vertical
 
 `orientation="vertical"` stacks the panels. The line runs across, and `↑` and `↓` move it.
@@ -52,9 +61,9 @@ separator.
 
 ### Remember the sizes
 
-Give every panel an `id`: `onLayoutChanged` passes each one's percentage of the group, and `defaultLayout` takes the
-same back. `onLayoutChanged` also runs when the group first appears, so the example saves only when `isUserInteraction`
-says the user moved a line.
+Give every panel an `id`. `onLayoutChanged` passes a `Layout`, an object with each panel's percentage of the group under
+its `id`, and `defaultLayout` takes the same back. `onLayoutChanged` also runs when the group first appears, so the
+example saves only when `isUserInteraction` says the user moved a line.
 
 `defaultLayout` counts only when the group mounts, and a server has no `localStorage`. So the example draws the default
 sizes first, and once `useHasHydrated` is true its `key` mounts the group again, with the saved ones. To have the right
@@ -64,7 +73,7 @@ sizes from the first paint, keep them in a cookie and pass them to `defaultLayou
 
 ## API
 
-<Props pick="ResizableGroup: orientation, defaultLayout, onLayoutChanged; ResizablePanel: defaultSize, minSize, maxSize, collapsible, collapsedSize; ResizableSeparator: withHandle" />
+<Props pick="ResizableGroup: orientation, defaultLayout, onLayoutChanged; ResizablePanel: defaultSize, minSize, maxSize, collapsible, collapsedSize, panelRef, onResize; ResizableSeparator: withHandle" />
 
 Each part passes the rest of its props to the `react-resizable-panels` part under it. Every part's props are on its API
 page, generated from the package's declarations.
@@ -82,7 +91,9 @@ page, generated from the package's declarations.
 | `F6`, `Shift` + `F6` | Moves focus to the next or previous separator in the group.          |
 
 - Each separator has the `separator` role and reports its position with `aria-valuenow`, `aria-valuemin` and
-  `aria-valuemax`.
+  `aria-valuemax`. Name it after the panel it sizes, with `aria-label`.
+- A closed panel keeps what it holds in the tab order. If that is more than text, set `inert` on it while the panel is
+  closed.
 
 ## Related
 

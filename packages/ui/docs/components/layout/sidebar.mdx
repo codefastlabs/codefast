@@ -59,6 +59,7 @@ Each part is its own export and its own `data-slot`.
 - Each toggle of the docked sidebar writes the open state to a `sidebar_state` cookie for a week. The provider does not
   read it back: pass it to `defaultOpen` from the server, as
   [the guide](/guides/how-to/lay-out-an-app-with-a-sidebar#keep-it-open-or-closed) does.
+- Two sidebars take two providers. Both write that one cookie, so it holds the state of whichever was toggled last.
 - ⌘B and Ctrl+B toggle the sidebar, but not in a text field or while an input method is composing.
 - Collapsed to icons, only the icon of each `SidebarMenuButton` stays. Group labels, actions, badges and nested pages
   are hidden.
@@ -67,8 +68,10 @@ Each part is its own export and its own `data-slot`.
 
 - The sidebar is 16rem wide, 3.0625rem collapsed to icons and 18rem as a sheet.
 - In the provider's `style`, `--sidebar-width` sets the first and `--sidebar-width-icon` the second.
-- The sheet takes its width from `--sidebar-width` in the `style` of `Sidebar`. The docked panel reads that style too
-  and would cover the page, so set it only where `isMobile`, from [`useSidebar`](#usesidebar), is true.
+- The sheet takes its width from the `style` of `Sidebar` instead. The docked panel reads that style too and would cover
+  the page, so set it only while the sheet is the one in use:
+
+<ComponentSource name="sidebar-sheet-width" />
 
 ### In your layout
 
@@ -81,8 +84,8 @@ Each part is its own export and its own `data-slot`.
 ## Examples
 
 Three settings are here for this page alone, so leave them out in an app. `shortcutKey={false}` turns the shortcut off,
-since ⌘B would toggle only one of the sidebars here. A box with `transform-gpu` holds the sidebar. From
-[Groups](#groups) on, `collapsible="none"` keeps the parts in view on a phone.
+since ⌘B would toggle only one of the sidebars here. A box with `transform-gpu` holds the sidebar, and `h-full min-h-0`
+on the provider fits it to that box. From [Groups](#groups) on, `collapsible="none"` keeps the parts in view on a phone.
 
 ### Collapsible to icons
 

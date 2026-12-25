@@ -8,7 +8,7 @@ export default function ResizableUsage() {
     <div className="h-44">
       <ResizableGroup orientation="horizontal">
         <ResizablePanel>Files</ResizablePanel>
-        <ResizableSeparator />
+        <ResizableSeparator aria-label="Files" />
         <ResizablePanel>Editor</ResizablePanel>
       </ResizableGroup>
     </div>

@@ -26,7 +26,9 @@ element.
 
 ## Features
 
-- Every part carries `data-state="open"` or `"closed"`, which the `data-open:` and `data-closed:` variants style.
+- Every part carries `data-state="open"` or `"closed"`, which the preset's `data-open:` and `data-closed:` variants
+  style.
+- `asChild` hands a part's behavior to your own element, such as the `Button` in the example, instead of rendering one.
 - Closed content is unmounted, which leaves `CollapsibleContent` empty and `hidden`. With `forceMount` it stays rendered
   and visible, so hide it yourself through `data-state`.
 

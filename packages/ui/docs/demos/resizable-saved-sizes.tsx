@@ -29,7 +29,7 @@ export default function ResizableSavedSizes() {
         <ResizablePanel defaultSize="35%" id="mail-list" minSize="20%">
           <div className="flex h-full items-center justify-center p-4 text-sm font-medium">Inbox</div>
         </ResizablePanel>
-        <ResizableSeparator withHandle />
+        <ResizableSeparator aria-label="Inbox" withHandle />
         <ResizablePanel defaultSize="65%" id="mail-message" minSize="30%">
           <div className="flex h-full items-center justify-center p-4 text-center text-sm text-muted-foreground">
             Drag the line, then reload the page.

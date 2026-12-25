@@ -28,6 +28,7 @@ Each part is its own export and its own `data-slot`.
 ## Features
 
 - `value` and `defaultValue` are a string with `type="single"`, an array of strings with `type="multiple"`.
+- Closed content is unmounted, so what a person typed in it is lost. Keep that state above the accordion.
 - The content animates its height as it opens and closes. `className` on `AccordionContent` reaches the padded inner
   box, not the animated one.
 - Items are split by a bottom border, left off the last one.
@@ -71,15 +72,16 @@ page, generated from the package's declarations.
 | `↓` `↑`         | Moves to the next or previous trigger, skipping disabled ones, and wraps. |
 | `Home` `End`    | Moves to the first or last trigger.                                       |
 
-- Each trigger is a button inside a heading, with `aria-expanded`, and `aria-controls` pointing at its content while it
-  is open.
+- Each trigger is a button inside an `h3`, with `aria-expanded`, and `aria-controls` pointing at its content while it is
+  open.
 - Each content is a `region` named by its trigger.
 
 ## Related
 
 <Related>
 
-- [Collapsible](/components/layout/collapsible), for one section with a trigger you design.
+- [Collapsible](/components/layout/collapsible), for one section with a trigger you design, or content that stays in the
+  page while it is closed.
 - [Tabs](/components/navigation/tabs), for panels switched by a row of tabs, one at a time.
 
 </Related>

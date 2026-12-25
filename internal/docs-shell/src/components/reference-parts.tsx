@@ -38,7 +38,7 @@ export function SourceLink({ source }: { readonly source: string }): JSX.Element
 
   return (
     <a
-      className="relative ms-auto font-mono text-xs wrap-anywhere text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5 hover:text-foreground"
+      className="hit-area ms-auto font-mono text-xs wrap-anywhere text-muted-foreground [--hit-area-reach:0.25rem] hover:text-foreground"
       href={githubBlobUrl(config.ref, source)}
     >
       {source.slice(0, slash)}

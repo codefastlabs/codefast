@@ -353,7 +353,8 @@
           "slug": "resizable",
           "title": "Resizable",
           "description": "Panels whose sizes the user drags.",
-          "modules": ["components/resizable"]
+          "modules": ["components/resizable"],
+          "exports": ["useGroupCallbackRef", "useGroupRef", "usePanelCallbackRef", "usePanelRef"]
         },
         {
           "slug": "scroll-area",

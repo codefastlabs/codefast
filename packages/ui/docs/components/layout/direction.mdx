@@ -24,13 +24,14 @@ description: Sets the reading direction for the components inside it.
 
 ## Features
 
-- Every part on a Radix primitive that takes a `dir` prop reads the direction as its default, so no component needs a
-  `dir` of its own.
+- Menus, selects, sliders and tabs read the direction from the provider, so none of them needs a `dir` of its own.
 - `useDirection` returns the nearest provider's direction, `ltr` with no provider.
-- It sets no `dir` attribute. Put `dir="rtl"` on `<html>` too, so text runs right to left and the `rtl:` classes the
-  components carry apply. On an element further in, it does not reach a dialog, a sheet, a popover or a tooltip, which
-  open at the end of `<body>`. [Support right-to-left languages](/guides/how-to/support-right-to-left-languages) has the
-  whole setup.
+- The provider sets no `dir` attribute. Put `dir="rtl"` on `<html>` too, so text runs right to left and the `rtl:`
+  classes the components carry apply. [Support right-to-left languages](/guides/how-to/support-right-to-left-languages)
+  has the whole setup.
+- For one part of a page in the other direction, such as code in an Arabic page, put a provider and an element with
+  `dir` around it. Dialogs, sheets, popovers and tooltips are drawn at the end of `<body>`, outside that element, so
+  their content takes a `dir` of its own, as in `<PopoverContent dir="ltr">`.
 
 ## Examples
 

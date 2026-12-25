@@ -30,8 +30,10 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 ## Features
 
 - One `--card-spacing` variable holds the spacing between and inside the parts, which `size` sets.
+- The card's edge is a ring, not a border: `ring-primary` changes its color, and `border-primary` does nothing.
 - `CardFooter` draws a top border on a muted background and sits flush with the card's bottom edge.
-- `CardHeader` with a `border-b` class gets bottom padding to match.
+- For a line under the header, give `CardHeader` a `border-b`. It then keeps the card's spacing above that line.
+- To submit from a button in `CardFooter`, put the `form` around the whole `Card` and give the `Button` `type="submit"`.
 
 ## Examples
 
@@ -41,10 +43,18 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 
 <ComponentPreview name="card-size" />
 
+### Side by side
+
+A card is a flex column, so `flex-1` on `CardContent` lines up the footers of cards in a row, however much each one
+holds. `ring-2 ring-primary` marks one of them.
+
+<ComponentPreview name="card-row" />
+
 ### With an image
 
-An `img` placed first in `Card` sits flush with the top edge and takes the card's rounded corners. One placed last keeps
-the card's spacing under it, which `pb-0` on `Card` removes.
+An `img` placed first in `Card` sits flush with the top edge and takes the card's rounded corners. Two cases need a
+class on `Card`: `pt-0` for an image inside another element, such as an `AspectRatio`, and `pb-0` for an image placed
+last.
 
 <ComponentPreview name="card-image" />
 
@@ -74,6 +84,7 @@ the package's declarations.
 <Related>
 
 - [Item](/components/display/item), for a row of media, text and actions in a list.
+- [Radio cards](/components/form/radio-cards), for cards a person picks one of.
 - [Empty](/components/display/empty), for the state of a card or page with nothing to show.
 
 </Related>
