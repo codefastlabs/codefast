@@ -12,6 +12,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("#components/docs-nav", () => ({ DocsNav: () => null }));
+vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
 
 afterEach(() => {
   cleanup();

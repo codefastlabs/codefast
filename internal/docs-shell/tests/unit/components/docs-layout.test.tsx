@@ -6,6 +6,8 @@ vi.mock("#components/docs-nav", () => ({
   DocsNav: () => <nav aria-label="Docs">Pages</nav>,
 }));
 
+vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
+
 afterEach(() => {
   cleanup();
 });
@@ -24,5 +26,12 @@ describe("DocsLayout", () => {
     expect(within(main).getByRole("heading", { name: "Page" })).toBeDefined();
     expect(within(main).queryByRole("navigation")).toBeNull();
     expect(screen.getByRole("navigation", { name: "Docs" }).closest("aside")).not.toBeNull();
+  });
+
+  it("shows the navigation it is given in place of the docs tree", () => {
+    render(<DocsLayout nav={<nav aria-label="Components">Parts</nav>}>Page</DocsLayout>);
+
+    expect(screen.getByRole("navigation", { name: "Components" }).closest("aside")).not.toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Docs" })).toBeNull();
   });
 });
