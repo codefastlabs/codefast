@@ -32,7 +32,8 @@ A panel can hold another group, as the demo's right panel does.
 - Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
 - A `collapsible` panel closes when it is dragged past the middle between `minSize` and `collapsedSize`.
   `collapsedThreshold` moves that point.
-- A double click on a separator puts the panels beside it back to their `defaultSize`.
+- A double click on a separator puts the panel before it back to its `defaultSize`. When that panel has none, the one
+  after it goes back to its own.
 - The group fills its parent, so give the parent a height. `className` on the group can limit its size, as with
   `max-w-md`, but not set its height or width: the library writes both inline.
 
@@ -91,6 +92,8 @@ page, generated from the package's declarations.
 
 - Each separator has the `separator` role and reports its position with `aria-valuenow`, `aria-valuemin` and
   `aria-valuemax`. Name it after the panel it sizes, with `aria-label`.
+- A closed panel keeps what it holds in the tab order. If that is more than text, set `inert` on it while the panel is
+  closed.
 
 ## Related
 

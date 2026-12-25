@@ -1,7 +1,6 @@
 import { Sidebar, SidebarContent, useSidebar } from "@codefast/ui/sidebar";
 import type { CSSProperties } from "react";
 
-// #region sidebar
 export function AppSidebar() {
   const { isMobile } = useSidebar("AppSidebar");
 
@@ -11,4 +10,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-// #endregion
