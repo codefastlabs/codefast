@@ -130,7 +130,7 @@ export interface ApiSourceLocation {
  */
 export interface ApiSymbol {
   readonly comment: ApiComment;
-  /** The emitted file the declaration lives in, relative to the package directory. */
+  /** The emitted file that holds the declaration, relative to the package, or the library an export is passed on from. */
   readonly declaredIn: string;
   /** What a consumer imports it from: the package, or the first of its subpaths that exports it. */
   readonly importPath: string;

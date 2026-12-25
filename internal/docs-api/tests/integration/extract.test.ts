@@ -147,6 +147,11 @@ describe("extractPackage on types that wrap a library or an element", () => {
     });
   });
 
+  it("names the library that declares an export the package passes on, never the file it is installed in", () => {
+    expect(typeNamed("Grid")).toMatchObject({ declaredIn: "@fixture/library", kinds: ["function"] });
+    expect(typeNamed("GridProps")).toMatchObject({ declaredIn: "dist/index.d.ts" });
+  });
+
   it("writes a string default in double quotes, however its comment does", () => {
     const defaultOf = (type: string, name: string) =>
       typeNamed(type)?.members.find((member) => member.name === name)?.defaultValue;

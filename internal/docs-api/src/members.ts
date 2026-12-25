@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { Node } from "typescript/ast";
+import type { Node, SourceFile } from "typescript/ast";
 import {
   isGetAccessorDeclaration,
   isIndexedAccessTypeNode,
@@ -83,6 +83,19 @@ export class MemberReader {
     this.#checker = project.checker;
     this.#declarationRoot = declarationRoot;
     this.#project = project;
+  }
+
+  /**
+   * The library a declaration file belongs to, or `undefined` for one of the package's own.
+   *
+   * @since 0.0.0
+   */
+  libraryOf(file: SourceFile): PackageInfo | undefined {
+    const relative = path.relative(this.#declarationRoot, file.fileName);
+
+    return relative.startsWith("..") || path.isAbsolute(relative)
+      ? this.#packageOf(path.dirname(file.fileName))
+      : undefined;
   }
 
   /**
@@ -374,15 +387,13 @@ export class MemberReader {
       return "element";
     }
 
-    const relative = path.relative(this.#declarationRoot, file.fileName);
+    const library = this.libraryOf(file);
 
-    if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
+    if (library === undefined) {
       return "package";
     }
 
-    const declaredBy = this.#packageOf(path.dirname(file.fileName));
-
-    return declaredBy.name === REACT_TYPES ? "element" : declaredBy;
+    return library.name === REACT_TYPES ? "element" : library;
   }
 
   /** The package a directory is in: its nearest manifest with a name, as one without only sets a module format. */

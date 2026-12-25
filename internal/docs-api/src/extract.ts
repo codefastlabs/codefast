@@ -308,7 +308,7 @@ class SymbolReader {
 
     return {
       comment,
-      declaredIn: toPosix(path.relative(this.#packageDir, file.fileName)),
+      declaredIn: this.#members.libraryOf(file)?.name ?? toPosix(path.relative(this.#packageDir, file.fileName)),
       importPath,
       kinds: [...new Set(declarations.map((declaration) => declaration.kind))],
       libraries: libraries.length === 0 ? undefined : libraries,
