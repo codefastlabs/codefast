@@ -42,12 +42,13 @@ function neighbours(page: ManifestPage): {
 
 /**
  * A component's page beside the components of its category: its header with the page actions, how many parts the module
- * exports, its import path and the way to the install command on the home page, then the compiled MDX, which opens with the component's first demo, and the previous and
- * next components.
+ * exports, its import path and the way to the install command on the home page, then the compiled MDX, which opens with
+ * the component's first demo, and the previous and next components.
  *
  * @remarks
- * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no edit to the page.
- * The route loader has already awaited the page, its demos and its API page (see `loadComponentPage`).
+ * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no
+ * edit to the page. The route loader has already awaited the page, its demos and its API page (see
+ * `loadComponentPage`).
  *
  * @since 0.0.1
  */
@@ -73,11 +74,11 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
         toc={toc}
         wide
       >
-        <header className="flex flex-col gap-3">
+        <header className="flex flex-col gap-2.5">
           <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
           <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
         </header>
-        <div className="flex flex-wrap items-center gap-2" data-pagefind-ignore="">
+        <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
           <PageActions slug={page.slug} />
           <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
             <span>

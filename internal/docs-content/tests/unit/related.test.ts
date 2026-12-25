@@ -74,6 +74,7 @@ describe("remarkRelated", () => {
       "a second link on its line",
       "- [Select](/components/form/select) and [Input](/components/form/input), for a form.",
     ],
+    ["a link in bold", "- **[Select](/components/form/select)**, for a long list."],
     ["a comma with no words", "- [Select](/components/form/select), "],
     ["a reason that is not after a comma", "- [Select](/components/form/select): for a long list."],
   ])("fails on a link without its reason: %s", (_case, list) => {

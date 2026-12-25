@@ -38,17 +38,13 @@ function reasonOf(after: ReadonlyArray<PhrasingContent>): string {
 export function relatedPages(element: MdxJsxFlowElement): Array<RelatedPage> {
   const pages: Array<RelatedPage> = [];
 
-  visit(element, "paragraph", ({ children }) => {
-    for (const [index, node] of children.entries()) {
-      if (node.type === "link") {
-        pages.push({
-          demo: `${node.url.split("/").at(-1) ?? ""}-demo`,
-          href: node.url,
-          reason: reasonOf(children.slice(index + 1)),
-          title: mdastToString(node),
-        });
-      }
-    }
+  visit(element, "link", (link, index, parent) => {
+    pages.push({
+      demo: `${link.url.split("/").at(-1) ?? ""}-demo`,
+      href: link.url,
+      reason: parent?.type === "paragraph" && index !== undefined ? reasonOf(parent.children.slice(index + 1)) : "",
+      title: mdastToString(link),
+    });
   });
 
   return pages;
