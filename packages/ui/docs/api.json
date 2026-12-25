@@ -1,7 +1,6 @@
 {
   "entries": [
     ".",
-    "./calendar",
     "./primitives/checkbox-group",
     "./primitives/input",
     "./primitives/input-number",

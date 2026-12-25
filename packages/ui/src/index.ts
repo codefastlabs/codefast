@@ -93,6 +93,7 @@ export type { ButtonProps } from "#components/button";
 export { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "#components/bubble";
 export type { BubbleContentProps, BubbleGroupProps, BubbleProps, BubbleReactionsProps } from "#components/bubble";
 export { Calendar, CalendarDayButton } from "#components/calendar";
+export type { CalendarDayButtonProps, CalendarProps } from "#components/calendar";
 export { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "#components/card";
 export type {
   CardActionProps,
