@@ -1,6 +1,7 @@
 import { Command as CommandPrimitive } from "cmdk";
 import { CheckIcon, SearchIcon } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
+import { useRef } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/dialog";
 import { InputGroup, InputGroupAddon } from "#components/input-group";
@@ -59,6 +60,9 @@ function CommandDialog({
   title = "Command Palette",
   ...props
 }: CommandDialogProps): JSX.Element {
+  // Radix returns focus to a dialog's trigger only, and this dialog, opened by a shortcut or any button, has none.
+  const openerRef = useRef<Element | null>(null);
+
   return (
     <Dialog data-slot="command-dialog" {...props}>
       <DialogContent
@@ -66,6 +70,16 @@ function CommandDialog({
         closeLabel={closeLabel}
         data-slot="command-dialog-content"
         showCloseButton={showCloseButton}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+
+          if (openerRef.current instanceof HTMLElement) {
+            openerRef.current.focus({ preventScroll: true });
+          }
+        }}
+        onOpenAutoFocus={() => {
+          openerRef.current = document.activeElement;
+        }}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>

@@ -1,8 +1,50 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { JSX } from "react";
+import { useState } from "react";
 
-import { CommandDialog } from "#components/command";
+import { Command, CommandDialog, CommandInput } from "#components/command";
+
+function OpenedByButton(): JSX.Element {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button type="button">Before</button>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Search
+      </button>
+      <CommandDialog open={open} title="Commands" onOpenChange={setOpen}>
+        <Command>
+          <CommandInput placeholder="Type a command" />
+        </Command>
+      </CommandDialog>
+    </>
+  );
+}
 
 describe("command", () => {
+  test("returns focus to the control that opened the dialog", async () => {
+    const user = userEvent.setup();
+
+    render(<OpenedByButton />);
+
+    const opener = screen.getByRole("button", { name: "Search" });
+
+    await user.click(opener);
+    expect(screen.getByPlaceholderText("Type a command")).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(opener).toHaveFocus();
+    });
+  });
+
   test("passes closeLabel to the dialog's close button", () => {
     render(
       <CommandDialog closeLabel="Đóng" description="Tìm một lệnh" open showCloseButton title="Bảng lệnh">
