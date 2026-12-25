@@ -41,8 +41,7 @@
       "cache": false,
     },
     "dev": {
-      // A site's Vite config loads the docs plugins from their built dist/, so a stale one is rebuilt before Vite starts.
-      "dependsOn": ["^build"],
+      // Builds nothing first: a dev server runs from source (internal/docs-shell/DECISIONS.md).
       "cache": false,
       "persistent": true,
     },

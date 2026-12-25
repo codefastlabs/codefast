@@ -45,7 +45,8 @@ export interface DocsSiteConfigOptions {
  * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `examples/` may show them, and one
  *   with `docs/commands.json` gets a Commands tab with its captured runs, and one with `docs/presets.json` a Presets
  *   tab.
- * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR.
+ * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR, and
+ *   the API tab is read from `src/` too.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
  * - The hub answers the URLs codefastlabs.com served before it with {@link legacyRedirects}.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
@@ -98,6 +99,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         sources.apiOutline === undefined
           ? undefined
           : {
+              fromSource: isDev,
               highlight: highlightCode,
               outline: sources.apiOutline,
               packageDir: sources.packageDir,

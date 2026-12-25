@@ -1,7 +1,9 @@
 /** Reads a declaration map (`.d.ts.map`) to find the source line an emitted declaration came from. */
 
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+
+import { readOverlaid } from "#declarations";
+import type { FileOverlay } from "#declarations";
 
 const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -16,17 +18,19 @@ export type LineMapper = (line: number) => { readonly file: string; readonly lin
  * Loads the declaration map beside an emitted `.d.ts`, or returns `undefined` when there is none.
  *
  * @param declarationFile - Absolute path of the `.d.ts` file.
+ * @param overlay - Files read before the ones on disk.
  *
  * @since 0.0.0
  */
-export function loadDeclarationMap(declarationFile: string): LineMapper | undefined {
+export function loadDeclarationMap(declarationFile: string, overlay: FileOverlay = new Map()): LineMapper | undefined {
   const mapFile = `${declarationFile}.map`;
+  const text = readOverlaid(mapFile, overlay);
 
-  if (!existsSync(mapFile)) {
+  if (text === undefined) {
     return undefined;
   }
 
-  const map = JSON.parse(readFileSync(mapFile, "utf8")) as {
+  const map = JSON.parse(text) as {
     mappings: string;
     sourceRoot?: string;
     sources: Array<string>;

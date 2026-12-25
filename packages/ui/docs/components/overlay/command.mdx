@@ -43,7 +43,8 @@ An item with a `CommandShortcut` leaves the check out.
   its children, so it cannot take `asChild`; go to a page from `onSelect`.
 - `CommandShortcut` shows a key combination at the item's end. It is text only and binds no key.
 - `CommandList` scrolls past 18rem.
-- `CommandDialog` puts a `Command` in a modal dialog, with a title and description that only screen readers get.
+- `CommandDialog` puts a `Command` in a modal dialog, with a title and description that only screen readers get. Closing
+  it returns focus to the element that had it when the dialog opened.
 
 ## Examples
 

@@ -11,7 +11,7 @@ Each part is its own export and its own `data-slot`, and wraps a part of `react-
 
 <Anatomy
   renders="The grip on a separator, when withHandle is set."
-  write="A ResizableGroup with a ResizableSeparator between each pair of panels."
+  write="An element with a height, a ResizableGroup in it, and a ResizableSeparator between each pair of panels."
 >
 
 - `ResizableGroup` · `orientation`
@@ -34,7 +34,8 @@ A panel can hold another group, as the demo's right panel does.
 - `minSize` and `maxSize` bound a panel. With `collapsible`, dragging it more than halfway from `minSize` to
   `collapsedSize` collapses it; `collapsedThreshold` changes that distance.
 - `withHandle` draws a grip on the separator line.
-- The group fills its parent, so give the parent or the group a height.
+- The group fills its parent, so give the parent a height. `className` on the group can limit its size, as with
+  `max-w-md`, but not set its height or width: the library writes both inline.
 
 ## Examples
 

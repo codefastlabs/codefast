@@ -56,10 +56,8 @@ export function NotFoundPage(): JSX.Element {
             </Kbd>
           </Button>
         </div>
-        <nav
-          aria-labelledby="not-found-packages"
-          className={`mt-10 flex flex-col items-center gap-3 ${isHub ? "max-w-90" : "max-w-85"}`}
-        >
+        {/* The width at which the package links break into two rows on every site, never leaving one alone. */}
+        <nav aria-labelledby="not-found-packages" className="mt-10 flex max-w-72 flex-col items-center gap-3">
           <h2 className="text-xs font-medium text-muted-foreground" id="not-found-packages">
             {isHub ? "Or open a package" : "Looking for another package?"}
           </h2>

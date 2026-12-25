@@ -18,12 +18,14 @@ the `dist/` of the release being deployed, inside the site build.
 **Non-goals.**
 
 - Rendering: the shell owns the API page and overview.
-- Reading `src/`: only `.d.ts.map` is read from beside `dist/`, to link a declaration to its source line.
+- Extracting from source syntax: only declarations are read, built or emitted, and their `.d.ts.map`, to link each one
+  to its source line.
 - A second TypeScript: the extractor uses the workspace's `typescript`.
 
 ## The type server is imported from `typescript/unstable/sync`
 
-**Status:** Accepted
+**Status:** Superseded by
+[The type server is imported from `typescript/sync`](#the-type-server-is-imported-from-typescriptsync)
 
 **Context.** TypeScript 7.0 exposes its type-server API only under `typescript/unstable/*`; `typescript/sync` arrives
 with 7.1. The CLI's type-aware audits use the same API from `packages/cli/src/core/type-server.ts`.
@@ -88,3 +90,32 @@ with `- `, or a run that starts with `1. `, is a list item; `**strong**`, `*emph
 An export tagged `@internal` is left out.
 
 **Consequences.** An alias of an intersection or a union still shows its signature alone. A nested list is drawn flat.
+
+## The type server is imported from `typescript/sync`
+
+**Status:** Accepted
+
+**Context.** TypeScript 7.1 ships its API under `typescript/sync` and `typescript/ast`, and drops the `unstable/` paths
+7.0 had.
+
+**Decision.** The extractor imports `typescript/sync` and `typescript/ast`, as the CLI's type server does. It opens its
+throwaway project with `createSnapshot`.
+
+**Consequences.** Neither runs on TypeScript 7.0, which is why `@codefast/cli` asks for 7.1 as its optional peer.
+`pnpm --filter @internal/docs-api test` reads a fixture package through the API and fails when a release changes it.
+
+## A dev server emits the declarations it reads
+
+**Status:** Accepted
+
+**Context.** A site build reads the `dist/` of the release it deploys. A dev server reading it too would need a build to
+start and another to show an edited comment.
+
+**Decision.** With `fromSource`, which `docsSiteConfig` sets in dev, the extractor has the type server emit the
+package's declarations from `src/` with its `tsconfig.build.json`, and lays them over `dist/` in memory with a manifest
+that has no `source` condition. Extraction is the same from there. The workspace packages a declaration imports resolve
+to source. An edit under `src/` drops the reference, so the next page load reads it again.
+
+**Consequences.** Nothing is written and no `dist/` is read, so a stale one cannot show. The reference is what a build
+of the same source gives, except that a symbol re-exported from another workspace package names its source module. An
+open page keeps the reference it loaded until the next load.
