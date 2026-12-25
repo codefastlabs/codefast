@@ -60,6 +60,14 @@ describe("extractPackage with fromSource", () => {
     expect(symbols.map((symbol) => symbol.name)).toEqual(["Box", "open"]);
   });
 
+  it("names the build config it needs when the package has none", () => {
+    rmSync(path.join(packageDir, "tsconfig.build.json"));
+
+    expect(() => extractPackage({ fromSource: true, packageDir, repoRoot: packageDir })).toThrow(
+      `docs-api: the type server opened no project for ${path.join(packageDir, "tsconfig.build.json")}`,
+    );
+  });
+
   it("asks for a build without it", () => {
     expect(() => extractPackage({ packageDir, repoRoot: packageDir })).toThrow("build @fixture/unbuilt first");
   });
