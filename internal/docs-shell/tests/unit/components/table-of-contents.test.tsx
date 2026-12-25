@@ -1,9 +1,9 @@
 import type { TocEntry } from "@internal/docs-content/manifest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { JSX } from "react";
 
 import { MAIN_ID } from "#components/page-main";
-import { TableOfContentsRail } from "#components/table-of-contents";
+import { TableOfContentsPopover, TableOfContentsRail } from "#components/table-of-contents";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
 afterEach(() => {
@@ -56,5 +56,76 @@ describe("TableOfContentsRail", () => {
     render(<Page shown />);
 
     expect(screen.getByRole("link", { current: "location" }).getAttribute("href")).toBe("#injection");
+  });
+});
+
+describe("TableOfContentsPopover", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        disconnect(): void {}
+        observe(): void {}
+        unobserve(): void {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function openOutline(): Promise<HTMLElement> {
+    render(
+      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+        <TableOfContentsPopover editUrl="https://example.com" toc={TOC} />
+        <main id={MAIN_ID}>
+          <h2 id="core">Core</h2>
+          <h2 id="injection">Injection</h2>
+        </main>
+      </TestSite>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "On this page" });
+
+    fireEvent.click(trigger);
+    await screen.findByRole("dialog");
+
+    return trigger;
+  }
+
+  /** Radix hands focus over in a timer once the popover is gone. */
+  async function closed(): Promise<void> {
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  }
+
+  it.each(["Injection", "Back to top"])(
+    "leaves focus off the button, which would scroll to it, after %s",
+    async (name) => {
+      const trigger = await openOutline();
+      const focus = vi.spyOn(trigger, "focus");
+
+      fireEvent.click(screen.getByRole("link", { name }));
+      await closed();
+
+      expect(focus).not.toHaveBeenCalled();
+    },
+  );
+
+  it("returns focus to the button when the reader closes it without following a link", async () => {
+    const trigger = await openOutline();
+
+    fireEvent.click(screen.getByRole("link", { name: "Injection" }));
+    await closed();
+    fireEvent.click(trigger);
+    fireEvent.keyDown(await screen.findByRole("dialog"), { key: "Escape" });
+    await closed();
+
+    expect(document.activeElement).toBe(trigger);
   });
 });
