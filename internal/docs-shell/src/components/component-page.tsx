@@ -1,4 +1,5 @@
 import type { ManifestPage, TocEntry } from "@internal/docs-content/manifest";
+import { componentSlug } from "@internal/docs-content/paths";
 import type { JSX } from "react";
 import { use, useMemo } from "react";
 import { apiIndex } from "virtual:docs-api/index";
@@ -17,20 +18,12 @@ import { githubEditUrl } from "#github";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
+import { ApiPageContext } from "#tags/props";
 
 /**
  * The outline entry of the preview a component page opens with, which has no heading of its own.
  */
 const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview" };
-
-/**
- * A component page's slug: the last segment of its URL, which is its API page's slug too.
- *
- * @since 0.0.1
- */
-export function componentSlug(page: Pick<ManifestPage, "url">): string {
-  return page.url.slice(page.url.lastIndexOf("/") + 1);
-}
 
 /**
  * The component pages around `page`, in nav order: `meta.json` lists them as the API outline does.
@@ -51,14 +44,14 @@ function neighbours(page: ManifestPage): {
  * next components.
  *
  * @remarks
- * The part count and the import path come from the API reference, so they follow the package with no edit to the page.
+ * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no edit to the page.
  * The route loader has already awaited the page, its demos and its API page (see `loadComponentPage`).
  *
  * @since 0.0.1
  */
 export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();
-  const slug = componentSlug(page);
+  const slug = componentSlug(page.url);
   const module = use(pageModule(page.slug));
   const reference = use(apiPageModule(slug)).default;
   const parts = componentParts(reference.symbols).length;
@@ -91,9 +84,11 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
           <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
         </div>
         <div className="docs-prose">
-          <LeadDemoContext value={componentDemo(slug)}>
-            <PageContent page={page} />
-          </LeadDemoContext>
+          <ApiPageContext value={reference}>
+            <LeadDemoContext value={componentDemo(slug)}>
+              <PageContent page={page} />
+            </LeadDemoContext>
+          </ApiPageContext>
         </div>
         <div data-pagefind-ignore="">
           <Pager

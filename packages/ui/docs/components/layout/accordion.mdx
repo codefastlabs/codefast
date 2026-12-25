@@ -27,10 +27,7 @@ Each part is its own export and its own `data-slot`.
 
 ## Features
 
-- `type="single"` keeps one section open at a time; add `collapsible` to let the open one close. `type="multiple"` opens
-  any number.
-- `value` and `onValueChange`, or `defaultValue`: a string for `single`, an array of strings for `multiple`.
-- `disabled` on an `AccordionItem` turns off its trigger, on `Accordion` every trigger.
+- `value` and `defaultValue` are a string with `type="single"`, an array of strings with `type="multiple"`.
 - The content animates its height as it opens and closes. `className` on `AccordionContent` reaches the padded inner
   box, not the animated one.
 - Items are split by a bottom border, left off the last one.
@@ -44,6 +41,8 @@ Each part is its own export and its own `data-slot`.
 <ComponentPreview name="accordion-multiple" />
 
 ## API
+
+<Props pick="Accordion: type, collapsible, value, defaultValue, onValueChange, disabled; AccordionItem: value, disabled" />
 
 Each part passes the rest of its props to the Radix accordion primitive under it. Every part's props are on its API
 page, generated from the package's declarations.

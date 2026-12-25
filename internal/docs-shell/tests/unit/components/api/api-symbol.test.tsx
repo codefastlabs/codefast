@@ -124,6 +124,38 @@ describe("ApiSymbolSection", () => {
     expect(within(table).getByText("Fail on a missing binding.")).toBeDefined();
   });
 
+  it("shows the defaults once a property has one, and marks a required property beside optional ones", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["type"],
+      members: [
+        member({ name: "type" }),
+        member({ defaultValue: '"vertical"', name: "orientation", optional: true }),
+        member({ name: "value", optional: true }),
+      ],
+      name: "AccordionProps",
+    });
+    const table = within(section).getByRole("table", { name: "Properties of type AccordionProps" });
+    const [type, orientation, value] = within(table).getAllByRole("row").slice(1);
+
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Property", "Type", "Default", "Description"]);
+    expect(type && within(type).getByText("required")).toBeDefined();
+    expect(orientation && within(orientation).getByText('"vertical"')).toBeDefined();
+    expect(orientation && within(orientation).queryByText("required")).toBeNull();
+    expect(value && within(value).getByText("None")).toBeDefined();
+  });
+
+  it("marks no property of a shape that requires them all", () => {
+    const section = renderSymbol({ ...BASE, kinds: ["interface"], members: [member({ name: "id" })], name: "Event" });
+
+    expect(within(section).getByText("id")).toBeDefined();
+    expect(within(section).queryByText("required")).toBeNull();
+  });
+
   it("says what a member needs when only some sides of a union take it", () => {
     const section = renderSymbol({
       ...BASE,

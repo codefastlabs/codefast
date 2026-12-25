@@ -1,6 +1,20 @@
 import { readFileSync } from "node:fs";
 
-import type { BlockContent, Code, Heading, List, Paragraph, PhrasingContent, Root, RootContent } from "mdast";
+import type { ApiInline, ApiPage } from "@internal/docs-api/model";
+import { hasDefaults, pickProps } from "@internal/docs-api/props";
+import type { PickedPart, PickedProp } from "@internal/docs-api/props";
+import type {
+  BlockContent,
+  Code,
+  Heading,
+  List,
+  Paragraph,
+  PhrasingContent,
+  Root,
+  RootContent,
+  Table,
+  TableRow,
+} from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -17,7 +31,7 @@ import { applyFacts } from "#facts";
 import type { DocsFacts } from "#facts";
 import { readFrontmatter } from "#frontmatter";
 import { literalProps } from "#literal-props";
-import { markdownPath } from "#paths";
+import { componentSlug, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
 import type { TagName } from "#vocabulary";
 
@@ -27,6 +41,8 @@ import type { TagName } from "#vocabulary";
  * @since 0.0.1
  */
 export interface PageToMarkdownOptions {
+  /** The pages of the package's API reference, for a component page that shows `<Props>`. */
+  readonly apiPages?: ReadonlyArray<ApiPage> | undefined;
   /** Absolute path of the folder that holds the demos. */
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
@@ -232,6 +248,16 @@ const handlers = {
     ...(element.children as Array<RootContent>),
     paragraph([link(String(props.href), [text(String(props.label))])]),
   ],
+  Props: (_element, { apiPages = [], pageUrl, props }) => {
+    const slug = componentSlug(pageUrl);
+    const apiPage = apiPages.find((page) => page.slug === slug);
+
+    if (apiPage === undefined) {
+      throw new Error(`<Props> on ${pageUrl} needs an API page "${slug}"`);
+    }
+
+    return propsTables(pickProps(apiPage, String(props.pick)));
+  },
   Reference: (_element, { props, reference = API_REFERENCE }) => [
     paragraph([link(reference.href, [text(reference.title)]), text(` — ${String(props.description)}`)]),
   ],
@@ -378,6 +404,65 @@ function bulletList(items: ReadonlyArray<Array<PhrasingContent>>): List {
 
 function orderedList(items: ReadonlyArray<Array<PhrasingContent>>): List {
   return listOf(items, true);
+}
+
+/** One table per part, under the part's name: a Markdown table has no row that names a group. */
+function propsTables(parts: ReadonlyArray<PickedPart>): Array<RootContent> {
+  const defaults = hasDefaults(parts.flatMap((part) => part.props));
+  const head = ["Prop", "Type", ...(defaults ? ["Default"] : []), "Description"].map((title) => [text(title)]);
+
+  return parts.flatMap((part): Array<RootContent> => {
+    const table: Table = {
+      children: [tableRow(head), ...part.props.map((prop) => tableRow(propCells(prop, defaults)))],
+      type: "table",
+    };
+
+    return [paragraph([inlineCodeOf(part.name)]), table];
+  });
+}
+
+function propCells(
+  { condition, defaultValue, line, name, optional, type }: PickedProp,
+  defaults: boolean,
+): Array<Array<PhrasingContent>> {
+  const notes = [
+    ...(optional ? [] : ["required"]),
+    ...(condition === undefined ? [] : [`when ${condition.member} is ${condition.values.join(" or ")}`]),
+  ];
+
+  return [
+    [inlineCodeOf(name), ...(notes.length === 0 ? [] : [text(` (${notes.join(", ")})`)])],
+    [inlineCodeOf(type)],
+    ...(defaults ? [[defaultValue === undefined ? text("—") : inlineCodeOf(defaultValue)]] : []),
+    line.map(apiInline),
+  ];
+}
+
+function inlineCodeOf(value: string): PhrasingContent {
+  return { type: "inlineCode", value };
+}
+
+/** A run of a comment's text; a link to another export is its name, since only the API pages give it an address. */
+function apiInline(inline: ApiInline): PhrasingContent {
+  switch (inline.kind) {
+    case "code": {
+      return inlineCodeOf(inline.text);
+    }
+    case "emphasis":
+    case "strong": {
+      return { children: [text(inline.text)], type: inline.kind };
+    }
+    case "link": {
+      return URL.canParse(inline.target) ? link(inline.target, [text(inline.text)]) : inlineCodeOf(inline.text);
+    }
+    case "text": {
+      return text(inline.text);
+    }
+  }
+}
+
+function tableRow(cells: ReadonlyArray<Array<PhrasingContent>>): TableRow {
+  return { children: cells.map((children) => ({ children, type: "tableCell" })), type: "tableRow" };
 }
 
 /** The literal props of each tag directly inside `element`. */

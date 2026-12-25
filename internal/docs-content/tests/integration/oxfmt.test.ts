@@ -51,6 +51,7 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
     '<Paths intro="Pick one.">\n<Path title="A new app" description="Three pages.">\n<PathPage href="/guides/first" />\n</Path>\n</Paths>',
   Promo:
     '<Promo eyebrow="Also" title="Dấu" href="https://dau.example" label="Open" lang="vi" sample="tieengs" result="tiếng">\n\nProse.\n\n</Promo>',
+  Props: '<Props pick="Accordion: type, value; AccordionItem: disabled" />',
   Reference: '<Reference description="Every export." />',
   Related: "<Related>\n\n- [Input](/components/form/input): a note\n- [Select](/components/form/select)\n\n</Related>",
   ReleaseList: "<ReleaseList />",

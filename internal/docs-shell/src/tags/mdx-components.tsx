@@ -29,6 +29,7 @@ import { PackageMap } from "#tags/package-map";
 import { PageLink } from "#tags/page-link";
 import { Path, PathPage, Paths } from "#tags/paths";
 import { Promo } from "#tags/promo";
+import { Props } from "#tags/props";
 import { Reference, Requirements } from "#tags/reference";
 import { Related } from "#tags/related";
 import { LatestRelease, ReleaseList } from "#tags/releases";
@@ -85,6 +86,7 @@ export const tagComponents: TagComponents = {
   PathPage,
   Paths,
   Promo,
+  Props,
   Reference,
   Related,
   ReleaseList,

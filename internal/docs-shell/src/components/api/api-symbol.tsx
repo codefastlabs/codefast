@@ -1,10 +1,12 @@
 import { Badge } from "@codefast/ui/badge";
 import type { ApiMember, ApiSymbol } from "@internal/docs-api/model";
+import { hasDefaults } from "@internal/docs-api/props";
 import { Fragment } from "react";
 import type { JSX, ReactNode } from "react";
 
 import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
+import { Condition, DefaultCell, RequiredMark } from "#components/api/member-cells";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
@@ -30,17 +32,6 @@ function collapseOverloads(members: ReadonlyArray<ApiMember>): Array<ApiMember> 
 function Inherited({ member }: { readonly member: ApiMember }): JSX.Element | null {
   return member.inheritedFrom === undefined ? null : (
     <span className="ms-1.5 text-xs text-muted-foreground">from {member.inheritedFrom}</span>
-  );
-}
-
-/**
- * What a member needs, when only some sides of a union take it: "when type is "single"".
- */
-function Condition({ member }: { readonly member: ApiMember }): JSX.Element | null {
-  return member.condition === undefined ? null : (
-    <span className="ms-1.5 text-xs text-muted-foreground">
-      when {member.condition.member} is {member.condition.values.join(" or ")}
-    </span>
   );
 }
 
@@ -115,8 +106,10 @@ function declarationKind({ kinds }: ApiSymbol): "class" | "interface" | "type" {
 }
 
 /**
- * The members of a type, interface or class: "Member / Returns" when it has methods, else "Property / Type /
- * Description".
+ * The members of a type, interface or class: "Member / Returns" when it has methods, else "Property / Type / Default /
+ * Description", without the defaults when no property has one.
+ *
+ * @remarks An optional property says so; a required one says so too beside optional ones, so no row is left unmarked.
  */
 function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
   if (symbol.members.length === 0) {
@@ -163,6 +156,8 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
   }
 
   const remarked = symbol.members.filter((member) => member.remarks !== undefined);
+  const defaults = hasDefaults(symbol.members);
+  const marksRequired = symbol.members.some((member) => member.optional);
 
   return (
     <>
@@ -172,6 +167,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
           <tr>
             <th>Property</th>
             <th>Type</th>
+            {defaults ? <th>Default</th> : null}
             <th>Description</th>
           </tr>
         </thead>
@@ -180,6 +176,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
             <tr key={member.name}>
               <td>
                 <code className={CELL_CODE_CLASS}>{member.name}</code>
+                {marksRequired && !member.optional ? <RequiredMark /> : null}
                 {member.optional || member.readonly ? (
                   <span className="ms-1.5 text-xs text-muted-foreground">
                     {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
@@ -192,6 +189,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
                 <MobileLabel>Type</MobileLabel>
                 <code className={CELL_CODE_CLASS}>{member.type || "—"}</code>
               </td>
+              {defaults ? <DefaultCell member={member} /> : null}
               <td>
                 <MobileLabel>Description</MobileLabel>
                 {member.summary.length === 0 ? "—" : <ApiBlocks blocks={member.summary} className="text-pretty" />}

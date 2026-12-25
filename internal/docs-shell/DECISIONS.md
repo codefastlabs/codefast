@@ -608,8 +608,9 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 ## Each component has a page and a demo
 
 **Status:** Accepted; where Usage takes its code is superseded by
-[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders), and the rail a page keeps by
-[A component page lists its category's components](#a-component-page-lists-its-categorys-components)
+[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders), the rail a page keeps by
+[A component page lists its category's components](#a-component-page-lists-its-categorys-components), and where it gives
+its props by [A component page shows the props most pages set](#a-component-page-shows-the-props-most-pages-set)
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
 because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
@@ -919,3 +920,28 @@ draws the category open.
 
 **Consequences.** Every site's sidebar and menu open at the current page. The prerendered HTML cannot hold a scroll
 position, so on a first load the box moves once the page hydrates.
+
+## A component page shows the props most pages set
+
+**Status:** Accepted
+
+**Context.** [Each component has a page and a demo](#each-component-has-a-page-and-a-demo) had a page link its API page
+for props instead of repeating them. Props are what most visitors look for first, and the link sent them to another tab,
+where every part lists every prop. A table written by hand would drift from the package. The "Props table" board draws
+one that is picked.
+
+**Decision.** The API section of a component page opens with a `Props` tag and keeps its link to the whole reference.
+
+- **Picked, not written.** The page names the parts and their props, as `Accordion: type, value; AccordionItem: value`.
+  `pickProps` reads the rest from the API page the route has already loaded, for the table and for the Markdown twin.
+- **What fails the build.** A part or a prop the reference lacks, which
+  [an HTML attribute always is](../docs-api/DECISIONS.md#the-member-table-lists-a-wrapped-librarys-props-never-an-elements),
+  and a prop with no description. Where a library writes none, `@codefast/ui` documents the prop on its own props type,
+  with its default, so an editor shows the same line.
+- **What a row says.** The first paragraph of the description; the API page has the rest. Most props are optional, so
+  only a required one says so. The default column goes when no row has one.
+- **The API page's table** shows defaults by the same rule, and marks a required property beside optional ones. The
+  reference puts the quotes on a string default whose comment leaves them off.
+
+**Consequences.** A prop that is renamed or removed fails the site build until the page's pick follows. Features keeps
+what a table cannot say, and repeats no row.

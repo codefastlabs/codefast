@@ -146,6 +146,11 @@
       "types": "./dist/components/api/api-symbol.d.ts",
       "import": "./dist/components/api/api-symbol.js"
     },
+    "./components/api/member-cells": {
+      "source": "./src/components/api/member-cells.tsx",
+      "types": "./dist/components/api/member-cells.d.ts",
+      "import": "./dist/components/api/member-cells.js"
+    },
     "./components/appearance-menu": {
       "source": "./src/components/appearance-menu.tsx",
       "types": "./dist/components/appearance-menu.d.ts",
@@ -616,6 +621,11 @@
       "source": "./src/tags/promo.tsx",
       "types": "./dist/tags/promo.d.ts",
       "import": "./dist/tags/promo.js"
+    },
+    "./tags/props": {
+      "source": "./src/tags/props.tsx",
+      "types": "./dist/tags/props.d.ts",
+      "import": "./dist/tags/props.js"
     },
     "./tags/reference": {
       "source": "./src/tags/reference.tsx",
