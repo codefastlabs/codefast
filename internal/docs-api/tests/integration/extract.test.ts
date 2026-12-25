@@ -91,6 +91,18 @@ describe("extractPackage", () => {
     expect(importPaths).toMatchObject({ Shape: "@fixture/shapes", Unit: "@fixture/shapes/units" });
   });
 
+  it("names the subpath of an export's own module with `subpaths`, else the first that passes it on, else the entry", () => {
+    const { symbols } = extractPackage({ entries: [".", "./units"], packageDir, repoRoot: packageDir, subpaths: true });
+    const importPaths = Object.fromEntries(symbols.map((symbol) => [symbol.name, symbol.importPath]));
+
+    // No subpath publishes `dist/shape.d.ts`: `./units` passes `Shape` on, and only the root has `area`.
+    expect(importPaths).toMatchObject({
+      Shape: "@fixture/shapes/units",
+      Unit: "@fixture/shapes/units",
+      area: "@fixture/shapes",
+    });
+  });
+
   it("lists the members of an object type, and leaves out an @internal export", () => {
     const { symbols } = extractPackage({ entries: ["./units"], packageDir, repoRoot: packageDir });
 

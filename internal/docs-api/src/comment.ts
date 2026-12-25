@@ -228,9 +228,10 @@ function toProse(inlines: ReadonlyArray<ApiInline>): ReadonlyArray<ApiInline> {
   return trimInlines(mergeText(inlines)).flatMap(toMarks);
 }
 
-const MARK = /\*\*([^*]+)\*\*|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])|(https?:\/\/[^\s<>()]*[^\s<>().,;:])/;
+const MARK =
+  /\[([^\]]+)\]\((https?:\/\/[^\s()]+)\)|\*\*([^*]+)\*\*|(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*(?![*\w])|(https?:\/\/[^\s<>()]*[^\s<>().,;:])/;
 
-/** Splits text at the Markdown TSDoc leaves in it: `**strong**`, `*emphasis*` and bare URLs. */
+/** Splits text at the Markdown TSDoc leaves in it: `[a link](https://…)`, `**strong**`, `*emphasis*` and bare URLs. */
 function toMarks(inline: ApiInline): ReadonlyArray<ApiInline> {
   if (inline.kind !== "text") {
     return [inline];
@@ -240,11 +241,13 @@ function toMarks(inline: ApiInline): ReadonlyArray<ApiInline> {
   let rest = inline.text;
 
   for (let match = MARK.exec(rest); match !== null; match = MARK.exec(rest)) {
-    const [whole, strong, emphasis, url = ""] = match;
+    const [whole, label, target, strong, emphasis, url = ""] = match;
 
     inlines.push({ kind: "text", text: rest.slice(0, match.index) });
 
-    if (strong !== undefined) {
+    if (label !== undefined && target !== undefined) {
+      inlines.push({ kind: "link", target, text: label });
+    } else if (strong !== undefined) {
       inlines.push({ kind: "strong", text: strong });
     } else if (emphasis === undefined) {
       inlines.push({ kind: "link", target: url, text: url });

@@ -62,6 +62,23 @@ describe("parseComment", () => {
     expect(plainText(comment.summary)).toBe("Whether it is open.");
   });
 
+  it("reads a Markdown link as one link, even when its text wraps", () => {
+    const { summary } = parseComment(
+      "/**\n * At least 20px ([Apple interface\n * guidelines](https://example.com/a11y)), or [as is] (here).\n */",
+    );
+
+    expect(summary).toEqual([
+      {
+        content: [
+          { kind: "text", text: "At least 20px (" },
+          { kind: "link", target: "https://example.com/a11y", text: "Apple interface guidelines" },
+          { kind: "text", text: "), or [as is] (here)." },
+        ],
+        kind: "paragraph",
+      },
+    ]);
+  });
+
   it("reads the Markdown TSDoc leaves as text: strong, emphasis and bare URLs", () => {
     const { summary } = parseComment(
       "/** The **API Secret** is *never* sent; see https://example.com/a_b. 2 * 3 * 4. */",

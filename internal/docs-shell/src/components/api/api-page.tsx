@@ -1,11 +1,14 @@
 import { Badge } from "@codefast/ui/badge";
+import { Link } from "@tanstack/react-router";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
 import { Fragment, use } from "react";
+import { manifest } from "virtual:docs-content/pages";
 
 import { apiAnchors } from "#api-anchors";
 import { apiPageList, apiPageModule } from "#api-loader";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
+import { componentPageUrl } from "#component-catalog";
 import { ApiSymbolSection } from "#components/api/api-symbol";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
@@ -14,7 +17,13 @@ import { githubEditUrl } from "#github";
 import { useSite } from "#site-context";
 
 /**
- * An API page: one area of the package's exports, generated from its `dist/` declarations at build.
+ * How many import paths a page names at its top; a page with more leaves each to the export it belongs to.
+ */
+const LISTED_IMPORT_PATHS = 5;
+
+/**
+ * An API page: one area of the package's exports, generated from its `dist/` declarations at build. A component's leads
+ * to the page with its examples.
  *
  * @remarks
  * The route loader has already awaited the page chunk, so `use()` reads it without suspending and the prerendered HTML
@@ -42,6 +51,9 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
     return entry === undefined ? undefined : { label: entry.title, url: entry.url };
   };
   const crumbs = { section: ["API", page.category], title: page.title };
+  const componentUrl = componentPageUrl(page.category, slug);
+  const hasComponentPage = manifest.pages.some((candidate) => candidate.url === componentUrl);
+  const listedPaths = importPaths.length > LISTED_IMPORT_PATHS ? [] : importPaths;
 
   return (
     <DocsFrame crumbs={crumbs} editUrl={editUrl} section="API" toc={toc}>
@@ -51,10 +63,10 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
         </p>
         <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
         <p className="text-lg text-pretty text-muted-foreground">
-          {page.description} Imported from{" "}
-          {importPaths.map((importPath, index) => (
+          {page.description} {listedPaths.length === 0 ? "Each is imported from its own path" : "Imported from "}
+          {listedPaths.map((importPath, index) => (
             <Fragment key={importPath}>
-              {index === 0 ? null : index === importPaths.length - 1 ? " and " : ", "}
+              {index === 0 ? null : index === listedPaths.length - 1 ? " and " : ", "}
               <code className={INLINE_CODE_CLASS}>{importPath}</code>
             </Fragment>
           ))}
@@ -62,7 +74,7 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
         </p>
       </header>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-        {importPaths.map((importPath) => (
+        {listedPaths.map((importPath) => (
           <Badge
             key={importPath}
             className="h-auto max-w-full shrink font-mono wrap-anywhere whitespace-normal"
@@ -71,6 +83,14 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
             {importPath}
           </Badge>
         ))}
+        {hasComponentPage ? (
+          <Link
+            className="hit-area text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            to={componentUrl}
+          >
+            Examples and usage
+          </Link>
+        ) : null}
         {source === undefined ? null : <SourceLink source={source.path} />}
       </div>
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">

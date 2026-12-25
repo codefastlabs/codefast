@@ -10,6 +10,7 @@
     "./lib/slot",
     "./lib/use-render"
   ],
+  "subpaths": true,
   "categories": [
     {
       "title": "Form",
