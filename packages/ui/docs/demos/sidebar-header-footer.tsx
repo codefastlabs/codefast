@@ -17,6 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
+  SidebarSeparator,
 } from "@codefast/ui/sidebar";
 import { Building2Icon, ChevronsUpDownIcon, FolderIcon, InboxIcon } from "lucide-react";
 import { useState } from "react";
@@ -53,6 +54,7 @@ export default function SidebarHeaderFooter() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
+        <SidebarSeparator />
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>

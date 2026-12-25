@@ -7,8 +7,16 @@ import type { Root } from "postcss";
 import { createElement } from "react";
 
 import { Menubar, MenubarMenu, MenubarTrigger } from "#components/menubar";
+import {
+  SidebarGroupAction,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuSkeleton,
+  SidebarSeparator,
+} from "#components/sidebar";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { sheetContentVariants } from "#variants/sheet";
+import { sidebarMenuButtonVariants } from "#variants/sidebar";
 
 const cssDirectory = join(import.meta.dirname, "../../../src/css");
 
@@ -20,9 +28,14 @@ async function compilePreset(): Promise<Root> {
   return root;
 }
 
-/** Reads the first class in a utility's selector, without its escapes or the conditions a variant adds. */
+/**
+ * Reads the class a utility's selector styles, without its escapes or the conditions a variant adds. `group` and `peer`
+ * name the other element first, inside `:where()`.
+ */
 function classNameOf(selector: string): string {
-  return (/\.((?:\\.|[\w-])+)/.exec(selector)?.[1] ?? "").replaceAll("\\", "");
+  const own = selector.replaceAll(/:where\((?:[^()]|\([^()]*\))*\)/g, "");
+
+  return (/\.((?:\\.|[\w-])+)/.exec(own)?.[1] ?? "").replaceAll("\\", "");
 }
 
 /** Lists what an element's classes declare for a property, in cascade order: the preset's variants add no specificity. */
@@ -45,6 +58,11 @@ function declaredValues(root: Root, className: string, property: string): Array<
   });
 
   return values;
+}
+
+/** Reads how many spacing steps a compiled length is, and gives `NaN` for any other length. */
+function spacingSteps(value = ""): number {
+  return value === "var(--spacing)" ? 1 : Number(/^calc\(var\(--spacing\) \* ([\d.]+)\)$/.exec(value)?.[1]);
 }
 
 describe("component classes, compiled", () => {
@@ -91,5 +109,65 @@ describe("component classes, compiled", () => {
 
     expect(declaredValues(root, className, "outline-style").at(-1)).toBe("solid");
     expect(declaredValues(root, className, "outline-color")).toEqual(["var(--ring)"]);
+  });
+
+  test("a sidebar's separator leaves its width to its margins, so it ends inside the sidebar", () => {
+    const { container } = render(createElement(SidebarSeparator));
+    const className = container.querySelector('[data-slot="sidebar-separator"]')?.className ?? "";
+
+    const widths = declaredValues(root, className, "width");
+
+    expect(widths).toContain("auto");
+    expect(widths).not.toContain("100%");
+  });
+
+  test.each([
+    ["group", SidebarGroupAction],
+    ["menu", SidebarMenuAction],
+  ] as const)("a sidebar's %s action is a 24px target", (_, Action) => {
+    render(createElement(Action, null, "More"));
+
+    const { className } = screen.getByRole("button", { name: "More" });
+
+    // The icon inside has a width of its own, declared by the same element's classes.
+    expect(declaredValues(root, className, "width")).toContain("calc(var(--spacing) * 6)");
+    expect(declaredValues(root, className, "aspect-ratio")).toEqual(["1 / 1"]);
+  });
+
+  describe.each(["default", "sm", "lg"] as const)("in a %s sidebar row", (size) => {
+    test.each([
+      ["an action", createElement(SidebarMenuAction), "width"],
+      ["a badge", createElement(SidebarMenuBadge), "height"],
+    ] as const)("%s sits in the middle", (_, part, side) => {
+      const { container } = render(part);
+      const className = container.firstElementChild?.className ?? "";
+      const classNameForSize = className
+        .split(" ")
+        .filter((name) => name.startsWith(`peer-data-[size=${size}]/menu-button:`))
+        .join(" ");
+
+      // An element's own size comes before the one it gives an icon inside it.
+      const rowHeight = spacingSteps(declaredValues(root, sidebarMenuButtonVariants({ size }), "height").at(0));
+      const partHeight = spacingSteps(declaredValues(root, className, side).at(0));
+      const top = spacingSteps(declaredValues(root, classNameForSize, "top").at(-1));
+
+      expect(rowHeight).toBeGreaterThan(partHeight);
+      expect(top + partHeight + top).toBe(rowHeight);
+    });
+  });
+
+  test.each([
+    ["with", true, 2],
+    ["without", false, 1],
+  ] as const)("a sidebar's loading row %s an icon is filled with the sidebar's border color", (_, showIcon, count) => {
+    const { container } = render(createElement(SidebarMenuSkeleton, { showIcon }));
+    const bars = container.querySelectorAll('[data-slot="skeleton"]');
+
+    expect(bars).toHaveLength(count);
+
+    for (const { className } of bars) {
+      expect(declaredValues(root, className, "--tw-gradient-from")).toEqual(["var(--sidebar-border)"]);
+      expect(declaredValues(root, className, "--tw-gradient-to")).toEqual(["var(--sidebar-border)"]);
+    }
   });
 });
