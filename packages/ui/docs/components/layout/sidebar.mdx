@@ -40,45 +40,132 @@ Each part is its own export and its own `data-slot`.
 
 </Anatomy>
 
-`useSidebar` reads the state from any part below the provider.
-
 ## Usage
 
 <ComponentSource name="sidebar-usage" region="usage" />
 
 ## Features
 
-- Below the `sidebar` breakpoint, 48rem by default, it opens as a sheet instead, closed until a `SidebarTrigger` opens
-  it. An app moves the breakpoint by setting `--breakpoint-sidebar` in its theme.
-- The keyboard shortcut is left alone in text fields and while an input method is composing.
+### On a phone
+
+- Below 48rem the sidebar is a sheet, closed until a `SidebarTrigger` opens it. To move that width, set
+  `--breakpoint-sidebar` in your theme.
+- Following a link does not close the sheet. Call `setOpenMobile(false)`, from [`useSidebar`](#usesidebar), when a page
+  opens.
+- `className` on `Sidebar` styles the docked sidebar only; the other props reach the sheet too.
+
+### Open or closed
+
 - Each toggle of the docked sidebar writes the open state to a `sidebar_state` cookie for a week. The provider does not
-  read it back: pass it to `defaultOpen` from the server to keep the state across reloads.
-- `SidebarInset` renders the page's `main`. In a layout that already has one, `asChild` puts it on a `div`, as the demo
-  does.
-- `className` styles the docked sidebar only; the other props reach the sheet too.
-- The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. In the provider's `style`, `--sidebar-width`
-  sets the first and `--sidebar-width-icon` the second; `--sidebar-width` in the `style` of `Sidebar` sets the sheet's.
-- `asChild` turns a `SidebarMenuButton` into a link.
-- On a wide screen the docked sidebar is fixed to the viewport at full height. To keep it inside a box, as the example
-  below does, give the box a transform, which makes it the panel's containing block, and pass `className="h-full"`.
+  read it back: pass it to `defaultOpen` from the server, as
+  [the guide](/guides/how-to/lay-out-an-app-with-a-sidebar#keep-it-open-or-closed) does.
+- ⌘B and Ctrl+B toggle the sidebar, but not in a text field or while an input method is composing.
+- Collapsed to icons, only the icon of each `SidebarMenuButton` stays. Group labels, actions, badges and nested pages
+  are hidden.
+
+### Width
+
+- The sidebar is 16rem wide, 3.0625rem collapsed to icons and 18rem as a sheet.
+- In the provider's `style`, `--sidebar-width` sets the first and `--sidebar-width-icon` the second.
+- The sheet takes its width from `--sidebar-width` in the `style` of `Sidebar`. The docked panel reads that style too
+  and would cover the page, so set it only where `isMobile`, from [`useSidebar`](#usesidebar), is true.
+
+### In your layout
+
+- `SidebarInset` renders the page's `main`. In a layout that already has one, `asChild` puts it on a `div`, as the
+  examples do.
+- `asChild` on `SidebarMenuButton` takes your router's link.
+- On a wide screen the docked sidebar is fixed to the viewport at full height. To keep it inside a box, as the examples
+  do, give the box a transform, which makes it the panel's containing block, and pass `className="h-full"`.
 
 ## Examples
 
+Three settings are here for this page alone, so leave them out in an app. `shortcutKey={false}` turns the shortcut off,
+since ⌘B would toggle only one of the sidebars here. A box with `transform-gpu` holds the sidebar. From
+[Groups](#groups) on, `collapsible="none"` keeps the parts in view on a phone.
+
 ### Collapsible to icons
 
-`collapsible="icon"` with a `SidebarTrigger` in the page header and a `SidebarRail` along the edge, both of which toggle
-it. Collapsed, each button shows its label as a tooltip. On a narrow screen it opens as a sheet from the trigger.
+`collapsible="icon"`, collapsed at first with `defaultOpen={false}`. A `SidebarTrigger` in the page header and a
+`SidebarRail` along the edge both toggle it. Collapsed, each button shows its `tooltip`.
 
 <ComponentPreview name="sidebar-collapsible-icon" />
 
+### Variants
+
+`variant` draws the docked sidebar against the edge, as a floating card, or inset, where the page is the card. These
+collapse out of view, as a sidebar does by default. On a phone all three are the same sheet.
+
+<ComponentPreview name="sidebar-variants" />
+
+### On the right
+
+`side="right"`, with `Sidebar` after `SidebarInset` so that it takes its room at the end. `rotate-180` turns the panel
+that `SidebarTrigger` draws to the same side.
+
+<ComponentPreview name="sidebar-side" />
+
+### Your own trigger
+
+`useSidebar("MenuToggle")` tells the button whether the sidebar is shown, and toggles it. The button reads `openMobile`
+where the sidebar is a sheet and `open` where it is docked.
+
+<ComponentPreview name="sidebar-own-trigger" />
+
+### Groups
+
+`SidebarGroupAction` puts a button beside the group's label, here to add a project. The Help group folds: a
+`Collapsible` goes around it, and `CollapsibleTrigger` is its label.
+
+<ComponentPreview name="sidebar-groups" />
+
+### Nested pages
+
+`SidebarMenuSub` lists the pages under a section, each a `SidebarMenuSubButton`, which is a link. The current one takes
+`isActive` for its color and `aria-current="page"` for a screen reader. Its section starts open.
+
+<ComponentPreview name="sidebar-nested" />
+
+### Actions and badges
+
+`SidebarMenuAction` is a second button on a row, here for a [Dropdown menu](/components/overlay/dropdown-menu). With
+`showOnHover` it stays hidden on a wide screen until the row is hovered or focused; the current project leaves it out,
+so its own always shows. `SidebarMenuBadge` holds a count.
+
+<ComponentPreview name="sidebar-actions" />
+
+### Header and footer
+
+`SidebarHeader` and `SidebarFooter` stay in place while `SidebarContent` scrolls. Here the header switches the workspace
+and the footer opens the account's menu, from a `SidebarMenuButton` with `size="lg"`, which has room for two lines.
+
+<ComponentPreview name="sidebar-header-footer" />
+
+### Loading
+
+`SidebarMenuSkeleton` is as tall as a menu button, so nothing moves when the rows arrive, and `showIcon` keeps the
+icon's place. `aria-busy` marks the menu as still loading.
+
+<ComponentPreview name="sidebar-loading" />
+
 ## API
 
-<Props pick="SidebarProvider: defaultOpen, open, onOpenChange, shortcutKey; Sidebar: side, variant, collapsible, mobileTitle; SidebarMenuButton: isActive, tooltip, size, variant" />
+<Props pick="SidebarProvider: defaultOpen, open, onOpenChange, shortcutKey; Sidebar: side, variant, collapsible, mobileTitle; SidebarMenuButton: isActive, tooltip, size, variant; SidebarMenuAction: showOnHover; SidebarMenuSkeleton: showIcon" />
 
 Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
 the package's declarations.
 
 <PageLink href="/api/sidebar" label="Sidebar in the API tab" />
+
+### useSidebar
+
+Call `useSidebar("AppSidebar")` in a component below `SidebarProvider`. The name is that component's own, for the error
+it throws where there is no provider. It returns:
+
+- `open`, and `state` as `"expanded"` or `"collapsed"`, for the docked sidebar.
+- `openMobile`, for the sheet.
+- `isMobile`, whether the sheet is the one in use.
+- `setOpen`, `setOpenMobile` and `toggleSidebar`, which change them. `toggleSidebar` acts on the one in use.
 
 ## Accessibility
 
@@ -86,6 +173,8 @@ the package's declarations.
   `title`.
 - `SidebarMenu` and `SidebarMenuItem` render a `ul` and its `li` elements, so screen readers announce the number of
   items.
+- `isActive` marks the current page in style only, so its link needs `aria-current="page"` as well.
+- `SidebarGroupAction` and `SidebarMenuAction` hold an icon alone. Give each an `aria-label` that says what it acts on.
 - As a sheet, the sidebar is a modal dialog named by `mobileTitle`, "Sidebar" by default, with focus kept inside until
   it closes. Escape closes it, and the focus goes back to what opened it.
 
