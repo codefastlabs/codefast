@@ -7,11 +7,11 @@ description: Recharts charts themed by the palette, with tooltip and legend part
 
 ## Anatomy
 
-You build the chart itself from Recharts components; this module adds the frame, the colours and the tooltip and legend
+You build the chart itself from Recharts components; this module adds the frame, the colors and the tooltip and legend
 content.
 
 <Anatomy
-  renders="The container that follows its parent's size, and a colour variable for each key of the config."
+  renders="The container that follows its parent's size, and a color variable for each key of the config."
   write="ChartContainer with a ChartConfig, around a Recharts chart; ChartTooltip and ChartLegend, each with its content part, when the chart needs them."
 >
 
@@ -32,16 +32,16 @@ content.
 
 ## Features
 
-- `config` maps each data key to a label and a colour. `ChartContainer` turns each colour into a `--color-<key>` CSS
+- `config` maps each data key to a label and a color. `ChartContainer` turns each color into a `--color-<key>` CSS
   variable scoped to the chart, so a series uses `fill="var(--color-desktop)"`.
-- A colour is either one `color` for both themes or a `theme` object with a `light` and a `dark` value; the dark one
+- A color is either one `color` for both themes or a `theme` object with a `light` and a `dark` value; the dark one
   applies under the `.dark` class.
-- The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colours, and removes
+- The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
   the white outline of its dots.
 - `ChartTooltipContent` reads labels from the config. `indicator` picks a `dot`, a `line` or a `dashed` swatch,
   `hideLabel` and `hideIndicator` drop parts, `labelKey` picks the data field for the heading and `nameKey` the one that
   names the rows, and `formatter` takes over each row.
-- `ChartLegendContent` lists each series with its config label and colour, or the config's `icon` when one is set.
+- `ChartLegendContent` lists each series with its config label and color, or the config's `icon` when one is set.
 - The container keeps a 16:9 shape until you size it with `className`, and renders at `initialDimension` on the server
   before it measures itself.
 
@@ -53,9 +53,9 @@ content.
 
 <ComponentPreview name="chart-legend" />
 
-### Colours per theme
+### Colors per theme
 
-A `theme` entry gives the series a colour for light mode and another for dark mode.
+A `theme` entry gives the series a color for light mode and another for dark mode.
 
 <ComponentPreview name="chart-theme" />
 
