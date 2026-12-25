@@ -54,4 +54,13 @@ describe("SiteHeader", () => {
     expect(name.getAttribute("href")).toBe("/");
     expect(name.firstElementChild?.getAttribute("tabindex")).toBe("-1");
   });
+
+  it("names the wide search button by the label it shows, and the icon button by an aria-label", () => {
+    renderInSite(<SiteHeader />);
+    const [wide, icon] = screen.getAllByRole("button", { name: "Search components" });
+
+    expect(wide?.textContent).toContain("Search components");
+    expect(wide?.hasAttribute("aria-label")).toBe(false);
+    expect(icon?.getAttribute("aria-label")).toBe("Search components");
+  });
 });
