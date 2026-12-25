@@ -76,7 +76,8 @@ function ScrollArea({
 
   return (
     <ScrollAreaContextProvider scope={__scopeScrollArea} size={size}>
-      <ScrollAreaPrimitive.Root className={cn("relative", className)} data-slot="scroll-area" {...props}>
+      {/* A flex column shrinks the viewport to a max height, which a percentage height does not see. */}
+      <ScrollAreaPrimitive.Root className={cn("relative flex flex-col", className)} data-slot="scroll-area" {...props}>
         <ScrollAreaPrimitive.Viewport
           ref={tabStop.ref}
           aria-describedby={ariaDescribedby}

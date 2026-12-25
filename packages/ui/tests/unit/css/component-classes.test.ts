@@ -6,7 +6,9 @@ import postcss from "postcss";
 import type { Root } from "postcss";
 import { createElement } from "react";
 
+import { Accordion, AccordionContent, AccordionItem } from "#components/accordion";
 import { Menubar, MenubarMenu, MenubarTrigger } from "#components/menubar";
+import { ScrollArea } from "#components/scroll-area";
 import {
   SidebarGroupAction,
   SidebarMenuAction,
@@ -89,6 +91,26 @@ describe("component classes, compiled", () => {
         .filter((value) => value !== "100%")
         .at(-1),
     ).toBe(thickness);
+  });
+
+  test("an open accordion section has no height of its own, so it grows with its text", () => {
+    render(
+      createElement(
+        Accordion,
+        { defaultValue: "shipping", type: "single" },
+        createElement(AccordionItem, { value: "shipping" }, createElement(AccordionContent, null, "Two working days.")),
+      ),
+    );
+
+    expect(declaredValues(root, screen.getByText("Two working days.").className, "height")).toEqual([]);
+  });
+
+  test("a scroll area is a column, so a max height shrinks the part that scrolls", () => {
+    const { container } = render(createElement(ScrollArea, null, "Releases"));
+    const className = container.querySelector('[data-slot="scroll-area"]')?.className ?? "";
+
+    expect(declaredValues(root, className, "display")).toEqual(["flex"]);
+    expect(declaredValues(root, className, "flex-direction")).toEqual(["column"]);
   });
 
   test.each(["left", "right"] as const)("a %s sheet slides from the other side under right to left", (side) => {
