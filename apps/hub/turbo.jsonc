@@ -3,9 +3,10 @@
   "extends": ["//"],
   // A docs site: Turbo detects Vite here and hashes every VITE_* variable on its own (the analytics ID, the release ref
   // and the VITE_SITE_URL_* origin overrides @internal/docs-shell reads), so the build lists no env.
+  // It also reads @codefast/ui's API outline, for the redirects to each component's page.
   "tasks": {
     "build": {
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/packages/ui/docs/api.json"],
     },
   },
 }

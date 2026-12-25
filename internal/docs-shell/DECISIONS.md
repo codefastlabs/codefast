@@ -1008,3 +1008,22 @@ path that ends in a slash answers with a permanent redirect to the path without 
 **Consequences.** The shell may compare `pathname` as it is. An address
 [the hub takes over](#the-hub-answers-the-urls-it-takes-over) takes two redirects when it ends in a slash. The route is
 Vercel's alone: a build served by a server that adds the slash to a folder, as Python's does, still shows the fault.
+
+## An edit to a page deploys its own site
+
+**Status:** Accepted
+
+**Context.** [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit) by the task inputs in
+`turbo.jsonc`. Every file of a package but its tests was an input of the package's build, which compiles `src/` alone,
+so an edit to one page of `@codefast/ui` reached every site that draws with the shell. A page of `@codefast/cli` reached
+them for a second reason: the root `package.json` listed the package, and Turbo takes a change to a package the root
+depends on, or to one below it, as a change to everything.
+
+**Decision.** The `build` inputs in the root `turbo.jsonc` leave out `docs/`. A site's own `turbo.jsonc` names what its
+build reads outside the packages it depends on: its package's `docs/`, for the hub the API outline its redirects come
+from, and for `@apps/web` the documents of every package. The root depends on no workspace package: its scripts run the
+cli by path, and `codefast.config.js` takes its type from there too.
+
+**Consequences.** An edit to a page deploys one site, and the plan's daily limit goes to the changes that need it. A
+site whose build starts to read another file has to name it, or an edit to that file waits for the next change that does
+reach the site.
