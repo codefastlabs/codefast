@@ -289,7 +289,11 @@ function cutAtEdge() {
   return [...document.body.querySelectorAll("*")]
     .filter((node) => isShown(node) && !node.closest(".sr-only, .skip-link, [aria-hidden='true'], svg"))
     .filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.data.trim()))
-    .filter((node) => node.getBoundingClientRect().top < -1)
+    .filter((node) => {
+      // Text above a region that is scrolled comes back with its scroll: only the region's own edge counts.
+      const region = node.closest(".scroll-region");
+      return ((region?.scrollTop ?? 0) > 0 ? region : node).getBoundingClientRect().top < -1;
+    })
     .map(describe);
 }
 
