@@ -25,7 +25,7 @@ export default function SidebarSide() {
               <span className="text-sm font-medium">Release plan</span>
               <SidebarTrigger className="rotate-180" />
             </header>
-            <p className="p-4 text-sm text-muted-foreground">Ship the new editor to every workspace.</p>
+            <p className="p-4 text-sm text-muted-foreground">The button above opens and closes the details.</p>
           </div>
         </SidebarInset>
         <Sidebar className="h-full" mobileTitle="Details" side="right">

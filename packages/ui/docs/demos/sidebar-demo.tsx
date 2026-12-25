@@ -60,7 +60,7 @@ export default function SidebarDemo() {
               <SidebarTrigger />
               <span className="text-sm font-medium">Inbox</span>
             </header>
-            <p className="p-4 text-sm text-muted-foreground">4 unread messages</p>
+            <p className="p-4 text-sm text-muted-foreground">The button above opens and closes the sidebar.</p>
           </div>
         </SidebarInset>
       </SidebarProvider>
