@@ -6,7 +6,7 @@ vi.mock("#components/docs-nav", () => ({
   DocsNav: () => <nav aria-label="Docs">Pages</nav>,
 }));
 
-vi.mock("@tanstack/react-router", () => ({ useRouter: () => ({ subscribe: () => () => {} }) }));
+vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
 
 afterEach(() => {
   cleanup();

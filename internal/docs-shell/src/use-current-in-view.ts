@@ -26,8 +26,8 @@ function showCurrentEntry(box: HTMLElement): void {
  * Keeps the entry of the current page in view in a navigation that scrolls on its own: goes on the box that scrolls.
  *
  * @remarks
- * The box is checked when it mounts, and again after each page renders, because the router then puts back where the box
- * was scrolled on the page before. A link to a heading of the same page leaves the box as the reader has it.
+ * The box is checked when it first shows, which for a sidebar can be long after it mounts, and again after another page
+ * renders, because the router then puts back where the box was scrolled. On the same page it stays as the reader has it.
  *
  * @since 0.0.1
  */
@@ -40,13 +40,32 @@ export function useCurrentInView(): RefCallback<HTMLElement> {
         return;
       }
 
-      showCurrentEntry(box);
+      let isShown = false;
+      // The page on screen may have rendered before the box mounted, which is no reason to move the box again.
+      let shownPath = router.state.resolvedLocation?.pathname;
 
-      return router.subscribe("onRendered", ({ hashChanged, pathChanged }) => {
-        if (pathChanged || !hashChanged) {
+      const observer = new ResizeObserver(() => {
+        const wasShown = isShown;
+
+        isShown = box.clientHeight > 0;
+
+        if (isShown && !wasShown) {
           showCurrentEntry(box);
         }
       });
+      const unsubscribe = router.subscribe("onRendered", ({ toLocation }) => {
+        if (toLocation.pathname !== shownPath) {
+          shownPath = toLocation.pathname;
+          showCurrentEntry(box);
+        }
+      });
+
+      observer.observe(box);
+
+      return () => {
+        observer.disconnect();
+        unsubscribe();
+      };
     },
     [router],
   );

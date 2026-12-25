@@ -913,9 +913,9 @@ draws the category open.
 - **Where it shows.** From 1024px, where the menu stops. The gallery and its category pages keep their own rail,
   categories only, from 768px.
 - **The current entry shows.** The sidebar and the menu scroll on their own, and an entry that would be out of sight is
-  brought to the middle, without moving the page. `useCurrentInView` does it when the box mounts and after each page
-  renders, because the router first puts back where the box was scrolled. A link to a heading of the same page leaves
-  the box as the reader has it.
+  brought to the middle, without moving the page. `useCurrentInView` does it when the box first shows and after another
+  page renders, because the router first puts back where the box was scrolled. On the same page, the box stays as the
+  reader has it.
 
 **Consequences.** Every site's sidebar and menu open at the current page. The prerendered HTML cannot hold a scroll
 position, so on a first load the box moves once the page hydrates.
