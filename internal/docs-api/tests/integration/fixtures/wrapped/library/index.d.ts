@@ -19,6 +19,8 @@ interface DisclosureBaseProps extends Omit<ComponentPropsWithRef<"div">, "onSele
   dir?: Direction;
   /** Called with the native event, not React's. */
   onSelect?(event: Event): void;
+  /** @default ' : ' */
+  separator?: string;
   onOpenChange?(open: boolean): void;
   /** @internal */
   probe?: string;

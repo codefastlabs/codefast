@@ -121,6 +121,7 @@ describe("extractPackage on types that wrap a library or an element", () => {
       disabled: "boolean",
       onOpenChange: "(open: boolean) => void",
       onSelect: "(event: Event) => void",
+      separator: "string",
       type: '"multiple" | "single"',
       value: "string | string[]",
     });
@@ -134,11 +135,12 @@ describe("extractPackage on types that wrap a library or an element", () => {
     });
   });
 
-  it("writes a string default with its quotes, whether or not its comment does", () => {
+  it("writes a string default in double quotes, however its comment does", () => {
     const defaultOf = (type: string, name: string) =>
       typeNamed(type)?.members.find((member) => member.name === name)?.defaultValue;
 
     expect(defaultOf("DisclosureProps", "dir")).toBe('"ltr"');
+    expect(defaultOf("DisclosureProps", "separator")).toBe('" : "');
     expect(defaultOf("PanelProps", "closeLabel")).toBe('"Close"');
   });
 

@@ -31,7 +31,10 @@ function collapseOverloads(members: ReadonlyArray<ApiMember>): Array<ApiMember> 
 
 function Inherited({ member }: { readonly member: ApiMember }): JSX.Element | null {
   return member.inheritedFrom === undefined ? null : (
-    <span className="ms-1.5 text-xs text-muted-foreground">from {member.inheritedFrom}</span>
+    <>
+      {" "}
+      <span className="text-xs text-muted-foreground">from {member.inheritedFrom}</span>
+    </>
   );
 }
 
@@ -178,9 +181,14 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
                 <code className={CELL_CODE_CLASS}>{member.name}</code>
                 {marksRequired && !member.optional ? <RequiredMark /> : null}
                 {member.optional || member.readonly ? (
-                  <span className="ms-1.5 text-xs text-muted-foreground">
-                    {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
-                  </span>
+                  <>
+                    {" "}
+                    <span className="text-xs text-muted-foreground">
+                      {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </span>
+                  </>
                 ) : null}
                 <Condition member={member} />
                 <Inherited member={member} />

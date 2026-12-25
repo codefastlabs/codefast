@@ -941,7 +941,7 @@ one that is picked.
 - **What a row says.** The first paragraph of the description; the API page has the rest. Most props are optional, so
   only a required one says so. The default column goes when no row has one.
 - **The API page's table** shows defaults by the same rule, and marks a required property beside optional ones. The
-  reference puts the quotes on a string default whose comment leaves them off.
+  reference writes a string default in double quotes, however the comment does.
 
 **Consequences.** A prop that is renamed or removed fails the site build until the page's pick follows. Features keeps
 what a table cannot say, and repeats no row.

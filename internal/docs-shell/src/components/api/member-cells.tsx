@@ -26,7 +26,12 @@ export function Condition({ member }: { readonly member: Pick<ApiMember, "condit
  * @since 0.0.1
  */
 export function RequiredMark(): JSX.Element {
-  return <span className="ms-1.5 text-xs font-medium">required</span>;
+  return (
+    <>
+      {" "}
+      <span className="ms-0.5 text-xs font-medium">required</span>
+    </>
+  );
 }
 
 /**

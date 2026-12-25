@@ -44,8 +44,7 @@ export function Props({ pick }: PropsProps): JSX.Element {
   const defaults = hasDefaults(parts.flatMap((part) => part.props));
 
   return (
-    // Bare code, as in every reference table: the prose around the tag sets its own on a muted chip.
-    <div className="not-prose [&_code]:bg-transparent [&_code]:p-0" data-slot="props">
+    <div className="not-prose" data-slot="props">
       <StackedTable label={`${page.title} props`}>
         <caption className="sr-only">The props of {page.title} most pages set, by part</caption>
         <thead>
@@ -80,9 +79,9 @@ export function Props({ pick }: PropsProps): JSX.Element {
                 {defaults ? <DefaultCell className="md:whitespace-nowrap" member={prop} /> : null}
                 <td>
                   <MobileLabel>Description</MobileLabel>
-                  <span className="text-pretty">
+                  <p className="text-pretty">
                     <ApiInlines inlines={prop.line} />
-                  </span>
+                  </p>
                 </td>
               </tr>
             ))}

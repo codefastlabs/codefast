@@ -306,8 +306,9 @@ export class MemberReader {
     };
   }
 
-  /** A default as code writes it: some comments leave the quotes off a string, such as Radix's `@default vertical`. */
-  #defaultOf({ symbols }: Property, written: string | undefined): string | undefined {
+  /** A default as the reference writes every value: some comments quote a string with `'`, and some, as Radix's, do not. */
+  #defaultOf({ symbols }: Property, comment: string | undefined): string | undefined {
+    const written = comment?.replace(/^'([^'"]*)'$/, '"$1"');
     const quoted = `"${written ?? ""}"`;
     const isString =
       written !== undefined &&
