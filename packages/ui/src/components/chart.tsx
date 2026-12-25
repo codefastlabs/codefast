@@ -1,9 +1,8 @@
 import { Context } from "radix-ui/internal";
 import type { ComponentProps, ComponentType, CSSProperties, JSX, ReactNode } from "react";
 import { useId, useMemo } from "react";
-import type { TooltipContentProps, TooltipProps } from "recharts";
+import type { TooltipContentProps, TooltipPayloadEntry, TooltipProps, TooltipValueType } from "recharts";
 import * as RechartsPrimitive from "recharts";
-import type { NameType, Payload, ValueType } from "recharts/types/component/DefaultTooltipContent";
 
 import { cn } from "#lib/utils";
 
@@ -14,6 +13,9 @@ type ExtractProps<T> = T extends (props: infer P) => ReactNode ? P : never;
 type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 type LegendContentProps = ExtractProps<RechartsPrimitive.LegendProps["content"]>;
+
+// Read off the payload entry, since Recharts exports this type only from a deep path that `nodenext` cannot resolve.
+type TooltipNameType = NonNullable<TooltipPayloadEntry["name"]>;
 
 // ── Chart Configuration and Theme Constants ──────────────────────────────────────────────────────────────────────────
 
@@ -137,7 +139,7 @@ function ChartStyle({ config, id }: ChartStyleProps): ReactNode {
 /**
  * @since 0.3.16-canary.0
  */
-type ChartTooltipProps<TValue extends ValueType, TName extends NameType> = TooltipProps<TValue, TName>;
+type ChartTooltipProps<TValue extends TooltipValueType, TName extends TooltipNameType> = TooltipProps<TValue, TName>;
 
 /**
  * @since 0.3.16-canary.0
@@ -151,7 +153,7 @@ const CHART_TOOLTIP_CONTENT_NAME = "ChartTooltipContent";
 /**
  * @since 0.3.16-canary.0
  */
-interface ChartTooltipContentProps<TValue extends ValueType, TName extends NameType> extends Omit<
+interface ChartTooltipContentProps<TValue extends TooltipValueType, TName extends TooltipNameType> extends Omit<
   MakeOptional<
     TooltipContentProps<TValue, TName>,
     "accessibilityLayer" | "active" | "activeIndex" | "coordinate" | "payload"
@@ -165,13 +167,13 @@ interface ChartTooltipContentProps<TValue extends ValueType, TName extends NameT
   nameKey?: string;
   color?: string | undefined;
   className?: string | undefined;
-  payload?: Array<Payload<TValue, TName>>;
+  payload?: Array<TooltipPayloadEntry<TValue, TName>>;
 }
 
 /**
  * @since 0.3.16-canary.0
  */
-function ChartTooltipContent<TValue extends ValueType, TName extends NameType>({
+function ChartTooltipContent<TValue extends TooltipValueType, TName extends TooltipNameType>({
   __scopeChart,
   active,
   className,
