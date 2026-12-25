@@ -40,7 +40,7 @@ function appearanceCookieName(): string {
 }
 
 /**
- * Every cookie and storage key the codefastlabs.com sites set, named by the code that sets it.
+ * Every cookie and storage key the codefastlabs.com sites set for themselves, named by the code that sets it.
  *
  * @since 0.0.1
  */
@@ -73,6 +73,29 @@ export const STORED_ITEMS: ReadonlyArray<StoredItem> = [
     lasts: "Until you clear it",
     name: PACKAGE_MANAGER_STORAGE_KEY,
     purpose: "The package manager the install tabs show",
+    where: "Local storage",
+  },
+];
+
+/**
+ * What an example on a site stores once a visitor uses it: a cookie its component writes, or a key of the example's own.
+ *
+ * @remarks
+ * An example cannot be imported here, so a unit test finds each one that stores something and checks that it is listed.
+ *
+ * @since 0.0.1
+ */
+export const EXAMPLE_ITEMS: ReadonlyArray<StoredItem> = [
+  {
+    lasts: "7 days",
+    name: "sidebar_state",
+    purpose: "Whether you left a ui example's sidebar open",
+    where: "Cookie",
+  },
+  {
+    lasts: "Until you clear it",
+    name: "mail-panel-sizes",
+    purpose: "The panel sizes you set in a ui example",
     where: "Local storage",
   },
 ];
