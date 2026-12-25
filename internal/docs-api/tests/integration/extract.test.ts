@@ -134,6 +134,14 @@ describe("extractPackage on types that wrap a library or an element", () => {
     });
   });
 
+  it("writes a string default with its quotes, whether or not its comment does", () => {
+    const defaultOf = (type: string, name: string) =>
+      typeNamed(type)?.members.find((member) => member.name === name)?.defaultValue;
+
+    expect(defaultOf("DisclosureProps", "dir")).toBe('"ltr"');
+    expect(defaultOf("PanelProps", "closeLabel")).toBe('"Close"');
+  });
+
   it("lists no HTML attribute or DOM event handler, whoever declares it", () => {
     const names = symbols
       .filter((symbol) => symbol.name.endsWith("Props"))

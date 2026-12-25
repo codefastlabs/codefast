@@ -56,6 +56,11 @@
       "types": "./dist/outline.d.ts",
       "import": "./dist/outline.js"
     },
+    "./props": {
+      "source": "./src/props.ts",
+      "types": "./dist/props.d.ts",
+      "import": "./dist/props.js"
+    },
     "./reference": {
       "source": "./src/reference.ts",
       "types": "./dist/reference.d.ts",
