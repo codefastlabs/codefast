@@ -823,7 +823,8 @@ open; it subscribes to it.
 
 ## A site is measured from its live commit
 
-**Status:** Accepted
+**Status:** Accepted; what follows a refused deploy is set by
+[A refused deploy is left for a later run](#a-refused-deploy-is-left-for-a-later-run)
 
 **Context.** `.github/workflows/deploy-affected.yml` measured every site from one commit, that of its last run in which
 all of them deployed. The Vercel plan limits how many deployments the account creates in a day, across its projects.
@@ -945,3 +946,31 @@ one that is picked.
 
 **Consequences.** A prop that is renamed or removed fails the site build until the page's pick follows. Features keeps
 what a table cannot say, and repeats no row.
+
+## A refused deploy is left for a later run
+
+**Status:** Accepted
+
+**Context.** [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit) had a deploy that
+Vercel refuses for the daily limit wait for room before the next site is tried. The wait held a GitHub runner that did
+nothing but sleep, and a push that reaches every site could hold one for hours. Each site also had a job of its own,
+which checked out and installed the repository again for a short build.
+
+**Decision.** `.github/workflows/deploy-sites.yml` deploys its sites in one job. `.github/scripts/deploy-sites.mjs`
+builds, deploys and checks them one at a time, in the order given.
+
+- **The first refusal ends the run.** The sites after it would be refused too, and the room Vercel makes next must go to
+  the site longest behind, which the next run puts first.
+- **A later push or the schedule picks up the sites left**, since their live commit is still behind. The schedule asks
+  for a run every hour, because GitHub starts scheduled runs late and skips some.
+- **A release counts as a change.** A site dates a release from its tag, which no build input holds, so
+  `.github/scripts/stale-sites.mjs` also calls a site behind when its package has a stable tag newer than the live
+  deployment. Without it, nothing would redo a refused deploy that follows a release.
+- **A run that leaves sites behind passes with a warning**, except a run by hand, which fails: it can name a site that
+  is up to date, and no later run would find that one.
+- **The sites build one after another**, not side by side: a prerender answers its own requests in the build's process,
+  and on a busy machine those time out.
+
+**Consequences.** No runner waits for Vercel. On a day with many merges, a site can stay behind `main` until a scheduled
+run finds room. A build that fails, a deploy that fails for another reason or a site that does not answer still fails
+the run and costs only its own site.
