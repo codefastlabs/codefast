@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "#components/sheet"
 import { Skeleton } from "#components/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "#components/tooltip";
 import { useMediaQuery } from "#hooks/use-media-query";
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { cn } from "#lib/utils";
 import type { SidebarMenuButtonVariants } from "#variants/sidebar";
 import { sidebarMenuButtonVariants } from "#variants/sidebar";
@@ -537,15 +538,18 @@ type SidebarContentProps = ComponentProps<"div">;
 /**
  * @since 0.3.16-canary.0
  */
-function SidebarContent({ className, ...props }: SidebarContentProps): JSX.Element {
+function SidebarContent({ className, ref, ...props }: SidebarContentProps): JSX.Element {
+  const tabStop = useScrollTabStop(ref);
+
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-1 scrollbar-none flex-col gap-0 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        "flex min-h-0 flex-1 scrollbar-none flex-col gap-0 overflow-auto outline-none group-data-[collapsible=icon]:overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring focus-visible:outline-solid",
         className,
       )}
       data-sidebar="content"
       data-slot="sidebar-content"
+      {...tabStop}
       {...props}
     />
   );

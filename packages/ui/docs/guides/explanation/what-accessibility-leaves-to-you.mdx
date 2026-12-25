@@ -11,6 +11,7 @@ cannot know that it is there to rename a project. That half is yours, and leavin
 
 - **Roles, states and keys.** A component's page tells what to expect, under Accessibility.
 - **A visible focus.** Every control shows where the keyboard is.
+- **Text that scrolls**, by the arrow keys too: a long dialog, a wide table, a scroll area.
 - **The way back.** An overlay gives the focus back to the button that opened it.
 - **Colors you can read.** The palettes in the package are tested for contrast, in light and in dark.
 - **Less motion** for people who ask their system for it.
@@ -30,6 +31,10 @@ you. [Field](/components/form/field) only lays them out, so there you pass the i
 
 **A dialog or a sheet** needs its title part, such as `DialogTitle`. If your design shows no title, keep it and add
 `className="sr-only"`.
+
+**A box that scrolls** and holds only text is a place where Tab stops, so say which one it is:
+`<ScrollArea aria-label="Release notes">`. Safari gives a box of your own no such stop.
+[`useScrollTabStop`](/api/hooks#use-scroll-tab-stop) does.
 
 **A title in a card** is only large text. `CardTitle`, `AlertTitle`, `ItemTitle` and `EmptyTitle` do not know how deep
 in your page they are, so they are not headings. Put the right one inside, `<CardTitle><h2>Billing</h2></CardTitle>`,

@@ -2,6 +2,7 @@ import { Context } from "radix-ui/internal";
 import * as ScrollAreaPrimitive from "radix-ui/scroll-area";
 import type { ComponentProps, JSX } from "react";
 
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { cn } from "#lib/utils";
 import type { ScrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
@@ -27,6 +28,14 @@ const [ScrollAreaContextProvider, useScrollAreaContext] =
  */
 interface ScrollAreaProps extends ScopedProps<ComponentProps<typeof ScrollAreaPrimitive.Root>>, ScrollAreaContextValue {
   /**
+   * What a screen reader calls the area when Tab stops at it. With a name, the part that scrolls is a `region`.
+   */
+  "aria-label"?: string | undefined;
+  /**
+   * The id of an element that names the area, such as the heading above it, in place of `aria-label`.
+   */
+  "aria-labelledby"?: string | undefined;
+  /**
    * The reading direction, which puts the vertical scrollbar at the end of the line; without it, the
    * `DirectionProvider` above decides.
    */
@@ -50,13 +59,33 @@ interface ScrollAreaProps extends ScopedProps<ComponentProps<typeof ScrollAreaPr
 /**
  * @since 0.3.16-canary.0
  */
-function ScrollArea({ __scopeScrollArea, children, className, size, ...props }: ScrollAreaProps): JSX.Element {
+function ScrollArea({
+  "aria-describedby": ariaDescribedby,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  __scopeScrollArea,
+  children,
+  className,
+  role,
+  size,
+  tabIndex,
+  ...props
+}: ScrollAreaProps): JSX.Element {
+  const tabStop = useScrollTabStop<HTMLDivElement>();
+  const isNamed = ariaLabel !== undefined || ariaLabelledby !== undefined;
+
   return (
     <ScrollAreaContextProvider scope={__scopeScrollArea} size={size}>
       <ScrollAreaPrimitive.Root className={cn("relative", className)} data-slot="scroll-area" {...props}>
         <ScrollAreaPrimitive.Viewport
+          ref={tabStop.ref}
+          aria-describedby={ariaDescribedby}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledby}
           className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           data-slot="scroll-area-viewport"
+          role={role ?? (isNamed ? "region" : undefined)}
+          tabIndex={tabIndex ?? tabStop.tabIndex}
         >
           {children}
         </ScrollAreaPrimitive.Viewport>

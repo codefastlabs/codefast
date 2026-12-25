@@ -3,6 +3,7 @@ import * as DialogPrimitive from "radix-ui/dialog";
 import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -118,9 +119,19 @@ type DialogBodyProps = ComponentProps<"div">;
 /**
  * @since 0.3.16-canary.0
  */
-function DialogBody({ className, ...props }: DialogBodyProps): JSX.Element {
+function DialogBody({ className, ref, ...props }: DialogBodyProps): JSX.Element {
+  const tabStop = useScrollTabStop(ref);
+
   return (
-    <div className={cn("-mx-4 min-h-0 flex-1 overflow-y-auto px-4", className)} data-slot="dialog-body" {...props} />
+    <div
+      className={cn(
+        "-mx-4 min-h-0 flex-1 overflow-y-auto px-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        className,
+      )}
+      data-slot="dialog-body"
+      {...tabStop}
+      {...props}
+    />
   );
 }
 

@@ -2,6 +2,7 @@ import { XIcon } from "lucide-react";
 import * as SheetPrimitive from "radix-ui/dialog";
 import type { ComponentProps, JSX } from "react";
 
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 import type { ButtonVariants } from "#variants/button";
@@ -124,8 +125,20 @@ type SheetBodyProps = ComponentProps<"div">;
 /**
  * @since 0.3.16-canary.0
  */
-function SheetBody({ className, ...props }: SheetBodyProps): JSX.Element {
-  return <div className={cn("min-h-0 flex-1 overflow-y-auto px-4", className)} data-slot="sheet-body" {...props} />;
+function SheetBody({ className, ref, ...props }: SheetBodyProps): JSX.Element {
+  const tabStop = useScrollTabStop(ref);
+
+  return (
+    <div
+      className={cn(
+        "min-h-0 flex-1 overflow-y-auto px-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        className,
+      )}
+      data-slot="sheet-body"
+      {...tabStop}
+      {...props}
+    />
+  );
 }
 
 // ── Component: SheetFooter ───────────────────────────────────────────────────────────────────────────────────────────

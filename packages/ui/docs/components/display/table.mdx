@@ -67,6 +67,8 @@ Each part takes the props of the HTML element it renders.
 
 - The parts are native table elements, so screen readers announce the rows, the columns and each cell's header.
 - `TableCaption` is the table's `caption`, which names it; give every table one, visually hidden if need be.
+- While the table is wider than its container and holds nothing to focus, `Tab` stops at the container and the arrow
+  keys scroll it.
 - A checkbox in a cell has no visible label; give it an `aria-label` that names the row, as the selection demo does.
 
 ## Related

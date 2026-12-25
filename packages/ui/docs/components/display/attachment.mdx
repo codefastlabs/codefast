@@ -75,6 +75,8 @@ element they render. Every part's props are on its API page.
 
 - `AttachmentAction` and `AttachmentTrigger` render buttons with `type="button"`. They usually hold no text, so give
   each an `aria-label` that names the file, as the demos do.
+- `Tab` stops at `AttachmentGroup` while its row overflows and holds nothing else to focus, and the arrow keys then
+  scroll it.
 - `state` only changes the styling. Put the state in `AttachmentDescription` as text, such as "Uploading · 64%", so it
   is read out.
 

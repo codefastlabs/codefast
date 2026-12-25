@@ -58,11 +58,12 @@ generated from the package's declarations.
 
 ## Accessibility
 
-| Key             | Action                                                           |
-| --------------- | ---------------------------------------------------------------- |
-| `Space` `Enter` | On the trigger, opens the sheet.                                 |
-| `Tab`           | Moves focus between the sheet's controls; focus stays inside it. |
-| `Esc`           | Closes the sheet and returns focus to the trigger.               |
+| Key             | Action                                                                               |
+| --------------- | ------------------------------------------------------------------------------------ |
+| `Space` `Enter` | On the trigger, opens the sheet.                                                     |
+| `Tab`           | Moves focus between the sheet's controls; focus stays inside it.                     |
+| `↑` `↓`         | Scroll `SheetBody`. `Tab` stops at it while it overflows and holds nothing to focus. |
+| `Esc`           | Closes the sheet and returns focus to the trigger.                                   |
 
 - The content has the `dialog` role, named by `SheetTitle` and described by `SheetDescription`.
 - While it is open, the rest of the page is hidden from assistive technology and does not scroll.

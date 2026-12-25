@@ -16,6 +16,7 @@ import {
   useSidebar,
 } from "#components/sidebar";
 import type { SidebarProviderProps } from "#components/sidebar";
+import { stubLayout } from "#tests/unit/support/layout";
 
 // A viewport the provider's media query reads: `matches` answers every query at once, which is all it asks.
 function stubViewport(options: { readonly isBelowBreakpoint: boolean }): { readonly queries: Array<string> } {
@@ -479,6 +480,17 @@ describe("sidebar", () => {
   });
 
   // jsdom applies no stylesheet, so the classes stand in for what they hide and draw.
+  describe("content", () => {
+    test("is a Tab stop while it overflows with text alone", () => {
+      const layout = stubLayout({ scrollHeight: 900 });
+
+      render(<Shell />);
+      layout.report();
+
+      expect(screen.getByText("nav")).toHaveAttribute("tabindex", "0");
+    });
+  });
+
   describe("collapsed out of view", () => {
     test("hides the panel, which takes its buttons out of the Tab order, and keeps the rail", async () => {
       const user = userEvent.setup();

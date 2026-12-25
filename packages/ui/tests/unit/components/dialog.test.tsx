@@ -1,7 +1,9 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "#components/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "#components/dialog";
+import { stubLayout } from "#tests/unit/support/layout";
 
 function OpenDialog({ closeLabel }: { readonly closeLabel?: string }): ReactNode {
   return (
@@ -40,5 +42,28 @@ describe("dialog", () => {
     );
 
     expect(screen.getByRole("button", { name: "Huỷ" })).toBeInTheDocument();
+  });
+
+  test("takes Tab to a body whose text is taller than its box", async () => {
+    const layout = stubLayout({ scrollHeight: 900 });
+    const user = userEvent.setup();
+
+    render(
+      <Dialog open>
+        <DialogContent showCloseButton={false}>
+          <DialogTitle>Terms of service</DialogTitle>
+          <DialogDescription>Read them to the end.</DialogDescription>
+          <DialogBody>You keep the rights to what you upload.</DialogBody>
+          <DialogFooter showCloseButton />
+        </DialogContent>
+      </Dialog>,
+    );
+    layout.report();
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+
+    await user.tab();
+
+    expect(screen.getByText("You keep the rights to what you upload.")).toHaveFocus();
   });
 });

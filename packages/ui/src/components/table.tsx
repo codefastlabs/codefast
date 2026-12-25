@@ -1,5 +1,6 @@
 import type { ComponentProps, JSX } from "react";
 
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { cn } from "#lib/utils";
 
 // ── Component: Table ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -13,8 +14,14 @@ type TableProps = ComponentProps<"table">;
  * @since 0.3.16-canary.0
  */
 function Table({ className, ...props }: TableProps): JSX.Element {
+  const tabStop = useScrollTabStop<HTMLDivElement>();
+
   return (
-    <div className="relative w-full overflow-x-auto" data-slot="table-container">
+    <div
+      className="relative w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      data-slot="table-container"
+      {...tabStop}
+    >
       <table className={cn("w-full caption-bottom text-sm", className)} data-slot="table" {...props} />
     </div>
   );

@@ -728,6 +728,8 @@ export { useMediaQuery } from "#hooks/use-media-query";
 export { useMutationObserver } from "#hooks/use-mutation-observer";
 export { ELLIPSIS, usePagination } from "#hooks/use-pagination";
 export type { UsePaginationOptions } from "#hooks/use-pagination";
+export { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+export type { UseScrollTabStopResult } from "#hooks/use-scroll-tab-stop";
 export { alertVariants } from "#variants/alert";
 export type { AlertVariants } from "#variants/alert";
 export { attachmentMediaVariants, attachmentVariants } from "#variants/attachment";
