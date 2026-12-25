@@ -15,9 +15,13 @@ If the canvas link is missing, ask the user for it before you invoke the agent.
 
 For `site`, the scope names the sites to open, worked out from the diff: a change under `apps/<site>` opens that site; a
 change under `internal/docs-shell` or `internal/docs-content` opens every site whose pages render a changed part (when
-unsure, every site in `internal/docs-shell/src/site-config.ts`, hub included). Gate 2 is the browser pass: before it,
-the implementer only loads each changed page once, at the URL `preview_start` returns, reads the console and tries the
-behaviour it changed, and stops its dev servers; it does not measure viewports or themes the review will measure again.
+unsure, every site in `internal/docs-shell/src/site-config.ts`, hub included). The implementer, in this order:
+
+1. Runs the [site-check](../skills/site-check/SKILL.md) skill on the pages the change touches, fixes what it finds, and
+   tries the behaviour the change adds once in the browser. The rest is the review's to measure.
+2. Pushes the branch and opens the pull request, so CI runs while the reviewer reads.
+3. Starts the review. The pull request merges once the review accepts it, its should-fix items are settled and every
+   check on its last commit is green.
 
 For `design`, first run the [canvas-check](../skills/canvas-check/SKILL.md) skill on every board in scope: its checks, a
 proof for each decision the boards answer, and every changed control tried by hand. A board that fails goes back to its

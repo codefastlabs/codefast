@@ -18,6 +18,6 @@ describe("ScrollRegion", () => {
 
     expect(region.tagName).toBe("PRE");
     expect(region.tabIndex).toBe(0);
-    expect(region.className).toBe("overflow-x-auto");
+    expect(region.className).toBe("relative overflow-x-auto");
   });
 });

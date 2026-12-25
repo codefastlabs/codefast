@@ -22,13 +22,14 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy-choices-store";
 import { DAU_URL, GITHUB_REPOSITORY, isTabCurrent, PACKAGE_ENTRIES, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
+import { useCurrentInView } from "#use-current-in-view";
 
 const LINK_CLASS =
   "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-muted";
 
 /**
  * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
- * appearance, GitHub and Privacy choices.
+ * appearance, GitHub and Privacy choices. It opens with the current page in view.
  *
  * @since 0.0.1
  */
@@ -37,6 +38,7 @@ export function MobileMenu(): JSX.Element {
   const { appearance, setAppearance } = useAppearance();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const currentInView = useCurrentInView();
   const isHub = config.id === "hub";
   const close = (): void => {
     setOpen(false);
@@ -65,7 +67,7 @@ export function MobileMenu(): JSX.Element {
             <XIcon aria-hidden />
           </SheetClose>
         </SheetHeader>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" ref={currentInView}>
           <nav aria-label="Main" className="flex flex-col gap-1">
             {config.tabs.map((tab) => (
               <Link

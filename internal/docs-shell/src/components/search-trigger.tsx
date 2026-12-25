@@ -40,7 +40,6 @@ export function SearchTrigger({ label }: { readonly label: string }): JSX.Elemen
     <>
       <Button
         aria-keyshortcuts={shortcut.keys}
-        aria-label={label}
         className="w-60 justify-start pe-1 font-normal text-muted-foreground max-md:hidden"
         size="sm"
         variant="outline"

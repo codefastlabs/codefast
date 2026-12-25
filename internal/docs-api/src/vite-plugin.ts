@@ -5,6 +5,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 import { extractPackage } from "#extract";
+import type { ApiPage } from "#model";
 import { readOutline } from "#outline";
 import { buildReference } from "#reference";
 import type { ApiReference, Highlight } from "#reference";
@@ -37,6 +38,18 @@ export interface DocsApiOptions {
 }
 
 /**
+ * The plugin {@link docsApi} creates; its `api` hands the reference to the other plugins of the build.
+ *
+ * @since 0.0.0
+ */
+export interface DocsApiPlugin extends Plugin {
+  readonly api: {
+    /** Every page of the reference the plugin serves, read once; none on a site without a reference. */
+    readonly pages: () => Promise<ReadonlyArray<ApiPage>>;
+  };
+}
+
+/**
  * Creates the Vite plugin that builds the API reference from the package's declarations inside the site build.
  *
  * @remarks
@@ -46,7 +59,7 @@ export interface DocsApiOptions {
  *
  * @since 0.0.0
  */
-export function docsApi(options?: DocsApiOptions): Plugin {
+export function docsApi(options?: DocsApiOptions): DocsApiPlugin {
   let reference: Promise<ApiReference> | undefined;
 
   function load(): Promise<ApiReference> {
@@ -71,6 +84,9 @@ export function docsApi(options?: DocsApiOptions): Plugin {
 
   return {
     name: "docs-api",
+    api: {
+      pages: async () => (options === undefined ? [] : (await load()).pages),
+    },
     async buildStart() {
       if (options !== undefined) {
         this.addWatchFile(options.outline);

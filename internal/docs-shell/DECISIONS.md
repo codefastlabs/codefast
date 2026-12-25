@@ -608,7 +608,9 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 ## Each component has a page and a demo
 
 **Status:** Accepted; where Usage takes its code is superseded by
-[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders)
+[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders), the rail a page keeps by
+[A component page lists its category's components](#a-component-page-lists-its-categorys-components), and where it gives
+its props by [A component page shows the props most pages set](#a-component-page-shows-the-props-most-pages-set)
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
 because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
@@ -821,7 +823,8 @@ open; it subscribes to it.
 
 ## A site is measured from its live commit
 
-**Status:** Accepted
+**Status:** Accepted; what follows a refused deploy is set by
+[A refused deploy is left for a later run](#a-refused-deploy-is-left-for-a-later-run)
 
 **Context.** `.github/workflows/deploy-affected.yml` measured every site from one commit, that of its last run in which
 all of them deployed. The Vercel plan limits how many deployments the account creates in a day, across its projects.
@@ -894,3 +897,80 @@ edit to a component is a hot update; an edit to config-time code restarts the se
 config-time module outside `src/node/` needs a key of its own in `package.json#imports`
 ([why](../../packages/typescript-config/DECISIONS.md#code-a-dev-server-loads-in-node-resolves--to-one-ts-target));
 `tests/e2e/node/vite-config.test.ts` fails without it.
+
+## A component page lists its category's components
+
+**Status:** Accepted
+
+**Context.** [Each component has a page and a demo](#each-component-has-a-page-and-a-demo) kept the gallery's rail
+beside a component's page. That rail names categories, so a visitor had to leave the page to see the components next to
+it, while the menu lists every component. Between 768px and 1024px both showed, and disagreed. The "Category rail" board
+draws the category open.
+
+**Decision.** A component's page sits in the frame of every docs page, `DocsLayout`, with a navigation of its own.
+
+- **What it lists.** `ComponentNav` names every category with its count and opens the page's own into its components, in
+  outline order, as the pager walks them. The page is `aria-current="page"` and takes the fill; its category is
+  `aria-current="true"` and stands out by weight alone.
+- **Where it shows.** From 1024px, where the menu stops. The gallery and its category pages keep their own rail,
+  categories only, from 768px.
+- **The current entry shows.** The sidebar and the menu scroll on their own, and an entry that would be out of sight is
+  brought to the middle, without moving the page. `useCurrentInView` does it when the box first shows and after another
+  page renders, because the router first puts back where the box was scrolled. On the same page, the box stays as the
+  reader has it.
+
+**Consequences.** Every site's sidebar and menu open at the current page. The prerendered HTML cannot hold a scroll
+position, so on a first load the box moves once the page hydrates.
+
+## A component page shows the props most pages set
+
+**Status:** Accepted
+
+**Context.** [Each component has a page and a demo](#each-component-has-a-page-and-a-demo) had a page link its API page
+for props instead of repeating them. Props are what most visitors look for first, and the link sent them to another tab,
+where every part lists every prop. A table written by hand would drift from the package. The "Props table" board draws
+one that is picked.
+
+**Decision.** The API section of a component page opens with a `Props` tag and keeps its link to the whole reference.
+
+- **Picked, not written.** The page names the parts and their props, as `Accordion: type, value; AccordionItem: value`.
+  `pickProps` reads the rest from the API page the route has already loaded, for the table and for the Markdown twin.
+- **What fails the build.** A part or a prop the reference lacks, which
+  [an HTML attribute always is](../docs-api/DECISIONS.md#the-member-table-lists-a-wrapped-librarys-props-never-an-elements),
+  and a prop with no description. Where a library writes none, `@codefast/ui` documents the prop on its own props type,
+  with its default, so an editor shows the same line.
+- **What a row says.** The first paragraph of the description; the API page has the rest. Most props are optional, so
+  only a required one says so. The default column goes when no row has one.
+- **The API page's table** shows defaults by the same rule, and marks a required property beside optional ones. The
+  reference writes a string default in double quotes, however the comment does.
+
+**Consequences.** A prop that is renamed or removed fails the site build until the page's pick follows. Features keeps
+what a table cannot say, and repeats no row.
+
+## A refused deploy is left for a later run
+
+**Status:** Accepted
+
+**Context.** [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit) had a deploy that
+Vercel refuses for the daily limit wait for room before the next site is tried. The wait held a GitHub runner that did
+nothing but sleep, and a push that reaches every site could hold one for hours. Each site also had a job of its own,
+which checked out and installed the repository again for a short build.
+
+**Decision.** `.github/workflows/deploy-sites.yml` deploys its sites in one job. `.github/scripts/deploy-sites.mjs`
+builds, deploys and checks them one at a time, in the order given.
+
+- **The first refusal ends the run.** The sites after it would be refused too, and the room Vercel makes next must go to
+  the site longest behind, which the next run puts first.
+- **A later push or the schedule picks up the sites left**, since their live commit is still behind. The schedule asks
+  for a run every hour, because GitHub starts scheduled runs late and skips some.
+- **A release counts as a change.** A site dates a release from its tag, which no build input holds, so
+  `.github/scripts/stale-sites.mjs` also calls a site behind when its package has a stable tag newer than the live
+  deployment. Without it, nothing would redo a refused deploy that follows a release.
+- **A run that leaves sites behind passes with a warning**, except a run by hand, which fails: it can name a site that
+  is up to date, and no later run would find that one.
+- **The sites build one after another**, not side by side: a prerender answers its own requests in the build's process,
+  and on a busy machine those time out.
+
+**Consequences.** No runner waits for Vercel. On a day with many merges, a site can stay behind `main` until a scheduled
+run finds room. A build that fails, a deploy that fails for another reason or a site that does not answer still fails
+the run and costs only its own site.

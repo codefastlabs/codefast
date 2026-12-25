@@ -22,10 +22,8 @@ description: A line between content, across or down.
 
 ## Features
 
-- `orientation="horizontal"`, the default, draws a 1px line across the full width; `vertical` draws one down the height
-  of its row, so give the row a height.
-- `SeparatorItem` sits over the line on the page's background colour. `align` on `Separator` places it at the `start`,
-  `center` (the default) or `end`.
+- The line is 1px thick. A `vertical` one is as tall as its row, so give the row a height.
+- `SeparatorItem` sits over the line on the page's background color.
 
 ## Examples
 
@@ -36,6 +34,8 @@ description: A line between content, across or down.
 <ComponentPreview name="separator-label" />
 
 ## API
+
+<Props pick="Separator: orientation, align, decorative" />
 
 `Separator` passes the rest of its props to the Radix separator primitive under it. Its props are on its API page,
 generated from the package's declarations.
@@ -51,6 +51,6 @@ generated from the package's declarations.
 
 <Related>
 
-- [Card](/components/layout/card), which draws its own border above its footer.
+- [Card](/components/layout/card), for a block whose footer comes with a border above it.
 
 </Related>

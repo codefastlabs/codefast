@@ -6,16 +6,13 @@ import { githubBlobUrl } from "#github";
 import { formatDay, latestRelease, listOf, newestFirst } from "#package-facts";
 import { allPackageFacts } from "#site-config";
 import type { SectionParts } from "#tags/section";
+import { sectionId } from "#tags/section";
+
+/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases". */
+const RELEASES_ID = sectionId("Releases");
 
 /**
- * Where the release list sits, for the link the `LatestRelease` badge opens.
- *
- * @since 0.0.1
- */
-export const RELEASES_ID = "releases";
-
-/**
- * The hero's badge: the day of the newest release, linking to the release list.
+ * The hero's badge: the day of the newest release, linking to the page's "Releases" section.
  *
  * @since 0.0.1
  */
@@ -57,10 +54,7 @@ function ReleaseListBody(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-3">
-      <ul
-        className="grid scroll-mt-24 overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4"
-        id={RELEASES_ID}
-      >
+      <ul className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4">
         {packages.map((facts) => (
           <li key={facts.id} className="-ms-px -mt-px border-s border-t border-border">
             <a

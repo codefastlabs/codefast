@@ -62,9 +62,7 @@ export default function SidebarCollapsibleIcon() {
               <SidebarTrigger />
               <span className="text-sm font-medium">Inbox</span>
             </header>
-            <div className="p-4 text-sm text-muted-foreground">
-              Press the button or click the rail to expand the sidebar.
-            </div>
+            <p className="p-4 text-sm text-muted-foreground">The button above opens and closes the sidebar.</p>
           </div>
         </SidebarInset>
       </SidebarProvider>

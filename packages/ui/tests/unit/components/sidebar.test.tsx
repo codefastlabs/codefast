@@ -478,6 +478,57 @@ describe("sidebar", () => {
     });
   });
 
+  // jsdom applies no stylesheet, so the classes stand in for what they hide and draw.
+  describe("collapsed out of view", () => {
+    test("hides the panel, which takes its buttons out of the Tab order, and keeps the rail", async () => {
+      const user = userEvent.setup();
+      const { container } = render(
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarContent>nav</SidebarContent>
+            <SidebarRail />
+          </Sidebar>
+          <SidebarTrigger />
+        </SidebarProvider>,
+      );
+      const sidebar = container.querySelector('[data-slot="sidebar"]');
+
+      expect(sidebar).toHaveAttribute("data-collapsible", "");
+      await user.click(screen.getAllByRole("button", { name: "Toggle Sidebar" }).at(-1) ?? container);
+      expect(sidebar).toHaveAttribute("data-collapsible", "offcanvas");
+
+      expect(container.querySelector('[data-slot="sidebar-inner"]')).toHaveClass(
+        "group-data-[collapsible=offcanvas]:invisible",
+      );
+      expect(container.querySelector('[data-slot="sidebar-rail"]')).toHaveClass(
+        "group-data-[collapsible=offcanvas]:visible",
+      );
+    });
+  });
+
+  describe("inset", () => {
+    test("reads the variant of a sidebar after the page, which `peer` does not see", () => {
+      render(
+        <SidebarProvider>
+          <SidebarInset>Page</SidebarInset>
+          <Sidebar side="right" variant="inset">
+            <SidebarContent>nav</SidebarContent>
+          </Sidebar>
+        </SidebarProvider>,
+      );
+      const page = screen.getByRole("main");
+
+      expect(page.nextElementSibling).toHaveAttribute("data-variant", "inset");
+      expect(page.nextElementSibling).toHaveAttribute("data-state", "expanded");
+      expect(page).toHaveClass(
+        "sidebar:has-[~[data-variant=inset]]:m-2",
+        "sidebar:has-[~[data-variant=inset]]:me-0",
+        "sidebar:has-[~[data-variant=inset]]:rounded-xl",
+        "sidebar:has-[~[data-variant=inset][data-state=collapsed]]:me-2",
+      );
+    });
+  });
+
   describe("props", () => {
     function PropsShell(): ReactNode {
       return (

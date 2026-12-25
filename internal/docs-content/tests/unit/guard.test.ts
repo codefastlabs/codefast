@@ -49,6 +49,7 @@ describe("remarkDocsGuard", () => {
     ["a raw HTML tag", "<div />", "docs-guard:tag"],
     ["an extra prop", '<ComponentPreview name="button-demo" foo="x" />', "docs-guard:props"],
     ["a prop outside its enum", '<Callout type="info">\n  x\n</Callout>', "docs-guard:props"],
+    ["props picked of no part", '<Props pick="type, value" />', "docs-guard:props"],
     ["a non-literal prop", "<ComponentPreview name={demos.first} />", "docs-guard:prop-literal"],
     ["a spread prop", "<ComponentPreview {...props} />", "docs-guard:spread"],
     ["a demo with no file", '<ComponentPreview name="nope-demo" />', "docs-guard:demo"],

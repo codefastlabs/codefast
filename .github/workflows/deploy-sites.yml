@@ -33,69 +33,20 @@ permissions:
   contents: read
 
 jobs:
-  plan:
-    name: Plan Sites
-    runs-on: ubuntu-latest
-    outputs:
-      sites: ${{ steps.plan.outputs.sites }}
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      # A release redeploys the site of each stable package it published; a prerelease changes no site. A caller or a
-      # run by hand that names sites deploys exactly those.
-      - name: Resolve Sites
-        id: plan
-        env:
-          PUBLISHED: ${{ inputs.published-packages }}
-          REQUESTED: ${{ inputs.sites }}
-        run: |
-          node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            const { sites: known, team } = JSON.parse(readFileSync(".github/sites.json", "utf8"));
-            let sites;
-            if (process.env.REQUESTED) {
-              sites = process.env.REQUESTED.split(",").map((site) => site.trim()).filter(Boolean);
-              const unknown = sites.filter((site) => !(site in known));
-              if (unknown.length > 0) throw new Error(`Not in .github/sites.json: ${unknown.join(", ")}`);
-            } else {
-              if (!process.env.PUBLISHED) throw new Error("Neither sites nor published-packages reached this workflow");
-              const stable = JSON.parse(process.env.PUBLISHED)
-                .filter((pkg) => !pkg.version.includes("-"))
-                .map((pkg) => pkg.name.replace(/^@codefast\//, ""));
-              sites = stable.filter((id) => id in known);
-            }
-            const include = [...new Set(sites)].map((site) => ({ site, team, ...known[site] }));
-            console.log(`sites=${JSON.stringify(include)}`);
-          ' >> "$GITHUB_OUTPUT"
-
   deploy:
-    name: Deploy ${{ matrix.site }}
-    needs: plan
-    if: needs.plan.outputs.sites != '[]'
+    name: Deploy Sites
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
-    strategy:
-      fail-fast: false
-      # One at a time, in the order given: when the plan's daily limit leaves room for a few deploys, they go to the sites
-      # named first. Side by side, a site that builds faster would take the room of one named before it.
-      max-parallel: 1
-      matrix:
-        include: ${{ fromJSON(needs.plan.outputs.sites) }}
+    # Two runs never deploy a site at once, and one that waits its turn holds no runner.
     concurrency:
-      group: deploy-site-${{ matrix.site }}
+      group: deploy-sites
       cancel-in-progress: false
     env:
       NODE_ENV: production
-      SITE: ${{ matrix.site }}
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
-      VERCEL_ORG_ID: ${{ matrix.team }}
-      VERCEL_PROJECT_ID: ${{ matrix.project }}
       VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
       # A package site's GitHub links point at the commit it was built from.
       VITE_RELEASE_REF: ${{ github.sha }}
@@ -110,32 +61,10 @@ jobs:
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
 
-      # `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
-      - name: Build
-        run: pnpm turbo run build --filter="@apps/${SITE}" --force
-
-      # `--archive=tgz`: the team's plan allows 5,000 uploaded files a day across every project, and a build has up to
-      # 2,200 files, many of them new on each commit; an archive uploads as a few parts.
-      - name: Deploy
+      # One job for every site: a job each would check out and install again for a build of a few seconds.
+      - name: Build and Deploy
         env:
+          PUBLISHED: ${{ inputs.published-packages }}
+          REQUESTED: ${{ inputs.sites }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          set -o pipefail
-          cd "apps/${SITE}"
-          # Past the daily limit Vercel makes room for one deploy about every quarter of an hour. Waiting for it here keeps
-          # it from going to a site named later; any other failure ends the step at once.
-          for _ in $(seq 12); do
-            if pnpm dlx vercel@64.7.0 deploy --prebuilt --archive=tgz --prod --yes --token "$VERCEL_TOKEN" 2>&1 |
-              tee "$RUNNER_TEMP/deploy.log"; then
-              exit 0
-            fi
-            grep -q api-deployments-free-per-day "$RUNNER_TEMP/deploy.log" || exit 1
-            sleep 120
-          done
-          exit 1
-
-      # Vercel calls a deployment ready once its files are up; only a request shows that the site answers.
-      - name: Check the Live Site
-        env:
-          SITE_URL: ${{ matrix.url }}
-        run: curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output /dev/null "$SITE_URL"
+        run: node .github/scripts/deploy-sites.mjs

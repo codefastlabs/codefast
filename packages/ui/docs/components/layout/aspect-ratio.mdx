@@ -11,7 +11,6 @@ description: A box that keeps its width-to-height ratio.
 
 ## Features
 
-- `ratio` is the width divided by the height, `1` by default: `16 / 9` for widescreen video, `4 / 3`, `1` for a square.
 - The box takes the width of its parent and sets its own height from it, so give the parent a width.
 - `AspectRatio` renders a sized wrapper and, inside it, the element that takes your props and fills the wrapper. Give an
   image or a video inside it `size-full` and `object-cover` or `object-contain`, so it fills the box without stretching.
@@ -27,6 +26,8 @@ description: A box that keeps its width-to-height ratio.
 
 ## API
 
+<Props pick="AspectRatio: ratio" />
+
 `AspectRatio` passes the rest of its props to the Radix aspect ratio primitive under it. Its props are on its API page,
 generated from the package's declarations.
 
@@ -36,6 +37,6 @@ generated from the package's declarations.
 
 <Related>
 
-- [Card](/components/layout/card), which rounds an image placed first or last in it.
+- [Card](/components/layout/card), for an image with a title and text, rounded to the card's corners.
 
 </Related>

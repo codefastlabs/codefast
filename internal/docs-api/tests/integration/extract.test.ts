@@ -121,6 +121,7 @@ describe("extractPackage on types that wrap a library or an element", () => {
       disabled: "boolean",
       onOpenChange: "(open: boolean) => void",
       onSelect: "(event: Event) => void",
+      separator: "string",
       type: '"multiple" | "single"',
       value: "string | string[]",
     });
@@ -132,6 +133,15 @@ describe("extractPackage on types that wrap a library or an element", () => {
       signature: "disabled?: boolean",
       summary: [{ content: [{ kind: "text", text: "Whether it takes no input." }], kind: "paragraph" }],
     });
+  });
+
+  it("writes a string default in double quotes, however its comment does", () => {
+    const defaultOf = (type: string, name: string) =>
+      typeNamed(type)?.members.find((member) => member.name === name)?.defaultValue;
+
+    expect(defaultOf("DisclosureProps", "dir")).toBe('"ltr"');
+    expect(defaultOf("DisclosureProps", "separator")).toBe('" : "');
+    expect(defaultOf("PanelProps", "closeLabel")).toBe('"Close"');
   });
 
   it("lists no HTML attribute or DOM event handler, whoever declares it", () => {

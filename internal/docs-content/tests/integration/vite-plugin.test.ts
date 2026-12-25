@@ -1,12 +1,20 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { build } from "vite";
+import { build, createServer } from "vite";
 import type { Rolldown } from "vite";
 
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
 import { docsContent } from "#vite-plugin";
+
+const SYMBOL = {
+  comment: { examples: [], params: [], see: [], summary: [], throws: [] },
+  declaredIn: "dist/box.d.ts",
+  importPath: "@fixture/box",
+  kinds: ["function" as const],
+  signature: "",
+};
 
 let fixture: DocsFixture | undefined;
 
@@ -82,6 +90,68 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
     expect(modules).toContain("button-demo.tsx");
     expect(modules).not.toContain("server.ts");
+  });
+
+  it("writes the twins from the API reference, and again after an edit outside docs/", async () => {
+    let description = "Before the edit.";
+
+    fixture = writeDocsFixture({
+      "../src/box.ts": "export const box = 1;\n",
+      "components/box.mdx": page("Box", '<Props pick="Box: label" />'),
+      "index.mdx": page("Home"),
+      "meta.json": meta(["components"]),
+      "components/meta.json": meta(["box"], "Components"),
+    });
+
+    const { docsDir, root } = fixture;
+    const apiPages = () =>
+      Promise.resolve([
+        {
+          category: "Layout",
+          description: "A box.",
+          slug: "box",
+          symbols: [
+            { ...SYMBOL, members: [], name: "Box" },
+            {
+              ...SYMBOL,
+              members: [
+                {
+                  kind: "property" as const,
+                  name: "label",
+                  optional: true,
+                  readonly: false,
+                  signature: "",
+                  summary: [{ content: [{ kind: "text" as const, text: description }], kind: "paragraph" as const }],
+                  type: "string",
+                },
+              ],
+              name: "BoxProps",
+            },
+          ],
+          title: "Box",
+        },
+      ]);
+    const server = await createServer({
+      configFile: false,
+      logLevel: "silent",
+      plugins: docsContent({ apiPages, docsDir, repoRoot: root }),
+      root,
+      server: { middlewareMode: true, ws: false },
+    });
+
+    try {
+      const twins = async () =>
+        (await server.environments.ssr.transformRequest("virtual:docs-content/markdown"))?.code ?? "";
+
+      expect(await twins()).toContain("Before the edit.");
+
+      description = "After the edit.";
+      writeFileSync(path.join(root, "src/box.ts"), "export const box = 2;\n");
+
+      await vi.waitFor(async () => expect(await twins()).toContain("After the edit."), { interval: 50, timeout: 5000 });
+    } finally {
+      await server.close();
+    }
   });
 
   it("runs the guard before demo sources are read, so a missing demo fails with the guard's message", async () => {

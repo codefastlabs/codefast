@@ -14,13 +14,13 @@ description: A ring that shows how far a task has come.
 - Five sizes, from `sm` at 32px to `2xl` at 128px, `md` at 48px by default; `sizeInPixels` sets any other size.
 - Three stroke weights through `thickness`, `thin`, `regular` and `thick`, each in proportion to the size down to a
   minimum of 2, 3 and 4 pixels; `strokeWidth` sets an exact width.
-- Two variants, `default` and `destructive`, which colour the ring and its track.
-- `showValue` prints how far `value` is between `min` and `max` as a percentage in the centre, or the text `formatValue`
+- Two variants, `default` and `destructive`, which color the ring and its track.
+- `showValue` prints how far `value` is between `min` and `max` as a percentage in the center, or the text `formatValue`
   returns. `renderLabel` prints anything else.
 - The ring eases to a new `value` over `animationDuration` milliseconds, `1000` by default. With `animated`, on by
   default, the printed percentage counts along with it; with `animated={false}` both jump, as they always do for people
   who ask their system for less motion.
-- `thresholds` recolours the ring and track by value: each entry has a `value`, a `color` and a `background`, and the
+- `thresholds` recolors the ring and track by value: each entry has a `value`, a `color` and a `background`, and the
   lowest entry whose `value` is at or above the current value applies, or the highest when none is.
 - `classNames` styles each part: `root`, `svg`, `track`, `indicator` and `label`.
 

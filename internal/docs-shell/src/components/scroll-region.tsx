@@ -1,3 +1,4 @@
+import { cn } from "@codefast/ui/lib/utils";
 import type { HTMLAttributes, JSX } from "react";
 
 /**
@@ -14,8 +15,11 @@ export interface ScrollRegionProps extends Omit<HTMLAttributes<HTMLElement>, "ta
  * An element whose content can overflow and scroll, made reachable by keyboard so a reader without a pointer can scroll
  * it too.
  *
+ * @remarks It is positioned, so it also clips what is absolute inside it: a screen reader's text past the edge of a wide
+ * table would widen the page otherwise.
+ *
  * @since 0.0.1
  */
-export function ScrollRegion({ as: Element, ...props }: ScrollRegionProps): JSX.Element {
-  return <Element {...props} tabIndex={0} />;
+export function ScrollRegion({ as: Element, className, ...props }: ScrollRegionProps): JSX.Element {
+  return <Element {...props} className={cn("relative", className)} tabIndex={0} />;
 }
