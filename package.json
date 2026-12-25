@@ -68,11 +68,13 @@
     "@codefast/cli": "workspace:*",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
+    "axe-core": "catalog:",
     "knip": "catalog:",
     "lint-staged": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "playwright-core": "catalog:",
     "simple-git-hooks": "catalog:",
     "turbo": "catalog:"
   },

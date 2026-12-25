@@ -63,6 +63,7 @@ catalog:
   "@vitejs/plugin-react": ^6.3.1
   "@vitest/coverage-v8": ^5.1.2
   awilix: ^14.0.2
+  axe-core: ^4.14.1
   brandi: ^5.1.0
   cn: ^0.5.2
   class-variance-authority: ^0.7.1
@@ -92,6 +93,7 @@ catalog:
   oxlint: ^1.97.0
   oxlint-tsgolint: ^7.0.2009
   picomatch: ^4.0.7
+  playwright-core: ^1.66.1
   postcss: ^8.5.33
   radix-ui: ^1.8.4
   react: ^19.3.1
