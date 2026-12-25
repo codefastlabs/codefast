@@ -7,6 +7,7 @@ import type { Root } from "postcss";
 import { createElement } from "react";
 
 import { Menubar, MenubarMenu, MenubarTrigger } from "#components/menubar";
+import { SidebarGroupAction, SidebarMenuAction, SidebarMenuSkeleton, SidebarSeparator } from "#components/sidebar";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { sheetContentVariants } from "#variants/sheet";
 
@@ -91,5 +92,40 @@ describe("component classes, compiled", () => {
 
     expect(declaredValues(root, className, "outline-style").at(-1)).toBe("solid");
     expect(declaredValues(root, className, "outline-color")).toEqual(["var(--ring)"]);
+  });
+
+  test("a sidebar's separator leaves its width to its margins, so it ends inside the sidebar", () => {
+    const { container } = render(createElement(SidebarSeparator));
+    const className = container.querySelector('[data-slot="sidebar-separator"]')?.className ?? "";
+
+    const widths = declaredValues(root, className, "width");
+
+    expect(widths).toContain("auto");
+    expect(widths).not.toContain("100%");
+  });
+
+  test.each([
+    ["group", SidebarGroupAction],
+    ["menu", SidebarMenuAction],
+  ] as const)("a sidebar's %s action is a 24px target", (_, Action) => {
+    render(createElement(Action, null, "More"));
+
+    const { className } = screen.getByRole("button", { name: "More" });
+
+    // The icon inside has a width of its own, declared by the same element's classes.
+    expect(declaredValues(root, className, "width")).toContain("calc(var(--spacing) * 6)");
+    expect(declaredValues(root, className, "aspect-ratio")).toEqual(["1 / 1"]);
+  });
+
+  test("a sidebar's loading row is filled with the sidebar's border color, not the muted one", () => {
+    const { container } = render(createElement(SidebarMenuSkeleton, { showIcon: true }));
+    const bars = container.querySelectorAll('[data-slot="skeleton"]');
+
+    expect(bars).toHaveLength(2);
+
+    for (const { className } of bars) {
+      expect(declaredValues(root, className, "--tw-gradient-from")).toEqual(["var(--sidebar-border)"]);
+      expect(declaredValues(root, className, "--tw-gradient-to")).toEqual(["var(--sidebar-border)"]);
+    }
   });
 });
