@@ -1,5 +1,5 @@
 import { PanelLeftIcon } from "lucide-react";
-import { Context } from "radix-ui/internal";
+import { Context, useControllableState } from "radix-ui/internal";
 import * as Slot from "radix-ui/slot";
 import type { ComponentProps, CSSProperties, Dispatch, JSX, SetStateAction } from "react";
 import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
@@ -65,8 +65,7 @@ interface SidebarProviderProps extends ComponentProps<"div"> {
    */
   defaultOpen?: boolean;
   /**
-   * Called with the new state when the docked sidebar is toggled. The provider then no longer keeps that state, so
-   * pass `open` too.
+   * Called with the new state when the docked sidebar is toggled.
    */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -88,7 +87,7 @@ function SidebarProvider({
   children,
   className,
   defaultOpen = true,
-  onOpenChange: setOpenProperty,
+  onOpenChange,
   open: openProperty,
   shortcutKey = SIDEBAR_SHORTCUT_KEY,
   style,
@@ -97,24 +96,20 @@ function SidebarProvider({
   const isMobile = useIsBelowSidebarBreakpoint();
   const [openMobile, setOpenMobile] = useState(false);
 
-  // This is the internal state of the sidebar.
-  // We use openProp and setOpenProp for control from outside the component.
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  const open = openProperty ?? isOpen;
+  const [open, setOpenState] = useControllableState<boolean>({
+    caller: SIDEBAR_PROVIDER_NAME,
+    defaultProp: defaultOpen,
+    prop: openProperty,
+    ...(onOpenChange === undefined ? {} : { onChange: onOpenChange }),
+  });
   const setOpen = useCallback(
     (value: ((value: boolean) => boolean) | boolean) => {
       const openState = typeof value === "function" ? value(open) : value;
 
-      if (setOpenProperty) {
-        setOpenProperty(openState);
-      } else {
-        setIsOpen(openState);
-      }
-
-      //
+      setOpenState(openState);
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState.toString()}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE.toString()}`;
     },
-    [setOpenProperty, open],
+    [open, setOpenState],
   );
 
   // Helper to toggle the sidebar.
@@ -336,7 +331,7 @@ const SIDEBAR_TRIGGER_NAME = "SidebarTrigger";
 /**
  * @since 0.3.16-canary.0
  */
-interface SidebarTriggerProps extends ComponentProps<typeof Button> {
+interface SidebarTriggerProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
   /**
    * The size of the button, one of those `Button` has.
    *
