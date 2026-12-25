@@ -1,6 +1,5 @@
 import { cn } from "@codefast/ui/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
-import { Link } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 import type { CommandCapture } from "virtual:docs-shell/commands";
@@ -11,6 +10,7 @@ import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { ScrollRegion } from "#components/scroll-region";
+import { SiteLink } from "#components/site-link";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { githubEditUrl } from "#github";
 import { CodeBlock } from "#tags/code-block";
@@ -282,18 +282,18 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
       </h2>
       <p className="leading-7">
         Every command shares the same exit codes:{" "}
-        <Link className="text-primary underline underline-offset-4" to={GUIDES.exitCodes.url}>
+        <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.exitCodes.url}>
           {GUIDES.exitCodes.label}
-        </Link>
+        </SiteLink>
         .
         {command.configKey === undefined ? null : (
           <>
             {" "}
             Its key in <code className={INLINE_CODE_CLASS}>codefast.config.ts</code> is{" "}
             <code className={INLINE_CODE_CLASS}>{command.configKey}</code>:{" "}
-            <Link className="text-primary underline underline-offset-4" to={GUIDES.config.url}>
+            <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.config.url}>
               {GUIDES.config.label}
-            </Link>
+            </SiteLink>
             .
           </>
         )}

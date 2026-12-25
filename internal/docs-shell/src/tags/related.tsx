@@ -1,9 +1,9 @@
 import type { InjectedTagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { useId } from "react";
 
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
+import { SiteLink } from "#components/site-link";
 import { withInlineCode } from "#tags/feature";
 
 /**
@@ -28,13 +28,13 @@ export function Related({ pages }: RelatedProps): JSX.Element {
         <li className={DEMO_CARD_CLASS} key={page.href}>
           <DemoThumbnail className="h-24 p-3" demo={page.demo} />
           <div className="flex flex-col gap-1 p-3 text-sm">
-            <Link
+            <SiteLink
               aria-describedby={`${id}-${index}`}
               className="font-medium outline-none after:absolute after:inset-0"
               to={page.href}
             >
               {page.title}
-            </Link>
+            </SiteLink>
             <p className="text-pretty text-muted-foreground" id={`${id}-${index}`}>
               {withInlineCode(page.reason)}
             </p>

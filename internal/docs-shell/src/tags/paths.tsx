@@ -1,8 +1,8 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
+import { SiteLink } from "#components/site-link";
 import { exampleNumber } from "#page-kind";
 import type { SectionParts } from "#tags/section";
 
@@ -76,13 +76,13 @@ export function PathPage({ href, label }: PathPageProps): JSX.Element {
 
   return (
     <li>
-      <Link
+      <SiteLink
         className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring"
         to={href}
       >
         {number === undefined ? null : <span className="w-5 flex-none font-mono text-muted-foreground">{number}</span>}
         <span>{label ?? page?.title ?? href}</span>
-      </Link>
+      </SiteLink>
     </li>
   );
 }

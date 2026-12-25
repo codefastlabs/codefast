@@ -1,11 +1,11 @@
 import { Kbd } from "@codefast/ui/kbd";
 import type { InjectedTagProps, TagName, TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
+import { SiteLink } from "#components/site-link";
 import { Anatomy } from "#tags/anatomy";
 import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
@@ -105,9 +105,9 @@ function Anchor({ children, className, href = "", ...props }: ComponentProps<"a"
   // A path on this site navigates on the client; another site gets the same arrow every external link carries.
   if (href.startsWith("/") && !href.startsWith("//")) {
     return (
-      <Link className={className} to={href}>
+      <SiteLink className={className} to={href}>
         {children}
-      </Link>
+      </SiteLink>
     );
   }
 

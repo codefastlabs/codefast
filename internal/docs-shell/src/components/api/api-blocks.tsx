@@ -1,12 +1,12 @@
 import { cn } from "@codefast/ui/lib/utils";
 import type { ApiBlock, ApiInline } from "@internal/docs-api/model";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 
 import { apiHref } from "#api-anchors";
 import { CODE_FRAME_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
+import { SiteLink } from "#components/site-link";
 
 /**
  * One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site.
@@ -51,9 +51,9 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
   return href === undefined ? (
     <code className={INLINE_CODE_CLASS}>{inline.text}</code>
   ) : (
-    <Link className="font-medium text-primary underline underline-offset-4" to={href}>
+    <SiteLink className="font-medium text-primary underline underline-offset-4" to={href}>
       <code className="font-mono text-[0.875em]">{inline.text}</code>
-    </Link>
+    </SiteLink>
   );
 }
 

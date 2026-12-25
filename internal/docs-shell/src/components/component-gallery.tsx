@@ -2,7 +2,6 @@ import { Button } from "@codefast/ui/button";
 import { Input } from "@codefast/ui/input";
 import { cn } from "@codefast/ui/lib/utils";
 import type { ApiPageSummary } from "@internal/docs-api/model";
-import { Link } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon, FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useId, useRef, useState } from "react";
@@ -21,6 +20,7 @@ import {
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 import { NoMatches } from "#components/no-matches";
 import { PageMain } from "#components/page-main";
+import { SiteLink } from "#components/site-link";
 import { demoModule } from "#page-loader";
 import { useSite } from "#site-context";
 
@@ -149,16 +149,11 @@ function CategoryLink({
   readonly current: boolean;
 }): JSX.Element {
   return (
-    <Link
-      activeOptions={{ exact: true }}
-      aria-current={current ? "page" : undefined}
-      className={className}
-      to={category.url}
-    >
+    <SiteLink aria-current={current ? "page" : undefined} className={className} to={category.url}>
       <span className="flex-1">{category.name}</span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
-    </Link>
+    </SiteLink>
   );
 }
 
@@ -246,9 +241,9 @@ function ComponentCard({ entry }: { readonly entry: GalleryEntry }): JSX.Element
     <li className={DEMO_CARD_CLASS}>
       <DemoThumbnail className="h-[200px] p-6" demo={componentDemo(entry.slug)} />
       <div className="flex flex-col gap-1 p-3">
-        <Link className="text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']" to={url}>
+        <SiteLink className="text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']" to={url}>
           {entry.title}
-        </Link>
+        </SiteLink>
         <span className="text-sm text-muted-foreground">{entry.description}</span>
       </div>
     </li>

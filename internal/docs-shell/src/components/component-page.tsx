@@ -1,6 +1,5 @@
 import type { ManifestPage, TocEntry } from "@internal/docs-content/manifest";
 import { componentSlug } from "@internal/docs-content/paths";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { use, useMemo } from "react";
 import { apiIndex } from "virtual:docs-api/index";
@@ -15,6 +14,7 @@ import { DocsLayout } from "#components/docs-layout";
 import { Pager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
+import { SiteLink } from "#components/site-link";
 import { githubEditUrl } from "#github";
 import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
@@ -85,9 +85,9 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
               {parts} {parts === 1 ? "part" : "parts"}
             </span>
             <code className="font-mono wrap-anywhere">{importPath}</code>
-            <Link className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
+            <SiteLink className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
               Install and set up
-            </Link>
+            </SiteLink>
           </div>
         </div>
         <div className="docs-prose">

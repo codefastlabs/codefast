@@ -1,9 +1,9 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 import { use } from "react";
 
 import { INLINE_CODE_CLASS } from "#code-styles";
+import { SiteLink } from "#components/site-link";
 import { linkKind } from "#page-kind";
 import { FeatureGridVariantContext } from "#tags/feature-grid";
 
@@ -79,12 +79,12 @@ export function Feature({ description, eyebrow, href, problem, title }: FeatureP
       {href === undefined ? (
         <div className={CARD_CLASS}>{body}</div>
       ) : (
-        <Link
+        <SiteLink
           className={`${CARD_CLASS} transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring`}
           to={href}
         >
           {body}
-        </Link>
+        </SiteLink>
       )}
     </li>
   );

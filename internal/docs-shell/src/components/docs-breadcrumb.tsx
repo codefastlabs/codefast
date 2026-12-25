@@ -7,15 +7,12 @@ import {
   BreadcrumbSeparator,
 } from "@codefast/ui/breadcrumb";
 import type { ManifestPage } from "@internal/docs-content/manifest";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { Fragment } from "react";
 
+import { SiteLink } from "#components/site-link";
 import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
-
-/** Keeps the router from marking every folder above the page as the current page too. */
-const EXACT = { exact: true };
 
 /**
  * Props for {@link DocsBreadcrumb}.
@@ -49,9 +46,7 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
           <>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link activeOptions={EXACT} to="/">
-                  {config.id === "hub" ? "Home" : site.name}
-                </Link>
+                <SiteLink to="/">{config.id === "hub" ? "Home" : site.name}</SiteLink>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {separator}
@@ -67,9 +62,7 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
                   title
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link activeOptions={EXACT} to={url}>
-                      {title}
-                    </Link>
+                    <SiteLink to={url}>{title}</SiteLink>
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>

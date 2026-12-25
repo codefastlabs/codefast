@@ -1,11 +1,11 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import { API_PATH, apiCategoryId } from "#api-loader";
 import { INLINE_CODE_CLASS } from "#code-styles";
 import { BUILDING_BLOCKS_CATEGORY } from "#component-catalog";
+import { SiteLink } from "#components/site-link";
 import { camelName, countWord, spokenName, subpathNames } from "#package-facts";
 import { ownPackageFacts } from "#site-config";
 import { useSite } from "#site-context";
@@ -171,14 +171,14 @@ function BuildingBlocksLink(): JSX.Element | null {
   const apiTab = config.tabs.find((tab) => tab.url === API_PATH);
 
   return apiTab === undefined ? null : (
-    <Link
+    <SiteLink
       className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
       hash={apiCategoryId(BUILDING_BLOCKS_CATEGORY)}
       to={apiTab.url}
     >
       {BUILDING_BLOCKS_CATEGORY}
       <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-    </Link>
+    </SiteLink>
   );
 }
 

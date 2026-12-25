@@ -1,12 +1,12 @@
 import { Input } from "@codefast/ui/input";
 import { Label } from "@codefast/ui/label";
-import { Link } from "@tanstack/react-router";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
 import { INLINE_CODE_CLASS } from "#code-styles";
 import { NoMatches } from "#components/no-matches";
+import { SiteLink } from "#components/site-link";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
@@ -178,7 +178,7 @@ export function FilteredIndex({
           <ul className="flex flex-col gap-0.5 rounded-xl p-1 ring-1 ring-foreground/10">
             {group.items.map((item) => (
               <li key={item.url}>
-                <Link
+                <SiteLink
                   className="flex min-h-11 flex-col gap-2 rounded-lg px-3 py-2 hover:bg-muted/50 focus-visible:-outline-offset-2"
                   to={item.url}
                 >
@@ -195,7 +195,7 @@ export function FilteredIndex({
                       ))}
                     </span>
                   )}
-                </Link>
+                </SiteLink>
               </li>
             ))}
           </ul>

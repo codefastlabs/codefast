@@ -117,6 +117,28 @@ export default defineConfig({
       },
     },
     {
+      // The router marks a link as the current page on every page under the one it opens, unless the link matches
+      // exactly. `SiteLink` does, so the shell draws each of its links with it. The ban on a default React import is
+      // stated again, as above.
+      files: ["internal/docs-shell/src/**/*.{ts,tsx}"],
+      excludeFiles: ["internal/docs-shell/src/components/site-link.tsx"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            paths: [
+              defaultReactImport,
+              {
+                name: "@tanstack/react-router",
+                importNames: ["Link"],
+                message: "Use SiteLink from #components/site-link: it is the current page only on the page it opens.",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // Hot-path preallocation: `new Array(n)` is intentional in these
       // benchmark-backed packages; `Array.from({ length: n })` is slower.
       files: ["packages/{di,tv}/src/**/*.ts"],
