@@ -331,7 +331,7 @@ const SIDEBAR_TRIGGER_NAME = "SidebarTrigger";
 /**
  * @since 0.3.16-canary.0
  */
-interface SidebarTriggerProps extends ComponentProps<typeof Button> {
+interface SidebarTriggerProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
   /**
    * The size of the button, one of those `Button` has.
    *
