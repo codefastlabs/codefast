@@ -15,6 +15,8 @@
     },
     "test:unit": {
       "cache": false,
+      // The pre-push hook goes by this to tell whether a change affects the tests.
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/src/css/themes/sky.css"],
     },
   },
 }

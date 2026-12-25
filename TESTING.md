@@ -54,7 +54,8 @@ change to that file breaks it, and fails later on a pull request that did not ca
 
 - A test that needs a workspace makes a temporary one.
 - A package whose tests must read this repository sets `cache: false` on every test task in its own `turbo.jsonc`, as
-  `internal/docs-shell` does.
+  `internal/docs-shell` does. It also names the files its unit tests read in the `inputs` of `test:unit`, by which the
+  pre-push hook tells which tests a change affects.
 
 ## CI
 

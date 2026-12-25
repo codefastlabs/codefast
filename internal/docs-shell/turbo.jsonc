@@ -21,6 +21,14 @@
     },
     "test:unit": {
       "cache": false,
+      // The pre-push hook goes by these to tell whether a change affects the tests.
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/SUPPORT.md",
+        "$TURBO_ROOT$/apps/hub/{docs,public}/**",
+        "$TURBO_ROOT$/packages/*/{CHANGELOG.md,package.json}",
+        "$TURBO_ROOT$/packages/*/{docs,examples,spec}/**",
+      ],
     },
   },
 }
