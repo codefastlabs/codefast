@@ -36,7 +36,10 @@ describe("runCli", () => {
   it("refuses color for the run --no-color starts", async () => {
     vi.stubEnv("FORCE_COLOR", "1");
 
-    await runCli(["node", "codefast", "--no-color", "audit:links", "definitely-missing"]);
+    await runCli(["node", "codefast", "--no-color", "audit:links"], {
+      cwd: "/fixture",
+      files: { "/fixture/package.json": '{"name":"fixture","version":"1.0.0"}' },
+    });
 
     expect(paint("red", "x")).toBe("x");
   });
