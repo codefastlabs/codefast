@@ -991,3 +991,20 @@ builds, deploys and checks them one at a time, in the order given.
 **Consequences.** No runner waits for Vercel. On a day with many merges, a site can stay behind `main` until a scheduled
 run finds room. A build that fails, a deploy that fails for another reason or a site that does not answer still fails
 the run and costs only its own site.
+
+## A page has one address
+
+**Status:** Accepted
+
+**Context.** Vercel serves a prerendered page with and without a slash at the end of its address. The page is drawn for
+the address without it, while the router in the browser reads the one the visitor came by. The navigation of the guides
+looks the page up by that path, so a guide opened with the slash showed the links of the whole site, and React drew the
+page again from nothing. Start's own server redirects such an address, but Vercel answers a prerendered page before it
+asks that server.
+
+**Decision.** `src/node/slash-redirect.ts` holds one Vercel route, and `docsSiteConfig` puts it before every other: a
+path that ends in a slash answers with a permanent redirect to the path without it, and keeps its query.
+
+**Consequences.** The shell may compare `pathname` as it is. An address
+[the hub takes over](#the-hub-answers-the-urls-it-takes-over) takes two redirects when it ends in a slash. The route is
+Vercel's alone: a build served by a server that adds the slash to a folder, as Python's does, still shows the fault.
