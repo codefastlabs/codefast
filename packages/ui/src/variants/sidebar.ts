@@ -13,11 +13,21 @@ const sidebarMenuButtonVariants = tv({
     variant: "default",
   },
   variants: {
+    /**
+     * How tall the button is; `sm` makes its text smaller too, and `lg` has room for two lines.
+     *
+     * @defaultValue `"default"`
+     */
     size: {
       default: "h-8 text-sm",
       sm: "h-7 text-xs",
       lg: "h-12 text-sm group-data-[collapsible=icon]:p-0!",
     },
+    /**
+     * How the button is drawn; `outline` puts it on the page's background with a border.
+     *
+     * @defaultValue `"default"`
+     */
     variant: {
       default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       outline:

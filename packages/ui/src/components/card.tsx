@@ -8,6 +8,11 @@ import { cn } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 interface CardProps extends ComponentProps<"div"> {
+  /**
+   * The spacing between and inside the parts; `sm` tightens it and makes the title smaller.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm";
 }
 

@@ -11,6 +11,9 @@ import { cn } from "#lib/utils";
 type ResizableGroupProps = ComponentProps<typeof ResizablePrimitive.Group>;
 
 /**
+ * Lays out panels, side by side or stacked, with separators between them to drag.
+ * It fills its parent, so the parent sets its size: the library writes its own width and height inline.
+ *
  * @since 0.3.16-canary.0
  */
 function ResizableGroup({ className, ...props }: ResizableGroupProps): JSX.Element {
@@ -43,6 +46,11 @@ function ResizablePanel({ ...props }: ResizablePanelProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface ResizableSeparatorProps extends ComponentProps<typeof ResizablePrimitive.Separator> {
+  /**
+   * Draws a grip on the line, to show that it can be dragged.
+   *
+   * @defaultValue false
+   */
   withHandle?: boolean;
 }
 

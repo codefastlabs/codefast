@@ -7,7 +7,13 @@ import type { ComponentProps } from "react";
  * @since 0.4.0-canary.4
  */
 interface DirectionProviderProps extends Omit<ComponentProps<typeof Direction.DirectionProvider>, "dir"> {
+  /**
+   * The reading direction of the components inside; without one, they keep the direction above the provider.
+   */
   dir?: ComponentProps<typeof Direction.DirectionProvider>["dir"] | undefined;
+  /**
+   * The same as `dir`, and the one that applies when both are given.
+   */
   direction?: ComponentProps<typeof Direction.DirectionProvider>["dir"] | undefined;
 }
 

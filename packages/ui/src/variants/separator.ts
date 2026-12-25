@@ -13,6 +13,11 @@ const separatorVariants = tv({
     orientation: "horizontal",
   },
   variants: {
+    /**
+     * Where a `SeparatorItem` sits along a horizontal line.
+     *
+     * @defaultValue `"center"`
+     */
     align: {
       center: "relative flex items-center justify-center",
       end: "relative flex items-center justify-end",
