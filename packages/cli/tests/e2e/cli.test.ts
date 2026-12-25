@@ -1,13 +1,12 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const repoRoot = path.resolve(packageRoot, "..", "..");
 const binPath = path.join(packageRoot, "dist", "bin.js");
 const packageVersion = (
   JSON.parse(
@@ -67,12 +66,6 @@ describe("codefast binary", () => {
   it("exits 2 on an unknown option", () => {
     expect(runBin(["audit:links", "--definitely-not-an-option"]).status).toBe(2);
   });
-
-  it("exits 2 when an audit target does not exist, apart from the 1 its findings record", () => {
-    const run = runBin(["audit:links", path.join(packageRoot, "definitely-missing")]);
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain("[NOT_FOUND]");
-  });
 });
 
 describe("a full audit run", () => {
@@ -111,22 +104,83 @@ describe("a full audit run", () => {
   });
 });
 
-describe("workspace discovery over the real monorepo", () => {
-  it("exports:generate --check finds every workspace package's exports current, writing nothing", () => {
-    const run = runBin(["exports:generate", "--check", "--json"], repoRoot);
-    expect(run.status).toBe(0);
-    const summary = JSON.parse(run.stdout) as {
-      ok: boolean;
-      command: string;
-      result: { packages: Array<{ status: string }> };
-    };
-    expect(summary).toMatchObject({ ok: true, command: "exports:generate" });
-    expect(summary.result.packages.length).toBeGreaterThan(0);
+// A temporary workspace, never this repository: Turbo replays a green run after another package has changed, and CI runs
+// `exports:generate --check` over the repository itself.
+describe("a workspace of packages", () => {
+  let workspaceDir: string;
+
+  function write(relativePath: string, content: string): void {
+    const filePath = path.join(workspaceDir, relativePath);
+    mkdirSync(path.dirname(filePath), { recursive: true });
+    writeFileSync(filePath, content);
+  }
+
+  function writeModule(packageName: string, moduleName: string): void {
+    write(`packages/${packageName}/src/${moduleName}.ts`, "export const a = 1;\n");
+    write(`packages/${packageName}/dist/${moduleName}.js`, "export const a = 1;\n");
+    write(`packages/${packageName}/dist/${moduleName}.d.ts`, "export declare const a: number;\n");
+  }
+
+  beforeEach(() => {
+    workspaceDir = mkdtempSync(path.join(tmpdir(), "codefast-cli-e2e-"));
+    write("pnpm-workspace.yaml", "packages:\n  - packages/*\n");
+    for (const name of ["kit", "tools"]) {
+      write(`packages/${name}/package.json`, JSON.stringify({ name: `@acme/${name}`, type: "module" }));
+      writeModule(name, "index");
+    }
   });
 
-  it("audit runs read-only over a source tree and exits clean", () => {
-    const run = runBin(["audit:imports", path.join(packageRoot, "src")]);
+  afterEach(() => {
+    rmSync(workspaceDir, { recursive: true, force: true });
+  });
+
+  it("exports:generate writes every package's exports, which --check then finds current", () => {
+    expect(runBin(["exports:generate"], workspaceDir).status).toBe(0);
+    const run = runBin(["exports:generate", "--check", "--json"], workspaceDir);
     expect(run.status).toBe(0);
+    expect(JSON.parse(run.stdout)).toMatchObject({
+      ok: true,
+      command: "exports:generate",
+      result: {
+        packages: [
+          { name: "@acme/kit", status: "unchanged" },
+          { name: "@acme/tools", status: "unchanged" },
+        ],
+      },
+    });
+  });
+
+  it("exports:generate --check exits 1 for a package that gained a module, writing nothing", () => {
+    runBin(["exports:generate"], workspaceDir);
+    writeModule("tools", "extra");
+    const manifestPath = path.join(workspaceDir, "packages/tools/package.json");
+    const before = readFileSync(manifestPath, "utf8");
+    const run = runBin(["exports:generate", "--check", "--json"], workspaceDir);
+    expect(run.status).toBe(1);
+    expect(JSON.parse(run.stdout)).toMatchObject({
+      ok: false,
+      result: {
+        packages: [
+          { name: "@acme/kit", status: "unchanged" },
+          { name: "@acme/tools", status: "changed" },
+        ],
+      },
+    });
+    expect(readFileSync(manifestPath, "utf8")).toBe(before);
+  });
+
+  it("an audit of a clean source tree exits 0", () => {
+    const rules = [{ module: "zod", ban: ["named:z"], message: "import Zod as a namespace" }];
+    write("codefast.config.json", JSON.stringify({ audit: { imports: { rules } } }));
+    const run = runBin(["audit:imports", "packages/kit/src", "--json"], workspaceDir);
+    expect(run.status).toBe(0);
+    expect(JSON.parse(run.stdout)).toMatchObject({ ok: true, result: { findings: [], scannedFiles: 1 } });
+  });
+
+  it("an audit exits 2 when its target does not exist, apart from the 1 its findings record", () => {
+    const run = runBin(["audit:links", "packages/missing"], workspaceDir);
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain("[NOT_FOUND]");
   });
 });
 

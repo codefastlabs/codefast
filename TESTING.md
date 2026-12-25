@@ -46,6 +46,16 @@ pnpm --filter <pkg> test:watch         # interactive watch
 The root scripts of the same names (`pnpm test`, `pnpm test:unit`, …) run the task through Turbo in every workspace that
 declares it.
 
+## The cache
+
+Turbo replays a package's last green run until a file of the package changes, or one that a package it depends on builds
+from. A test that reads any other file, such as another package's pages or a document at the root, stays green after a
+change to that file breaks it, and fails later on a pull request that did not cause it.
+
+- A test that needs a workspace makes a temporary one.
+- A package whose tests must read this repository sets `cache: false` on every test task in its own `turbo.jsonc`, as
+  `internal/docs-shell` does.
+
 ## CI
 
 The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds, type-checks and runs `test:coverage` for

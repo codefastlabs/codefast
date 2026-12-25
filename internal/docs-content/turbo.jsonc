@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The tests run the ui package's pages through the guard and read the theme every site loads, and this package depends
+    // on neither: TESTING.md, "The cache".
+    "test": {
+      "cache": false,
+    },
+    "test:coverage": {
+      "cache": false,
+    },
+    "test:integration": {
+      "cache": false,
+    },
+    "test:unit": {
+      "cache": false,
+    },
+  },
+}

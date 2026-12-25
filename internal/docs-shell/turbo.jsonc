@@ -6,5 +6,21 @@
       // The shell's own notes reach no site, unlike a package's, which `apps/web` renders.
       "inputs": ["$TURBO_EXTENDS$", "!*.md"],
     },
+    // The tests hold the shell to files all over the repository and to its release tags: TESTING.md, "The cache".
+    "test": {
+      "cache": false,
+    },
+    "test:coverage": {
+      "cache": false,
+    },
+    "test:e2e": {
+      "cache": false,
+    },
+    "test:integration": {
+      "cache": false,
+    },
+    "test:unit": {
+      "cache": false,
+    },
   },
 }
