@@ -1,5 +1,6 @@
 import type { ManifestPage, TocEntry } from "@internal/docs-content/manifest";
 import { componentSlug } from "@internal/docs-content/paths";
+import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { use, useMemo } from "react";
 import { apiIndex } from "virtual:docs-api/index";
@@ -15,6 +16,7 @@ import { Pager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
 import { githubEditUrl } from "#github";
+import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
@@ -40,7 +42,7 @@ function neighbours(page: ManifestPage): {
 
 /**
  * A component's page beside the components of its category: its header with the page actions, how many parts the module
- * exports and its import path, then the compiled MDX, which opens with the component's first demo, and the previous and
+ * exports, its import path and the way to the install command on the home page, then the compiled MDX, which opens with the component's first demo, and the previous and
  * next components.
  *
  * @remarks
@@ -77,11 +79,15 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
         </header>
         <div className="flex flex-wrap items-center gap-2" data-pagefind-ignore="">
           <PageActions slug={page.slug} />
-          <span aria-hidden className="grow" />
-          <span className="text-xs text-muted-foreground">
-            {parts} {parts === 1 ? "part" : "parts"}
-          </span>
-          <code className="font-mono text-xs wrap-anywhere text-muted-foreground">{importPath}</code>
+          <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
+            <span>
+              {parts} {parts === 1 ? "part" : "parts"}
+            </span>
+            <code className="font-mono wrap-anywhere">{importPath}</code>
+            <Link className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
+              Install and set up
+            </Link>
+          </div>
         </div>
         <div className="docs-prose">
           <ApiPageContext value={reference}>

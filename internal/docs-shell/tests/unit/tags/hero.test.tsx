@@ -1,8 +1,10 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 
-import { PageLayoutContext } from "#home-context";
+import { INSTALL_ID, PageLayoutContext } from "#home-context";
 import { Hero } from "#tags/hero";
+import { InstallCommand } from "#tags/install-command";
 
 const PAGE: ManifestPage = {
   demos: [],
@@ -14,10 +16,10 @@ const PAGE: ManifestPage = {
   url: "/",
 };
 
-function renderHero(page: ManifestPage): HTMLElement {
+function renderHero(page: ManifestPage, children?: ReactNode): HTMLElement {
   return render(
     <PageLayoutContext value={{ layout: "home", page }}>
-      <Hero />
+      <Hero>{children}</Hero>
     </PageLayoutContext>,
   ).container;
 }
@@ -38,5 +40,15 @@ describe("Hero", () => {
 
     expect(screen.getByText("Run track() once.")).toBeDefined();
     expect(hero.querySelector("code")).toBeNull();
+  });
+
+  it("names the place of its install command, for a link to lead to", () => {
+    const install = renderHero(PAGE, <InstallCommand package="@codefast/ui" />).querySelector(`#${INSTALL_ID}`);
+
+    expect(install?.textContent).toContain("pnpm add @codefast/ui");
+  });
+
+  it("names no such place without one", () => {
+    expect(renderHero(PAGE, <p>Needs React 19.</p>).querySelector(`#${INSTALL_ID}`)).toBeNull();
   });
 });

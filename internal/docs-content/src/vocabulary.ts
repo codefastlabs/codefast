@@ -65,8 +65,8 @@ const propsPick: z.ZodString = z
  * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
  * page. A `Props` draws the props a component page `pick`s, part by part, each with its type, default and description
  * from the package's API reference; a prop every HTML element takes is not in the reference, so it cannot be picked. A
- * `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
- * page's Markdown twin.
+ * `Related` holds a list of links to component pages, drawn as cards, each with the reason to read it that the list
+ * gives after the link.
  *
  * @since 0.0.1
  */
@@ -370,13 +370,15 @@ export interface ExampleFile {
 }
 
 /**
- * One component a `Related` tag links: its page, and its first demo, which draws its card's thumbnail.
+ * One component a `Related` tag links: its page, its first demo, which draws its card's thumbnail, and `reason`, why a
+ * reader would open it, as a sentence with its code in backticks.
  *
  * @since 0.0.1
  */
 export interface RelatedPage {
   readonly demo: string;
   readonly href: string;
+  readonly reason: string;
   readonly title: string;
 }
 

@@ -6,11 +6,12 @@ import type { JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { HeroContext, usePageLayout } from "#home-context";
+import { HeroContext, INSTALL_ID, usePageLayout } from "#home-context";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
 import { Example } from "#tags/example";
 import { withInlineCode } from "#tags/feature";
+import { InstallCommand } from "#tags/install-command";
 import { LatestRelease } from "#tags/releases";
 import { Specimen } from "#tags/specimen";
 
@@ -57,7 +58,8 @@ function isElementOf(child: unknown, types: ReadonlyArray<unknown>): child is Re
 /**
  * A home's opening: the page's title and description, the `Action`s under them, and whatever else the page puts there
  * (an install command, a note). A code tag (`Example`, `ComponentPreview`, `ComponentSource`, `Specimen`) moves beside
- * them, which splits the hero in two columns from 928px; a `LatestRelease` sits above the title.
+ * them, which splits the hero in two columns from 928px; a `LatestRelease` sits above the title. An `InstallCommand` can
+ * be linked, by {@link INSTALL_ID}.
  *
  * @since 0.0.1
  */
@@ -80,7 +82,10 @@ export function Hero({ children }: { readonly children?: ReactNode }): JSX.Eleme
         {withInlineCode(page.lead ?? page.description)}
       </p>
       {actions.length === 0 ? null : <div className="flex flex-wrap gap-2">{actions}</div>}
-      <div className="flex flex-col gap-6 empty:hidden *:data-[slot=install-command]:max-w-[480px] [&>p]:text-xs [&>p]:text-muted-foreground">
+      <div
+        className="flex scroll-mt-[calc(var(--header-height)+1.5rem)] flex-col gap-6 empty:hidden *:data-[slot=install-command]:max-w-[480px] [&>p]:text-xs [&>p]:text-muted-foreground"
+        id={rest.some((child) => isElementOf(child, [InstallCommand])) ? INSTALL_ID : undefined}
+      >
         {rest}
       </div>
     </div>
