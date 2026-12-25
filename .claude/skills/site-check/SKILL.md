@@ -29,7 +29,8 @@ page it measures every page of the sitemap, which a small change does not need. 
 
 - **A listed fault** is one the build has twice and the live site does not have. Fix it before the review; the script
   exits 1 while there is one.
-- **Not measured, so not passed** names pages that broke the measurement itself. Run them again by name.
+- **Not measured, so not passed** names pages that broke the measurement itself, or that the build does not have. Run
+  them again by name.
 - **It has too** counts the faults that are already live, and `report.json` names them. An accessibility fault counts as
   live once any live page of the run has it on the same element. They are not this change's, so they go to an issue at
   most.
