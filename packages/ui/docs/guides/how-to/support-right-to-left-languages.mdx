@@ -23,11 +23,13 @@ With the first alone, a slider still fills from the left and a menu still opens 
 page around them stays as it was.
 
 `lang` tells a screen reader which voice to use. If your app has several languages, take all three from the one the
-person chose.
+person chose. In an app that starts from an `index.html`, React does not render `<html>`, so set
+`document.documentElement.dir` and `document.documentElement.lang` when the language changes.
 
 <Callout type="warning" title="On the html element, not further in">
   Dialogs, sheets, popovers and tooltips are drawn at the end of `<body>`, outside the element that opened them. A `dir`
-  on an element inside the page does not reach them, and they stay left to right.
+  on an element inside the page does not reach them, and they stay left to right. For a single part of the page in
+  another direction, set `dir` on their content as well, as in `<PopoverContent dir="rtl">`.
 </Callout>
 
 ## Check your own classes

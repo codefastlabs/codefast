@@ -22,14 +22,14 @@ description: A line between content, across or down.
 
 ## Features
 
-- The line is 1px thick. A `vertical` one is as tall as its row, so give the row a height.
-- `SeparatorItem` sits over the line on the page's background color.
+- The line is 1px thick. A `vertical` one is as tall as its row.
+- For a line between all the rows of a list, `divide-y` on the list needs no element for each.
 
 ## Examples
 
 ### With a label
 
-`SeparatorItem` at each `align`. On a surface other than the page, set the item's background to match it.
+`SeparatorItem` at each `align`. It covers the line with the page's background color, so on a card give it `bg-card`.
 
 <ComponentPreview name="separator-label" />
 
@@ -44,13 +44,15 @@ generated from the package's declarations.
 
 ## Accessibility
 
-- By default the separator has the `none` role, so screen readers skip it. `decorative={false}` gives it the `separator`
-  role, with `aria-orientation` when it is vertical; use it when the line divides sections that mean something apart.
+- By default the separator has the `none` role: screen readers skip the line and read its label.
+- `decorative={false}` gives it the `separator` role, with `aria-orientation` when it is vertical. Use it where the line
+  itself says that something else starts, with no heading or label to say so.
 
 ## Related
 
 <Related>
 
 - [Card](/components/layout/card), for a block whose footer comes with a border above it.
+- [Marker](/components/display/marker), for a date or an unread line between the messages of a chat.
 
 </Related>

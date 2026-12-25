@@ -8,8 +8,8 @@ description: A scrolling region with styled scrollbars.
 ## Anatomy
 
 <Anatomy
-  renders="The viewport, a vertical and a horizontal scrollbar, and the corner between them. Import ScrollAreaScrollbar only to build your own."
-  write="ScrollArea around the content, with a height or a width."
+  renders="The viewport, a ScrollAreaScrollbar for each direction, and the corner between them."
+  write="ScrollArea around the content, with a height, a max height or a width."
 >
 
 - `ScrollArea`
@@ -23,10 +23,20 @@ description: A scrolling region with styled scrollbars.
 
 ## Features
 
-- The content scrolls natively, with the browser's scrollbars hidden and thin rounded ones drawn over it.
-- A scrollbar appears only when its direction overflows, even with `type="always"`.
+- The content scrolls natively, with the browser's scrollbars hidden and thin rounded ones drawn over it. Where the
+  browser's own will do, `overflow-auto` on a plain element is enough.
+- A scrollbar shows only while its direction overflows, so `type="auto"` and `type="always"` look the same.
+- To fill what a flex column leaves, such as the space under a panel's title, give the area `min-h-0 flex-1`.
+- `ref` and `className` reach the outer box. The part that scrolls is the element inside it with
+  `data-slot="scroll-area-viewport"`.
 
 ## Examples
+
+### Up to a height
+
+With `max-h-40` a list is as tall as its rows, and scrolls once they pass that height.
+
+<ComponentPreview name="scroll-area-max-height" />
 
 ### Horizontal
 
@@ -39,6 +49,12 @@ A row wider than the area scrolls sideways; give the content `w-max` so it does 
 `type="always"` shows the scrollbar without waiting for the pointer, so it is clear at once that there is more to see.
 
 <ComponentPreview name="scroll-area-always" />
+
+### Sizes
+
+`size` sets how thick the scrollbars are. With `none` there are none, and the content still scrolls.
+
+<ComponentPreview name="scroll-area-size" />
 
 ## API
 
@@ -63,6 +79,7 @@ generated from the package's declarations.
 
 <Related>
 
+- [Message scroller](/components/display/message-scroller), for a chat or a log that stays at its newest line.
 - [Resizable](/components/layout/resizable), to let the user size the panels that scroll.
 
 </Related>

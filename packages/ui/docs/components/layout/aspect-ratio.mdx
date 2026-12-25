@@ -12,8 +12,11 @@ description: A box that keeps its width-to-height ratio.
 ## Features
 
 - The box takes the width of its parent and sets its own height from it, so give the parent a width.
-- `AspectRatio` renders a sized wrapper and, inside it, the element that takes your props and fills the wrapper.
-- It adds no classes of its own, and stamps its `data-slot` only when it renders its own element, not with `asChild`.
+- It keeps that height whatever is in it. Tailwind's `aspect-video` does the same job without a component, but a box
+  with it grows when its content is taller.
+- `AspectRatio` renders a sized wrapper and, inside it, the element that takes your props and fills the wrapper. With
+  `asChild` that element is your own.
+- It adds no classes of its own.
 
 ## Examples
 
