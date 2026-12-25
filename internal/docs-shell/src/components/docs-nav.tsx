@@ -10,8 +10,13 @@ import { pageLabel } from "#page-kind";
 import { isPresetPath, presetList } from "#preset-loader";
 import { PRESETS_PATH } from "#preset-paths";
 
-const LINK_CLASS =
-  "flex min-h-8 items-center rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground";
+/**
+ * An entry of a sidebar navigation. Its focus ring sits inside the row, clear of the rows above and below.
+ *
+ * @since 0.0.1
+ */
+export const SIDEBAR_LINK_CLASS =
+  "flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground";
 
 /**
  * One block of the nav: an optional heading and the pages under it.
@@ -179,7 +184,12 @@ export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | 
             <ul className="flex flex-col gap-1">
               {group.links.map((link) => (
                 <li key={link.url}>
-                  <Link activeOptions={{ exact: true }} className={LINK_CLASS} to={link.url} onClick={onNavigate}>
+                  <Link
+                    activeOptions={{ exact: true }}
+                    className={SIDEBAR_LINK_CLASS}
+                    to={link.url}
+                    onClick={onNavigate}
+                  >
                     {link.title}
                   </Link>
                 </li>

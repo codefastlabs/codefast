@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { CategoryNav, ComponentGallery, galleryModel, matchesEntry } from "#components/component-gallery";
+import { ComponentGallery, galleryModel, matchesEntry } from "#components/component-gallery";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -77,13 +77,18 @@ afterEach(() => {
 });
 
 describe("galleryModel", () => {
-  it("puts All first, then each component category with its count, and the entries A to Z", () => {
+  it("puts All first, then each component category with its count and pages, and the entries A to Z", () => {
     const model = galleryModel(CATEGORIES);
 
-    expect(model.categories).toEqual([
+    expect(model.categories.map(({ count, name, url }) => ({ count, name, url }))).toEqual([
       { count: 8, name: "All", url: "/components" },
       { count: 7, name: "Form", url: "/components/form" },
       { count: 1, name: "Overlay", url: "/components/overlay" },
+    ]);
+    // In outline order, as the pager walks them, not A to Z.
+    expect(model.categories[1]?.pages.slice(0, 2)).toEqual([
+      { title: "Select", url: "/components/form/select" },
+      { title: "Button", url: "/components/form/button" },
     ]);
     expect(model.entries.map((entry) => entry.title).slice(0, 3)).toEqual(["Button", "Checkbox", "Dialog"]);
   });
@@ -114,6 +119,18 @@ describe("ComponentGallery", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
     expect(document.activeElement?.textContent).toContain("Switch");
     expect(screen.getAllByRole("link", { current: "page" }).map((link) => link.textContent)).toContain("Form7");
+  });
+
+  it("lists categories only in its rail, never their components", () => {
+    renderInSite(<ComponentGallery category="form" />);
+
+    const rail = screen.getByRole("navigation", { name: "Categories" });
+
+    expect(
+      within(rail)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["All8", "Form7", "Overlay1"]);
   });
 
   it("keeps the category rail outside the main landmark", () => {
@@ -156,18 +173,5 @@ describe("ComponentGallery", () => {
 
     expect(document.activeElement).toBe(screen.getByLabelText("Filter components"));
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
-  });
-});
-
-describe("CategoryNav", () => {
-  it("marks the category as current, not as the page, on a page inside it", () => {
-    const { categories } = galleryModel(CATEGORIES);
-    const form = categories.find((category) => category.name === "Form");
-
-    renderInSite(form === undefined ? null : <CategoryNav categories={categories} current={form} rail />);
-
-    const link = screen.getAllByRole("link").find((candidate) => candidate.textContent?.startsWith("Form"));
-
-    expect(link?.getAttribute("aria-current")).toBe("true");
   });
 });

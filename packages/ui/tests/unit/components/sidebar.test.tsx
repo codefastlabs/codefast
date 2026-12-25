@@ -15,6 +15,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "#components/sidebar";
+import type { SidebarProviderProps } from "#components/sidebar";
 
 // A viewport the provider's media query reads: `matches` answers every query at once, which is all it asks.
 function stubViewport(options: { readonly isBelowBreakpoint: boolean }): { readonly queries: Array<string> } {
@@ -178,6 +179,56 @@ describe("sidebar", () => {
       fireEvent.keyDown(screen.getByRole("button", { name: "Plain" }), { key: "b", metaKey: true });
 
       expect(sidebarState()).toBe("expanded");
+    });
+  });
+
+  describe("open state", () => {
+    function StateShell(props: Pick<SidebarProviderProps, "defaultOpen" | "onOpenChange" | "open">): ReactNode {
+      return (
+        <SidebarProvider {...props}>
+          <SidebarState />
+          <SidebarTrigger />
+        </SidebarProvider>
+      );
+    }
+
+    test("keeps its own state while onOpenChange listens to it", async () => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      render(<StateShell onOpenChange={onOpenChange} />);
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(sidebarState()).toBe("collapsed");
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(sidebarState()).toBe("expanded");
+      expect(onOpenChange.mock.calls).toEqual([[false], [true]]);
+    });
+
+    test("leaves the state to the app when it passes open", async () => {
+      const user = userEvent.setup();
+      const onOpenChange = vi.fn();
+      const { rerender } = render(<StateShell open onOpenChange={onOpenChange} />);
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(onOpenChange.mock.calls).toEqual([[false]]);
+      expect(sidebarState()).toBe("expanded");
+
+      rerender(<StateShell open={false} onOpenChange={onOpenChange} />);
+      expect(sidebarState()).toBe("collapsed");
+    });
+
+    test("writes each toggle to the cookie, whoever keeps the state", async () => {
+      const user = userEvent.setup();
+      const { unmount } = render(<StateShell defaultOpen={false} />);
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(document.cookie).toContain("sidebar_state=true");
+      unmount();
+
+      render(<StateShell open />);
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+      expect(document.cookie).toContain("sidebar_state=false");
     });
   });
 

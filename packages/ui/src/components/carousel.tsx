@@ -258,7 +258,7 @@ const CAROUSEL_PREVIOUS_NAME = "CarouselPrevious";
 /**
  * @since 0.3.16-canary.0
  */
-type CarouselPreviousProps = ComponentProps<typeof Button>;
+type CarouselPreviousProps = Omit<ComponentProps<typeof Button>, "asChild" | "children">;
 
 /**
  * @since 0.3.16-canary.0
@@ -302,7 +302,7 @@ const CAROUSEL_NEXT_NAME = "CarouselNext";
 /**
  * @since 0.3.16-canary.0
  */
-type CarouselNextProps = ComponentProps<typeof Button>;
+type CarouselNextProps = Omit<ComponentProps<typeof Button>, "asChild" | "children">;
 
 /**
  * @since 0.3.16-canary.0

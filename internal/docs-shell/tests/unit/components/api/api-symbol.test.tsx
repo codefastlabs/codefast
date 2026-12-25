@@ -124,6 +124,70 @@ describe("ApiSymbolSection", () => {
     expect(within(table).getByText("Fail on a missing binding.")).toBeDefined();
   });
 
+  it("says what a member needs when only some sides of a union take it", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["type"],
+      members: [
+        member({
+          condition: { member: "type", values: ['"single"'] },
+          name: "collapsible",
+          optional: true,
+          type: "boolean",
+        }),
+      ],
+      name: "AccordionProps",
+    });
+    const table = within(section).getByRole("table", { name: "Properties of type AccordionProps" });
+
+    expect(within(table).getByText('when type is "single"')).toBeDefined();
+  });
+
+  it("says once which libraries declare members, and from which row on when the package has its own", () => {
+    const fromLibraries = [
+      member({ library: "@radix-ui/react-accordion", name: "type" }),
+      member({ library: "@radix-ui/react-accordion", name: "value" }),
+      member({ library: "@radix-ui/react-primitive", name: "asChild" }),
+    ];
+    const wrapped = renderSymbol({ ...BASE, kinds: ["type"], members: fromLibraries });
+
+    expect(wrapped.textContent).toContain("Declared by @radix-ui/react-accordion and @radix-ui/react-primitive.");
+    cleanup();
+
+    const extended = renderSymbol({ ...BASE, members: [member({ name: "tone" }), ...fromLibraries.slice(0, 2)] });
+
+    expect(extended.textContent).toContain("type and the rows after it are declared by @radix-ui/react-accordion.");
+    cleanup();
+
+    const last = renderSymbol({ ...BASE, members: [member({ name: "tone" }), ...fromLibraries.slice(2)] });
+
+    expect(last.textContent).toContain("asChild is declared by @radix-ui/react-primitive.");
+    cleanup();
+
+    expect(renderSymbol({ ...BASE, members: [member({ name: "tone" })] }).textContent).not.toContain("declared by");
+  });
+
+  it("names a library whose members it does not list, and links its documentation", () => {
+    const section = renderSymbol({
+      ...BASE,
+      kinds: ["type"],
+      libraries: [
+        { homepage: "https://daypicker.dev", memberCount: 63, name: "react-day-picker" },
+        { memberCount: 40, name: "undocumented" },
+      ],
+      name: "CalendarProps",
+    });
+
+    expect(within(section).queryByRole("table")).toBeNull();
+    expect(section.textContent).toContain("Takes 63 properties that react-day-picker declares; see its documentation");
+    expect(section.textContent).toContain("Takes 40 properties that undocumented declares.");
+    expect(
+      within(section)
+        .getByRole("link", { name: /its documentation/ })
+        .getAttribute("href"),
+    ).toBe("https://daypicker.dev");
+  });
+
   it("explains a name that is both an interface and a constant, with the constant's type", () => {
     const section = renderSymbol({
       ...BASE,

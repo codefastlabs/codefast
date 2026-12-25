@@ -16,16 +16,20 @@ import {
   TSDocTagSyntaxKind,
 } from "@microsoft/tsdoc";
 import type { DocBlock, DocNode, DocSection } from "@microsoft/tsdoc";
+import type { Node } from "typescript/ast";
 
 import type { ApiBlock, ApiComment, ApiInline } from "#model";
 
 const SINCE_TAG = new TSDocTagDefinition({ syntaxKind: TSDocTagSyntaxKind.BlockTag, tagName: "@since" });
 
+/** JSDoc's name for `@defaultValue`, which the libraries a component wraps use as often. */
+const DEFAULT_TAG = new TSDocTagDefinition({ syntaxKind: TSDocTagSyntaxKind.BlockTag, tagName: "@default" });
+
 function createParser(): TSDocParser {
   const configuration = new TSDocConfiguration();
 
-  configuration.addTagDefinition(SINCE_TAG);
-  configuration.setSupportForTag(SINCE_TAG, true);
+  configuration.addTagDefinitions([SINCE_TAG, DEFAULT_TAG]);
+  configuration.setSupportForTags([SINCE_TAG, DEFAULT_TAG], true);
 
   return new TSDocParser(configuration);
 }
@@ -59,6 +63,26 @@ export function lastDocComment(leadingTrivia: string): string | undefined {
 }
 
 /**
+ * The documentation comment above a declaration, if it has one.
+ *
+ * @since 0.0.0
+ */
+export function leadingDocComment(node: Node): string | undefined {
+  const file = node.getSourceFile();
+
+  return lastDocComment(file.text.slice(node.pos, node.getStart(file)));
+}
+
+/**
+ * Removes the doc comments a declaration's text carries for its members, with the lines they sat on.
+ *
+ * @since 0.0.0
+ */
+export function stripComments(text: string): string {
+  return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");
+}
+
+/**
  * Parses one documentation comment, including its `/**` and `*\/` delimiters.
  *
  * @since 0.0.0
@@ -69,20 +93,21 @@ export function parseComment(text: string | undefined): ApiComment {
   }
 
   const { docComment } = parser.parseString(text);
-  const since = docComment.customBlocks.find((block) => block.blockTag.tagNameWithUpperCase === "@SINCE");
   const blocksTagged = (tag: TSDocTagDefinition) =>
     docComment.customBlocks
       .filter((block) => block.blockTag.tagNameWithUpperCase === tag.tagNameWithUpperCase)
       .map((block) => toBlocks(block.content));
+  const textTagged = (tag: TSDocTagDefinition) => plainText(blocksTagged(tag)[0] ?? []) || undefined;
 
   return {
+    defaultValue: textTagged(StandardTags.defaultValue) ?? textTagged(DEFAULT_TAG),
     deprecated: optionalBlocks(docComment.deprecatedBlock),
     examples: blocksTagged(StandardTags.example),
     params: docComment.params.blocks.map((block) => ({ content: toBlocks(block.content), name: block.parameterName })),
     remarks: optionalBlocks(docComment.remarksBlock),
     returns: optionalBlocks(docComment.returnsBlock),
     see: docComment.seeBlocks.map((block) => toBlocks(block.content)),
-    since: since === undefined ? undefined : plainText(toBlocks(since.content)) || undefined,
+    since: textTagged(SINCE_TAG),
     summary: toBlocks(docComment.summarySection),
     throws: blocksTagged(StandardTags.throws),
   };

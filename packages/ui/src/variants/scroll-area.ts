@@ -49,6 +49,11 @@ const scrollAreaScrollbarVariants = tv({
       horizontal: "",
       vertical: "",
     },
+    /**
+     * How thick the scrollbars are; `none` draws none, and the content still scrolls.
+     *
+     * @defaultValue `"lg"`
+     */
     size: {
       none: "",
       sm: "",

@@ -41,6 +41,11 @@
       "types": "./dist/extract.d.ts",
       "import": "./dist/extract.js"
     },
+    "./members": {
+      "source": "./src/members.ts",
+      "types": "./dist/members.d.ts",
+      "import": "./dist/members.js"
+    },
     "./model": {
       "source": "./src/model.ts",
       "types": "./dist/model.d.ts",
@@ -86,6 +91,7 @@
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

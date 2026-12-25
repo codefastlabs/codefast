@@ -53,6 +53,8 @@ export interface GalleryEntry extends ApiPageSummary {
 export interface GalleryCategory {
   readonly count: number;
   readonly name: string;
+  /** The category's component pages in outline order, which a component page's navigation lists; none for `All`. */
+  readonly pages: ReadonlyArray<{ readonly title: string; readonly url: string }>;
   readonly url: string;
 }
 
@@ -71,10 +73,14 @@ export function galleryModel(
 
   return {
     categories: [
-      { count: componentCount(categories), name: ALL, url: COMPONENTS_PATH },
+      { count: componentCount(categories), name: ALL, pages: [], url: COMPONENTS_PATH },
       ...components.map((category) => ({
         count: category.pages.length,
         name: category.title,
+        pages: category.pages.map((page) => ({
+          title: page.title,
+          url: componentPageUrl(category.title, page.slug),
+        })),
         url: `${COMPONENTS_PATH}/${categoryId(category.title)}`,
       })),
     ],
@@ -139,11 +145,16 @@ function CategoryLink({
 }: {
   readonly category: GalleryCategory;
   readonly className: string;
-  /** `page` on the category's own gallery page; `true` on a page inside the category, such as a component's. */
-  readonly current: "page" | "true" | undefined;
+  /** Whether the reader is on the category's own gallery page. */
+  readonly current: boolean;
 }): JSX.Element {
   return (
-    <Link activeOptions={{ exact: true }} aria-current={current} className={className} to={category.url}>
+    <Link
+      activeOptions={{ exact: true }}
+      aria-current={current ? "page" : undefined}
+      className={className}
+      to={category.url}
+    >
       <span className="flex-1">{category.name}</span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
@@ -153,30 +164,21 @@ function CategoryLink({
 
 /**
  * The category rail beside the gallery from 768px, and below it a disclosure that opens the same links as a list.
- *
- * @since 0.0.1
  */
-export function CategoryNav({
+function CategoryNav({
   categories,
   current,
-  rail = false,
 }: {
   readonly categories: ReadonlyArray<GalleryCategory>;
   readonly current: GalleryCategory;
-  /** Draws the rail alone, as a component page does: below 768px its breadcrumb bar says where the reader is. */
-  readonly rail?: boolean | undefined;
 }): JSX.Element {
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const listId = useId();
-  // On a page inside the category the link is not the page itself, so it marks the category as the current one.
-  const currentValue = rail ? "true" : "page";
 
   return (
     <>
-      <div
-        className={cn("relative flex items-center gap-2 border-b border-border px-4 py-2 md:hidden", rail && "hidden")}
-      >
+      <div className="relative flex items-center gap-2 border-b border-border px-4 py-2 md:hidden">
         <span className="text-sm font-medium" id={labelId}>
           Category
         </span>
@@ -202,8 +204,8 @@ export function CategoryNav({
             {categories.map((category) => (
               <CategoryLink
                 category={category}
-                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium aria-[current=true]:font-medium"
-                current={category.name === current.name ? currentValue : undefined}
+                className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
+                current={category.name === current.name}
                 key={category.name}
               />
             ))}
@@ -218,8 +220,8 @@ export function CategoryNav({
           {categories.map((category) => (
             <CategoryLink
               category={category}
-              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=true]:bg-sidebar-accent aria-[current=true]:font-medium"
-              current={category.name === current.name ? currentValue : undefined}
+              className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
+              current={category.name === current.name}
               key={category.name}
             />
           ))}

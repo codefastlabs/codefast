@@ -176,6 +176,11 @@
       "types": "./dist/components/component-gallery.d.ts",
       "import": "./dist/components/component-gallery.js"
     },
+    "./components/component-nav": {
+      "source": "./src/components/component-nav.tsx",
+      "types": "./dist/components/component-nav.d.ts",
+      "import": "./dist/components/component-nav.js"
+    },
     "./components/component-page": {
       "source": "./src/components/component-page.tsx",
       "types": "./dist/components/component-page.d.ts",
@@ -651,6 +656,11 @@
       "source": "./src/tags/steps.tsx",
       "types": "./dist/tags/steps.d.ts",
       "import": "./dist/tags/steps.js"
+    },
+    "./use-current-in-view": {
+      "source": "./src/use-current-in-view.ts",
+      "types": "./dist/use-current-in-view.d.ts",
+      "import": "./dist/use-current-in-view.js"
     },
     "./use-preference-reissue": {
       "source": "./src/use-preference-reissue.ts",

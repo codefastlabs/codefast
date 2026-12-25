@@ -608,7 +608,8 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 ## Each component has a page and a demo
 
 **Status:** Accepted; where Usage takes its code is superseded by
-[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders)
+[Usage shows the least code that renders](#usage-shows-the-least-code-that-renders), and the rail a page keeps by
+[A component page lists its category's components](#a-component-page-lists-its-categorys-components)
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
 because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
@@ -875,6 +876,21 @@ into routes the CDN answers before any page.
 needs no edit here. A path outside these stays the hub's own, so a page of the hub may not live under `/docs`, `/ui`,
 `/components` or `/about`.
 
+## The hub deploys with the other sites
+
+**Status:** Accepted
+
+**Context.** [Package sites build from main](#package-sites-build-from-main) kept the hub a preview deployed by hand,
+with its own origin overridden, until it served `codefastlabs.com`. Moving the domain to that preview would publish
+pages that name another origin.
+
+**Decision.** The hub is listed in `.github/sites.json` with the address `codefastlabs.com`, and deploys like any other
+site: when a change on `main` reaches its build, with no origin override. A release that publishes a stable package
+redeploys it after the package sites, because its cards show every package's version while its build depends on only a
+few of the packages.
+
+**Consequences.** The domain moves to a deployment already built for it, and no one deploys the hub by hand.
+
 ## A dev server runs from source
 
 **Status:** Accepted
@@ -895,17 +911,26 @@ config-time module outside `src/node/` needs a key of its own in `package.json#i
 ([why](../../packages/typescript-config/DECISIONS.md#code-a-dev-server-loads-in-node-resolves--to-one-ts-target));
 `tests/e2e/node/vite-config.test.ts` fails without it.
 
-## The hub deploys with the other sites
+## A component page lists its category's components
 
 **Status:** Accepted
 
-**Context.** [Package sites build from main](#package-sites-build-from-main) kept the hub a preview deployed by hand,
-with its own origin overridden, until it served `codefastlabs.com`. Moving the domain to that preview would publish
-pages that name another origin.
+**Context.** [Each component has a page and a demo](#each-component-has-a-page-and-a-demo) kept the gallery's rail
+beside a component's page. That rail names categories, so a visitor had to leave the page to see the components next to
+it, while the menu lists every component. Between 768px and 1024px both showed, and disagreed. The "Category rail" board
+draws the category open.
 
-**Decision.** The hub is listed in `.github/sites.json` with the address `codefastlabs.com`, and deploys like any other
-site: when a change on `main` reaches its build, with no origin override. A release that publishes a stable package
-redeploys it after the package sites, because its cards show every package's version while its build depends on only a
-few of the packages.
+**Decision.** A component's page sits in the frame of every docs page, `DocsLayout`, with a navigation of its own.
 
-**Consequences.** The domain moves to a deployment already built for it, and no one deploys the hub by hand.
+- **What it lists.** `ComponentNav` names every category with its count and opens the page's own into its components, in
+  outline order, as the pager walks them. The page is `aria-current="page"` and takes the fill; its category is
+  `aria-current="true"` and stands out by weight alone.
+- **Where it shows.** From 1024px, where the menu stops. The gallery and its category pages keep their own rail,
+  categories only, from 768px.
+- **The current entry shows.** The sidebar and the menu scroll on their own, and an entry that would be out of sight is
+  brought to the middle, without moving the page. `useCurrentInView` does it when the box first shows and after another
+  page renders, because the router first puts back where the box was scrolled. On the same page, the box stays as the
+  reader has it.
+
+**Consequences.** Every site's sidebar and menu open at the current page. The prerendered HTML cannot hold a scroll
+position, so on a first load the box moves once the page hydrates.
