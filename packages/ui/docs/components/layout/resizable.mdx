@@ -57,8 +57,8 @@ same back. `onLayoutChanged` also runs when the group first appears, so the exam
 says the user moved a line.
 
 `defaultLayout` counts only when the group mounts, and a server has no `localStorage`. So the example draws the default
-sizes first, and its `key` mounts the group again in the browser. To have the right sizes from the first paint, keep
-them in a cookie and pass them to `defaultLayout` on the server.
+sizes first, and once `useHasHydrated` is true its `key` mounts the group again, with the saved ones. To have the right
+sizes from the first paint, keep them in a cookie and pass them to `defaultLayout` on the server.
 
 <ComponentPreview name="resizable-saved-sizes" />
 

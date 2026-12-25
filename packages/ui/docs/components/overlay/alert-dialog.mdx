@@ -61,11 +61,12 @@ page, generated from the package's declarations.
 
 ## Accessibility
 
-| Key             | Action                                                             |
-| --------------- | ------------------------------------------------------------------ |
-| `Space` `Enter` | On the trigger, opens the dialog. On a button, runs it and closes. |
-| `Tab`           | Moves focus between the dialog's controls; focus stays inside it.  |
-| `Esc`           | Closes the dialog and returns focus to the trigger.                |
+| Key             | Action                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| `Space` `Enter` | On the trigger, opens the dialog. On a button, runs it and closes.                         |
+| `Tab`           | Moves focus between the dialog's controls; focus stays inside it.                          |
+| `↑` `↓`         | Scroll `AlertDialogBody`. `Tab` stops at it while it overflows and holds nothing to focus. |
+| `Esc`           | Closes the dialog and returns focus to the trigger.                                        |
 
 - The content has the `alertdialog` role, named by `AlertDialogTitle` and described by `AlertDialogDescription`.
 - Focus moves to `AlertDialogCancel` when the dialog opens, so Enter alone does not run the action.

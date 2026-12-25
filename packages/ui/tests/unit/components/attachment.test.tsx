@@ -12,6 +12,7 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "#components/attachment";
+import { stubLayout } from "#tests/unit/support/layout";
 
 describe("attachment", () => {
   describe("Attachment component", () => {
@@ -101,6 +102,21 @@ describe("attachment", () => {
       );
 
       expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
+  describe("AttachmentGroup component", () => {
+    test("is a Tab stop while its row is wider than the space it has", () => {
+      const layout = stubLayout({ scrollWidth: 900 });
+
+      render(
+        <AttachmentGroup data-testid="group">
+          <Attachment>brief.pdf</Attachment>
+        </AttachmentGroup>,
+      );
+      layout.report();
+
+      expect(screen.getByTestId("group")).toHaveAttribute("tabindex", "0");
     });
   });
 });

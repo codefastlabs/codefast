@@ -1,6 +1,6 @@
+import { useHasHydrated } from "@codefast/ui/hooks/use-has-hydrated";
 import type { ResizableGroupProps } from "@codefast/ui/resizable";
 import { ResizableGroup, ResizablePanel, ResizableSeparator } from "@codefast/ui/resizable";
-import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "mail-panel-sizes";
 
@@ -10,22 +10,16 @@ function readSizes(): ResizableGroupProps["defaultLayout"] {
   return saved === null ? undefined : JSON.parse(saved);
 }
 
-const subscribeToNothing = () => () => {};
-
 export default function ResizableSavedSizes() {
-  // False for the server and the first render after it, which has to match.
-  const isInBrowser = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
+  // False on the server and for the first render in the browser, which has to match it.
+  const hasHydrated = useHasHydrated();
 
   return (
     <div className="h-44 w-full max-w-md">
       <ResizableGroup
-        key={isInBrowser ? "saved" : "default"}
+        key={hasHydrated ? "saved" : "default"}
         className="rounded-lg border"
-        defaultLayout={isInBrowser ? readSizes() : undefined}
+        defaultLayout={hasHydrated ? readSizes() : undefined}
         onLayoutChanged={(sizes, { isUserInteraction }) => {
           if (isUserInteraction) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(sizes));

@@ -51,10 +51,13 @@ generated from the package's declarations.
 
 ## Accessibility
 
-- In Chrome, Edge and Firefox, `Tab` stops at the area when it holds nothing else to focus, and the arrow keys then
-  scroll it.
-- Safari passes over an area with only text in it, so its keyboard users cannot scroll there. A link or a button in the
-  content gives them a place to stop, and the arrow keys scroll from there.
+| Key             | Action                                                                         |
+| --------------- | ------------------------------------------------------------------------------ |
+| `Tab`           | Stops at the area while its content overflows and holds nothing else to focus. |
+| `↑` `↓` `←` `→` | Scroll the area, from the area itself or from a control inside it.             |
+
+- Give the area a name, with `aria-label` or the id of its heading in `aria-labelledby`, so a screen reader says where
+  `Tab` has stopped. The part that scrolls then has the `region` role.
 
 ## Related
 

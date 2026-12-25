@@ -11,7 +11,7 @@ const ALBUMS = [
 
 export default function ScrollAreaHorizontal() {
   return (
-    <ScrollArea className="w-80 rounded-md border whitespace-nowrap">
+    <ScrollArea aria-label="Albums" className="w-80 rounded-md border whitespace-nowrap">
       <div className="flex w-max gap-4 p-4">
         {ALBUMS.map(([title, artist]) => (
           <figure className="shrink-0" key={title}>

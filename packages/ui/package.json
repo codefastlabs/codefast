@@ -445,6 +445,11 @@
       "types": "./dist/hooks/use-pagination.d.ts",
       "import": "./dist/hooks/use-pagination.js"
     },
+    "./hooks/use-scroll-tab-stop": {
+      "source": "./src/hooks/use-scroll-tab-stop.ts",
+      "types": "./dist/hooks/use-scroll-tab-stop.d.ts",
+      "import": "./dist/hooks/use-scroll-tab-stop.js"
+    },
     "./lib/slot": {
       "source": "./src/lib/slot.ts",
       "types": "./dist/lib/slot.d.ts",

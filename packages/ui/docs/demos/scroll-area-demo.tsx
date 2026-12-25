@@ -5,7 +5,7 @@ const TAGS = Array.from({ length: 40 }, (_, index) => `v1.${String(40 - index)}.
 
 export default function ScrollAreaDemo() {
   return (
-    <ScrollArea className="h-44 w-48 rounded-md border">
+    <ScrollArea aria-label="Releases" className="h-44 w-48 rounded-md border">
       <div className="p-4">
         <h4 className="mb-4 text-sm font-medium">Releases</h4>
         {TAGS.map((tag) => (

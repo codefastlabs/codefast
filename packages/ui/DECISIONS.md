@@ -140,6 +140,26 @@ for the same query in `opts.breakpoints` replaces it. A library that asks for it
 **Consequences.** The hook and the commands cover every component built on them, and an app that calls them. A new frame
 loop, scripted scroll or animation library needs the same check, and a test with the preference set.
 
+## A part that scrolls is a Tab stop while it holds no other
+
+**Status:** Accepted
+
+**Context.** The arrow keys scroll an element only from inside it. Chrome, Edge and Firefox put a scrolling element that
+holds nothing to focus in the Tab order by themselves, and Safari does not. The focus trap of a dialog looks for a tab
+index, so in every browser it passes over a body that holds only text, and a long one cannot be read to its end by
+keyboard.
+
+**Decision.** `useScrollTabStop` gives such a part `tabIndex={0}` while it overflows and nothing inside it can take the
+focus, which is Chrome's own rule. `ScrollArea`, the bodies of `Dialog`, `AlertDialog` and `Sheet`, `SidebarContent`,
+`AttachmentGroup` and the container of `Table` use it. A part that has the focus keeps its stop, since taking the stop
+away would drop the focus. `ScrollArea` hands its name, its role and a given `tabIndex` to the part that scrolls,
+because that is where the keyboard lands.
+
+**Consequences.** A part that holds a control gains no stop, so no list gets longer to tab through. A new part that
+scrolls content of its own uses the hook. `Command`, `Select` and the menus do not need it, since the arrow keys move
+through their items, nor does the message scroller, which is always a stop. The hook holds state, so in React Server
+Components these parts need a client component around them.
+
 ## A jump in the message scroller keeps its target until it settles
 
 **Status:** Accepted

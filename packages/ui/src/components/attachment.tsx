@@ -2,6 +2,7 @@ import * as Slot from "radix-ui/slot";
 import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { cn } from "#lib/utils";
 import type { AttachmentMediaVariants, AttachmentVariants } from "#variants/attachment";
 import { attachmentMediaVariants, attachmentVariants } from "#variants/attachment";
@@ -225,14 +226,17 @@ type AttachmentGroupProps = ComponentProps<"div">;
 /**
  * @since 0.5.0-canary.3
  */
-function AttachmentGroup({ className, ...props }: AttachmentGroupProps): JSX.Element {
+function AttachmentGroup({ className, ref, ...props }: AttachmentGroupProps): JSX.Element {
+  const tabStop = useScrollTabStop(ref);
+
   return (
     <div
       className={cn(
-        "flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
+        "flex min-w-0 scroll-fade-x snap-x snap-mandatory scroll-px-1 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain py-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid *:data-[slot=attachment]:flex-none *:data-[slot=attachment]:snap-start",
         className,
       )}
       data-slot="attachment-group"
+      {...tabStop}
       {...props}
     />
   );

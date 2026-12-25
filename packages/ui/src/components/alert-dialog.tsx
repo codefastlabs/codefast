@@ -3,6 +3,7 @@ import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
 import type { ButtonProps } from "#components/button";
+import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -128,11 +129,17 @@ type AlertDialogBodyProps = ComponentProps<"div">;
 /**
  * @since 0.3.16-canary.0
  */
-function AlertDialogBody({ className, ...props }: AlertDialogBodyProps): JSX.Element {
+function AlertDialogBody({ className, ref, ...props }: AlertDialogBodyProps): JSX.Element {
+  const tabStop = useScrollTabStop(ref);
+
   return (
     <div
-      className={cn("-mx-4 min-h-0 flex-1 overflow-y-auto px-4", className)}
+      className={cn(
+        "-mx-4 min-h-0 flex-1 overflow-y-auto px-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        className,
+      )}
       data-slot="alert-dialog-body"
+      {...tabStop}
       {...props}
     />
   );

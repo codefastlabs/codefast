@@ -466,7 +466,8 @@
             "hooks/use-latest",
             "hooks/use-media-query",
             "hooks/use-mutation-observer",
-            "hooks/use-pagination"
+            "hooks/use-pagination",
+            "hooks/use-scroll-tab-stop"
           ]
         },
         {
