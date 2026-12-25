@@ -28,8 +28,9 @@
     },
     "build": {
       "dependsOn": ["^build"],
-      // No build reads a test, so a change to one rebuilds and deploys nothing.
-      "inputs": ["$TURBO_DEFAULT$", "!tests/**"],
+      // No package's build reads its pages or its tests. A site names the pages it shows, so an edit to one rebuilds and
+      // deploys that site alone.
+      "inputs": ["$TURBO_DEFAULT$", "!docs/**", "!tests/**"],
       "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
       "outputLogs": "new-only",
     },

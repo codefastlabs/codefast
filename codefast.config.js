@@ -1,7 +1,7 @@
 /**
  * Codefast monorepo tooling — each section configures the `codefast` commands of the same name.
  *
- * @type {import("@codefast/cli").CodefastConfig}
+ * @type {import("./packages/cli/dist/index.js").CodefastConfig}
  */
 const config = {
   exports: {

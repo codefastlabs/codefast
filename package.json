@@ -65,7 +65,6 @@
   "devDependencies": {
     "@changesets/cli": "catalog:",
     "@changesets/get-github-info": "catalog:",
-    "@codefast/cli": "workspace:*",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "axe-core": "catalog:",
