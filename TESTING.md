@@ -53,9 +53,10 @@ from. A test that reads any other file, such as another package's pages or a doc
 change to that file breaks it, and fails later on a pull request that did not cause it.
 
 - A test that needs a workspace makes a temporary one.
-- A package whose tests must read this repository sets `cache: false` on every test task in its own `turbo.jsonc`, as
-  `internal/docs-shell` does. It also names the files its unit tests read in the `inputs` of `test:unit`, by which the
-  pre-push hook tells which tests a change affects.
+- A package whose tests must read this repository names the files in the `inputs` of its test tasks, in its own
+  `turbo.jsonc`, as `internal/docs-content` does.
+- Where no list can be complete, it sets `cache: false` on those tasks, as `internal/docs-shell` does. Its `test:unit`
+  still names what it can, because the pre-push hook goes by the `inputs` to run the unit tests a change affects.
 
 ## CI
 

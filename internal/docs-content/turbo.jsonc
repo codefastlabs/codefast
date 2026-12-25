@@ -1,21 +1,27 @@
 {
   "$schema": "../../node_modules/turbo/schema.json",
   "extends": ["//"],
+  // This package does not depend on @codefast/ui, but its tests run that package's pages through the guard and read the
+  // theme every site loads: TESTING.md, "The cache".
   "tasks": {
-    // The tests run the ui package's pages through the guard and read the theme every site loads, and this package depends
-    // on neither: TESTING.md, "The cache".
     "test": {
-      "cache": false,
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/ui/docs/**",
+        "$TURBO_ROOT$/packages/ui/src/css/themes/sky.css",
+      ],
     },
     "test:coverage": {
-      "cache": false,
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/ui/docs/**",
+        "$TURBO_ROOT$/packages/ui/src/css/themes/sky.css",
+      ],
     },
     "test:integration": {
-      "cache": false,
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/docs/**"],
     },
     "test:unit": {
-      "cache": false,
-      // The pre-push hook goes by this to tell whether a change affects the tests.
       "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/src/css/themes/sky.css"],
     },
   },

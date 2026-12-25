@@ -7,5 +7,15 @@
       "env": ["VITE_GA4_MEASUREMENT_ID"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
     },
+    // The unit tests load every package's documents, and the app does not depend on them all: TESTING.md, "The cache".
+    "test": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/*/{package.json,*.md}", "$TURBO_ROOT$/packages/*/spec/**"],
+    },
+    "test:coverage": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/*/{package.json,*.md}", "$TURBO_ROOT$/packages/*/spec/**"],
+    },
+    "test:unit": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/*/{package.json,*.md}", "$TURBO_ROOT$/packages/*/spec/**"],
+    },
   },
 }

@@ -6,7 +6,8 @@
       // The shell's own notes reach no site, unlike a package's, which `apps/web` renders.
       "inputs": ["$TURBO_EXTENDS$", "!*.md"],
     },
-    // The tests hold the shell to files all over the repository and to its release tags: TESTING.md, "The cache".
+    // The tests hold the shell to files all over the repository, and to release tags, which no input can name:
+    // TESTING.md, "The cache".
     "test": {
       "cache": false,
     },
@@ -21,7 +22,7 @@
     },
     "test:unit": {
       "cache": false,
-      // The pre-push hook goes by these to tell whether a change affects the tests.
+      // By these the pre-push hook tells whether a change affects the tests.
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/SUPPORT.md",
