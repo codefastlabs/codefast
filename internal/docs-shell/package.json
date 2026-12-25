@@ -406,6 +406,11 @@
       "types": "./dist/node/site-sources.d.ts",
       "import": "./dist/node/site-sources.js"
     },
+    "./node/slash-redirect": {
+      "source": "./src/node/slash-redirect.ts",
+      "types": "./dist/node/slash-redirect.d.ts",
+      "import": "./dist/node/slash-redirect.js"
+    },
     "./node/vite-config": {
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",

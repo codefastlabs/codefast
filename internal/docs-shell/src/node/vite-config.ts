@@ -15,6 +15,7 @@ import { docsPrerender } from "#node/prerender";
 import { docsPresets, presetPaths } from "#node/presets";
 import { docsSiteOutput } from "#node/site-output";
 import { apiPaths, componentPageProblems, galleryPaths, siteDocsDir, siteFacts, siteSources } from "#node/site-sources";
+import { SLASH_REDIRECT } from "#node/slash-redirect";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
@@ -49,6 +50,7 @@ export interface DocsSiteConfigOptions {
  *   the API tab is read from `src/` too.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
  * - The hub answers the URLs codefastlabs.com served before it with {@link legacyRedirects}.
+ * - A page has one address, without a slash at its end: {@link SLASH_REDIRECT}.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.
  *
  * @since 0.0.1
@@ -124,7 +126,11 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
           ...(options.site === "hub" ? legacyRedirects(options.repoRoot) : {}),
         },
         traceDeps: ["react", "react-dom"],
-        vercel: { immutableStaticFiles: true },
+        vercel: {
+          // Nitro puts a site's own routes before the ones it writes.
+          config: { routes: [SLASH_REDIRECT], version: 3 },
+          immutableStaticFiles: true,
+        },
       }),
       viteReact(),
       docsSiteOutput({
