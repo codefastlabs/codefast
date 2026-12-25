@@ -1,9 +1,11 @@
 import { Badge } from "@codefast/ui/badge";
 import type { ApiMember, ApiSymbol } from "@internal/docs-api/model";
+import { Fragment } from "react";
 import type { JSX, ReactNode } from "react";
 
 import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
+import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { CodeBlock } from "#tags/code-block";
@@ -32,20 +34,103 @@ function Inherited({ member }: { readonly member: ApiMember }): JSX.Element | nu
 }
 
 /**
- * The members of an interface or class: "Member / Returns" when it has methods, else "Property / Type / Description".
+ * What a member needs, when only some sides of a union take it: "when type is "single"".
+ */
+function Condition({ member }: { readonly member: ApiMember }): JSX.Element | null {
+  return member.condition === undefined ? null : (
+    <span className="ms-1.5 text-xs text-muted-foreground">
+      when {member.condition.member} is {member.condition.values.join(" or ")}
+    </span>
+  );
+}
+
+/**
+ * Which library declares the members at the end of the table, said once instead of on each row.
+ */
+function LibraryNote({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
+  const first = symbol.members.find((member) => member.library !== undefined);
+
+  if (first === undefined) {
+    return null;
+  }
+
+  const declared = symbol.members.flatMap((member) => member.library ?? []);
+  const libraries = [...new Set(declared)];
+
+  return (
+    <p className="text-sm text-muted-foreground">
+      {declared.length === symbol.members.length ? (
+        "Declared by "
+      ) : (
+        <>
+          <code className={CELL_CODE_CLASS}>{first.name}</code>{" "}
+          {declared.length === 1 ? "is" : "and the rows after it are"} declared by{" "}
+        </>
+      )}
+      {libraries.map((library, index) => (
+        <Fragment key={library}>
+          {index === 0 ? "" : index === libraries.length - 1 ? " and " : ", "}
+          <code className={CELL_CODE_CLASS}>{library}</code>
+        </Fragment>
+      ))}
+      .
+    </p>
+  );
+}
+
+/**
+ * The libraries that declare too many of a type's members to list: how many each has, and where it documents them.
+ */
+function UnlistedLibraries({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
+  return symbol.libraries === undefined ? null : (
+    <>
+      {symbol.libraries.map(({ homepage, memberCount, name }) => (
+        <p key={name} className="text-sm text-muted-foreground">
+          {symbol.members.length === 0 ? "Takes" : "Also takes"} {memberCount} properties that{" "}
+          <code className={CELL_CODE_CLASS}>{name}</code> declares
+          {homepage === undefined ? (
+            "."
+          ) : (
+            <>
+              ; see{" "}
+              <a className="font-medium text-primary underline underline-offset-4" href={homepage}>
+                its documentation
+                <ExternalLinkLabel />
+              </a>
+              .
+            </>
+          )}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function declarationKind({ kinds }: ApiSymbol): "class" | "interface" | "type" {
+  if (kinds.includes("class")) {
+    return "class";
+  }
+
+  return kinds.includes("interface") ? "interface" : "type";
+}
+
+/**
+ * The members of a type, interface or class: "Member / Returns" when it has methods, else "Property / Type /
+ * Description".
  */
 function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
   if (symbol.members.length === 0) {
     return null;
   }
 
-  const owner = symbol.kinds.includes("class") ? `class ${symbol.name}` : `interface ${symbol.name}`;
+  const kind = declarationKind(symbol);
+  const owner = `${kind} ${symbol.name}`;
 
   if (symbol.members.some((member) => member.kind === "method")) {
     return (
       <StackedTable titled label={`${symbol.name} members`}>
         <caption className="sr-only">
-          Members of the {symbol.name} {symbol.kinds.includes("class") ? "class" : "interface"}
+          Members of the {symbol.name} {kind}
         </caption>
         <thead>
           <tr>
@@ -60,6 +145,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
             <tr key={member.name}>
               <td>
                 <code className={CELL_CODE_CLASS}>{memberLabel(member)}</code>
+                <Condition member={member} />
                 <Inherited member={member} />
               </td>
               <td>
@@ -99,6 +185,7 @@ function MemberTable({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | 
                     {[member.optional ? "optional" : "", member.readonly ? "readonly" : ""].filter(Boolean).join(", ")}
                   </span>
                 ) : null}
+                <Condition member={member} />
                 <Inherited member={member} />
               </td>
               <td>
@@ -204,6 +291,8 @@ export function ApiSymbolSection({
         )}
       </CodeBlock>
       <MemberTable symbol={symbol} />
+      <LibraryNote symbol={symbol} />
+      <UnlistedLibraries symbol={symbol} />
       {comment.params.length === 0 ? null : (
         <StackedTable label={`${symbol.name} parameters`}>
           <caption className="sr-only">Parameters of {symbol.name}</caption>
