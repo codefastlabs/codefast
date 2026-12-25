@@ -3,8 +3,7 @@ name: Deploy Affected Sites
 # Deploys, through deploy-sites.yml, each site whose live deployment is behind main. No Vercel project keeps a Git
 # connection, which would build every pull request commit and every push. Vercel holds the commit each site was last
 # deployed from, and Turbo decides whether the changes since then reach the site: its own code, a workspace package it
-# imports, the lockfile or a global input. A release since then counts too. The sites are listed in .github/sites.json; the hub is not there until it
-# serves codefastlabs.com.
+# imports, the lockfile or a global input. A release since then counts too. The sites are listed in .github/sites.json.
 on:
   push:
     branches:

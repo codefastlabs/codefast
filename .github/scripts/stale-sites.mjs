@@ -5,7 +5,7 @@
  * Vercel holds the commit each site was last deployed from, so a deploy it refused, a cancelled run and a deploy by
  * hand all count for what they did. A site is behind when a change between that commit and this one reaches its build,
  * by the inputs in turbo.jsonc, or when its package was released after that deployment: the site dates a release from
- * its tag, which no input holds.
+ * its tag, which no input holds. The hub shows every package's version, so any package's release counts for it.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -66,7 +66,7 @@ function affectedApps(base) {
   return apps;
 }
 
-/** The newest stable release tag of the site's package made after `created`, a time in milliseconds. */
+/** The newest stable release tag of the site's package, or of any for the hub, made after `created`, in milliseconds. */
 function releaseSince(site, created) {
   const tags = execFileSync(
     "git",
@@ -74,14 +74,14 @@ function releaseSince(site, created) {
       "for-each-ref",
       "--sort=-creatordate",
       "--format=%(creatordate:unix) %(refname:short)",
-      `refs/tags/@codefast/${site}@*`,
+      `refs/tags/@codefast/${site === "hub" ? "*" : site}@*`,
     ],
     { encoding: "utf8" },
   );
 
   for (const line of tags.split("\n").filter(Boolean)) {
     const [seconds, tag] = line.split(" ");
-    const version = tag.slice(`@codefast/${site}@`.length);
+    const version = tag.slice(tag.lastIndexOf("@") + 1);
 
     if (!version.includes("-")) {
       return Number(seconds) * 1000 > created ? tag : undefined;

@@ -1,6 +1,10 @@
 {
   "team": "team_oxE4FRS3BrhWXPt2kz3yftGY",
   "sites": {
+    "hub": {
+      "project": "prj_0xPUp0bFJhe6jaZRwQ1oXZv3sHN8",
+      "url": "https://codefastlabs.com"
+    },
     "ui": {
       "project": "prj_xYA5sVip5IoZIhPwOVzCSsfSPJzh",
       "url": "https://ui.codefastlabs.com"

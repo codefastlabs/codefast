@@ -24,7 +24,10 @@ if (!token) {
   throw new Error("VERCEL_TOKEN must be set");
 }
 
-/** The sites named, or else the site of each stable package just published; a prerelease changes no site. */
+/**
+ * The sites named, or else the site of each stable package just published and then the hub, whose cards show every
+ * package's version; a prerelease changes no site.
+ */
 function sitesToDeploy() {
   if (requested) {
     const sites = requested
@@ -44,10 +47,11 @@ function sitesToDeploy() {
     throw new Error("Neither sites nor published-packages reached this script");
   }
 
-  return JSON.parse(published)
+  const released = JSON.parse(published)
     .filter(({ version }) => !version.includes("-"))
-    .map(({ name }) => name.replace(/^@codefast\//, ""))
-    .filter((site) => Object.hasOwn(known, site));
+    .map(({ name }) => name.replace(/^@codefast\//, ""));
+
+  return released.length > 0 ? [...released.filter((site) => Object.hasOwn(known, site)), "hub"] : [];
 }
 
 /** Runs a command, shows its output as it comes and returns it with the exit code. */

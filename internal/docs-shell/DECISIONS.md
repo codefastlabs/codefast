@@ -878,6 +878,23 @@ into routes the CDN answers before any page.
 needs no edit here. A path outside these stays the hub's own, so a page of the hub may not live under `/docs`, `/ui`,
 `/components` or `/about`.
 
+## The hub deploys with the other sites
+
+**Status:** Accepted
+
+**Context.** [Package sites build from main](#package-sites-build-from-main) kept the hub a preview deployed by hand,
+with its own origin overridden, until it served `codefastlabs.com`. Moving the domain to that preview would publish
+pages that name another origin.
+
+**Decision.** The hub is listed in `.github/sites.json` with the address `codefastlabs.com`, and deploys like any other
+site: when a change on `main` reaches its build, with no origin override. A release that publishes a stable package
+redeploys it after the package sites, because its cards show every package's version while its build depends on only a
+few of the packages. For the same reason `.github/scripts/stale-sites.mjs` calls the hub behind when any package has a
+stable tag newer than its live deployment, so [a refused deploy](#a-refused-deploy-is-left-for-a-later-run) after a
+release is made good.
+
+**Consequences.** The domain moves to a deployment already built for it, and no one deploys the hub by hand.
+
 ## A dev server runs from source
 
 **Status:** Accepted
