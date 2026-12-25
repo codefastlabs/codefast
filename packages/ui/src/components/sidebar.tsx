@@ -38,11 +38,15 @@ interface SidebarContextValue {
 
 const SIDEBAR_PROVIDER_NAME = "SidebarProvider";
 
+// `useSidebar` writes this hook's type out, so that the emitted declaration does not name one from Radix's internals.
 const [SidebarContextProvider, useSidebarContext] = Context.createContext<SidebarContextValue>(SIDEBAR_PROVIDER_NAME);
 
 /**
- * Explicit signature so the emitted declaration names only SidebarContextValue,
- * not react-context's un-exportable return type (TS4023 under isolated declarations).
+ * Reads the state of the sidebar, and the functions that change it, from the `SidebarProvider` above.
+ *
+ * @param consumerName - The name of the calling component, for the error thrown when there is no provider.
+ * @returns Whether the docked sidebar is open (`open`, or `state` as a word), whether the sheet is (`openMobile`), which
+ * of the two is in use (`isMobile`), and what changes them: `setOpen`, `setOpenMobile` and `toggleSidebar`.
  *
  * @since 0.5.0-canary.6
  */
@@ -54,8 +58,20 @@ const useSidebar: (consumerName: string) => SidebarContextValue = useSidebarCont
  * @since 0.3.16-canary.0
  */
 interface SidebarProviderProps extends ComponentProps<"div"> {
+  /**
+   * Whether the docked sidebar starts open, when `open` does not decide it.
+   *
+   * @defaultValue true
+   */
   defaultOpen?: boolean;
+  /**
+   * Called with the new state when the docked sidebar is toggled. The provider then no longer keeps that state, so
+   * pass `open` too.
+   */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Whether the docked sidebar is open, for an app that keeps the state itself.
+   */
   open?: boolean;
   /**
    * The key that toggles the sidebar together with ⌘ or Ctrl, or `false` for no shortcut.
@@ -174,6 +190,12 @@ const SIDEBAR_NAME = "Sidebar";
  * @since 0.3.16-canary.0
  */
 interface SidebarProps extends ComponentProps<"div"> {
+  /**
+   * What collapsing does: `offcanvas` slides the sidebar out of view and `icon` narrows it to its icons. `none` keeps
+   * it open in the page flow, on narrow screens too.
+   *
+   * @defaultValue `"offcanvas"`
+   */
   collapsible?: "icon" | "none" | "offcanvas";
   /**
    * The accessible name of the sheet the sidebar opens as on narrow screens.
@@ -187,6 +209,12 @@ interface SidebarProps extends ComponentProps<"div"> {
    * @defaultValue `"left"`
    */
   side?: "left" | "right";
+  /**
+   * How the docked sidebar is drawn: against the edge as `sidebar`, as a `floating` card, or `inset`, with the page in
+   * a rounded `SidebarInset` beside it.
+   *
+   * @defaultValue `"sidebar"`
+   */
   variant?: "floating" | "inset" | "sidebar";
 }
 
@@ -308,7 +336,20 @@ const SIDEBAR_TRIGGER_NAME = "SidebarTrigger";
 /**
  * @since 0.3.16-canary.0
  */
-type SidebarTriggerProps = ComponentProps<typeof Button>;
+interface SidebarTriggerProps extends ComponentProps<typeof Button> {
+  /**
+   * The size of the button, one of those `Button` has.
+   *
+   * @defaultValue `"icon-sm"`
+   */
+  size?: ComponentProps<typeof Button>["size"];
+  /**
+   * The style of the button, one of those `Button` has.
+   *
+   * @defaultValue `"ghost"`
+   */
+  variant?: ComponentProps<typeof Button>["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -538,6 +579,11 @@ function SidebarGroup({ className, ...props }: SidebarGroupProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface SidebarGroupLabelProps extends ComponentProps<"div"> {
+  /**
+   * Renders the child element in place of the `div`, such as a heading.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 
@@ -566,6 +612,11 @@ function SidebarGroupLabel({ asChild = false, className, ...props }: SidebarGrou
  * @since 0.3.16-canary.0
  */
 interface SidebarGroupActionProps extends ComponentProps<"button"> {
+  /**
+   * Renders the child element in place of the `button`, such as a link.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 
@@ -659,8 +710,21 @@ const SIDEBAR_MENU_BUTTON_NAME = "SidebarMenuButton";
  * @since 0.3.16-canary.0
  */
 interface SidebarMenuButtonProps extends ComponentProps<"button">, SidebarMenuButtonVariants {
+  /**
+   * Renders the child element in place of the `button`, such as a router's link.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * Marks the button as the current page's, in style only: a link still needs its own `aria-current`.
+   *
+   * @defaultValue false
+   */
   isActive?: boolean;
+  /**
+   * The label shown beside the button while the docked sidebar is collapsed, or the props of a `TooltipContent`.
+   */
   tooltip?: ComponentProps<typeof TooltipContent> | string;
 }
 
@@ -722,7 +786,17 @@ function SidebarMenuButton({
  * @since 0.3.16-canary.0
  */
 interface SidebarMenuActionProps extends ComponentProps<"button"> {
+  /**
+   * Renders the child element in place of the `button`, such as a link.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * Hides the action on wide screens until its item is hovered or focused, or the menu it opens is open.
+   *
+   * @defaultValue false
+   */
   showOnHover?: boolean;
 }
 
@@ -782,6 +856,11 @@ function SidebarMenuBadge({ className, ...props }: SidebarMenuBadgeProps): JSX.E
  * @since 0.3.16-canary.0
  */
 interface SidebarMenuSkeletonProps extends ComponentProps<"div"> {
+  /**
+   * Draws a placeholder for the icon before the one for the text.
+   *
+   * @defaultValue false
+   */
   showIcon?: boolean;
 }
 
@@ -871,8 +950,23 @@ function SidebarMenuSubItem({ className, ...props }: SidebarMenuSubItemProps): J
  * @since 0.3.16-canary.0
  */
 interface SidebarMenuSubButtonProps extends ComponentProps<"a"> {
+  /**
+   * Renders the child element in place of the `a`, such as a router's link.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * Marks the link as the current page's, in style only: it still needs its own `aria-current`.
+   *
+   * @defaultValue false
+   */
   isActive?: boolean;
+  /**
+   * How large the text is.
+   *
+   * @defaultValue `"md"`
+   */
   size?: "md" | "sm";
 }
 
