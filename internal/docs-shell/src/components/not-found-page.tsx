@@ -1,12 +1,12 @@
 import { Button } from "@codefast/ui/button";
 import { Kbd } from "@codefast/ui/kbd";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 
 import { setCommandPaletteOpen } from "#command-palette-store";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { PageMain } from "#components/page-main";
 import { useSearchShortcut } from "#components/search-trigger";
+import { SiteLink } from "#components/site-link";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -40,7 +40,7 @@ export function NotFoundPage(): JSX.Element {
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Button asChild className="hit-area">
-            <Link to="/">{isHub ? "Go to the home page" : "Go to the overview"}</Link>
+            <SiteLink to="/">{isHub ? "Go to the home page" : "Go to the overview"}</SiteLink>
           </Button>
           <Button
             aria-keyshortcuts={shortcut.keys}

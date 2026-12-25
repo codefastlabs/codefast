@@ -1,9 +1,9 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
-import { Link } from "@tanstack/react-router";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
+import { SiteLink } from "#components/site-link";
 import { pageLabel } from "#page-kind";
 
 const CARD_CLASS =
@@ -38,22 +38,22 @@ export function Pager({
   return (
     <nav aria-label="Pager" className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6">
       {previous ? (
-        <Link className={CARD_CLASS} rel="prev" to={previous.url}>
+        <SiteLink className={CARD_CLASS} rel="prev" to={previous.url}>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             <ChevronLeftIcon aria-hidden className="size-3 rtl:rotate-180" />
             Previous
           </span>
           <span className="text-sm font-medium">{previous.label}</span>
-        </Link>
+        </SiteLink>
       ) : null}
       {next ? (
-        <Link className={`${CARD_CLASS} col-start-2 items-end text-end`} rel="next" to={next.url}>
+        <SiteLink className={`${CARD_CLASS} col-start-2 items-end text-end`} rel="next" to={next.url}>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
             Next
             <ChevronRightIcon aria-hidden className="size-3 rtl:rotate-180" />
           </span>
           <span className="text-sm font-medium">{next.label}</span>
-        </Link>
+        </SiteLink>
       ) : null}
     </nav>
   );

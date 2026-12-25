@@ -1,11 +1,11 @@
 import { cn } from "@codefast/ui/lib/utils";
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import { slug } from "github-slugger";
 import { ArrowRightIcon } from "lucide-react";
 import type { ComponentType, JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
+import { SiteLink } from "#components/site-link";
 import { usePageLayout } from "#home-context";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
@@ -95,13 +95,13 @@ const CLOSING_CLASS =
 
 function MoreLink({ href, label }: { readonly href: string; readonly label: string }): JSX.Element {
   return (
-    <Link
+    <SiteLink
       className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
       to={href}
     >
       {label}
       <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-    </Link>
+    </SiteLink>
   );
 }
 

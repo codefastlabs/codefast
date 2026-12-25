@@ -1,11 +1,11 @@
 import { Button } from "@codefast/ui/button";
 import { cn } from "@codefast/ui/lib/utils";
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import type { JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { SiteLink } from "#components/site-link";
 import { HeroContext, INSTALL_ID, usePageLayout } from "#home-context";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
@@ -34,7 +34,7 @@ export function Action({ href, label, variant = "outline" }: ActionProps): JSX.E
   if (href.startsWith("/")) {
     return (
       <Button asChild className={className} size="lg" variant={buttonVariant}>
-        <Link to={href}>{label}</Link>
+        <SiteLink to={href}>{label}</SiteLink>
       </Button>
     );
   }

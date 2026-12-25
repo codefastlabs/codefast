@@ -1,6 +1,5 @@
 import { Badge } from "@codefast/ui/badge";
 import { Button } from "@codefast/ui/button";
-import { Link } from "@tanstack/react-router";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
@@ -12,6 +11,7 @@ import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
 import { PackageSwitcher } from "#components/package-switcher";
 import { SearchTrigger } from "#components/search-trigger";
+import { SiteLink } from "#components/site-link";
 import { SiteTabLink } from "#components/site-tab-link";
 import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
@@ -99,7 +99,7 @@ export function SiteHeader(): JSX.Element {
             {/* The version always shows whole; a name with no room left fades out in the gap beside it and scrolls
                 sideways. */}
             <span className="flex min-w-0 items-center gap-2 md:shrink-0">
-              <Link className="min-w-0 text-base font-semibold" to="/">
+              <SiteLink className="min-w-0 text-base font-semibold" to="/">
                 <span
                   className="-me-2 block [scrollbar-width:none] overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-8px),transparent)] pe-2 whitespace-nowrap rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-8px),transparent)] [&::-webkit-scrollbar]:hidden"
                   // The link is the tab stop; a browser makes a scrolling box with none inside it one too.
@@ -108,7 +108,7 @@ export function SiteHeader(): JSX.Element {
                   <span className="font-medium text-muted-foreground">@codefast/</span>
                   {site.name}
                 </span>
-              </Link>
+              </SiteLink>
               {config.version === undefined ? null : <VersionBadge version={config.version} />}
             </span>
             <nav

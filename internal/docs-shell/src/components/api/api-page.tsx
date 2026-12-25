@@ -1,5 +1,4 @@
 import { Badge } from "@codefast/ui/badge";
-import { Link } from "@tanstack/react-router";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX } from "react";
 import { Fragment, use } from "react";
@@ -13,6 +12,7 @@ import { ApiSymbolSection } from "#components/api/api-symbol";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { SourceLink } from "#components/reference-parts";
+import { SiteLink } from "#components/site-link";
 import { githubEditUrl } from "#github";
 import { useSite } from "#site-context";
 
@@ -84,12 +84,12 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
           </Badge>
         ))}
         {hasComponentPage ? (
-          <Link
+          <SiteLink
             className="hit-area text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
             to={componentUrl}
           >
             Examples and usage
-          </Link>
+          </SiteLink>
         ) : null}
         {source === undefined ? null : <SourceLink source={source.path} />}
       </div>

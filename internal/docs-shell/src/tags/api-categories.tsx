@@ -1,5 +1,4 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
@@ -7,6 +6,7 @@ import { apiIndex } from "virtual:docs-api/index";
 import { API_PATH, apiCategoryId } from "#api-loader";
 import { CAPTION_CODE_CLASS } from "#code-styles";
 import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
+import { SiteLink } from "#components/site-link";
 import { listOf } from "#package-facts";
 import { useSite } from "#site-context";
 import type { SectionParts } from "#tags/section";
@@ -110,7 +110,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
 
           return (
             <li className="flex" key={category.title}>
-              <Link
+              <SiteLink
                 className="flex w-full flex-col gap-1 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
                 {...(target.gallery
                   ? { to: `${target.url}/${categoryId(category.title)}` }
@@ -123,7 +123,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
                 <span className="text-sm text-muted-foreground">
                   {picks.has(category.title) ? named.join(", ") : listOf(named)}
                 </span>
-              </Link>
+              </SiteLink>
             </li>
           );
         })}
@@ -147,13 +147,13 @@ function AllComponentsLink(): JSX.Element | null {
   }
 
   return (
-    <Link
+    <SiteLink
       className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
       to={target.url}
     >
       All {componentCount(apiIndex.categories)} components
       <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-    </Link>
+    </SiteLink>
   );
 }
 

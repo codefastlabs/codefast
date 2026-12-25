@@ -336,6 +336,11 @@
       "types": "./dist/components/site-header.d.ts",
       "import": "./dist/components/site-header.js"
     },
+    "./components/site-link": {
+      "source": "./src/components/site-link.tsx",
+      "types": "./dist/components/site-link.d.ts",
+      "import": "./dist/components/site-link.js"
+    },
     "./components/site-tab-link": {
       "source": "./src/components/site-tab-link.tsx",
       "types": "./dist/components/site-tab-link.d.ts",

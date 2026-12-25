@@ -1,11 +1,12 @@
 import type { NavFolder, NavNode } from "@internal/docs-content/manifest";
-import { Link, useLocation } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
 import { API_PATH, apiPageList } from "#api-loader";
 import { COMMAND_GROUPS, commandList, isCommandPath } from "#command-loader";
 import { COMMANDS_PATH } from "#command-paths";
+import { SiteLink } from "#components/site-link";
 import { pageLabel } from "#page-kind";
 import { isPresetPath, presetList } from "#preset-loader";
 import { PRESETS_PATH } from "#preset-paths";
@@ -184,14 +185,9 @@ export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | 
             <ul className="flex flex-col gap-1">
               {group.links.map((link) => (
                 <li key={link.url}>
-                  <Link
-                    activeOptions={{ exact: true }}
-                    className={SIDEBAR_LINK_CLASS}
-                    to={link.url}
-                    onClick={onNavigate}
-                  >
+                  <SiteLink className={SIDEBAR_LINK_CLASS} to={link.url} onClick={onNavigate}>
                     {link.title}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>

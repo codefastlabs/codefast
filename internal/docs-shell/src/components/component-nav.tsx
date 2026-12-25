@@ -1,9 +1,9 @@
 import { cn } from "@codefast/ui/lib/utils";
-import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
 
 import type { GalleryCategory } from "#components/component-gallery";
 import { SIDEBAR_LINK_CLASS } from "#components/docs-nav";
+import { SiteLink } from "#components/site-link";
 
 /**
  * A component page's navigation: the gallery's categories with their counts, the page's own one open into its
@@ -27,15 +27,14 @@ export function ComponentNav({
       <ul className="flex flex-col gap-0.5">
         {categories.map((category) => (
           <li key={category.name}>
-            <Link
-              activeOptions={{ exact: true }}
+            <SiteLink
               aria-current={category === current ? "true" : undefined}
               className={cn(SIDEBAR_LINK_CLASS, "aria-[current=true]:font-medium")}
               to={category.url}
             >
               <span className="flex-1">{category.name}</span>
               <span className="text-xs font-normal text-muted-foreground tabular-nums">{category.count}</span>
-            </Link>
+            </SiteLink>
             {category === current ? (
               <ul
                 aria-label={category.name}
@@ -43,13 +42,9 @@ export function ComponentNav({
               >
                 {category.pages.map((page) => (
                   <li key={page.url}>
-                    <Link
-                      activeOptions={{ exact: true }}
-                      className={cn(SIDEBAR_LINK_CLASS, "min-h-7 py-1")}
-                      to={page.url}
-                    >
+                    <SiteLink className={cn(SIDEBAR_LINK_CLASS, "min-h-7 py-1")} to={page.url}>
                       {page.title}
-                    </Link>
+                    </SiteLink>
                   </li>
                 ))}
               </ul>
