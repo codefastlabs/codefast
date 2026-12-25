@@ -21,7 +21,7 @@ export interface Destination {
    * Whether the visitor's effective consent permits this destination to receive identified
    * events — evaluated per event, so each destination is gated on its own purpose.
    *
-   * @defaultValue requires `analytics`
+   * @defaultValue `(consent) => consent.analytics`
    */
   isPermittedBy?: ((consent: ConsentDecision) => boolean) | undefined;
   name: string;

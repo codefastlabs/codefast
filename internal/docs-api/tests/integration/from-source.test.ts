@@ -73,6 +73,28 @@ describe("extractPackage with fromSource", () => {
   });
 });
 
+describe("docsApi's pages", () => {
+  it("are the reference it serves, and none on a site without one", async () => {
+    const outline = path.join(packageDir, "api.json");
+
+    writeFileSync(
+      outline,
+      JSON.stringify({
+        categories: [
+          { pages: [{ description: "All.", modules: ["index", "box"], slug: "all", title: "All" }], title: "All" },
+        ],
+      }),
+    );
+
+    const pages = await docsApi({ fromSource: true, outline, packageDir, repoRoot: packageDir }).api.pages();
+
+    expect(pages.map(({ slug, symbols }) => [slug, symbols.map(({ name }) => name)])).toEqual([
+      ["all", ["Box", "open"]],
+    ]);
+    await expect(docsApi().api.pages()).resolves.toEqual([]);
+  });
+});
+
 describe("docsApi with fromSource", () => {
   let server: ViteDevServer;
 

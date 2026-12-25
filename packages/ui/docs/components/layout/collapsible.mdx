@@ -26,14 +26,14 @@ element.
 
 ## Features
 
-- `open` and `onOpenChange`, or `defaultOpen`; closed by default.
-- `disabled` on `Collapsible` turns off the trigger.
 - Every part carries `data-state="open"` or `"closed"` for styling. `CollapsibleContent` sets the
   `--radix-collapsible-content-height` and `--radix-collapsible-content-width` variables to animate its size.
 - Closed content is unmounted, which leaves `CollapsibleContent` empty and `hidden`. With `forceMount` it stays rendered
   and visible, so hide it yourself through `data-state`.
 
 ## API
+
+<Props pick="Collapsible: open, defaultOpen, onOpenChange, disabled; CollapsibleContent: forceMount" />
 
 Each part passes the rest of its props to the Radix collapsible primitive under it. Every part's props are on its API
 page, generated from the package's declarations.

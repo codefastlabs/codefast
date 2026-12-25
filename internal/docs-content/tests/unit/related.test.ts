@@ -21,14 +21,23 @@ function related(body: string): { readonly file: VFile; readonly tag: MdxJsxFlow
 }
 
 const LIST =
-  "- [Native select](/components/form/native-select), for phones.\n- [Input](/components/form/input) and [Radio group](/components/form/radio-group), for a few options.";
+  "- [Native select](/components/form/native-select), for the native\n  picker on phones.\n- [Radio group](/components/form/radio-group), `value` picked from a few options.";
 
 describe("relatedPages", () => {
-  it("reads every link of the list, in order, with the component's first demo", () => {
+  it("reads every link of the list, in order, with the component's first demo and its reason as a sentence", () => {
     expect(relatedPages(related(LIST).tag)).toEqual([
-      { demo: "native-select-demo", href: "/components/form/native-select", title: "Native select" },
-      { demo: "input-demo", href: "/components/form/input", title: "Input" },
-      { demo: "radio-group-demo", href: "/components/form/radio-group", title: "Radio group" },
+      {
+        demo: "native-select-demo",
+        href: "/components/form/native-select",
+        reason: "For the native picker on phones.",
+        title: "Native select",
+      },
+      {
+        demo: "radio-group-demo",
+        href: "/components/form/radio-group",
+        reason: "`value` picked from a few options.",
+        title: "Radio group",
+      },
     ]);
   });
 });
@@ -37,7 +46,7 @@ describe("remarkRelated", () => {
   it("swaps the list for the pages it links", () => {
     const { file, tag, tree } = related(LIST);
 
-    remarkRelated({ demoNames: new Set(["native-select-demo", "input-demo", "radio-group-demo"]) })(tree, file);
+    remarkRelated({ demoNames: new Set(["native-select-demo", "radio-group-demo"]) })(tree, file);
 
     expect(tag.children).toEqual([]);
     expect(tag.attributes.map((attribute) => attribute.type === "mdxJsxAttribute" && attribute.name)).toEqual([
@@ -57,5 +66,22 @@ describe("remarkRelated", () => {
     expect(() => {
       remarkRelated({ demoNames: new Set() })(missing.tree, missing.file);
     }).toThrow('<Related> links /components/form/select, which has no "select-demo"');
+  });
+
+  it.each([
+    ["nothing after the link", "- [Select](/components/form/select)"],
+    [
+      "a second link on its line",
+      "- [Select](/components/form/select) and [Input](/components/form/input), for a form.",
+    ],
+    ["a link in bold", "- **[Select](/components/form/select)**, for a long list."],
+    ["a comma with no words", "- [Select](/components/form/select), "],
+    ["a reason that is not after a comma", "- [Select](/components/form/select): for a long list."],
+  ])("fails on a link without its reason: %s", (_case, list) => {
+    const { file, tree } = related(list);
+
+    expect(() => {
+      remarkRelated({ demoNames: new Set(["input-demo", "select-demo"]) })(tree, file);
+    }).toThrow("<Related> gives no reason to open /components/form/select");
   });
 });

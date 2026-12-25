@@ -25,8 +25,27 @@ const [ScrollAreaContextProvider, useScrollAreaContext] =
 /**
  * @since 0.3.16-canary.0
  */
-interface ScrollAreaProps
-  extends ScopedProps<ComponentProps<typeof ScrollAreaPrimitive.Root>>, ScrollAreaContextValue {}
+interface ScrollAreaProps extends ScopedProps<ComponentProps<typeof ScrollAreaPrimitive.Root>>, ScrollAreaContextValue {
+  /**
+   * The reading direction, which puts the vertical scrollbar at the end of the line; without it, the
+   * `DirectionProvider` above decides.
+   */
+  dir?: ComponentProps<typeof ScrollAreaPrimitive.Root>["dir"];
+  /**
+   * How many milliseconds the scrollbars stay after the pointer leaves or the scrolling stops, when `type` is `hover` or
+   * `scroll`.
+   *
+   * @defaultValue 600
+   */
+  scrollHideDelay?: ComponentProps<typeof ScrollAreaPrimitive.Root>["scrollHideDelay"];
+  /**
+   * When the scrollbars show: while the pointer is over the area (`hover`), while it scrolls (`scroll`), as long as
+   * the content overflows (`auto`), or `always`.
+   *
+   * @defaultValue `"hover"`
+   */
+  type?: ComponentProps<typeof ScrollAreaPrimitive.Root>["type"];
+}
 
 /**
  * @since 0.3.16-canary.0

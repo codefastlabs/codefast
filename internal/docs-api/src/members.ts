@@ -233,7 +233,7 @@ export class MemberReader {
         {
           ...shape,
           condition: property.condition,
-          defaultValue,
+          defaultValue: this.#defaultOf(property, defaultValue),
           inheritedFrom,
           optional: property.optional,
           readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
@@ -293,7 +293,7 @@ export class MemberReader {
 
     return {
       condition: property.condition,
-      defaultValue,
+      defaultValue: this.#defaultOf(property, defaultValue),
       kind: "property",
       library,
       name: property.name,
@@ -304,6 +304,19 @@ export class MemberReader {
       summary,
       type,
     };
+  }
+
+  /** A default as the reference writes every value: some comments quote a string with `'`, and some, as Radix's, do not. */
+  #defaultOf({ symbols }: Property, comment: string | undefined): string | undefined {
+    const written = comment?.replace(/^'([^'"]*)'$/, '"$1"');
+    const quoted = `"${written ?? ""}"`;
+    const isString =
+      written !== undefined &&
+      symbols
+        .flatMap((symbol) => definedPartsOf(this.#checker.getTypeOfSymbol(symbol)))
+        .some((part) => (part.flags & TypeFlags.StringLiteral) !== 0 && this.#checker.typeToString(part) === quoted);
+
+    return isString ? quoted : written;
   }
 
   #typeOf({ symbols }: Property): string {

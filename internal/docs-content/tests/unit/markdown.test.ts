@@ -1,9 +1,73 @@
 import path from "node:path";
 
+import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
+
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
+
+const ACCORDION: ApiPage = {
+  category: "Layout",
+  description: "Sections.",
+  slug: "accordion",
+  symbols: [
+    { ...symbol("Accordion"), kinds: ["function"] },
+    { ...symbol("AccordionItem"), kinds: ["function"] },
+    symbol("AccordionProps", [
+      member("type", '"multiple" | "single"', { optional: false }),
+      member("collapsible", "boolean", {
+        condition: { member: "type", values: ['"single"'] },
+        defaultValue: "false",
+        summary: [
+          {
+            content: [
+              { kind: "text", text: "Whether the " },
+              { kind: "strong", text: "open" },
+              { kind: "text", text: " one may " },
+              { kind: "emphasis", text: "close" },
+              { kind: "text", text: "; see " },
+              { kind: "link", target: "AccordionItem", text: "AccordionItem" },
+              { kind: "text", text: " and " },
+              { kind: "link", target: "https://radix-ui.com", text: "Radix" },
+              { kind: "text", text: " on " },
+              { kind: "code", text: "type" },
+              { kind: "text", text: "." },
+            ],
+            kind: "paragraph",
+          },
+        ],
+      }),
+    ]),
+    symbol("AccordionItemProps", [member("value", "string", { optional: false })]),
+  ],
+  title: "Accordion",
+};
+
+function member(name: string, type: string, overrides: Partial<ApiMember> = {}): ApiMember {
+  return {
+    kind: "property",
+    name,
+    optional: true,
+    readonly: false,
+    signature: "",
+    summary: [{ content: [{ kind: "text", text: `About ${name}.` }], kind: "paragraph" }],
+    type,
+    ...overrides,
+  };
+}
+
+function symbol(name: string, members: ReadonlyArray<ApiMember> = []): ApiSymbol {
+  return {
+    comment: { examples: [], params: [], see: [], summary: [], throws: [] },
+    declaredIn: "dist/accordion.d.ts",
+    importPath: "@codefast/ui/accordion",
+    kinds: ["type"],
+    members,
+    name,
+    signature: "",
+  };
+}
 
 let fixture: DocsFixture | undefined;
 
@@ -12,11 +76,15 @@ afterEach(() => {
   fixture = undefined;
 });
 
-function markdownOf(body: string, options: Pick<PageToMarkdownOptions, "installPackages" | "reference"> = {}): string {
+function markdownOf(
+  body: string,
+  options: Pick<PageToMarkdownOptions, "apiPages" | "installPackages" | "reference"> = {},
+  url = "/",
+): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
 
   return pageToMarkdown(
-    { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+    { file: path.join(fixture.docsDir, "index.mdx"), url },
     { demosDir: path.join(fixture.docsDir, "demos"), ...options },
   );
 }
@@ -96,6 +164,38 @@ describe("pageToMarkdown", () => {
     );
     expect(markdownOf("<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>")).toContain(
       "- [Input](/components/form/input), for text.",
+    );
+  });
+
+  it("writes the props a component page picks as one table per part, from its API page", () => {
+    const url = "/components/layout/accordion";
+    const markdown = markdownOf(
+      '<Props pick="Accordion: type, collapsible; AccordionItem: value" />',
+      { apiPages: [ACCORDION] },
+      url,
+    ).replaceAll(/ {2,}/g, " ");
+
+    expect(markdown).toContain("`Accordion`\n\n| Prop | Type | Default | Description |");
+    expect(markdown).toContain('| `type` (required) | `"multiple" \\| "single"` | — | About type. |');
+    expect(markdown).toContain(
+      '| `collapsible` (when type is "single") | `boolean` | `false` | Whether the **open** one may *close*; see `AccordionItem` and [Radix](https://radix-ui.com) on `type`. |',
+    );
+    expect(markdown).toContain("`AccordionItem`\n\n| Prop | Type | Default | Description |");
+    fixture?.remove();
+    expect(markdownOf('<Props pick="AccordionItem: value" />', { apiPages: [ACCORDION] }, url)).not.toContain(
+      "Default",
+    );
+  });
+
+  it("fails on props the page's reference lacks, and on a page with no reference", () => {
+    const url = "/components/layout/accordion";
+
+    expect(() => markdownOf('<Props pick="Accordion: style" />', { apiPages: [ACCORDION] }, url)).toThrow(
+      'lists no prop "style"',
+    );
+    fixture?.remove();
+    expect(() => markdownOf('<Props pick="Accordion: type" />', {}, url)).toThrow(
+      '<Props> on /components/layout/accordion needs an API page "accordion"',
     );
   });
 

@@ -27,6 +27,16 @@ const regionName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "
 const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site: one leading `/`, never `//`");
 
 /**
+ * The props a page picks of each part, such as `Accordion: type, collapsible; AccordionItem: value`.
+ */
+const propsPick: z.ZodString = z
+  .string()
+  .regex(
+    /^\w+:\s*\w+(?:,\s*\w+)*(?:;\s*\w+:\s*\w+(?:,\s*\w+)*)*$/,
+    "parts with their props, such as `Accordion: type, value; AccordionItem: disabled`",
+  );
+
+/**
  * The props each tag accepts as a page writes them.
  *
  * @remarks
@@ -53,8 +63,10 @@ const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site
  *
  * An `Anatomy` holds the nested list of a component's parts; `write` says which of them a reader writes and `renders`
  * what the component draws on its own. A `PageLink` is a link on a line of its own, such as the one to a component's API
- * page. A `Related` holds a list of links to component pages, drawn as cards; the note beside a link shows only in the
- * page's Markdown twin.
+ * page. A `Props` draws the props a component page `pick`s, part by part, each with its type, default and description
+ * from the package's API reference; a prop every HTML element takes is not in the reference, so it cannot be picked. A
+ * `Related` holds a list of links to component pages, drawn as cards, each with the reason to read it that the list
+ * gives after the link.
  *
  * @since 0.0.1
  */
@@ -107,6 +119,7 @@ export interface TagPropsMap {
     sample?: string | undefined;
     title: string;
   };
+  Props: { pick: string };
   Reference: { description: string };
   Related: Record<string, never>;
   ReleaseList: Record<string, never>;
@@ -300,6 +313,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
       title: z.string().min(1),
     }),
   },
+  Props: { children: "none", props: z.strictObject({ pick: propsPick }) },
   Reference: { children: "none", props: z.strictObject({ description: z.string().min(1) }) },
   Related: { children: "markdown", props: z.strictObject({}) },
   ReleaseList: { children: "none", props: z.strictObject({}) },
@@ -356,13 +370,15 @@ export interface ExampleFile {
 }
 
 /**
- * One component a `Related` tag links: its page, and its first demo, which draws its card's thumbnail.
+ * One component a `Related` tag links: its page, its first demo, which draws its card's thumbnail, and `reason`, why a
+ * reader would open it, as a sentence with its code in backticks.
  *
  * @since 0.0.1
  */
 export interface RelatedPage {
   readonly demo: string;
   readonly href: string;
+  readonly reason: string;
   readonly title: string;
 }
 

@@ -4,7 +4,7 @@ import { Separator } from "@codefast/ui/separator";
 import type { TocEntry } from "@internal/docs-content/manifest";
 import { ArrowUpIcon, ChevronDownIcon, PencilIcon } from "lucide-react";
 import type { JSX } from "react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { OnGithub } from "#components/on-github";
@@ -231,7 +231,9 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
   const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
   const [open, setOpen] = useState(false);
-  const close = (): void => {
+  const followedLink = useRef(false);
+  const follow = (): void => {
+    followedLink.current = true;
     setOpen(false);
   };
 
@@ -243,15 +245,27 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
           <ChevronDownIcon aria-hidden />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1rem))] gap-0 p-2" collisionPadding={8}>
+      <PopoverContent
+        align="end"
+        className="w-[min(20rem,calc(100vw-1rem))] gap-0 p-2"
+        collisionPadding={8}
+        onCloseAutoFocus={(event) => {
+          // Focus back on the button would scroll the page to it, away from the heading the link just led to.
+          if (followedLink.current) {
+            event.preventDefault();
+          }
+
+          followedLink.current = false;
+        }}
+      >
         <nav aria-label="On this page">
           {toc.length > 0 ? (
             <>
-              <TocList current={current} toc={toc} variant="popover" onNavigate={close} />
+              <TocList current={current} toc={toc} variant="popover" onNavigate={follow} />
               <Separator className="my-2" />
             </>
           ) : null}
-          <AsideLinks editUrl={editUrl} variant="popover" onNavigate={close} />
+          <AsideLinks editUrl={editUrl} variant="popover" onNavigate={follow} />
         </nav>
         {config.githubFiles.length > 0 ? (
           <div className="md:hidden">

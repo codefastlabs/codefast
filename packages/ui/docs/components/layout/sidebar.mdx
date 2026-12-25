@@ -48,16 +48,9 @@ Each part is its own export and its own `data-slot`.
 
 ## Features
 
-- `collapsible` sets what collapsing does: `offcanvas`, the default, slides the sidebar out of view; `icon` narrows it
-  to its icons; `none` keeps it open and renders it in the page flow, as the demo does.
-- `variant` draws it as a `sidebar` with a border, a `floating` card, or an `inset` one with the page in a rounded panel
-  beside it. `side` puts it on the `left` or the `right`.
-- `left` and `right` follow the reading direction, docked or as a sheet: under `dir="rtl"`, a `left` sidebar sits on the
-  right edge.
 - Below the `sidebar` breakpoint, 48rem by default, it opens as a sheet instead, closed until a `SidebarTrigger` opens
   it. An app moves the breakpoint by setting `--breakpoint-sidebar` in its theme.
-- Control or Command with B toggles it. `shortcutKey` picks another letter, and `false` turns the shortcut off. It is
-  left alone in text fields and while an input method is composing.
+- The keyboard shortcut is left alone in text fields and while an input method is composing.
 - Each toggle of the docked sidebar writes the open state to a `sidebar_state` cookie for a week. The provider does not
   read it back: pass it to `defaultOpen` from the server to keep the state across reloads.
 - `SidebarInset` renders the page's `main`. In a layout that already has one, `asChild` puts it on a `div`, as the demo
@@ -65,8 +58,7 @@ Each part is its own export and its own `data-slot`.
 - `className` styles the docked sidebar only; the other props reach the sheet too.
 - The width is 16rem, 3.0625rem collapsed to icons and 18rem as a sheet. In the provider's `style`, `--sidebar-width`
   sets the first and `--sidebar-width-icon` the second; `--sidebar-width` in the `style` of `Sidebar` sets the sheet's.
-- `SidebarMenuButton` shows its `tooltip` only while the sidebar is collapsed and not a sheet. It has `default`, `sm`
-  and `lg` sizes and an `outline` variant, and `asChild` turns it into a link.
+- `asChild` turns a `SidebarMenuButton` into a link.
 - On a wide screen the docked sidebar is fixed to the viewport at full height. To keep it inside a box, as the example
   below does, give the box a transform, which makes it the panel's containing block, and pass `className="h-full"`.
 
@@ -80,6 +72,8 @@ it. Collapsed, each button shows its label as a tooltip. On a narrow screen it o
 <ComponentPreview name="sidebar-collapsible-icon" />
 
 ## API
+
+<Props pick="SidebarProvider: defaultOpen, open, onOpenChange, shortcutKey; Sidebar: side, variant, collapsible, mobileTitle; SidebarMenuButton: isActive, tooltip, size, variant" />
 
 Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
 the package's declarations.
@@ -99,8 +93,10 @@ the package's declarations.
 
 <Related>
 
-- [Sheet](/components/overlay/sheet), which the sidebar becomes on phones.
+- [Sheet](/components/overlay/sheet), the panel the sidebar becomes on phones.
 - [Resizable](/components/layout/resizable), for panels the user sizes by dragging.
 - [Navigation menu](/components/navigation/navigation-menu), for a site's top navigation.
 
 </Related>
+
+<PageLink href="/guides/how-to/lay-out-an-app-with-a-sidebar" label="Guide: Lay out an app with a sidebar" />

@@ -8,7 +8,28 @@ import { behaviorSlot } from "#lib/slot";
 /**
  * @since 0.3.16-canary.0
  */
-type CollapsibleProps = ComponentProps<typeof CollapsiblePrimitive.Root>;
+interface CollapsibleProps extends ComponentProps<typeof CollapsiblePrimitive.Root> {
+  /**
+   * Whether the content starts shown, when `open` does not decide it.
+   *
+   * @defaultValue false
+   */
+  defaultOpen?: ComponentProps<typeof CollapsiblePrimitive.Root>["defaultOpen"];
+  /**
+   * Turns off the trigger; `open` still shows and hides the content.
+   *
+   * @defaultValue false
+   */
+  disabled?: ComponentProps<typeof CollapsiblePrimitive.Root>["disabled"];
+  /**
+   * Called with the new state when the trigger shows or hides the content.
+   */
+  onOpenChange?: ComponentProps<typeof CollapsiblePrimitive.Root>["onOpenChange"];
+  /**
+   * Whether the content is shown, for an app that keeps the state itself.
+   */
+  open?: ComponentProps<typeof CollapsiblePrimitive.Root>["open"];
+}
 
 /**
  * @since 0.3.16-canary.0

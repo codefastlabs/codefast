@@ -57,7 +57,12 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
   );
 }
 
-function ApiInlines({ inlines }: { readonly inlines: ReadonlyArray<ApiInline> }): JSX.Element {
+/**
+ * A run of comment prose, inside the element that holds it.
+ *
+ * @since 0.0.1
+ */
+export function ApiInlines({ inlines }: { readonly inlines: ReadonlyArray<ApiInline> }): JSX.Element {
   return (
     <>
       {inlines.map((inline, index) => (

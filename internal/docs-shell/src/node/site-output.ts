@@ -19,6 +19,8 @@ import { resolveSiteOrigin } from "#site-origin";
  * @since 0.0.1
  */
 export interface SiteOutputOptions {
+  /** The pages of the package's API reference, for the `.md` twin of a page that shows `<Props>`. */
+  readonly apiPages?: PageToMarkdownOptions["apiPages"];
   /** The site's authored docs folder. */
   readonly docsDir: string;
   /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
@@ -75,6 +77,7 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
     writeFileSync(
       file,
       pageToMarkdown(page, {
+        apiPages: options.apiPages,
         demosDir,
         examplesDir,
         facts: options.facts,
@@ -136,6 +139,8 @@ async function writeSearchIndex(outputDir: string): Promise<number> {
  * @since 0.0.1
  */
 export interface DocsSiteOutputOptions {
+  /** Reads the package's API reference, for the `.md` twin of a page that shows `<Props>`. */
+  readonly apiPages?: (() => Promise<NonNullable<PageToMarkdownOptions["apiPages"]>>) | undefined;
   readonly docsDir: string;
   /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
   readonly facts?: Readonly<Record<string, string>> | undefined;
@@ -181,6 +186,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
         const outputDir = path.resolve(client.config.root, client.config.build.outDir);
         const siteUrl = resolveSiteOrigin(options.site, builder.config.env);
         const report = await writeSiteOutput({
+          apiPages: await options.apiPages?.(),
           docsDir: options.docsDir,
           facts: options.facts,
           installPackages: options.installPackages,

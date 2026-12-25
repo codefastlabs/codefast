@@ -1,8 +1,10 @@
 import type { InjectedTagProps } from "@internal/docs-content/vocabulary";
 import { Link } from "@tanstack/react-router";
 import type { JSX } from "react";
+import { useId } from "react";
 
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
+import { withInlineCode } from "#tags/feature";
 
 /**
  * Props for {@link Related}.
@@ -12,20 +14,31 @@ import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 export type RelatedProps = InjectedTagProps["Related"];
 
 /**
- * The components a page points on to, each a card with its first demo as the thumbnail, as many 200px-wide columns as
- * fit.
+ * The components a page points on to, each a card with its first demo as the thumbnail and the reason to open it, which
+ * describes the card's link; as many 200px-wide columns as fit.
  *
  * @since 0.0.1
  */
 export function Related({ pages }: RelatedProps): JSX.Element {
+  const id = useId();
+
   return (
     <ul className="not-prose grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
-      {pages.map((page) => (
+      {pages.map((page, index) => (
         <li className={DEMO_CARD_CLASS} key={page.href}>
           <DemoThumbnail className="h-24 p-3" demo={page.demo} />
-          <Link className="px-3.5 py-2.5 text-sm font-medium outline-none after:absolute after:inset-0" to={page.href}>
-            {page.title}
-          </Link>
+          <div className="flex flex-col gap-1 p-3 text-sm">
+            <Link
+              aria-describedby={`${id}-${index}`}
+              className="font-medium outline-none after:absolute after:inset-0"
+              to={page.href}
+            >
+              {page.title}
+            </Link>
+            <p className="text-pretty text-muted-foreground" id={`${id}-${index}`}>
+              {withInlineCode(page.reason)}
+            </p>
+          </div>
         </li>
       ))}
     </ul>

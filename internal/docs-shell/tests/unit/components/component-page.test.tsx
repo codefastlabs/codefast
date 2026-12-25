@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { apiPageModule } from "#api-loader";
 import { ComponentPage } from "#components/component-page";
+import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
 
@@ -47,7 +48,21 @@ const { PAGES, summary } = vi.hoisted(() => {
 vi.mock("virtual:docs-content/pages", () => ({
   demos: {},
   manifest: { pages: PAGES, tree: [] },
-  pages: { button: () => Promise.resolve({ default: () => <p>The body</p>, toc: [] }) },
+  pages: {
+    button: async () => {
+      const { Props } = await import("#tags/props");
+
+      return {
+        default: () => (
+          <>
+            <p>The body</p>
+            <Props pick="Button: size" />
+          </>
+        ),
+        toc: [],
+      };
+    },
+  },
 }));
 
 vi.mock("virtual:docs-api/index", () => ({
@@ -65,9 +80,21 @@ vi.mock("virtual:docs-api/index", () => ({
         default: {
           category: "Form",
           symbols: [
-            { kinds: ["function"], name: "Button" },
-            { kinds: ["interface"], name: "ButtonProps" },
+            { kinds: ["function"], members: [], name: "Button" },
+            {
+              kinds: ["interface"],
+              members: [
+                {
+                  name: "size",
+                  optional: true,
+                  summary: [{ content: [{ kind: "text", text: "How tall it is." }], kind: "paragraph" }],
+                  type: '"default" | "sm"',
+                },
+              ],
+              name: "ButtonProps",
+            },
           ],
+          title: "Button",
         },
       }),
   },
@@ -100,6 +127,12 @@ afterEach(() => {
 });
 
 describe("ComponentPage", () => {
+  it("leads to the install command on the home page from its header", async () => {
+    await renderButton();
+
+    expect(screen.getByRole("link", { name: "Install and set up" }).getAttribute("href")).toBe(`/#${INSTALL_ID}`);
+  });
+
   it("lists the components of its category beside the page, outside the main landmark", async () => {
     await renderButton();
 
@@ -115,6 +148,15 @@ describe("ComponentPage", () => {
     expect(within(navigation).getByRole("link", { current: "page" }).textContent).toBe("Button");
   });
 
+  it("gives the page's props table the API page it loaded", async () => {
+    await renderButton();
+
+    const table = screen.getByRole("table", { name: "The props of Button most pages set, by part" });
+
+    expect(within(table).getByText('"default" | "sm"')).toBeDefined();
+    expect(within(table).getByText("How tall it is.")).toBeDefined();
+  });
+
   it("names the page, its parts and its import path, then the pages around it", async () => {
     await renderButton();
 
@@ -125,6 +167,7 @@ describe("ComponentPage", () => {
     expect(main.getByText("@codefast/ui/button")).toBeDefined();
     expect(main.getByText("The body")).toBeDefined();
     expect(main.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      `/#${INSTALL_ID}`,
       "/components/form/select",
       "/components/overlay/dialog",
     ]);
