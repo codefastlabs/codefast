@@ -35,7 +35,7 @@ Each part is its own export and its own `data-slot`.
 
 - Panels open on hover after a short delay, and on click. Moving from one trigger to the next swaps the panel at once.
 - With the viewport, the default, every panel renders in one shared box under the menu, which resizes to fit each panel
-  and slides the content in from the side the pointer moves towards.
+  and slides the content in from the side the pointer moves toward.
 - `viewport={false}` drops the shared box: each panel opens under its own trigger, in its own popover.
 - `navigationMenuTriggerVariants` from `@codefast/ui/variants/navigation-menu` styles a plain link like a trigger, as
   the Blog entry in the demo does.
@@ -67,7 +67,7 @@ Each part passes the rest of its props to the Radix Navigation Menu part under i
 | `Home` `End`    | Moves to the first or last trigger or link, in the menu or in a panel.    |
 | `Esc`           | Closes the open panel and returns focus to its trigger.                   |
 
-- `NavigationMenu` is a `nav` labelled "Main"; pass an `aria-label` when the page has another navigation landmark.
+- `NavigationMenu` is a `nav` labeled "Main"; pass an `aria-label` when the page has another navigation landmark.
 - Each trigger reports whether its panel is open with `aria-expanded`, and points at it with `aria-controls` while it is
   open.
 - `active` on a `NavigationMenuLink` marks the current page with `aria-current="page"`.
