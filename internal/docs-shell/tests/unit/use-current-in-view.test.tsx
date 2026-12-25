@@ -156,6 +156,15 @@ describe("useCurrentInView", () => {
     expect(box.scrollTop).toBeLessThanOrEqual(0);
   });
 
+  it("leaves the box where it is on a page the navigation does not list", async () => {
+    const { box, router } = await renderAt("/page-20");
+    const { scrollTop } = box;
+
+    await act(() => router.navigate({ to: "/unlisted" }));
+
+    expect(box.scrollTop).toBe(scrollTop);
+  });
+
   it("shows the entry again after going back to a page where the reader had scrolled it away", async () => {
     const { box, router } = await renderAt("/page-20");
 
