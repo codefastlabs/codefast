@@ -53,7 +53,7 @@ the build until the outline places it.
 ## Large interfaces show a collapsed signature
 
 **Status:** Accepted; which members the table lists is superseded by
-[The member table lists what the package declares](#the-member-table-lists-what-the-package-declares)
+[The member table lists a wrapped library's props, never an element's](#the-member-table-lists-a-wrapped-librarys-props-never-an-elements)
 
 **Context.** An interface with many members repeats its member table in its signature block, which then pushes the table
 below the fold.
@@ -65,7 +65,8 @@ table lists every member, own members first, then inherited ones with the interf
 
 ## The member table lists what the package declares
 
-**Status:** Accepted
+**Status:** Superseded by
+[The member table lists a wrapped library's props, never an element's](#the-member-table-lists-a-wrapped-librarys-props-never-an-elements)
 
 **Context.** A component's props interface extends React's, so listing every inherited member put hundreds of DOM
 attributes and event handlers in its table, above nothing the package wrote about them.
@@ -78,8 +79,8 @@ stands for the rest. An interface whose members all come from a dependency has a
 
 ## The reference reads object types and comment Markdown, and leaves out internals
 
-**Status:** Accepted; extends
-[The member table lists what the package declares](#the-member-table-lists-what-the-package-declares) to type aliases
+**Status:** Accepted; which aliases list members is superseded by
+[The member table lists a wrapped library's props, never an element's](#the-member-table-lists-a-wrapped-librarys-props-never-an-elements)
 
 **Context.** `@codefast/theme` declares its props as aliases of an object type, so its pages showed no property and no
 default. TSDoc knows no list, no `**strong**` and no bare URL, so comments that use them printed their marks. Constants
@@ -119,3 +120,30 @@ to source. An edit under `src/` drops the reference, so the next page load reads
 **Consequences.** Nothing is written and no `dist/` is read, so a stale one cannot show. The reference is what a build
 of the same source gives, except that a symbol re-exported from another workspace package names its source module. An
 open page keeps the reference it loaded until the next load.
+
+## The member table lists a wrapped library's props, never an element's
+
+**Status:** Accepted
+
+**Context.** Most `@codefast/ui` parts wrap a library, and their props are `ComponentProps<typeof X>`. Listing only what
+the package declares left such a page without the props a reader came for, such as the accordion's `type`. Listing every
+member would bring back the HTML attributes of the element under it. The file a member is declared in tells the two
+apart.
+
+**Decision.** The table lists the package's own members, then those a dependency declares, and names the dependency. It
+never lists what React's types or TypeScript's own libraries declare, which is every HTML attribute and DOM event
+handler. Nor does it list an element's children, class, style, id, ARIA attributes or handlers when a library declares
+them again with React's type, a component's own `className` or `style`, or Radix's `__scope…` props.
+
+- An alias of any type with members is read as an interface is. A member that one side of a union takes names the
+  property and the values that select that side.
+- A type has no table when one would mislead: a union whose sides no property tells apart, a type that waits for a type
+  parameter, or a branded primitive.
+- A library's type is printed resolved, and so is a variant's, which shows its values. The package's other types are
+  shown as written.
+- `@defaultValue` is read, and `@default`, which libraries write as often.
+- A library that declares more than `LIBRARY_MEMBER_LIMIT` members of a type is named with their number and its
+  homepage, and its members are not listed.
+
+**Consequences.** A library's update can change a table with no change in the package. Its descriptions are the
+library's, and a prop it leaves undescribed shows none.

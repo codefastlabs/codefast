@@ -55,6 +55,13 @@ describe("parseComment", () => {
     expect(comment.since).toBe("0.3.0");
   });
 
+  it.each(["@defaultValue", "@default"])("reads %s apart from the summary", (tag) => {
+    const comment = parseComment(`/**\n * Whether it is open.\n *\n * ${tag} \`false\`\n */`);
+
+    expect(comment.defaultValue).toBe("false");
+    expect(plainText(comment.summary)).toBe("Whether it is open.");
+  });
+
   it("reads the Markdown TSDoc leaves as text: strong, emphasis and bare URLs", () => {
     const { summary } = parseComment(
       "/** The **API Secret** is *never* sent; see https://example.com/a_b. 2 * 3 * 4. */",

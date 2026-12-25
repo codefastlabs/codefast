@@ -34,6 +34,8 @@ export type ApiBlock =
  * @since 0.0.0
  */
 export interface ApiComment {
+  /** The text of `@defaultValue`, or of the `@default` other libraries write. */
+  readonly defaultValue?: string | undefined;
   readonly deprecated?: ReadonlyArray<ApiBlock> | undefined;
   readonly examples: ReadonlyArray<ReadonlyArray<ApiBlock>>;
   readonly params: ReadonlyArray<{ readonly content: ReadonlyArray<ApiBlock>; readonly name: string }>;
@@ -53,15 +55,32 @@ export interface ApiComment {
 export type ApiKind = "class" | "const" | "enum" | "function" | "interface" | "namespace" | "type";
 
 /**
- * A property, method or call signature of an interface, a class or an object type.
+ * What a member of a union needs: the property that tells its sides apart, and the values that take the member.
+ *
+ * @since 0.0.0
+ */
+export interface ApiCondition {
+  readonly member: string;
+  /** The values as literals, such as `"single"` with its quotes. */
+  readonly values: ReadonlyArray<string>;
+}
+
+/**
+ * A property, method or call signature of an interface, a class, an object type, or an intersection or union of them.
  *
  * @since 0.0.0
  */
 export interface ApiMember {
-  /** The interface or class the member is declared on, when that is not the symbol shown. */
+  /** What the member needs, when only some sides of a union take it. */
+  readonly condition?: ApiCondition | undefined;
+  /** The value it has when it is left out, as its comment writes it. */
+  readonly defaultValue?: string | undefined;
+  /** The package's interface or class the member is declared on, when that is not the symbol shown. */
   readonly inheritedFrom?: string | undefined;
   /** A method is called; a property, including an accessor, is read. */
   readonly kind: "method" | "property";
+  /** The library that declares the member, when the package does not; such members come after the package's own. */
+  readonly library?: string | undefined;
   /** The member's name as declared, such as `[Symbol.asyncDispose]`. */
   readonly name: string;
   readonly optional: boolean;
@@ -73,8 +92,23 @@ export interface ApiMember {
   /** The member's declaration as emitted, without its comment. */
   readonly signature: string;
   readonly summary: ReadonlyArray<ApiBlock>;
-  /** A method's return type or a property's type, as written; `""` when the declaration leaves it out. */
+  /**
+   * A method's return type or a property's type, `""` when the declaration leaves it out. It is as written, unless a
+   * library or a mapped type declares it: then it is resolved, so a variant shows its values.
+   */
   readonly type: string;
+}
+
+/**
+ * A library that declares too many of a type's members to list them here.
+ *
+ * @since 0.0.0
+ */
+export interface ApiLibrary {
+  /** Where its own documentation is, from its manifest. */
+  readonly homepage?: string | undefined;
+  readonly memberCount: number;
+  readonly name: string;
 }
 
 /**
@@ -101,6 +135,8 @@ export interface ApiSymbol {
   /** What a consumer imports it from: the package, or the first of its subpaths that exports it. */
   readonly importPath: string;
   readonly kinds: ReadonlyArray<ApiKind>;
+  /** The libraries whose members are left out of `members`, for being many. */
+  readonly libraries?: ReadonlyArray<ApiLibrary> | undefined;
   readonly members: ReadonlyArray<ApiMember>;
   readonly name: string;
   /** The declarations as emitted, without comments; an interface past the member threshold is collapsed. */

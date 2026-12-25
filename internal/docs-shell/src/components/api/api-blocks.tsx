@@ -32,7 +32,14 @@ export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JS
 
   if (/^https?:\/\//.test(inline.target)) {
     return (
-      <a className="font-medium text-primary underline underline-offset-4" href={inline.target}>
+      <a
+        // A bare URL is one long word, which a phone's column cannot hold.
+        className={cn(
+          "font-medium text-primary underline underline-offset-4",
+          inline.text === inline.target && "wrap-anywhere",
+        )}
+        href={inline.target}
+      >
         {inline.text}
         <ExternalLinkLabel />
       </a>

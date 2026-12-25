@@ -5,23 +5,17 @@ import path from "node:path";
 
 import { SyntaxKind } from "typescript/ast";
 import type { Node, SourceFile } from "typescript/ast";
-import {
-  isGetAccessorDeclaration,
-  isMethodDeclaration,
-  isMethodSignatureDeclaration,
-  isPropertyDeclaration,
-  isPropertySignatureDeclaration,
-  isTypeAliasDeclaration,
-  isTypeLiteralNode,
-} from "typescript/ast/is";
+import { isTypeAliasDeclaration, isTypeLiteralNode } from "typescript/ast/is";
 import { createFileSystemLayer } from "typescript/fs";
 import { API, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags } from "typescript/sync";
 import type { Checker, Project, Symbol as TypeSymbol } from "typescript/sync";
 
-import { EMPTY_COMMENT, isInternalComment, lastDocComment, parseComment } from "#comment";
+import { EMPTY_COMMENT, isInternalComment, leadingDocComment, parseComment, stripComments } from "#comment";
 import { emitDeclarations } from "#declarations";
 import type { FileOverlay } from "#declarations";
-import type { ApiKind, ApiMember, ApiSymbol } from "#model";
+import { MemberReader } from "#members";
+import type { TypeMembers } from "#members";
+import type { ApiKind, ApiSymbol } from "#model";
 import { loadDeclarationMap } from "#source-map";
 import type { LineMapper } from "#source-map";
 
@@ -109,7 +103,8 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
           compilerOptions: {
             // The overlaid manifest has no `source`, so only the workspace packages this one imports resolve to source.
             customConditions: fromSource ? ["source"] : [],
-            lib: ["lib.esnext.d.ts", "lib.esnext.decorators.d.ts", "lib.esnext.disposable.d.ts"],
+            // A component library's props name DOM types, which the checker reads as `any` without the DOM library.
+            lib: ["lib.esnext.d.ts", "lib.esnext.decorators.d.ts", "lib.esnext.disposable.d.ts", "lib.dom.d.ts"],
             module: ModuleKind.NodeNext,
             moduleResolution: ModuleResolutionKind.NodeNext,
             noEmit: true,
@@ -173,6 +168,11 @@ const DECLARATION_KINDS: ReadonlyMap<SyntaxKind, ApiKind> = new Map([
   [SyntaxKind.VariableDeclaration, "const"],
 ]);
 
+/** The kinds of declaration whose type can have members. */
+const TYPE_KINDS: ReadonlySet<ApiKind> = new Set(["class", "interface", "type"]);
+
+const NO_MEMBERS: TypeMembers = { declared: [], fromLibraries: [], libraries: [] };
+
 interface Declaration {
   readonly kind: ApiKind;
   /** The statement that carries the comment and the `export` keyword. */
@@ -183,6 +183,7 @@ class SymbolReader {
   readonly #checker: Checker;
   readonly #declarationRoot: string;
   readonly #lineMaps = new Map<string, LineMapper | undefined>();
+  readonly #members: MemberReader;
   readonly #overlay: FileOverlay;
   readonly #packageDir: string;
   readonly #project: Project;
@@ -191,6 +192,7 @@ class SymbolReader {
   constructor(project: Project, packageDir: string, repoRoot: string, overlay: FileOverlay) {
     this.#checker = project.checker;
     this.#declarationRoot = path.join(packageDir, "dist");
+    this.#members = new MemberReader(project, this.#declarationRoot);
     this.#overlay = overlay;
     this.#packageDir = packageDir;
     this.#project = project;
@@ -235,77 +237,24 @@ class SymbolReader {
       declarations
         .map((declaration) => parseComment(leadingDocComment(declaration.statement)))
         .find((parsed) => parsed.summary.length > 0 || parsed.since !== undefined) ?? EMPTY_COMMENT;
-    const members = declarations.some(hasMembers) ? this.#members(name, symbol) : [];
+    const { declared, fromLibraries, libraries } = declarations.some(({ kind }) => TYPE_KINDS.has(kind))
+      ? this.#members.read(name, symbol)
+      : NO_MEMBERS;
 
     return {
       comment,
       declaredIn: toPosix(path.relative(this.#packageDir, file.fileName)),
       importPath,
       kinds: [...new Set(declarations.map((declaration) => declaration.kind))],
-      members,
+      libraries: libraries.length === 0 ? undefined : libraries,
+      members: [...declared, ...fromLibraries],
       module: toPosix(path.relative(this.#declarationRoot, file.fileName)).replace(/\.d\.ts$/, ""),
       name,
       signature: declarations
-        .map((declaration) => signatureOf(declaration, members.length > COLLAPSE_MEMBERS))
+        .map((declaration) => signatureOf(declaration, hasBody(declaration) && declared.length > COLLAPSE_MEMBERS))
         .join("\n"),
       source: this.#sourceOf(first.statement),
     };
-  }
-
-  #members(owner: string, symbol: TypeSymbol): ReadonlyArray<ApiMember> {
-    const properties = this.#checker.getPropertiesOfType(this.#checker.getDeclaredTypeOfSymbol(symbol));
-    const own: Array<ApiMember> = [];
-    const inherited: Array<ApiMember> = [];
-
-    for (const property of properties) {
-      const parent = property.getParent()?.name;
-      const inheritedFrom =
-        parent === undefined || parent === owner || parent === OBJECT_TYPE_NAME ? undefined : parent;
-
-      for (const handle of property.declarations) {
-        const node = handle.resolve(this.#project);
-
-        if (node === undefined || !this.#declaresHere(node)) {
-          continue;
-        }
-
-        const signature = stripComments(node.getText(node.getSourceFile())).replace(/;$/, "");
-
-        if (/^(?:private|protected)\b/.test(signature) || signature.startsWith("#")) {
-          continue;
-        }
-
-        const shape = memberShape(node);
-
-        if (shape === undefined) {
-          continue;
-        }
-
-        const comment = parseComment(leadingDocComment(node));
-
-        (inheritedFrom === undefined ? own : inherited).push({
-          ...shape,
-          inheritedFrom,
-          optional: (property.flags & SymbolFlags.Optional) !== 0,
-          readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
-          remarks: comment.remarks,
-          signature,
-          summary: comment.summary,
-        });
-      }
-    }
-
-    return [...own, ...inherited];
-  }
-
-  /**
-   * Whether the package's own declarations hold the node, so a member a dependency declares, such as every DOM
-   * attribute a component inherits from React, stays with its type in the signature instead of the member table.
-   */
-  #declaresHere(node: Node): boolean {
-    const relative = path.relative(this.#declarationRoot, node.getSourceFile().fileName);
-
-    return !relative.startsWith("..") && !path.isAbsolute(relative);
   }
 
   #sourceOf(statement: Node): ApiSymbol["source"] {
@@ -325,37 +274,11 @@ class SymbolReader {
   }
 }
 
-/** What the checker calls the symbol of an object type written in place, such as the right side of a type alias. */
-const OBJECT_TYPE_NAME = "__type";
-
-/** Whether a declaration has members to list: an interface, a class, or an alias of an object type. */
-function hasMembers({ kind, statement }: Declaration): boolean {
+/** Whether a declaration's own text holds its members: an interface, a class, or an alias of an object type. */
+function hasBody({ kind, statement }: Declaration): boolean {
   return (
     kind === "interface" || kind === "class" || (isTypeAliasDeclaration(statement) && isTypeLiteralNode(statement.type))
   );
-}
-
-function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "parameters" | "type"> | undefined {
-  const file = node.getSourceFile();
-
-  if (isMethodSignatureDeclaration(node) || isMethodDeclaration(node)) {
-    const parameters = node.parameters
-      .map(
-        (parameter) =>
-          `${parameter.dotDotDotToken === undefined ? "" : "..."}${parameter.name.getText(file)}${
-            parameter.questionToken === undefined && parameter.initializer === undefined ? "" : "?"
-          }`,
-      )
-      .join(", ");
-
-    return { kind: "method", name: node.name.getText(file), parameters, type: node.type?.getText(file) ?? "" };
-  }
-
-  if (isPropertySignatureDeclaration(node) || isPropertyDeclaration(node) || isGetAccessorDeclaration(node)) {
-    return { kind: "property", name: node.name.getText(file), type: node.type?.getText(file) ?? "" };
-  }
-
-  return undefined;
 }
 
 function toDeclaration(node: Node): Declaration | undefined {
@@ -367,12 +290,6 @@ function toDeclaration(node: Node): Declaration | undefined {
 
   // A `const` is declared inside a list inside a statement; the statement carries the comment and modifiers.
   return { kind, statement: kind === "const" ? node.parent.parent : node };
-}
-
-function leadingDocComment(node: Node): string | undefined {
-  const file = node.getSourceFile();
-
-  return lastDocComment(file.text.slice(node.pos, node.getStart(file)));
 }
 
 function signatureOf(declaration: Declaration, collapse: boolean): string {
@@ -388,15 +305,6 @@ function signatureOf(declaration: Declaration, collapse: boolean): string {
   const bodyStart = text.indexOf(" {\n");
 
   return bodyStart === -1 ? text : `${text.slice(0, bodyStart)} { … }`;
-}
-
-/**
- * Removes the doc comments a declaration's text carries for its members, with the lines they sat on.
- *
- * @since 0.0.0
- */
-export function stripComments(text: string): string {
-  return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");
 }
 
 function lineOf(file: SourceFile, position: number): number {
