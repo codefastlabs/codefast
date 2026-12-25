@@ -570,7 +570,15 @@ export { RadioCards, RadioCardsItem } from "#components/radio-cards";
 export type { RadioCardsItemProps, RadioCardsProps } from "#components/radio-cards";
 export { RadioGroup, RadioGroupItem } from "#components/radio-group";
 export type { RadioGroupItemProps, RadioGroupProps } from "#components/radio-group";
-export { ResizableGroup, ResizablePanel, ResizableSeparator } from "#components/resizable";
+export {
+  ResizableGroup,
+  ResizablePanel,
+  ResizableSeparator,
+  useGroupCallbackRef,
+  useGroupRef,
+  usePanelCallbackRef,
+  usePanelRef,
+} from "#components/resizable";
 export type { ResizableGroupProps, ResizablePanelProps, ResizableSeparatorProps } from "#components/resizable";
 export { ScrollArea, ScrollAreaScrollbar } from "#components/scroll-area";
 export type { ScrollAreaProps, ScrollAreaScrollbarProps } from "#components/scroll-area";

@@ -74,5 +74,6 @@ function ResizableSeparator({ className, withHandle, ...props }: ResizableSepara
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+export { useGroupCallbackRef, useGroupRef, usePanelCallbackRef, usePanelRef } from "react-resizable-panels";
 export { ResizableGroup, ResizablePanel, ResizableSeparator };
 export type { ResizableGroupProps, ResizablePanelProps, ResizableSeparatorProps };
