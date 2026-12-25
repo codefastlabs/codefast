@@ -8,7 +8,14 @@ import { behaviorSlot } from "#lib/slot";
 /**
  * @since 0.3.16-canary.0
  */
-type AspectRatioProps = ComponentProps<typeof AspectRatioPrimitive.Root>;
+interface AspectRatioProps extends ComponentProps<typeof AspectRatioPrimitive.Root> {
+  /**
+   * The width divided by the height, such as `16 / 9`.
+   *
+   * @defaultValue 1
+   */
+  ratio?: ComponentProps<typeof AspectRatioPrimitive.Root>["ratio"];
+}
 
 /**
  * @since 0.3.16-canary.0
