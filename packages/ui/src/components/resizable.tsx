@@ -31,7 +31,13 @@ function ResizableGroup({ className, ...props }: ResizableGroupProps): JSX.Eleme
 /**
  * @since 0.3.16-canary.0
  */
-type ResizablePanelProps = ComponentProps<typeof ResizablePrimitive.Panel>;
+interface ResizablePanelProps extends ComponentProps<typeof ResizablePrimitive.Panel> {
+  /**
+   * A ref with the panel's `collapse`, `expand`, `isCollapsed`, `getSize` and `resize`, for a control outside the panel.
+   * `usePanelRef` makes one.
+   */
+  panelRef?: ComponentProps<typeof ResizablePrimitive.Panel>["panelRef"];
+}
 
 /**
  * @since 0.3.16-canary.0
