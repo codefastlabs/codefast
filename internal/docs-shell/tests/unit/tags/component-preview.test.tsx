@@ -170,6 +170,23 @@ describe("ComponentPreview", () => {
     expect(screen.queryByRole("region", { name: "Preview" })).toBeNull();
   });
 
+  // jsdom lays nothing out, so this holds the classes the width comes from.
+  it("gives its demo the box's whole width, centred unless it aligns to the start", async () => {
+    await demoModule("counter-demo");
+
+    render(
+      <>
+        <ComponentPreview code="" name="counter-demo" />
+        <ComponentPreview align="start" code="" name="counter-demo" />
+      </>,
+    );
+
+    const [centred, fromStart] = screen.getAllByRole("tabpanel").map((panel) => [...panel.classList]);
+
+    expect(centred).toEqual(expect.arrayContaining(["*:grid", "*:w-full", "*:justify-items-center"]));
+    expect(fromStart).toEqual(expect.arrayContaining(["*:grid", "*:w-full", "*:justify-items-start"]));
+  });
+
   it("names its tab list after the heading it sits under, so two previews on a page differ", async () => {
     await demoModule("counter-demo");
 
