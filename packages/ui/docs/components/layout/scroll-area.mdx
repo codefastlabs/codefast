@@ -34,6 +34,12 @@ A row wider than the area scrolls sideways; give the content `w-max` so it does 
 
 <ComponentPreview name="scroll-area-horizontal" />
 
+### Always visible
+
+`type="always"` shows the scrollbar without waiting for the pointer, so it is clear at once that there is more to see.
+
+<ComponentPreview name="scroll-area-always" />
+
 ## API
 
 <Props pick="ScrollArea: type, scrollHideDelay, size, dir" />
@@ -42,6 +48,13 @@ A row wider than the area scrolls sideways; give the content `w-max` so it does 
 generated from the package's declarations.
 
 <PageLink href="/api/scroll-area" label="Scroll area in the API tab" />
+
+## Accessibility
+
+- In Chrome, Edge and Firefox, `Tab` stops at the area when it holds nothing else to focus, and the arrow keys then
+  scroll it.
+- Safari passes over an area with only text in it, so its keyboard users cannot scroll there. A link or a button in the
+  content gives them a place to stop, and the arrow keys scroll from there.
 
 ## Related
 

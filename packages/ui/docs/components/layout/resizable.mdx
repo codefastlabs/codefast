@@ -29,12 +29,9 @@ A panel can hold another group, as the demo's right panel does.
 
 ## Features
 
-- A `horizontal` group lays its panels side by side; a `vertical` one stacks them.
 - Sizes take a number of pixels or a string: `"40%"`, or `"40"` for percent, or a length such as `"12rem"`.
 - With `collapsible`, dragging a panel more than halfway from `minSize` to `collapsedSize` collapses it;
   `collapsedThreshold` changes that distance.
-- A layout maps each panel's `id` to its percentage of the group. Give every panel an `id`, save what `onLayoutChanged`
-  passes and hand it back as `defaultLayout`, and the sizes outlast a reload.
 - The group fills its parent, so give the parent a height. `className` on the group can limit its size, as with
   `max-w-md`, but not set its height or width: the library writes both inline.
 
@@ -46,6 +43,24 @@ The outline collapses when dragged below 10%, halfway to its 20% minimum, or fro
 separator.
 
 <ComponentPreview name="resizable-collapsible" />
+
+### Vertical
+
+`orientation="vertical"` stacks the panels. The line runs across, and `↑` and `↓` move it.
+
+<ComponentPreview name="resizable-vertical" />
+
+### Remember the sizes
+
+Give every panel an `id`: `onLayoutChanged` passes each one's percentage of the group, and `defaultLayout` takes the
+same back. `onLayoutChanged` also runs when the group first appears, so the example saves only when `isUserInteraction`
+says the user moved a line.
+
+`defaultLayout` counts only when the group mounts, and a server has no `localStorage`. So the example draws the default
+sizes first, and its `key` mounts the group again in the browser. To have the right sizes from the first paint, keep
+them in a cookie and pass them to `defaultLayout` on the server.
+
+<ComponentPreview name="resizable-saved-sizes" />
 
 ## API
 

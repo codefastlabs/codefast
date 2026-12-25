@@ -4,7 +4,7 @@ import { ScrollRegion } from "@internal/docs-shell/components/scroll-region";
 import { pageHead } from "@internal/docs-shell/head";
 import { loadPageAt } from "@internal/docs-shell/page-route";
 import { CONSENT_MAX_AGE_DAYS, SHARED_COOKIE_DOMAIN } from "@internal/docs-shell/preferences";
-import { OPT_IN_REGIONS, STORED_ITEMS } from "@internal/docs-shell/privacy-facts";
+import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "@internal/docs-shell/privacy-facts";
 import { createFileRoute } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 
@@ -88,7 +88,7 @@ function StorageTable(): JSX.Element {
           </tr>
         </thead>
         <tbody className="[&>tr:first-child>td]:border-t-0">
-          {STORED_ITEMS.map((item) => (
+          {[...STORED_ITEMS, ...EXAMPLE_ITEMS].map((item) => (
             <tr
               className="hover:bg-muted/50 max-md:block max-md:border-t max-md:border-border max-md:px-3 max-md:py-2.5 max-md:first:border-t-0"
               key={item.name}
@@ -187,7 +187,8 @@ function Privacy(): JSX.Element {
             {capitalize(countWord(cookies))} cookies on{" "}
             <code className={INLINE_CODE_CLASS}>{SHARED_COOKIE_DOMAIN}</code>, and {countWord(keys)} keys in your
             browser's storage. None needs your consent: each keeps a choice you made, or what the sites need to apply
-            it, and none identifies you.
+            it, and none identifies you. The last {countWord(EXAMPLE_ITEMS.length)} rows are set by examples on the ui
+            site, and only when you use them.
           </p>
           <StorageTable />
           <p className="text-sm text-muted-foreground">

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#2f3a72" />
+    <stop offset="0.3" stop-color="#8a5a8c" />
+    <stop offset="0.52" stop-color="#e88a73" />
+    <stop offset="0.7" stop-color="#fbd08c" />
+  </linearGradient>
+  <path fill="url(#sky)" d="M0 0h1200v800H0z" />
+  <circle cx="790" cy="400" r="58" fill="#fff0cc" />
+  <path fill="#c9707a" d="M0 800V461l40 -8l40 2l40 33l40 20l40 -15l40 -1l40 47l40 12l40 -75l40 -31l40 -12l40 -27l40 -11l40 0l40 33l40 8l40 2l40 11l40 34l40 -29l40 -37l40 30l40 52l40 19l40 10l40 0l40 9l40 -56l40 -47l40 -14V800z" />
+  <path fill="#9a5578" d="M0 800V515l40 8l40 50l40 -37l40 3l40 -46l40 6l40 8l40 -48l40 -22l40 -24l40 -8l40 47l40 34l40 41l40 15l40 -20l40 25l40 22l40 -40l40 -15l40 -25l40 4l40 6l40 -57l40 -17l40 -15l40 7l40 59l40 30l40 50V800z" />
+  <path fill="#663f6c" d="M0 800V456l40 -36l40 26l40 12l40 63l40 48l40 40l40 22l40 -106l40 -36l40 2l40 -29l40 -8l40 89l40 -43l40 20l40 -10l40 42l40 31l40 -27l40 -40l40 35l40 -41l40 -77l40 24l40 2l40 25l40 48l40 81l40 24l40 -25V800z" />
+  <path fill="#3b2a55" d="M0 800V644l40 -98l40 -31l40 15l40 50l40 -29l40 -14l40 15l40 44l40 54l40 -22l40 18l40 11l40 -21l40 -28l40 -38l40 -6l40 -35l40 27l40 -1l40 -7l40 -33l40 61l40 67l40 -8l40 -8l40 14l40 26l40 -3l40 -81l40 -41V800z" />
+  <path fill="#1d1836" d="M0 800V637l30 18l30 -48l30 -14l30 56l30 49l30 -15l30 5l30 14l30 33l30 20l30 -61l30 -43l30 -25l30 19l30 20l30 -52l30 -19l30 6l30 49l30 30l30 -40l30 0l30 60l30 52l30 -4l30 -46l30 -25l30 -16l30 9l30 -9l30 -51l30 -23l30 45l30 19l30 -30l30 2l30 31l30 35l30 19l30 17V800z" />
+</svg>
