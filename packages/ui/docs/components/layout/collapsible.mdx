@@ -26,10 +26,25 @@ element.
 
 ## Features
 
-- Every part carries `data-state="open"` or `"closed"` for styling. `CollapsibleContent` sets the
-  `--radix-collapsible-content-height` and `--radix-collapsible-content-width` variables to animate its size.
+- Every part carries `data-state="open"` or `"closed"`, which the `data-open:` and `data-closed:` variants style.
 - Closed content is unmounted, which leaves `CollapsibleContent` empty and `hidden`. With `forceMount` it stays rendered
   and visible, so hide it yourself through `data-state`.
+
+## Examples
+
+### Animated
+
+`animate-collapsible-down` and `animate-collapsible-up` come with the preset, and grow the content from nothing to its
+own height and back. `overflow-hidden` keeps it from showing past its edge on the way. For an animation of your own,
+`CollapsibleContent` holds its size in `--radix-collapsible-content-height` and `--radix-collapsible-content-width`.
+
+<ComponentPreview name="collapsible-animated" />
+
+### File tree
+
+Each folder is a `Collapsible` in the content of the folder above it, and `defaultOpen` says which ones start open.
+
+<ComponentPreview name="collapsible-file-tree" />
 
 ## API
 

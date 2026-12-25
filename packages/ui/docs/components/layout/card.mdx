@@ -31,8 +31,6 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 
 - One `--card-spacing` variable holds the spacing between and inside the parts, which `size` sets.
 - `CardFooter` draws a top border on a muted background and sits flush with the card's bottom edge.
-- An `img` placed first or last directly in `Card` takes its rounded corners, and a first one sits flush with the top
-  edge.
 - `CardHeader` with a `border-b` class gets bottom padding to match.
 
 ## Examples
@@ -42,6 +40,21 @@ Each part is its own export and its own `data-slot`; all are plain `div` element
 `size="sm"` tightens the spacing for dense layouts such as dashboards.
 
 <ComponentPreview name="card-size" />
+
+### With an image
+
+An `img` placed first in `Card` sits flush with the top edge and takes the card's rounded corners. One placed last keeps
+the card's spacing under it, which `pb-0` on `Card` removes.
+
+<ComponentPreview name="card-image" />
+
+### Edge to edge
+
+A negative margin of `--card-spacing` takes a block in `CardContent` to the card's edge: `-mx-(--card-spacing)` to both
+sides, `-mb-(--card-spacing)` to the bottom, or to the footer when there is one. `px-(--card-spacing)` then lines its
+text up with the title. All of them follow `size`.
+
+<ComponentPreview name="card-edge-to-edge" />
 
 ## API
 

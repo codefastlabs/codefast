@@ -40,6 +40,20 @@ Each part is its own export and its own `data-slot`.
 
 <ComponentPreview name="accordion-multiple" />
 
+### Controlled
+
+`value` says which sections are open, and `onValueChange` receives each change. Here an array of every value opens all
+the sections, and an empty one closes them.
+
+<ComponentPreview name="accordion-controlled" />
+
+### Bordered
+
+The border and the rounded corners go on `Accordion`. The side padding goes on each `AccordionItem`, so the lines
+between them still run the full width.
+
+<ComponentPreview name="accordion-bordered" />
+
 ## API
 
 <Props pick="Accordion: type, collapsible, value, defaultValue, onValueChange, disabled; AccordionItem: value, disabled" />
