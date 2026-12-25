@@ -3,11 +3,11 @@
 Should the docs sites generate their API reference with TypeDoc, with API Extractor and API Documenter, or with an
 extractor of our own, given that the repo builds and type-checks with native TypeScript 7 only?
 
-**Status:** Adopt (reviewed 2026-12-08) — a custom extractor on TypeScript 7's own type-server API; don't adopt TypeDoc
+**Status:** Adopt (reviewed 2026-12-25) — a custom extractor on TypeScript 7's own type-server API; don't adopt TypeDoc
 or API Extractor.
 
 - TypeScript 7 ships a programmatic type-server API (`typescript/unstable/sync` in 7.0, `typescript/sync` from 7.1), and
-  `@codefast/cli` already loads it for `audit:props`, as an optional peer (`typescript >=7.0.0`) that its own build
+  `@codefast/cli` already loads it for `audit:props`, as an optional peer (`typescript >=7.1.0`) that its own build
   takes from the catalog as a dev dependency [source: `packages/cli/package.json`, `src/core/type-server.ts`]. Pointed
   at the emitted `dist/*.d.ts`, it returned every export, per-overload docs and tags, generics, and a component's own
   props apart from the inherited DOM ones [measured].
@@ -31,9 +31,10 @@ or API Extractor.
   signature's own comment is reachable through `signature.declaration.resolve(project)` [source] [measured].
 - The 7.0 announcement says 7.0 "does not ship with an API" and that 7.1 brings "a new (and different) API"; the
   `unstable/` prefix is how the shipped package marks that [docs] [source].
-- `typescript@7.1.1-rc` drops the `unstable/` prefix (`typescript/sync`, `typescript/ast`), keeps every checker method
-  above under the same name, and replaces the snapshot bootstrap (`CreateSnapshotParams`); a 7.1 bump changes the setup
-  code, not the queries [source]. The 7.1 beta post makes no stability promise [docs].
+- `typescript@7.1.2` drops the `unstable/` prefix (`typescript/sync`, `typescript/ast`), keeps every checker method
+  above under the same name, and replaces the snapshot bootstrap: `createSnapshot`, then `getConfiguredProject` or
+  `getDefaultProjectForFile` [source]. Moving the extractor and the CLI to it changed that setup code and none of the
+  queries [measured]. The 7.1 announcement lists the entry points and makes no stability promise [docs].
 
 ## Measured against the built packages
 
@@ -109,7 +110,7 @@ the `dist/*.d.ts` entry, and a Node script calling the sync API (`node probe.mjs
   2bd066d87f5bafd315be9f40889d0a60b9e58e0b), `dist/api/sync/api.d.ts`, `dist/api/options.d.ts`, `dist/ast/jsdoc.d.ts`;
   catalog pin `typescript: ^7.0.2` in `pnpm-workspace.yaml`; `npm view typescript version` → 7.0.2, dist-tags `rc`
   7.1.1-rc, `beta` 7.1.0-beta.
-- `typescript@7.1.1-rc` tarball from `npm pack` — `package.json#exports`, `dist/api/sync/api.d.ts`.
+- `typescript@7.1.2` tarball from `npm pack` — `package.json#exports`, `dist/api/sync/api.d.ts`.
 - `packages/cli/src/core/type-server.ts`, `packages/cli/src/audit/props/type-probe.ts`, `packages/cli/DECISIONS.md` and
   `packages/typescript-config/DECISIONS.md` at commit 8a1441ef5.
 - `packages/di/dist/index.d.ts`, `packages/ui/dist/components/button.d.ts`, `packages/ui/src/components/button.tsx` at
@@ -118,7 +119,7 @@ the `dist/*.d.ts` entry, and a Node script calling the sync API (`node probe.mjs
   `@microsoft/api-extractor` 7.60.2 (dependency `typescript` 6.0.3), `@microsoft/api-documenter` 7.30.21,
   `@microsoft/tsdoc` 0.17.1, `ts-morph` 28.0.0, `@ts-morph/common` 0.29.1, `@typescript/typescript6` 6.0.2.
 - <https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/> (posted 2026-07-08).
-- <https://devblogs.microsoft.com/typescript/announcing-typescript-7-1-beta/> (posted 2026-10-20).
+- <https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/> (posted 2026-12-17).
 - <https://github.com/TypeStrong/typedoc/issues/3098>, read through its 2026-12-04 comment.
 - <https://github.com/microsoft/rushstack/issues/6033>, read through its 2026-10-02 activity.
 - <https://api-extractor.com/pages/setup/generating_docs/> and <https://typedoc.org/documents/Options.Output.html>, read
@@ -126,8 +127,7 @@ the `dist/*.d.ts` entry, and a Node script calling the sync API (`node probe.mjs
 
 ## Revisit when
 
-- TypeScript 7.1 ships stable: port the setup to `typescript/sync` together with `@codefast/cli`'s type server, and
-  check whether the 7.1 API states a stability promise.
+- A TypeScript release renames or drops an entry point or a checker method the extractor calls.
 - TypeDoc releases a version whose peer range accepts `typescript` 7 (TypeStrong/typedoc#3098 closes): its JSON and
   plugin ecosystem would then cost no second compiler, and the comparison reopens.
 - API Extractor resolves microsoft/rushstack#6033 or gains several entry points per run.

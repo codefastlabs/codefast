@@ -64,7 +64,8 @@ every package with — TypeScript 7 alone emits the published `.d.ts` files — 
 accept them.
 
 - **`@codefast/typescript-config`** declares it as its `typescript` peer range (`>=7.0.0`).
-- **`@codefast/cli`** declares it as an optional `typescript` peer (`>=7.0.0`), which only `audit:props` loads.
+- **`@codefast/cli`** has an optional `typescript` peer from `>=7.1.0`, which only `audit:props` loads: it calls the
+  compiler's API, which TypeScript 7.0 ships only as unstable.
 - **The other packages** declare no `typescript` peer; this section is where they state the floor.
 
 Explicit resource management enters the language in ES2027, so no numbered `lib` declares it yet. `@codefast/di` and

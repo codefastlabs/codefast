@@ -35,9 +35,8 @@ type ScopedProps<P> = P & {
   __scopeInputNumber?: Context.Scope;
 };
 
-const [createInputNumberContext, createInputNumberScope] = Context.createContextScope(NUMBER_INPUT_NAME, [
-  createInputScope,
-]);
+const [createInputNumberContext, createScope] = Context.createContextScope(NUMBER_INPUT_NAME, [createInputScope]);
+const createInputNumberScope: Context.CreateScope = createScope;
 const useInputScope = createInputScope();
 
 /**

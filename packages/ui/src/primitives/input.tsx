@@ -19,7 +19,8 @@ type ScopedProps<P> = P & {
   __scopeInput?: Context.Scope;
 };
 
-const [createInputContext, createInputScope] = Context.createContextScope(INPUT_NAME);
+const [createInputContext, createScope] = Context.createContextScope(INPUT_NAME);
+const createInputScope: Context.CreateScope = createScope;
 
 /**
  * Context value for the Input component

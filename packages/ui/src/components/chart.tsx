@@ -49,7 +49,8 @@ interface ChartContextValue {
   config: ChartConfig;
 }
 
-const [createChartContext, createChartScope] = Context.createContextScope(CHART_PROVIDER_NAME);
+const [createChartContext, createScope] = Context.createContextScope(CHART_PROVIDER_NAME);
+const createChartScope: Context.CreateScope = createScope;
 
 const [ChartContextProvider, useChartContext] = createChartContext<ChartContextValue>(CHART_PROVIDER_NAME);
 

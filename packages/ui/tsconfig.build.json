@@ -3,8 +3,8 @@
   "extends": ["./tsconfig.json", "@codefast/typescript-config/library-build.json"],
   "compilerOptions": {
     "rootDir": "./src",
-    // Opted out of the shared `isolatedDeclarations`: tsc 7.0.2 panics on this project with the
-    // flag on ("Unhandled case in Node.Text: *ast.CallExpression") and is clean without it.
+    // Opted out of the shared `isolatedDeclarations`: `tv()` infers each variant set's type from its config, and the
+    // flag would have every one of them written out again by hand.
     "isolatedDeclarations": false
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
