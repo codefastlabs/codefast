@@ -14,6 +14,9 @@ import { Fragment } from "react";
 import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
+/** Keeps the router from marking every folder above the page as the current page too. */
+const EXACT = { exact: true };
+
 /**
  * Props for {@link DocsBreadcrumb}.
  *
@@ -46,7 +49,9 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
           <>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <Link to="/">{config.id === "hub" ? "Home" : site.name}</Link>
+                <Link activeOptions={EXACT} to="/">
+                  {config.id === "hub" ? "Home" : site.name}
+                </Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {separator}
@@ -62,7 +67,9 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
                   title
                 ) : (
                   <BreadcrumbLink asChild>
-                    <Link to={url}>{title}</Link>
+                    <Link activeOptions={EXACT} to={url}>
+                      {title}
+                    </Link>
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>

@@ -43,6 +43,11 @@ export interface ExtractOptions {
   readonly packageDir: string;
   /** Absolute path that source locations are relative to, usually the repository root. */
   readonly repoRoot: string;
+  /**
+   * Whether an export's import path is the subpath that publishes the module declaring it, or else the first one that
+   * passes it on; without it, an export names the first entry it was read from.
+   */
+  readonly subpaths?: boolean | undefined;
 }
 
 /**
@@ -130,18 +135,68 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
       }
     }
 
-    return { name: manifest.name, symbols: [...symbols.values()], version: manifest.version };
+    const importPathOf = options.subpaths === true ? subpathReader(manifest, packageDir, overlay, reader) : undefined;
+
+    return {
+      name: manifest.name,
+      symbols: [...symbols.values()].map((symbol) => ({
+        ...symbol,
+        importPath: importPathOf?.(symbol) ?? symbol.importPath,
+      })),
+      version: manifest.version,
+    };
   } finally {
     api.close();
   }
 }
 
-function typesTarget(manifest: PackageJson, packageDir: string, entry: string, overlay: FileOverlay): string {
+/**
+ * Finds the subpath an export is imported from: the one that publishes the module declaring it, or else the first that
+ * passes it on, as `./sonner` does a library's `toast`.
+ */
+function subpathReader(
+  manifest: PackageJson,
+  packageDir: string,
+  overlay: FileOverlay,
+  reader: SymbolReader,
+): (symbol: ExtractedSymbol) => string | undefined {
+  const declaring = new Map<string, string>();
+  const passingOn = new Map<string, string>();
+
+  for (const subpath of Object.keys(manifest.exports ?? {})) {
+    const types = declarationsOf(manifest, subpath);
+
+    if (subpath === "." || types === undefined) {
+      continue;
+    }
+
+    const importPath = `${manifest.name}${subpath.slice(1)}`;
+
+    declaring.set(path.posix.normalize(types), importPath);
+
+    for (const name of reader.exportNames(typesTarget(manifest, packageDir, subpath, overlay))) {
+      if (!passingOn.has(name)) {
+        passingOn.set(name, importPath);
+      }
+    }
+  }
+
+  return ({ declaredIn, name }) => declaring.get(declaredIn) ?? passingOn.get(name);
+}
+
+/** The declaration file an `exports` key names, if it names one. */
+function declarationsOf(manifest: PackageJson, entry: string): string | undefined {
   const target = manifest.exports?.[entry];
   const types =
     typeof target === "string" ? target : (target as Readonly<Record<string, unknown>> | undefined)?.["types"];
 
-  if (typeof types !== "string" || !types.endsWith(".d.ts")) {
+  return typeof types === "string" && types.endsWith(".d.ts") ? types : undefined;
+}
+
+function typesTarget(manifest: PackageJson, packageDir: string, entry: string, overlay: FileOverlay): string {
+  const types = declarationsOf(manifest, entry);
+
+  if (types === undefined) {
     throw new Error(`docs-api: ${manifest.name} has no "types" target for the "${entry}" export`);
   }
 
@@ -197,6 +252,16 @@ class SymbolReader {
     this.#packageDir = packageDir;
     this.#project = project;
     this.#repoRoot = repoRoot;
+  }
+
+  /** The names a module exports; none for a file no entry reaches, which the program does not hold. */
+  exportNames(file: string): ReadonlyArray<string> {
+    const sourceFile = this.#project.program.getSourceFile(file);
+    const moduleSymbol = sourceFile === undefined ? undefined : this.#checker.getSymbolAtLocation(sourceFile);
+
+    return moduleSymbol === undefined
+      ? []
+      : this.#checker.getExportsOfModule(moduleSymbol).map((exported) => exported.name);
   }
 
   exportsOf(entryFile: string, importPath: string): ReadonlyArray<ExtractedSymbol> {

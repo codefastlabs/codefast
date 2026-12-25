@@ -7,7 +7,7 @@ export default function ScrollAreaDemo() {
   return (
     <ScrollArea aria-label="Releases" className="h-44 w-48 rounded-md border">
       <div className="p-4">
-        <h4 className="mb-4 text-sm font-medium">Releases</h4>
+        <h3 className="mb-4 text-sm font-medium">Releases</h3>
         {TAGS.map((tag) => (
           <div key={tag}>
             <div className="text-sm">{tag}</div>

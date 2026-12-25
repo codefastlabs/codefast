@@ -116,55 +116,58 @@ body {
     line-height: 1.75rem;
   }
 
-  .docs-prose h3 {
-    margin-top: 0.75rem;
-    font-size: 1.125rem;
-    font-weight: 600;
-    line-height: 1.75rem;
-  }
+  /* A demo shows the component as an app does, so what follows stops at its edge. */
+  .docs-prose :where(:not([data-demo] *)) {
+    &:is(h3) {
+      margin-top: 0.75rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1.75rem;
+    }
 
-  /* The style alone: the shorthand would also reset the wrap mode that keeps a part's name on one line in Anatomy. */
-  .docs-prose :where(p, li) {
-    text-wrap-style: pretty;
-  }
+    /* The style alone: the shorthand would also reset the wrap mode that keeps a part's name on one line in Anatomy. */
+    &:where(p, li) {
+      text-wrap-style: pretty;
+    }
 
-  .docs-prose :where(ul, ol):not([class]) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding-inline-start: 1.5rem;
-  }
+    &:where(ul, ol):not([class]) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-inline-start: 1.5rem;
+    }
 
-  .docs-prose ul:not([class]) {
-    list-style: disc;
-  }
+    &:is(ul):not([class]) {
+      list-style: disc;
+    }
 
-  /* The notes under a key table, marked at build time. */
-  .docs-prose ul[data-notes] {
-    gap: 0.375rem;
-    color: var(--color-muted-foreground);
-  }
+    /* The notes under a key table, marked at build time. */
+    &:is(ul)[data-notes] {
+      gap: 0.375rem;
+      color: var(--color-muted-foreground);
+    }
 
-  .docs-prose ol:not([class]) {
-    list-style: decimal;
-  }
+    &:is(ol):not([class]) {
+      list-style: decimal;
+    }
 
-  .docs-prose a:not([class]) {
-    font-weight: 500;
-    color: var(--color-primary);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
+    &:is(a):not([class]) {
+      font-weight: 500;
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
 
-  .docs-prose :not(pre) > code {
-    border-radius: 0.25rem;
-    background-color: var(--color-muted);
-    padding: 0.125rem 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.875em;
-  }
+    &:is(code):not(pre > code) {
+      border-radius: 0.25rem;
+      background-color: var(--color-muted);
+      padding: 0.125rem 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
 
-  .docs-prose hr {
-    border-color: var(--color-border);
+    &:is(hr) {
+      border-color: var(--color-border);
+    }
   }
 }

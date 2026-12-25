@@ -23,7 +23,7 @@ import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 import { ApiPageContext } from "#tags/props";
 
 /**
- * The outline entry of the preview a component page opens with, which has no heading of its own.
+ * The outline entry of the preview a component page opens with, whose heading the tag draws and the page does not write.
  */
 const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview" };
 

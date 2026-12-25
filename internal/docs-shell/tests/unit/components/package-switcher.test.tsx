@@ -2,16 +2,17 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 
 import { PackageSwitcher } from "#components/package-switcher";
 import { PACKAGE_ENTRIES } from "#site-config";
+import { atPath } from "#tests/unit/support/router";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
 });
 
-function openSwitcher(): HTMLElement {
+function openSwitcher(pathname = "/"): HTMLElement {
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <PackageSwitcher />
+      {atPath(pathname, <PackageSwitcher />)}
     </TestSite>,
   );
   fireEvent.keyDown(screen.getByRole("button", { name: "Packages" }), { key: "Enter" });
@@ -34,8 +35,11 @@ describe("PackageSwitcher", () => {
     expect(within(menu).getByText("Apps")).toBeDefined();
   });
 
-  it("describes each package with its package.json description and marks the current one", () => {
-    const menu = openSwitcher();
+  it.each([
+    ["/", "page"],
+    ["/components", "true"],
+  ])("describes each package, and marks the one whose site shows %s as current: %s", (pathname, value) => {
+    const menu = openSwitcher(pathname);
 
     for (const entry of PACKAGE_ENTRIES) {
       expect(within(menu).getByText(entry.description)).toBeDefined();
@@ -43,8 +47,10 @@ describe("PackageSwitcher", () => {
 
     const current = within(menu)
       .getAllByRole("menuitem")
-      .filter((item) => item.getAttribute("aria-current") === "page");
+      .filter((item) => item.hasAttribute("aria-current"));
 
-    expect(current.map((item) => item.querySelector(".font-medium")?.textContent)).toEqual(["ui"]);
+    expect(
+      current.map((item) => [item.querySelector(".font-medium")?.textContent, item.getAttribute("aria-current")]),
+    ).toEqual([["ui", value]]);
   });
 });

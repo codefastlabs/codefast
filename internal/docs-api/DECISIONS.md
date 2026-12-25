@@ -147,3 +147,19 @@ them again with React's type, a component's own `className` or `style`, or Radix
 
 **Consequences.** A library's update can change a table with no change in the package. Its descriptions are the
 library's, and a prop it leaves undescribed shows none.
+
+## An outline says when each module is its own import path
+
+**Status:** Accepted
+
+**Context.** An export names the first entry the reference read it from, which for almost all of `@codefast/ui` is the
+package root. Its README and its component pages import every component from a path of its own, so the two tabs of the
+site gave a visitor two answers. `@codefast/di` publishes a path for each module too, and its users import from the
+root.
+
+**Decision.** With `subpaths` in its `api.json`, a package's exports name the published subpath of the module that
+declares them. An export no published module declares, such as `toast`, which comes from a library, names the first
+subpath that passes it on. Without the option an export names its entry.
+
+**Consequences.** The path follows `package.json#exports`, so a component that gains or loses one changes its page with
+no edit. A page whose exports come from many paths, such as the hooks', leaves each path to its export.

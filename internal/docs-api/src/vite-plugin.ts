@@ -74,6 +74,7 @@ export function docsApi(options?: DocsApiOptions): DocsApiPlugin {
         fromSource: options.fromSource,
         packageDir: options.packageDir,
         repoRoot: options.repoRoot,
+        subpaths: outline.subpaths,
       });
 
       reference = buildReference(outline, extracted, options.highlight);
