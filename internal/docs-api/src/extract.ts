@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { SyntaxKind } from "typescript/unstable/ast";
-import type { Node, SourceFile } from "typescript/unstable/ast";
+import { SyntaxKind } from "typescript/ast";
+import type { Node, SourceFile } from "typescript/ast";
 import {
   isGetAccessorDeclaration,
   isMethodDeclaration,
@@ -14,9 +14,9 @@ import {
   isPropertySignatureDeclaration,
   isTypeAliasDeclaration,
   isTypeLiteralNode,
-} from "typescript/unstable/ast/is";
-import { API, SymbolFlags } from "typescript/unstable/sync";
-import type { Checker, Project, Symbol as TypeSymbol } from "typescript/unstable/sync";
+} from "typescript/ast/is";
+import { API, SymbolFlags } from "typescript/sync";
+import type { Checker, Project, Symbol as TypeSymbol } from "typescript/sync";
 
 import { EMPTY_COMMENT, isInternalComment, lastDocComment, parseComment } from "#comment";
 import type { ApiKind, ApiMember, ApiSymbol } from "#model";
@@ -113,7 +113,7 @@ export function extractPackage(options: ExtractOptions): ExtractedPackage {
   const api = new API({ cwd: workDir });
 
   try {
-    const project = api.updateSnapshot({ openProjects: [configFile] }).getProject(configFile);
+    const project = api.createSnapshot({ openProjects: [configFile] }).getConfiguredProject(configFile);
 
     if (project === undefined) {
       throw new Error(`docs-api: the type server opened no project for ${packageDir}`);

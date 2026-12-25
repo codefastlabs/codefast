@@ -101,7 +101,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "typescript": ">=7.0.0"
+    "typescript": ">=7.1.0"
   },
   "peerDependenciesMeta": {
     "typescript": {

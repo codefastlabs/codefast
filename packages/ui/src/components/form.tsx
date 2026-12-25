@@ -28,7 +28,8 @@ const FORM_FIELD_NAME = "FormField";
 // A type alias, since an interface cannot extend the type parameter `P` it scopes.
 type ScopedProps<P> = P & { __scopeFormField?: Context.Scope };
 
-const [createFormFieldContext, createFormFieldScope] = Context.createContextScope(FORM_FIELD_NAME);
+const [createFormFieldContext, createScope] = Context.createContextScope(FORM_FIELD_NAME);
+const createFormFieldScope: Context.CreateScope = createScope;
 
 interface FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,

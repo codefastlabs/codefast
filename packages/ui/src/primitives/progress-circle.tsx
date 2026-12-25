@@ -106,8 +106,8 @@ interface ProgressCircleContextValue {
   valueText: string;
 }
 
-const [createProgressCircleContext, createProgressCircleScope] =
-  Context.createContextScope(PROGRESS_CIRCLE_PROVIDER_NAME);
+const [createProgressCircleContext, createScope] = Context.createContextScope(PROGRESS_CIRCLE_PROVIDER_NAME);
+const createProgressCircleScope: Context.CreateScope = createScope;
 
 const [ProgressCircleContextProvider, useProgressCircleContext] =
   createProgressCircleContext<ProgressCircleContextValue>(PROGRESS_CIRCLE_PROVIDER_NAME);

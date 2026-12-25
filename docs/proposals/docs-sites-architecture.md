@@ -117,8 +117,7 @@ From [tanstack-start-docs-sites.md](../research/tanstack-start-docs-sites.md) an
 
 - **API reference:** `docs-api` builds JSON from the `dist/` of the release being deployed, inside the site build, so it
   is never committed and always matches the version badge. The shell renders it as the API page type. Comments are
-  parsed with `@microsoft/tsdoc`. The extractor moves from `typescript/unstable/sync` to `typescript/sync` in the same
-  change that moves the CLI's type server to TypeScript 7.1.
+  parsed with `@microsoft/tsdoc`. The extractor and the CLI's type server both import `typescript/sync`.
 - **Captured output:** committed beside its example as a generated file. Every `di` example whose output differs between
   runs gets a seeded id source and an injected clock in the example itself; CLI captures use `--json` or a fixed elapsed
   time. Rerunning every example measured which ones differ

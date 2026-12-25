@@ -23,7 +23,8 @@ the `dist/` of the release being deployed, inside the site build.
 
 ## The type server is imported from `typescript/unstable/sync`
 
-**Status:** Accepted
+**Status:** Superseded by
+[The type server is imported from `typescript/sync`](#the-type-server-is-imported-from-typescriptsync)
 
 **Context.** TypeScript 7.0 exposes its type-server API only under `typescript/unstable/*`; `typescript/sync` arrives
 with 7.1. The CLI's type-aware audits use the same API from `packages/cli/src/core/type-server.ts`.
@@ -88,3 +89,16 @@ with `- `, or a run that starts with `1. `, is a list item; `**strong**`, `*emph
 An export tagged `@internal` is left out.
 
 **Consequences.** An alias of an intersection or a union still shows its signature alone. A nested list is drawn flat.
+
+## The type server is imported from `typescript/sync`
+
+**Status:** Accepted
+
+**Context.** TypeScript 7.1 ships its API under `typescript/sync` and `typescript/ast`, and drops the `unstable/` paths
+7.0 had.
+
+**Decision.** The extractor imports `typescript/sync` and `typescript/ast`, as the CLI's type server does. It opens its
+throwaway project with `createSnapshot`.
+
+**Consequences.** Neither runs on TypeScript 7.0, which is why `@codefast/cli` asks for 7.1 as its optional peer.
+`pnpm --filter @internal/docs-api test` reads a fixture package through the API and fails when a release changes it.

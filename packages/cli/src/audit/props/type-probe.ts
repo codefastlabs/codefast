@@ -1,7 +1,7 @@
 /** Type probe that resolves what each part of a props intersection is. */
 
-import type { Node, SourceFile, TypeNode } from "typescript/unstable/ast";
-import type { Checker, Type } from "typescript/unstable/sync";
+import type { Node, SourceFile, TypeNode } from "typescript/ast";
+import type { Checker, Type } from "typescript/sync";
 
 import type { ConstituentKind, IntersectionPart } from "#audit/props/domain/props-intersection";
 import type { AppError } from "#core/errors";
@@ -90,7 +90,7 @@ export async function createPropsTypeProbe(): Promise<Result<PropsTypeProbe, App
     const visit = (node: Node): void => {
       if (syntax.isIntersectionTypeNode(node)) {
         for (const part of node.types) {
-          parts.set(`${syntax.getTokenPosOfNode(part, sourceFile)}:${part.end}`, part);
+          parts.set(`${part.getStart(sourceFile)}:${part.end}`, part);
         }
       }
       node.forEachChild(visit);
@@ -111,7 +111,7 @@ export async function createPropsTypeProbe(): Promise<Result<PropsTypeProbe, App
 
   return ok({
     forFile(filePath) {
-      const project = api.updateSnapshot({ openFiles: [filePath] }).getDefaultProjectForFile(filePath);
+      const project = api.createSnapshot({ openFiles: [filePath] }).getDefaultProjectForFile(filePath);
       const sourceFile = project?.program.getSourceFile(filePath);
       if (project === undefined || sourceFile === undefined) {
         return (parts) => parts.map(() => "unresolved");

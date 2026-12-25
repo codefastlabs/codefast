@@ -22,10 +22,11 @@ type ScopedProps<P> = P & {
   __scopeCheckboxGroup?: Context.Scope;
 };
 
-const [createCheckboxGroupContext, createCheckboxGroupScope] = Context.createContextScope(CHECKBOX_GROUP_NAME, [
+const [createCheckboxGroupContext, createScope] = Context.createContextScope(CHECKBOX_GROUP_NAME, [
   RovingFocus.createRovingFocusGroupScope,
   CheckboxPrimitive.createCheckboxScope,
 ]);
+const createCheckboxGroupScope: Context.CreateScope = createScope;
 
 const useRovingFocusGroupScope = RovingFocus.createRovingFocusGroupScope();
 const useCheckboxScope = CheckboxPrimitive.createCheckboxScope();
