@@ -13,7 +13,7 @@ import {
   useMessageScrollerScrollable,
 } from "#components/message-scroller";
 import type { MessageScrollerDefaultScrollPosition, MessageScrollerScrollable } from "#components/message-scroller";
-import { LANDING_FRAMES } from "#lib/message-scroller/types";
+import { GESTURE_FRAMES, LANDING_FRAMES } from "#lib/message-scroller/types";
 import { createDomRect } from "#tests/unit/support/dom-rect";
 import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 
@@ -580,7 +580,8 @@ describe("useMessageScrollerController follow mode", () => {
     expect(rendered.viewport().scrollTop).toBe(60);
   });
 
-  test("releases follow when the scroll up lands inside the autoscrolling window", async () => {
+  // The scrollbar sends no gesture, and a reply streams in faster than it takes to drag it.
+  test("releases follow at once when the reader scrolls up right after a streamed chunk", async () => {
     const rendered = await renderScroller({
       autoScroll: true,
       messages: [
@@ -590,30 +591,18 @@ describe("useMessageScrollerController follow mode", () => {
       ],
     });
 
-    expect(rendered.viewport().scrollTop).toBe(140);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(300);
-    });
-
-    // A streamed chunk re-engages the autoscrolling suppression window.
     rendered.message("message-3").dataset.testHeight = "160";
     await triggerResize(rendered.content());
 
     expect(rendered.viewport().scrollTop).toBe(220);
 
-    // The reader scrolls up before the window clears: those commits are
-    // suppressed but must not consume the release evidence, so the clearing
-    // commit still releases follow.
     rendered.viewport().scrollTop = 100;
-    await act(async () => {
-      rendered.viewport().dispatchEvent(new Event("scroll", { bubbles: true }));
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(300);
-    });
+    fireEvent.scroll(rendered.viewport());
+    rendered.message("message-3").dataset.testHeight = "200";
+    await triggerResize(rendered.content());
 
-    expect(rendered.state().following).toBe(false);
-    expect(rendered.state().end).toBe(true);
+    expect(rendered.viewport().scrollTop).toBe(100);
+    expect(rendered.state()).toMatchObject({ end: true, following: false });
     expect(rendered.button().dataset.active).toBe("true");
   });
 
@@ -691,6 +680,229 @@ describe("useMessageScrollerController follow mode", () => {
 
     expect(rendered.viewport().scrollTop).toBe(220);
     expect(rendered.state().following).toBe(true);
+  });
+});
+
+describe("useMessageScrollerController a gesture of the reader", () => {
+  const end = 140;
+  const chunk = 60;
+  const messages = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2" },
+    { height: 80, id: "message-3" },
+  ];
+
+  const press =
+    (key: string, shiftKey = false) =>
+    (list: HTMLElement) =>
+      fireEvent.keyDown(list, { key, shiftKey });
+  const drag = (distance: number) => (list: HTMLElement) => {
+    fireEvent.touchStart(list, { touches: [{ clientY: 100 }] });
+    fireEvent.touchMove(list, { touches: [{ clientY: 100 + distance }] });
+  };
+  const towardsStart = [
+    ["a wheel up", (list: HTMLElement) => fireEvent.wheel(list, { deltaY: -40 })],
+    ["a finger that goes down", drag(20)],
+    ["ArrowUp", press("ArrowUp")],
+    ["Home", press("Home")],
+    ["PageUp", press("PageUp")],
+    ["Shift and Space", press(" ", true)],
+  ] as const;
+
+  async function renderFollowing() {
+    const rendered = await renderScroller({ autoScroll: true, messages });
+
+    expect(rendered.viewport().scrollTop).toBe(end);
+
+    return {
+      ...rendered,
+      scrollTo: (scrollTop: number) => {
+        rendered.viewport().scrollTop = scrollTop;
+        fireEvent.scroll(rendered.viewport());
+      },
+      /** A piece of the reply comes in, and the browser reports the new height in the same frame. */
+      stream: () => {
+        const reply = rendered.message("message-3");
+
+        reply.dataset.testHeight = String(Number(reply.dataset.testHeight) + chunk);
+        act(() => {
+          for (const observer of resizeObservers) {
+            if (observer.has(rendered.content())) {
+              observer.trigger();
+            }
+          }
+        });
+      },
+      wait: (frames: number) => act(() => flushAnimationFrames(frames)),
+    };
+  }
+
+  test.each([
+    ["a wheel down", (list: HTMLElement) => fireEvent.wheel(list, { deltaY: 40 })],
+    ["a wheel sideways", (list: HTMLElement) => fireEvent.wheel(list, { deltaX: 40 })],
+    ["a finger that goes up", drag(-20)],
+    ["ArrowDown", press("ArrowDown")],
+    ["End", press("End")],
+    ["PageDown", press("PageDown")],
+    ["Space", press(" ")],
+  ] as const)("goes on following after %s at the end", async (_, gesture) => {
+    const { stream, viewport } = await renderFollowing();
+
+    gesture(viewport());
+    stream();
+
+    expect(viewport().scrollTop).toBe(end + chunk);
+  });
+
+  // The arrow keys in a field of a message, or a wheel over a code block in it.
+  test.each(towardsStart)("stands still for %s that moves something else, then follows on", async (_, gesture) => {
+    const { stream, viewport, wait } = await renderFollowing();
+
+    gesture(viewport());
+    stream();
+
+    expect(viewport().scrollTop).toBe(end);
+    expect(viewport()).toHaveAttribute("data-following");
+
+    await wait(GESTURE_FRAMES);
+
+    expect(viewport().scrollTop).toBe(end + chunk);
+  });
+
+  test("stands still for a row that comes in during a gesture, then follows on", async () => {
+    const { rerender, viewport, wait } = await renderFollowing();
+
+    fireEvent.wheel(viewport(), { deltaY: -40 });
+    await rerender([...messages, { height: 80, id: "message-4" }]);
+
+    expect(viewport().scrollTop).toBe(end);
+
+    await wait(GESTURE_FRAMES);
+
+    expect(viewport().scrollTop).toBe(end + 80);
+  });
+
+  // A browser starts a smooth scroll with a step or two that still count as the end.
+  test.each(towardsStart)("leaves the reader where %s leads, from the first step", async (_, gesture) => {
+    const { scrollTo, state, stream, viewport, wait } = await renderFollowing();
+
+    gesture(viewport());
+    fireEvent.scroll(viewport());
+    stream();
+    scrollTo(end - 2);
+    stream();
+
+    expect(viewport().scrollTop).toBe(end - 2);
+
+    await wait(1);
+    scrollTo(end - 60);
+    stream();
+    await wait(2 * GESTURE_FRAMES);
+    stream();
+
+    expect(viewport().scrollTop).toBe(end - 60);
+    expect(state()).toMatchObject({ end: true, following: false });
+  });
+
+  test("follows on when the reader stops within reach of the end", async () => {
+    const { scrollTo, stream, viewport, wait } = await renderFollowing();
+
+    fireEvent.wheel(viewport(), { deltaY: -3 });
+    scrollTo(end - 3);
+
+    expect(viewport()).not.toHaveAttribute("data-following");
+
+    await wait(GESTURE_FRAMES + 1);
+    stream();
+
+    expect(viewport().scrollTop).toBe(end + chunk);
+  });
+
+  test.each([
+    ["a wheel", (list: HTMLElement) => fireEvent.wheel(list, { deltaY: 40 })],
+    ["a finger", (list: HTMLElement) => fireEvent.touchMove(list, { touches: [{ clientY: 60 }] })],
+  ] as const)("follows as soon as %s is back at the end", async (_, goDown) => {
+    const { scrollTo, stream, viewport } = await renderFollowing();
+
+    drag(20)(viewport());
+    scrollTo(end - 60);
+    goDown(viewport());
+    scrollTo(end);
+    // The last of the gesture comes once the view cannot go any further.
+    goDown(viewport());
+    stream();
+
+    expect(viewport().scrollTop).toBe(end + chunk);
+  });
+
+  test("goes on following when the browser springs back from past the end", async () => {
+    const { scrollTo, stream, viewport } = await renderFollowing();
+
+    drag(-20)(viewport());
+    scrollTo(end + 30);
+    drag(20)(viewport());
+    scrollTo(end);
+
+    expect(viewport()).toHaveAttribute("data-following");
+
+    fireEvent.wheel(viewport(), { deltaY: 40 });
+    stream();
+
+    expect(viewport().scrollTop).toBe(end + chunk);
+  });
+
+  test.each([
+    ["a wheel down", (list: HTMLElement) => fireEvent.wheel(list, { deltaY: 40 })],
+    ["ArrowUp in a field", press("ArrowUp")],
+    ["a space in a field", press(" ")],
+  ] as const)("keeps a held turn after %s that moves nothing", async (_, gesture) => {
+    const { content, message, rerender, viewport, wait } = await renderFollowing();
+    const question = { height: 20, id: "question", isScrollAnchor: true };
+
+    await rerender([...messages, question]);
+
+    expect(message("question").getBoundingClientRect().top).toBe(64);
+
+    gesture(viewport());
+    await wait(GESTURE_FRAMES);
+    message("message-1").dataset.testHeight = "110";
+    await triggerResize(content());
+
+    expect(message("question").getBoundingClientRect().top).toBe(64);
+  });
+
+  test("lets go of a held turn when a gesture moves the view while rows above it get their height", async () => {
+    const { message, rerender, scrollTo, viewport, wait } = await renderFollowing();
+    const question = { height: 20, id: "question", isScrollAnchor: true };
+
+    await rerender([...messages, question]);
+
+    const heldAt = viewport().scrollTop;
+
+    fireEvent.wheel(viewport(), { deltaY: -40 });
+    message("message-1").dataset.testHeight = "110";
+    scrollTo(heldAt - 40);
+    await wait(2 * GESTURE_FRAMES);
+    await triggerResize(viewport());
+
+    expect(viewport().scrollTop).toBe(heldAt - 40);
+  });
+
+  test("stops a jump on its way at once", async () => {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ autoScroll: true, commandsRef, messages });
+    const scrollTo = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(() => {});
+
+    act(() => {
+      commandsRef.current?.scrollToMessage("message-1", { behavior: "smooth" });
+    });
+    rendered.viewport().scrollTop = 90;
+    fireEvent.scroll(rendered.viewport());
+    fireEvent.wheel(rendered.viewport(), { deltaY: 40 });
+    scrollTo.mockRestore();
+    await act(() => flushAnimationFrames(3 * LANDING_FRAMES));
+
+    expect(rendered.viewport().scrollTop).toBe(90);
   });
 });
 
@@ -1232,11 +1444,15 @@ describe("useMessageScrollerController landing on rows that get their height lat
   });
 
   // A press on the scrollbar sends no wheel, touch or key event, only the pointer one.
-  test.each(["wheel", "touchMove", "pointerDown"] as const)("gives way to the reader's %s at once", async (gesture) => {
+  test.each([
+    ["wheel", { deltaY: -40 }],
+    ["touchMove", { touches: [{ clientY: 40 }] }],
+    ["pointerDown", {}],
+  ] as const)("gives way to the reader's %s at once", async (gesture, init) => {
     const rendered = await renderWithCommands({ defaultScrollPosition: "end" });
     const viewport = rendered.viewport();
 
-    fireEvent[gesture](viewport);
+    fireEvent[gesture](viewport, init);
     viewport.scrollTop = 120;
     await drawRowsInView(rendered);
 

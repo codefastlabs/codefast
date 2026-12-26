@@ -8,10 +8,13 @@ import {
   Pie,
   PieChart,
   PolarAngleAxis,
+  PolarRadiusAxis,
   Radar,
   RadarChart,
   RadialBar,
   RadialBarChart,
+  Scatter,
+  ScatterChart,
   XAxis,
   YAxis,
 } from "recharts";
@@ -458,6 +461,26 @@ describe("the heading of a chart's tooltip", () => {
       </BarChart>,
     ],
     [
+      "that is hidden and counts from zero",
+      "0",
+      <BarChart key="chart" data={POINTS}>
+        <XAxis hide dataKey="hour" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "that is hidden, works out its values and counts from zero",
+      "0",
+      <BarChart key="chart" data={POINTS}>
+        <>
+          <XAxis hide dataKey={({ time }: (typeof POINTS)[number]) => Number.parseInt(time, 10)} />
+          {tooltip}
+        </>
+        {desktop}
+      </BarChart>,
+    ],
+    [
       "beside bars that lie flat",
       "0",
       <BarChart key="chart" data={POINTS} layout="vertical">
@@ -477,6 +500,15 @@ describe("the heading of a chart's tooltip", () => {
       </RadarChart>,
     ],
     [
+      "of radial bars",
+      "0",
+      <RadialBarChart key="chart" data={POINTS}>
+        <PolarRadiusAxis dataKey="hour" type="category" />
+        {tooltip}
+        <RadialBar dataKey="desktop" isAnimationActive={false} />
+      </RadialBarChart>,
+    ],
+    [
       "of dates",
       new Date(2026, 0, 1).toLocaleString(),
       <BarChart key="chart" data={POINTS}>
@@ -490,6 +522,23 @@ describe("the heading of a chart's tooltip", () => {
   });
 
   test.each([
+    ["time", "00:00"],
+    ["year", "2021"],
+    ["hour", "0"],
+  ])("is the %s on the axis for one bar on its own", async (dataKey, heading) => {
+    const chart = (
+      <BarChart data={POINTS}>
+        <XAxis dataKey={dataKey} />
+        <ChartTooltip content={<ChartTooltipContent />} shared={false} />
+        {desktop}
+      </BarChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe(`${heading}, Desktop 186`);
+  });
+
+  // The rows count from zero in one of their fields, which is no axis.
+  test.each([
     [
       "bars",
       <BarChart key="chart" data={POINTS}>
@@ -498,8 +547,15 @@ describe("the heading of a chart's tooltip", () => {
       </BarChart>,
     ],
     [
+      "one bar on its own",
+      <BarChart key="chart" data={POINTS}>
+        <ChartTooltip content={<ChartTooltipContent />} shared={false} />
+        {desktop}
+      </BarChart>,
+    ],
+    [
       "a radar",
-      <RadarChart key="chart" data={MONTHS}>
+      <RadarChart key="chart" data={POINTS}>
         {tooltip}
         <Radar dataKey="desktop" isAnimationActive={false} />
       </RadarChart>,
@@ -511,15 +567,32 @@ describe("the heading of a chart's tooltip", () => {
         <RadialBar dataKey="desktop" isAnimationActive={false} />
       </RadialBarChart>,
     ],
-    [
-      "a pie",
-      <PieChart key="chart">
+  ])("is not there without an axis, for %s", async (_, chart) => {
+    expect(await readFirstPoint(chart)).toBe("Desktop 186");
+  });
+
+  test("is the name of the series over a slice, which has a name of its own", async () => {
+    const chart = (
+      <PieChart>
         {tooltip}
-        <Pie data={MONTHS} dataKey="desktop" isAnimationActive={false} />
-      </PieChart>,
-    ],
-  ])("is the name of the series, never the place in the data, in %s without an axis", async (_, chart) => {
-    expect(await readFirstPoint(chart)).toMatch(/^Desktop, /);
+        <Pie data={MONTHS} dataKey="desktop" isAnimationActive={false} nameKey="month" />
+      </PieChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe("Desktop, January 186");
+  });
+
+  test("is not there for a point of a scatter chart, which has a row for each axis", async () => {
+    const chart = (
+      <ScatterChart>
+        <XAxis dataKey="year" type="number" />
+        <YAxis dataKey="desktop" />
+        {tooltip}
+        <Scatter data={POINTS} isAnimationActive={false} />
+      </ScatterChart>
+    );
+
+    expect(await readFirstPoint(chart, { ...CONFIG, year: { label: "Year" } })).toBe("Year 2021, Desktop 186");
   });
 
   test("is the label of the entry that a number names in the config", async () => {
@@ -563,6 +636,42 @@ describe("the heading of a chart's tooltip", () => {
 
     expect(await readFirstPoint(chart)).toBe("Midnight, Desktop 186");
     expect(labelFormatter).toHaveBeenLastCalledWith(value, [expect.objectContaining({ dataKey: "desktop" })]);
+  });
+});
+
+describe("a number in a chart's tooltip", () => {
+  const views = 45_123;
+
+  async function readFirstPoint(chart: ReactElement) {
+    render(<ChartContainer config={{ views: { label: "Views" }, year: { label: "Year" } }}>{chart}</ChartContainer>);
+    await userEvent.tab();
+
+    return screen.getByRole("status").textContent;
+  }
+
+  test("has separators, and the unit of its series", async () => {
+    const chart = (
+      <BarChart data={[{ views, year: 2021 }]}>
+        <XAxis dataKey="year" />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Bar dataKey="views" isAnimationActive={false} unit=" a day" />
+      </BarChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe(`2021, Views ${views.toLocaleString()} a day`);
+  });
+
+  test("has no separator for a year on an axis of a scatter chart", async () => {
+    const chart = (
+      <ScatterChart>
+        <XAxis dataKey="year" type="number" />
+        <YAxis dataKey="views" />
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Scatter data={[{ views, year: 2021 }]} isAnimationActive={false} />
+      </ScatterChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe(`Year 2021, Views ${views.toLocaleString()}`);
   });
 });
 

@@ -489,6 +489,25 @@ opens, and rows that come in more than a second after the first paint are follow
 positioning opens `last-anchor` at the end, and the script goes on to the turn. The primitives carry `data-opening` and
 `--message-scroller-peek`, and leave the rest to the styles of the app.
 
+## A gesture lets go of the message scroller once the view moves
+
+**Status:** Accepted
+
+**Context.** The list let go of its end at every wheel, touch and scroll key that reached it. Many of them move nothing:
+a wheel at the end, a space in a field, an arrow on a radio button, a wheel over a code block. The reader was still at
+the end then, and the next words of a reply went out of sight. To go by the view alone is not enough either: a smooth
+scroll starts some frames after its key, and words that came in before that took the reader back.
+
+**Decision.** For some frames after a gesture up the list, it stands still: it moves nothing itself and does not start
+to follow. A view that moves in that time was moved by the reader, and the list lets go. If it does not move, the list
+catches up. A gesture down makes it stand still only while it holds a turn or a jump, since there is no way down from
+the end.
+
+**Consequences.** Words that come in right after a gesture that moves nothing show a moment later. `Home` in a field
+scrolls the list in some browsers, which counts as any other move. An app that moves the view itself, in the same frame
+as new words, is taken back to the end, because the browser tells of the move after the size; `scrollToMessage` and
+`scrollToStart` let go first.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

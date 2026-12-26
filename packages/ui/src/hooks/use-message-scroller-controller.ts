@@ -13,6 +13,7 @@ import {
   getFirstVisibleMessageItem,
   getFlexGap,
   getLastScrollAnchor,
+  getMaxScrollTop,
   getMessageScrollerItems,
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
@@ -24,10 +25,13 @@ import {
   DEFAULT_SCROLL_MARGIN,
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
+  GESTURE_FRAMES,
   SCROLL_POSITION_EPSILON,
 } from "#lib/message-scroller/types";
 import type {
   MessageScrollerContextValue,
+  MessageScrollerHeading,
+  MessageScrollerMode,
   MessageScrollerProviderProps,
   MessageScrollerRegisterMessage,
   MessageScrollerScrollEdges,
@@ -77,6 +81,8 @@ function useMessageScrollerController({
     autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
+    gestureFrameRef,
+    gestureFramesLeftRef,
     itemsRef,
     landingFrameRef,
     landingRef,
@@ -136,7 +142,7 @@ function useMessageScrollerController({
   // reader's real scroll up, and drop the mode whenever autoScroll is off so
   // the published follow state can never outlive the prop.
   const reconcileFollowMode = useCallback((scrollable: MessageScrollerScrollEdges) => {
-    const scrollTop = viewportRef.current?.scrollTop ?? 0;
+    const scrollTop = getRestingScrollTop(viewportRef.current);
     // Content growing past the live edge also reads as "not at the end", but
     // only a reader moves scrollTop up — releasing on growth would drop follow
     // before the frame-coalesced resize handler has caught it up.
@@ -154,10 +160,12 @@ function useMessageScrollerController({
     // The tail spacer makes a freshly anchored turn read as "at the end", and
     // still does once a gesture has let go of it. Arming there would let the
     // first streamed chunk yank the reader away, so the resize pass hands off
-    // to following when the reply has filled that room.
+    // to following when the reply has filled that room. A smooth scroll up is
+    // still "at the end" in its first frames, so a gesture is waited for.
     if (
       !scrollable.end &&
       spacerHeightRef.current === 0 &&
+      gestureFramesLeftRef.current === 0 &&
       modeRef.current !== "settling-jump" &&
       modeRef.current !== "anchored-to-message"
     ) {
@@ -166,18 +174,18 @@ function useMessageScrollerController({
       return;
     }
 
-    const isScrollingItself = autoscrollingRef.current || landingRef.current?.isTravelling === true;
+    const isTravelling = landingRef.current?.isTravelling === true;
 
-    if (modeRef.current === "following-bottom" && scrollable.end && scrolledUp && !isScrollingItself) {
+    if (modeRef.current === "following-bottom" && scrollable.end && scrolledUp && !isTravelling) {
       modeRef.current = "free-scrolling";
       lastScrollTopRef.current = scrollTop;
       return;
     }
 
-    // The baseline advances only outside autoscroll suppression and only
-    // downward, so a suppressed or sub-epsilon upward drag keeps accumulating
-    // toward a release instead of being consumed commit by commit.
-    if (!isScrollingItself && scrollTop > lastScrollTopRef.current) {
+    // While it follows, the baseline advances only downward, so a sub-epsilon
+    // upward drag keeps accumulating toward a release instead of being consumed
+    // commit by commit. A smooth scroll on its way leaves it alone.
+    if (!isTravelling && (modeRef.current !== "following-bottom" || scrollTop > lastScrollTopRef.current)) {
       lastScrollTopRef.current = scrollTop;
     }
   }, []);
@@ -288,6 +296,7 @@ function useMessageScrollerController({
     }
 
     viewport.scrollTop += delta;
+    lastScrollTopRef.current = viewport.scrollTop;
     anchor.viewportTop = getElementViewportTop(anchor.element, viewport);
     scheduleStateCommit();
     scheduleVisibilitySync();
@@ -357,6 +366,12 @@ function useMessageScrollerController({
       : { element: anchor, keepPreviousPeek: true };
   }, []);
 
+  // Whether the list waits to see what a gesture moves, and so must not move the view itself.
+  const isHeldByGesture = useCallback(
+    () => gestureFramesLeftRef.current > 0 && modeRef.current !== "free-scrolling",
+    [],
+  );
+
   const applyDefaultScrollPosition = useCallback(() => {
     if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemsRef.current.length === 0) {
       return false;
@@ -423,7 +438,9 @@ function useMessageScrollerController({
         return;
       }
 
-      if (isFollowing) {
+      const isHeld = isHeldByGesture();
+
+      if (isFollowing && !isHeld) {
         scrollToEnd({ behavior: "auto" });
         return;
       }
@@ -431,7 +448,7 @@ function useMessageScrollerController({
       streamingTurnRef.current = heldTurn;
 
       // Not left to the resize pass: a row that goes away below would let the turn slip for a frame.
-      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: true })) {
+      if (!isHeld && reanchorToAnchoredMessage({ followOnSpacerConsumed: true })) {
         return;
       }
 
@@ -460,6 +477,7 @@ function useMessageScrollerController({
     commitScrollState,
     fillTailSpacer,
     flushPendingScrollToMessage,
+    isHeldByGesture,
     reanchorToAnchoredMessage,
     restorePrependedAnchor,
     scheduleVisibilitySync,
@@ -477,6 +495,13 @@ function useMessageScrollerController({
 
     const reconcileScrollPosition = () => {
       if (correctLanding()) {
+        return;
+      }
+
+      // The pass at the end of the hold makes up for this one.
+      if (isHeldByGesture()) {
+        scheduleStateCommit();
+        scheduleVisibilitySync();
         return;
       }
 
@@ -508,6 +533,7 @@ function useMessageScrollerController({
     capturePrependAnchor,
     correctLanding,
     fillTailSpacer,
+    isHeldByGesture,
     reanchorToAnchoredMessage,
     scheduleStateCommit,
     scheduleVisibilitySync,
@@ -631,20 +657,53 @@ function useMessageScrollerController({
     landingRef.current = null;
   }, []);
 
-  const userScrollIntent = useCallback(() => {
-    releaseLanding();
+  // The reader has the view: nothing takes it back to where it was, or along with what comes in.
+  const letGo = useCallback(() => {
+    streamingTurnRef.current = null;
+    modeRef.current = "free-scrolling";
+  }, []);
 
-    if (
-      modeRef.current === "following-bottom" ||
-      modeRef.current === "anchored-to-message" ||
-      modeRef.current === "settling-jump"
-    ) {
-      // A deliberate gesture releases auto-follow, turn-anchoring, and an in-flight
-      // programmatic jump so re-pinning (and re-arming) never fights the reader.
-      streamingTurnRef.current = null;
-      modeRef.current = "free-scrolling";
+  const watchGesture = useCallback(() => {
+    const watchFrame = () => {
+      gestureFrameRef.current = window.requestAnimationFrame(() => {
+        gestureFrameRef.current = null;
+        gestureFramesLeftRef.current = Math.max(0, gestureFramesLeftRef.current - 1);
+
+        if (gestureFramesLeftRef.current === 0) {
+          handleResize();
+
+          return;
+        }
+
+        watchFrame();
+      });
+    };
+
+    if (gestureFrameRef.current === null) {
+      watchFrame();
     }
-  }, [releaseLanding]);
+  }, [handleResize]);
+
+  // A gesture can go to something else, as a key in a field or a wheel over a code block does, or lead nowhere. So the
+  // list only stands still for it, and lets go of its place once the view moves.
+  const holdForGesture = useCallback(
+    (heading: MessageScrollerHeading) => {
+      if (landingRef.current?.isTravelling) {
+        letGo();
+      }
+
+      releaseLanding();
+
+      const canLeadAway = heading === "start" || isHeldInPlace(modeRef.current);
+
+      gestureFramesLeftRef.current = canLeadAway ? GESTURE_FRAMES : 0;
+
+      if (canLeadAway) {
+        watchGesture();
+      }
+    },
+    [letGo, releaseLanding, watchGesture],
+  );
 
   const mirrorStateAttributes = useCallback(
     () => writeStateAttributes(stateStore.getSnapshot()),
@@ -668,19 +727,30 @@ function useMessageScrollerController({
   }, []);
 
   const syncAfterScroll = useCallback(() => {
-    if (isLeavingPlace()) {
-      userScrollIntent();
+    const distance = getRestingScrollTop(viewportRef.current) - lastScrollTopRef.current;
+    const isLed = gestureFramesLeftRef.current > 0;
+    // Rows that grow above move the view down as well, and it is still at the end then.
+    const isLedAway =
+      isLed && (isHeldInPlace(modeRef.current) ? Math.abs(distance) : -distance) > SCROLL_POSITION_EPSILON;
+
+    if (isLedAway || isLeavingPlace()) {
+      letGo();
+    }
+
+    if (isLed) {
+      gestureFramesLeftRef.current = GESTURE_FRAMES;
     }
 
     commitScrollState();
     scheduleVisibilitySync();
     capturePrependAnchor();
-  }, [capturePrependAnchor, commitScrollState, isLeavingPlace, scheduleVisibilitySync, userScrollIntent]);
+  }, [capturePrependAnchor, commitScrollState, isLeavingPlace, letGo, scheduleVisibilitySync]);
 
   const context = useMemo<MessageScrollerContextValue>(
     () => ({
       focusViewport,
       handleContentChange,
+      holdForGesture,
       observeVisibility,
       openingPeek,
       openingPosition,
@@ -697,13 +767,13 @@ function useMessageScrollerController({
       stateStore,
       syncAfterScroll,
       unobserveVisibility,
-      userScrollIntent,
       viewportRef,
       visibilityStore,
     }),
     [
       focusViewport,
       handleContentChange,
+      holdForGesture,
       observeVisibility,
       openingPeek,
       openingPosition,
@@ -719,7 +789,6 @@ function useMessageScrollerController({
       stateStore,
       syncAfterScroll,
       unobserveVisibility,
-      userScrollIntent,
       visibilityStore,
     ],
   );
@@ -773,6 +842,12 @@ function useMessageScrollerController({
         landingFrameRef.current = null;
       }
 
+      if (gestureFrameRef.current !== null) {
+        window.cancelAnimationFrame(gestureFrameRef.current);
+        gestureFrameRef.current = null;
+        gestureFramesLeftRef.current = 0;
+      }
+
       visibilityObserverRef.current?.disconnect();
       visibilityObserverRef.current = null;
     };
@@ -791,6 +866,16 @@ function useMessageScrollerController({
     context,
     registerMessage,
   };
+}
+
+// Where the view stands, without the stretch past the end that an elastic scroll shows for a moment.
+function getRestingScrollTop(viewport: HTMLElement | null): number {
+  return viewport ? Math.min(viewport.scrollTop, getMaxScrollTop(viewport)) : 0;
+}
+
+// Whether the list keeps the view at a row, so that a way down leads away from there too.
+function isHeldInPlace(mode: MessageScrollerMode): boolean {
+  return mode === "anchored-to-message" || mode === "settling-jump";
 }
 
 export { useMessageScrollerController };

@@ -22,8 +22,8 @@ import { stubLayout } from "#tests/unit/support/layout";
 const VIEWPORT_HEIGHT = 100;
 const ITEM_HEIGHT = 300;
 
-// One message three times as tall as the view, unless told otherwise: at the start, "Scroll to end" is on.
-function stubTallMessage(message = { height: ITEM_HEIGHT }) {
+// One message three times as tall as the view: at the start, "Scroll to end" is on.
+function stubTallMessage() {
   const scrollTo = vi.fn();
 
   stubLayout({ clientHeight: VIEWPORT_HEIGHT, scrollHeight: ITEM_HEIGHT });
@@ -34,7 +34,9 @@ function stubTallMessage(message = { height: ITEM_HEIGHT }) {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function getBoundingClientRect(
     this: Element,
   ) {
-    return createDomRect(0, this.hasAttribute("data-message-id") ? message.height : VIEWPORT_HEIGHT);
+    return this.hasAttribute("data-message-id")
+      ? createDomRect(-(this.closest("[role=region]")?.scrollTop ?? 0), ITEM_HEIGHT)
+      : createDomRect(0, VIEWPORT_HEIGHT);
   });
 
   return scrollTo;
@@ -187,11 +189,9 @@ describe("message scroller primitive", () => {
   describe("a handler of the caller's on the list", () => {
     type ListHandlers = Pick<ComponentProps<typeof MessageScrollerViewport>, "onKeyDown" | "onTouchMove" | "onWheel">;
 
-    /** Makes the gesture on a list that follows its end, then lets its message grow: a list still following says so. */
+    /** Makes the gesture on a list that follows its end, and moves the view by so little that it is still the end. */
     function isFollowingAfter(gesture: (list: HTMLElement) => void, handlers: ListHandlers): boolean {
-      const message = { height: VIEWPORT_HEIGHT };
-
-      stubTallMessage(message);
+      stubTallMessage();
       render(
         <MessageScrollerProvider autoScroll>
           <MessageScroller>
@@ -205,9 +205,12 @@ describe("message scroller primitive", () => {
       );
 
       const list = screen.getByRole("region", { name: "Messages" });
+      const end = ITEM_HEIGHT - VIEWPORT_HEIGHT;
 
+      list.scrollTop = end;
+      fireEvent.scroll(list);
       gesture(list);
-      message.height = ITEM_HEIGHT;
+      list.scrollTop = end - 2;
       fireEvent.scroll(list);
 
       return list.hasAttribute("data-following");
@@ -215,8 +218,8 @@ describe("message scroller primitive", () => {
 
     test.each([
       ["onKeyDown", (list: HTMLElement) => fireEvent.keyDown(list, { key: "PageUp" })],
-      ["onTouchMove", (list: HTMLElement) => fireEvent.touchMove(list)],
-      ["onWheel", (list: HTMLElement) => fireEvent.wheel(list)],
+      ["onTouchMove", (list: HTMLElement) => fireEvent.touchMove(list, { touches: [{ clientY: 40 }] })],
+      ["onWheel", (list: HTMLElement) => fireEvent.wheel(list, { deltaY: -40 })],
     ] as const)("%s runs first, and stops the list's own with preventDefault", (name, gesture) => {
       const handler = vi.fn();
 

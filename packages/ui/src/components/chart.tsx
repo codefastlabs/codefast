@@ -1,7 +1,14 @@
 import { Context } from "radix-ui/internal";
 import type { ComponentProps, ComponentType, CSSProperties, JSX, ReactNode } from "react";
-import { useCallback, useEffect, useId, useMemo, useRef } from "react";
-import type { TooltipContentProps, TooltipPayloadEntry, TooltipProps, TooltipValueType } from "recharts";
+import { Children, isValidElement, useCallback, useEffect, useId, useMemo, useRef } from "react";
+import type {
+  ActiveLabel,
+  DataKey,
+  TooltipContentProps,
+  TooltipPayloadEntry,
+  TooltipProps,
+  TooltipValueType,
+} from "recharts";
 import * as RechartsPrimitive from "recharts";
 
 import { cn } from "#lib/utils";
@@ -14,6 +21,11 @@ type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 type LegendContentProps = ExtractProps<RechartsPrimitive.LegendProps["content"]>;
 
+interface AxisPartProps {
+  readonly children?: ReactNode;
+  readonly dataKey?: DataKey<unknown>;
+}
+
 // Read off the payload entry, since Recharts exports this type only from a deep path that `nodenext` cannot resolve.
 type TooltipNameType = NonNullable<TooltipPayloadEntry["name"]>;
 
@@ -22,6 +34,14 @@ type TooltipNameType = NonNullable<TooltipPayloadEntry["name"]>;
 const THEMES = { dark: ".dark", light: "" } as const;
 
 const INITIAL_DIMENSION = { height: 200, width: 320 } as const;
+
+/** The parts of a chart that may read the heading of a tooltip from the data. */
+const AXES: ReadonlySet<unknown> = new Set([
+  RechartsPrimitive.PolarAngleAxis,
+  RechartsPrimitive.PolarRadiusAxis,
+  RechartsPrimitive.XAxis,
+  RechartsPrimitive.YAxis,
+]);
 
 /** Where `Tab` stops to reach the points of a chart: its drawing, and each pie in it. */
 const POINT_STOPS = ".recharts-surface, .recharts-pie";
@@ -57,6 +77,10 @@ interface TooltipReport {
  * Value provided by Chart Context
  */
 interface ChartContextValue {
+  /**
+   * The chart itself, whose parts tell which axes it has
+   */
+  chart: ReactNode;
   /**
    * Display configuration for the chart
    */
@@ -163,7 +187,7 @@ function ChartContainer({
   };
 
   return (
-    <ChartContextProvider config={config} reportTooltip={reportTooltip} scope={__scopeChart}>
+    <ChartContextProvider chart={children} config={config} reportTooltip={reportTooltip} scope={__scopeChart}>
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the chart inside has the role and the focus */}
       <div
         // Positioned, so that in a scrolling box the hidden live region cannot lengthen the page.
@@ -350,9 +374,9 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
   nameKey,
   payload = [],
 }: ScopedProps<ChartTooltipContentProps<TValue, TName>>): ReactNode {
-  const { config, reportTooltip } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
+  const { chart, config, reportTooltip } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
   const contentRef = useRef<HTMLDivElement>(null);
-  const isLabelOnAxis = useIsLabelOnAxis({ activeIndex, axisId, label, payload });
+  const axisValue = useAxisValue({ activeIndex, axisId, chart, label, payload });
 
   // Reads the tooltip off the page, since `config`, `labelFormatter` and `formatter` may put any element in it.
   useEffect(() => {
@@ -373,12 +397,14 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
       return null;
     }
     const key = safeToString(labelKey ?? item.dataKey ?? item.name ?? "value");
-    const value =
-      labelKey || !isLabelOnAxis
-        ? getPayloadConfigFromPayload(config, item, key)?.label
-        : (config[safeToString(label)]?.label ?? label);
+    const isAxisValue = !labelKey && axisValue !== undefined;
+    const value = isAxisValue
+      ? (config[safeToString(axisValue)]?.label ?? axisValue)
+      : getPayloadConfigFromPayload(config, item, key)?.label;
+    // The name of the series is no heading for a row that has the same name.
+    const isRepeated = !labelKey && !isAxisValue && value === getRowConfig(config, item, nameKey)?.label;
 
-    if (!labelFormatter && !value && value !== 0) {
+    if (!labelFormatter && (isRepeated || (!value && value !== 0))) {
       return null;
     }
 
@@ -387,13 +413,15 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
         {labelFormatter ? labelFormatter(value, payload) : value instanceof Date ? value.toLocaleString() : value}
       </div>
     );
-  }, [label, isLabelOnAxis, labelFormatter, payload, hideLabel, labelClassName, config, labelKey]);
+  }, [axisValue, labelFormatter, payload, hideLabel, labelClassName, config, labelKey, nameKey]);
 
   if (!active || payload.length === 0) {
     return null;
   }
 
   const nestLabel = payload.length === 1 && indicator !== "dot";
+  // The rows of a scatter chart are places on its axes, and one such as a year has no separator.
+  const useGrouping = isOnePoint(payload) ? "min2" : "auto";
 
   return (
     <div
@@ -406,8 +434,7 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
       {nestLabel ? null : tooltipLabel}
       <div className="grid gap-1.5">
         {payload.map((item, index) => {
-          const key = safeToString(nameKey ?? item.name ?? item.dataKey ?? "value");
-          const itemConfig = getPayloadConfigFromPayload(config, item, key);
+          const itemConfig = getRowConfig(config, item, nameKey);
           const indicatorColor =
             color ??
             (isRecord(item.payload) && "fill" in item.payload && typeof item.payload.fill === "string"
@@ -456,7 +483,10 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
                     </div>
                     {item.value != null && (
                       <span className="font-mono font-medium text-foreground tabular-nums">
-                        {typeof item.value === "number" ? item.value.toLocaleString() : safeToString(item.value)}
+                        {typeof item.value === "number"
+                          ? item.value.toLocaleString(undefined, { useGrouping })
+                          : safeToString(item.value)}
+                        {item.unit}
                       </span>
                     )}
                   </div>
@@ -554,47 +584,70 @@ function ChartLegendContent({
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-interface AxisLabelOptions {
+interface AxisValueOptions {
   activeIndex: PointIndex;
   axisId: TooltipContentProps["axisId"];
-  /** A `Date` on an axis of dates, which the type that Recharts gives it leaves out. */
-  label: unknown;
-  payload: ReadonlyArray<Pick<TooltipPayloadEntry, "dataKey" | "payload">>;
+  chart: ReactNode;
+  label: ActiveLabel;
+  payload: ReadonlyArray<Pick<TooltipPayloadEntry, "payload">>;
 }
 
 /**
- * Tells whether the label that Recharts hands to a tooltip is a value on the axis
+ * Finds the value on the axis that a tooltip is at, if there is one
  *
  * @remarks
- * A chart without an axis has a label too: the place of the point in the data, counted from 0.
+ * A chart without an axis has a label too: the place of the point in the data, counted from 0. On an axis of dates the
+ * label is a `Date`, which its type leaves out.
  */
-function useIsLabelOnAxis({ activeIndex, axisId, label, payload }: AxisLabelOptions): boolean {
-  const isFlat = RechartsPrimitive.useCartesianChartLayout() === "vertical";
-  const isRadar = RechartsPrimitive.usePolarChartLayout() === "centric";
+function useAxisValue({ activeIndex, axisId, chart, label, payload }: AxisValueOptions): ActiveLabel {
+  const layout = RechartsPrimitive.useCartesianChartLayout();
+  const pointLabel = RechartsPrimitive.useActiveTooltipLabel();
   const xDomain = RechartsPrimitive.useXAxisDomain(axisId);
   const xTicks = RechartsPrimitive.useXAxisTicks(axisId);
   const yDomain = RechartsPrimitive.useYAxisDomain(axisId);
   const yTicks = RechartsPrimitive.useYAxisTicks(axisId);
+  // Recharts leaves the label out where the tooltip is at one bar. A point of a scatter chart has a row for each axis.
+  const value = label ?? (payload.length === 1 ? pointLabel : undefined);
 
-  if (typeof label !== "number" || activeIndex !== String(label)) {
-    return typeof label === "string" || typeof label === "number" || label instanceof Date;
+  if (typeof value !== "number" || activeIndex !== String(value)) {
+    return value;
   }
 
-  // Recharts tells nothing about the axis of a radar, but a value on it is in the row, beside those of the series.
-  if (isRadar) {
-    const row: unknown = payload[0]?.payload;
-
-    return (
-      isRecord(row) &&
-      Object.keys(row).some((field) => row[field] === label && !payload.some(({ dataKey }) => dataKey === field))
-    );
-  }
-
-  const domain = isFlat ? yDomain : xDomain;
-  const ticks = isFlat ? yTicks : xTicks;
+  const [domain, ticks] = layout === "vertical" ? [yDomain, yTicks] : [xDomain, xTicks];
 
   // A hidden axis draws no ticks. Without any axis, the domain is the count itself.
-  return ticks !== undefined || (domain?.some((value, index) => value !== index) ?? false);
+  if (layout !== undefined && (ticks !== undefined || domain?.some((entry, index) => entry !== index))) {
+    return value;
+  }
+
+  // All that is left is a hidden axis that counts from 0, or one around a radar, of which Recharts tells nothing.
+  return hasAxisAt(chart, payload[0]?.payload, value) ? value : undefined;
+}
+
+/**
+ * Tells whether an axis among the parts of a chart reads the value from a row
+ */
+function hasAxisAt(parts: ReactNode, row: unknown, value: number): boolean {
+  return Children.toArray(parts).some((part) => {
+    if (!isValidElement<AxisPartProps>(part)) {
+      return false;
+    }
+
+    const { children, dataKey } = part.props;
+
+    if (!AXES.has(part.type)) {
+      return hasAxisAt(children, row, value);
+    }
+
+    return (typeof dataKey === "function" ? dataKey(row) : isRecord(row) && row[String(dataKey)]) === value;
+  });
+}
+
+/**
+ * Tells whether the rows of a tooltip are all of one point, as in a scatter chart, where each axis has a row
+ */
+function isOnePoint(payload: ReadonlyArray<Pick<TooltipPayloadEntry, "graphicalItemId">>): boolean {
+  return payload.length > 1 && payload.every(({ graphicalItemId }) => graphicalItemId === payload[0]?.graphicalItemId);
 }
 
 /**
@@ -682,6 +735,17 @@ function safeToString(value: unknown): string {
 
   // For objects, arrays, functions, and other complex types, return empty string to avoid [object Object]
   return "";
+}
+
+/**
+ * Finds the entry of the config that names a row of the tooltip
+ */
+function getRowConfig(
+  config: ChartConfig,
+  item: Pick<TooltipPayloadEntry, "dataKey" | "name">,
+  nameKey: string | undefined,
+): ChartConfig[string] | undefined {
+  return getPayloadConfigFromPayload(config, item, safeToString(nameKey ?? item.name ?? item.dataKey ?? "value"));
 }
 
 function getPayloadConfigFromPayload(

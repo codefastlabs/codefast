@@ -48,9 +48,10 @@ error.
   applies under the `.dark` class.
 - The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
   the white outline of its dots.
-- `ChartTooltipContent` has the value on the axis for a heading, such as a month or a year, and takes the names of its
-  rows from the config. `indicator` puts a `dot`, a `line` or a `dashed` line before each row, `hideLabel` and
-  `hideIndicator` leave parts out, and `formatter` draws each row your way.
+- `ChartTooltipContent` has the value on the axis for a heading, such as a month or a year. Where there is no axis, as
+  in a pie, the heading is the name of the series, unless the row has that name already. A row takes its name from the
+  config, and its number has the `unit` of the series. `indicator` puts a `dot`, a `line` or a `dashed` line before each
+  row, `hideLabel` and `hideIndicator` leave parts out, and `formatter` draws each row your way.
 - `nameKey` and `labelKey` name an entry of `config`, and the tooltip shows that entry's `label`: `nameKey` in the rows,
   `labelKey` as the heading. Give the key of the entry, or a data field that holds the key. To write the heading
   yourself, use `labelFormatter`. It gets the value on the axis, so it can turn a timestamp into a date.

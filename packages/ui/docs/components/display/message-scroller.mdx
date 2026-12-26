@@ -35,7 +35,8 @@ Each part is its own export and its own `data-slot`, except the provider, which 
   first render that has messages. A list that comes from the server is there from the first paint, before any script
   runs.
 - With `autoScroll`, the view follows new messages, and text streaming into the last one, while the reader is at the
-  end. Scrolling away stops it, and returning to the end starts it again.
+  end. Scrolling away stops it, and returning to the end starts it again. A gesture that does not move the view, such as
+  a space typed in a field of a message, leaves it on.
 - Loading older messages at the top keeps the message the reader was on in place.
 - `isScrollAnchor` on an item marks the start of a turn: a new anchored item settles near the top of the view, with a
   little of the previous message still showing above it. Set it on the reader's own messages. With `autoScroll` alone,
@@ -107,9 +108,9 @@ The button goes to the "3 unread" line, a marker with a `messageId` of its own. 
 
 `MessageScrollerProvider` renders no element, so it takes only its options. `MessageScrollerButton` renders a secondary,
 small icon `Button` unless you pass `render`. The other parts pass the rest of their props to a `div`. A handler on
-`MessageScrollerViewport`, such as `onKeyDown`, runs before the list's own; for a key that your app uses itself,
-`event.preventDefault()` in it keeps the view following new messages. Every part's props and the hooks are on the API
-page, generated from the package's declarations.
+`MessageScrollerViewport`, such as `onKeyDown`, runs before the list's own, and `event.preventDefault()` in it keeps
+both the browser and the list from answering the key. Every part's props and the hooks are on the API page, generated
+from the package's declarations.
 
 <PageLink href="/api/message-scroller" label="Message scroller in the API tab" />
 

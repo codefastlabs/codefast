@@ -45,9 +45,11 @@ function useMessageScrollerCommands({
     autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
+    gestureFramesLeftRef,
     itemsRef,
     landingFrameRef,
     landingRef,
+    lastScrollTopRef,
     messageElementsRef,
     modeRef,
     pendingScrollToMessageRef,
@@ -123,8 +125,12 @@ function useMessageScrollerCommands({
 
       const nextScrollTop = Math.max(0, scrollTop);
 
+      // Asked to go somewhere, the list has no gesture to wait for.
+      gestureFramesLeftRef.current = 0;
+
       if (Math.abs(viewport.scrollTop - nextScrollTop) <= SCROLL_POSITION_EPSILON) {
         viewport.scrollTop = nextScrollTop;
+        lastScrollTopRef.current = viewport.scrollTop;
         commitScrollState();
         return;
       }
@@ -137,6 +143,7 @@ function useMessageScrollerCommands({
         top: nextScrollTop,
         behavior: behavior === "smooth" && !isSmoothScroll(behavior) ? "instant" : behavior,
       });
+      lastScrollTopRef.current = viewport.scrollTop;
       scheduleStateCommit();
     },
     [commitScrollState, scheduleStateCommit, setAutoScrolling],
