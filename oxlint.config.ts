@@ -89,8 +89,9 @@ export default defineConfig({
       // UI primitives and docs components use intentional ARIA roles
       // (role="group", role="progressbar", role="status", role="list") that have
       // no semantic-equivalent HTML tag in these contexts — e.g. role="progressbar"
-      // on <svg>, role="group" on layout divs, role="status" live regions.
-      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}"],
+      // on <svg>, role="group" on layout divs, role="status" live regions. A site
+      // demo passes such a role to a component, and people copy the demo as it is.
+      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}", "packages/ui/docs/demos/*.tsx"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off",
       },
