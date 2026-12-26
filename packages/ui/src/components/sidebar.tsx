@@ -160,7 +160,10 @@ function SidebarProvider({
     >
       <TooltipProvider delayDuration={0}>
         <div
-          className={cn("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar", className)}
+          className={cn(
+            "group/sidebar-wrapper flex min-h-svh w-full has-[[data-slot=sidebar][data-variant=inset]]:bg-sidebar",
+            className,
+          )}
           data-slot="sidebar-wrapper"
           style={
             {
@@ -422,8 +425,8 @@ function SidebarInset({ asChild = false, className, ...props }: SidebarInsetProp
       className={cn(
         "relative flex w-full flex-1 flex-col bg-background sidebar:peer-data-[variant=inset]:m-2 sidebar:peer-data-[variant=inset]:ms-0 sidebar:peer-data-[variant=inset]:rounded-xl sidebar:peer-data-[variant=inset]:shadow-sm sidebar:peer-data-[variant=inset]:peer-data-collapsed:ms-2",
         // `peer` sees only a sidebar before the page; one after it, as on the right, takes the same shape mirrored.
-        "sidebar:has-[~[data-variant=inset]]:m-2 sidebar:has-[~[data-variant=inset]]:me-0 sidebar:has-[~[data-variant=inset]]:rounded-xl sidebar:has-[~[data-variant=inset]]:shadow-sm sidebar:has-[~[data-variant=inset][data-state=collapsed]]:me-2",
-        "sidebar:peer-data-[variant=inset]:peer-data-[state=expanded]:has-[~[data-variant=inset]]:ms-0",
+        "sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:m-2 sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:me-0 sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:rounded-xl sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:shadow-sm sidebar:has-[~[data-slot=sidebar][data-variant=inset][data-state=collapsed]]:me-2",
+        "sidebar:peer-data-[variant=inset]:peer-data-[state=expanded]:has-[~[data-slot=sidebar][data-variant=inset]]:ms-0",
         className,
       )}
       data-slot="sidebar-inset"

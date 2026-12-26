@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 
-import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "#components/item";
+import { Button } from "#components/button";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "#components/item";
 import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 /** Every length that a size sets, in pixels. */
@@ -36,5 +37,26 @@ describe("item", () => {
     const outOfOrder = Object.keys(sm).filter((name) => !(byDefault[name]! > sm[name]! && sm[name]! > xs[name]!));
 
     expect(outOfOrder).toEqual([]);
+  });
+
+  describe("in a group", () => {
+    test.each([
+      ["default", "16px"],
+      ["sm", "10px"],
+      ["xs", "8px"],
+    ] as const)("spaces items of size %s by their own size, whatever is in them", (size, gap) => {
+      render(
+        <ItemGroup data-testid="group">
+          <Item size={size}>
+            <ItemActions>
+              <Button size="xs">Mute</Button>
+              <Button size="sm">Message</Button>
+            </ItemActions>
+          </Item>
+        </ItemGroup>,
+      );
+
+      expect(getComputedStyle(screen.getByTestId("group")).rowGap).toBe(gap);
+    });
   });
 });
