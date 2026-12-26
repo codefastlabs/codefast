@@ -31,7 +31,7 @@ type BreadcrumbListProps = ComponentProps<"ol">;
 function BreadcrumbList({ className, ...props }: BreadcrumbListProps): JSX.Element {
   return (
     <ol
-      className={cn("flex flex-wrap items-center gap-1.5 text-sm wrap-break-word text-muted-foreground", className)}
+      className={cn("flex flex-wrap items-center gap-1.5 text-sm wrap-anywhere text-muted-foreground", className)}
       data-slot="breadcrumb-list"
       {...props}
     />

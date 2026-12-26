@@ -55,7 +55,8 @@ function Spinner({ children, className, loading = true, ...props }: SpinnerProps
   }
 
   return (
-    <span className="relative">
+    // In a flex parent the children lose the parent's gap to this box, so it lays them out the same way.
+    <span className="relative [flex-direction:inherit] gap-[inherit] [:where(.flex,.inline-flex)>&]:flex">
       <span aria-hidden className="invisible contents">
         {children}
       </span>

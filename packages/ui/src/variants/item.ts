@@ -15,7 +15,7 @@ const itemVariants = tv({
   variants: {
     size: {
       default: "gap-2.5 px-3 py-2.5",
-      sm: "gap-2.5 px-3 py-2.5",
+      sm: "gap-2.25 px-2.75 py-2.25",
       xs: "gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0",
     },
     variant: {

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Calendar } from "#components/calendar";
 import { DirectionProvider } from "#components/direction";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 const JANUARY = new Date(2026, 0, 1);
 
@@ -78,6 +79,54 @@ describe("calendar", () => {
       const { container } = render(<Calendar defaultMonth={JANUARY} mode="single" />);
 
       expect(container.querySelector('[data-slot="calendar"]')).not.toHaveAttribute("dir");
+    });
+  });
+
+  describe("with a button on each side of the title", () => {
+    beforeAll(addStylesheet);
+
+    /** The way the arrow of a month button points on screen. */
+    function arrowOf(button: HTMLElement): "left" | "right" {
+      const arrow = button.querySelector("svg")!;
+      const pointsLeft = arrow.classList.contains("lucide-chevron-left");
+
+      return pointsLeft === (getComputedStyle(arrow).rotate !== "180deg") ? "left" : "right";
+    }
+
+    test.each([1, 2])("pins the buttons to the row of the title with %i shown", (numberOfMonths) => {
+      render(<Calendar defaultMonth={JANUARY} mode="single" navLayout="around" numberOfMonths={numberOfMonths} />);
+
+      const previous = screen.getByRole("button", { name: /previous month/i });
+      const next = screen.getByRole("button", { name: /next month/i });
+
+      for (const button of [previous, next]) {
+        const { position, top } = getComputedStyle(button);
+
+        expect([position, top]).toEqual(["absolute", "0px"]);
+        expect(getComputedStyle(button.parentElement!).position).toBe("relative");
+      }
+
+      expect(getComputedStyle(previous).insetInlineStart).toBe("0px");
+      expect(getComputedStyle(next).insetInlineEnd).toBe("0px");
+    });
+
+    test.each(["around", "after", undefined] as const)("points each arrow away from the title with %s", (navLayout) => {
+      const calendar = <Calendar defaultMonth={JANUARY} mode="single" {...(navLayout ? { navLayout } : {})} />;
+      const { rerender } = render(calendar);
+
+      expect(arrowOf(screen.getByRole("button", { name: /previous month/i }))).toBe("left");
+      expect(arrowOf(screen.getByRole("button", { name: /next month/i }))).toBe("right");
+
+      rerender(<DirectionProvider dir="rtl">{calendar}</DirectionProvider>);
+
+      expect(arrowOf(screen.getByRole("button", { name: /previous month/i }))).toBe("right");
+      expect(arrowOf(screen.getByRole("button", { name: /next month/i }))).toBe("left");
+
+      // The page's own direction, with no provider: DayPicker is not told.
+      rerender(<div dir="rtl">{calendar}</div>);
+
+      expect(arrowOf(screen.getByRole("button", { name: /previous month/i }))).toBe("right");
+      expect(arrowOf(screen.getByRole("button", { name: /next month/i }))).toBe("left");
     });
   });
 });
