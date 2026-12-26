@@ -6,8 +6,7 @@ import {
   getLastScrollAnchor,
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
-  getNewScrollAnchor,
-  getUnanchoredScrollAnchor,
+  getTurnChanges,
 } from "#lib/message-scroller/geometry";
 import { createDomRect } from "#tests/unit/support/dom-rect";
 
@@ -307,25 +306,7 @@ describe("getContentBottom", () => {
   });
 });
 
-describe("getNewScrollAnchor / getLastScrollAnchor", () => {
-  it("finds the first anchor at or after the previous item count", () => {
-    const items = createItems([
-      { id: "a", anchor: true },
-      { id: "b" },
-      { id: "c", anchor: true },
-      { id: "d", anchor: true },
-    ]);
-
-    // Starting from index 1 skips the anchor at index 0.
-    expect(getNewScrollAnchor(items, 1)).toBe(items[2]);
-  });
-
-  it("returns null when no anchor exists after the boundary", () => {
-    const items = createItems([{ id: "a", anchor: true }, { id: "b" }, { id: "c" }]);
-
-    expect(getNewScrollAnchor(items, 1)).toBeNull();
-  });
-
+describe("getLastScrollAnchor", () => {
   it("finds the last anchor scanning from the end", () => {
     const items = createItems([{ id: "a", anchor: true }, { id: "b", anchor: true }, { id: "c" }]);
 
@@ -339,26 +320,77 @@ describe("getNewScrollAnchor / getLastScrollAnchor", () => {
   });
 });
 
-describe("getUnanchoredScrollAnchor", () => {
-  it("returns the first anchor that has not been handled yet", () => {
-    const items = createItems([
-      { id: "a", anchor: true },
-      { id: "b", anchor: true },
-    ]);
-    const handled = new WeakSet<HTMLElement>();
+describe("getTurnChanges", () => {
+  // "+" marks an anchor, "?" a row without a message id.
+  const createRows = (names: string) => {
+    const rows = new Map<string, HTMLElement>();
 
-    expect(getUnanchoredScrollAnchor(items, handled)).toBe(items[0]);
+    return names.split(" ").map((name) => {
+      const row = rows.get(name) ?? createRow(name);
 
-    handled.add(items[0]!);
+      rows.set(name, row);
 
-    expect(getUnanchoredScrollAnchor(items, handled)).toBe(items[1]);
+      return row;
+    });
+  };
+
+  const createRow = (name: string): HTMLElement => {
+    const row = document.createElement("div");
+
+    row.dataset.scrollAnchor = name.includes("+") ? "true" : "false";
+    row.title = name;
+
+    if (!name.includes("?")) {
+      row.dataset.messageId = name;
+    }
+
+    return row;
+  };
+
+  it.each([
+    { name: "one below the last message", from: "a b+", to: "a b+ c+", newTurns: "c+" },
+    { name: "each of several below it", from: "a", to: "a b+ c d+", newTurns: "b+ d+" },
+    { name: "one that takes the place of a row that was no turn", from: "a+ typing", to: "a+ b+", newTurns: "b+" },
+    { name: "one above a row without an id that stays last", from: "a typing?", to: "a b+ typing?", newTurns: "b+" },
+    { name: "one that comes in with older messages", from: "a b+", to: "older+ a b+ c+", newTurns: "c+" },
+    { name: "no older message", from: "a b+", to: "older+ a b+", newTurns: "" },
+    { name: "no older message in a list without ids", from: "a? b?", to: "older?+ a? b?", newTurns: "" },
+    { name: "no message that was there when a reply comes in", from: "a+ typing", to: "a+ reply", newTurns: "" },
+    { name: "no message that gets another id", from: "a b+", to: "a saved+", newTurns: "" },
+    { name: "no message that gets another id as its reply comes in", from: "a b+", to: "a saved+ reply", newTurns: "" },
+  ])("counts as new: $name", ({ from, newTurns, to }) => {
+    const names = [...from.split(" "), ...to.split(" ")];
+    const rows = createRows(names.join(" "));
+    const previousItems = rows.slice(0, from.split(" ").length);
+    const items = rows.slice(previousItems.length);
+
+    expect(
+      getTurnChanges({ heldTurn: null, items, previousItems })
+        .newTurns.map((row) => row.title)
+        .join(" "),
+    ).toBe(newTurns);
   });
 
-  it("returns null when every anchor has already been handled", () => {
-    const items = createItems([{ id: "a", anchor: true }]);
-    const handled = new WeakSet<HTMLElement>([items[0]!]);
+  it.each([
+    { name: "on the turn while it is there", from: "a b+ typing", held: 1, to: "a b+ reply", expected: "b+" },
+    {
+      name: "on the element that takes its place",
+      from: "a b+ typing",
+      held: 1,
+      to: "a saved+ reply",
+      expected: "saved+",
+    },
+    { name: "on it when older messages come in too", from: "a b+", held: 1, to: "older+ a saved+", expected: "saved+" },
+    { name: "on nothing once it is gone", from: "a b+ typing", held: 1, to: "a", expected: undefined },
+    { name: "on nothing when another turn took another id", from: "a+ b+", held: 1, to: "saved+", expected: undefined },
+  ])("keeps the hold $name", ({ expected, from, held, to }) => {
+    const rows = createRows([...from.split(" "), ...to.split(" ")].join(" "));
+    const previousItems = rows.slice(0, from.split(" ").length);
+    const items = rows.slice(previousItems.length);
 
-    expect(getUnanchoredScrollAnchor(items, handled)).toBeNull();
+    expect(getTurnChanges({ heldTurn: previousItems[held] ?? null, items, previousItems }).heldTurn?.title).toBe(
+      expected,
+    );
   });
 });
 

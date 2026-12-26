@@ -6,12 +6,18 @@ import type { MessageScrollerRefs } from "#hooks/use-message-scroller-refs";
 import { evaluateMediaQuery, REDUCED_MOTION_QUERY } from "#lib/media-query";
 import {
   getElementScrollTop,
+  getElementTop,
   getElementViewportTop,
   getMaxScrollTop,
   getNearestScrollAlign,
   getTailSpacerHeight,
 } from "#lib/message-scroller/geometry";
-import { AUTOSCROLLING_CLEAR_DELAY, LANDING_FRAMES, SCROLL_POSITION_EPSILON } from "#lib/message-scroller/types";
+import {
+  AUTOSCROLLING_CLEAR_DELAY,
+  LANDING_FRAMES,
+  PLACE_TOLERANCE,
+  SCROLL_POSITION_EPSILON,
+} from "#lib/message-scroller/types";
 import type { MessageScrollerScrollOptions, MessageScrollerTarget } from "#lib/message-scroller/types";
 
 /**
@@ -45,12 +51,14 @@ function useMessageScrollerCommands({
     messageElementsRef,
     modeRef,
     pendingScrollToMessageRef,
+    placeRef,
     prependRestoreRef,
     scrollMarginRef,
     scrollPreviousItemPeekRef,
     spacerGapRef,
     spacerHeightRef,
     spacerRef,
+    stateStore,
     viewportRef,
   } = refs;
 
@@ -141,6 +149,7 @@ function useMessageScrollerCommands({
       }
 
       landingRef.current = null;
+      placeRef.current = null;
       setTailSpacerHeight(0);
       streamingTurnRef.current = null;
       modeRef.current = "free-scrolling";
@@ -160,6 +169,7 @@ function useMessageScrollerCommands({
         return false;
       }
 
+      placeRef.current = null;
       setTailSpacerHeight(0);
       streamingTurnRef.current = null;
       modeRef.current = autoScrollRef.current ? "following-bottom" : "free-scrolling";
@@ -227,13 +237,43 @@ function useMessageScrollerCommands({
       modeRef.current = keepPreviousPeek ? "anchored-to-message" : "settling-jump";
       streamingTurnRef.current = keepPreviousPeek ? element : null;
 
-      scrollToPosition(scrollTop, { behavior });
+      const reachableScrollTop = Math.max(0, scrollTop);
+
+      scrollToPosition(reachableScrollTop, { behavior });
+      placeRef.current = {
+        distance: Math.abs(viewport.scrollTop - reachableScrollTop),
+        element,
+        elementTop: getElementTop(element, viewport),
+        scrollTop: reachableScrollTop,
+      };
       scheduleVisibilitySync();
 
       return true;
     },
     [getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
   );
+
+  // Reports whether the view moves away from where a turn or a jump was placed, with nothing in the layout to explain
+  // it. The reader does that by a scrollbar, the Tab key or a search in the page, and none of them says so.
+  const isLeavingPlace = useCallback(() => {
+    const place = placeRef.current;
+    const viewport = viewportRef.current;
+
+    if (!place || !viewport || landingRef.current !== null || !place.element.isConnected) {
+      return false;
+    }
+
+    const distance = Math.abs(viewport.scrollTop - place.scrollTop);
+    const isFarther = distance > place.distance + SCROLL_POSITION_EPSILON;
+
+    place.distance = distance;
+
+    return (
+      isFarther &&
+      Math.abs(getElementTop(place.element, viewport) - place.elementTop) <= PLACE_TOLERANCE &&
+      getMaxScrollTop(viewport) >= place.scrollTop - PLACE_TOLERANCE
+    );
+  }, []);
 
   const watchLanding = useCallback(() => {
     const watchFrame = () => {
@@ -273,8 +313,8 @@ function useMessageScrollerCommands({
     }
   }, [moveToTarget]);
 
-  // The browser sizes a row it has not drawn by an estimate, so a position read now can be far off once the rows at
-  // the destination are drawn. A jump therefore holds on to its target until they are.
+  // A row can still change its height as the view gets there, as one with an image that loads late does, and a position
+  // read now would then be off. A jump therefore holds on to its target for a moment.
   const land = useCallback(
     (resolveTarget: () => MessageScrollerTarget, behavior: ScrollBehavior = "auto") => {
       landingRef.current = null;
@@ -361,7 +401,7 @@ function useMessageScrollerCommands({
           : align;
       const target = { align: settledAlign ?? align, element, keepPreviousPeek, scrollMargin };
 
-      // An anchored turn is placed again on every resize, and a row in view is drawn, so neither needs a landing.
+      // An anchored turn is placed again on every resize, and a row in view stays put, so neither needs a landing.
       if (keepPreviousPeek || settledAlign === null) {
         landingRef.current = null;
 
@@ -383,9 +423,11 @@ function useMessageScrollerCommands({
 
       if (!element || !element.isConnected) {
         // An unmounted anchor can never re-place; drop the hold so the follow
-        // arm is not blocked by a mode nothing else exits.
+        // arm is not blocked by a mode nothing else exits, and the room kept
+        // for its reply so no blank space stays behind.
         streamingTurnRef.current = null;
         modeRef.current = "free-scrolling";
+        setTailSpacerHeight(0);
 
         return false;
       }
@@ -421,8 +463,36 @@ function useMessageScrollerCommands({
       // height and the turn is held at the reading line.
       return scrollToElement(element, { align: "start" }, { keepPreviousPeek: true });
     },
-    [scrollToElement, scrollToEnd],
+    [scrollToElement, scrollToEnd, setTailSpacerHeight],
   );
+
+  // A gesture lets go of a held turn but leaves the room below it, or the view would move under the reader's hand. What
+  // comes in fills that room without moving them, and once it is full a reader who saw the end is followed again.
+  const fillTailSpacer = useCallback(() => {
+    const content = contentRef.current;
+    const viewport = viewportRef.current;
+    const hasOwnTarget = landingRef.current !== null || modeRef.current === "anchored-to-message";
+
+    if (spacerHeightRef.current === 0 || hasOwnTarget || !content || !viewport) {
+      return false;
+    }
+
+    const roomLeft = getTailSpacerHeight({
+      content,
+      scrollTop: viewport.scrollTop,
+      spacer: spacerRef.current,
+      viewport,
+    });
+    const wasAtEnd = modeRef.current === "free-scrolling" && !stateStore.getSnapshot().end;
+
+    if (roomLeft <= 0 && autoScrollRef.current && wasAtEnd) {
+      return scrollToEnd({ behavior: "auto" });
+    }
+
+    setTailSpacerHeight(Math.min(roomLeft, spacerHeightRef.current));
+
+    return false;
+  }, [scrollToEnd, setTailSpacerHeight]);
 
   // The target row may not be mounted yet (e.g. an async-loaded transcript).
   // When it is missing the request is queued in pendingScrollToMessageRef and
@@ -492,7 +562,9 @@ function useMessageScrollerCommands({
   return {
     canResizeSpacer,
     correctLanding,
+    fillTailSpacer,
     flushPendingScrollToMessage,
+    isLeavingPlace,
     land,
     reanchorToAnchoredMessage,
     scrollToElement,

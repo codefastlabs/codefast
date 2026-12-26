@@ -34,10 +34,10 @@ const DEFAULT_SCROLL_MARGIN = 0;
 const SCROLL_POSITION_EPSILON = 0.5;
 
 /**
- * How far below the reading line a turn can stop and still count as having reached it: under a pixel, since engines
- * round a scroll position and WebKit drops its fraction.
+ * How far from its place a row can stop and still count as being there: under a pixel, since engines round a scroll
+ * position and WebKit drops its fraction.
  */
-const READING_LINE_TOLERANCE = 1;
+const PLACE_TOLERANCE = 1;
 
 /**
  * How long (ms) data-autoscrolling stays set during a programmatic smooth scroll
@@ -48,8 +48,7 @@ const READING_LINE_TOLERANCE = 1;
 const AUTOSCROLLING_CLEAR_DELAY = 180;
 
 /**
- * Animation frames a jump keeps its target after it arrives, while the browser draws the rows there and swaps their
- * estimated heights for real ones.
+ * Animation frames a jump keeps its target after it arrives, while a row there can still change its height.
  *
  * @since 0.17.0
  */
@@ -131,6 +130,18 @@ type MessageScrollerTarget =
       keepPreviousPeek?: boolean;
       scrollMargin?: number | undefined;
     };
+
+/**
+ * Where a turn or a jump was last placed, and how far from there the view was when last seen. A view that moves away
+ * while the layout stays the same is the reader's doing.
+ */
+type MessageScrollerPlace = {
+  distance: number;
+  element: HTMLElement;
+  elementTop: number;
+  scrollTop: number;
+};
+
 /**
  * A jump that has not settled. It keeps the target rather than a position, which is only as right as the heights known
  * when it was read.
@@ -265,7 +276,7 @@ interface MessageScrollerContentProps extends ComponentProps<"div"> {
 interface MessageScrollerItemProps extends ComponentProps<"div"> {
   /**
    * The id `scrollToMessage` finds the message by. Give every message one: it also keeps the reader's place when older
-   * ones load.
+   * ones load. Leave it out of a row that is no message, such as "typing".
    */
   messageId?: string;
   /**
@@ -413,7 +424,7 @@ export {
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
   LANDING_FRAMES,
-  READING_LINE_TOLERANCE,
+  PLACE_TOLERANCE,
   SCROLL_POSITION_EPSILON,
   USER_SCROLL_KEYS,
 };
@@ -428,6 +439,7 @@ export type {
   MessageScrollerItemProps,
   MessageScrollerLanding,
   MessageScrollerMode,
+  MessageScrollerPlace,
   MessageScrollerProps,
   MessageScrollerProviderProps,
   MessageScrollerRegisterMessage,

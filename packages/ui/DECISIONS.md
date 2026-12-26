@@ -363,6 +363,40 @@ in an app's own Radix dialog too. `AfterMount` is a client module of its own, so
 usable from React Server Components. A closed layer costs one small render as it mounts. Once Radix keeps the order
 itself, `AfterMount` can go.
 
+## The message scroller draws every message
+
+**Status:** Accepted
+
+**Context.** With `content-visibility: auto`, the browser leaves out a message that is out of view and puts an estimate
+in the place of its height. When the message is drawn, everything below it moves. Only Chrome keeps the view in place
+then: in Firefox and Safari, a turn of the wheel upward moved the view by a part of the way. Chrome, in turn, took a
+list opened at its end along to each new message, also without `autoScroll`. The room for a reply was wrong until the
+reply was drawn.
+
+**Decision.** `MessageScrollerItem` leaves `content-visibility` alone. Every message is laid out, so its height is right
+from the start.
+
+**Consequences.** A thread of hundreds of long messages takes longer to open in Chrome. Such a thread loads its older
+messages in parts, which the list is made for. A jump still keeps its target until it settles, because an image can
+change the height of a message after the jump has arrived.
+
+## The message scroller goes by places
+
+**Status:** Accepted
+
+**Context.** Chats swap rows: a reply takes the place of "typing", and a message gets its real id, which gives it a new
+element. A list that looks for elements it has not seen, or counts its rows, takes these for new turns, or takes an old
+question for one. The reader has a place too. The scrollbar, the `Tab` key and a search in the page move the view, but
+no event says that the reader did it, so the next words of a reply pulled the view back.
+
+**Decision.** An anchor below the last message that stays is a new turn. An anchor in the place of one that is gone is
+the same turn, and stays held if that one was. The list also remembers where it placed a turn or a jump. When the view
+moves away from there and the layout has not changed, the reader did it, and the list lets go.
+
+**Consequences.** A row that is no message has no `messageId`, or a message above it does not count as new. When all
+rows change at once, nothing tells another chat from a redrawn one, so the app gives the provider a `key`. A scroll by
+the app itself lets go of the turn too.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

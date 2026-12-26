@@ -15,10 +15,8 @@ import {
   getMessageScrollerItems,
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
-  getNewScrollAnchor,
   getReadingLineOffset,
-  getUnanchoredScrollAnchor,
-  hasMultipleNewScrollAnchors,
+  getTurnChanges,
 } from "#lib/message-scroller/geometry";
 import {
   DEFAULT_SCROLL_EDGE_THRESHOLD,
@@ -93,6 +91,7 @@ function useMessageScrollerController({
     scrollMarginRef,
     scrollPreviousItemPeekRef,
     spacerGapRef,
+    spacerHeightRef,
     spacerRef,
     stateFrameRef,
     stateStore,
@@ -101,7 +100,6 @@ function useMessageScrollerController({
     visibilityObserverRef,
     visibilityStore,
     visibleMessageIdsRef,
-    handledScrollAnchorsRef,
   } = refs;
 
   const previousDefaultScrollPositionRef = useRef(defaultScrollPosition);
@@ -149,10 +147,16 @@ function useMessageScrollerController({
       return;
     }
 
-    // The tail spacer makes a freshly anchored turn read as "at the end";
-    // arming there would let the first streamed chunk yank the reader off the
-    // anchor, so the hold hands off to following in the resize pass instead.
-    if (!scrollable.end && modeRef.current !== "settling-jump" && modeRef.current !== "anchored-to-message") {
+    // The tail spacer makes a freshly anchored turn read as "at the end", and
+    // still does once a gesture has let go of it. Arming there would let the
+    // first streamed chunk yank the reader away, so the resize pass hands off
+    // to following when the reply has filled that room.
+    if (
+      !scrollable.end &&
+      spacerHeightRef.current === 0 &&
+      modeRef.current !== "settling-jump" &&
+      modeRef.current !== "anchored-to-message"
+    ) {
       modeRef.current = "following-bottom";
       lastScrollTopRef.current = scrollTop;
       return;
@@ -242,7 +246,9 @@ function useMessageScrollerController({
   const {
     canResizeSpacer,
     correctLanding,
+    fillTailSpacer,
     flushPendingScrollToMessage,
+    isLeavingPlace,
     land,
     reanchorToAnchoredMessage,
     scrollToElement,
@@ -362,28 +368,6 @@ function useMessageScrollerController({
     return true;
   }, [defaultScrollPosition, land, resolveLastAnchorTarget, scrollToEnd, scrollToStart]);
 
-  const anchorTurn = useCallback(
-    (anchor: HTMLElement) => {
-      scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true });
-      handledScrollAnchorsRef.current.add(anchor);
-
-      // The turn was placed by an estimate of its height, and may slip when the browser draws it. A content no taller
-      // than the view keeps its own height then, so no resize reports it.
-      const placeDrawnTurn = (event: Event) => {
-        // The browser often reports the row as skipped first, before it draws it.
-        if ((event as ContentVisibilityAutoStateChangeEvent).skipped) {
-          return;
-        }
-
-        anchor.removeEventListener("contentvisibilityautostatechange", placeDrawnTurn);
-        reanchorToAnchoredMessage();
-      };
-
-      anchor.addEventListener("contentvisibilityautostatechange", placeDrawnTurn);
-    },
-    [reanchorToAnchoredMessage, scrollToElement],
-  );
-
   const handleContentChange = useCallback(() => {
     const content = contentRef.current;
 
@@ -393,20 +377,19 @@ function useMessageScrollerController({
 
     const items = getMessageScrollerItems(content, spacerRef.current);
     const previousItems = itemsRef.current;
-    const previousItemCount = previousItems.length;
 
     itemsRef.current = items;
 
     // Reconcile the scroll position with the new content. Every path re-captures
     // the prepend anchor afterward, so each branch just returns.
     //
-    // Branch order is load-bearing: first-content, prepended, appended, updated.
+    // Branch order is load-bearing: first content, a new turn, following, the held turn, the reader's place.
     const reconcileScrollPosition = () => {
       if (flushPendingScrollToMessage()) {
         return;
       }
 
-      if (previousItemCount === 0) {
+      if (previousItems.length === 0) {
         if (applyDefaultScrollPosition()) {
           return;
         }
@@ -420,55 +403,25 @@ function useMessageScrollerController({
         return;
       }
 
-      const previousFirstItem = previousItems[0];
-      const previousFirstItemIndex = previousFirstItem ? items.indexOf(previousFirstItem) : -1;
-      const didPrepend = preserveScrollOnPrependRef.current && previousFirstItemIndex > 0;
+      const isFollowing = modeRef.current === "following-bottom" && autoScrollRef.current;
+      const { heldTurn, newTurns } = getTurnChanges({ heldTurn: streamingTurnRef.current, items, previousItems });
+      const [newTurn] = newTurns;
 
-      if (didPrepend) {
-        // Prepended rows are not new appends. Restore the prior scroll position.
-        // The restore is a no-op where native scroll anchoring already did it.
-        restorePrependedAnchor();
+      // Several turns at once leave a reader at the live end there, rather than go back to the first of them.
+      if (newTurn && !(isFollowing && newTurns.length > 1)) {
+        scrollToElement(newTurn, { align: "start" }, { keepPreviousPeek: true });
         return;
       }
 
-      if (items.length > previousItemCount) {
-        // A new turn is below the last row the list had. A count of the rows would also take older messages for one,
-        // which come in higher up, as under a button that stays first.
-        const firstNewIndex = items.findLastIndex((item) => previousItems.includes(item)) + 1;
-        const anchor = getNewScrollAnchor(items, firstNewIndex);
-
-        if (anchor) {
-          // While the reader is following the live end, a batch of several
-          // anchored turns arriving at once should keep following the end — not
-          // yank back to anchor the first turn of the batch. A single new anchor
-          // still moves to the top as usual.
-          if (
-            autoScrollRef.current &&
-            modeRef.current === "following-bottom" &&
-            hasMultipleNewScrollAnchors(items, firstNewIndex)
-          ) {
-            scrollToEnd({ behavior: "auto" });
-            return;
-          }
-
-          anchorTurn(anchor);
-          return;
-        }
-      }
-
-      if (items.length === previousItemCount) {
-        const anchor = getUnanchoredScrollAnchor(items, handledScrollAnchorsRef.current);
-
-        if (anchor) {
-          anchorTurn(anchor);
-          return;
-        }
-      }
-
-      // Appends with no new anchor (and content-only updates) fall through here:
-      // keep following the end if we still are, otherwise keep the reader's place.
-      if (modeRef.current === "following-bottom" && autoScrollRef.current) {
+      if (isFollowing) {
         scrollToEnd({ behavior: "auto" });
+        return;
+      }
+
+      streamingTurnRef.current = heldTurn;
+
+      // Not left to the resize pass: a row that goes away below would let the turn slip for a frame.
+      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: true })) {
         return;
       }
 
@@ -481,6 +434,10 @@ function useMessageScrollerController({
         restorePrependedAnchor();
       }
 
+      if (fillTailSpacer()) {
+        return;
+      }
+
       commitScrollState();
       scheduleVisibilitySync();
     };
@@ -488,13 +445,15 @@ function useMessageScrollerController({
     reconcileScrollPosition();
     capturePrependAnchor();
   }, [
-    anchorTurn,
     applyDefaultScrollPosition,
     capturePrependAnchor,
     commitScrollState,
+    fillTailSpacer,
     flushPendingScrollToMessage,
+    reanchorToAnchoredMessage,
     restorePrependedAnchor,
     scheduleVisibilitySync,
+    scrollToElement,
     scrollToEnd,
   ]);
 
@@ -523,6 +482,10 @@ function useMessageScrollerController({
         return;
       }
 
+      if (!viewportShrank && fillTailSpacer()) {
+        return;
+      }
+
       scheduleStateCommit();
       scheduleVisibilitySync();
     };
@@ -534,6 +497,7 @@ function useMessageScrollerController({
   }, [
     capturePrependAnchor,
     correctLanding,
+    fillTailSpacer,
     reanchorToAnchoredMessage,
     scheduleStateCommit,
     scheduleVisibilitySync,
@@ -694,10 +658,14 @@ function useMessageScrollerController({
   }, []);
 
   const syncAfterScroll = useCallback(() => {
+    if (isLeavingPlace()) {
+      userScrollIntent();
+    }
+
     commitScrollState();
     scheduleVisibilitySync();
     capturePrependAnchor();
-  }, [capturePrependAnchor, commitScrollState, scheduleVisibilitySync]);
+  }, [capturePrependAnchor, commitScrollState, isLeavingPlace, scheduleVisibilitySync, userScrollIntent]);
 
   const context = useMemo<MessageScrollerContextValue>(
     () => ({

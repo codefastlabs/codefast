@@ -34,14 +34,17 @@ Each part is its own export and its own `data-slot`, except the provider, which 
 - The list opens at its newest message by default. `defaultScrollPosition` sets `start`, `end` or `last-anchor` for the
   first render that has messages.
 - With `autoScroll`, the view follows new messages, and text streaming into the last one, while the reader is at the
-  end. Scrolling away by wheel, touch or keyboard stops it, and returning to the end starts it again.
+  end. Scrolling away stops it, and returning to the end starts it again.
 - Loading older messages at the top keeps the message the reader was on in place.
 - `isScrollAnchor` on an item marks the start of a turn: a new anchored item settles near the top of the view, with a
   little of the previous message still showing above it. Set it on the reader's own messages. With `autoScroll` alone,
   someone who has scrolled up and sends a message does not see it.
 - `messageId` is how the list knows a message, so give every message one. `scrollToMessage` finds a message by it,
   `useMessageScrollerVisibility` reports the ones in view by it, and the reader's place is kept by it when older
-  messages come in.
+  messages come in. Leave it out of a row that is no message, such as "Ada is typing", so a message that comes in above
+  that row still counts as new.
+- To show another chat in the same place, give `MessageScrollerProvider` the chat's id as its `key`. The other chat then
+  opens at its own newest message.
 - `MessageScrollerButton` appears only when there is more to scroll to in its `direction`, and scrolls there smoothly
   when pressed. It hides while the view is already following new messages.
 - For people who ask their system for less motion, the button and the commands jump, even with `behavior: "smooth"`.
