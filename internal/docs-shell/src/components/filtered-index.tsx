@@ -22,12 +22,8 @@ export interface IndexItem {
   readonly url: string;
 }
 
-/**
- * A titled block of rows under its own heading.
- *
- * @since 0.0.1
- */
-export interface TitledIndexGroup {
+/** A titled block of rows under its own heading. */
+interface TitledIndexGroup {
   readonly description?: string | undefined;
   readonly id: string;
   readonly items: ReadonlyArray<IndexItem>;
@@ -37,10 +33,8 @@ export interface TitledIndexGroup {
 /**
  * An untitled block of rows, such as a section's loose pages; it shows no heading, so `label` names it to assistive
  * technology.
- *
- * @since 0.0.1
  */
-export interface UntitledIndexGroup {
+interface UntitledIndexGroup {
   readonly id: string;
   readonly items: ReadonlyArray<IndexItem>;
   readonly label: string;

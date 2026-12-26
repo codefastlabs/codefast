@@ -45,19 +45,13 @@ type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? Inje
 
 /**
  * One component per vocabulary tag, typed so `tsc` fails on a missing tag or a prop the vocabulary does not declare.
- *
- * @since 0.0.1
  */
-export type TagComponents = {
+type TagComponents = {
   readonly [Name in TagName]: ComponentType<TagProps<Name> & Injected<Name> & { readonly children?: ReactNode }>;
 };
 
-/**
- * The components that render each vocabulary tag.
- *
- * @since 0.0.1
- */
-export const tagComponents: TagComponents = {
+/** The components that render each vocabulary tag. */
+const tagComponents: TagComponents = {
   Action,
   Anatomy,
   ApiCategories,

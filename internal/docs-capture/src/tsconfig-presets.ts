@@ -6,32 +6,20 @@ import path from "node:path";
 
 import type { CaptureTarget } from "#capture";
 
-/**
- * One compiler option a preset file sets, with its value as the JSON holds it.
- *
- * @since 0.0.1
- */
-export interface PresetOption {
+/** One compiler option a preset file sets, with its value as the JSON holds it. */
+interface PresetOption {
   readonly name: string;
   readonly value: unknown;
 }
 
-/**
- * One compiler option a project gets from a preset, with the file that decides it.
- *
- * @since 0.0.1
- */
-export interface ResolvedPresetOption extends PresetOption {
+/** One compiler option a project gets from a preset, with the file that decides it. */
+interface ResolvedPresetOption extends PresetOption {
   /** The preset file the value comes from, such as `base.json`. */
   readonly setIn: string;
 }
 
-/**
- * One preset of a typescript-config package, read from its JSON.
- *
- * @since 0.0.1
- */
-export interface Preset {
+/** One preset of a typescript-config package, read from its JSON. */
+interface Preset {
   /** The file's name without its extension, such as `library`. */
   readonly name: string;
   /** The file's name, as `exports` lists it. */
@@ -176,12 +164,8 @@ export function tsconfigPresets(options: TsconfigPresetsOptions): CaptureTarget 
   };
 }
 
-/**
- * One line of the sample the diagnostics are captured from.
- *
- * @since 0.0.1
- */
-export interface SampleLine {
+/** One line of the sample the diagnostics are captured from. */
+interface SampleLine {
   /** The line, as the site shows it. */
   readonly code: string;
   /** What the line needs declared and the site does not show. */
@@ -191,10 +175,8 @@ export interface SampleLine {
 /**
  * The sample the diagnostics are captured from: each line is compiled on its own, so a diagnostic belongs to it even
  * when `tsc` reports no position.
- *
- * @since 0.0.1
  */
-export interface DiagnosticsSample {
+interface DiagnosticsSample {
   /** The file name the site shows over the lines. */
   readonly file: string;
   readonly lines: ReadonlyArray<SampleLine>;
@@ -211,12 +193,8 @@ export interface TscDiagnostic {
   readonly message: string;
 }
 
-/**
- * What `tsc` reports for the sample under one preset.
- *
- * @since 0.0.1
- */
-export interface DiagnosticsRun {
+/** What `tsc` reports for the sample under one preset. */
+interface DiagnosticsRun {
   /** The preset's name, such as `library`. */
   readonly preset: string;
   /** Whether the project adds `types: ["node"]`. */
@@ -238,12 +216,8 @@ export interface CapturedDiagnostics {
   readonly runs: ReadonlyArray<DiagnosticsRun>;
 }
 
-/**
- * The file in a typescript-config capture folder that lists the sample.
- *
- * @since 0.0.1
- */
-export const DIAGNOSTICS_SAMPLE_FILE = "sample.json";
+/** The file in a typescript-config capture folder that lists the sample. */
+const DIAGNOSTICS_SAMPLE_FILE = "sample.json";
 
 /**
  * Reads the diagnostics out of what `tsc --pretty false` printed.

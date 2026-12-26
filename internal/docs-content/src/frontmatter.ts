@@ -20,12 +20,8 @@ export interface Frontmatter {
   title: string;
 }
 
-/**
- * The frontmatter a page is written with: what the page header, `<title>`, search and `llms.txt` show.
- *
- * @since 0.0.1
- */
-export const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictObject({
+/** The frontmatter a page is written with: what the page header, `<title>`, search and `llms.txt` show. */
+const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictObject({
   apis: z.array(z.string().min(1)).min(1).optional(),
   description: z.string().min(1),
   links: z

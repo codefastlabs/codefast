@@ -5,12 +5,8 @@ import type { JSX, ReactNode } from "react";
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS } from "#components/code/code-styles";
 import { CopyButton } from "#components/code/copy-button";
 
-/**
- * A tab of {@link CodeTabs}, with the panel it opens.
- *
- * @since 0.0.1
- */
-export interface CodeTab<Value extends string> {
+/** A tab of {@link CodeTabs}, with the panel it opens. */
+interface CodeTab<Value extends string> {
   /** The panel: its code in a `CodePre`. */
   readonly content: ReactNode;
   /** The copy button's accessible name while the panel shows, such as "Copy output". */

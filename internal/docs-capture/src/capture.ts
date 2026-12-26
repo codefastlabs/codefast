@@ -11,12 +11,8 @@ export interface CapturedFile {
   readonly path: string;
 }
 
-/**
- * What a target is given when it runs.
- *
- * @since 0.0.1
- */
-export interface CaptureContext {
+/** What a target is given when it runs. */
+interface CaptureContext {
   /** Absolute path of the repository root; every target path is relative to it. */
   readonly repoRoot: string;
 }
@@ -36,12 +32,8 @@ export interface CaptureTarget {
   readonly produce: (context: CaptureContext) => Promise<ReadonlyArray<CapturedFile>>;
 }
 
-/**
- * Why a file failed `--check`.
- *
- * @since 0.0.1
- */
-export type CaptureProblemKind = "missing" | "nondeterministic" | "orphaned" | "stale";
+/** Why a file failed `--check`. */
+type CaptureProblemKind = "missing" | "nondeterministic" | "orphaned" | "stale";
 
 /**
  * A file that failed `--check`, or that a write refused to write.

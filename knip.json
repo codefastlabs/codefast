@@ -55,10 +55,19 @@
       "entry": ["tests/e2e/fixtures/child.ts", "tests/e2e/fixtures/base/value.ts"]
     },
     "internal/docs-api": {
-      "ignore": ["tests/integration/fixtures/**"]
+      "ignore": ["tests/integration/fixtures/**"],
+      "includeSubpathExports": true
     },
     "internal/docs-capture": {
-      "ignore": ["tests/integration/fixtures/**"]
+      "entry": ["src/cli-capture-runner.ts"],
+      "ignore": ["tests/integration/fixtures/**"],
+      "includeSubpathExports": true
+    },
+    "internal/docs-content": {
+      "includeSubpathExports": true
+    },
+    "internal/docs-shell": {
+      "includeSubpathExports": true
     },
     "packages/di": {
       "entry": ["docs/demos/*.{ts,tsx}", "examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],

@@ -5,12 +5,8 @@ import type { Plugin } from "vite";
 
 import { PRESETS_PATH, presetUrl } from "#preset-paths";
 
-/**
- * The id of the module that serves a typescript-config site's preset reference.
- *
- * @since 0.0.1
- */
-export const PRESETS_MODULE_ID = "virtual:docs-shell/presets";
+/** The id of the module that serves a typescript-config site's preset reference. */
+const PRESETS_MODULE_ID = "virtual:docs-shell/presets";
 
 const RESOLVED_ID = `\0${PRESETS_MODULE_ID}`;
 

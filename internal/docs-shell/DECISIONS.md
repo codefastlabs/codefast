@@ -1196,3 +1196,21 @@ every hour stays under the limit, with room for runs by hand and for the account
 left under the limit, so adding one can mean giving up another. A run that waits keeps the workflow files of the commit
 that started it but takes the scripts from the newest `main`, so a change that needs both can fail that run; the next
 one has both.
+
+## A docs package exports only what someone uses
+
+**Status:** Accepted
+
+**Context.** `exports:generate` wrote an entry for every built file of the four docs packages. So their manifests did
+not say what a site may import, nearly every new file changed them, and Knip saw no unused code: it takes a file that a
+package exports for one that is used.
+
+**Decision.** `docs-shell`, `docs-content`, `docs-api` and `docs-capture` list by hand what a site or another package
+imports, and nothing else. `codefast.config.js` keeps the lists with `preserve`, and Knip reads them with
+`includeSubpathExports`.
+
+**Consequences.** A new tag or component edits no manifest. A site that imports a module the shell does not offer fails
+its type check, and the entry comes with the route that needs it. An entry, an export or a file that nobody uses fails
+`pnpm knip`, so a name that only its own file reads is not exported. A file that is started by its path, such as the
+runner of `docs-capture`, is an `entry` in `knip.json`. A published package keeps a generated list, since the people who
+use it are outside the repository.

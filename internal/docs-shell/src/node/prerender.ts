@@ -19,12 +19,8 @@ export interface DocsPrerenderOptions {
   readonly pages: ReadonlyArray<Pick<DocPage, "url">>;
 }
 
-/**
- * The `pages` and `prerender` keys of `tanstackStart()`'s options.
- *
- * @since 0.0.1
- */
-export interface DocsPrerenderStartOptions {
+/** The `pages` and `prerender` keys of `tanstackStart()`'s options. */
+interface DocsPrerenderStartOptions {
   pages: Array<{ path: string }>;
   prerender: {
     autoStaticPathsDiscovery: boolean;

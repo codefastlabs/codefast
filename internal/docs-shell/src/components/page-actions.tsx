@@ -34,12 +34,8 @@ async function copyMarkdown(href: string): Promise<void> {
   await navigator.clipboard.write([new ClipboardItem({ "text/plain": downloadMarkdown(href) })]);
 }
 
-/**
- * The links an assistant opens with this page's Markdown twin as its first message.
- *
- * @since 0.0.1
- */
-export function assistantUrls(markdownUrl: string): { readonly chatgpt: string; readonly claude: string } {
+/** The links an assistant opens with this page's Markdown twin as its first message. */
+function assistantUrls(markdownUrl: string): { readonly chatgpt: string; readonly claude: string } {
   const prompt = encodeURIComponent(`Read ${markdownUrl} so I can ask questions about it.`);
 
   return {

@@ -32,19 +32,13 @@ const config = {
         "./css/*": "./src/css/*",
       },
     },
-    // The ambient types for the docs-content Vite plugin's virtual modules sit beside dist/, not in it.
-    "@internal/docs-content": {
-      exports: {
-        "./client": "./client.d.ts",
-      },
-    },
-    // The shell's stylesheet is imported from source: Tailwind scans the shell's `src` from it.
-    "@internal/docs-shell": {
-      exports: {
-        "./client": "./client.d.ts",
-        "./styles.css": "./src/styles.css",
-      },
-    },
+    // A docs package lists by hand what a site or another package imports, and Knip names an entry that nobody uses. The
+    // command only completes an entry: `"./x": {}` is enough for `src/x.ts`. Two kinds point past `dist/`: `./client`, the
+    // ambient types beside it, and the shell's `./styles.css`, from which Tailwind scans the shell's `src`.
+    "@internal/docs-api": { preserve: true },
+    "@internal/docs-capture": { preserve: true },
+    "@internal/docs-content": { preserve: true },
+    "@internal/docs-shell": { preserve: true },
     "@apps/*": false,
     "@codefast/cli": false,
     "@benchmark/tv": false,

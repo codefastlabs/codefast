@@ -36,55 +36,15 @@
       "import": "./dist/check.js"
     },
     "./client": "./client.d.ts",
-    "./code-theme": {
-      "source": "./src/code-theme.ts",
-      "types": "./dist/code-theme.d.ts",
-      "import": "./dist/code-theme.js"
-    },
     "./collect": {
       "source": "./src/collect.ts",
       "types": "./dist/collect.d.ts",
       "import": "./dist/collect.js"
     },
-    "./demo-sources": {
-      "source": "./src/demo-sources.ts",
-      "types": "./dist/demo-sources.d.ts",
-      "import": "./dist/demo-sources.js"
-    },
-    "./example-sources": {
-      "source": "./src/example-sources.ts",
-      "types": "./dist/example-sources.d.ts",
-      "import": "./dist/example-sources.js"
-    },
     "./facts": {
       "source": "./src/facts.ts",
       "types": "./dist/facts.d.ts",
       "import": "./dist/facts.js"
-    },
-    "./frontmatter": {
-      "source": "./src/frontmatter.ts",
-      "types": "./dist/frontmatter.d.ts",
-      "import": "./dist/frontmatter.js"
-    },
-    "./guard": {
-      "source": "./src/guard.ts",
-      "types": "./dist/guard.d.ts",
-      "import": "./dist/guard.js"
-    },
-    "./headings": {
-      "source": "./src/headings.ts",
-      "types": "./dist/headings.d.ts",
-      "import": "./dist/headings.js"
-    },
-    "./key-tables": {
-      "source": "./src/key-tables.ts",
-      "types": "./dist/key-tables.d.ts",
-      "import": "./dist/key-tables.js"
-    },
-    "./literal-props": {
-      "source": "./src/literal-props.ts",
-      "types": "./dist/literal-props.d.ts",
-      "import": "./dist/literal-props.js"
     },
     "./manifest": {
       "source": "./src/manifest.ts",
@@ -96,40 +56,10 @@
       "types": "./dist/markdown.d.ts",
       "import": "./dist/markdown.js"
     },
-    "./page-exports": {
-      "source": "./src/page-exports.ts",
-      "types": "./dist/page-exports.d.ts",
-      "import": "./dist/page-exports.js"
-    },
-    "./page-plugins": {
-      "source": "./src/page-plugins.ts",
-      "types": "./dist/page-plugins.d.ts",
-      "import": "./dist/page-plugins.js"
-    },
-    "./parse-page": {
-      "source": "./src/parse-page.ts",
-      "types": "./dist/parse-page.d.ts",
-      "import": "./dist/parse-page.js"
-    },
     "./paths": {
       "source": "./src/paths.ts",
       "types": "./dist/paths.d.ts",
       "import": "./dist/paths.js"
-    },
-    "./regions": {
-      "source": "./src/regions.ts",
-      "types": "./dist/regions.d.ts",
-      "import": "./dist/regions.js"
-    },
-    "./related": {
-      "source": "./src/related.ts",
-      "types": "./dist/related.d.ts",
-      "import": "./dist/related.js"
-    },
-    "./search": {
-      "source": "./src/search.ts",
-      "types": "./dist/search.d.ts",
-      "import": "./dist/search.js"
     },
     "./vite-plugin": {
       "source": "./src/vite-plugin.ts",

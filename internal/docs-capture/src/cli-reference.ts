@@ -9,12 +9,8 @@ import type { CommandDescription } from "@codefast/cli";
 
 import type { CapturedFile, CaptureTarget } from "#capture";
 
-/**
- * The command reference a cli site renders, as `docs-capture` writes it beside the site's pages.
- *
- * @since 0.0.1
- */
-export interface CommandReference {
+/** The command reference a cli site renders, as `docs-capture` writes it beside the site's pages. */
+interface CommandReference {
   /** The file the CLI registers its commands in, from the repository root. */
   readonly source: string;
   readonly commands: ReadonlyArray<CommandDescription & { readonly source: string }>;
@@ -45,12 +41,8 @@ export interface CommandCapture {
   readonly output: string;
 }
 
-/**
- * The file in a cli capture folder that lists the sample project and the runs.
- *
- * @since 0.0.1
- */
-export const CAPTURE_RUNS_FILE = "runs.json";
+/** The file in a cli capture folder that lists the sample project and the runs. */
+const CAPTURE_RUNS_FILE = "runs.json";
 
 /**
  * The file name a run's capture is written to: its arguments, lower-cased, with every other character run a hyphen.

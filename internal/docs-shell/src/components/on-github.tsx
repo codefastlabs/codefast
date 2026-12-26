@@ -9,21 +9,13 @@ import { useSite } from "#site-context";
 
 const ORDER: ReadonlyArray<GithubFileKind> = ["readme", "decisions", "architecture", "spec", "changelog"];
 
-/**
- * Where `file` lives on GitHub at `ref`.
- *
- * @since 0.0.1
- */
-export function githubFileUrl(ref: string, file: GithubFile): string {
+/** Where `file` lives on GitHub at `ref`. */
+function githubFileUrl(ref: string, file: GithubFile): string {
   return file.kind === "spec" ? githubTreeUrl(ref, file.path) : githubBlobUrl(ref, file.path);
 }
 
-/**
- * The name a file is listed under: its file name as GitHub shows it (`README.md`), a folder with a trailing slash.
- *
- * @since 0.0.1
- */
-export function githubFileLabel(file: GithubFile): string {
+/** The name a file is listed under: its file name as GitHub shows it (`README.md`), a folder with a trailing slash. */
+function githubFileLabel(file: GithubFile): string {
   const name = file.path.split("/").at(-1) ?? file.path;
 
   return file.kind === "spec" ? `${name}/` : name;

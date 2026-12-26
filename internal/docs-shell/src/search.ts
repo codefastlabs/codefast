@@ -50,21 +50,13 @@ interface Pagefind extends MergeableIndex {
   options: (options: { baseUrl?: string }) => Promise<void>;
 }
 
-/**
- * The URL path every site serves its Pagefind bundle from; the hub reads the others' from their origins.
- *
- * @since 0.0.1
- */
-export const PAGEFIND_PATH = "/pagefind/";
+/** The URL path every site serves its Pagefind bundle from; the hub reads the others' from their origins. */
+const PAGEFIND_PATH = "/pagefind/";
 
 let pagefind: Promise<Pagefind> | undefined;
 
-/**
- * Whether the site at `origin` answers for its Pagefind entry file.
- *
- * @since 0.0.1
- */
-export async function hasIndex(origin: string): Promise<boolean> {
+/** Whether the site at `origin` answers for its Pagefind entry file. */
+async function hasIndex(origin: string): Promise<boolean> {
   try {
     const response = await fetch(`${origin}${PAGEFIND_PATH}pagefind-entry.json`, { mode: "cors" });
 
@@ -153,10 +145,8 @@ export function toSearchHits(entries: ReadonlyArray<PagefindResultData>, current
  * @remarks
  * Each bundle is static and served with `Access-Control-Allow-Origin: *`, so merging needs no server. A site whose
  * index does not answer is left out, so one missing index never breaks search on the others.
- *
- * @since 0.0.1
  */
-export function loadSearch(currentSite: SiteId): Promise<Pagefind> {
+function loadSearch(currentSite: SiteId): Promise<Pagefind> {
   pagefind ??= (async () => {
     const module = (await import(/* @vite-ignore */ `${PAGEFIND_PATH}pagefind.js`)) as Pagefind;
 
