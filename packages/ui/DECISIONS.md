@@ -179,6 +179,22 @@ in the view.
 lasting until nothing changes, so a list without `autoScroll` never starts to follow a reply that streams in. A smooth
 scroll through rows not drawn before ends with a cut to its target.
 
+## A drawer with snap points is as large as the window
+
+**Status:** Accepted
+
+**Context.** Vaul shows a snap point by moving the drawer off the screen by the rest of the window: by half of it at
+`0.5`, whatever the size of the drawer. One as high as its content then shows less than the point names, or nothing.
+
+**Decision.** With `snapPoints`, `DrawerContent` takes the whole window, and a clear border as wide as the part that is
+off the screen keeps its parts in the one that shows. The width is `--snap-point-height`, which Vaul sets on the
+content. A border and not padding, because apps set padding of their own there. `Drawer` tells `DrawerContent` through a
+context, since the attribute Vaul has for it is gone as soon as the drawer starts to close.
+
+**Consequences.** A snap point shows the share of the screen it names, on all four sides. The title, the body that
+scrolls and the footer are in view at every point, so nothing waits past the edge, where only a drag could reach it. The
+greatest height and width of `DrawerContent` hold for a drawer without snap points only.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
