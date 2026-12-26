@@ -86,37 +86,36 @@ const [CheckboxGroupContextProvider, useCheckboxGroupContext] =
  */
 interface CheckboxGroupBaseProps {
   /**
-   * Default values for the checkbox group when uncontrolled
+   * The values of the items checked at first, when `value` does not decide them.
    */
   defaultValue?: Array<string>;
 
   /**
-   * Direction for roving focus navigation
+   * The reading direction; without it, the `DirectionProvider` above decides.
    */
   dir?: RovingFocus.RovingFocusGroupProps["dir"];
 
   /**
-   * Whether the entire checkbox group is disabled
+   * Whether every item is out of use: grayed, and passed over by clicks and by the keyboard.
    *
    * @defaultValue false
    */
   disabled?: boolean;
 
   /**
-   * Whether focus should loop to the start/end when reaching the boundaries
+   * Whether the arrow keys go on from the last item to the first, and back.
    *
    * @defaultValue true
    */
   loop?: RovingFocus.RovingFocusGroupProps["loop"];
 
   /**
-   * Name attribute for the checkbox group form field
+   * The name each checked item sends its `value` under when its form is submitted.
    */
   name?: CheckboxGroupContextValue["name"];
 
   /**
-   * Callback fired when the selected values change
-   * @param value - The new array of selected values
+   * Called with the values of all the checked items when one is checked or unchecked.
    */
   onValueChange?: (value: Array<string>) => void;
 
@@ -127,14 +126,14 @@ interface CheckboxGroupBaseProps {
   orientation?: RovingFocus.RovingFocusGroupProps["orientation"];
 
   /**
-   * Whether at least one item must be checked: a form is not sent without one, and the last checked item stays checked
+   * Whether at least one item must be checked: a form is not sent without one, and the last checked item stays checked.
    *
    * @defaultValue false
    */
   required?: boolean;
 
   /**
-   * Controlled values for the checkbox group
+   * The values of the checked items, for an app that keeps them itself.
    */
   value?: CheckboxGroupContextValue["value"];
 }
@@ -279,12 +278,14 @@ interface CheckboxGroupItemProps extends Omit<
   "checked" | "defaultChecked" | "name" | "onCheckedChange"
 > {
   /**
-   * Value of the checkbox item, used to identify the item within the group
+   * What the group's array holds while this item is checked.
    */
   value: string;
 
   /**
-   * Whether this specific checkbox item is disabled
+   * Whether this item alone is out of use: grayed, and passed over by clicks and by the keyboard.
+   *
+   * @defaultValue false
    */
   disabled?: boolean;
 }
