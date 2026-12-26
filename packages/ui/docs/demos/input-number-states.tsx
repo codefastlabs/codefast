@@ -21,7 +21,7 @@ export default function InputNumberStates() {
           <InputNumberStepper />
         </InputNumber>
       </Field>
-      <Field className="w-44">
+      <Field className="w-44" data-invalid>
         <FieldLabel htmlFor={`${id}-quantity`}>Quantity</FieldLabel>
         <InputNumber
           aria-describedby={errorId}

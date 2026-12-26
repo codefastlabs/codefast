@@ -18,7 +18,7 @@ export default function NativeSelectStates() {
         <NativeSelectOption value="medium">Medium</NativeSelectOption>
         <NativeSelectOption value="high">High</NativeSelectOption>
       </NativeSelect>
-      <Field className="w-fit">
+      <Field className="w-fit" data-invalid>
         <FieldLabel htmlFor={id}>Country</FieldLabel>
         <NativeSelect aria-describedby={errorId} aria-invalid defaultValue="" id={id}>
           <NativeSelectOption disabled value="">

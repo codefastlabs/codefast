@@ -66,8 +66,9 @@ Past the height it has, the list scrolls, and a scroll button appears at each en
 
 ### Invalid
 
-`aria-invalid` on the trigger draws it in the destructive color, and `aria-describedby` points it at the `FieldError`,
-which says what is wrong in words and is announced as an alert.
+`aria-invalid` on the trigger draws it in the destructive color, and `data-invalid` on the `Field` does the same for the
+label. `aria-describedby` points the trigger at the `FieldError`, which says what is wrong in words and is announced as
+an alert.
 
 <ComponentPreview name="select-invalid" />
 

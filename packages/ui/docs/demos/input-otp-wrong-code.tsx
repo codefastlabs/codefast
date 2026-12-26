@@ -8,7 +8,7 @@ export default function InputOtpWrongCode() {
   const errorId = `${id}-error`;
 
   return (
-    <Field className="w-fit">
+    <Field className="w-fit" data-invalid>
       <FieldLabel htmlFor={id}>Verification code</FieldLabel>
       <InputOTP
         aria-describedby={`${noteId} ${errorId}`}
