@@ -81,12 +81,15 @@ describe("generatedPaths", () => {
 
     const paths = ["/api", "/api/select", "/commands", "/commands/audit-links", "/presets", "/presets/library"];
 
-    expect(generatedPaths(docsDir, false)).toEqual(paths);
-    expect(generatedPaths(docsDir, true)).toEqual([...paths, "/components", "/components/form"]);
+    expect(generatedPaths(docsDir)).toEqual(paths);
+
+    mkdirSync(path.join(docsDir, "components"));
+
+    expect(generatedPaths(docsDir)).toEqual([...paths, "/components", "/components/form"]);
   });
 
   it("lists nothing for a package with no such data", () => {
-    expect(generatedPaths(docsDir, true)).toEqual([]);
+    expect(generatedPaths(docsDir)).toEqual([]);
   });
 });
 
@@ -144,6 +147,12 @@ describe("componentPageProblems", () => {
       "Select has no demo at docs/demos/select-demo.tsx",
       "docs/components/overlay/select.mdx is no component of its category in api.json",
     ]);
+  });
+
+  it("asks no page per component of a package that writes none", () => {
+    rmSync(path.join(docsDir, "components"), { recursive: true });
+
+    expect(componentPageProblems(docsDir)).toEqual([]);
   });
 
   it("holds the shipped ui docs to their outline", () => {

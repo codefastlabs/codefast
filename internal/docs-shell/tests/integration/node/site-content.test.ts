@@ -21,7 +21,7 @@ describe("siteContent", () => {
     "gives the pages of %s all that they need to compile",
     { timeout: CHECK_TIMEOUT_MS },
     async (site) => {
-      const { docs } = siteContent({ fromSource: true, gallery: site === "ui", repoRoot, site });
+      const { docs } = siteContent({ fromSource: true, repoRoot, site });
 
       await expect(checkDocs(docs)).resolves.toEqual([]);
     },

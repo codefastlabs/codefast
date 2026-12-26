@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { changelogMarksBreaking, readPalette } from "#node/package-metadata";
+import { changelogMarksBreaking, readPalette, readSiteParts } from "#node/package-metadata";
 
 const CHANGELOG = `# @codefast/example
 
@@ -37,6 +38,57 @@ describe("changelogMarksBreaking", () => {
 
   it("is false for a version with no entry", () => {
     expect(changelogMarksBreaking(CHANGELOG, "9.9.9")).toBe(false);
+  });
+});
+
+describe("readSiteParts", () => {
+  let dir = "";
+
+  function add(...files: ReadonlyArray<string>): void {
+    for (const file of files) {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      writeFileSync(path.join(dir, file), "");
+    }
+  }
+
+  beforeEach(() => {
+    dir = mkdtempSync(path.join(tmpdir(), "docs-shell-package-"));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { force: true, recursive: true });
+  });
+
+  it("adds a section with the data or the pages it is made of, and with nothing else", () => {
+    add("docs/index.mdx", "docs/guides/index.mdx");
+    expect(readSiteParts(dir).sections).toEqual(["guides"]);
+
+    add("docs/api.json");
+    expect(readSiteParts(dir).sections).toEqual(["guides", "api"]);
+
+    add("docs/presets.json", "docs/commands.json", "docs/components/form/select.mdx", "docs/examples/index.mdx");
+    expect(readSiteParts(dir).sections).toEqual(["guides", "examples", "components", "commands", "presets", "api"]);
+  });
+
+  it("gives a folder of pages no section without its index, which the section opens", () => {
+    add("docs/guides/first.mdx");
+
+    expect(readSiteParts(dir).sections).toEqual([]);
+  });
+
+  it("lists the records the folder has in one order, and `spec` only as a folder", () => {
+    add("CHANGELOG.md", "README.md", "LICENSE", "spec");
+    expect(readSiteParts(dir).records).toEqual(["README.md", "CHANGELOG.md"]);
+
+    rmSync(path.join(dir, "spec"));
+    add("spec/rules.md", "ARCHITECTURE.md", "DECISIONS.md");
+    expect(readSiteParts(dir).records).toEqual([
+      "README.md",
+      "DECISIONS.md",
+      "ARCHITECTURE.md",
+      "spec/",
+      "CHANGELOG.md",
+    ]);
   });
 });
 

@@ -14,7 +14,7 @@ describe("docsPrerender", () => {
   });
 
   it("also writes the page a gallery's framed demos run in, and leaves it out of the paths the sitemap lists", () => {
-    const plan = docsPrerender({ gallery: true, generatedPages: GENERATED, pages: PAGES });
+    const plan = docsPrerender({ generatedPages: [...GENERATED, "/components"], pages: PAGES });
 
     expect(plan.startOptions.pages).toContainEqual({ path: "/demo-frame" });
     expect(plan.paths).not.toContain("/demo-frame");

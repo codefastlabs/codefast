@@ -918,9 +918,6 @@ importers:
 
   apps/ui:
     dependencies:
-      '@codefast/theme':
-        specifier: workspace:*
-        version: link:../../packages/theme
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking

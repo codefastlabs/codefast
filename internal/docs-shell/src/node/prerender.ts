@@ -1,5 +1,6 @@
 import type { DocPage } from "@internal/docs-content/collect";
 
+import { COMPONENTS_PATH } from "#component-catalog";
 import { DEMO_FRAME_PATH } from "#demo-frame";
 
 /**
@@ -8,8 +9,6 @@ import { DEMO_FRAME_PATH } from "#demo-frame";
  * @since 0.0.1
  */
 export interface DocsPrerenderOptions {
-  /** Whether the site serves a component gallery, whose framed demos run in a page of their own. */
-  readonly gallery?: boolean | undefined;
   /** The paths of the pages built from data, the same list that the authored pages may link to. */
   readonly generatedPages: ReadonlyArray<string>;
   /** The site's authored pages. */
@@ -57,8 +56,8 @@ export interface DocsPrerender {
  */
 export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
   const paths = [...options.pages.map((page) => page.url), ...options.generatedPages];
-  // The page framed demos run in is written like any other, but it is part of a page and not one of the site's own.
-  const written = options.gallery === true ? [...paths, DEMO_FRAME_PATH] : paths;
+  // A gallery's framed demos run in a page of their own, which is written like any other but is not one of the site's.
+  const written = paths.includes(COMPONENTS_PATH) ? [...paths, DEMO_FRAME_PATH] : paths;
   const rendered = new Set<string>();
 
   return {

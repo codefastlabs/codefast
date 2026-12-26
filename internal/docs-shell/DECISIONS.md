@@ -309,8 +309,9 @@ preset does not serve them.
 ## The ui home follows its board from package facts
 
 **Status:** Accepted; its Components tab placeholder is superseded by
-[Each component has a page and a demo](#each-component-has-a-page-and-a-demo), and where a page may name a fact is
-extended by [The privacy page is one Markdown file](#the-privacy-page-is-one-markdown-file)
+[Each component has a page and a demo](#each-component-has-a-page-and-a-demo), how **On GitHub** links a record by
+[A package's folder sets up its site](#a-packages-folder-sets-up-its-site), and where a page may name a fact is extended
+by [The privacy page is one Markdown file](#the-privacy-page-is-one-markdown-file)
 
 **Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
 after the install, what the components are built from and the component categories; the "UiComponentsIndex" board draws
@@ -1233,3 +1234,23 @@ route loads the data and renders the page, with nothing around it.
 **Consequences.** A new kind of page is its body. What every title needs, such as the language it is written in, goes in
 one place. The first folder above a page also names its section in the search, so an index has none. The homes, the
 gallery, the 404 and the pages that stand alone keep frames of their own.
+
+## A package's folder sets up its site
+
+**Status:** Accepted
+
+**Context.** Each package site stated its version, its tabs, its records and the folder of its pages by hand, and the
+package's folder shows all four. A package that gained a section had no tab for it until someone edited the site, and
+nothing failed. For the version alone, a site put its package's whole `package.json` in the script of every page. A link
+to a record went to `main` when the last release lacked the record, a rule from when a site was built from that release.
+
+**Decision.** `packageSite(id)` returns all the settings of a package's site from the package's folder, which is read at
+build time with the other package facts. A record is linked when the folder has it. A tab stands for what `docs/` holds:
+an index page in `guides/` or `examples/`, a `components/` folder, or `commands.json`, `presets.json` or `api.json`.
+Both have one order on every site. Every link to a record points at the commit the site is built from. The hub has no
+package and states its own settings.
+
+**Consequences.** A package that gains a section has its tab with no edit to its site, which needs only the section's
+routes. A renamed folder would take a tab away without a word, so a test names the tabs and records of every site. A
+site lists its package as a dependency although it imports nothing from it: the package is then built first, and a
+change to it deploys the site.

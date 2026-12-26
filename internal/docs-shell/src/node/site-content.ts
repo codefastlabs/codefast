@@ -21,8 +21,6 @@ import type { SiteId } from "#site-origin";
 export interface SiteContentOptions {
   /** Whether to read the API reference from the package's `src/`; its built `dist/` is read otherwise. */
   readonly fromSource: boolean;
-  /** Whether the site serves a component gallery under `/components`, built from its API outline. */
-  readonly gallery?: boolean | undefined;
   /** Absolute path of the repository root, which shown file paths are relative to. */
   readonly repoRoot: string;
   readonly site: SiteId;
@@ -53,9 +51,9 @@ export interface SiteContent {
  * @since 0.0.1
  */
 export function siteContent(options: SiteContentOptions): SiteContent {
-  const { fromSource, gallery = false, repoRoot, site } = options;
+  const { fromSource, repoRoot, site } = options;
   const docsDir = siteDocsDir(repoRoot, site);
-  const problems = gallery ? componentPageProblems(docsDir) : [];
+  const problems = componentPageProblems(docsDir);
 
   if (problems.length > 0) {
     throw new Error(`The component pages are out of step with the API outline:\n- ${problems.join("\n- ")}`);
@@ -68,7 +66,7 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       : { fromSource, highlight: highlightCode, outline: apiOutline, packageDir, repoRoot },
   );
   const peers = readPackagePeers(repoRoot, PACKAGE_IDS);
-  const generatedPages = generatedPaths(docsDir, gallery);
+  const generatedPages = generatedPaths(docsDir);
 
   return {
     api,

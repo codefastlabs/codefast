@@ -7,7 +7,15 @@ import type { Plugin } from "vite";
 // Types only: this file is loaded by docs-shell's own vitest.config.ts, which Node runs without the `source` condition,
 // so a value import here would resolve to this package's dist/ and fail before it is built
 // (tests/unit/vitest-config.test.ts fails on one).
-import type { PackageId, PackageMetadata, PackagePeer, PackageRelease, Palette, PaletteColors } from "#package-ids";
+import type {
+  PackageId,
+  PackageMetadata,
+  PackagePeer,
+  PackageRelease,
+  Palette,
+  PaletteColors,
+  SiteSection,
+} from "#package-ids";
 
 /** The module the shell imports each package's description and version from. */
 const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
@@ -15,6 +23,19 @@ const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
 const RESOLVED_ID = `\0${PACKAGES_MODULE_ID}`;
 
 const SCOPE = "@codefast/";
+
+/** The records a package can keep beside its code, in the order its site lists them. */
+const RECORDS: ReadonlyArray<string> = ["README.md", "DECISIONS.md", "ARCHITECTURE.md", "spec/", "CHANGELOG.md"];
+
+/** What in a package's `docs/` gives its site each section, in the order of the tabs. */
+const SECTION_SOURCES: ReadonlyArray<readonly [section: SiteSection, source: string]> = [
+  ["guides", "guides/index.mdx"],
+  ["examples", "examples/index.mdx"],
+  ["components", "components/"],
+  ["commands", "commands.json"],
+  ["presets", "presets.json"],
+  ["api", "api.json"],
+];
 
 function packageDir(repoRoot: string, id: PackageId): string {
   return path.join(repoRoot, "packages", id);
@@ -161,30 +182,26 @@ function tagDate(repoRoot: string, tag: string): string | undefined {
   }
 }
 
-/**
- * The package folder's own entries at a release tag, as repository paths, or `undefined` when the tag is not in this
- * clone; a GitHub link to a file the tag lacks must point at `main` instead.
- */
-function tagPaths(repoRoot: string, tag: string, id: PackageId): Array<string> | undefined {
-  try {
-    const listing = execFileSync("git", ["ls-tree", "--name-only", `refs/tags/${tag}`, `packages/${id}/`], {
-      cwd: repoRoot,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-
-    return listing.split("\n").filter((line) => line !== "");
-  } catch {
-    return undefined;
-  }
-}
-
 function readRelease(repoRoot: string, id: PackageId, version: string): PackageRelease {
   const changelogFile = path.join(packageDir(repoRoot, id), "CHANGELOG.md");
   const breaking = existsSync(changelogFile) && changelogMarksBreaking(readFileSync(changelogFile, "utf8"), version);
   const tag = `${SCOPE}${id}@${version}`;
 
-  return { breaking, date: tagDate(repoRoot, tag), paths: tagPaths(repoRoot, tag, id) };
+  return { breaking, date: tagDate(repoRoot, tag) };
+}
+
+/**
+ * What a package's folder holds for its site: the records beside its code, and the sections its `docs/` gives.
+ *
+ * @since 0.0.1
+ */
+export function readSiteParts(dir: string): Pick<PackageMetadata, "records" | "sections"> {
+  return {
+    records: RECORDS.filter((name) => existsSync(path.join(dir, name))),
+    sections: SECTION_SOURCES.filter(([, source]) => existsSync(path.join(dir, "docs", source))).map(
+      ([section]) => section,
+    ),
+  };
 }
 
 function readFields(
@@ -226,8 +243,8 @@ export function readPackagePeers(
 }
 
 /**
- * Reads what the shell shows of each package in `ids`: its `package.json` fields, and the date and breaking mark of the
- * release its version came out in, from the release tag and the changelog.
+ * Reads what the shell shows of each package in `ids`: its `package.json` fields, the date and breaking mark of the
+ * release its version came out in, from the release tag and the changelog, and what its folder holds for its site.
  */
 function readPackageMetadata(repoRoot: string, ids: ReadonlyArray<PackageId>): Record<PackageId, PackageMetadata> {
   const entries = ids.map((id): [PackageId, PackageMetadata] => {
@@ -263,6 +280,7 @@ function readPackageMetadata(repoRoot: string, ids: ReadonlyArray<PackageId>): R
         peers,
         release: readRelease(repoRoot, id, version),
         version,
+        ...readSiteParts(packageDir(repoRoot, id)),
       },
     ];
   });
@@ -283,8 +301,8 @@ export interface PackageMetadataOptions {
 }
 
 /**
- * Serves `virtual:docs-shell/packages`: each package's `package.json` facts and its current release, read at build
- * time, so `package.json`, the release tags and the changelogs stay the one source of them.
+ * Serves `virtual:docs-shell/packages`: each package's `package.json` facts, its current release and what its folder
+ * holds for its site, read at build time, so the package's own files and release tags stay the one source of them.
  *
  * @since 0.0.1
  */

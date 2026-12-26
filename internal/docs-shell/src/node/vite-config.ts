@@ -26,8 +26,6 @@ import type { SiteId } from "#site-origin";
 export interface DocsSiteConfigOptions {
   /** `serve` in dev, `build` otherwise: the `command` Vite passes to a config function. */
   readonly command: "build" | "serve";
-  /** Whether the site serves a component gallery under `/components`, built from its API outline. */
-  readonly gallery?: boolean | undefined;
   /** Absolute path of the repository root, which shown file paths are relative to. */
   readonly repoRoot: string;
   /** The site being built, whose origin the sitemap, `robots.txt` and `llms.txt` name. */
@@ -40,9 +38,9 @@ export interface DocsSiteConfigOptions {
  *
  * @remarks
  * - The site's pages, and all they may name, come from {@link siteContent}, which no site can change.
- * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `examples/` may show them, and one
- *   with `docs/commands.json` gets a Commands tab with its captured runs, and one with `docs/presets.json` a Presets
- *   tab.
+ * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `docs/components/` a component
+ *   gallery, one with `docs/commands.json` a Commands tab with its captured runs, and one with `docs/presets.json` a
+ *   Presets tab; one with `examples/` may show them.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR, and
  *   the API tab is read from `src/` too.
  * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
@@ -56,17 +54,12 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";
   const { api, docs } = siteContent({
     fromSource: isDev,
-    gallery: options.gallery,
     repoRoot: options.repoRoot,
     site: options.site,
   });
   const { docsDir } = docs;
   const content = docsContent(docs);
-  const prerender = docsPrerender({
-    gallery: options.gallery,
-    generatedPages: docs.generatedPages,
-    pages: content.api.pages(),
-  });
+  const prerender = docsPrerender({ generatedPages: docs.generatedPages, pages: content.api.pages() });
 
   return {
     plugins: [
