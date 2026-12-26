@@ -25,6 +25,8 @@ const config = {
         "./lib/number-reader",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
+        // The popover's own.
+        "./lib/popover-parts",
         // Shared by the parts that draw a popup's arrow.
         "./lib/popup-arrow",
         // Shared by the controls that give a form a hidden twin.

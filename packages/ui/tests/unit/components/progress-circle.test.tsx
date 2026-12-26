@@ -10,6 +10,19 @@ describe("progress-circle", () => {
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "40%");
   });
 
+  test("is a meter when it shows a level", () => {
+    render(<ProgressCircle animated={false} aria-label="Storage" max={50} role="meter" value={20} />);
+
+    expect(screen.getByRole("meter", { name: "Storage" })).toHaveAttribute("aria-valuenow", "20");
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  test("is no meter while the level is unknown, since a meter always has a value", () => {
+    render(<ProgressCircle animated={false} aria-label="Storage" role="meter" value={null} />);
+
+    expect(screen.getByRole("progressbar", { name: "Storage" })).not.toHaveAttribute("aria-valuenow");
+  });
+
   test("counts the range from min", () => {
     render(<ProgressCircle showValue animated={false} max={30} min={10} value={15} />);
 

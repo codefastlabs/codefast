@@ -100,12 +100,15 @@ interface FieldProps extends ComponentProps<"div">, FieldVariants {
  * @since 0.3.16-canary.0
  */
 function Field({ className, orientation = "vertical", ...props }: FieldProps): JSX.Element {
+  const isNamed = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
+
   return (
     <div
       className={fieldVariants({ className, orientation })}
       data-orientation={orientation}
       data-slot="field"
-      role="group"
+      // Chrome takes no text from a group in a label, which would leave the control of a card without a name.
+      role={isNamed ? "group" : undefined}
       {...props}
     />
   );

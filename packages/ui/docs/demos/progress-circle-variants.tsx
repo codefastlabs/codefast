@@ -9,6 +9,7 @@ export default function ProgressCircleVariants() {
         aria-label="Storage used"
         formatValue={(value) => `${value.toString()} GB`}
         max={50}
+        role="meter"
         showValue
         size="xl"
         value={46}

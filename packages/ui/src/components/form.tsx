@@ -1,8 +1,8 @@
 import { Context, useComposedRefs } from "radix-ui/internal";
 import type * as LabelPrimitive from "radix-ui/label";
 import * as Slot from "radix-ui/slot";
-import type { AriaAttributes, ComponentProps, JSX, ReactNode, RefObject } from "react";
-import { isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ComponentProps, HTMLAttributes, JSX, ReactNode, RefObject } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
 import type { Control, ControllerProps, FieldError, FieldPath, FieldValues, RegisterOptions } from "react-hook-form";
 import { Controller, FormProvider, useFormContext, useFormState } from "react-hook-form";
 
@@ -141,6 +141,8 @@ type SetPartId = (partId: string | undefined) => void;
 // The ids are strings, not one object. React can apply an update again, which would make that object anew each time, so
 // every part that reads it would render and report again, without end.
 interface FormItemContextValue {
+  /** The id the control brings, `undefined` while it has the one the item gives it. */
+  controlId: string | undefined;
   descriptionId: string | undefined;
   id: string;
   /** The id a group points at for its name, `undefined` where the label's `htmlFor` reaches a native control. */
@@ -148,13 +150,14 @@ interface FormItemContextValue {
   labelRef: RefObject<HTMLLabelElement | null>;
   messageId: string | undefined;
   readLabelId: () => void;
+  setControlId: SetPartId;
   setDescriptionId: SetPartId;
   setMessageId: SetPartId;
 }
 
 const [FormItemContextProvider, useFormItemContext] = createFormFieldContext<FormItemContextValue>(FORM_ITEM_NAME);
 
-/** Reports a part to its item while it is rendered, so the control is never described by an id that is not there. */
+/** Reports a part to its item while it is rendered, so no other part points at an id that is not there. */
 function useMountedFormPart(setPartId: SetPartId, partId: string | undefined): void {
   useEffect(() => {
     if (partId === undefined) {
@@ -182,6 +185,7 @@ type FormItemProps = ComponentProps<"div">;
 function FormItem({ __scopeFormField, className, ...props }: ScopedProps<FormItemProps>): JSX.Element {
   const id = useId();
   const labelRef = useRef<HTMLLabelElement>(null);
+  const [controlId, setControlId] = useState<string>();
   const [descriptionId, setDescriptionId] = useState<string>();
   const [labelId, setLabelId] = useState<string>();
   const [messageId, setMessageId] = useState<string>();
@@ -193,6 +197,7 @@ function FormItem({ __scopeFormField, className, ...props }: ScopedProps<FormIte
 
   return (
     <FormItemContextProvider
+      controlId={controlId}
       descriptionId={descriptionId}
       id={id}
       labelId={labelId}
@@ -200,6 +205,7 @@ function FormItem({ __scopeFormField, className, ...props }: ScopedProps<FormIte
       messageId={messageId}
       readLabelId={readLabelId}
       scope={__scopeFormField}
+      setControlId={setControlId}
       setDescriptionId={setDescriptionId}
       setMessageId={setMessageId}
     >
@@ -220,9 +226,9 @@ type FormLabelProps = ComponentProps<typeof LabelPrimitive.Root>;
 /**
  * @since 0.3.16-canary.0
  */
-function FormLabel({ __scopeFormField, ref, ...props }: ScopedProps<FormLabelProps>): JSX.Element {
+function FormLabel({ __scopeFormField, htmlFor, id, ref, ...props }: ScopedProps<FormLabelProps>): JSX.Element {
   const { error, formItemId, formLabelId } = useFormItem(FORM_LABEL_NAME, __scopeFormField);
-  const { labelRef, readLabelId } = useFormItemContext(FORM_LABEL_NAME, __scopeFormField);
+  const { controlId, labelRef, readLabelId } = useFormItemContext(FORM_LABEL_NAME, __scopeFormField);
   const composedRef = useComposedRefs(ref, labelRef);
 
   // Runs after each render, since a new `id` or `htmlFor` changes what a group points at, and when the label goes.
@@ -237,8 +243,8 @@ function FormLabel({ __scopeFormField, ref, ...props }: ScopedProps<FormLabelPro
       ref={composedRef}
       data-invalid={error ? true : undefined}
       data-slot="form-label"
-      htmlFor={formItemId}
-      id={formLabelId}
+      htmlFor={htmlFor ?? controlId ?? formItemId}
+      id={id ?? formLabelId}
       {...props}
     />
   );
@@ -256,24 +262,29 @@ type FormControlProps = ComponentProps<typeof Slot.Root>;
 /**
  * @since 0.3.16-canary.0
  */
-function FormControl({ __scopeFormField, ref, ...props }: ScopedProps<FormControlProps>): JSX.Element {
+function FormControl({ __scopeFormField, children, id, ref, ...props }: ScopedProps<FormControlProps>): JSX.Element {
   const { error, formDescribedBy, formItemId, formLabelledBy } = useFormItem(FORM_CONTROL_NAME, __scopeFormField);
-  const { readLabelId } = useFormItemContext(FORM_CONTROL_NAME, __scopeFormField);
+  const { readLabelId, setControlId } = useFormItemContext(FORM_CONTROL_NAME, __scopeFormField);
   // A group can take the place of a native control, or give way to one, without the label rendering again.
   const composedRef = useComposedRefs(ref, readLabelId);
-  const controlProps = isValidElement<AriaAttributes>(props.children) ? { ...props, ...props.children.props } : props;
+  const control = isValidElement<HTMLAttributes<HTMLElement>>(children) ? children : undefined;
+  const controlProps = { ...props, ...control?.props };
+  const controlId = control?.props.id ?? id;
   // Without this, `aria-labelledby` would win over an `aria-label` the control brings.
   const labelledBy = controlProps["aria-label"] === undefined ? formLabelledBy : undefined;
+
+  useMountedFormPart(setControlId, controlId);
 
   return (
     <Slot.Root
       ref={composedRef}
       aria-describedby={formDescribedBy}
       aria-invalid={Boolean(error)}
-      id={formItemId}
       {...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy })}
       {...props}
-    />
+    >
+      {control ? cloneElement(control, { id: controlId ?? formItemId }) : children}
+    </Slot.Root>
   );
 }
 

@@ -83,6 +83,14 @@ interface ProgressCircleProps
   renderLabel?: ({ value }: { value: number }) => JSX.Element;
 
   /**
+   * `meter` for a level, such as how full a disk is, in place of work that comes to an end. While `value` is `null` the
+   * ring stays a `progressbar`, since a meter always has a value.
+   *
+   * @defaultValue `"progressbar"`
+   */
+  role?: "meter" | "progressbar";
+
+  /**
    * Whether the center shows the value, as a percentage or as `formatValue` writes it. A `null` value shows nothing.
    *
    * @defaultValue false
@@ -140,6 +148,7 @@ function ProgressCircle({
   className,
   classNames,
   renderLabel,
+  role = "progressbar",
   showValue = false,
   size,
   sizeInPixels,
@@ -178,6 +187,7 @@ function ProgressCircle({
         <ProgressCirclePrimitive.SVG
           aria-labelledby={ariaLabelledby}
           className={slots.svg({ className: classNames?.svg })}
+          role={value === null ? "progressbar" : role}
           {...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel })}
         >
           <ProgressCirclePrimitive.Track className={slots.track({ className: classNames?.track })} />

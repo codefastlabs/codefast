@@ -91,9 +91,17 @@ export default defineConfig({
       // no semantic-equivalent HTML tag in these contexts — e.g. role="progressbar"
       // on <svg>, role="group" on layout divs, role="status" live regions. A site
       // demo passes such a role to a component, and people copy the demo as it is.
-      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}", "packages/ui/docs/demos/*.tsx"],
+      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}", "packages/ui/{docs/demos,tests}/**/*.tsx"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off",
+      },
+    },
+    {
+      // The rule asks a component for the attributes the component itself sets, as `ProgressCircle` does for a meter
+      // (https://github.com/oxc-project/oxc/issues/27450).
+      files: ["packages/ui/{docs/demos,tests}/**/*.tsx"],
+      rules: {
+        "jsx-a11y/role-has-required-aria-props": "off",
       },
     },
     {

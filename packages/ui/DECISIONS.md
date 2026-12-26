@@ -397,6 +397,22 @@ moves away from there and the layout has not changed, the reader did it, and the
 rows change at once, nothing tells another chat from a redrawn one, so the app gives the provider a `key`. A scroll by
 the app itself lets go of the turn too.
 
+## A field is a group only when it has a name
+
+**Status:** Accepted
+
+**Context.** `Field` had the `group` role, whatever it held. A group without a name tells a screen reader nothing. In a
+card, a `FieldLabel` around a `Field`, it did harm: Chrome takes no text from a group when a label names its control, so
+the switch or the checkbox had no name there, though Firefox gave it one. Each card had to pass ids to say what its
+title already said.
+
+**Decision.** `Field` has the `group` role when it is given an `aria-label` or an `aria-labelledby`, and no role
+otherwise. A `role` from the app wins.
+
+**Consequences.** The whole text of a card names its control, the help included. An app that wants the title alone
+passes `aria-labelledby`, as on any control. A field of several controls, such as a date in three inputs, is a group
+once it has a name, and a `FieldSet` is one through its legend.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

@@ -22,6 +22,7 @@ export default function ProgressCircleThresholds() {
         <div key={label} className="flex flex-col items-center gap-2">
           <ProgressCircle
             aria-labelledby={`${id}-${label}`}
+            role="meter"
             showValue
             size="lg"
             thresholds={THRESHOLDS}
