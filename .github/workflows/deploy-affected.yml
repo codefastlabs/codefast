@@ -1,9 +1,10 @@
 name: Deploy Affected Sites
 
-# Deploys, through deploy-sites.yml, each site whose live deployment is behind main. No Vercel project keeps a Git
-# connection, which would build every pull request commit and every push. Vercel holds the commit each site was last
-# deployed from, and Turbo decides whether the changes since then reach the site: its own code, the pages it shows, a
-# workspace package it imports, the lockfile or a global input. A release since then counts too. The sites are listed in
+# Deploys, through deploy-sites.yml, each site whose live deployment is behind main, at the next of the hours that
+# next-deploy-hour.mjs lists. To deploy at once, run deploy-sites.yml by hand. No Vercel project keeps a Git connection,
+# which would build every pull request commit and every push. Vercel holds the commit each site was last deployed from,
+# and Turbo decides whether the changes since then reach the site: its own code, the pages it shows, a workspace package
+# it imports, the lockfile or a global input. A release since then counts too. The sites are listed in
 # .github/sites.json.
 on:
   push:
@@ -14,12 +15,14 @@ on:
   # skips some.
   schedule:
     - cron: "23 * * * *"
+  # The release workflow starts a run once it has published.
   workflow_dispatch:
 
-# A newer run cancels one still going: each site is measured from what it serves, so nothing the older run left is lost.
+# One run at a time, and none is cut short. A run that waits deploys main as it is at its hour, so it covers every merge
+# until then. GitHub keeps the newest of the runs behind it, which compares again when its turn comes.
 concurrency:
   group: deploy-affected
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -36,20 +39,27 @@ jobs:
     env:
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     outputs:
+      deploy-at: ${{ steps.hour.outputs.deploy-at }}
       sites: ${{ steps.stale.outputs.sites }}
     steps:
-      # Full history: a site's range starts at its live commit, and with too shallow a clone Turbo calls everything
-      # affected.
+      # Main as it is now: a run can queue long after the commit that started it. Full history: a site's range starts at
+      # its live commit, and with too shallow a clone Turbo calls everything affected.
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
+
+      # Ahead of the slower steps, so that a merge just before an hour still makes it.
+      - name: Find the Next Deploy Hour
+        id: hour
+        run: node .github/scripts/next-deploy-hour.mjs 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2) >> "$GITHUB_OUTPUT"
 
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
 
-      - name: Compare Live Sites with This Commit
+      - name: Compare Live Sites with Main
         id: stale
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -57,16 +67,35 @@ jobs:
           set -o pipefail
           node .github/scripts/stale-sites.mjs 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2) >> "$GITHUB_OUTPUT"
 
-  deploy:
-    name: Deploy
+  # A runner sleeps until the hour, because GitHub starts scheduled runs late or never and a start from outside needs a
+  # token. No site behind, no wait.
+  wait:
+    name: Wait for the Deploy Hour
     needs: affected
     if: needs.affected.outputs.sites != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 310
+    # GitHub ends a job after six hours and the night is longer, so a second part waits for what the first leaves.
+    strategy:
+      max-parallel: 1
+      matrix:
+        part: [1, 2]
+    steps:
+      - name: Wait
+        env:
+          DEPLOY_AT: ${{ needs.affected.outputs.deploy-at }}
+        run: |
+          left=$((DEPLOY_AT - $(date +%s)))
+          most=$((5 * 60 * 60))
+          sleep "$((left < 0 ? 0 : left < most ? left : most))"
+
+  deploy:
+    name: Deploy
+    needs: wait
     uses: ./.github/workflows/deploy-sites.yml
     # A called workflow can only keep or drop the caller's permissions, so the OIDC grant starts here.
     permissions:
       contents: read
       id-token: write
-    with:
-      sites: ${{ needs.affected.outputs.sites }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

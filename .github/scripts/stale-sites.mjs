@@ -10,11 +10,13 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const { GITHUB_SHA: head, VERCEL_TOKEN: token } = process.env;
+const { VERCEL_TOKEN: token } = process.env;
+// Not GITHUB_SHA: main is checked out as it is now, and can be ahead of the commit that started the run.
+const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const { sites, team } = JSON.parse(readFileSync(new URL("../sites.json", import.meta.url), "utf8"));
 
-if (!head || !token) {
-  throw new Error("GITHUB_SHA and VERCEL_TOKEN must be set");
+if (!token) {
+  throw new Error("VERCEL_TOKEN must be set");
 }
 
 /** The newest production deployment of a project that finished: when, and from which commit. */

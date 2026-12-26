@@ -1,31 +1,20 @@
 name: Deploy Sites
 
-# Builds sites wholly from the commit it runs on and deploys them prebuilt to their Vercel projects' production domains;
-# no project keeps a Git connection. deploy-affected.yml calls it with the sites behind main, the release workflow with
-# the packages it published (their release dates exist only once the tags do), and a run by hand redeploys the sites it
-# names even when they are up to date, as after a change to a variable. The sites are listed in .github/sites.json.
+# Builds sites wholly from the newest main and deploys them prebuilt to their Vercel projects' production domains; no
+# project keeps a Git connection. deploy-affected.yml calls it at each deploy hour, for the sites behind main. A run by
+# hand does the same at once, or redeploys the sites it names even when they are up to date, as after a change to a
+# variable. The sites are listed in .github/sites.json.
 on:
   workflow_call:
-    inputs:
-      published-packages:
-        description: "changesets/action's published-packages JSON; each stable package with a site deploys, and the hub with them"
-        default: ""
-        required: false
-        type: string
-      sites:
-        description: "Comma-separated sites to deploy, first to last, instead of published-packages"
-        default: ""
-        required: false
-        type: string
     secrets:
       VERCEL_TOKEN:
         required: true
   workflow_dispatch:
     inputs:
       sites:
-        description: "Comma-separated sites to redeploy (hub, ui, di, tv, di-testing, cli, theme, tracking, typescript-config, web)"
-        default: "hub,ui,di,tv,di-testing,cli,theme,tracking,typescript-config"
-        required: true
+        description: "Comma-separated sites to redeploy (hub, ui, di, tv, di-testing, cli, theme, tracking, typescript-config, web); empty deploys each site behind main"
+        default: ""
+        required: false
         type: string
 
 permissions:
@@ -47,23 +36,33 @@ jobs:
       NODE_ENV: production
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
       VITE_GA4_MEASUREMENT_ID: ${{ vars.VITE_GA4_MEASUREMENT_ID }}
-      # A package site's GitHub links point at the commit it was built from.
-      VITE_RELEASE_REF: ${{ github.sha }}
     steps:
-      # Full history: the shell dates each release from its tag.
+      # Main as it is now: more can be merged while a run waits for its hour. Full history: a site is compared from its
+      # live commit, and the shell dates each release from its tag.
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
           persist-credentials: false
 
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
 
+      - name: Compare Live Sites with Main
+        id: stale
+        if: inputs.sites == ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -o pipefail
+          node .github/scripts/stale-sites.mjs 2> >(tee -a "$GITHUB_STEP_SUMMARY" >&2) >> "$GITHUB_OUTPUT"
+
       # One job for every site: a job each would check out and install again for a build of a few seconds.
       - name: Build and Deploy
+        if: inputs.sites != '' || steps.stale.outputs.sites != ''
         env:
-          PUBLISHED: ${{ inputs.published-packages }}
           REQUESTED: ${{ inputs.sites }}
+          STALE: ${{ steps.stale.outputs.sites }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: node .github/scripts/deploy-sites.mjs
