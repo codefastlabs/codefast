@@ -25,7 +25,7 @@ const chartConfig = {
 export function ChartBarDemoTooltip() {
   return (
     <ChartContainer config={chartConfig} className="min-h-50 w-full">
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer aria-label="Visitors by month" data={chartData}>
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="month"
