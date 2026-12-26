@@ -178,7 +178,8 @@ build resolves the default conditions and reads `dist/`.
 
 ## Code a dev server loads in Node resolves `#` to one `.ts` target
 
-**Status:** Accepted
+**Status:** Accepted; how `internal/docs-shell` maps `#` is superseded by
+[A package has one `#` key per top-level folder](#a-package-has-one--key-per-top-level-folder)
 
 **Context.** An app's dev server has Node load its Vite config under the `source` condition
 ([decision](../../internal/docs-shell/DECISIONS.md#a-dev-server-runs-from-source)). Node takes the first candidate of a
@@ -193,6 +194,28 @@ one more lane plain Node reads.
 
 **Consequences.** `docs-api`, `docs-content` and `docs-shell` set `erasableSyntaxOnly`, so syntax Node cannot strip
 fails `check-types`. The `types` and `default` lanes, and every published package, are unchanged.
+
+## A package has one `#` key per top-level folder
+
+**Status:** Accepted; supersedes how `internal/docs-shell` maps `#` in
+[Code a dev server loads in Node resolves `#` to one `.ts` target](#code-a-dev-server-loads-in-node-resolves--to-one-ts-target)
+
+**Context.** `internal/docs-shell` holds `.ts` modules that Node loads for a dev server beside components that only Vite
+loads, and no one list in the `source` lane serves every tool that reads it. `tsc` tries each entry and adds no
+extension, Vite takes the first entry and finds the extension, and Node opens the first entry as it is written. One key
+for each module Node loads made the map grow with the code, and a missing key passed `check-types`.
+
+**Decision.** `imports` has one key for each folder of code beside `package.json`: `#*` for `src/`, `#tests/*` for
+`tests/` and `#examples/*` for `examples/`. Where no one list serves every tool, the `source` lane of `#*` names a
+target for each, under a condition that the others do not set:
+
+- `types`, which `tsc` sets: `./src/*.ts`, then `./src/*.tsx`.
+- `module`, which Vite, Vitest and Nitro set: `./src/*`.
+- `default`, which is left to Node: `./src/*.ts`. Node cannot run a `.tsx` file.
+
+**Consequences.** A new module needs no key, whichever tool loads it. `check-types`, the unit tests of docs-shell and
+its `tests/e2e/node/vite-config.test.ts` each fail without the target of their tool. A Vite or Nitro config that adds
+`source` to its conditions keeps `module` beside it.
 
 ## License
 
