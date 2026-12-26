@@ -15,6 +15,8 @@ const config = {
         "./lib/message-scroller/*",
         // Shared by the radio group and the radio cards.
         "./hooks/use-radio-navigation",
+        // Shared by the parts that open a layer.
+        "./lib/after-mount",
         // Shared by the dialogs, and by the popover they can be opened from.
         "./lib/focus-return",
         // Shared by the media query hook and the parts whose motion a script drives.

@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "#components/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
 import { toast, Toaster } from "#components/sonner";
 import { OVERLAYS, RenameDialog } from "#tests/unit/support/overlays";
 
@@ -314,17 +315,33 @@ describe("a toast over what is open", () => {
     expect(document.body).toHaveFocus();
   });
 
-  test("keeps Escape from the dialog's own handler", async () => {
+  test.each<[string, (onEscapeKeyDown: () => void) => ReactNode]>([
+    [
+      "dialog",
+      (onEscapeKeyDown) => (
+        <Dialog open>
+          <DialogContent aria-describedby={undefined} onEscapeKeyDown={onEscapeKeyDown}>
+            <DialogTitle>Rename</DialogTitle>
+            <input aria-label="Name" />
+          </DialogContent>
+        </Dialog>
+      ),
+    ],
+    [
+      "popover",
+      (onEscapeKeyDown) => (
+        <Popover open>
+          <PopoverTrigger>Rename</PopoverTrigger>
+          <PopoverContent onEscapeKeyDown={onEscapeKeyDown}>
+            <input aria-label="Name" />
+          </PopoverContent>
+        </Popover>
+      ),
+    ],
+  ])("keeps Escape from the %s's own handler", async (_, renderLayer) => {
     const onEscapeKeyDown = vi.fn();
 
-    renderWithToaster(
-      <Dialog open>
-        <DialogContent aria-describedby={undefined} onEscapeKeyDown={onEscapeKeyDown}>
-          <DialogTitle>Rename</DialogTitle>
-          <input aria-label="Name" />
-        </DialogContent>
-      </Dialog>,
-    );
+    renderWithToaster(renderLayer(onEscapeKeyDown));
     await showToast("Saved");
     await user.keyboard("{Alt>}[KeyT]{/Alt}");
     await settle();

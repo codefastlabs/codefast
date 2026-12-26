@@ -5,6 +5,7 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { useDirection } from "#components/direction";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { AfterMount } from "#lib/after-mount";
 import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import type { VariantProps } from "#lib/utils";
@@ -193,29 +194,31 @@ function DrawerContent({ children, className, ...props }: DrawerContentProps): J
   const hasSnapPoints = use(DrawerSnapContext);
 
   return (
-    <DrawerPrimitive.Portal data-slot="drawer-portal">
-      <DrawerPrimitive.Overlay
-        className={
-          "fixed inset-0 z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-panel-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-panel-out data-closed:fade-out-0"
-        }
-        data-slot="drawer-overlay"
-      />
-      <DrawerPrimitive.Content
-        className={cn(
-          "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm",
-          // Vaul slides a drawer with snap points off the screen by a share of the window, so the drawer is as large as the
-          // window, and a clear border over the hidden share keeps its parts in the one that shows.
-          hasSnapPoints &&
-            "data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:border-b-(length:--snap-point-height) data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-none data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent data-[vaul-drawer-direction=left]:sm:max-w-none data-[vaul-drawer-direction=right]:sm:max-w-none",
-          className,
-        )}
-        data-slot="drawer-content"
-        {...withFocusReturn(props)}
-      >
-        <div className="mx-auto mt-4 hidden h-1 w-25 shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
-        {children}
-      </DrawerPrimitive.Content>
-    </DrawerPrimitive.Portal>
+    <AfterMount>
+      <DrawerPrimitive.Portal data-slot="drawer-portal">
+        <DrawerPrimitive.Overlay
+          className={
+            "fixed inset-0 z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-panel-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-panel-out data-closed:fade-out-0"
+          }
+          data-slot="drawer-overlay"
+        />
+        <DrawerPrimitive.Content
+          className={cn(
+            "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm",
+            // Vaul slides a drawer with snap points off the screen by a share of the window, so the drawer is as large as the
+            // window, and a clear border over the hidden share keeps its parts in the one that shows.
+            hasSnapPoints &&
+              "data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:border-b-(length:--snap-point-height) data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-none data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent data-[vaul-drawer-direction=left]:sm:max-w-none data-[vaul-drawer-direction=right]:sm:max-w-none",
+            className,
+          )}
+          data-slot="drawer-content"
+          {...withFocusReturn(props)}
+        >
+          <div className="mx-auto mt-4 hidden h-1 w-25 shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
+          {children}
+        </DrawerPrimitive.Content>
+      </DrawerPrimitive.Portal>
+    </AfterMount>
   );
 }
 

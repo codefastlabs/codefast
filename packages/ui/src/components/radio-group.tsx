@@ -19,8 +19,7 @@ interface RadioGroupProps extends ComponentProps<typeof RadioGroupPrimitive.Root
    */
   onValueChange?: ComponentProps<typeof RadioGroupPrimitive.Root>["onValueChange"];
   /**
-   * Which arrow keys move between the items: Left and Right, or Up and Down. Without it all four do; it does not lay
-   * the items out.
+   * The way the items run, for a screen reader. It does not lay them out, and all four arrow keys work with either.
    */
   orientation?: ComponentProps<typeof RadioGroupPrimitive.Root>["orientation"];
   /**

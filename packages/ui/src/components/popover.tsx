@@ -2,6 +2,7 @@ import { composeEventHandlers } from "radix-ui/internal";
 import * as PopoverPrimitive from "radix-ui/popover";
 import type { ComponentProps, JSX } from "react";
 
+import { AfterMount } from "#lib/after-mount";
 import { noteFocusOrigin } from "#lib/focus-return";
 import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
@@ -95,21 +96,23 @@ function PopoverContent({
   ...props
 }: PopoverContentProps): JSX.Element {
   return (
-    <PopoverPrimitive.Portal data-slot="popover-portal">
-      <PopoverPrimitive.Content
-        align={align}
-        arrowPadding={arrowPadding}
-        className={cn(
-          "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden ease-snappy data-open:animate-in data-open:animation-duration-popup-in data-open:fade-in-0 data-open:zoom-in-95 data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-popup-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
-          className,
-        )}
-        data-slot="popover-content"
-        sideOffset={sideOffset}
-        // For a dialog opened from here, which outlives the popover.
-        onFocus={composeEventHandlers(onFocus, noteFocusOrigin)}
-        {...props}
-      />
-    </PopoverPrimitive.Portal>
+    <AfterMount>
+      <PopoverPrimitive.Portal data-slot="popover-portal">
+        <PopoverPrimitive.Content
+          align={align}
+          arrowPadding={arrowPadding}
+          className={cn(
+            "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden ease-snappy data-open:animate-in data-open:animation-duration-popup-in data-open:fade-in-0 data-open:zoom-in-95 data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-popup-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
+            className,
+          )}
+          data-slot="popover-content"
+          sideOffset={sideOffset}
+          // For a dialog opened from here, which outlives the popover.
+          onFocus={composeEventHandlers(onFocus, noteFocusOrigin)}
+          {...props}
+        />
+      </PopoverPrimitive.Portal>
+    </AfterMount>
   );
 }
 
