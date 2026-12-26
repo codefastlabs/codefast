@@ -1,5 +1,7 @@
-import { act, render, renderHook, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps, ReactElement, RefCallback } from "react";
+import { createRef } from "react";
 
 import {
   MessageScroller,
@@ -18,8 +20,8 @@ import { stubLayout } from "#tests/unit/support/layout";
 const VIEWPORT_HEIGHT = 100;
 const ITEM_HEIGHT = 300;
 
-// One message three times as tall as the view: at the start, "Scroll to end" is on.
-function stubTallMessage() {
+// One message three times as tall as the view, unless told otherwise: at the start, "Scroll to end" is on.
+function stubTallMessage(message = { height: ITEM_HEIGHT }) {
   const scrollTo = vi.fn();
 
   stubLayout({ clientHeight: VIEWPORT_HEIGHT, scrollHeight: ITEM_HEIGHT });
@@ -30,7 +32,7 @@ function stubTallMessage() {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function getBoundingClientRect(
     this: Element,
   ) {
-    return createDomRect(0, this.hasAttribute("data-message-id") ? ITEM_HEIGHT : VIEWPORT_HEIGHT);
+    return createDomRect(0, this.hasAttribute("data-message-id") ? message.height : VIEWPORT_HEIGHT);
   });
 
   return scrollTo;
@@ -116,6 +118,112 @@ describe("message scroller primitive", () => {
 
       expect(scrollTo).not.toHaveBeenCalled();
       expect(getEndButton()).toHaveFocus();
+    });
+  });
+
+  describe("a ref of the caller's", () => {
+    type RefProps = Readonly<
+      Partial<Record<"button" | "content" | "frame" | "item" | "list", RefCallback<HTMLElement>>>
+    >;
+
+    function scrollerWith({ button, content, frame, item, list }: RefProps): ReactElement {
+      return (
+        <MessageScrollerProvider defaultScrollPosition="start">
+          <MessageScroller ref={frame}>
+            <MessageScrollerViewport ref={list}>
+              <MessageScrollerContent ref={content}>
+                <MessageScrollerItem ref={item} messageId="one">
+                  Hello
+                </MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton ref={button} />
+          </MessageScroller>
+        </MessageScrollerProvider>
+      );
+    }
+
+    test("on the frame leaves the frame its own, which says where the list can scroll", () => {
+      const frame = createRef<HTMLDivElement>();
+
+      stubTallMessage();
+      render(
+        <MessageScrollerProvider defaultScrollPosition="start">
+          <MessageScroller ref={frame}>
+            <MessageScrollerViewport>
+              <MessageScrollerContent>
+                <MessageScrollerItem messageId="one">Hello</MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>,
+      );
+
+      expect(frame.current).toHaveAttribute("data-scrollable", "end");
+    });
+
+    test.each(["button", "content", "frame", "item", "list"] as const)(
+      "on the %s is cleaned up as the caller asks, not called with null",
+      (part) => {
+        const cleanUp = vi.fn();
+        const ref = vi.fn(() => cleanUp);
+
+        stubTallMessage();
+
+        const { unmount } = render(scrollerWith({ [part]: ref }));
+
+        expect(ref).toHaveBeenCalledWith(expect.any(HTMLElement));
+
+        unmount();
+
+        expect(cleanUp).toHaveBeenCalledTimes(ref.mock.calls.length);
+        expect(ref).not.toHaveBeenCalledWith(null);
+      },
+    );
+  });
+
+  describe("a handler of the caller's on the list", () => {
+    type ListHandlers = Pick<ComponentProps<typeof MessageScrollerViewport>, "onKeyDown" | "onTouchMove" | "onWheel">;
+
+    /** Makes the gesture on a list that follows its end, then lets its message grow: a list still following says so. */
+    function isFollowingAfter(gesture: (list: HTMLElement) => void, handlers: ListHandlers): boolean {
+      const message = { height: VIEWPORT_HEIGHT };
+
+      stubTallMessage(message);
+      render(
+        <MessageScrollerProvider autoScroll>
+          <MessageScroller>
+            <MessageScrollerViewport {...handlers}>
+              <MessageScrollerContent>
+                <MessageScrollerItem messageId="one">Hello</MessageScrollerItem>
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+          </MessageScroller>
+        </MessageScrollerProvider>,
+      );
+
+      const list = screen.getByRole("region", { name: "Messages" });
+
+      gesture(list);
+      message.height = ITEM_HEIGHT;
+      fireEvent.scroll(list);
+
+      return list.hasAttribute("data-following");
+    }
+
+    test.each([
+      ["onKeyDown", (list: HTMLElement) => fireEvent.keyDown(list, { key: "PageUp" })],
+      ["onTouchMove", (list: HTMLElement) => fireEvent.touchMove(list)],
+      ["onWheel", (list: HTMLElement) => fireEvent.wheel(list)],
+    ] as const)("%s runs first, and stops the list's own with preventDefault", (name, gesture) => {
+      const handler = vi.fn();
+
+      expect(isFollowingAfter(gesture, { [name]: handler })).toBe(false);
+      expect(handler).toHaveBeenCalledTimes(1);
+
+      cleanup();
+
+      expect(isFollowingAfter(gesture, { [name]: (event: Event) => event.preventDefault() })).toBe(true);
     });
   });
 

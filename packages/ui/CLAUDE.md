@@ -21,8 +21,9 @@ else on a part, declare it again there with a comment.
 
 - No inline prop types: name the props type, extend `ComponentProps<"element">` for the host element (or
   `ComponentProps<typeof Component>` when forwarding), and `Omit` whatever the wrapper hard-sets.
-- Spread `{...props}` last and merge classes with `cn(base, className)`; a handler the component must own goes after the
-  spread with a comment.
+- Spread `{...props}` last and merge classes with `cn(base, className)`.
+- Take a handler or a `ref` the component also needs out of the props, and compose the two with `composeEventHandlers`
+  or `useComposedRefs` from `radix-ui/internal` → `pnpm cli:audit:props`.
 - `data-slot` names the component that styles the element and sits before `{...props}`, so a wrapper's slot wins.
 - A part that adds behaviour but no styling (an unstyled Radix `Trigger`, `Close`, `Anchor`) stamps its slot with
   `behaviorSlot(slot, props.asChild)` from `#lib/slot`; convert upstream shadcn's literal `data-slot` on every sync.

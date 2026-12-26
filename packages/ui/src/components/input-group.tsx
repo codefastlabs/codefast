@@ -1,3 +1,4 @@
+import { composeEventHandlers } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
 
 import type { ButtonProps } from "#components/button";
@@ -58,14 +59,19 @@ interface InputGroupAddonProps extends ComponentProps<"div">, InputGroupAddonVar
 /**
  * @since 0.3.16-canary.0
  */
-function InputGroupAddon({ align = "inline-start", className, ...props }: InputGroupAddonProps): JSX.Element {
+function InputGroupAddon({
+  align = "inline-start",
+  className,
+  onPointerDown,
+  ...props
+}: InputGroupAddonProps): JSX.Element {
   return (
     <div
       className={inputGroupAddonVariants({ align, className })}
       data-align={align}
       data-slot="input-group-addon"
       role="group"
-      onPointerDown={(event) => {
+      onPointerDown={composeEventHandlers(onPointerDown, (event) => {
         const addon = event.currentTarget;
         const group = addon.parentElement;
         const control =
@@ -78,7 +84,7 @@ function InputGroupAddon({ align = "inline-start", className, ...props }: InputG
 
         event.preventDefault();
         control?.focus();
-      }}
+      })}
       {...props}
     />
   );

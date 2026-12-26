@@ -8,7 +8,7 @@ import { TocLink } from "#features/components-catalog/components/detail/toc-link
 import { useActiveAnchor } from "#features/components-catalog/hooks/use-active-anchor";
 import { useScrollActiveIntoView } from "#features/components-catalog/hooks/use-scroll-active-into-view";
 
-interface OnThisPageProps extends ComponentProps<"nav"> {
+interface OnThisPageProps extends Omit<ComponentProps<"nav">, "ref"> {
   readonly items: ReadonlyArray<TocItem>;
 }
 

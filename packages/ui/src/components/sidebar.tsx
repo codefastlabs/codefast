@@ -1,5 +1,5 @@
 import { PanelLeftIcon } from "lucide-react";
-import { Context, useControllableState } from "radix-ui/internal";
+import { composeEventHandlers, Context, useControllableState } from "radix-ui/internal";
 import * as Slot from "radix-ui/slot";
 import type { ComponentProps, CSSProperties, Dispatch, JSX, SetStateAction } from "react";
 import { useCallback, useEffect, useEffectEvent, useId, useState } from "react";
@@ -351,16 +351,14 @@ function SidebarTrigger({ onClick, ...props }: SidebarTriggerProps): JSX.Element
       data-slot="sidebar-trigger"
       size="icon-sm"
       variant="ghost"
-      onClick={(event) => {
-        onClick?.(event);
-
+      onClick={composeEventHandlers(onClick, (event) => {
         // Safari does not focus a clicked button, and the sheet gives the focus back to what had it.
         if (isMobile) {
           event.currentTarget.focus();
         }
 
         toggleSidebar();
-      }}
+      })}
       {...props}
     >
       <PanelLeftIcon className="rtl:rotate-180" />
@@ -381,7 +379,7 @@ type SidebarRailProps = ComponentProps<"button">;
 /**
  * @since 0.3.16-canary.0
  */
-function SidebarRail({ className, ...props }: SidebarRailProps): JSX.Element {
+function SidebarRail({ className, onClick, ...props }: SidebarRailProps): JSX.Element {
   const { toggleSidebar } = useSidebar(SIDEBAR_RAIL_NAME);
 
   return (
@@ -394,7 +392,7 @@ function SidebarRail({ className, ...props }: SidebarRailProps): JSX.Element {
       data-slot="sidebar-rail"
       title="Toggle Sidebar"
       type="button"
-      onClick={toggleSidebar}
+      onClick={composeEventHandlers(onClick, toggleSidebar)}
       {...props}
     />
   );

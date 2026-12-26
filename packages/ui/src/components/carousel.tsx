@@ -142,6 +142,11 @@ function Carousel({
   // that part, be it a field on a slide or one in a popover a slide opened.
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
+      // With a modifier the key is a shortcut of the browser's, such as going back a page.
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+
       const isVertical = resolvedOrientation === "vertical";
       // Horizontal arrow keys follow reading direction: in RTL the left key advances.
       const [startKey, endKey] = direction === "rtl" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];

@@ -156,8 +156,9 @@ icon's place. `aria-busy` marks the menu as still loading.
 
 <Props pick="SidebarProvider: defaultOpen, open, onOpenChange, shortcutKey; Sidebar: side, variant, collapsible, mobileTitle; SidebarMenuButton: isActive, tooltip, size, variant; SidebarMenuAction: showOnHover; SidebarMenuSkeleton: showIcon" />
 
-Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
-the package's declarations.
+Each part passes the rest of its props to the element it renders. An `onClick` on `SidebarTrigger` or `SidebarRail` runs
+first, then the sidebar opens or closes; `event.preventDefault()` in it keeps the sidebar as it is. Every part's props
+are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/sidebar" label="Sidebar in the API tab" />
 

@@ -1,5 +1,4 @@
-import { useComposedRefs } from "radix-ui/internal";
-import { Context } from "radix-ui/internal";
+import { Context, useComposedRefs } from "radix-ui/internal";
 import type { ComponentProps, JSX, PointerEventHandler, PropsWithChildren, ReactNode, RefObject } from "react";
 import { useRef } from "react";
 
@@ -206,18 +205,15 @@ type InputFieldProps = ComponentProps<"input">;
 /**
  * @since 0.3.16-canary.0
  */
-function InputField({ __scopeInput, ...props }: ScopedProps<InputFieldProps>): JSX.Element {
+function InputField({ __scopeInput, ref, ...props }: ScopedProps<InputFieldProps>): JSX.Element {
   /**
    * Context values from parent Input component
    */
   const { disabled, inputRef, readOnly } = useInputContext(INPUT_FIELD_NAME, __scopeInput);
 
-  /**
-   * Combined ref that syncs with the parent's inputRef
-   */
-  const composedInputRef = useComposedRefs(inputRef);
+  const composedRef = useComposedRefs(ref, inputRef);
 
-  return <input ref={composedInputRef} disabled={disabled} readOnly={readOnly} type="text" {...props} />;
+  return <input ref={composedRef} disabled={disabled} readOnly={readOnly} type="text" {...props} />;
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

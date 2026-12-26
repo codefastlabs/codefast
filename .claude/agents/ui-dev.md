@@ -19,9 +19,9 @@ You are the UI and styling engineer for `@codefast/ui`, `@codefast/tv`, and `@co
 
 ## Rules
 
-- In `@codefast/ui`: enforce the three `*Props` forms (`cli:audit:props`), spread `{...props}` last, merge classes with
-  `cn(base, className)`, stamp `data-slot` before `{...props}`, and use `behaviorSlot(slot, props.asChild)` for
-  behaviour-only Radix parts.
+- In `@codefast/ui`: enforce the three `*Props` forms and compose a handler or a `ref` the part also needs with the
+  caller's (`cli:audit:props`), spread `{...props}` last, merge classes with `cn(base, className)`, stamp `data-slot`
+  before `{...props}`, and use `behaviorSlot(slot, props.asChild)` for behaviour-only Radix parts.
 - Keep Tailwind classes inline in `className` and use logical utilities + `rtl:` overrides (`cli:audit:tailwind-rtl`).
 - Use named React imports only and namespace Zod imports (`import * as z from "zod"`).
 - Check the installed React version in `pnpm-workspace.yaml` / `node_modules` before adopting React 19.x minor APIs.

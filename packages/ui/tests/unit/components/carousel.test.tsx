@@ -285,6 +285,20 @@ describe("carousel", () => {
       expect(mocks.scrollNext).not.toHaveBeenCalled();
     });
 
+    test.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])("leaves an arrow with %s to the browser", (modifier) => {
+      render(<CarouselWithButtons />);
+
+      for (const part of [screen.getByRole("region"), getNextButton()]) {
+        const press = createEvent.keyDown(part, { key: "ArrowRight", [modifier]: true });
+
+        fireEvent(part, press);
+
+        expect(press.defaultPrevented).toBe(false);
+      }
+
+      expect(mocks.scrollNext).not.toHaveBeenCalled();
+    });
+
     test("moves the carousel on a slide without the one around it", () => {
       render(
         <Carousel>
