@@ -39,7 +39,7 @@ content.
 - The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
   the white outline of its dots.
 - `ChartTooltipContent` reads labels from the config. `indicator` picks a `dot`, a `line` or a `dashed` swatch,
-  `hideLabel` and `hideIndicator` drop parts, `labelKey` picks the data field for the heading and `nameKey` the one that
+  `hideLabel` and `hideIndicator` hide parts, `labelKey` picks the data field for the heading and `nameKey` the one that
   names the rows, and `formatter` takes over each row.
 - `ChartLegendContent` lists each series with its config label and color, or the config's `icon` when one is set.
 - The container keeps a 16:9 shape until you size it with `className`, and renders at `initialDimension` on the server
@@ -74,6 +74,12 @@ above. Every part's props are on its API page.
 | `←` `→` | Moves the tooltip to the previous or next data point. |
 | `Enter` | Shows or hides the tooltip at the current data point. |
 
+- Give each chart a name, which a screen reader says when the chart takes the focus: `title` on the Recharts chart, as
+  in [Usage](#usage). The browser also shows `title` in a small box when the mouse rests on the chart. Where a
+  `ChartTooltip` opens there too, use `aria-label` or `aria-labelledby` instead, as the examples do. `desc` adds a
+  description.
+- A screen reader says what the tooltip shows at each data point the keys reach. In a chart without a `ChartTooltip` it
+  says only the name.
 - The keys come from Recharts' `accessibilityLayer`, which makes the chart focusable with `role="application"`. The
   demos set it on each chart.
 - A chart is a picture of numbers. Put the figures it makes its point with in nearby text or a
