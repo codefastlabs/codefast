@@ -22,7 +22,7 @@ interface AttachmentProps extends ComponentProps<"div">, AttachmentVariants {
    */
   orientation?: AttachmentVariants["orientation"];
   /**
-   * How large the card is: its padding, its media and its title.
+   * How large the card is: its padding, its title and, in a row, its media. In a tile the media takes the whole width.
    *
    * @defaultValue `"default"`
    */
