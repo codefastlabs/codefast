@@ -20,6 +20,9 @@ type ScopedProps<P> = P & {
 };
 
 const [createInputContext, createScope] = Context.createContextScope(INPUT_NAME);
+/**
+ * @since 0.18.0
+ */
 const createInputScope: Context.CreateScope = createScope;
 
 /**

@@ -1,5 +1,11 @@
 # @codefast/tracking
 
+## 0.12.1
+
+### Patch Changes
+
+- [#1541](https://github.com/codefastlabs/codefast/pull/1541) `Destination.isPermittedBy` documents its default as the function it is, `(consent) => consent.analytics`.
+
 ## 0.12.0
 
 ### Minor Changes

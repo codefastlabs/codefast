@@ -1,5 +1,58 @@
 # @codefast/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- [#1536](https://github.com/codefastlabs/codefast/pull/1536) `SidebarTrigger`, `CarouselPrevious` and `CarouselNext` draw their own content, and their types say so.
+
+  - **Breaking:** they no longer accept `asChild`, which threw, or `children`, which was ignored → remove both. For a
+    sidebar control of your own, call `toggleSidebar` from `useSidebar` in a `Button`.
+
+- [#1561](https://github.com/codefastlabs/codefast/pull/1561) `@codefast/ui/resizable` exports `usePanelRef` and `useGroupRef`, with `usePanelCallbackRef` and `useGroupCallbackRef`,
+  so a button of your own can collapse, expand or resize a panel.
+
+- [#1554](https://github.com/codefastlabs/codefast/pull/1554) The keyboard scrolls long text in `ScrollArea`, `DialogBody`, `AlertDialogBody`, `SheetBody`, `SidebarContent`,
+  `AttachmentGroup` and `Table`, in Safari and inside dialogs too.
+
+  - `ScrollArea` hands `aria-label`, `aria-labelledby`, `role` and `tabIndex` to the part that scrolls.
+  - `useScrollTabStop` lets the keyboard scroll an element of your own.
+  - In React Server Components, `Table`, `Attachment` and the dialogs now need a `"use client"` file around them.
+
+### Patch Changes
+
+- [#1517](https://github.com/codefastlabs/codefast/pull/1517) `CommandDialog` returns focus to the control that opened it when it closes, instead of leaving it on the page.
+
+- [#1561](https://github.com/codefastlabs/codefast/pull/1561) An open accordion section grows with its text, and a scroll area takes a max height.
+
+  - `AccordionContent` cut off text that wrapped, or that arrived, while the section was open.
+  - `ScrollArea` with a `max-h-*` ran past it instead of scrolling.
+
+- [#1534](https://github.com/codefastlabs/codefast/pull/1534) The types of the chart tooltip and of `Calendar` reach every consumer.
+
+  - `ChartTooltipProps` and `ChartTooltipContentProps` resolve under `moduleResolution: "nodenext"`, where they failed to
+    compile or, with `skipLibCheck`, accepted any payload.
+  - The root entry exports `CalendarProps` and `CalendarDayButtonProps`.
+
+- [#1541](https://github.com/codefastlabs/codefast/pull/1541) More props of the Layout components say what they do, and their defaults, where the library under them leaves them bare:
+  `Accordion`'s `type`, `AspectRatio`'s `ratio`, `Collapsible`'s state props, `ResizablePanel`'s `panelRef`,
+  `ScrollArea`'s `type`, `scrollHideDelay` and `dir`, and `Separator`'s `orientation` and `decorative`.
+
+- [#1535](https://github.com/codefastlabs/codefast/pull/1535) The props of the Layout components say what they do, and their defaults, in the editor and in the declarations.
+
+  - `useSidebar` documents the name it takes and what it returns.
+  - `ResizableGroup` says that its parent sets its size.
+
+- [#1536](https://github.com/codefastlabs/codefast/pull/1536) `SidebarProvider` with `onOpenChange` and no `open` keeps its own state, where its trigger, rail and shortcut did
+  nothing.
+
+- [#1550](https://github.com/codefastlabs/codefast/pull/1550) A `Sidebar` closed with `collapsible="offcanvas"` takes its buttons out of the Tab order.
+
+  - `variant="inset"` makes the page a card beside a sidebar on the right too.
+  - `SidebarMenuAction` and `SidebarGroupAction` are 24px targets on wide screens.
+  - Actions and badges sit in the middle of a `size="lg"` row.
+  - `SidebarSeparator` ends inside the sidebar, and `SidebarMenuSkeleton` shows up in light mode.
+
 ## 0.17.0
 
 ### Minor Changes

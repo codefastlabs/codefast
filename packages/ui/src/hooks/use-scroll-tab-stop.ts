@@ -31,6 +31,8 @@ function needsTabStop(scroller: HTMLElement): boolean {
 
 /**
  * The props {@link useScrollTabStop} gives the element that scrolls.
+ *
+ * @since 0.18.0
  */
 export interface UseScrollTabStopResult<Scroller extends HTMLElement> {
   readonly ref: RefCallback<Scroller>;
@@ -53,6 +55,8 @@ export interface UseScrollTabStopResult<Scroller extends HTMLElement> {
  *
  * @param givenRef - A ref the element has already.
  * @returns The props to spread on the element.
+ *
+ * @since 0.18.0
  */
 export function useScrollTabStop<Scroller extends HTMLElement>(
   givenRef?: Ref<Scroller>,

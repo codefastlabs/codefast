@@ -13,6 +13,8 @@ interface VercelRedirect {
  * - Start's own server redirects such a path, but Vercel serves a prerendered page at both before it asks that server. In
  *   the browser the router then reads a path the page was not drawn for.
  * - Each part of the path holds only the characters an address of these sites has, so no crafted one leads elsewhere.
+ *
+ * @since 0.0.2
  */
 export const SLASH_REDIRECT: VercelRedirect = {
   headers: { Location: "/$1" },
