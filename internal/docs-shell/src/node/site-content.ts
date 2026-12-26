@@ -5,10 +5,8 @@ import { docsApi } from "@internal/docs-api/vite-plugin";
 import type { DocsContentOptions } from "@internal/docs-content/vite-plugin";
 import { highlightCode } from "@internal/docs-content/vite-plugin";
 
-import { commandPaths } from "#node/commands";
 import { readPackagePeers } from "#node/package-metadata";
-import { presetPaths } from "#node/presets";
-import { apiPaths, componentPageProblems, galleryPaths, siteDocsDir, siteFacts, siteSources } from "#node/site-sources";
+import { componentPageProblems, generatedPaths, siteDocsDir, siteFacts, siteSources } from "#node/site-sources";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
@@ -30,6 +28,11 @@ export interface SiteContentOptions {
   readonly site: SiteId;
 }
 
+/** What `docsContent` compiles a site's pages with, and the pages built beside them, which the build renders too. */
+interface SiteDocs extends DocsContentOptions {
+  readonly generatedPages: ReadonlyArray<string>;
+}
+
 /**
  * The content of a site, as its Vite plugins take it.
  *
@@ -38,8 +41,7 @@ export interface SiteContentOptions {
 export interface SiteContent {
   /** Serves the package's API reference; without an outline, an empty one. */
   readonly api: DocsApiPlugin;
-  /** What `docsContent` compiles the site's pages with. */
-  readonly docs: DocsContentOptions;
+  readonly docs: SiteDocs;
 }
 
 /**
@@ -66,7 +68,7 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       : { fromSource, highlight: highlightCode, outline: apiOutline, packageDir, repoRoot },
   );
   const peers = readPackagePeers(repoRoot, PACKAGE_IDS);
-  const presets = presetPaths(docsDir);
+  const generatedPages = generatedPaths(docsDir, gallery);
 
   return {
     api,
@@ -76,16 +78,12 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       examplesDir,
       // What a page may name as `{{components}}` or `{{cookies}}`, filled in at compile.
       facts: siteFacts(docsDir),
-      // These pages are built from data beside the authored ones, which may link them like their own.
-      generatedPages: [
-        ...apiPaths(docsDir),
-        ...commandPaths(docsDir),
-        ...presets,
-        ...(gallery ? galleryPaths(docsDir) : []),
-      ],
+      generatedPages,
       // The `.md` twins install a package as its `<InstallCommand>` does on the page.
       installPackages: (packageName, dev) => installPackages(packageName, peers.get(packageName) ?? [], dev),
-      reference: presets.length === 0 ? undefined : { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE },
+      reference: generatedPages.includes(PRESETS_PATH)
+        ? { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE }
+        : undefined,
       repoRoot,
       // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
       storedItems: LISTED_ITEMS,

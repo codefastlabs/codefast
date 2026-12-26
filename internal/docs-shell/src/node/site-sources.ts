@@ -13,6 +13,8 @@ import {
   componentCount,
   componentDemo,
 } from "#component-catalog";
+import { commandPaths } from "#node/commands";
+import { presetPaths } from "#node/presets";
 import { CONSENT_MAX_AGE_DAYS } from "#preferences";
 import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
@@ -64,12 +66,8 @@ export function siteSources(docsDir: string): SiteSources {
   };
 }
 
-/**
- * The URL paths of a site's API overview and pages, in outline order; empty without an outline.
- *
- * @since 0.0.1
- */
-export function apiPaths(docsDir: string): Array<string> {
+/** The URL paths of a site's API overview and pages, in outline order; empty without an outline. */
+function apiPaths(docsDir: string): Array<string> {
   const { apiOutline } = siteSources(docsDir);
 
   if (apiOutline === undefined) {
@@ -97,6 +95,24 @@ export function galleryPaths(docsDir: string): Array<string> {
   const categories = componentCategories(readOutline(apiOutline).categories);
 
   return [COMPONENTS_PATH, ...categories.map((category) => `${COMPONENTS_PATH}/${categoryId(category.title)}`)];
+}
+
+/**
+ * The URL paths of every page a site builds from data beside its authored ones: the API reference, the commands, the
+ * presets, and the gallery's lists on a site that has one.
+ *
+ * @remarks
+ * The one list of them. A page may link to these paths, and the build renders them and names them in the sitemap.
+ *
+ * @since 0.0.1
+ */
+export function generatedPaths(docsDir: string, gallery: boolean): Array<string> {
+  return [
+    ...apiPaths(docsDir),
+    ...commandPaths(docsDir),
+    ...presetPaths(docsDir),
+    ...(gallery ? galleryPaths(docsDir) : []),
+  ];
 }
 
 /**

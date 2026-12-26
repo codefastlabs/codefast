@@ -10,6 +10,7 @@ import { SiteLink } from "#components/site-link";
 import { pageLabel } from "#page-kind";
 import { isPresetPath, presetList } from "#preset-loader";
 import { PRESETS_PATH } from "#preset-paths";
+import { isInSection } from "#site-config";
 
 /**
  * An entry of a sidebar navigation. Its focus ring sits inside the row, clear of the rows above and below.
@@ -157,8 +158,7 @@ export interface DocsNavProps {
  */
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();
-  const inApi = pathname === API_PATH || pathname.startsWith(`${API_PATH}/`);
-  const groups = inApi
+  const groups = isInSection(API_PATH, pathname)
     ? apiNavGroups()
     : isCommandPath(pathname)
       ? commandNavGroups()

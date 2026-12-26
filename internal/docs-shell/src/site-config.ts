@@ -43,6 +43,15 @@ export interface SiteTab {
 }
 
 /**
+ * Whether `pathname` is the index of the section at `section`, such as `/api`, or a page under it.
+ *
+ * @since 0.0.1
+ */
+export function isInSection(section: string, pathname: string): boolean {
+  return pathname === section || pathname.startsWith(`${section}/`);
+}
+
+/**
  * The `aria-current` of `tab` at `pathname`: `page` on the page it opens, `true` on the rest of its section.
  *
  * @since 0.0.1
@@ -54,7 +63,7 @@ export function tabCurrent(tab: SiteTab, pathname: string): "page" | "true" | un
 
   const section = tab.section ?? tab.url;
 
-  return section !== "/" && (pathname === section || pathname.startsWith(`${section}/`)) ? "true" : undefined;
+  return section !== "/" && isInSection(section, pathname) ? "true" : undefined;
 }
 
 /**
