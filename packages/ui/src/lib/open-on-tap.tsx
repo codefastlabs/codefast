@@ -86,7 +86,8 @@ function useMenuPress(isOpen: boolean, act: PointerEventHandler<HTMLButtonElemen
 
 type ButtonProps = ComponentProps<typeof Primitive.button>;
 
-interface OpenOnTapProps extends ButtonProps {
+// A `click` of Radix's own would act on the same tap once more.
+interface OpenOnTapProps extends Omit<ButtonProps, "onClick"> {
   /** The app's own, which Radix would join with the ones it gives the button. */
   readonly handlers: Pick<ButtonProps, "onClick" | "onPointerDown" | "onPointerEnter">;
 }
