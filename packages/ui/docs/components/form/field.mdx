@@ -66,7 +66,9 @@ the two stack where there is no room for that, as on a phone.
 
 ### Choice card
 
-A `FieldLabel` around a horizontal `Field` makes the whole card the switch's label, and tints it while the switch is on.
+A press anywhere on a `FieldLabel` around a horizontal `Field` flips the switch, and the card is tinted while the switch
+is on. The switch still needs `aria-labelledby` with the `id` of the `FieldTitle`: a `Field` is a group, and a label
+gives no name through a group.
 
 <ComponentPreview name="field-choice-card" />
 
