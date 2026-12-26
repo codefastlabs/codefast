@@ -72,11 +72,8 @@ describe("CodeTabs", () => {
     expect(writeText.mock.calls).toEqual([["the output"], ["the whole file"]]);
   });
 
-  it("leaves the code box as the one place in a panel that stops Tab for scrolling", () => {
-    const panel = screen.getByRole("tabpanel");
-
-    expect(panel.hasAttribute("tabindex")).toBe(false);
-    expect(panel.querySelectorAll("[tabindex='0']")).toHaveLength(1);
+  it("adds no Tab stop around the code box, which is one itself while it scrolls", () => {
+    expect(screen.getByRole("tabpanel").hasAttribute("tabindex")).toBe(false);
   });
 
   it("gives every tab the tap area of a phone control", () => {

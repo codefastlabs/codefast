@@ -80,7 +80,7 @@ export function CodeTabs<Value extends string>({
           {shown === undefined ? null : <CopyButton key={shown.value} label={shown.copyLabel} text={shown.text} />}
         </div>
         {tabs.map((tab) => (
-          // The code box inside is the Tab stop. The panel would be another, with a ring that the frame cuts off.
+          // The code box inside stops Tab when it scrolls. The panel would always, with a ring that the frame cuts off.
           <TabsContent key={tab.value} tabIndex={undefined} value={tab.value}>
             {tab.content}
           </TabsContent>

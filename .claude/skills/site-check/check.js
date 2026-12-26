@@ -160,6 +160,13 @@ async function wakeDemos() {
   scrollTo(0, 0);
 }
 
+/** Waits for what follows a new width by a frame, such as the Tab stop of a box that has just begun to scroll. */
+async function followWidth() {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
 async function runAxe(tags) {
   const { violations } = await globalThis.axe.run(document, {
     resultTypes: ["violations"],
@@ -271,6 +278,7 @@ async function measure(base, pathname, shots) {
 
       for (const width of VIEW_WIDTHS) {
         await page.setViewportSize({ height: HEIGHT, width });
+        await page.evaluate(followWidth);
 
         for (const { element, rule } of await page.evaluate(runAxe, AXE_TAGS)) {
           note(faults, `${rule}: ${element}`, `${width}px ${scheme}`);
