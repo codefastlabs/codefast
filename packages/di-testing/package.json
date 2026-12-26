@@ -1,6 +1,6 @@
 {
   "name": "@codefast/di-testing",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Solitary and sociable auto-mocking test beds for @codefast/di",
   "keywords": [
     "auto-mock",
@@ -149,7 +149,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@codefast/di": ">=0.16.1"
+    "@codefast/di": ">=0.17.0"
   },
   "engines": {
     "node": ">=26.0.0"

@@ -1,5 +1,17 @@
 # @internal/docs-shell
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies:
+  - @codefast/ui@0.19.0
+  - @codefast/theme@0.14.0
+  - @codefast/tracking@0.13.0
+  - @internal/docs-capture@0.0.3
+  - @internal/docs-api@0.0.0
+  - @internal/docs-content@0.0.3
+
 ## 0.0.2
 
 ### Patch Changes

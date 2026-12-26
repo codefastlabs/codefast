@@ -33,6 +33,8 @@ function withStandIns(element: FocusableElement): ReadonlyArray<FocusableElement
  *
  * @remarks
  * `onOpenAutoFocus` would come too late: it does not run when a field in the overlay has `autoFocus`.
+ *
+ * @since 0.19.0
  */
 function noteFocusOrigin({ currentTarget: overlay, relatedTarget: origin }: FocusEvent<HTMLElement>): void {
   if (!origins.has(overlay)) {
@@ -80,6 +82,8 @@ interface FocusReturnProps {
 /**
  * Makes a dialog's content give the focus back to what had it when the dialog opened, which Radix does for a trigger
  * part only.
+ *
+ * @since 0.19.0
  */
 function withFocusReturn<Props extends FocusReturnProps>({
   onBlur,

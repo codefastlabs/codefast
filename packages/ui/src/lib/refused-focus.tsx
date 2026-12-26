@@ -53,6 +53,8 @@ function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefine
  *
  * @remarks
  * Nobody sees the twin, and a key pressed there changes the twin alone.
+ *
+ * @since 0.19.0
  */
 function RefusedFocus({ children }: RefusedFocusProps): JSX.Element {
   return <Slot.Root ref={takeFocusFromTwin}>{children}</Slot.Root>;
