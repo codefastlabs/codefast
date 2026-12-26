@@ -42,7 +42,7 @@ export interface SiteContent {
 }
 
 /**
- * Finds what a site's pages are compiled with. The site's Vite config and the test that compiles every page before a
+ * Finds what a site's pages are compiled with. The site's Vite config and the test that checks every page before a
  * merge both read it, so the test holds a page to what the site will.
  *
  * @throws Error when the pages of a component gallery are out of step with the API outline.

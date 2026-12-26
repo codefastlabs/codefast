@@ -1028,7 +1028,7 @@ cli by path, and `codefast.config.js` takes its type from there too.
 site whose build starts to read another file has to name it, or an edit to that file waits for the next change that does
 reach the site.
 
-## Every page compiles before the merge
+## Every page is checked before the merge
 
 **Status:** Accepted
 

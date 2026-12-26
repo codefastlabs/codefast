@@ -63,7 +63,7 @@ change to that file breaks it, and fails later on a pull request that did not ca
 The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds `packages/*` and `internal/*`, runs their
 `test:coverage`, and type-checks every workspace. The tests of `apps/*` run through the root scripts and `pnpm verify`,
 not in CI. No site is built before the merge either: a test of `internal/docs-shell`
-[compiles every page](internal/docs-shell/DECISIONS.md#every-page-compiles-before-the-merge) instead.
+[checks every page](internal/docs-shell/DECISIONS.md#every-page-is-checked-before-the-merge) instead.
 
 ## Adding a test
 
