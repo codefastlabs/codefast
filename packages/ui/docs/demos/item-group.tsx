@@ -24,7 +24,6 @@ export default function ItemGroupDemo() {
       {PEOPLE.map((person, index) => (
         <Fragment key={person.email}>
           {index > 0 ? <ItemSeparator className="my-0" /> : null}
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ItemGroup is a div with role="list", where an li is not valid HTML */}
           <Item role="listitem">
             <ItemMedia>
               <Avatar>

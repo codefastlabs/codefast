@@ -3,6 +3,7 @@ import { Button } from "@codefast/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@codefast/ui/empty";
 import { Field, FieldError, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
+import { Progress } from "@codefast/ui/progress";
 import { toast, Toaster } from "@codefast/ui/sonner";
 import { useId } from "react";
 import type { ReactNode } from "react";
@@ -62,6 +63,12 @@ export default function MessageKinds() {
               <Button size="sm">New project</Button>
             </EmptyContent>
           </Empty>
+        </Case>
+        <Case caption="It is still going on">
+          <div className="flex flex-col gap-2 text-sm">
+            <span id={`${id}-upload`}>Uploading 7 of 12 files</span>
+            <Progress aria-labelledby={`${id}-upload`} max={12} value={7} />
+          </div>
         </Case>
       </div>
     </>

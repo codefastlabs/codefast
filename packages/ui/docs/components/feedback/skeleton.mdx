@@ -24,6 +24,14 @@ Skeletons sized like the image, heading and text of the card that will replace t
 
 <ComponentPreview name="skeleton-card" />
 
+### A table that loads
+
+The skeletons stand in the cells of a real [Table](/components/display/table), as tall as a line of its text. So the
+head stays, and nothing moves when the rows arrive. The table has `aria-busy` while it loads, and an `<output>` says
+when it has loaded.
+
+<ComponentPreview name="skeleton-table" />
+
 ## API
 
 `Skeleton` takes every `div` prop.

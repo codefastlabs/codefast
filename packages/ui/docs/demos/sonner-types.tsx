@@ -17,33 +17,35 @@ export default function SonnerTypes() {
   const toasterId = useId();
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <Toaster id={toasterId} />
-      <Button variant="outline" onClick={() => toast.success("Changes saved", { toasterId })}>
-        Success
-      </Button>
-      <Button variant="outline" onClick={() => toast.info("Your trial ends in 3 days", { toasterId })}>
-        Info
-      </Button>
-      <Button variant="outline" onClick={() => toast.warning("Storage is 90% full", { toasterId })}>
-        Warning
-      </Button>
-      <Button variant="outline" onClick={() => toast.error("Could not reach the server", { toasterId })}>
-        Error
-      </Button>
-      <Button
-        variant="outline"
-        onClick={() => {
-          toast.promise(saveDraft(), {
-            error: "Could not save the draft",
-            loading: "Saving draft…",
-            success: (draft) => `${draft.name} saved`,
-            toasterId,
-          });
-        }}
-      >
-        Promise
-      </Button>
-    </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant="outline" onClick={() => toast.success("Changes saved", { toasterId })}>
+          Success
+        </Button>
+        <Button variant="outline" onClick={() => toast.info("Your trial ends in 3 days", { toasterId })}>
+          Info
+        </Button>
+        <Button variant="outline" onClick={() => toast.warning("Storage is 90% full", { toasterId })}>
+          Warning
+        </Button>
+        <Button variant="outline" onClick={() => toast.error("Could not reach the server", { toasterId })}>
+          Error
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            toast.promise(saveDraft(), {
+              error: "Could not save the draft",
+              loading: "Saving draft…",
+              success: (draft) => `${draft.name} saved`,
+              toasterId,
+            });
+          }}
+        >
+          Promise
+        </Button>
+      </div>
+    </>
   );
 }

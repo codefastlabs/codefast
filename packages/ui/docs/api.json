@@ -474,7 +474,7 @@
         {
           "slug": "sonner",
           "title": "Sonner",
-          "description": "The toast region, on Sonner.",
+          "description": "Toasts, the short messages that show over the page and go away by themselves.",
           "modules": ["components/sonner"],
           "exports": ["toast", "useSonner"]
         },

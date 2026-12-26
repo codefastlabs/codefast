@@ -3,20 +3,24 @@ import { Spinner } from "@codefast/ui/spinner";
 import { useState } from "react";
 
 export default function SpinnerChildren() {
-  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(true);
+
+  function save() {
+    setSaving(true);
+  }
 
   return (
-    <div className="flex flex-wrap items-center gap-4">
-      <Button disabled={loading}>
-        <Spinner loading={loading}>Save changes</Spinner>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button aria-disabled={saving} onClick={saving ? undefined : save}>
+        <Spinner loading={saving}>Save changes</Spinner>
       </Button>
       <Button
         variant="outline"
         onClick={() => {
-          setLoading((current) => !current);
+          setSaving(false);
         }}
       >
-        {loading ? "Stop loading" : "Start loading"}
+        Cancel
       </Button>
     </div>
   );

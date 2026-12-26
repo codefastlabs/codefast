@@ -123,6 +123,7 @@ describe("remarkDocsGuard", () => {
     ['name={"button-demo"}', '<ComponentPreview name={"button-demo"} />'],
     ["title={'Hi'}", "<Callout title={'Hi'}>\n  x\n</Callout>"],
     ['package with "." and "_"', '<InstallCommand package="@scope/name.with_dots" />'],
+    ["a picked prop with a hyphen", '<Props pick="Progress: value, aria-label; ProgressTrack: aria-hidden" />'],
   ])("accepts %s", async (_case, body) => {
     await expect(guard(body)).resolves.toBeUndefined();
   });

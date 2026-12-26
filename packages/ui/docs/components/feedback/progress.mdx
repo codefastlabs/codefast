@@ -11,14 +11,20 @@ description: A bar that shows how far a task has come.
 
 ## Features
 
-- Fills to `value` out of `max`, `100` by default. `value` defaults to `0` and is clamped between `0` and `max`, so the
-  bar never overflows and what is announced matches what is drawn.
-- `value={null}` marks the work as indeterminate: the bar stays empty and no current value is announced.
-- The fill animates as `value` changes.
+- `value` stays between `0` and `max`: more than `max` draws a full bar, and what is announced matches what is drawn.
+- With `value={null}` the bar stays empty and a screen reader gets no value.
+- The fill moves to a new `value` instead of jumping to it.
 - Under `dir="rtl"` the bar fills from the right.
 - Height and width come from `className`; the bar is 4px tall and fills its container by default.
 
 ## Examples
+
+### An upload that moves
+
+Press Resume: the bar fills with the count, and at the end an `<output>` says "Upload complete". The bar alone does not
+tell a screen reader that the work is done.
+
+<ComponentPreview name="progress-upload" />
 
 ### With a label and count
 
@@ -29,7 +35,10 @@ percentage.
 
 ## API
 
-`Progress` passes the rest of its props to the Radix progress root.
+<Props pick="Progress: value, max, getValueLabel" />
+
+`Progress` passes the rest of its props to the Radix progress root. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/progress" label="Progress in the API tab" />
 
@@ -47,3 +56,5 @@ percentage.
 - [Spinner](/components/feedback/spinner), when there is no measure of how far the work has come.
 
 </Related>
+
+<PageLink href="/guides/explanation/tell-the-user-what-happened" label="Guide: Tell the user what happened" />

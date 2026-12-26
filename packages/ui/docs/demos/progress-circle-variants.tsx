@@ -1,19 +1,17 @@
 import { ProgressCircle } from "@codefast/ui/progress-circle";
 
-const STORAGE_USED_GB = 46;
-const STORAGE_TOTAL_GB = 50;
-
 export default function ProgressCircleVariants() {
   return (
     <div className="flex flex-wrap items-center gap-6">
-      <ProgressCircle showValue size="lg" thickness="thin" value={40} />
-      <ProgressCircle showValue size="lg" thickness="thick" value={40} />
+      <ProgressCircle aria-label="Upload" showValue size="lg" thickness="thin" value={40} />
+      <ProgressCircle aria-label="Upload" showValue size="lg" thickness="thick" value={40} />
       <ProgressCircle
         aria-label="Storage used"
-        max={STORAGE_TOTAL_GB}
-        renderLabel={({ value }) => <span>{value} GB</span>}
+        formatValue={(value) => `${value.toString()} GB`}
+        max={50}
+        showValue
         size="xl"
-        value={STORAGE_USED_GB}
+        value={46}
         variant="destructive"
       />
     </div>

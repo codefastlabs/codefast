@@ -1,6 +1,6 @@
 ---
 title: Sonner
-description: The toast region, on Sonner.
+description: Toasts, the short messages that show over the page and go away by themselves.
 ---
 
 <ComponentPreview name="sonner-demo" />
@@ -25,8 +25,9 @@ All three come from `@codefast/ui/sonner`; `toast` and `useSonner` are Sonner's 
 <ComponentSource name="sonner-usage" region="usage" />
 
 <Callout type="note" title="Mount one Toaster in the app">
-  An app renders `Toaster` once, near the root, and calls `toast` from anywhere. Each demo on this page mounts its own
-  so that it runs alone; the second one takes an `id` and its toasts a matching `toasterId`, so no toast shows twice.
+  Render `Toaster` once, near the root and inside the `AppearanceProvider` of `@codefast/theme`, then call `toast` from
+  anywhere. [Add light and dark mode](/guides/how-to/add-light-and-dark-mode) shows the file. Without a `Toaster`,
+  `toast` shows nothing and reports nothing; without the provider, `Toaster` throws an error.
 </Callout>
 
 ## Features
@@ -34,20 +35,37 @@ All three come from `@codefast/ui/sonner`; `toast` and `useSonner` are Sonner's 
 - `Toaster` passes every prop to Sonner's, and sets the defaults: popover colors and border, the theme radius and focus
   ring, and lucide icons for the success, info, warning, error and loading types. Your `className`, `style`, `icons` and
   `toastOptions` add to them, so each class, color or icon can be replaced alone.
-- It follows the light or dark color scheme of the enclosing `AppearanceProvider` from `@codefast/theme`, and needs one
-  above it.
+- It follows the light or dark color scheme of the `AppearanceProvider`.
 - `toast` shows a plain toast; `toast.success`, `toast.info`, `toast.warning`, `toast.error` and `toast.loading` add the
   type's icon, and `toast.promise` moves one toast from loading to success or error as a promise settles.
-- A toast takes a `description` and an `action` button.
+- A toast takes a `description`, an `action` button and the other [options below](#what-a-toast-takes).
+- A toast goes away after its `duration`. The time stands still while the pointer is on the toasts, after `Alt` + `T`,
+  and while the page is in the background. A `toast.loading` stays until you replace it or close it.
 - A toast over an open dialog, sheet, drawer, popover or menu works as anywhere else, and leaves that open.
 
 ## Examples
+
+Each example mounts a `Toaster` of its own with an `id`, and its toasts name it in `toasterId`, so that none shows twice
+on this page. An app with one `Toaster` needs neither.
 
 ### Types and promises
 
 One button each for success, info, warning and error, and one whose toast follows a two-second promise.
 
 <ComponentPreview name="sonner-types" />
+
+### How long it stays
+
+`duration: Infinity` keeps a toast until a person closes it, so give that one a `closeButton`. A `toast.loading` stays
+as well: when the work ends, a second call with the same `id` turns it into the result.
+
+<ComponentPreview name="sonner-duration" />
+
+### Where it comes in
+
+`position` on `Toaster` places all the toasts. On one toast it places that one alone.
+
+<ComponentPreview name="sonner-position" />
 
 ### Over a dialog
 
@@ -58,9 +76,32 @@ keyboard, `Alt` + `T` goes to the toasts and `Tab` on to the button.
 
 ## API
 
-`Toaster` takes every prop of Sonner's `Toaster`, such as `position`, `richColors` and `closeButton`.
+<Props pick="Toaster: position, duration, closeButton, richColors, visibleToasts, expand" />
+
+`Toaster` takes every prop of Sonner's `Toaster`. Every prop is on its API page, generated from the package's
+declarations.
 
 <PageLink href="/api/sonner" label="Sonner in the API tab" />
+
+### What a toast takes
+
+The second argument of `toast`, such as `toast("Event created", { duration: 8000 })`:
+
+| Option        | What it does                                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `description` | A second line under the message.                                                                                  |
+| `action`      | A button, as `{ label, onClick }`. A press closes the toast too, unless `onClick` calls `event.preventDefault()`. |
+| `cancel`      | A second, quieter button, as `{ label, onClick }`. A press always closes the toast.                               |
+| `duration`    | How many milliseconds this toast stays.                                                                           |
+| `closeButton` | Whether this toast has a close button. A `toast.loading` never has one.                                           |
+| `position`    | Where this toast comes in.                                                                                        |
+| `id`          | Names the toast. Another call with the same `id` changes it in its place.                                         |
+| `onDismiss`   | Called when the toast is closed with its close button, by a swipe or with `toast.dismiss`.                        |
+| `onAutoClose` | Called when its time is over.                                                                                     |
+| `toasterId`   | The `id` of the `Toaster` that shows it, for an app with more than one.                                           |
+
+`toast` returns the `id`. `toast.dismiss(id)` closes that toast, and `toast.dismiss()` closes them all.
+[Sonner's own page](https://sonner.emilkowal.ski/toast) lists the rest.
 
 ## Accessibility
 
@@ -72,6 +113,7 @@ keyboard, `Alt` + `T` goes to the toasts and `Tab` on to the button.
 
 - The region is a polite live region named Notifications with its shortcut, so a screen reader reads a new toast when it
   finishes speaking.
+- No key closes a toast. With `closeButton`, `Tab` reaches a button that does.
 - A toast closes on its own after a few seconds; keep anything the reader must act on out of a toast. An `action` suits
   a step nobody has to take, such as Undo.
 

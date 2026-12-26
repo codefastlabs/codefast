@@ -4,7 +4,7 @@ import { InfoIcon } from "lucide-react";
 
 export default function AlertActionDemo() {
   return (
-    <Alert className="max-w-md">
+    <Alert className="max-w-md" role="status">
       <InfoIcon />
       <AlertTitle>A new version is available</AlertTitle>
       <AlertDescription>Reload the page to get the latest changes.</AlertDescription>

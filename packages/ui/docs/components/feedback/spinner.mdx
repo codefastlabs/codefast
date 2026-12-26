@@ -14,19 +14,31 @@ description: A spinning indicator for work in progress.
 - Eight bars that fade in turn, 16px by default; `className` sets the size, such as `size-6`, and the color, which
   follows the text color.
 - With children, it draws over them while `loading` is true and keeps their size, so a button does not change width.
-- `loading={false}` renders the children alone, or nothing when there are none.
 
 ## Examples
 
 ### In a button
 
-The spinner takes the place of the button's label while `loading` is true; the button keeps its width.
+The spinner covers the button's label while `loading` is true, and the button keeps its width. `aria-disabled` tells a
+screen reader that a press does nothing, and the app ignores the press. With `disabled` instead, the button loses the
+keyboard's focus.
 
 <ComponentPreview name="spinner-children" />
 
+### Beside the words
+
+A spinner in the place of the label hides what the button does. When there is room, put it beside words that say what is
+going on:
+
+- [A button that says "Saving…"](/components/form/button#disabled-and-busy)
+- [An input that says "Checking…"](/components/form/input-group#checking-a-value)
+
 ## API
 
-`Spinner` takes every `span` prop and `loading`.
+<Props pick="Spinner: loading" />
+
+`Spinner` passes the rest of its props to the `span` it renders. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/spinner" label="Spinner in the API tab" />
 
@@ -34,8 +46,9 @@ The spinner takes the place of the button's label while `loading` is true; the b
 
 - With children, the children stay in the accessibility tree through a visually hidden copy, so the button above is
   still read as Save changes.
-- Alone, the spinner has no role and no text, so a screen reader passes over it. Say what is loading in text next to it,
-  or set `aria-busy` on the region that is loading.
+- Alone, the spinner has no role and no text, so a screen reader passes over it. Say what is loading in text next to it.
+  `aria-busy` on the region that is loading only makes a screen reader wait with what changes there; it says nothing to
+  the person.
 
 ## Related
 
@@ -45,3 +58,5 @@ The spinner takes the place of the button's label while `loading` is true; the b
 - [Skeleton](/components/feedback/skeleton), to hold the layout of content that is loading.
 
 </Related>
+
+<PageLink href="/guides/explanation/tell-the-user-what-happened" label="Guide: Tell the user what happened" />
