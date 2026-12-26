@@ -47,6 +47,14 @@ These are the tokens you are most likely to change:
   <Feature title="--border, --control" description="Lines between things, and the borders of form controls." />
   <Feature title="--ring" description="The outline around most controls while they have the keyboard's focus." />
   <Feature title="--destructive" description="Errors, and actions that delete something." />
+  <Feature
+    title="--success, --warning"
+    description="What went well, and what waits or needs a look. No component uses them by itself: they are for your own badges and dots."
+  />
+  <Feature
+    title="--chart-1 to --chart-5"
+    description="The colors for the series of a chart. You name one for each series in its `config`."
+  />
 </FeatureGrid>
 
 <Callout type="warning" title="Below the imports, and outside any layer">
@@ -63,6 +71,17 @@ Load the font the way you usually do, then give its name to these tokens:
 `--font-sans` is the font of the whole page. `--font-heading` is for the titles of cards, dialogs, sheets, drawers and
 empty states, and is the same as `--font-sans` until you set it. `--font-mono` is for code, and for the numbers in a
 chart's tooltip.
+
+## Set the typography of your text
+
+The package styles its components and leaves your own text alone. An `h2` or a list without classes looks like the text
+around it, because Tailwind takes away the browser's styles. These are classes to start from:
+
+<ComponentPreview name="typography" />
+
+- `font-heading` gives a title the font of the titles in the components.
+- The title is an `h2` here because this page has its `h1`. Make yours an `h1` when it is the title of the page.
+- For text that comes from Markdown, give the same classes to the elements your Markdown library makes.
 
 ## Write a palette of your own
 
