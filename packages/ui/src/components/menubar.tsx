@@ -3,6 +3,7 @@ import * as MenubarPrimitive from "radix-ui/menubar";
 import type { ComponentProps, JSX } from "react";
 
 import { AfterMount } from "#lib/after-mount";
+import { OpenOnTap } from "#lib/open-on-tap";
 import { JoinsTrigger } from "#lib/own-ids";
 import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
@@ -121,16 +122,29 @@ type MenubarTriggerProps = ComponentProps<typeof MenubarPrimitive.Trigger>;
 /**
  * @since 0.3.16-canary.0
  */
-function MenubarTrigger({ className, ...props }: MenubarTriggerProps): JSX.Element {
+function MenubarTrigger({
+  asChild = false,
+  children,
+  className,
+  onClick,
+  onPointerDown,
+  onPointerEnter,
+  ...props
+}: MenubarTriggerProps): JSX.Element {
   return (
     <MenubarPrimitive.Trigger
+      asChild
       className={cn(
         "flex items-center rounded-sm px-1.5 py-0.5 text-sm font-medium outline-none select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid aria-expanded:bg-muted data-disabled:pointer-events-none data-disabled:opacity-50",
         className,
       )}
       data-slot="menubar-trigger"
       {...props}
-    />
+    >
+      <OpenOnTap asChild={asChild} handlers={{ onClick, onPointerDown, onPointerEnter }}>
+        {children}
+      </OpenOnTap>
+    </MenubarPrimitive.Trigger>
   );
 }
 

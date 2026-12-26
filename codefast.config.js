@@ -30,11 +30,15 @@ const config = {
         "./lib/wheel-reader",
         // Shared by the parts that a trigger or a label names.
         "./lib/own-ids",
+        // Shared by the menus and the select, which keep the page from presses while they are open.
+        "./lib/closing-tap",
         // The input group's own.
         "./lib/focus-control-on-press",
         // The navigation menu's own.
         "./lib/focus-on-press",
         "./lib/panel-in-page",
+        // Shared by the menus that a button opens.
+        "./lib/open-on-tap",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
         // The popover's own.
