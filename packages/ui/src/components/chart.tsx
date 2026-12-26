@@ -1,6 +1,17 @@
 import { Context } from "radix-ui/internal";
 import type { ComponentProps, ComponentType, CSSProperties, JSX, ReactNode } from "react";
-import { Children, isValidElement, useCallback, useEffect, useId, useMemo, useRef } from "react";
+import {
+  Children,
+  createContext,
+  isValidElement,
+  use,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type {
   ActiveLabel,
   DataKey,
@@ -137,6 +148,9 @@ const createChartScope: Context.CreateScope = createScope;
 
 const [ChartContextProvider, useChartContext] = createChartContext<ChartContextValue>(CHART_PROVIDER_NAME);
 
+/** Whether the keyboard was the last to act on the chart around. */
+const KeyboardChartContext = createContext(false);
+
 // ── Component: Chart ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -174,6 +188,7 @@ function ChartContainer({
   initialDimension = INITIAL_DIMENSION,
   onFocus,
   onKeyDown,
+  onPointerDownCapture,
   onPointerMoveCapture,
   ...props
 }: ScopedProps<ChartContainerProps>): JSX.Element {
@@ -181,10 +196,12 @@ function ChartContainer({
   const theme = RechartsPrimitive.useRechartsTheme() ?? CHART_THEME;
   const uniqueId = useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
-  const isMouseLastRef = useRef(false);
+  const [isKeyboardLast, setIsKeyboardLast] = useState(false);
   const isPointAskedRef = useRef(false);
   // Undefined while nobody knows, as with a content that is not `ChartTooltipContent`.
   const isTooltipShownRef = useRef<boolean>(undefined);
+  // Undefined while the keyboard was the last to act, or nobody was.
+  const lastPointerTypeRef = useRef<string>(undefined);
   const nextFrameRef = useRef(0);
   const sentKeyRef = useRef<KeyboardEvent>(undefined);
   const statusRef = useRef<HTMLDivElement>(null);
@@ -203,15 +220,27 @@ function ChartContainer({
     }
   }, []);
 
-  // Recharts shows the mouse's point until the mouse leaves, so a key changes nothing while it rests on the chart.
-  const takeTooltipFromMouse = (target: EventTarget): void => {
+  // Recharts shows the mouse's point until the mouse leaves, and a tapped one until a pointer acts outside the chart, so
+  // a key changes nothing before that.
+  const takeTooltipFromPointer = (target: EventTarget): void => {
     const wrapper = findRecharts(target);
 
-    if (isMouseLastRef.current && isTooltipShownRef.current) {
+    if (lastPointerTypeRef.current !== undefined && isTooltipShownRef.current) {
+      if (lastPointerTypeRef.current === "touch") {
+        document.dispatchEvent(new PointerEvent("pointermove", { pointerType: "touch" }));
+      }
+
       wrapper?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: wrapper.parentElement }));
     }
 
-    isMouseLastRef.current = false;
+    lastPointerTypeRef.current = undefined;
+    setIsKeyboardLast(true);
+  };
+
+  const takeTooltipFromKeyboard = (pointerType: string): void => {
+    isPointAskedRef.current = false;
+    lastPointerTypeRef.current = pointerType;
+    setIsKeyboardLast(false);
   };
 
   // Recharts shows no point on a second visit, nor for a key that finds no further one. `Enter` shows the one it is at.
@@ -245,7 +274,7 @@ function ChartContainer({
           isPointAskedRef.current = event.target.matches(":focus-visible");
 
           if (isPointAskedRef.current && event.target.matches(POINT_STOPS)) {
-            takeTooltipFromMouse(event.target);
+            takeTooltipFromPointer(event.target);
             showTooltipIfHidden(event.target);
           }
         }}
@@ -271,25 +300,31 @@ function ChartContainer({
           if (isArrow || event.key === "Enter") {
             // Else the check that an earlier event left for the next frame shows again what `Enter` just hid.
             cancelAnimationFrame(nextFrameRef.current);
-            takeTooltipFromMouse(event.target);
+            takeTooltipFromPointer(event.target);
           }
 
           if (isArrow) {
             showTooltipIfHidden(event.target);
           }
         }}
+        // A tap moves no pointer.
+        onPointerDownCapture={(event) => {
+          onPointerDownCapture?.(event);
+          takeTooltipFromKeyboard(event.pointerType);
+        }}
         onPointerMoveCapture={(event) => {
           onPointerMoveCapture?.(event);
-          isPointAskedRef.current = false;
-          isMouseLastRef.current = true;
+          takeTooltipFromKeyboard(event.pointerType);
         }}
       >
         <ChartStyle config={config} id={chartId} />
-        <RechartsPrimitive.RechartsThemeProvider value={theme}>
-          <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
-            {children}
-          </RechartsPrimitive.ResponsiveContainer>
-        </RechartsPrimitive.RechartsThemeProvider>
+        <KeyboardChartContext value={isKeyboardLast}>
+          <RechartsPrimitive.RechartsThemeProvider value={theme}>
+            <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
+              {children}
+            </RechartsPrimitive.ResponsiveContainer>
+          </RechartsPrimitive.RechartsThemeProvider>
+        </KeyboardChartContext>
         <div ref={statusRef} className="sr-only" data-slot="chart-status" role="status" />
       </div>
     </ChartContextProvider>
@@ -341,7 +376,15 @@ type ChartTooltipProps<TValue extends TooltipValueType, TName extends TooltipNam
 /**
  * @since 0.3.16-canary.0
  */
-const ChartTooltip = RechartsPrimitive.Tooltip;
+function ChartTooltip({
+  trigger = "hover",
+  ...props
+}: ChartTooltipProps<TooltipValueType, TooltipNameType>): JSX.Element {
+  const isKeyboardLast = use(KeyboardChartContext);
+
+  // Recharts holds on to a clicked point for good, whatever the keys do, and lets go of one that a hover shows.
+  return <RechartsPrimitive.Tooltip trigger={isKeyboardLast ? "hover" : trigger} {...props} />;
+}
 
 // ── Component: ChartTooltipContent ───────────────────────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,7 @@
 import * as TabsPrimitive from "radix-ui/tabs";
 import type { ComponentProps, JSX } from "react";
 
+import { JoinsTrigger } from "#lib/own-ids";
 import { TabsInView } from "#lib/tabs-in-view";
 import { cn } from "#lib/utils";
 import type { TabsListVariants } from "#variants/tabs";
@@ -138,14 +139,16 @@ interface TabsContentProps extends ComponentProps<typeof TabsPrimitive.Content> 
  */
 function TabsContent({ className, ...props }: TabsContentProps): JSX.Element {
   return (
-    <TabsPrimitive.Content
-      className={cn(
-        "flex-1 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
-        className,
-      )}
-      data-slot="tabs-content"
-      {...props}
-    />
+    <JoinsTrigger>
+      <TabsPrimitive.Content
+        className={cn(
+          "flex-1 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+          className,
+        )}
+        data-slot="tabs-content"
+        {...props}
+      />
+    </JoinsTrigger>
   );
 }
 

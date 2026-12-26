@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
 import {
@@ -54,6 +55,32 @@ describe("navigation-menu", () => {
     expect(link).toHaveAttribute("data-active", "");
     expect(link).toHaveClass("data-active:bg-muted/50");
     expect(link.className).not.toContain("data-[active=true]");
+  });
+
+  test("goes from a pressed trigger to the first link, also where a press gives a button no focus", async () => {
+    const onClick = vi.fn();
+
+    render(
+      <NavigationMenu viewport={false}>
+        <NavigationMenuList>
+          <NavigationMenuItem>
+            <NavigationMenuTrigger onClick={onClick}>Docs</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <NavigationMenuLink href="#first">First</NavigationMenuLink>
+              <NavigationMenuLink href="#last">Last</NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>,
+    );
+
+    // A press that moves no focus, as in Safari.
+    fireEvent.click(screen.getByRole("button", { name: "Docs" }));
+    expect(screen.getByRole("button", { name: "Docs" })).toHaveFocus();
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    await userEvent.tab();
+    expect(screen.getByRole("link", { name: "First" })).toHaveFocus();
   });
 
   describe("a panel", () => {

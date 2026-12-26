@@ -42,6 +42,8 @@ portal, over an overlay that dims the page.
   that `DrawerBody` still scrolls and the footer stays in view.
 - `snapPoints` on `Drawer` are the places where a drag stops: `[0.5, 1]` for half of the screen and all of it, or a size
   such as `"320px"`. The header, `DrawerBody` and the footer share the part that shows.
+- On a phone the drawer stands above the on-screen keyboard. `DrawerBody` gets shorter, and the title, the field that
+  has the focus and the footer stay in view. `repositionInputs={false}` on `Drawer` leaves this to the browser.
 - `DrawerClose` is a button already and takes no `Button` inside it, unlike `DialogClose`.
 - `shouldScaleBackground` is on: a page element marked with the `data-vaul-drawer-wrapper` attribute scales back while
   the drawer is open.

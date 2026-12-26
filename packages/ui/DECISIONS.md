@@ -528,6 +528,74 @@ order of their data keys. An `Area` with a `fill` and no `stroke` has no line, a
 `Area` draws a label at each point as soon as its theme has a style for labels, so that style also says that the label
 has no text; this can go with the Recharts release that puts it right.
 
+## A drawer stands above the on-screen keyboard
+
+**Status:** Accepted
+
+**Context.** Vaul moves a drawer above the on-screen keyboard and makes it shorter, but it measures the drawer while
+that is still on its way in, and only when the keyboard comes up. At a snap point it also moves the drawer up by the
+part that is off the screen, which the clear border already stands for. On a phone the title, the field with the focus
+or the footer is then off the screen or under the keyboard.
+
+**Decision.** `DrawerContent` writes how much of the window the keyboard covers to `--keyboard-height`, and CSS takes
+the place and the size of the drawer from it, on all four sides. At a snap point the drawer keeps the share of the
+screen that the point names, above the keyboard, as far as there is room. The active snap point stays what the app set.
+The height is taken from `visualViewport` without a zoom, and what is no larger than a scrollbar does not count.
+`repositionInputs={false}` turns this off together with Vaul's own.
+
+**Consequences.** Snap points that name more than the room above the keyboard look the same until it goes. What Vaul
+writes inline is the same place without snap points, and counts for nothing with them. A class for `bottom`, `max-h-*`
+or `translate` on `DrawerContent` takes the place of this. Vaul is being
+[rebuilt](https://github.com/emilkowalski/vaul/pull/662) on another drawer, which can make it needless.
+
+## Two parts point at each other by the ids they have
+
+**Status:** Accepted
+
+**Context.** Radix joins a menu, a panel or a group and what names it by ids that it makes. When the app gives one of
+the two an `id`, the other still points at the made one, which nothing has: the menu has no name, and a tab names a
+panel that is not there. Radix follows such an `id` in its dialog only.
+
+**Decision.** When the content is in the page, it finds its trigger there and writes the ids that both have to
+`aria-labelledby` and `aria-controls`, where these hold an `id` of Radix's making. The `id` is read from the page and
+not from the props, because `asChild` often puts it on another element.
+
+**Consequences.** Whatever the app writes to the two attributes stays. The HTML from the server has Radix's ids until
+React takes over. A menu, or a panel of an accordion, stays without a name when both parts have an `id` of the app's
+own: give the content `aria-labelledby` there. So does an accordion's panel with `forceMount` that starts closed.
+
+## The toasts wait while they have the focus, and let go of it
+
+**Status:** Accepted
+
+**Context.** Sonner gives the focus back to what had it before each time it leaves the toasts, also when the action of a
+toast has just opened a dialog that takes it ([805](https://github.com/emilkowalski/sonner/issues/805)). It opens the
+stack, which stops the time of the toasts, for the mouse and for its shortcut only: a toast that `Tab` reaches goes from
+under the focus. After the shortcut nothing closes the stack when `Tab` leaves it, so the toasts stay for good.
+
+**Decision.** `Toaster` lets the focus go where a script sends it, and back only after `Tab`, `Escape` or the end of the
+toast. The stack is open while the keyboard's focus is in it, and closes as the focus leaves. For both it sends Sonner
+the mouse events that it answers anyway. A right click ends at once for Sonner, since the menu of a Mac takes the end of
+the press ([808](https://github.com/emilkowalski/sonner/issues/808)).
+
+**Consequences.** When nothing had the focus before, it goes from the toasts into the dialog under them and not to the
+page behind. Once Sonner does these itself, the events can go.
+
+## A tapped or clicked point gives way to the keys
+
+**Status:** Accepted
+
+**Context.** Recharts shows a tapped point until a pointer acts outside the chart, and with `trigger="click"` a clicked
+one for good. The arrow keys then move nothing. The open [change](https://github.com/recharts/recharts/pull/7906) that
+lets a key take over from the mouse leaves both out.
+
+**Decision.** When a key or the keyboard's focus reaches a chart after a tap, `ChartContainer` also sends a
+`pointermove` to the document, which is what Recharts waits for. `ChartTooltip` is a component of its own around
+Recharts' `Tooltip`, which has `trigger="hover"` for as long as the keyboard was the last to act.
+
+**Consequences.** The clicked point is back as soon as the mouse moves over the chart. An app that listens for
+`pointermove` on the document gets one that no pointer made, for the first key after a tap.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

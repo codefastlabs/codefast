@@ -2,6 +2,7 @@ import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import * as AccordionPrimitive from "radix-ui/accordion";
 import type { ComponentProps, JSX } from "react";
 
+import { JoinsTrigger } from "#lib/own-ids";
 import { cn } from "#lib/utils";
 
 // ── Component: Accordion ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -93,14 +94,16 @@ function AccordionContent({ children, className, ...props }: AccordionContentPro
       data-slot="accordion-content"
       {...props}
     >
-      <div
-        className={cn(
-          "pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
-          className,
-        )}
-      >
-        {children}
-      </div>
+      <JoinsTrigger>
+        <div
+          className={cn(
+            "pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+            className,
+          )}
+        >
+          {children}
+        </div>
+      </JoinsTrigger>
     </AccordionPrimitive.Content>
   );
 }

@@ -39,8 +39,8 @@ All three come from `@codefast/ui/sonner`; `toast` and `useSonner` are Sonner's 
 - `toast` shows a plain toast; `toast.success`, `toast.info`, `toast.warning`, `toast.error` and `toast.loading` add the
   type's icon, and `toast.promise` moves one toast from loading to success or error as a promise settles.
 - A toast takes a `description`, an `action` button and the other [options below](#what-a-toast-takes).
-- A toast goes away after its `duration`. The time stands still while the pointer is on the toasts, after `Alt` + `T`,
-  and while the page is in the background. A `toast.loading` stays until you replace it or close it.
+- A toast goes away after its `duration`. The time stands still while the pointer or the keyboard's focus is on the
+  toasts, and while the page is in the background. A `toast.loading` stays until you replace it or close it.
 - A toast over an open dialog, sheet, drawer, popover or menu works as anywhere else, and leaves that open.
 
 ## Examples
@@ -105,11 +105,11 @@ The second argument of `toast`, such as `toast("Event created", { duration: 8000
 
 ## Accessibility
 
-| Key         | Action                                                                                         |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| `Alt` + `T` | Moves focus to the toasts and expands the stack, from an open dialog too.                      |
-| `Tab`       | With focus on the toasts, moves through them and their buttons, then back to where focus was.  |
-| `Esc`       | With focus on the toasts, collapses the stack and gives focus back. A dialog under them stays. |
+| Key         | Action                                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `Alt` + `T` | Moves focus to the toasts and expands the stack, from an open dialog too.                                              |
+| `Tab`       | With focus on the toasts, moves through them and their buttons, then back to where focus was, and the stack collapses. |
+| `Esc`       | With focus on the toasts, collapses the stack and gives focus back. A dialog under them stays.                         |
 
 - The region is a polite live region named Notifications with its shortcut, so a screen reader reads a new toast when it
   finishes speaking.
