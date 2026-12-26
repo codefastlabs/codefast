@@ -56,7 +56,7 @@ function MessageScroller({ className, ...props }: MessageScrollerProps): JSX.Ele
 // ── Component: MessageScrollerViewport ───────────────────────────────────────────────────────────────────────────────
 
 /**
- * Scrollable viewport; fades its bottom edge and hides the bar while autoscrolling.
+ * Scrollable viewport; fades its bottom edge.
  *
  * @since 0.5.0-canary.3
  */
@@ -69,7 +69,7 @@ function MessageScrollerViewport({ className, ...props }: MessageScrollerViewpor
   return (
     <MessageScrollerViewportPrimitive
       className={cn(
-        "size-full min-h-0 min-w-0 scroll-fade-b snap-mandatory scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-[inherit] contain-content outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-opening:snap-y",
+        "size-full min-h-0 min-w-0 scroll-fade-b snap-mandatory scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-[inherit] contain-content outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-opening:snap-y",
         className,
       )}
       data-slot="message-scroller-viewport"

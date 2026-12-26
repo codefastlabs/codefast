@@ -27,8 +27,6 @@ import type {
  */
 type MessageScrollerRefs = {
   autoScrollRef: RefObject<boolean>;
-  autoscrollingRef: RefObject<boolean>;
-  autoscrollingTimeoutRef: RefObject<number | null>;
   streamingTurnRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   defaultScrollPositionAppliedRef: RefObject<boolean>;
@@ -85,7 +83,6 @@ function useMessageScrollerRefs({
   scrollPreviousItemPeek: number;
 }): MessageScrollerRefs {
   const autoScrollRef = useLatest(autoScroll);
-  const autoscrollingRef = useRef(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const defaultScrollPositionAppliedRef = useRef(false);
   const gestureFrameRef = useRef<number | null>(null);
@@ -128,7 +125,6 @@ function useMessageScrollerRefs({
   const [stateStore] = useState<MessageScrollerStore<MessageScrollerScrollable>>(() =>
     createMessageScrollerStore(EMPTY_MESSAGE_SCROLLER_SCROLLABLE, areScrollStatesEqual),
   );
-  const autoscrollingTimeoutRef = useRef<number | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const visibilityFrameRef = useRef<number | null>(null);
   const visibilityObserverRef = useRef<IntersectionObserver | null>(null);
@@ -137,8 +133,6 @@ function useMessageScrollerRefs({
 
   return {
     autoScrollRef,
-    autoscrollingRef,
-    autoscrollingTimeoutRef,
     streamingTurnRef,
     contentRef,
     defaultScrollPositionAppliedRef,

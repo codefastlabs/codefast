@@ -8,22 +8,19 @@ import {
   getElementScrollTop,
   getElementTop,
   getElementViewportTop,
+  getEndScrollTop,
   getMaxScrollTop,
   getNearestScrollAlign,
   getTailSpacerHeight,
+  isLaidOut,
 } from "#lib/message-scroller/geometry";
-import {
-  AUTOSCROLLING_CLEAR_DELAY,
-  LANDING_FRAMES,
-  PLACE_TOLERANCE,
-  SCROLL_POSITION_EPSILON,
-} from "#lib/message-scroller/types";
+import { LANDING_FRAMES, PLACE_TOLERANCE, SCROLL_POSITION_EPSILON } from "#lib/message-scroller/types";
 import type { MessageScrollerScrollOptions, MessageScrollerTarget } from "#lib/message-scroller/types";
 
 /**
  * Imperative scroll primitives, split from the controller so the move mechanics
  * live apart from the policy that decides when to run them. Each command resolves
- * a target scrollTop and returns false when the viewport is not mounted yet.
+ * a target scrollTop and returns false when the list is not on the page.
  *
  * @since 0.5.0-canary.3
  */
@@ -41,8 +38,6 @@ function useMessageScrollerCommands({
   const {
     streamingTurnRef,
     autoScrollRef,
-    autoscrollingRef,
-    autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
     gestureFramesLeftRef,
@@ -64,29 +59,6 @@ function useMessageScrollerCommands({
     viewportRef,
   } = refs;
 
-  const setAutoScrolling = useCallback(
-    (autoscrolling: boolean) => {
-      if (autoscrollingTimeoutRef.current !== null) {
-        window.clearTimeout(autoscrollingTimeoutRef.current);
-        autoscrollingTimeoutRef.current = null;
-      }
-
-      if (autoscrollingRef.current !== autoscrolling) {
-        autoscrollingRef.current = autoscrolling;
-        commitScrollState();
-      }
-
-      if (autoscrolling) {
-        autoscrollingTimeoutRef.current = window.setTimeout(() => {
-          autoscrollingTimeoutRef.current = null;
-          autoscrollingRef.current = false;
-          commitScrollState();
-        }, AUTOSCROLLING_CLEAR_DELAY);
-      }
-    },
-    [commitScrollState],
-  );
-
   const setTailSpacerHeight = useCallback((height: number) => {
     const spacer = spacerRef.current;
 
@@ -107,16 +79,7 @@ function useMessageScrollerCommands({
   }, []);
 
   const scrollToPosition = useCallback(
-    (
-      scrollTop: number,
-      {
-        behavior = "auto",
-        autoscrolling = false,
-      }: {
-        behavior?: ScrollBehavior;
-        autoscrolling?: boolean;
-      } = {},
-    ) => {
+    (scrollTop: number, behavior: ScrollBehavior) => {
       const viewport = viewportRef.current;
 
       if (!viewport) {
@@ -135,10 +98,6 @@ function useMessageScrollerCommands({
         return;
       }
 
-      if (autoscrolling) {
-        setAutoScrolling(true);
-      }
-
       viewport.scrollTo({
         top: nextScrollTop,
         behavior: behavior === "smooth" && !isSmoothScroll(behavior) ? "instant" : behavior,
@@ -146,12 +105,12 @@ function useMessageScrollerCommands({
       lastScrollTopRef.current = viewport.scrollTop;
       scheduleStateCommit();
     },
-    [commitScrollState, scheduleStateCommit, setAutoScrolling],
+    [commitScrollState, scheduleStateCommit],
   );
 
   const scrollToStart = useCallback(
     ({ behavior = "auto" }: MessageScrollerScrollOptions = {}) => {
-      if (!viewportRef.current) {
+      if (!isLaidOut(viewportRef.current)) {
         return false;
       }
 
@@ -160,7 +119,7 @@ function useMessageScrollerCommands({
       setTailSpacerHeight(0);
       streamingTurnRef.current = null;
       modeRef.current = "free-scrolling";
-      scrollToPosition(0, { behavior });
+      scrollToPosition(0, behavior);
       scheduleVisibilitySync();
 
       return true;
@@ -172,7 +131,7 @@ function useMessageScrollerCommands({
     (behavior: ScrollBehavior) => {
       const viewport = viewportRef.current;
 
-      if (!viewport) {
+      if (!isLaidOut(viewport)) {
         return false;
       }
 
@@ -180,10 +139,7 @@ function useMessageScrollerCommands({
       setTailSpacerHeight(0);
       streamingTurnRef.current = null;
       modeRef.current = autoScrollRef.current ? "following-bottom" : "free-scrolling";
-      scrollToPosition(getMaxScrollTop(viewport), {
-        autoscrolling: true,
-        behavior,
-      });
+      scrollToPosition(getEndScrollTop({ content: contentRef.current, spacer: spacerRef.current, viewport }), behavior);
       scheduleVisibilitySync();
 
       return true;
@@ -195,7 +151,7 @@ function useMessageScrollerCommands({
     const content = contentRef.current;
     const viewport = viewportRef.current;
 
-    if (target === "end" || !content || !viewport || !content.contains(target.element)) {
+    if (target === "end" || !content || !isLaidOut(viewport) || !content.contains(target.element)) {
       return null;
     }
 
@@ -230,6 +186,13 @@ function useMessageScrollerCommands({
       }
 
       const { element, keepPreviousPeek, scrollTop, spacerHeight, viewport } = placement;
+      const reachableScrollTop = Math.max(0, scrollTop);
+      // Safari scrolls by whole pixels of the screen. Under a `zoom`, a turn that is put back for each fraction of one
+      // would go to and fro with every word below it.
+      const isHeldThere =
+        keepPreviousPeek &&
+        streamingTurnRef.current === element &&
+        Math.abs(viewport.scrollTop - reachableScrollTop) <= PLACE_TOLERANCE;
 
       setTailSpacerHeight(spacerHeight);
       // Seed the prepend anchor with the jump target so a prepend that lands
@@ -244,9 +207,12 @@ function useMessageScrollerCommands({
       modeRef.current = keepPreviousPeek ? "anchored-to-message" : "settling-jump";
       streamingTurnRef.current = keepPreviousPeek ? element : null;
 
-      const reachableScrollTop = Math.max(0, scrollTop);
+      if (isHeldThere) {
+        commitScrollState();
+      } else {
+        scrollToPosition(reachableScrollTop, behavior);
+      }
 
-      scrollToPosition(reachableScrollTop, { behavior });
       placeRef.current = {
         distance: Math.abs(viewport.scrollTop - reachableScrollTop),
         element,
@@ -257,7 +223,7 @@ function useMessageScrollerCommands({
 
       return true;
     },
-    [getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
+    [commitScrollState, getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
   );
 
   // Reports whether the view moves away from where a turn or a jump was placed, with nothing in the layout to explain
@@ -361,21 +327,6 @@ function useMessageScrollerCommands({
     return moveToTarget(landing.resolveTarget(), "instant");
   }, [moveToTarget, scheduleStateCommit, scheduleVisibilitySync]);
 
-  // Whether the next resize pass can resize the tail spacer, which has to wait for a frame of its own.
-  const canResizeSpacer = useCallback(() => {
-    if (spacerHeightRef.current > 0) {
-      return true;
-    }
-
-    const landing = landingRef.current;
-
-    if (!landing) {
-      return modeRef.current === "anchored-to-message";
-    }
-
-    return !landing.isTravelling && (getPlacement(landing.resolveTarget())?.spacerHeight ?? 0) > 0;
-  }, [getPlacement]);
-
   const scrollToEnd = useCallback(
     ({ behavior = "auto" }: MessageScrollerScrollOptions = {}) => {
       // Follow mode goes back to the end on every resize, so only a scroll that takes time needs a landing there.
@@ -403,7 +354,7 @@ function useMessageScrollerCommands({
       const viewport = viewportRef.current;
       // Settled once: asked again after the move, "nearest" could pick the other edge of a row taller than the view.
       const settledAlign =
-        align === "nearest" && viewport
+        align === "nearest" && isLaidOut(viewport)
           ? getNearestScrollAlign({ element, spacer: spacerRef.current, viewport })
           : align;
       const target = { align: settledAlign ?? align, element, keepPreviousPeek, scrollMargin };
@@ -421,7 +372,7 @@ function useMessageScrollerCommands({
   );
 
   const reanchorToAnchoredMessage = useCallback(
-    ({ followOnSpacerConsumed = false }: { followOnSpacerConsumed?: boolean } = {}) => {
+    ({ followOnSpacerConsumed }: { followOnSpacerConsumed: boolean }) => {
       if (modeRef.current !== "anchored-to-message") {
         return false;
       }
@@ -475,43 +426,47 @@ function useMessageScrollerCommands({
 
   // A gesture lets go of a held turn but leaves the room below it, or the view would move under the reader's hand. What
   // comes in fills that room without moving them, and once it is full a reader who saw the end is followed again.
-  const fillTailSpacer = useCallback(() => {
-    const content = contentRef.current;
-    const viewport = viewportRef.current;
-    const hasOwnTarget = landingRef.current !== null || modeRef.current === "anchored-to-message";
+  const fillTailSpacer = useCallback(
+    ({ followOnSpacerConsumed }: { followOnSpacerConsumed: boolean }) => {
+      const content = contentRef.current;
+      const viewport = viewportRef.current;
+      const hasOwnTarget = landingRef.current !== null || modeRef.current === "anchored-to-message";
 
-    if (spacerHeightRef.current === 0 || hasOwnTarget || !content || !viewport) {
+      if (spacerHeightRef.current === 0 || hasOwnTarget || !content || !viewport) {
+        return false;
+      }
+
+      const roomLeft = getTailSpacerHeight({
+        content,
+        scrollTop: viewport.scrollTop,
+        spacer: spacerRef.current,
+        viewport,
+      });
+      const wasAtEnd = modeRef.current === "free-scrolling" && !stateStore.getSnapshot().end;
+
+      if (followOnSpacerConsumed && roomLeft <= 0 && autoScrollRef.current && wasAtEnd) {
+        return scrollToEnd({ behavior: "auto" });
+      }
+
+      setTailSpacerHeight(Math.min(roomLeft, spacerHeightRef.current));
+
       return false;
-    }
+    },
+    [scrollToEnd, setTailSpacerHeight],
+  );
 
-    const roomLeft = getTailSpacerHeight({
-      content,
-      scrollTop: viewport.scrollTop,
-      spacer: spacerRef.current,
-      viewport,
-    });
-    const wasAtEnd = modeRef.current === "free-scrolling" && !stateStore.getSnapshot().end;
-
-    if (roomLeft <= 0 && autoScrollRef.current && wasAtEnd) {
-      return scrollToEnd({ behavior: "auto" });
-    }
-
-    setTailSpacerHeight(Math.min(roomLeft, spacerHeightRef.current));
-
-    return false;
-  }, [scrollToEnd, setTailSpacerHeight]);
-
-  // The target row may not be mounted yet (e.g. an async-loaded transcript).
-  // When it is missing the request is queued in pendingScrollToMessageRef and
-  // flushed later — on registerMessage for that id, or on the next content
-  // change. An explicit jump also marks the mount default as applied, so
+  // The target row may not be mounted yet (e.g. an async-loaded transcript, or
+  // one that says "Loading…" until then), or the list may be hidden. The request
+  // is then queued in pendingScrollToMessageRef and flushed later — on
+  // registerMessage for that id, or on the next content change or resize. An
+  // explicit jump also marks the mount default as applied, so
   // defaultScrollPosition does not override it.
   const scrollToMessage = useCallback(
     (messageId: string, options?: MessageScrollerScrollOptions) => {
       const element = messageElementsRef.current.get(messageId);
 
       if (!element) {
-        if (itemsRef.current.length === 0) {
+        if (itemsRef.current.length === 0 || messageElementsRef.current.size === 0) {
           pendingScrollToMessageRef.current = {
             messageId,
             options,
@@ -567,12 +522,12 @@ function useMessageScrollerCommands({
   }, [scrollToElement]);
 
   return {
-    canResizeSpacer,
     correctLanding,
     fillTailSpacer,
     flushPendingScrollToMessage,
     isLeavingPlace,
     land,
+    moveToEnd,
     reanchorToAnchoredMessage,
     scrollToElement,
     scrollToEnd,

@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, MouseEvent, ReactNode, RefObject } from "react";
 
 import type { UseRenderComponentProps } from "#lib/use-render";
 
@@ -40,14 +40,6 @@ const SCROLL_POSITION_EPSILON = 0.5;
  * @since 0.19.0
  */
 const PLACE_TOLERANCE = 1;
-
-/**
- * How long (ms) data-autoscrolling stays set during a programmatic smooth scroll
- * before clearing.
- *
- * @since 0.5.0-canary.3
- */
-const AUTOSCROLLING_CLEAR_DELAY = 180;
 
 /**
  * Animation frames a jump keeps its target after it arrives, while a row there can still change its height.
@@ -167,6 +159,18 @@ type MessageScrollerLanding = {
   isTravelling: boolean;
   // Asked again on every correction, since the choice itself can hang on a height.
   resolveTarget: () => MessageScrollerTarget;
+  scrollTop: number;
+};
+
+/**
+ * What a reader has opened in the list: how high it was before and when last seen, and where the view stood and how much
+ * room there was below the list when they opened it.
+ */
+type MessageScrollerFold = {
+  closedHeight: number;
+  control: Element;
+  height: number;
+  room: number;
   scrollTop: number;
 };
 
@@ -381,7 +385,10 @@ type MessageScrollerRegisterMessage = (
 type MessageScrollerContextValue = {
   focusViewport: () => void;
   handleContentChange: () => void;
+  // Reports whether the pass has given the content another height, by the space below its last row.
+  handleResize: () => boolean;
   holdForGesture: (heading: MessageScrollerHeading) => void;
+  noteFold: (event: MouseEvent<HTMLElement>) => void;
   observeVisibility: () => void;
   // How far below the top of the view the last turn of a list from the server goes, but for the content's own padding.
   openingPeek: number;
@@ -389,7 +396,6 @@ type MessageScrollerContextValue = {
   openingPosition: Exclude<MessageScrollerDefaultScrollPosition, "start"> | undefined;
   preserveScrollOnPrependRef: RefObject<boolean>;
   releaseLanding: () => void;
-  scheduleResize: () => void;
   scrollToEnd: (options?: MessageScrollerScrollOptions) => boolean;
   scrollToMessage: (messageId: string, options?: MessageScrollerScrollOptions) => boolean;
   scrollToStart: (options?: MessageScrollerScrollOptions) => boolean;
@@ -434,7 +440,6 @@ const EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE: MessageScrollerVisibilityState = 
 };
 
 export {
-  AUTOSCROLLING_CLEAR_DELAY,
   DEFAULT_SCROLL_EDGE_THRESHOLD,
   DEFAULT_SCROLL_MARGIN,
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
@@ -454,6 +459,7 @@ export type {
   MessageScrollerContentProps,
   MessageScrollerContextValue,
   MessageScrollerDefaultScrollPosition,
+  MessageScrollerFold,
   MessageScrollerHeading,
   MessageScrollerItemProps,
   MessageScrollerLanding,

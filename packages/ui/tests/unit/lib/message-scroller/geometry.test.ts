@@ -3,10 +3,16 @@
 import {
   getContentBottom,
   getElementScrollTop,
+  getElementTop,
+  getEndScrollTop,
   getLastScrollAnchor,
+  getMessageScrollerItems,
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
+  getNearestScrollAlign,
   getTurnChanges,
+  hasFirstMessages,
+  isLaidOut,
 } from "#lib/message-scroller/geometry";
 import { createDomRect } from "#tests/unit/support/dom-rect";
 
@@ -67,10 +73,18 @@ function setClientHeight(element: HTMLElement, height: number) {
   });
 }
 
+function setProperties(element: HTMLElement, values: Partial<Record<keyof HTMLElement, unknown>>) {
+  for (const [name, value] of Object.entries(values)) {
+    Object.defineProperty(element, name, { configurable: true, value });
+  }
+}
+
 // Build a viewport/content/items fixture. The viewport rect is anchored at
 // `viewportTop` in client space; item rects are given in viewport-relative
 // terms and offset by viewportTop so getElementTop math lines up with scrollTop.
+// `scale` draws all of it larger or smaller, as a `zoom` around the list does.
 function createFixture(options: {
+  scale?: number;
   viewportTop?: number;
   viewportHeight: number;
   scrollTop?: number;
@@ -84,6 +98,7 @@ function createFixture(options: {
     height: number;
   }>;
 }) {
+  const scale = options.scale ?? 1;
   const viewportTop = options.viewportTop ?? 0;
   const scrollTop = options.scrollTop ?? 0;
 
@@ -94,8 +109,9 @@ function createFixture(options: {
   viewport.appendChild(content);
   content.appendChild(spacer);
 
-  setRect(viewport, { top: viewportTop, height: options.viewportHeight });
+  setRect(viewport, { top: viewportTop, height: options.viewportHeight * scale });
   setClientHeight(viewport, options.viewportHeight);
+  setProperties(viewport, { offsetHeight: options.viewportHeight });
   viewport.scrollTop = scrollTop;
 
   if (typeof options.scrollHeight === "number") {
@@ -120,7 +136,7 @@ function createFixture(options: {
     element.dataset.scrollAnchor = item.isScrollAnchor ? "true" : "false";
     // Item rects are in client coordinates: viewport-relative top shifted by the
     // viewport's own top so getElementTop adds back scrollTop correctly.
-    setRect(element, { top: viewportTop + item.top, height: item.height });
+    setRect(element, { top: viewportTop + item.top * scale, height: item.height * scale });
     content.insertBefore(element, spacer);
 
     return element;
@@ -306,6 +322,190 @@ describe("getContentBottom", () => {
   });
 });
 
+describe("isLaidOut", () => {
+  it.each([
+    { expected: true, height: 200, name: "has a size" },
+    { expected: false, height: 0, name: "is hidden" },
+  ])("is $expected for a view that $name", ({ expected, height }) => {
+    expect(isLaidOut(createFixture({ items: [], viewportHeight: height }).viewport)).toBe(expected);
+  });
+
+  it("is false before the view is on the page", () => {
+    expect(isLaidOut(null)).toBe(false);
+  });
+});
+
+describe("a list that is drawn larger or smaller", () => {
+  it.each([{ scale: 1 }, { scale: 1.25 }, { scale: 0.8 }])(
+    "has its rows at the places that scrollTop counts in, at $scale times its size",
+    ({ scale }) => {
+      const { content, items, spacer, viewport } = createFixture({
+        items: [
+          { height: 100, isScrollAnchor: true, messageId: "a", top: -100 },
+          { height: 60, isScrollAnchor: true, messageId: "b", top: 0 },
+          { height: 100, messageId: "c", top: 60 },
+        ],
+        scale,
+        scrollTop: 300,
+        viewportHeight: 200,
+        viewportTop: 40,
+      });
+      const [, element = viewport] = items;
+      const place = { scrollMargin: 0, spacer, viewport };
+
+      expect(getElementTop(element, viewport)).toBeCloseTo(300);
+      expect(getElementScrollTop({ ...place, align: "end", element })).toBeCloseTo(160);
+      expect(getContentBottom({ content, spacer, viewport })).toBeCloseTo(460);
+      expect(getNearestScrollAlign({ element, spacer, viewport })).toBeNull();
+      expect(
+        getMessageScrollerVisibilityState({
+          ...place,
+          content,
+          scrollPreviousItemPeek: 0,
+          visibleMessageIds: new Set(),
+        }),
+      ).toEqual({ currentAnchorId: "b", visibleMessageIds: ["b", "c"] });
+    },
+  );
+
+  it("is not scaled by the fraction that its size in whole pixels leaves out", () => {
+    const { items, viewport } = createFixture({
+      items: [{ height: 100, messageId: "a", top: 1000 }],
+      viewportHeight: 200,
+    });
+
+    setRect(viewport, { height: 200.4, top: 0 });
+
+    expect(getElementTop(items[0] ?? viewport, viewport)).toBe(1000);
+  });
+
+  // The view is 512.5px high, which the browser gives as 513.
+  function createLongList(scale: number) {
+    const fixture = createFixture({
+      items: [{ height: 60, messageId: "a", top: 39_000 }],
+      viewportHeight: 512.5,
+      scale,
+    });
+
+    setProperties(fixture.viewport, { offsetHeight: 513 });
+    setProperties(fixture.content, { offsetHeight: 40_000 });
+
+    return fixture;
+  }
+
+  it.each([{ scale: 0.9 }, { scale: 0.9995 }, { scale: 1.1 }])(
+    "has the last rows of a long list in their place, at $scale times its size",
+    ({ scale }) => {
+      const { content, items, viewport } = createLongList(scale);
+
+      setRect(content, { height: 40_000 * scale, top: 0 });
+
+      expect(getElementTop(items[0] ?? viewport, viewport)).toBeCloseTo(39_000);
+    },
+  );
+
+  it("does not take a zoom of the list alone for one of the view, which scrolls in its own pixels", () => {
+    const { content, items, viewport } = createLongList(1);
+
+    setRect(content, { height: 40_000 * 1.25, top: 0 });
+
+    expect(getElementTop(items[0] ?? viewport, viewport)).toBe(39_000);
+  });
+
+  it("starts below the border of the view", () => {
+    const { items, viewport } = createFixture({
+      items: [{ height: 100, messageId: "a", top: 14 }],
+      viewportHeight: 200,
+    });
+
+    setProperties(viewport, { clientTop: 4 });
+
+    expect(getElementTop(items[0] ?? viewport, viewport)).toBe(10);
+  });
+});
+
+describe("a row that slides or grows in", () => {
+  // Painted 32px below its place in the layout, where it is 400px from the top of the rows.
+  function createSlidingRow({ isPositioned }: { isPositioned: boolean }) {
+    const fixture = createFixture({
+      items: [
+        { height: 400, messageId: "a", top: -300 },
+        { height: 100, isScrollAnchor: true, messageId: "b", top: 132 },
+      ],
+      scrollHeight: 532,
+      scrollTop: 300,
+      viewportHeight: 200,
+    });
+    const { content, items, viewport } = fixture;
+    const [, row = viewport] = items;
+
+    setRect(content, { height: 500, top: -300 });
+    setProperties(content, { offsetTop: 8 });
+    setProperties(row, {
+      getAnimations: () => [{}],
+      offsetHeight: 100,
+      offsetParent: isPositioned ? content : document.body,
+      offsetTop: isPositioned ? 400 : 408,
+    });
+    setProperties(content, { getAnimations: (options?: GetAnimationsOptions) => (options?.subtree ? [{}] : []) });
+
+    return { ...fixture, row };
+  }
+
+  it.each([{ isPositioned: true }, { isPositioned: false }])(
+    "is where it ends up, in rows with a position of their own: $isPositioned",
+    ({ isPositioned }) => {
+      const { content, row, spacer, viewport } = createSlidingRow({ isPositioned });
+
+      expect(getElementTop(row, viewport)).toBe(400);
+      expect(getContentBottom({ content, spacer, viewport })).toBe(500);
+    },
+  );
+
+  it("does not move the end of the list down with it", () => {
+    const { content, row, spacer, viewport } = createSlidingRow({ isPositioned: true });
+
+    expect(getEndScrollTop({ content, spacer, viewport })).toBe(300);
+
+    setProperties(row, { getAnimations: () => [] });
+    setProperties(content, { getAnimations: () => [] });
+
+    expect(getEndScrollTop({ content, spacer, viewport })).toBe(332);
+  });
+
+  it("leaves the end to the browser when the app has put something below the list", () => {
+    const { content, spacer, viewport } = createSlidingRow({ isPositioned: true });
+
+    viewport.append(document.createElement("p"));
+
+    expect(getEndScrollTop({ content, spacer, viewport })).toBe(332);
+  });
+});
+
+describe("getMessageScrollerItems", () => {
+  it("lists the rows of a list in another window, such as a frame", () => {
+    const frame = document.body.appendChild(document.createElement("iframe"));
+
+    cleanups.push(() => frame.remove());
+
+    const page = frame.contentDocument ?? document;
+    const content = page.createElement("div");
+    const row = content.appendChild(page.createElement("div"));
+    const spacer = content.appendChild(page.createElement("div"));
+
+    expect(row).not.toBeInstanceOf(HTMLElement);
+    expect(getMessageScrollerItems(content, spacer)).toEqual([row]);
+  });
+
+  it("leaves out what is no row", () => {
+    const content = document.createElement("div");
+
+    content.append(document.createElementNS("http://www.w3.org/2000/svg", "svg"));
+
+    expect(getMessageScrollerItems(content, null)).toEqual([]);
+  });
+});
+
 describe("getLastScrollAnchor", () => {
   it("finds the last anchor scanning from the end", () => {
     const items = createItems([{ id: "a", anchor: true }, { id: "b", anchor: true }, { id: "c" }]);
@@ -391,6 +591,51 @@ describe("getTurnChanges", () => {
     expect(getTurnChanges({ heldTurn: previousItems[held] ?? null, items, previousItems }).heldTurn?.title).toBe(
       expected,
     );
+  });
+});
+
+describe("hasFirstMessages", () => {
+  // "+" marks a question, "?" a row without a message id.
+  const createRows = (names: string) => {
+    const rows = new Map<string, HTMLElement>();
+
+    return names.split(" ").map((name) => {
+      const row = rows.get(name) ?? document.createElement("div");
+
+      row.dataset.scrollAnchor = String(name.endsWith("+"));
+
+      if (!name.endsWith("?")) {
+        row.dataset.messageId = name;
+      }
+
+      rows.set(name, row);
+
+      return row;
+    });
+  };
+
+  it.each([
+    { expected: true, from: "loading?", name: "the saved ones take the place of “Loading…”", to: "a+ b c+ d" },
+    { expected: true, from: "loading?", name: "a saved question and its answer do", to: "a+ b" },
+    { expected: true, from: "loading?", name: "one saved message does", to: "a" },
+    { expected: true, from: "greeting?", name: "the saved ones come in below a greeting", to: "greeting? a+ b c+ d" },
+    { expected: false, from: "loading?", name: "another row without an id comes in", to: "error?" },
+    { expected: false, from: "greeting?", name: "the reader asks something", to: "greeting? a+" },
+    { expected: false, from: "greeting?", name: "the reader asks and the answer starts", to: "greeting? a+ b" },
+    { expected: false, from: "greeting?", name: "one message comes in", to: "greeting? a" },
+    { expected: false, from: "greeting?", name: "a question takes the place of the greeting", to: "a+" },
+    { expected: false, from: "a+ typing?", name: "there was a message before", to: "a+ b" },
+  ])("is $expected when $name", ({ expected, from, to }) => {
+    const rows = createRows(`${from} ${to}`);
+    const previousItems = rows.slice(0, from.split(" ").length);
+    const items = rows.slice(previousItems.length);
+    const { newTurns } = getTurnChanges({ heldTurn: null, items, previousItems });
+
+    expect(hasFirstMessages({ items, newTurns, previousItems })).toBe(expected);
+  });
+
+  it("is true for a list that was empty", () => {
+    expect(hasFirstMessages({ items: createRows("a?"), newTurns: [], previousItems: [] })).toBe(true);
   });
 });
 

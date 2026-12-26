@@ -187,7 +187,10 @@ describe("message scroller primitive", () => {
   });
 
   describe("a handler of the caller's on the list", () => {
-    type ListHandlers = Pick<ComponentProps<typeof MessageScrollerViewport>, "onKeyDown" | "onTouchMove" | "onWheel">;
+    type ListHandlers = Pick<
+      ComponentProps<typeof MessageScrollerViewport>,
+      "onClickCapture" | "onKeyDown" | "onTouchMove" | "onWheel"
+    >;
 
     /** Makes the gesture on a list that follows its end, and moves the view by so little that it is still the end. */
     function isFollowingAfter(gesture: (list: HTMLElement) => void, handlers: ListHandlers): boolean {
@@ -229,6 +232,14 @@ describe("message scroller primitive", () => {
       cleanup();
 
       expect(isFollowingAfter(gesture, { [name]: (event: Event) => event.preventDefault() })).toBe(true);
+    });
+
+    test("onClickCapture runs on every press in the list", () => {
+      const onClickCapture = vi.fn();
+
+      isFollowingAfter((list) => fireEvent.click(list), { onClickCapture });
+
+      expect(onClickCapture).toHaveBeenCalledTimes(1);
     });
   });
 

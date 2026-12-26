@@ -646,6 +646,27 @@ device. Preventing `onClick` does not, since apps do that to keep a link around 
 here. A tap that is over by the time Radix closes the menu needs no end, and gets none. While a menu that is not modal
 is open, a tap beside it closes the menu and presses what it is on, as the mouse does.
 
+## The message scroller keeps its place when a size changes
+
+**Status:** Accepted
+
+**Context.** Many things change a size in a chat while the reader stays where they are: the view gets narrower or lower,
+an answer slides in or gets shorter, a tool call opens in the last message. With `autoScroll` the last of these took the
+button that opened it out of view. The list also measured on the screen, where a `zoom`, a dialog that grows in and a
+message in motion show another place than the one to scroll to. And it marked its own scrolling with
+`data-autoscrolling`, which hid the scrollbar, so the bar blinked with every word of a slow answer.
+
+**Decision.** A place counts in the pixels that the view scrolls by, and a row in motion has its place from the layout.
+The list puts its view right in the very report of a new size, before the browser paints it. What a reader opens in a
+message stays where they opened it, and unless it fits below the list, the list follows again only once they are back at
+the end. A reader at the end stays there when the view gets smaller. Rows without a `messageId`, such as "Loading…", are
+not the first messages, so the list opens in its place when those come. A list that is hidden keeps its place. Nothing
+marks the list's own scrolling.
+
+**Consequences.** The list tells what a press opens by `aria-expanded` with `aria-controls`, or by a `summary`, and
+follows anything else that grows. A `zoom` belongs on the list or around it, since the room below a turn is wrong for
+one on the content alone. A list that is drawn into a second window waits while the window of its script is hidden.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

@@ -10,6 +10,53 @@ import type {
 } from "#lib/message-scroller/types";
 
 /**
+ * Reports whether the view has a size. Without one the list is hidden or not on the page yet, and no row has a place.
+ */
+function isLaidOut<Viewport extends HTMLElement>(viewport: Viewport | null): viewport is Viewport {
+  return viewport !== null && viewport.clientHeight > 0;
+}
+
+/**
+ * Where an element is in the view, from the top edge of the view down.
+ */
+interface ElementPlace {
+  bottom: number;
+  height: number;
+  top: number;
+}
+
+/**
+ * Creates the function that reads the place of an element in the pixels `scrollTop` counts in. `getBoundingClientRect`
+ * counts in those of the screen, which a `zoom` or a `transform` around the list makes larger or smaller.
+ */
+function createRuler(viewport: HTMLElement, list: HTMLElement | null): (element: HTMLElement) => ElementPlace {
+  const viewportTop = viewport.getBoundingClientRect().top;
+  const scale = getListScale(viewport, list);
+
+  const readPainted = (element: HTMLElement): ElementPlace => {
+    const rect = element.getBoundingClientRect();
+    const height = rect.height / scale;
+    const top = (rect.top - viewportTop) / scale - viewport.clientTop;
+
+    return { bottom: top + height, height, top };
+  };
+
+  return (element) => {
+    const parent = element.parentElement;
+
+    if (!parent || !isAnimated(element)) {
+      return readPainted(element);
+    }
+
+    // A row that slides or grows in has its place in the layout from the start, and is only painted elsewhere.
+    const height = element.offsetHeight;
+    const top = readPainted(parent).top - parent.scrollTop + getOffsetInParent(element, parent);
+
+    return { bottom: top + height, height, top };
+  };
+}
+
+/**
  * @since 0.5.0-canary.3
  */
 function getMessageScrollerScrollable({
@@ -75,9 +122,9 @@ function getMessageScrollerVisibilityState({
     return EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE;
   }
 
-  const viewportRect = viewport.getBoundingClientRect();
+  const measure = createRuler(viewport, content);
   // A row that only peeks above the reading line has been read past, so it does not count as visible.
-  const lineTop = viewportRect.top + getReadingLineOffset({ scrollMargin, scrollPreviousItemPeek, spacer });
+  const lineTop = getReadingLineOffset({ scrollMargin, scrollPreviousItemPeek, spacer });
   const trackByLayout = typeof IntersectionObserver === "undefined";
 
   const visible: Array<string> = [];
@@ -92,13 +139,13 @@ function getMessageScrollerVisibilityState({
     }
 
     const isAnchor = isScrollAnchor(item);
-    // Anchors need a rect to place the current line; non-anchors lean on the
-    // observer set (or a rect in the no-observer fallback).
-    const rect = isAnchor || trackByLayout ? item.getBoundingClientRect() : null;
+    // Anchors need a place to compare with the current line; non-anchors lean on the
+    // observer set (or a place in the no-observer fallback).
+    const place = isAnchor || trackByLayout ? measure(item) : null;
 
     const isVisible =
-      trackByLayout && rect
-        ? rect.bottom > lineTop && rect.top < viewportRect.bottom
+      trackByLayout && place
+        ? place.bottom > lineTop && place.top < viewport.clientHeight
         : visibleMessageIds.has(messageId);
 
     if (isVisible) {
@@ -109,7 +156,7 @@ function getMessageScrollerVisibilityState({
     // scrolled to (placed at the line) wins over newer turns lower down, the
     // previous turn peeking above the line has been passed, and it stays current
     // even after its header scrolls above the viewport.
-    if (isAnchor && rect && rect.top < lineTop + PLACE_TOLERANCE) {
+    if (isAnchor && place && place.top < lineTop + PLACE_TOLERANCE) {
       currentAnchorId = messageId;
     }
   }
@@ -125,12 +172,44 @@ function getMessageScrollerVisibilityState({
 }
 
 /**
+ * Lists the rows, by what an element can do: in another window, such as that of a frame, its class is another one too.
+ *
  * @since 0.5.0-canary.3
  */
 function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | null) {
   return Array.from(content.children).filter(
-    (child): child is HTMLElement => child instanceof HTMLElement && child !== spacer,
+    (child): child is HTMLElement => "offsetHeight" in child && child !== spacer,
   );
+}
+
+/**
+ * Reports whether a content change brings the messages that the list opens with. A row without an id, such as
+ * "Loading…", only stands in for them. One message or one turn below a row that stays has just come in, and so has a
+ * turn that comes alone.
+ */
+function hasFirstMessages({
+  items,
+  newTurns,
+  previousItems,
+}: {
+  items: ReadonlyArray<HTMLElement>;
+  newTurns: ReadonlyArray<HTMLElement>;
+  previousItems: ReadonlyArray<HTMLElement>;
+}): boolean {
+  if (previousItems.length === 0) {
+    return true;
+  }
+
+  const messages = items.filter(hasMessageId);
+
+  if (previousItems.some(hasMessageId) || messages.length === 0) {
+    return false;
+  }
+
+  const isOneMessage = messages.length === 1;
+  const isOneTurn = newTurns.length === 1;
+
+  return items.some((item) => previousItems.includes(item)) ? !isOneMessage && !isOneTurn : !isOneMessage || !isOneTurn;
 }
 
 /**
@@ -152,7 +231,7 @@ function getTurnChanges({
   const previousIndexes = new Map(previousItems.map((item, index) => [item, index]));
   const remaining = new Set(items);
   // A row such as "typing" is no message and may stay last. Without any id, every row counts as a message.
-  const hasMessageIds = previousItems.some((item) => item.dataset.messageId);
+  const hasMessageIds = previousItems.some(hasMessageId);
   const newTurns: Array<HTMLElement> = [];
   let nextHeldTurn = heldTurn && remaining.has(heldTurn) ? heldTurn : null;
   let previousIndex = -1;
@@ -164,7 +243,7 @@ function getTurnChanges({
     previousIndex = keptIndex ?? previousIndex + 1;
 
     if (keptIndex !== undefined) {
-      if (item.dataset.messageId || !hasMessageIds) {
+      if (hasMessageId(item) || !hasMessageIds) {
         newTurns.length = 0;
       }
 
@@ -247,8 +326,8 @@ function getElementScrollTop({
   spacer: HTMLElement | null;
   viewport: HTMLElement;
 }): number {
-  const elementTop = getElementTop(element, viewport);
-  const elementHeight = element.getBoundingClientRect().height;
+  const { height: elementHeight, top } = createRuler(viewport, element.parentElement)(element);
+  const elementTop = top + viewport.scrollTop;
   const contentPadding = getContentBlockPadding(spacer);
 
   if (align === "center") {
@@ -286,32 +365,28 @@ function getNearestScrollAlign({
   spacer: HTMLElement | null;
   viewport: HTMLElement;
 }): "start" | "end" | null {
-  const elementTop = getElementViewportTop(element, viewport);
-  const elementBottom = elementTop + element.getBoundingClientRect().height;
+  const { bottom, top } = createRuler(viewport, element.parentElement)(element);
   const contentPadding = getContentBlockPadding(spacer);
 
-  if (elementTop < contentPadding.start) {
+  if (top < contentPadding.start) {
     return "start";
   }
 
-  return elementBottom > viewport.clientHeight - contentPadding.end ? "end" : null;
+  return bottom > viewport.clientHeight - contentPadding.end ? "end" : null;
 }
 
 /**
  * @since 0.5.0-canary.3
  */
 function getElementTop(element: HTMLElement, viewport: HTMLElement) {
-  const elementRect = element.getBoundingClientRect();
-  const viewportRect = viewport.getBoundingClientRect();
-
-  return elementRect.top - viewportRect.top + viewport.scrollTop;
+  return getElementViewportTop(element, viewport) + viewport.scrollTop;
 }
 
 /**
  * @since 0.5.0-canary.3
  */
 function getElementViewportTop(element: HTMLElement, viewport: HTMLElement) {
-  return element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+  return createRuler(viewport, element.parentElement)(element).top;
 }
 
 /**
@@ -346,15 +421,13 @@ function getContentBottom({
   viewport: HTMLElement;
 }) {
   const items = getMessageScrollerItems(content, spacer);
+  const measure = createRuler(viewport, content);
   const padding = getBlockPadding(content);
-  const viewportRect = viewport.getBoundingClientRect();
   const scrollTop = viewport.scrollTop;
   let contentBottom = padding.start + padding.end;
 
   for (const item of items) {
-    const rect = item.getBoundingClientRect();
-
-    contentBottom = Math.max(contentBottom, rect.bottom - viewportRect.top + scrollTop + padding.end);
+    contentBottom = Math.max(contentBottom, measure(item).bottom + scrollTop + padding.end);
   }
 
   return contentBottom;
@@ -365,6 +438,34 @@ function getContentBottom({
  */
 function getMaxScrollTop(viewport: HTMLElement) {
   return Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+}
+
+/**
+ * Reads where the view stands at the end of the list. A message that slides in hangs out below it, which the browser
+ * counts as more to scroll to and takes back bit by bit, as if the reader were scrolling up.
+ */
+function getEndScrollTop({
+  content,
+  spacer,
+  viewport,
+}: {
+  content: HTMLElement | null;
+  spacer: HTMLElement | null;
+  viewport: HTMLElement;
+}): number {
+  const maxScrollTop = getMaxScrollTop(viewport);
+  // What the app puts below the list is at the end too, and only the browser knows how far that goes.
+  const isLast = content?.parentElement === viewport && content.nextElementSibling === null;
+
+  if (!isLast || !isAnimated(content, { subtree: true })) {
+    return maxScrollTop;
+  }
+
+  const marginBottom = readCssPixel(window.getComputedStyle(content).marginBottom);
+  const listBottom = createRuler(viewport, content)(content).bottom + marginBottom + getBlockPadding(viewport).end;
+  const bottom = Math.max(listBottom + viewport.scrollTop, getContentBottom({ content, spacer, viewport }));
+
+  return Math.min(maxScrollTop, Math.max(0, Math.ceil(bottom) - viewport.clientHeight));
 }
 
 function getBlockPadding(element: HTMLElement) {
@@ -406,8 +507,40 @@ function getFlexGap(element: HTMLElement | null) {
   return readCssPixel(gap);
 }
 
+function hasMessageId(item: HTMLElement): boolean {
+  return Boolean(item.dataset.messageId);
+}
+
 function isScrollAnchor(item: HTMLElement) {
   return item.dataset.scrollAnchor === "true";
+}
+
+/**
+ * Reads how much larger than laid out the view is drawn. Its own height, known in whole pixels, leaves that off by a
+ * fraction, which is many pixels at the far end of a list, so the list is asked too, unless it has a `zoom` of its own.
+ */
+function getListScale(viewport: HTMLElement, list: HTMLElement | null): number {
+  const viewportScale = getScale(viewport);
+  const listScale = list ? getScale(list) : viewportScale;
+
+  return Math.abs(listScale / viewportScale - 1) * viewport.offsetHeight <= 1 ? listScale : viewportScale;
+}
+
+// How much larger the element is drawn than it is laid out. What differs by less than a pixel is not scaled.
+function getScale(element: HTMLElement): number {
+  const { height } = element.getBoundingClientRect();
+
+  return element.offsetHeight > 0 && Math.abs(height - element.offsetHeight) >= 1 ? height / element.offsetHeight : 1;
+}
+
+// The DOM that unit tests run in has no animations to ask for.
+function isAnimated(element: HTMLElement, options?: GetAnimationsOptions): boolean {
+  return "getAnimations" in element && element.getAnimations(options).length > 0;
+}
+
+// `offsetTop` counts from the closest ancestor with a position of its own, which the parent need not be.
+function getOffsetInParent(element: HTMLElement, parent: HTMLElement): number {
+  return element.offsetParent === parent ? parent.clientTop + element.offsetTop : element.offsetTop - parent.offsetTop;
 }
 
 function readCssPixel(value: string | undefined) {
@@ -425,9 +558,11 @@ export {
   getElementScrollTop,
   getElementTop,
   getElementViewportTop,
+  getEndScrollTop,
   getFirstVisibleMessageItem,
   getFlexGap,
   getLastScrollAnchor,
+  getListScale,
   getMaxScrollTop,
   getMessageScrollerItems,
   getMessageScrollerScrollable,
@@ -436,4 +571,6 @@ export {
   getReadingLineOffset,
   getTailSpacerHeight,
   getTurnChanges,
+  hasFirstMessages,
+  isLaidOut,
 };

@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { act, createRef, useEffect, useLayoutEffect } from "react";
-import type { RefObject } from "react";
+import { act, createRef, useEffect, useLayoutEffect, useState } from "react";
+import type { ReactElement, ReactNode, RefObject } from "react";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#components/collapsible";
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -17,13 +18,15 @@ import { GESTURE_FRAMES, LANDING_FRAMES } from "#lib/message-scroller/types";
 import { createDomRect } from "#tests/unit/support/dom-rect";
 import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 
-// jsdom has no layout, so this harness fakes it: element heights come from
-// data-test-height, rects and scroll math are derived from them, and rAF runs
-// on fake timers so the frame-coalesced resize/commit paths are exercised.
+// jsdom has no layout, so this harness fakes it: element sizes come from
+// data-test-height and data-test-width, rects and scroll math are derived from
+// them, and rAF runs on fake timers so the frame-coalesced paths are exercised.
 
 const VIEWPORT_HEIGHT = 100;
+const VIEWPORT_WIDTH = 400;
 
 interface TestMessage {
+  children?: ReactNode;
   hasMessageId?: boolean | undefined;
   height?: number | undefined;
   id: string;
@@ -36,6 +39,7 @@ interface TestScrollerOptions {
   autoScroll?: boolean | undefined;
   commandsRef?: RefObject<ScrollCommands | null> | undefined;
   defaultScrollPosition?: MessageScrollerDefaultScrollPosition | undefined;
+  isHidden?: boolean | undefined;
   isStrict?: boolean | undefined;
   jumpTo?: string | undefined;
   messages: Array<TestMessage>;
@@ -95,7 +99,19 @@ function getMessageElements(content: HTMLElement): Array<HTMLElement> {
 }
 
 function getElementHeight(element: HTMLElement): number {
-  return Number(element.dataset.testHeight ?? 0);
+  if (element.closest("[hidden], details:not([open]) > :not(summary)")) {
+    return 0;
+  }
+
+  // What a message opens adds to its height.
+  const panels = element.matches("[data-testid=message], details")
+    ? element.querySelectorAll<HTMLElement>("[data-testid=panel]")
+    : [];
+
+  return [...panels].reduce(
+    (height, panel) => height + getElementHeight(panel),
+    Number(element.dataset.testHeight ?? 0),
+  );
 }
 
 function getContentHeight(element: HTMLElement): number {
@@ -151,7 +167,7 @@ function getTestRect(element: HTMLElement): DOMRect {
     return createDomRect(getElementOffset(content, element) - viewport.scrollTop, getElementHeight(element));
   }
 
-  return createDomRect(0, 0);
+  return createDomRect(0, getElementHeight(element));
 }
 
 beforeEach(() => {
@@ -196,6 +212,13 @@ beforeEach(() => {
     },
   });
 
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function offsetHeight(this: HTMLElement) {
+    return getElementHeight(this);
+  });
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function offsetWidth(this: HTMLElement) {
+    return Number(this.dataset.testWidth ?? 0);
+  });
+
   HTMLElement.prototype.scrollTo = function scrollTo(
     this: HTMLElement,
     optionsOrX?: ScrollToOptions | number,
@@ -227,6 +250,7 @@ afterEach(() => {
   delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
   delete (HTMLElement.prototype as { scrollHeight?: number }).scrollHeight;
 
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -295,6 +319,7 @@ function TestScroller({
         <MessageScrollerViewport
           data-testid="viewport"
           data-test-height={viewportHeight}
+          data-test-width={VIEWPORT_WIDTH}
           preserveScrollOnPrepend={preserveScrollOnPrepend}
         >
           <MessageScrollerContent data-testid="content">
@@ -306,7 +331,7 @@ function TestScroller({
                 isScrollAnchor={message.isScrollAnchor ?? false}
                 {...(message.hasMessageId === false ? {} : { messageId: message.id })}
               >
-                {message.id}
+                {message.children ?? message.id}
               </MessageScrollerItem>
             ))}
           </MessageScrollerContent>
@@ -333,7 +358,12 @@ function queryElement<Result extends HTMLElement>(container: HTMLElement, select
 async function renderScroller(options: TestScrollerOptions) {
   const stateRef = createRef<MessageScrollerScrollable | null>();
   let currentOptions = options;
+  const container = document.body.appendChild(document.createElement("div"));
+
+  container.hidden = options.isHidden ?? false;
+
   const view = render(<TestScroller {...currentOptions} stateRef={stateRef} />, {
+    container,
     reactStrictMode: options.isStrict ?? false,
   });
 
@@ -371,6 +401,16 @@ async function renderScroller(options: TestScrollerOptions) {
 }
 
 describe("useMessageScrollerController follow mode", () => {
+  test("has no mark for its own scrolling, by which a style could make the scrollbar blink with each word", async () => {
+    const messages = [{ id: "message-1", height: 180 }];
+    const rendered = await renderScroller({ autoScroll: true, messages });
+
+    await rendered.rerender([...messages, { id: "message-2", height: 80 }]);
+
+    expect(rendered.viewport().scrollTop).toBe(160);
+    expect(Object.keys(rendered.viewport().dataset)).not.toContain("autoscrolling");
+  });
+
   test("opens at the end and follows appends with autoScroll", async () => {
     const rendered = await renderScroller({
       autoScroll: true,
@@ -520,11 +560,6 @@ describe("useMessageScrollerController follow mode", () => {
 
     expect(rendered.viewport().scrollTop).toBe(140);
 
-    // Let the opening scroll-to-end settle so the autoscrolling flag clears.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(300);
-    });
-
     // A scroll event commits while a streamed chunk has grown content past the
     // live edge but before the resize pass catches follow up: the reader did
     // not move, so follow must hold and the end button must stay quiet.
@@ -554,11 +589,6 @@ describe("useMessageScrollerController follow mode", () => {
     });
 
     expect(rendered.viewport().scrollTop).toBe(140);
-
-    // Let the opening scroll-to-end settle so the autoscrolling flag clears.
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(300);
-    });
 
     rendered.viewport().scrollTop = 60;
     await act(async () => {
@@ -1016,6 +1046,59 @@ describe("useMessageScrollerController room below a turn", () => {
     expect(rendered.room()).toBe(216);
   });
 
+  test("fits the reply in the frame that lays it out, which the browser takes for no error", async () => {
+    const { content, message, room, viewport } = await renderHeldTurn();
+    const isWatched = () => resizeObservers.some((observer) => observer.has(content()));
+
+    for (const [height, roomLeft] of [
+      [100, 116],
+      [20, 196],
+    ] as const) {
+      expect(isWatched()).toBe(true);
+
+      message("typing").dataset.testHeight = String(height);
+      act(() => {
+        for (const observer of resizeObservers.filter((candidate) => candidate.has(content()))) {
+          observer.trigger();
+        }
+      });
+
+      expect(room()).toBe(roomLeft);
+      expect(viewport().scrollTop).toBe(336);
+      // The room has another height now, which must not count as news in this frame.
+      expect(isWatched()).toBe(false);
+
+      await act(() => flushAnimationFrames(1));
+    }
+  });
+
+  test("holds the turn to the pixel, not to a fraction of one, which a browser can round either way", async () => {
+    const { content, message, viewport } = await renderHeldTurn();
+
+    for (const [height, scrollTop] of [
+      [80.7, 336],
+      [81.4, 337.4],
+    ] as const) {
+      message("message-1").dataset.testHeight = String(height);
+      await triggerResize(content());
+
+      expect(viewport().scrollTop).toBeCloseTo(scrollTop);
+    }
+  });
+
+  test("does not watch the list again once it is gone", async () => {
+    const { content, message } = await renderHeldTurn();
+    const list = content();
+    const observer = resizeObservers.find((candidate) => candidate.has(list));
+
+    message("typing").dataset.testHeight = "100";
+    act(() => observer?.trigger());
+    cleanup();
+    await flushAnimationFrames();
+
+    expect(observer?.has(list)).toBe(false);
+  });
+
   test("goes away with the turn", async () => {
     const rendered = await renderHeldTurn();
 
@@ -1399,7 +1482,7 @@ describe("useMessageScrollerController landing on rows that get their height lat
 
       const aimedScrollTop = maxScrollTop(viewport);
 
-      // Longer than `AUTOSCROLLING_CLEAR_DELAY`, past which a scroll up can read as the reader's.
+      // Longer than a gesture is waited for, past which a scroll up can read as the reader's.
       for (const share of [0.1, 0.25, 0.5, 0.75, 1]) {
         viewport.scrollTop = aimedScrollTop * share;
         fireEvent.scroll(viewport);
@@ -1474,6 +1557,541 @@ describe("useMessageScrollerController landing on rows that get their height lat
 
     expect(rendered.viewport().scrollTop).toBe(landedScrollTop);
     expect(rendered.state().end).toBe(true);
+  });
+});
+
+describe("useMessageScrollerController something a reader opens", () => {
+  const history = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2" },
+  ];
+  const end = 140;
+
+  function Toggle({ controls }: { controls?: string }): ReactElement {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <button aria-controls={controls} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        Seen by
+      </button>
+    );
+  }
+
+  function CutText({ height }: { height: number }): ReactElement {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <>
+        <div data-test-height={isOpen ? height + 30 : 30} data-testid="panel" id="cut-text" />
+        <button aria-controls="cut-text" aria-expanded={isOpen} onClick={() => setIsOpen(true)}>
+          Show more
+        </button>
+      </>
+    );
+  }
+
+  const renderCollapsible = (height: number): ReactElement => (
+    <Collapsible>
+      <CollapsibleTrigger>
+        <span>Output</span>
+      </CollapsibleTrigger>
+      <CollapsibleContent data-test-height={height} data-testid="panel" />
+    </Collapsible>
+  );
+  const renderDetails = (height: number): ReactElement => (
+    <details data-test-height={20}>
+      <summary>Output</summary>
+      <div data-test-height={height} data-testid="panel" />
+    </details>
+  );
+  const renderCutText = (height: number): ReactElement => <CutText height={height} />;
+
+  interface FoldOptions extends Partial<TestScrollerOptions> {
+    readonly foldIn?: string;
+  }
+
+  async function renderFold(fold: ReactElement, { foldIn = "message-3", ...options }: FoldOptions = {}) {
+    const rendered = await renderScroller({
+      autoScroll: true,
+      ...options,
+      messages: (options.messages ?? [...history, { height: 80, id: "message-3" }]).map((message) =>
+        message.id === foldIn ? { ...message, children: fold } : message,
+      ),
+    });
+    /** Changes the layout, which the browser reports before it paints the frame. */
+    const layOut = (change: () => void) => {
+      act(() => {
+        change();
+
+        for (const observer of resizeObservers) {
+          if (observer.has(rendered.content())) {
+            observer.trigger();
+          }
+        }
+      });
+    };
+
+    return {
+      ...rendered,
+      grow: (messageId: string, by: number) =>
+        layOut(() => {
+          const { dataset } = rendered.message(messageId);
+
+          dataset.testHeight = String(Number(dataset.testHeight) + by);
+        }),
+      open: () => {
+        const control = queryElement(rendered.message(foldIn), "button, summary");
+
+        fireEvent.click(control.firstElementChild ?? control);
+        layOut(() => {});
+      },
+      setPanelHeight: (height: number) =>
+        layOut(() => {
+          queryElement(rendered.message(foldIn), "[data-testid=panel]").dataset.testHeight = String(height);
+        }),
+      top: (messageId: string) => rendered.message(messageId).getBoundingClientRect().top,
+      wait: (frames: number) => act(() => flushAnimationFrames(frames)),
+    };
+  }
+
+  test.each([
+    ["a Collapsible", renderCollapsible],
+    ["a details element", renderDetails],
+    ["a text that is cut", renderCutText],
+  ] as const)("stays where the reader opens it, for %s", async (_, renderPart) => {
+    const { button, open, state, viewport, wait } = await renderFold(renderPart(200));
+    const { scrollTop } = viewport();
+
+    expect(state().following).toBe(true);
+
+    open();
+
+    expect(viewport().scrollTop).toBe(scrollTop);
+
+    await wait(2 * GESTURE_FRAMES);
+
+    expect(viewport().scrollTop).toBe(scrollTop);
+    expect(state()).toMatchObject({ end: true, following: false });
+    expect(button().dataset.active).toBe("true");
+  });
+
+  test("stays there while it opens bit by bit, and words come in below it", async () => {
+    const { grow, open, setPanelHeight, viewport, wait } = await renderFold(renderCollapsible(0));
+
+    open();
+
+    for (const height of [0.4, 30, 90, 200]) {
+      setPanelHeight(height);
+      await wait(1);
+    }
+
+    await wait(GESTURE_FRAMES);
+    grow("message-3", 60);
+
+    expect(viewport().scrollTop).toBe(end);
+  });
+
+  test("stays there while the list still holds on to the end it opened at", async () => {
+    const { open, viewport, wait } = await renderFold(renderCollapsible(200), { autoScroll: false });
+
+    open();
+    await wait(LANDING_FRAMES);
+
+    expect(viewport().scrollTop).toBe(end);
+  });
+
+  test.each([{ scale: 1 }, { scale: 1.5 }])(
+    "does not end the following when it fits below the list, drawn at $scale times its size",
+    async ({ scale }) => {
+      HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect() {
+        const { height, top } = getTestRect(this);
+
+        return createDomRect(top * scale, height * scale);
+      };
+
+      const messages = [{ height: 20, id: "message-3" }];
+      const { grow, open, state, viewport, wait } = await renderFold(renderCutText(50), { messages });
+
+      open();
+      await wait(GESTURE_FRAMES);
+      grow("message-3", 120);
+
+      expect(viewport().scrollTop).toBe(120);
+      expect(state().following).toBe(true);
+    },
+  );
+
+  test("is followed as it grows once the reader is back at the end", async () => {
+    const { open, setPanelHeight, state, viewport, wait } = await renderFold(renderCollapsible(200));
+
+    open();
+    await wait(GESTURE_FRAMES);
+    viewport().scrollTop = end + 200;
+    fireEvent.scroll(viewport());
+
+    expect(state().following).toBe(true);
+
+    await wait(GESTURE_FRAMES);
+    setPanelHeight(260);
+
+    expect(viewport().scrollTop).toBe(end + 260);
+  });
+
+  test.each([
+    ["opens above the page, as a menu does", <Toggle controls="menu" key="menu" />],
+    ["says nothing about what it opens", <Toggle key="nothing" />],
+  ])("follows on after a moment when the control %s", async (_, control) => {
+    const menu = document.body.appendChild(document.createElement("div"));
+
+    menu.id = "menu";
+    menu.dataset.testHeight = "200";
+    onTestFinished(() => menu.remove());
+
+    const { grow, open, viewport, wait } = await renderFold(control);
+
+    open();
+    grow("message-3", 60);
+
+    expect(viewport().scrollTop).toBe(end);
+
+    await wait(GESTURE_FRAMES);
+
+    expect(viewport().scrollTop).toBe(end + 60);
+  });
+
+  test("follows on at once when the press closes it", async () => {
+    const { grow, open, viewport, wait } = await renderFold(<Toggle />);
+
+    open();
+    await wait(GESTURE_FRAMES);
+    open();
+    grow("message-3", 60);
+
+    expect(viewport().scrollTop).toBe(end + 60);
+  });
+
+  describe("in a list that holds a question", () => {
+    const question = { height: 20, id: "question", isScrollAnchor: true };
+    const answer = { height: 20, id: "answer" };
+    const viewportHeight = 200;
+
+    async function renderHeldQuestion(fold: ReactElement, foldIn: string) {
+      const rendered = await renderFold(fold, { foldIn, messages: history, viewportHeight });
+
+      await rendered.rerender(
+        [...history, question, answer].map((message) =>
+          message.id === foldIn ? { ...message, children: fold } : message,
+        ),
+      );
+
+      expect(rendered.top("question")).toBe(64);
+
+      return rendered;
+    }
+
+    test.each([{ height: 40 }, { height: 900 }])(
+      "leaves the question in its place, for $height px",
+      async ({ height }) => {
+        const { open, state, top, wait } = await renderHeldQuestion(renderCollapsible(height), "answer");
+
+        open();
+        await wait(GESTURE_FRAMES);
+
+        expect(top("question")).toBe(64);
+        expect(state().following).toBe(false);
+      },
+    );
+
+    test("stays where the reader opens it above the question", async () => {
+      const { grow, open, top, viewport, wait } = await renderHeldQuestion(renderCollapsible(40), "message-2");
+      const { scrollTop } = viewport();
+
+      open();
+      await wait(GESTURE_FRAMES);
+      grow("answer", 10);
+
+      expect(viewport().scrollTop).toBe(scrollTop);
+      expect(top("question")).toBe(104);
+    });
+  });
+});
+
+describe("useMessageScrollerController a view of another size", () => {
+  const messages = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2" },
+    { height: 80, id: "message-3" },
+  ];
+
+  async function resizeView(
+    { message, viewport }: Awaited<ReturnType<typeof renderScroller>>,
+    { height = VIEWPORT_HEIGHT, rowHeight = 80, width = VIEWPORT_WIDTH },
+  ): Promise<void> {
+    viewport().dataset.testHeight = String(height);
+    viewport().dataset.testWidth = String(width);
+
+    for (const { id } of messages) {
+      message(id).dataset.testHeight = String(rowHeight);
+    }
+
+    await triggerResize(viewport());
+  }
+
+  test.each([
+    { autoScroll: false, name: "lower", scrollTop: 180, size: { height: 60 } },
+    { autoScroll: true, name: "lower", scrollTop: 180, size: { height: 60 } },
+    { autoScroll: false, name: "narrower", scrollTop: 260, size: { rowHeight: 120, width: 200 } },
+    { autoScroll: true, name: "narrower", scrollTop: 260, size: { rowHeight: 120, width: 200 } },
+  ])(
+    "stays at the end of a list that gets $name, with autoScroll $autoScroll",
+    async ({ autoScroll, scrollTop, size }) => {
+      const rendered = await renderScroller({ autoScroll, messages });
+
+      await act(() => flushAnimationFrames(LANDING_FRAMES));
+      await resizeView(rendered, size);
+
+      expect(rendered.viewport().scrollTop).toBe(scrollTop);
+      expect(rendered.state()).toMatchObject({ end: false, following: autoScroll });
+    },
+  );
+
+  test("stays where a reader in the middle is", async () => {
+    const rendered = await renderScroller({ messages });
+
+    await act(() => flushAnimationFrames(LANDING_FRAMES));
+    rendered.viewport().scrollTop = 50;
+    fireEvent.scroll(rendered.viewport());
+    await resizeView(rendered, { height: 60 });
+
+    expect(rendered.viewport().scrollTop).toBe(50);
+  });
+
+  test("stays with a reader who has just begun to scroll up", async () => {
+    const rendered = await renderScroller({ messages });
+
+    await act(() => flushAnimationFrames(LANDING_FRAMES));
+    fireEvent.wheel(rendered.viewport(), { deltaY: -40 });
+    await resizeView(rendered, { height: 60 });
+
+    expect(rendered.viewport().scrollTop).toBe(140);
+  });
+
+  test("stays at the message the reader has gone to", async () => {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ commandsRef, messages });
+
+    await act(async () => {
+      commandsRef.current?.scrollToMessage("message-3");
+      await flushAnimationFrames(2 * LANDING_FRAMES);
+    });
+
+    expect(rendered.viewport().scrollTop).toBe(160);
+
+    await resizeView(rendered, { height: 60 });
+
+    expect(rendered.viewport().scrollTop).toBe(160);
+  });
+
+  test.each([
+    { defaultScrollPosition: "start", scrollTop: 0 },
+    { defaultScrollPosition: "end", scrollTop: 60 },
+  ] as const)(
+    "keeps the $defaultScrollPosition of a list in view that has fitted until then, when it opens there",
+    async ({ defaultScrollPosition, scrollTop }) => {
+      const rendered = await renderScroller({ defaultScrollPosition, messages, viewportHeight: 240 });
+
+      await act(() => flushAnimationFrames(LANDING_FRAMES));
+      await resizeView(rendered, { height: 180 });
+
+      expect(rendered.viewport().scrollTop).toBe(scrollTop);
+    },
+  );
+});
+
+describe("useMessageScrollerController the first messages", () => {
+  const loading = { hasMessageId: false, height: 10, id: "loading" };
+  const greeting = { hasMessageId: false, height: 200, id: "greeting" };
+  const question = { height: 20, id: "question", isScrollAnchor: true };
+  const saved = [
+    { height: 80, id: "question-1", isScrollAnchor: true },
+    { height: 80, id: "answer-1" },
+    { height: 80, id: "question-2", isScrollAnchor: true },
+    { height: 80, id: "answer-2" },
+  ];
+
+  test.each(
+    [false, true].flatMap((autoScroll) =>
+      (["end", "last-anchor", "start"] as const).map((defaultScrollPosition) => ({
+        autoScroll,
+        defaultScrollPosition,
+      })),
+    ),
+  )(
+    "open the list at its $defaultScrollPosition in the place of “Loading…”, with autoScroll $autoScroll",
+    async (options) => {
+      const opened = await renderScroller({ ...options, messages: saved });
+      const loaded = await renderScroller({ ...options, messages: [loading] });
+
+      await loaded.rerender(saved);
+
+      expect(loaded.viewport().scrollTop).toBe(opened.viewport().scrollTop);
+      expect(loaded.state()).toEqual(opened.state());
+    },
+  );
+
+  test("open the list below a row that stays, such as a greeting", async () => {
+    const rendered = await renderScroller({ messages: [greeting] });
+
+    await rendered.rerender([greeting, ...saved]);
+
+    expect(rendered.viewport().scrollTop).toBe(420);
+  });
+
+  test("leave the list where the reader is when the first of them is a question of theirs", async () => {
+    const rendered = await renderScroller({ autoScroll: true, messages: [greeting] });
+
+    await rendered.rerender([greeting, question]);
+
+    expect(rendered.message("question").getBoundingClientRect().top).toBe(64);
+
+    await rendered.rerender([greeting]);
+    await rendered.rerender([question]);
+
+    expect(rendered.state().following).toBe(false);
+  });
+
+  test("leave the list where the app has gone in the same commit", async () => {
+    const rendered = await renderScroller({ messages: [loading] });
+
+    await rendered.rerender(saved, { jumpTo: "answer-1" });
+
+    expect(rendered.message("answer-1").getBoundingClientRect().top).toBe(0);
+  });
+
+  test("take the reader to the one the app has asked for while they were loading", async () => {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ autoScroll: true, commandsRef, messages: [loading] });
+
+    expect(commandsRef.current?.scrollToMessage("answer-1")).toBe(true);
+
+    await rendered.rerender(saved);
+
+    expect(rendered.message("answer-1").getBoundingClientRect().top).toBe(0);
+    expect(rendered.state().following).toBe(false);
+  });
+});
+
+describe("useMessageScrollerController a list that is not on the page", () => {
+  const end = 140;
+  const messages = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2" },
+    { height: 80, id: "message-3" },
+  ];
+
+  async function renderHideable(options: Partial<TestScrollerOptions> = {}) {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ autoScroll: true, commandsRef, messages, ...options });
+    const frame = rendered.viewport().closest<HTMLElement>("body > div") ?? document.body;
+    let hiddenScrollTop = 0;
+
+    return {
+      ...rendered,
+      commands: () => commandsRef.current,
+      // A browser gives an element without a box no scroll position, and brings the old one back with the box.
+      hide: async () => {
+        hiddenScrollTop = rendered.viewport().scrollTop;
+        frame.hidden = true;
+        rendered.viewport().scrollTop = 0;
+        await triggerResize(rendered.viewport());
+      },
+      show: async () => {
+        frame.hidden = false;
+        rendered.viewport().scrollTop = hiddenScrollTop;
+        await triggerResize(rendered.viewport());
+      },
+    };
+  }
+
+  test("keeps the place of a reader who has scrolled up", async () => {
+    const { hide, message, show, state, viewport } = await renderHideable();
+
+    fireEvent.wheel(viewport(), { deltaY: -40 });
+    viewport().scrollTop = 50;
+    fireEvent.scroll(viewport());
+    await act(() => flushAnimationFrames(2 * GESTURE_FRAMES));
+    await hide();
+    await show();
+
+    expect(viewport().scrollTop).toBe(50);
+    expect(state()).toMatchObject({ end: true, following: false, start: true });
+
+    message("message-3").dataset.testHeight = "160";
+    await triggerResize(viewport());
+
+    expect(viewport().scrollTop).toBe(50);
+  });
+
+  test("goes on following to the end of what has come in meanwhile", async () => {
+    const { hide, rerender, show, state, viewport } = await renderHideable();
+
+    await hide();
+    await rerender([...messages, { height: 80, id: "message-4" }]);
+
+    expect(viewport().scrollTop).toBe(0);
+
+    await show();
+
+    expect(viewport().scrollTop).toBe(end + 80);
+    expect(state()).toMatchObject({ end: false, following: true });
+  });
+
+  test("brings a question that has come in meanwhile to the reading line", async () => {
+    const { hide, message, rerender, show } = await renderHideable();
+
+    await hide();
+    await rerender([...messages, { height: 20, id: "question", isScrollAnchor: true }]);
+    await show();
+
+    expect(message("question").getBoundingClientRect().top).toBe(64);
+  });
+
+  test.each([
+    { defaultScrollPosition: "end", scrollTop: end },
+    { defaultScrollPosition: "last-anchor", scrollTop: 96 },
+  ] as const)(
+    "opens at its $defaultScrollPosition when it is shown at last",
+    async ({ defaultScrollPosition, scrollTop }) => {
+      const { show, viewport } = await renderHideable({
+        defaultScrollPosition,
+        isHidden: true,
+        messages: [
+          { height: 80, id: "message-1" },
+          { height: 80, id: "message-2" },
+          { height: 80, id: "message-3", isScrollAnchor: true },
+        ],
+      });
+
+      expect(viewport().scrollTop).toBe(0);
+
+      await show();
+
+      expect(viewport().scrollTop).toBe(scrollTop);
+    },
+  );
+
+  test("goes to the message the app has asked for meanwhile, and says that it can go nowhere yet", async () => {
+    const { commands, hide, message, show } = await renderHideable();
+
+    await hide();
+
+    expect(commands()?.scrollToMessage("message-2")).toBe(true);
+    expect(commands()?.scrollToEnd()).toBe(false);
+    expect(commands()?.scrollToStart()).toBe(false);
+
+    await show();
+
+    expect(message("message-2").getBoundingClientRect().top).toBe(0);
   });
 });
 
