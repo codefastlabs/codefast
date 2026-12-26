@@ -626,6 +626,26 @@ typing.
 
 **Consequences.** An app that holds the number sets it in the form's `onReset`, next to its other values.
 
+## A menu takes the whole tap of a finger
+
+**Status:** Accepted
+
+**Context.** Radix opens `DropdownMenu` and the menus of a `Menubar` as a pointer comes down, and closes a menu or a
+`Select` as one comes down beside it. A finger also comes down to scroll the page, so a scroll from the button opens the
+menu. A finger that closes a menu gives the page the rest of its tap, which presses what lies under it. The press of
+VoiceOver in Safari and Firefox is a `click` alone, which Radix's button leaves unanswered
+([1963](https://github.com/radix-ui/primitives/issues/1963)).
+
+**Decision.** The button of a menu answers a finger and a pen with the `click` of their tap, and a `click` alone in the
+same way. The mouse opens a menu as it comes down, and every pointer closes one as it comes down. A tap that opens a
+menu stays with the button, and a tap that closes a menu or a `Select` ends there: neither reaches a row, a link or a
+field that is around the button or under the finger. An app keeps the menu shut by preventing `onPointerDown`, on every
+device. Preventing `onClick` does not, since apps do that to keep a link around the button from being followed.
+
+**Consequences.** Radix gets a tap on the button as the press of a mouse, so its own way with a finger does not matter
+here. A tap that is over by the time Radix closes the menu needs no end, and gets none. While a menu that is not modal
+is open, a tap beside it closes the menu and presses what it is on, as the mouse does.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
