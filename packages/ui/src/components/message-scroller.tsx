@@ -103,7 +103,7 @@ function MessageScrollerContent({ className, ...props }: MessageScrollerContentP
 // ── Component: MessageScrollerItem ───────────────────────────────────────────────────────────────────────────────────
 
 /**
- * One transcript row; opts into content-visibility for long feeds.
+ * One transcript row.
  *
  * @since 0.5.0-canary.3
  */
@@ -115,7 +115,7 @@ type MessageScrollerItemProps = ComponentProps<typeof MessageScrollerItemPrimiti
 function MessageScrollerItem({ className, isScrollAnchor = false, ...props }: MessageScrollerItemProps): JSX.Element {
   return (
     <MessageScrollerItemPrimitive
-      className={cn("min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]", className)}
+      className={cn("min-w-0 shrink-0", className)}
       data-slot="message-scroller-item"
       isScrollAnchor={isScrollAnchor}
       {...props}

@@ -1,7 +1,7 @@
 import {
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
-  READING_LINE_TOLERANCE,
+  PLACE_TOLERANCE,
 } from "#lib/message-scroller/types";
 import type {
   MessageScrollerScrollAlign,
@@ -89,7 +89,7 @@ function getMessageScrollerVisibilityState({
       continue;
     }
 
-    const isAnchor = item.dataset.scrollAnchor === "true";
+    const isAnchor = isScrollAnchor(item);
     // Anchors need a rect to place the current line; non-anchors lean on the
     // observer set (or a rect in the no-observer fallback).
     const rect = isAnchor || trackByLayout ? item.getBoundingClientRect() : null;
@@ -107,7 +107,7 @@ function getMessageScrollerVisibilityState({
     // scrolled to (placed at the line) wins over newer turns lower down, the
     // previous turn peeking above the line has been passed, and it stays current
     // even after its header scrolls above the viewport.
-    if (isAnchor && rect && rect.top < lineTop + READING_LINE_TOLERANCE) {
+    if (isAnchor && rect && rect.top < lineTop + PLACE_TOLERANCE) {
       currentAnchorId = messageId;
     }
   }
@@ -132,54 +132,55 @@ function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | nul
 }
 
 /**
- * @since 0.5.0-canary.3
+ * Sorts the anchors that a content change brought in. One below the last message the list had is a new turn, which older
+ * messages never are. One in the place of an anchor that is gone is the same turn in a new element, as when a message
+ * gets its real id, and takes over the hold.
  */
-function getNewScrollAnchor(items: Array<HTMLElement>, firstNewIndex: number) {
-  for (let index = firstNewIndex; index < items.length; index++) {
-    const item = items[index];
+function getTurnChanges({
+  heldTurn,
+  items,
+  previousItems,
+}: {
+  heldTurn: HTMLElement | null;
+  items: ReadonlyArray<HTMLElement>;
+  previousItems: ReadonlyArray<HTMLElement>;
+}): { heldTurn: HTMLElement | null; newTurns: Array<HTMLElement> } {
+  const previousIndexes = new Map(previousItems.map((item, index) => [item, index]));
+  const remaining = new Set(items);
+  // A row such as "typing" is no message and may stay last. Without any id, every row counts as a message.
+  const hasMessageIds = previousItems.some((item) => item.dataset.messageId);
+  const newTurns: Array<HTMLElement> = [];
+  let nextHeldTurn = heldTurn && remaining.has(heldTurn) ? heldTurn : null;
+  let previousIndex = -1;
 
-    if (item?.dataset.scrollAnchor === "true") {
-      return item;
-    }
-  }
-
-  return null;
-}
-
-/**
- * @since 0.5.0-canary.3
- */
-function getUnanchoredScrollAnchor(items: Array<HTMLElement>, handledAnchors: { has(element: HTMLElement): boolean }) {
   for (const item of items) {
-    if (item.dataset.scrollAnchor === "true" && !handledAnchors.has(item)) {
-      return item;
-    }
-  }
+    const keptIndex = previousIndexes.get(item);
 
-  return null;
-}
+    // A new row is counted on from the last kept one, since older messages move every row below them.
+    previousIndex = keptIndex ?? previousIndex + 1;
 
-/**
- * @since 0.5.0-canary.3
- */
-function hasMultipleNewScrollAnchors(items: Array<HTMLElement>, firstNewIndex: number) {
-  let count = 0;
+    if (keptIndex !== undefined) {
+      if (item.dataset.messageId || !hasMessageIds) {
+        newTurns.length = 0;
+      }
 
-  for (let index = firstNewIndex; index < items.length; index++) {
-    const item = items[index];
-
-    if (item?.dataset.scrollAnchor !== "true") {
       continue;
     }
 
-    count += 1;
+    if (!isScrollAnchor(item)) {
+      continue;
+    }
 
-    if (count > 1) {
-      return true;
+    const replaced = previousItems[previousIndex];
+
+    if (!replaced || remaining.has(replaced) || !isScrollAnchor(replaced)) {
+      newTurns.push(item);
+    } else if (replaced === heldTurn) {
+      nextHeldTurn = item;
     }
   }
 
-  return false;
+  return { heldTurn: nextHeldTurn, newTurns };
 }
 
 /**
@@ -189,7 +190,7 @@ function getLastScrollAnchor(items: Array<HTMLElement>) {
   for (let index = items.length - 1; index >= 0; index--) {
     const item = items[index];
 
-    if (item?.dataset.scrollAnchor === "true") {
+    if (item && isScrollAnchor(item)) {
       return item;
     }
   }
@@ -401,6 +402,10 @@ function getFlexGap(element: HTMLElement | null) {
   return readCssPixel(gap);
 }
 
+function isScrollAnchor(item: HTMLElement) {
+  return item.dataset.scrollAnchor === "true";
+}
+
 function readCssPixel(value: string | undefined) {
   if (!value) {
     return 0;
@@ -424,9 +429,7 @@ export {
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
   getNearestScrollAlign,
-  getNewScrollAnchor,
   getReadingLineOffset,
   getTailSpacerHeight,
-  getUnanchoredScrollAnchor,
-  hasMultipleNewScrollAnchors,
+  getTurnChanges,
 };

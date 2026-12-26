@@ -11,6 +11,7 @@ import { EMPTY_MESSAGE_SCROLLER_SCROLLABLE } from "#lib/message-scroller/types";
 import type {
   MessageScrollerLanding,
   MessageScrollerMode,
+  MessageScrollerPlace,
   MessageScrollerScrollable,
   MessageScrollerScrollOptions,
   MessageScrollerStore,
@@ -38,6 +39,7 @@ type MessageScrollerRefs = {
   messageElementsRef: RefObject<Map<string, HTMLElement>>;
   modeRef: RefObject<MessageScrollerMode>;
   pendingScrollFrameRef: RefObject<number | null>;
+  placeRef: RefObject<MessageScrollerPlace | null>;
   pendingScrollToMessageRef: RefObject<{
     messageId: string;
     options?: MessageScrollerScrollOptions | undefined;
@@ -61,7 +63,6 @@ type MessageScrollerRefs = {
   visibilityObserverRef: RefObject<IntersectionObserver | null>;
   visibilityStore: MessageScrollerVisibilityStore;
   visibleMessageIdsRef: RefObject<Set<string>>;
-  handledScrollAnchorsRef: RefObject<WeakSet<HTMLElement>>;
 };
 
 /**
@@ -99,6 +100,7 @@ function useMessageScrollerRefs({
     messageId: string;
     options?: MessageScrollerScrollOptions | undefined;
   } | null>(null);
+  const placeRef = useRef<MessageScrollerPlace | null>(null);
   // The row to hold steady on the next prepend: the first visible row, or a jump
   // target seeded by scrollToElement. restorePrependedAnchor reads only this.
   const prependRestoreRef = useRef<{
@@ -127,7 +129,6 @@ function useMessageScrollerRefs({
   const visibilityObserverRef = useRef<IntersectionObserver | null>(null);
   const [visibilityStore] = useState<MessageScrollerVisibilityStore>(() => createMessageScrollerVisibilityStore());
   const visibleMessageIdsRef = useRef(new Set<string>());
-  const handledScrollAnchorsRef = useRef(new WeakSet<HTMLElement>());
 
   return {
     autoScrollRef,
@@ -144,6 +145,7 @@ function useMessageScrollerRefs({
     modeRef,
     pendingScrollFrameRef,
     pendingScrollToMessageRef,
+    placeRef,
     prependRestoreRef,
     preserveScrollOnPrependRef,
     rootRef,
@@ -160,7 +162,6 @@ function useMessageScrollerRefs({
     visibilityObserverRef,
     visibilityStore,
     visibleMessageIdsRef,
-    handledScrollAnchorsRef,
   };
 }
 

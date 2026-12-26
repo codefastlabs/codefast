@@ -40,6 +40,7 @@ interface TestScrollerOptions {
   jumpTo?: string | undefined;
   messages: Array<TestMessage>;
   preserveScrollOnPrepend?: boolean | undefined;
+  viewportHeight?: number | undefined;
 }
 
 interface TestScrollerProps extends TestScrollerOptions {
@@ -180,15 +181,7 @@ beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, "clientHeight", {
     configurable: true,
     get(this: HTMLElement) {
-      if (this.dataset.testHeight) {
-        return Number(this.dataset.testHeight);
-      }
-
-      if (this.dataset.testid === "viewport") {
-        return VIEWPORT_HEIGHT;
-      }
-
-      return 0;
+      return getElementHeight(this);
     },
   });
 
@@ -294,11 +287,16 @@ function TestScroller({
   messages,
   preserveScrollOnPrepend = true,
   stateRef,
+  viewportHeight = VIEWPORT_HEIGHT,
 }: TestScrollerProps) {
   return (
     <MessageScrollerProvider autoScroll={autoScroll} defaultScrollPosition={defaultScrollPosition}>
       <MessageScroller data-testid="scroller">
-        <MessageScrollerViewport data-testid="viewport" preserveScrollOnPrepend={preserveScrollOnPrepend}>
+        <MessageScrollerViewport
+          data-testid="viewport"
+          data-test-height={viewportHeight}
+          preserveScrollOnPrepend={preserveScrollOnPrepend}
+        >
           <MessageScrollerContent data-testid="content">
             {messages.map((message) => (
               <MessageScrollerItem
@@ -347,6 +345,12 @@ async function renderScroller(options: TestScrollerOptions) {
     button: () => queryElement<HTMLButtonElement>(view.container, "[data-testid=button]"),
     content: () => queryElement<HTMLDivElement>(view.container, "[data-testid=content]"),
     message: (messageId: string) => queryElement<HTMLDivElement>(view.container, `[data-message-id="${messageId}"]`),
+    // The room kept below a turn, so its reply can come in without moving it.
+    room: () => {
+      const spacer = queryElement<HTMLDivElement>(view.container, "[data-message-scroller-spacer]");
+
+      return spacer.hidden ? 0 : Number.parseFloat(spacer.style.height);
+    },
     rerender: async (messages: Array<TestMessage>, nextOptions: Omit<TestScrollerOptions, "messages"> = {}) => {
       currentOptions = { ...currentOptions, ...nextOptions, messages };
       view.rerender(<TestScroller {...currentOptions} stateRef={stateRef} />);
@@ -690,42 +694,237 @@ describe("useMessageScrollerController follow mode", () => {
   });
 });
 
-describe("useMessageScrollerController new turn in a list no taller than the view", () => {
-  // The browser sizes a new row by an estimate and swaps it for the real height as it draws the row. The content keeps
-  // the view's height through that, so no ResizeObserver reports, and a scroll past the shorter end is cut back.
-  async function drawRow(rendered: Awaited<ReturnType<typeof renderScroller>>, id: string, height: number) {
-    const report = (skipped: boolean) =>
-      rendered
-        .message(id)
-        .dispatchEvent(Object.assign(new Event("contentvisibilityautostatechange", { bubbles: true }), { skipped }));
+describe("useMessageScrollerController rows that are swapped", () => {
+  // The reader's own messages are anchors, and none of them came in while the list was open.
+  const history = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2", isScrollAnchor: true },
+    { height: 80, id: "message-3" },
+  ];
+  const typing = { height: 8, id: "typing" };
+  const reply = { height: 12, id: "reply" };
+  const question = { height: 20, id: "question", isScrollAnchor: true };
+  const savedQuestion = { ...question, id: "question-saved" };
 
-    await act(async () => {
-      // A row the browser has measured but not drawn is reported as skipped first.
-      report(true);
-      rendered.message(id).dataset.testHeight = String(height);
-      rendered.viewport().scrollTop = Math.min(
-        rendered.viewport().scrollTop,
-        Math.max(0, getContentHeight(rendered.content()) - VIEWPORT_HEIGHT),
-      );
-      report(false);
-      await flushAnimationFrames();
-    });
+  test.each([{ autoScroll: false }, { autoScroll: true }])(
+    "stays where the reader is when a reply takes the place of typing, with autoScroll $autoScroll",
+    async ({ autoScroll }) => {
+      const rendered = await renderScroller({ autoScroll, messages: [...history, typing] });
+
+      fireEvent.wheel(rendered.viewport());
+      rendered.viewport().scrollTop = 50;
+      fireEvent.scroll(rendered.viewport());
+      await rendered.rerender([...history, reply]);
+
+      expect(rendered.viewport().scrollTop).toBe(50);
+    },
+  );
+
+  test("stays at the end it follows when a reply takes the place of typing", async () => {
+    const rendered = await renderScroller({ autoScroll: true, messages: [...history, typing] });
+
+    await rendered.rerender([...history, reply]);
+
+    expect(rendered.viewport().scrollTop).toBe(152);
+    expect(rendered.state().following).toBe(true);
+  });
+
+  test("brings a question that takes the place of typing to the reading line", async () => {
+    const rendered = await renderScroller({ autoScroll: true, messages: [...history, typing] });
+
+    await rendered.rerender([...history, question]);
+
+    expect(rendered.message("question").getBoundingClientRect().top).toBe(64);
+  });
+
+  test("brings a new turn to the reading line above a typing row without an id", async () => {
+    const typingWithoutId = { ...typing, hasMessageId: false };
+    const rendered = await renderScroller({ autoScroll: true, messages: [...history, typingWithoutId] });
+
+    await rendered.rerender([...history, question, typingWithoutId]);
+
+    expect(rendered.message("question").getBoundingClientRect().top).toBe(64);
+  });
+
+  test.each([
+    { below: typing, name: "alone" },
+    { below: reply, name: "with its reply" },
+  ])("holds a question on that gets its real id $name", async ({ below }) => {
+    const rendered = await renderScroller({ autoScroll: true, messages: history });
+
+    await rendered.rerender([...history, question, typing]);
+    await rendered.rerender([...history, savedQuestion, below]);
+
+    expect(rendered.message("question-saved").getBoundingClientRect().top).toBe(64);
+
+    // Still held, and not only left where it was.
+    rendered.message("message-1").dataset.testHeight = "100";
+    await triggerResize(rendered.content());
+
+    expect(rendered.message("question-saved").getBoundingClientRect().top).toBe(64);
+  });
+
+  test("does not go back to a question that gets its real id once the reader has left it", async () => {
+    const rendered = await renderScroller({ autoScroll: true, messages: history });
+
+    await rendered.rerender([...history, question, typing]);
+    fireEvent.wheel(rendered.viewport());
+    rendered.viewport().scrollTop = 50;
+    fireEvent.scroll(rendered.viewport());
+    await rendered.rerender([...history, savedQuestion, reply]);
+
+    expect(rendered.viewport().scrollTop).toBe(50);
+  });
+});
+
+describe("useMessageScrollerController room below a turn", () => {
+  const viewportHeight = 300;
+  const history = Array.from({ length: 5 }, (_, index) => ({ height: 80, id: `message-${index + 1}` }));
+  const question = { height: 20, id: "question", isScrollAnchor: true };
+  const typing = { height: 40, id: "typing" };
+
+  async function renderHeldTurn(autoScroll = true) {
+    const commandsRef = createRef<ScrollCommands | null>();
+    const rendered = await renderScroller({ autoScroll, commandsRef, messages: history, viewportHeight });
+
+    await rendered.rerender([...history, question, typing]);
+
+    return { ...rendered, commands: () => commandsRef.current };
   }
 
-  test("holds the turn at the reading line once it is drawn, and lets the reader leave it", async () => {
-    const firstTurn = { id: "message-1", height: 80, isScrollAnchor: true };
-    const rendered = await renderScroller({ messages: [firstTurn] });
+  test("makes up at once for a row that goes away", async () => {
+    const rendered = await renderHeldTurn();
 
-    await rendered.rerender([firstTurn, { id: "message-2", height: 160, isScrollAnchor: true }]);
-    await drawRow(rendered, "message-2", 20);
+    expect(rendered.viewport().scrollTop).toBe(336);
+    expect(rendered.room()).toBe(176);
 
-    expect(rendered.message("message-2").getBoundingClientRect().top).toBe(64);
+    await rendered.rerender([...history, question]);
 
-    // A drag of the scrollbar sends no wheel, touch or key; the row is drawn again as it comes back into view.
-    rendered.viewport().scrollTop = 0;
-    await drawRow(rendered, "message-2", 20);
+    expect(rendered.viewport().scrollTop).toBe(336);
+    expect(rendered.room()).toBe(216);
+  });
+
+  test("goes away with the turn", async () => {
+    const rendered = await renderHeldTurn();
+
+    await rendered.rerender(history);
+
+    expect(rendered.room()).toBe(0);
+  });
+
+  test.each([{ autoScroll: false }, { autoScroll: true }])(
+    "fills up under a reader who has scrolled a little, with autoScroll $autoScroll",
+    async ({ autoScroll }) => {
+      const rendered = await renderHeldTurn(autoScroll);
+
+      fireEvent.wheel(rendered.viewport());
+      rendered.viewport().scrollTop = 316;
+      fireEvent.scroll(rendered.viewport());
+
+      for (const [height, room] of [
+        [100, 96],
+        [180, 16],
+      ] as const) {
+        rendered.message("typing").dataset.testHeight = String(height);
+        await triggerResize(rendered.content());
+
+        expect(rendered.viewport().scrollTop).toBe(316);
+        expect(rendered.room()).toBe(room);
+        expect(rendered.state().following).toBe(false);
+      }
+
+      rendered.message("typing").dataset.testHeight = "260";
+      await triggerResize(rendered.content());
+
+      expect(rendered.viewport().scrollTop).toBe(autoScroll ? 380 : 316);
+      expect(rendered.room()).toBe(0);
+      expect(rendered.state()).toMatchObject({ end: !autoScroll, following: autoScroll });
+    },
+  );
+
+  test("does not take a reader along who has gone further up", async () => {
+    const rendered = await renderHeldTurn();
+
+    fireEvent.wheel(rendered.viewport());
+    rendered.viewport().scrollTop = 40;
+    fireEvent.scroll(rendered.viewport());
+    rendered.message("typing").dataset.testHeight = "260";
+    await triggerResize(rendered.content());
+
+    expect(rendered.viewport().scrollTop).toBe(40);
+    expect(rendered.room()).toBe(0);
+    expect(rendered.state().following).toBe(false);
+  });
+
+  // The scrollbar, the Tab key and a search in the page send no wheel, touch or scroll key, only the scroll event.
+  test("lets go of the turn when the view moves away from it by a scroll event alone", async () => {
+    const rendered = await renderHeldTurn();
+
+    rendered.viewport().scrollTop = 180;
+    fireEvent.scroll(rendered.viewport());
+    rendered.message("typing").dataset.testHeight = "60";
+    await triggerResize(rendered.content());
+
+    expect(rendered.viewport().scrollTop).toBe(180);
+  });
+
+  test("follows again when the reader takes the scrollbar to the end after a jump", async () => {
+    const rendered = await renderHeldTurn();
+
+    await act(async () => {
+      rendered.commands()?.scrollToMessage("message-1");
+      await flushAnimationFrames(2 * LANDING_FRAMES);
+    });
 
     expect(rendered.viewport().scrollTop).toBe(0);
+
+    rendered.viewport().scrollTop = 160;
+    await act(async () => {
+      fireEvent.scroll(rendered.viewport());
+    });
+
+    expect(rendered.state()).toMatchObject({ end: false, following: true });
+  });
+
+  test("keeps the turn when the browser cuts the view back to a shorter end", async () => {
+    const rendered = await renderHeldTurn();
+
+    rendered.message("typing").dataset.testHeight = "0";
+    rendered.viewport().scrollTop = 296;
+    fireEvent.scroll(rendered.viewport());
+    await triggerResize(rendered.content());
+
+    expect(rendered.viewport().scrollTop).toBe(336);
+  });
+
+  test("keeps the turn when the browser moves the view along with rows that grow above it", async () => {
+    const rendered = await renderHeldTurn();
+
+    rendered.message("message-1").dataset.testHeight = "110";
+    rendered.viewport().scrollTop = 366;
+    fireEvent.scroll(rendered.viewport());
+    rendered.message("message-1").dataset.testHeight = "130";
+    await triggerResize(rendered.content());
+
+    expect(rendered.message("question").getBoundingClientRect().top).toBe(64);
+  });
+
+  test("keeps the turn while a stylesheet's smooth scroll brings it in", async () => {
+    const rendered = await renderScroller({ autoScroll: true, messages: history, viewportHeight });
+    const scrollTo = vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(() => {});
+
+    await rendered.rerender([...history, question, typing]);
+
+    for (const scrollTop of [160, 250, 336]) {
+      rendered.viewport().scrollTop = scrollTop;
+      fireEvent.scroll(rendered.viewport());
+    }
+
+    scrollTo.mockRestore();
+    rendered.message("message-1").dataset.testHeight = "110";
+    await triggerResize(rendered.content());
+
+    expect(rendered.message("question").getBoundingClientRect().top).toBe(64);
   });
 });
 
@@ -798,14 +997,15 @@ describe("useMessageScrollerController older messages", () => {
   });
 
   test.each([
-    { jumpTo: undefined, name: "below them", older: [] },
-    { jumpTo: "message-5", name: "that the app goes to from the same commit", older: [] },
-    { jumpTo: undefined, name: "that comes in with older messages", older },
-  ])("brings a new turn to the reading line: one $name", async ({ jumpTo, older: rowsAbove }) => {
-    const rendered = await renderScroller({ messages: [loadMore, ...recent] });
+    { above: [loadMore], jumpTo: undefined, name: "below them", older: [] },
+    { above: [loadMore], jumpTo: "message-5", name: "that the app goes to from the same commit", older: [] },
+    { above: [loadMore], jumpTo: undefined, name: "that comes in with older messages", older },
+    { above: [], jumpTo: undefined, name: "that comes in with older messages at the very top", older },
+  ])("brings a new turn to the reading line: one $name", async ({ above, jumpTo, older: rowsAbove }) => {
+    const rendered = await renderScroller({ messages: [...above, ...recent] });
 
     await rendered.rerender(
-      [loadMore, ...rowsAbove, ...recent, { height: 40, id: "message-5", isScrollAnchor: true }],
+      [...above, ...rowsAbove, ...recent, { height: 40, id: "message-5", isScrollAnchor: true }],
       {
         jumpTo,
       },
@@ -814,12 +1014,17 @@ describe("useMessageScrollerController older messages", () => {
     expect(rendered.message("message-5").getBoundingClientRect().top).toBe(64);
   });
 
-  test.each(["older-1", "message-1"])(
-    "leaves the view on %s when the app goes there from the commit that brings the older messages in",
-    async (jumpTo) => {
-      const rendered = await renderScroller({ messages: [loadMore, ...recent] });
+  test.each([
+    { above: [loadMore], jumpTo: "older-1" },
+    { above: [loadMore], jumpTo: "message-1" },
+    { above: [], jumpTo: "older-1" },
+    { above: [], jumpTo: "message-1" },
+  ])(
+    "leaves the view on $jumpTo when the app goes there from the commit that brings the older messages in, under $above.length rows that stay",
+    async ({ above, jumpTo }) => {
+      const rendered = await renderScroller({ messages: [...above, ...recent] });
 
-      await rendered.rerender([loadMore, ...older, ...recent], { jumpTo });
+      await rendered.rerender([...above, ...older, ...recent], { jumpTo });
 
       expect(rendered.message(jumpTo).getBoundingClientRect().top).toBe(0);
     },
@@ -847,7 +1052,7 @@ describe("useMessageScrollerController default scroll position", () => {
   });
 });
 
-describe("useMessageScrollerController landing on rows the browser has not drawn", () => {
+describe("useMessageScrollerController landing on rows that get their height late", () => {
   const ESTIMATED_HEIGHT = 40;
   const DRAWN_HEIGHT = 150;
   const lastIndex = 11;
@@ -857,7 +1062,7 @@ describe("useMessageScrollerController landing on rows the browser has not drawn
     height: ESTIMATED_HEIGHT,
   }));
 
-  // Stands in for `content-visibility: auto`: a row takes its real height once it is in or near view, and keeps it.
+  // Stands in for lazy images: a row takes its real height once it is in or near view, and keeps it.
   async function drawRowsInView(rendered: Awaited<ReturnType<typeof renderScroller>>): Promise<void> {
     for (let pass = 0; pass < 8; pass++) {
       const undrawnRows = getMessageElements(rendered.content()).filter((element) => {
