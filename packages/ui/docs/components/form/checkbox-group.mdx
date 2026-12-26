@@ -9,7 +9,7 @@ description: Checkboxes that share one value array.
 
 <Anatomy
   renders="The box and its check."
-  write="Both parts, and a label for each item."
+  write="Both parts, and a Label for each item."
 >
 
 - `CheckboxGroup` · `value`, `defaultValue`
@@ -17,29 +17,22 @@ description: Checkboxes that share one value array.
 
 </Anatomy>
 
-A `FieldSet` and a `FieldLegend` name the group as a whole.
-
 ## Usage
 
 <ComponentSource name="checkbox-group-usage" region="usage" />
 
 ## Features
 
-- The group holds the checked items as one array of their `value` strings, controlled with `value` and `onValueChange`
-  or uncontrolled with `defaultValue`.
-- `disabled` on the group turns off every item, on an item that item alone.
-- `required` holds a form back until one item is checked, and keeps the last checked item from being unchecked.
-- `name` on the group is given to every item, so each checked item submits with a form under that name.
-- The items form one tab stop: the first Tab into the group lands on a checked item, and the arrow keys move between
-  items.
-- `orientation` limits the arrow keys to one axis, and `loop`, on by default, wraps from the last item to the first.
+- `aria-invalid` on the group draws every item in the destructive color, on an item that one alone.
+- The items form one Tab stop: the first Tab into the group lands on a checked item, and the arrow keys move between
+  items. `loop={false}` stops them at the first and the last.
+- In a form each checked item submits its `value` under the group's `name`. A form reset goes back to `defaultValue`.
 
 ## Examples
 
 ### Required
 
 With `required`, a form is not sent until one day is checked, and unchecking the only checked day does nothing.
-`orientation="horizontal"` lets Left and Right move between the days.
 
 <ComponentPreview name="checkbox-group-required" />
 
@@ -52,31 +45,36 @@ label.
 
 ## API
 
-`CheckboxGroup` takes the props of a `div` plus the group's value props; `CheckboxGroupItem` passes the rest of its
-props to the Radix checkbox.
+<Props pick="CheckboxGroup: value, defaultValue, onValueChange, name, disabled, required, orientation; CheckboxGroupItem: value" />
+
+`CheckboxGroup` passes the rest of its props to the `div` around the items; `CheckboxGroupItem` to the Radix checkbox.
+Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/checkbox-group" label="Checkbox group in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                         |
-| ------------ | -------------------------------------------------------------- |
-| `Tab`        | Moves into the group and out again; the group is one tab stop. |
-| `↓` `→`      | Moves to the next item.                                        |
-| `↑` `←`      | Moves to the previous item.                                    |
-| `Home` `End` | Moves to the first or last item.                               |
-| `Space`      | Checks or unchecks the focused item.                           |
+| Key          | Action                                                                    |
+| ------------ | ------------------------------------------------------------------------- |
+| `Tab`        | Moves into the group and out again; the group is one Tab stop.            |
+| `↓` `→`      | Moves to the next item.                                                   |
+| `↑` `←`      | Moves to the previous item.                                               |
+| `Home` `End` | Moves to the first or last item.                                          |
+| `Space`      | Checks or unchecks the focused item.                                      |
+| `Enter`      | Does nothing. It does not send the form, as it does on a native checkbox. |
 
+- `orientation="horizontal"` leaves only `←` and `→`, and `orientation="vertical"` only `↑` and `↓`.
+- With `dir="rtl"` on `CheckboxGroup`, or from a `DirectionProvider`, `←` and `→` swap.
 - The group has the `group` role and each item the `checkbox` role.
-- An item takes its name from the `label` that points at its `id`, as in the demos, or from an `aria-label`. Without
-  either it has no name.
-- With `dir="rtl"` on `CheckboxGroup`, or from a `DirectionProvider`, Left and Right swap.
+- Name the group with `aria-labelledby` and the `id` of its title on the screen, or with `aria-label` when it has none.
+  A `FieldSet` around it with a `FieldLegend`, as in the demos, does the same.
+- Name each item with a `Label`, around it or through `htmlFor`.
 
 ## Related
 
 <Related>
 
-- [Checkbox](/components/form/checkbox), for a single box with its own checked state.
+- [Checkbox](/components/form/checkbox), for a single box with its own checked state; several are a Tab stop each.
 - [Checkbox cards](/components/form/checkbox-cards), the same group drawn as cards with a title and a description.
 - [Toggle group](/components/form/toggle-group), for several options shown as pressed buttons.
 

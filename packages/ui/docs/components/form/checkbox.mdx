@@ -11,12 +11,12 @@ description: A checkbox with a checked, unchecked and indeterminate state.
 
 ## Features
 
-- Three states: `checked={true}`, `false` or `"indeterminate"`, which draws a dash instead of the check.
-- Controlled with `checked` and `onCheckedChange`, or uncontrolled with `defaultChecked`.
-- Inside a form, it submits its `name` and `value` like a native checkbox, and a form reset restores its default.
 - `aria-invalid` draws it in the destructive color.
 - The hit area reaches past the 16px box, so it is easier to tap.
 - In a horizontal `Field` beside a `FieldContent`, it lines up with the label's first line.
+- In a form it submits its `value` while it is checked, `on` without one. A form reset goes back to `defaultChecked`.
+- `register` from react-hook-form does not work on it. The [Checkbox example](/components/form/form#checkbox) on the
+  Form page shows what does.
 
 ## Examples
 
@@ -41,25 +41,28 @@ box, and `data-disabled` on the `Field` grays its label.
 
 ## API
 
-`Checkbox` passes its props to the Radix checkbox root.
+<Props pick="Checkbox: checked, defaultChecked, onCheckedChange, required" />
+
+`Checkbox` passes the rest of its props to the Radix checkbox root. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/checkbox" label="Checkbox in the API tab" />
 
 ## Accessibility
 
-| Key     | Action                                   |
-| ------- | ---------------------------------------- |
-| `Space` | Toggles the checkbox.                    |
-| `Enter` | Does nothing, as with a native checkbox. |
+| Key     | Action                                                                    |
+| ------- | ------------------------------------------------------------------------- |
+| `Space` | Toggles the checkbox.                                                     |
+| `Enter` | Does nothing. It does not send the form, as it does on a native checkbox. |
 
 - The box is a `button` with the `checkbox` role; `aria-checked` is `true`, `false` or `mixed`.
-- Give it a name with a `Label` whose `htmlFor` is the checkbox's `id`, or with `aria-label`.
+- Name it with a `Label`, around it or through `htmlFor`, or with `aria-label`.
 
 ## Related
 
 <Related>
 
-- [Checkbox group](/components/form/checkbox-group), for several checkboxes that share one value array.
+- [Checkbox group](/components/form/checkbox-group), for several checkboxes that share one array and one Tab stop.
 - [Checkbox cards](/components/form/checkbox-cards), for options that need a title and a description each.
 - [Switch](/components/form/switch), for a setting that takes effect at once.
 

@@ -166,7 +166,7 @@
         {
           "slug": "select",
           "title": "Select",
-          "description": "A listbox that picks one value from a popup.",
+          "description": "A dropdown that picks one value from a list.",
           "modules": ["components/select"]
         },
         {

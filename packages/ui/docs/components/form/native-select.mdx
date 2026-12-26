@@ -18,7 +18,7 @@ description: The platform select element, styled like the others.
 
 </Anatomy>
 
-Every prop except `className` goes to the `select`; `className` styles the wrapper.
+Every prop except `className` goes to the `select`; `className` styles the wrapper, so `w-full` there fills the width.
 
 ## Usage
 
@@ -26,11 +26,14 @@ Every prop except `className` goes to the `select`; `className` styles the wrapp
 
 ## Features
 
-- A real `select` element: the browser's own picker opens on phones, and the value submits with a form through `name`.
-- Two sizes, `default` and `sm`.
+- A real `select` element, so a phone opens its own picker.
+- It picks one value. `multiple` does not work: the box stays one line tall. Take a
+  [Checkbox group](/components/form/checkbox-group) for several.
 - `NativeSelectOptGroup` groups options under a heading the picker shows.
 - The chevron sits on the inline end, so it mirrors under `dir="rtl"`.
 - With `disabled` the whole control fades; with `aria-invalid` the border and ring turn the destructive color.
+- In a form it submits its value under `name`, and `register` from react-hook-form works on it as it is. A form reset
+  goes back to `defaultValue`.
 
 ## Examples
 
@@ -49,20 +52,23 @@ wrong and point it at the `FieldError` that says why.
 
 ## API
 
-`NativeSelect` takes every `select` prop except the native `size`, which it replaces with its own.
+<Props pick="NativeSelect: size" />
+
+`NativeSelect` passes the rest of its props to its `select`; its `size` takes the place of the native one. Every part's
+props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/native-select" label="Native select in the API tab" />
 
 ## Accessibility
 
-Keyboard, focus and announcements are the browser's own for a `select`. Name the control with a `label` through
-`htmlFor`, or with `aria-label` when there is no visible label.
+Keyboard, focus and announcements are the browser's own for a `select`. Name it with a `Label`, around it or through
+`htmlFor`, or with `aria-label`.
 
 ## Related
 
 <Related>
 
-- [Select](/components/form/select), a styled listbox popup with groups and scroll buttons.
+- [Select](/components/form/select), for options with icons, and a list that looks the same in every browser.
 - [Radio group](/components/form/radio-group), for a few options shown all at once.
 
 </Related>

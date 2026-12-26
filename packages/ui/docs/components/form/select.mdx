@@ -1,6 +1,6 @@
 ---
 title: Select
-description: A listbox that picks one value from a popup.
+description: A dropdown that picks one value from a list.
 ---
 
 <ComponentPreview name="select-demo" />
@@ -19,14 +19,15 @@ renders in a portal, so it escapes any parent's `overflow: hidden`.
   - `SelectTrigger` · `size`
     - `SelectValue` · `placeholder`
   - `SelectContent` · `position`
-    - `SelectScrollUpButton`
     - `SelectGroup`
       - `SelectLabel`
       - `SelectItem` · `value`
     - `SelectSeparator`
-    - `SelectScrollDownButton`
 
 </Anatomy>
+
+Put the `id`, `aria-invalid` and `aria-describedby` on `SelectTrigger`. In a `Form`, `FormControl` goes around
+`SelectTrigger` for the same reason.
 
 ## Usage
 
@@ -34,14 +35,21 @@ renders in a portal, so it escapes any parent's `overflow: hidden`.
 
 ## Features
 
-- `position="item-aligned"`, the default, opens with the selected item over the trigger; `position="popper"` anchors the
-  list to the trigger's edge instead.
 - Two trigger sizes, `default` and `sm`, and scroll buttons at each end of a list taller than the space it has.
 - `SelectGroup`, `SelectLabel` and `SelectSeparator` split the options into labeled groups.
-- Controlled or uncontrolled, for both the value and the open state. With `name` it submits with a form like a native
-  select.
+- The trigger shows what the picked option holds, its icon too.
+- `open`, `defaultOpen` and `onOpenChange` hold the open state, for an app that opens the list itself.
+- It has no field to type in. For a long list that people search, take [Command](/components/overlay/command).
+- In a form it submits its value under `name`, as a native select does. A form reset goes back to `defaultValue`.
 
 ## Examples
+
+### A filter with icons
+
+`size="sm"` fits a toolbar, and an icon goes inside its `SelectItem`. The first option has `value=""`: it clears the
+choice, and the trigger shows its placeholder again.
+
+<ComponentPreview frame="md" name="select-filter" />
 
 ### Align item with trigger
 
@@ -72,6 +80,8 @@ and the padding mirror.
 
 ## API
 
+<Props pick="Select: value, defaultValue, onValueChange, name, disabled; SelectValue: placeholder; SelectItem: value; SelectContent: position" />
+
 Each part passes the rest of its props to the Radix primitive under it. Every part's props are on its API page,
 generated from the package's declarations.
 
@@ -85,18 +95,19 @@ generated from the package's declarations.
 | `↓` `↑`         | On the trigger, opens the list. In the list, moves to the next or previous option, skipping disabled ones. |
 | `Home` `End`    | Moves to the first or last option.                                                                         |
 | `Esc`           | Closes the list without changing the value and returns focus to the trigger.                               |
-| Typing          | Moves to the next option whose text starts with what was typed.                                            |
+| Typing          | On the closed trigger, picks the next option that starts with what was typed. In the list, moves to it.    |
 
 - The trigger is a combobox and the list a listbox; each option announces whether it is selected or disabled.
 - Give each `SelectGroup` a `SelectLabel`, so the group is announced, not only spaced apart.
-- Without a visible label, name the trigger with `aria-label`, as the demos do.
+- Name the trigger with a `Label` through `htmlFor`, or with `aria-label`.
 
 ## Related
 
 <Related>
 
 - [Native select](/components/form/native-select), the browser's own select, for the native picker on phones.
-- [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions rather than a value.
 - [Radio group](/components/form/radio-group), for a few options shown all at once.
+- [Checkbox group](/components/form/checkbox-group), for several values at once.
+- [Dropdown menu](/components/overlay/dropdown-menu), for a list of actions rather than a value.
 
 </Related>

@@ -23,18 +23,20 @@ description: Checkboxes laid out as selectable cards.
 
 ## Features
 
-- The same group state as `CheckboxGroup`: one array of `value` strings, controlled with `value` and `onValueChange` or
-  uncontrolled with `defaultValue`, plus `disabled`, `required`, `name`, `orientation` and `loop`.
+- The same group as `CheckboxGroup`: one array of the checked cards' `value` strings, and one Tab stop with the arrow
+  keys between the cards.
 - A checked card takes a tinted border and background; a disabled one fades.
 - `CheckboxCards` adds no layout of its own, so its `className` decides the grid or stack.
 - `className` on an item styles the card; `checkboxClassName` styles the box inside it.
+- `aria-invalid` on the group draws every box in the destructive color, on an item that one alone.
+- In a form each checked card submits its `value` under the group's `name`. A form reset goes back to `defaultValue`.
 
 ## Examples
 
 ### Columns
 
-A grid class on `CheckboxCards` puts the cards side by side, and `orientation="horizontal"` matches the arrow keys to
-that layout.
+A grid class on `CheckboxCards` puts the cards side by side, and in one column on a narrow screen. All four arrow keys
+move between them in both.
 
 <ComponentPreview name="checkbox-cards-columns" />
 
@@ -46,23 +48,29 @@ that layout.
 
 ## API
 
-`CheckboxCards` takes the props of the checkbox group root; `CheckboxCardsItem` passes the rest of its props to the
-Radix checkbox inside the card.
+<Props pick="CheckboxCards: value, defaultValue, onValueChange, name, disabled, required, orientation; CheckboxCardsItem: value, disabled" />
+
+`CheckboxCards` passes the rest of its props to the `div` around the cards; `CheckboxCardsItem` to the Radix checkbox
+inside the card. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/checkbox-cards" label="Checkbox cards in the API tab" />
 
 ## Accessibility
 
-| Key          | Action                                                          |
-| ------------ | --------------------------------------------------------------- |
-| `Tab`        | Moves into the cards and out again; the cards are one tab stop. |
-| `↓` `→`      | Moves to the next card.                                         |
-| `↑` `←`      | Moves to the previous card.                                     |
-| `Home` `End` | Moves to the first or last card.                                |
-| `Space`      | Checks or unchecks the focused card.                            |
+| Key          | Action                                                                    |
+| ------------ | ------------------------------------------------------------------------- |
+| `Tab`        | Moves into the cards and out again; the cards are one Tab stop.           |
+| `↓` `→`      | Moves to the next card.                                                   |
+| `↑` `←`      | Moves to the previous card.                                               |
+| `Home` `End` | Moves to the first or last card.                                          |
+| `Space`      | Checks or unchecks the focused card.                                      |
+| `Enter`      | Does nothing. It does not send the form, as it does on a native checkbox. |
 
-- The cards sit in an element with the `group` role; name it with `aria-label`.
-- The card's text names its box, since the card is its label.
+- `orientation="horizontal"` leaves only `←` and `→`, and `orientation="vertical"` only `↑` and `↓`.
+- With `dir="rtl"` on `CheckboxCards`, or from a `DirectionProvider`, `←` and `→` swap.
+- The cards sit in an element with the `group` role, and each box has the `checkbox` role.
+- Name the group with `aria-labelledby` and the `id` of its title on the screen, or with `aria-label` when it has none.
+- The card's text names its box, since the card is its label. An `aria-label` on the item would replace that text.
 
 ## Related
 
