@@ -1,6 +1,38 @@
 import { render, screen } from "@testing-library/react";
 
-import { FieldError } from "#components/field";
+import { Checkbox } from "#components/checkbox";
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldTitle } from "#components/field";
+
+describe("field", () => {
+  test.each([
+    ["no name", {}, null],
+    ["an aria-label", { "aria-label": "Stay" }, "group"],
+    ["an aria-labelledby", { "aria-labelledby": "stay" }, "group"],
+    ["a role of its own", { role: "radiogroup" }, "radiogroup"],
+  ])("with %s has the role that goes with it", (_, props, role) => {
+    render(<Field data-testid="field" {...props} />);
+
+    expect(screen.getByTestId("field").getAttribute("role")).toBe(role);
+  });
+
+  // Chrome takes no text from a group in a label, which this environment does.
+  test("puts no group between a label and the control in its card", () => {
+    render(
+      <FieldLabel>
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldTitle>Email me</FieldTitle>
+            <FieldDescription>Once a week.</FieldDescription>
+          </FieldContent>
+          <Checkbox />
+        </Field>
+      </FieldLabel>,
+    );
+
+    expect(screen.getByRole("checkbox")).toHaveAccessibleName("Email me Once a week.");
+    expect(screen.queryByRole("group")).not.toBeInTheDocument();
+  });
+});
 
 describe("field-error", () => {
   test.each([

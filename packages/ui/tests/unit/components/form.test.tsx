@@ -241,6 +241,13 @@ describe("form", () => {
       </>,
     ],
     [
+      "a control with an id of its own",
+      <>
+        <FormLabel>Name</FormLabel>
+        {inFormControl(<Input id="name" />)}
+      </>,
+    ],
+    [
       "a group before its label",
       <>
         {inFormControl(<RadioGroup />)}
@@ -369,12 +376,50 @@ describe("form", () => {
       expect(screen.getByRole(role)).toBeInvalid();
     });
 
-    test("names a group by a label with an id of its own", () => {
-      render(
-        <OneFieldForm label={<FormLabel id="plan">Plan</FormLabel>}>{inFormControl(<RadioGroup />)}</OneFieldForm>,
-      );
+    test.each([
+      ["of its own", "plan"],
+      ["that is undefined", undefined],
+    ])("names a group by a label with an id %s", (_, id) => {
+      render(<OneFieldForm label={<FormLabel id={id}>Plan</FormLabel>}>{inFormControl(<RadioGroup />)}</OneFieldForm>);
 
       expect(screen.getByRole("radiogroup", { name: "Plan" })).toBeInTheDocument();
+    });
+
+    test.each([
+      ["on the control", () => inFormControl(<Input id="email" />)],
+      ["on FormControl", () => <FormControl id="email">{<Input />}</FormControl>],
+      ["on the control, but undefined", () => inFormControl(<Input id={undefined} />)],
+      ["on FormControl, but undefined", () => <FormControl id={undefined}>{<Input />}</FormControl>],
+    ])("a press on the label reaches a control with an id %s", async (_, draw) => {
+      const user = userEvent.setup();
+
+      render(<OneFieldForm label={<FormLabel>Email</FormLabel>}>{draw()}</OneFieldForm>);
+      await user.click(screen.getByText("Email"));
+
+      expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
+      expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-labelledby");
+    });
+
+    test("a press on the label reaches the control as its id changes, goes and comes back", async () => {
+      const user = userEvent.setup();
+      const label = <FormLabel>Email</FormLabel>;
+      const { rerender } = render(<OneFieldForm label={label}>{inFormControl(<Input id="work" />)}</OneFieldForm>);
+
+      for (const props of [{ id: "home" }, {}, { id: "work" }]) {
+        rerender(<OneFieldForm label={label}>{inFormControl(<Input {...props} />)}</OneFieldForm>);
+        screen.getByRole("textbox").blur();
+        await user.click(screen.getByText("Email"));
+
+        expect(screen.getByRole("textbox")).toHaveFocus();
+      }
+    });
+
+    test("names a group with an id of its own", () => {
+      render(
+        <OneFieldForm label={<FormLabel>Plan</FormLabel>}>{inFormControl(<RadioGroup id="plans" />)}</OneFieldForm>,
+      );
+
+      expect(screen.getByRole("radiogroup", { name: "Plan" })).toHaveAttribute("id", "plans");
     });
 
     test("points a group at the label only while there is one", () => {

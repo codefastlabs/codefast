@@ -67,8 +67,7 @@ the two stack where there is no room for that, as on a phone.
 ### Choice card
 
 A press anywhere on a `FieldLabel` around a horizontal `Field` flips the switch, and the card is tinted while the switch
-is on. The switch still needs `aria-labelledby` with the `id` of the `FieldTitle`: a `Field` is a group, and a label
-gives no name through a group.
+is on. The title and the help together are the name of the switch, with no `id` to pass.
 
 <ComponentPreview name="field-choice-card" />
 
@@ -89,7 +88,8 @@ its API page, generated from the package's declarations.
 
 ## Accessibility
 
-- `Field` has the `group` role, and `FieldSet` renders a `fieldset` whose `legend` names it.
+- `FieldSet` renders a `fieldset` whose `legend` names it. A `Field` that holds several controls is a group too, once
+  you name it with `aria-label` or `aria-labelledby`.
 - `FieldLabel` renders a `label`; point its `htmlFor` at the control's `id`.
 - Field does not wire the description or the error to the control. Pass their ids to the control's `aria-describedby`,
   and mark an invalid control with `aria-invalid`, as the demos do.
