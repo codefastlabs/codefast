@@ -48,13 +48,18 @@ describe("auditFileContent", () => {
 
   it("allows physical slides under data-[motion=...] variants", () => {
     expect(auditFileContent(`const c = "data-[motion=from-start]:slide-in-from-left-2";`)).toEqual([]);
-    expect(auditFileContent(`const c = "slide-in-from-left-2";`)).toEqual([
-      {
-        line: 1,
-        raw: "slide-in-from-left-2",
-        reason: "check: physical slide outside a side/motion context",
-      },
+  });
+
+  it.each([
+    ["data-open:slide-in-from-left-2", "slide-in-from-right-2"],
+    ["data-open:slide-in-from-right-2", "slide-in-from-left-2"],
+    ["data-closed:slide-out-to-left-2", "slide-out-to-right-2"],
+    ["data-closed:slide-out-to-right-2", "slide-out-to-left-2"],
+  ])("requires an rtl companion for %s", (slide, companion) => {
+    expect(auditFileContent(`const c = "${slide}";`)).toEqual([
+      { line: 1, raw: slide, reason: `add rtl:${companion} (or rtl:…:${companion}), or a side/motion variant` },
     ]);
+    expect(auditFileContent(`const c = "${slide} rtl:data-open:${companion}";`)).toEqual([]);
   });
 
   it("does not treat border-ring as border-r", () => {

@@ -89,13 +89,11 @@ export const PHYSICAL_SIDE_VARIANT: RegExp =
 export const DIRECTION_RESOLVED_VARIANT: RegExp = /data-\[motion[=^]/;
 
 /**
- * The physical slide-animation class prefixes the RTL audit inspects.
- *
- * @since 0.5.0-canary.6
+ * Slide animations that come from one side: each needs an rtl: companion from the other.
  */
-export const SLIDE_PREFIXES = [
-  "slide-in-from-left",
-  "slide-in-from-right",
-  "slide-out-to-left",
-  "slide-out-to-right",
-] as const;
+export const RTL_SLIDE_MAPPINGS: ReadonlyArray<readonly [string, string]> = [
+  ["slide-in-from-left", "slide-in-from-right"],
+  ["slide-in-from-right", "slide-in-from-left"],
+  ["slide-out-to-left", "slide-out-to-right"],
+  ["slide-out-to-right", "slide-out-to-left"],
+];
