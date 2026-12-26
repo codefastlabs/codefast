@@ -6,17 +6,12 @@
  * it refuses for that limit ends the run: the sites after it would be refused too, and a runner is not held to wait.
  * stale-sites.mjs finds the sites left on a later run. Any other failure costs only its own site.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 
-const {
-  GITHUB_EVENT_NAME: event,
-  GITHUB_STEP_SUMMARY: summary,
-  PUBLISHED: published,
-  REQUESTED: requested,
-  VERCEL_TOKEN: token,
-} = process.env;
+const { GITHUB_STEP_SUMMARY: summary, REQUESTED: requested, STALE: stale, VERCEL_TOKEN: token } = process.env;
 const { sites: known, team } = JSON.parse(readFileSync(new URL("../sites.json", import.meta.url), "utf8"));
+const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 
 const DAILY_LIMIT = "api-deployments-free-per-day";
 
@@ -24,34 +19,23 @@ if (!token) {
   throw new Error("VERCEL_TOKEN must be set");
 }
 
-/**
- * The sites named, or else the site of each stable package just published and then the hub, whose cards show every
- * package's version; a prerelease changes no site.
- */
+/** The sites a run by hand named, or else those stale-sites.mjs found behind. */
 function sitesToDeploy() {
-  if (requested) {
-    const sites = requested
-      .split(",")
-      .map((site) => site.trim())
-      .filter(Boolean);
-    const unknown = sites.filter((site) => !Object.hasOwn(known, site));
+  const sites = (requested || stale || "")
+    .split(",")
+    .map((site) => site.trim())
+    .filter(Boolean);
+  const unknown = sites.filter((site) => !Object.hasOwn(known, site));
 
-    if (unknown.length > 0) {
-      throw new Error(`Not in .github/sites.json: ${unknown.join(", ")}`);
-    }
-
-    return [...new Set(sites)];
+  if (sites.length === 0) {
+    throw new Error("No site reached this script");
   }
 
-  if (!published) {
-    throw new Error("Neither sites nor published-packages reached this script");
+  if (unknown.length > 0) {
+    throw new Error(`Not in .github/sites.json: ${unknown.join(", ")}`);
   }
 
-  const released = JSON.parse(published)
-    .filter(({ version }) => !version.includes("-"))
-    .map(({ name }) => name.replace(/^@codefast\//, ""));
-
-  return released.length > 0 ? [...released.filter((site) => Object.hasOwn(known, site)), "hub"] : [];
+  return [...new Set(sites)];
 }
 
 /** Runs a command, shows its output as it comes and returns it with the exit code. */
@@ -81,8 +65,15 @@ function run(command, args, options) {
 /** Builds, deploys and checks one site: `live`, `refused` for the daily limit, or what failed. */
 async function deploy(site) {
   const { project, url } = known[site];
-  // The build runs without the Vercel token: a variable set to undefined does not reach the child.
-  const env = { ...process.env, VERCEL_ORG_ID: team, VERCEL_PROJECT_ID: project, VERCEL_TOKEN: undefined };
+  const env = {
+    ...process.env,
+    VERCEL_ORG_ID: team,
+    VERCEL_PROJECT_ID: project,
+    // The build runs without the Vercel token: a variable set to undefined does not reach the child.
+    VERCEL_TOKEN: undefined,
+    // A package site's GitHub links point at the commit it was built from.
+    VITE_RELEASE_REF: commit,
+  };
 
   // `--force`: the shell reads every package's version and tag dates, which are not inputs of a cached build.
   const build = await run("pnpm", ["turbo", "run", "build", `--filter=@apps/${site}`, "--force"], { env });
@@ -134,8 +125,8 @@ for (const [index, site] of sites.entries()) {
 
     console.log(`::warning::Vercel's daily limit is reached; not deployed: ${left.join(", ")}`);
 
-    // A run by hand may name a site that is up to date, which no later run would find.
-    if (event === "workflow_dispatch") {
+    // A site named by hand may be up to date, and then no later run would find it.
+    if (requested) {
       process.exitCode = 1;
     }
 

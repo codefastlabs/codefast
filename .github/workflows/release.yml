@@ -45,7 +45,6 @@ jobs:
     timeout-minutes: 30
     outputs:
       published: ${{ steps.changesets.outputs.published }}
-      published-packages: ${{ steps.changesets.outputs.published-packages }}
     permissions:
       contents: write
       pull-requests: write
@@ -88,17 +87,19 @@ jobs:
           push-with-git-cli: true
           github-token: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
 
-  # The site of each stable package published redeploys from main once its tag exists, so it shows the release date.
+  # A site dates a release from its tag, which exists only now. The run this starts waits for the next deploy hour.
   deploy-sites:
-    name: Deploy Sites
+    name: Queue Site Deploys
     needs:
       - release
     if: github.ref == 'refs/heads/main' && needs.release.outputs.published == 'true'
-    uses: ./.github/workflows/deploy-sites.yml
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      contents: read
-      id-token: write
-    with:
-      published-packages: ${{ needs.release.outputs.published-packages }}
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      actions: write
+    steps:
+      - name: Start Deploy Affected Sites
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-affected.yml --ref main
