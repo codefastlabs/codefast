@@ -7,7 +7,7 @@ export default function InputStates() {
 
   return (
     <div className="flex flex-wrap gap-6">
-      <Field className="w-56">
+      <Field className="w-56" data-invalid>
         <FieldLabel htmlFor={`${id}-email`}>Email</FieldLabel>
         <Input aria-describedby={`${id}-error`} aria-invalid defaultValue="ada@" id={`${id}-email`} type="email" />
         <FieldError id={`${id}-error`}>Enter a full email address.</FieldError>

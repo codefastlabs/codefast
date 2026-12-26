@@ -12,8 +12,6 @@ description: A search input with a clear button.
 ## Features
 
 - A search icon before the text, and a clear button after it once there is text to clear.
-- Controlled with `value` and `onChange`, which receives the new text rather than an event, or uncontrolled with
-  `defaultValue`. The clear button sets the value to an empty string.
 - Built on `InputGroup`: `className` styles the group, and every other prop goes to the `input`, which has
   `type="search"`.
 - `disabled` turns off the input and the clear button; `readOnly` keeps the text and turns off the clear button.
@@ -22,14 +20,17 @@ description: A search input with a clear button.
 
 ### Filter a list
 
-With `value` and `onChange` the query filters a list as the user types, and a polite live region reads the count.
+With `value` and `onChange` the query filters a list as the user types, and a polite live region reads the count. When
+nothing matches, a sentence takes the place of the list.
 
 <ComponentPreview name="input-search-filter" />
 
 ## API
 
-`InputSearch` takes the props of `InputGroupInput` except `type`, with its own `value`, `defaultValue`, `onChange` and
-`clearLabel`.
+<Props pick="InputSearch: value, defaultValue, onChange, clearLabel" />
+
+`InputSearch` takes the props of `InputGroupInput` except `type`. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/input-search" label="Input search in the API tab" />
 
