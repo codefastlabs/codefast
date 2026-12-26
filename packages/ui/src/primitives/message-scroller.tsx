@@ -9,7 +9,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
 
 import { useMessageScrollerController } from "#hooks/use-message-scroller-controller";
 import { USER_SCROLL_KEYS } from "#lib/message-scroller/types";
@@ -144,6 +144,7 @@ function MessageScrollerViewport({
   ...props
 }: MessageScrollerViewportProps) {
   const {
+    openingPosition,
     preserveScrollOnPrependRef,
     releaseLanding,
     scheduleResize,
@@ -189,6 +190,7 @@ function MessageScrollerViewport({
       ref={composedRef}
       role={role ?? "region"}
       aria-label={ariaLabel ?? "Messages"}
+      data-opening={openingPosition}
       tabIndex={tabIndex ?? 0}
       onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
@@ -212,9 +214,11 @@ function MessageScrollerContent({
   ref,
   role,
   spacerClassName,
+  style,
   ...props
 }: MessageScrollerContentProps) {
-  const { handleContentChange, scheduleResize, setContentElement, setSpacerElement } = useMessageScrollerContext();
+  const { handleContentChange, openingPeek, openingPosition, scheduleResize, setContentElement, setSpacerElement } =
+    useMessageScrollerContext();
   const contentRef = useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(ref, contentRef, setContentElement);
 
@@ -257,7 +261,18 @@ function MessageScrollerContent({
   }, [scheduleResize]);
 
   return (
-    <div ref={composedRef} role={role ?? "log"} aria-relevant={ariaRelevant ?? "additions"} {...props}>
+    <div
+      ref={composedRef}
+      role={role ?? "log"}
+      aria-relevant={ariaRelevant ?? "additions"}
+      data-opening={openingPosition}
+      style={
+        openingPosition === "last-anchor"
+          ? ({ "--message-scroller-peek": `${openingPeek}px`, ...style } as CSSProperties)
+          : style
+      }
+      {...props}
+    >
       {children}
       <div
         ref={setSpacerElement}

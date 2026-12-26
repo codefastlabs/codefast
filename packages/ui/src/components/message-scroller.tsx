@@ -69,7 +69,7 @@ function MessageScrollerViewport({ className, ...props }: MessageScrollerViewpor
   return (
     <MessageScrollerViewportPrimitive
       className={cn(
-        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-[inherit] contain-content outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent",
+        "size-full min-h-0 min-w-0 scroll-fade-b snap-mandatory scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain rounded-[inherit] contain-content outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent data-opening:snap-y",
         className,
       )}
       data-slot="message-scroller-viewport"
@@ -93,7 +93,14 @@ type MessageScrollerContentProps = ComponentProps<typeof MessageScrollerContentP
 function MessageScrollerContent({ className, ...props }: MessageScrollerContentProps): JSX.Element {
   return (
     <MessageScrollerContentPrimitive
-      className={cn("flex h-max min-h-full flex-col gap-6", className)}
+      className={cn(
+        "relative flex h-max min-h-full flex-col gap-6",
+        // Opens a list from the server in place before any script runs: the view snaps to `::after`, for a moment only.
+        "data-opening:after:absolute data-opening:after:bottom-0 data-opening:after:w-px data-opening:after:animate-snap-once",
+        // Above the last turn, by as much as the content's own padding and the peek. Without one, it stays at the end.
+        "data-[opening=last-anchor]:after:bottom-[anchor(--message-scroller-turn_top,0px)] data-[opening=last-anchor]:after:scroll-mt-(--message-scroller-peek) data-[opening=last-anchor]:after:pt-[inherit] data-[opening=last-anchor]:*:data-[scroll-anchor=true]:[anchor-name:--message-scroller-turn]",
+        className,
+      )}
       data-slot="message-scroller-content"
       {...props}
     />

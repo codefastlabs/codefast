@@ -1050,6 +1050,27 @@ describe("useMessageScrollerController default scroll position", () => {
 
     expect(rendered.viewport().scrollTop).toBe(140);
   });
+
+  test.each([
+    { place: "its line when it does not end in view from there", replyHeight: 40, scrollTop: 96, viewportHeight: 100 },
+    { place: "the end when it does", replyHeight: 40, scrollTop: 80, viewportHeight: 150 },
+    { place: "the end when it just does", replyHeight: 6, scrollTop: 96, viewportHeight: 100 },
+  ])("opens at the last turn, with $place", async ({ replyHeight, scrollTop, viewportHeight }) => {
+    const rendered = await renderScroller({
+      defaultScrollPosition: "last-anchor",
+      messages: [
+        { id: "message-1", height: 80 },
+        { id: "message-2", height: 80 },
+        { id: "question", height: 30, isScrollAnchor: true },
+        { id: "reply", height: replyHeight },
+      ],
+      viewportHeight,
+    });
+
+    // A server's list opens in CSS, which knows the line but not where the turn ends, so the script goes by the line too.
+    expect(rendered.viewport().scrollTop).toBe(scrollTop);
+    expect(rendered.room()).toBe(0);
+  });
 });
 
 describe("useMessageScrollerController landing on rows that get their height late", () => {
@@ -1109,6 +1130,7 @@ describe("useMessageScrollerController landing on rows that get their height lat
     const rendered = await renderWithCommands({
       defaultScrollPosition: "last-anchor",
       messages: estimatedMessages.map((message, index) => ({ ...message, isScrollAnchor: index === lastIndex - 1 })),
+      viewportHeight: DRAWN_HEIGHT,
     });
 
     expect(rendered.viewport().scrollTop).toBe(maxScrollTop(rendered.viewport()));

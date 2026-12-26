@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { RefObject } from "react";
 
+import { useHasHydrated } from "#hooks/use-has-hydrated";
 import { useMessageScrollerCommands } from "#hooks/use-message-scroller-commands";
 import { useMessageScrollerRefs } from "#hooks/use-message-scroller-refs";
 import {
@@ -102,6 +103,9 @@ function useMessageScrollerController({
     visibleMessageIdsRef,
   } = refs;
 
+  const hasHydrated = useHasHydrated();
+  const openingPeek = scrollMargin + scrollPreviousItemPeek;
+  const openingPosition = hasHydrated || defaultScrollPosition === "start" ? undefined : defaultScrollPosition;
   const previousDefaultScrollPositionRef = useRef(defaultScrollPosition);
   const previousViewportHeightRef = useRef(0);
   const resizeFrameRef = useRef<number | null>(null);
@@ -338,11 +342,17 @@ function useMessageScrollerController({
       return "end";
     }
 
-    const contentBottom = getContentBottom({ content, spacer: spacerRef.current, viewport });
+    const spacer = spacerRef.current;
+    const readingLineOffset = getReadingLineOffset({
+      scrollMargin: scrollMarginRef.current,
+      scrollPreviousItemPeek: scrollPreviousItemPeekRef.current,
+      spacer,
+    });
+    const turnHeight = getContentBottom({ content, spacer, viewport }) - getElementTop(anchor, viewport);
 
-    // A short last turn already fits below the anchor, so opening at the end
-    // shows the whole turn without leaving a blank gap beneath it.
-    return contentBottom - getElementTop(anchor, viewport) <= viewport.clientHeight
+    // A turn that ends in view leaves the list at its end, without a gap beneath. The CSS that opens a list from the
+    // server can tell no more than that, so the turn is measured from its line here too.
+    return readingLineOffset + turnHeight <= viewport.clientHeight
       ? "end"
       : { element: anchor, keepPreviousPeek: true };
   }, []);
@@ -672,6 +682,8 @@ function useMessageScrollerController({
       focusViewport,
       handleContentChange,
       observeVisibility,
+      openingPeek,
+      openingPosition,
       preserveScrollOnPrependRef,
       releaseLanding,
       scheduleResize,
@@ -693,6 +705,8 @@ function useMessageScrollerController({
       focusViewport,
       handleContentChange,
       observeVisibility,
+      openingPeek,
+      openingPosition,
       releaseLanding,
       scheduleResize,
       scrollToEnd,

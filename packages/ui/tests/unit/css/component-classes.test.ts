@@ -4,6 +4,7 @@ import { createElement } from "react";
 
 import { Accordion, AccordionContent, AccordionItem } from "#components/accordion";
 import { Menubar, MenubarMenu, MenubarTrigger } from "#components/menubar";
+import { MessageScrollerContent, MessageScrollerProvider } from "#components/message-scroller";
 import { ScrollArea } from "#components/scroll-area";
 import {
   SidebarGroupAction,
@@ -109,6 +110,27 @@ describe("component classes, compiled", () => {
       expect(isFromLeft.at(0)).toBe(side === "left");
       expect(isFromLeft.at(-1)).toBe(side === "right");
     }
+  });
+
+  test("a list from the server opens at a mark at its end, or above its last turn", () => {
+    render(createElement(MessageScrollerProvider, null, createElement(MessageScrollerContent)));
+
+    const { className } = screen.getByRole("log");
+    const targets: Array<string> = [];
+
+    root.walkAtRules("keyframes", (keyframes) => {
+      if (keyframes.params === "snap-once") {
+        keyframes.walkDecls("scroll-snap-align", ({ value }) => void targets.push(value));
+      }
+    });
+
+    expect(declaredValues(root, className, "animation")).toEqual(["var(--animate-snap-once)"]);
+    expect(targets).toEqual(["start"]);
+    // A browser that cannot place one box by another drops the second and opens at the end.
+    expect(declaredValues(root, className, "bottom").toSorted()).toEqual([
+      "0px",
+      "anchor(--message-scroller-turn top,0px)",
+    ]);
   });
 
   test("a menubar trigger draws an outline while the keyboard is on it", () => {

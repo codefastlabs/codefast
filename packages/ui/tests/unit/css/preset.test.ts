@@ -48,7 +48,8 @@ describe("preset reduced-motion rule", () => {
       declarations[declaration.prop] = declaration.value;
     });
 
-    // Near-zero rather than `none`, so Radix Presence still sees `animationend` and unmounts closed content.
+    // Near-zero rather than `none`, so Radix Presence still sees `animationend` and unmounts closed content. And no
+    // word on a delay, by which `snap-once` keeps a list from the server in its place.
     expect(declarations).toStrictEqual({
       "animation-duration": "0.001ms",
       "animation-iteration-count": "1",
