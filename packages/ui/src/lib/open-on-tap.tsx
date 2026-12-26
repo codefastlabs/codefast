@@ -53,6 +53,11 @@ function useMenuPress(isOpen: boolean, act: PointerEventHandler<HTMLButtonElemen
   }, [isOpen]);
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>): void => {
+    // A press that asks for a context menu does nothing here, and often has no `click`.
+    if (event.button !== 0 || event.ctrlKey) {
+      return;
+    }
+
     if (isFinger(event) && !isOpen && !event.defaultPrevented) {
       donePressRef.current = null;
       return;
@@ -66,7 +71,7 @@ function useMenuPress(isOpen: boolean, act: PointerEventHandler<HTMLButtonElemen
   };
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
-    // A screen reader and voice control send the `click` alone, and so does Safari on some phones.
+    // A screen reader can send the `click` alone.
     if (donePressRef.current === null) {
       act?.(asMousePress(event));
       // A row around the button would take the tap for one of its own.

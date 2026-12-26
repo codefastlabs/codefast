@@ -110,7 +110,7 @@ describe.each(MENUS)("the button of a %s", (_name, Menu) => {
     expect(button).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("opens the menu with a `click` alone, as a screen reader and voice control send it", () => {
+  test("opens the menu with a `click` alone, as a screen reader can send it", () => {
     const button = drawButton();
 
     fireEvent.click(button);
@@ -136,6 +136,18 @@ describe.each(MENUS)("the button of a %s", (_name, Menu) => {
 
     press(button, "mouse");
     await userEvent.keyboard("{Escape}");
+
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(button);
+
+    expect(button).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test.each([{ button: 2 }, { ctrlKey: true }])("opens the menu with a `click` alone after a press with %o", (init) => {
+    const button = drawButton();
+
+    fireEvent.pointerDown(button, { ...init, pointerType: "mouse" });
 
     expect(button).toHaveAttribute("aria-expanded", "false");
 
