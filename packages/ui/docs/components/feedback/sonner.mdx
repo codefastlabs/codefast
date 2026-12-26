@@ -31,14 +31,15 @@ All three come from `@codefast/ui/sonner`; `toast` and `useSonner` are Sonner's 
 
 ## Features
 
-- `Toaster` passes every prop to Sonner's, and sets the defaults: popover colors and border, the theme radius, rounded
-  toasts and lucide icons for the success, info, warning, error and loading types. Your `style` and `icons` add to them,
-  so each color or icon can be replaced alone.
+- `Toaster` passes every prop to Sonner's, and sets the defaults: popover colors and border, the theme radius and focus
+  ring, and lucide icons for the success, info, warning, error and loading types. Your `className`, `style`, `icons` and
+  `toastOptions` add to them, so each class, color or icon can be replaced alone.
 - It follows the light or dark color scheme of the enclosing `AppearanceProvider` from `@codefast/theme`, and needs one
   above it.
 - `toast` shows a plain toast; `toast.success`, `toast.info`, `toast.warning`, `toast.error` and `toast.loading` add the
   type's icon, and `toast.promise` moves one toast from loading to success or error as a promise settles.
 - A toast takes a `description` and an `action` button.
+- A toast over an open dialog, sheet, drawer, popover or menu works as anywhere else, and leaves that open.
 
 ## Examples
 
@@ -48,6 +49,13 @@ One button each for success, info, warning and error, and one whose toast follow
 
 <ComponentPreview name="sonner-types" />
 
+### Over a dialog
+
+Open the dialog, remove a person, then press Undo in the toast: the person is back and the dialog is still open. By
+keyboard, `Alt` + `T` goes to the toasts and `Tab` on to the button.
+
+<ComponentPreview name="sonner-over-dialog" />
+
 ## API
 
 `Toaster` takes every prop of Sonner's `Toaster`, such as `position`, `richColors` and `closeButton`.
@@ -56,10 +64,11 @@ One button each for success, info, warning and error, and one whose toast follow
 
 ## Accessibility
 
-| Key         | Action                                           |
-| ----------- | ------------------------------------------------ |
-| `Alt` + `T` | Moves focus to the toasts and expands the stack. |
-| `Esc`       | With focus on the toasts, collapses the stack.   |
+| Key         | Action                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| `Alt` + `T` | Moves focus to the toasts and expands the stack, from an open dialog too.                      |
+| `Tab`       | With focus on the toasts, moves through them and their buttons, then back to where focus was.  |
+| `Esc`       | With focus on the toasts, collapses the stack and gives focus back. A dialog under them stays. |
 
 - The region is a polite live region named Notifications with its shortcut, so a screen reader reads a new toast when it
   finishes speaking.

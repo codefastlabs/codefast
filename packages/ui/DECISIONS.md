@@ -234,6 +234,25 @@ a trigger part gets the focus back after a click. A field that opens a dialog as
 with a native `dialog`. The popover passes a handler to Radix, so in React Server Components it needs a client component
 around it.
 
+## A toast works over whatever is open
+
+**Status:** Accepted
+
+**Context.** An open dialog turns off presses on everything outside it, closes on one, and takes the focus back from
+everywhere else. The toasts are outside every dialog, so a toast that a step in a dialog shows could not be used: a
+press on its button did not run the action and closed the dialog, and no key reached it.
+
+**Decision.** `Toaster` makes its region a branch of whatever Radix layer is open, so a press on a toast is not outside,
+and keeps presses on for the toasts. When the focus is on its way to them, it mounts an empty focus scope, which pauses
+the trap of the dialog until the focus has left them again. The scope is mounted within the focus event itself, before
+the trap reads it, and only while something is open. Escape in the toasts is for them alone: the stack collapses, the
+focus goes back, and the dialog stays open.
+
+**Consequences.** `Dialog`, `Sheet`, `AlertDialog`, `Drawer`, the popovers and the menus need no code for toasts, and an
+app's own Radix dialog gets the same. The focus also goes back when its toast goes and others stay, and a press on a
+field takes it there, with nothing open too. A toast that takes the focus as React draws it, such as one with an
+`autoFocus` field, gets it only while no dialog is open. The trap starts again a moment after the focus is back.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
