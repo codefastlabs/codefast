@@ -28,6 +28,26 @@ describe("input-number", () => {
     expect(screen.getByRole("button", { name: "Giảm" })).toBeInTheDocument();
   });
 
+  test("gives its description and its error to the field, which may bring its own", () => {
+    const { rerender } = render(
+      <InputNumber aria-describedby="help" aria-invalid>
+        <InputNumberField aria-label="Weight" />
+      </InputNumber>,
+    );
+
+    expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-describedby", "help");
+    expect(screen.getByRole("spinbutton")).toBeInvalid();
+
+    rerender(
+      <InputNumber aria-describedby="help" aria-invalid>
+        <InputNumberField aria-describedby="hint" aria-invalid={false} aria-label="Weight" />
+      </InputNumber>,
+    );
+
+    expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-describedby", "hint");
+    expect(screen.getByRole("spinbutton")).not.toBeInvalid();
+  });
+
   test.each([
     ["the prefix", { prefix: "$" }, "$"],
     ["the suffix", { suffix: "kg" }, "kg"],

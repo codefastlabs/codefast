@@ -2,6 +2,7 @@ import { composeEventHandlers } from "radix-ui/internal";
 import { Context } from "radix-ui/internal";
 import { useControllableState } from "radix-ui/internal";
 import type {
+  AriaAttributes,
   ComponentProps,
   InputEventHandler,
   JSX,
@@ -139,6 +140,11 @@ interface InputNumberContextValue {
   defaultValue?: number | undefined;
 
   /**
+   * Ids of the elements that describe the input
+   */
+  describedBy?: string | undefined;
+
+  /**
    * Whether the input is disabled
    */
   disabled?: boolean | undefined;
@@ -152,6 +158,11 @@ interface InputNumberContextValue {
    * Accessible label for the increment button
    */
   incrementLabel?: string | undefined;
+
+  /**
+   * Whether the input is in error
+   */
+  invalid?: AriaAttributes["aria-invalid"];
 
   /**
    * Maximum allowed value
@@ -190,6 +201,16 @@ const [InputNumberContextProvider, useInputNumberContext] =
  * @since 0.3.16-canary.0
  */
 interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
+  /**
+   * The ids of the texts that describe the field, such as a hint and an error.
+   */
+  "aria-describedby"?: AriaAttributes["aria-describedby"];
+
+  /**
+   * Whether the number is wrong: the field reports it, and the whole control turns the destructive color.
+   */
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+
   /**
    * The accessible name of the button that lowers the value.
    *
@@ -261,6 +282,8 @@ interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
 function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Element {
   const {
     __scopeInputNumber,
+    "aria-describedby": describedBy,
+    "aria-invalid": invalid,
     decrementLabel,
     defaultValue,
     formatOptions = { minimumFractionDigits: 0, style: "decimal" },
@@ -436,12 +459,14 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     <InputNumberContextProvider
       decrementLabel={decrementLabel}
       defaultValue={defaultValue}
+      describedBy={describedBy}
       disabled={props.disabled}
       formatOptions={stableFormatOptions}
       formatValue={formatValue}
       id={id}
       incrementLabel={incrementLabel}
       inputRef={inputRef}
+      invalid={invalid}
       max={max}
       min={min}
       numberReader={numberReader}
@@ -494,10 +519,12 @@ function InputNumberField({
   const inputScope = useInputScope(__scopeInputNumber);
   const {
     defaultValue,
+    describedBy,
     disabled,
     formatValue,
     id,
     inputRef,
+    invalid,
     max,
     min,
     numberReader,
@@ -735,6 +762,8 @@ function InputNumberField({
   return (
     <InputPrimitive.Field
       ref={inputRef}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
       aria-valuemax={max}
       aria-valuemin={min}
       aria-valuenow={hasValue ? value : undefined}

@@ -4,11 +4,15 @@ import type { AriaAttributes, ReactElement } from "react";
 import { Checkbox } from "#components/checkbox";
 import { CheckboxCards, CheckboxCardsItem } from "#components/checkbox-cards";
 import { CheckboxGroup, CheckboxGroupItem } from "#components/checkbox-group";
+import { InputNumber, InputNumberField, InputNumberStepper } from "#components/input-number";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "#components/input-otp";
 import { Label } from "#components/label";
+import { Radio } from "#components/radio";
 import { RadioCards, RadioCardsItem } from "#components/radio-cards";
 import { RadioGroup, RadioGroupItem } from "#components/radio-group";
 import { Slider } from "#components/slider";
+import { Toggle } from "#components/toggle";
+import { ToggleGroup, ToggleGroupItem } from "#components/toggle-group";
 import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 type Invalid = Pick<AriaAttributes, "aria-invalid">;
@@ -38,6 +42,15 @@ const CONTROLS: Readonly<Record<string, Control>> = {
       </CheckboxGroup>
     ),
     seen: '[data-slot="checkbox-group-item"], [data-slot="label"]',
+  },
+  InputNumber: {
+    draw: (root, items) => (
+      <InputNumber {...root}>
+        <InputNumberField {...items} />
+        <InputNumberStepper />
+      </InputNumber>
+    ),
+    seen: '[data-slot="input-number"], [data-slot="input-number-stepper"]',
   },
   InputOTP: {
     draw: (root, items) => (
@@ -69,10 +82,20 @@ const CONTROLS: Readonly<Record<string, Control>> = {
     ),
     seen: '[data-slot="radio-group-item"], [data-slot="label"]',
   },
+  ToggleGroup: {
+    draw: (root, items) => (
+      <ToggleGroup defaultValue="b" type="single" variant="outline" {...root}>
+        <ToggleGroupItem value="a" {...items} />
+        <ToggleGroupItem value="b" {...items} />
+      </ToggleGroup>
+    ),
+    seen: '[data-slot="toggle-group-item"]',
+  },
 };
 
 interface Look {
   readonly border: string;
+  readonly fill: string;
   /** The ring, without the shadows an element has at all times. */
   readonly ring: string | undefined;
   readonly text: string;
@@ -82,9 +105,10 @@ interface Look {
 function looksOf(ui: ReactElement, seen: string): ReadonlyArray<Look> {
   const { container, unmount } = render(ui);
   const looks = [...container.querySelectorAll(seen)].map((element) => {
-    const { borderTopColor, boxShadow, color } = getComputedStyle(element);
+    const { backgroundColor, borderTopColor, boxShadow, color } = getComputedStyle(element);
+    const ring = /[a-z]+\([^)]+\) 0px 0px 0px 3px/.exec(boxShadow)?.[0];
 
-    return { border: borderTopColor, ring: /[a-z]+\([^)]+\) 0px 0px 0px 3px/.exec(boxShadow)?.[0], text: color };
+    return { border: borderTopColor, fill: backgroundColor, ring, text: color };
   });
 
   unmount();
@@ -122,6 +146,50 @@ describe("an error", () => {
 
       expect(onItems).not.toStrictEqual(looksOf(draw({}), seen));
       expect(looksOf(draw({ "aria-invalid": true }), seen)).toStrictEqual(onItems);
+    });
+
+    test("on a Toggle shows the border and the ring of an invalid Checkbox", () => {
+      const [checkbox] = looksOf(<Checkbox aria-invalid />, '[data-slot="checkbox"]');
+      const { border, ring } = checkbox ?? {};
+
+      expect(ring).toBeDefined();
+      expect(looksOf(<Toggle aria-invalid variant="outline" />, '[data-slot="toggle"]')).toMatchObject([
+        { border, ring },
+      ]);
+    });
+
+    test("on a joined ToggleGroup rings the bar once, not each item over the next", () => {
+      const [checkbox] = looksOf(<Checkbox aria-invalid />, '[data-slot="checkbox"]');
+      const { border, ring } = checkbox ?? {};
+      const [bar, ...items] = looksOf(
+        <ToggleGroup aria-invalid spacing={0} type="multiple" variant="outline">
+          <ToggleGroupItem value="a" />
+          <ToggleGroupItem value="b" />
+        </ToggleGroup>,
+        '[data-slot="toggle-group"], [data-slot="toggle-group-item"]',
+      );
+
+      expect(ring).toBeDefined();
+      expect(bar?.ring).toBe(ring);
+      expect(items).toMatchObject([
+        { border, ring: undefined },
+        { border, ring: undefined },
+      ]);
+    });
+
+    test("on a checked Radio shows as it does on a checked RadioGroupItem", () => {
+      const [item] = looksOf(
+        <RadioGroup defaultValue="a">
+          <RadioGroupItem aria-invalid value="a" />
+        </RadioGroup>,
+        '[data-slot="radio-group-item"]',
+      );
+      const { border, fill, ring } = item ?? {};
+
+      expect(ring).toBeDefined();
+      expect(looksOf(<Radio aria-invalid defaultChecked />, '[data-slot="radio"]')).toMatchObject([
+        { border, fill, ring },
+      ]);
     });
 
     test.each([
