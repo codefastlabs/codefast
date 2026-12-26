@@ -388,7 +388,8 @@ Pull requests get no Vercel preview; a preview is a CLI deploy with the `VITE_SI
 ## Package sites build from main
 
 **Status:** Accepted; which sites a run deploys is set by
-[A site is measured from its live commit](#a-site-is-measured-from-its-live-commit)
+[A site is measured from its live commit](#a-site-is-measured-from-its-live-commit), and when it deploys them by
+[Sites deploy at set hours](#sites-deploy-at-set-hours)
 
 **Context.** A package site built its package's folder from the newest stable tag so that its pages matched the version
 badge. The newest stable tags of `@codefast/ui` and `@codefast/di` predate `packages/<pkg>/docs/`, so neither site could
@@ -826,7 +827,8 @@ open; it subscribes to it.
 ## A site is measured from its live commit
 
 **Status:** Accepted; what follows a refused deploy is set by
-[A refused deploy is left for a later run](#a-refused-deploy-is-left-for-a-later-run)
+[A refused deploy is left for a later run](#a-refused-deploy-is-left-for-a-later-run), and when a site deploys by
+[Sites deploy at set hours](#sites-deploy-at-set-hours)
 
 **Context.** `.github/workflows/deploy-affected.yml` measured every site from one commit, that of its last run in which
 all of them deployed. The Vercel plan limits how many deployments the account creates in a day, across its projects.
@@ -969,7 +971,8 @@ what a table cannot say, and repeats no row.
 
 ## A refused deploy is left for a later run
 
-**Status:** Accepted
+**Status:** Accepted; its case against a runner that sleeps is superseded by
+[Sites deploy at set hours](#sites-deploy-at-set-hours)
 
 **Context.** [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit) had a deploy that
 Vercel refuses for the daily limit wait for room before the next site is tried. The wait held a GitHub runner that did
@@ -1162,3 +1165,34 @@ does not, so that would settle only one of the two.
 **Consequences.** Until the page is hidden, a choice stands in the cookie that the script wrote, well within what Safari
 allows. A choice made on a second Codefast page while a request of the first still runs can be undone, but only once: no
 page asks while it is shown, so nothing chases it.
+
+## Sites deploy at set hours
+
+**Status:** Accepted; supersedes when a site deploys in [Package sites build from main](#package-sites-build-from-main)
+and in [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit), and the case against a
+runner that sleeps in [A refused deploy is left for a later run](#a-refused-deploy-is-left-for-a-later-run)
+
+**Context.** Vercel limits how many deployments the account creates in a day, for all its projects together. Every merge
+deployed the sites it reached at once, so a few changes to the shell used up the day. The merges after them waited for
+room that opened by chance, and nobody could tell when a change would be live.
+
+**Decision.** A merged change goes live at the next of the hours that `.github/scripts/next-deploy-hour.mjs` lists, from
+morning to night in Vietnam. A site deploys at most once at each hour, and the hours are few enough that every site at
+every hour stays under the limit, with room for runs by hand and for the account's other projects.
+
+- **Only a site that is behind makes a run wait.** `.github/workflows/deploy-affected.yml` first compares the live sites
+  with `main`, and ends there when none is behind. On a day without merges no runner waits and nothing deploys.
+- **The run that waits covers every merge until its hour.** Then `.github/workflows/deploy-sites.yml` checks out the
+  newest `main` and compares again. Runs go one at a time and none is cut short. GitHub keeps the newest of the runs
+  behind it, which compares again when its turn comes.
+- **The wait holds a runner.** GitHub starts scheduled runs late or never, and a start from outside needs a token that
+  can act on the repository. At most one runner sleeps, and a public repository does not pay for it. GitHub ends a job
+  before the night is over, so two jobs share it.
+- **A release starts a run** once its tags exist, and that run waits like any other.
+- **A run by hand of `deploy-sites.yml` does not wait.** It deploys each site that is behind, or redeploys the sites it
+  is given.
+
+**Consequences.** A merge after the last hour is live the next morning. A new site or a new hour takes from the room
+left under the limit, so adding one can mean giving up another. A run that waits keeps the workflow files of the commit
+that started it but takes the scripts from the newest `main`, so a change that needs both can fail that run; the next
+one has both.
