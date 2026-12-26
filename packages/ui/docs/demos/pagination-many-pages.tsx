@@ -14,9 +14,9 @@ export default function PaginationManyPages() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p aria-live="polite" className="text-sm text-muted-foreground">
+      <output className="text-sm text-muted-foreground">
         Page {page} of {entries.at(-1)}
-      </p>
+      </output>
       <Pagination>
         <PaginationContent>
           {entries.map((entry, index) =>

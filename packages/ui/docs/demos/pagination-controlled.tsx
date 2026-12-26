@@ -22,9 +22,9 @@ export default function PaginationControlled() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p aria-live="polite" className="text-sm text-muted-foreground">
+      <output className="text-sm text-muted-foreground">
         Page {page} of {PAGE_COUNT}
-      </p>
+      </output>
       <Pagination>
         <PaginationContent>
           <PaginationItem>

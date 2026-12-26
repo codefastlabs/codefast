@@ -11,7 +11,7 @@ Each part is its own export and its own `data-slot`.
 
 <Anatomy
   renders="The arrow and the label of the previous and next links, and the dots of the ellipsis."
-  write="Pagination, PaginationContent, and a PaginationItem around each link; PaginationEllipsis for the pages you leave out."
+  write="Pagination, PaginationContent, and a PaginationItem around each link; PaginationEllipsis for the pages you leave out, which usePagination finds."
 >
 
 - `Pagination`
@@ -34,8 +34,12 @@ Each part is its own export and its own `data-slot`.
   outline style.
 - `PaginationPrevious` and `PaginationNext` show a chevron and a label, and the label hides on narrow screens. `text`
   replaces the label, for another language.
-- `size` on a link takes the `Button` sizes, for wider page numbers.
+- `size` on a link takes the `Button` sizes. The square has room for three digits; from page 1000 up, use
+  `size="default"`.
 - Under `dir="rtl"` the chevrons turn around and the order of the links mirrors.
+- With TanStack Router, make the links with `createLink(PaginationLink)`, since the part has no `asChild`. The router
+  marks the current page for a screen reader by itself; `activeProps={{ isActive: true }}` on the link gives it its
+  outline.
 
 ## Examples
 
@@ -53,6 +57,14 @@ the last, the current page and the pages beside it. Where it leaves pages out, i
 
 <ComponentPreview name="pagination-many-pages" />
 
+### Rows per page
+
+The bar under a table: the number of rows at one end, Previous and Next at the other. `Pagination` takes the whole width
+and puts its links in the middle. `className="mx-0 w-auto"` makes it only as wide as its links, so it can share a line.
+When someone picks another number of rows, the first row they see stays in view.
+
+<ComponentPreview name="pagination-rows-per-page" />
+
 ### Right to left
 
 `text` and `aria-label` translate Previous and Next, and the chevrons point the way the pages run.
@@ -61,8 +73,10 @@ the last, the current page and the pages beside it. Where it leaves pages out, i
 
 ## API
 
-Each part takes the props of the element it renders; the links also take `isActive` and `size`, and Previous and Next
-`text`.
+<Props pick="PaginationLink: isActive, size; PaginationPrevious: text; PaginationNext: text" />
+
+Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
+the package's declarations.
 
 <PageLink href="/api/pagination" label="Pagination in the API tab" />
 
@@ -82,3 +96,7 @@ Each part takes the props of the element it renders; the links also take `isActi
 - [Breadcrumb](/components/navigation/breadcrumb), for the path to the current page.
 
 </Related>
+
+<PageLink href="/guides/how-to/build-a-data-table" label="Guide: Build a data table" />
+
+<PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />
