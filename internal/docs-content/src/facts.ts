@@ -5,7 +5,7 @@ import type { VFile } from "vfile";
 
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in
- * its frontmatter or in a tag's string prop, so the page states a count without keeping it by hand.
+ * its frontmatter, its text or a tag's string prop, so the page states a count without keeping it by hand.
  *
  * @remarks
  * `{{Name}}`, capitalized, is the fact `name` with its first letter capitalized, for a count that opens a sentence.
@@ -15,6 +15,9 @@ import type { VFile } from "vfile";
 export type DocsFacts = Readonly<Record<string, string>>;
 
 const FACT = /\{\{\s*([A-Za-z][\w]*)\s*\}\}/g;
+
+/** A fact in a page's text, where MDX has already taken one pair of its braces for an expression. */
+const TEXT_FACT = /^\{\s*[A-Za-z]\w*\s*\}$/;
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as const;
 
@@ -68,8 +71,8 @@ function childTagCount(
 }
 
 /**
- * Fills the `{{name}}` facts of a page's frontmatter and of its tags' string props in place, failing the file at the
- * first fact neither the site nor the page holds.
+ * Fills the `{{name}}` facts of a page's frontmatter, of its text and of its tags' string props in place, failing the
+ * file at the first fact neither the site nor the page holds.
  *
  * @remarks
  * Besides the site's facts a page holds its own counts: `paths`, how many `Path`s it lays out, and, in a `Path`'s
@@ -100,9 +103,22 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
     return filled;
   };
 
-  visit(tree, (node) => {
+  visit(tree, (node, index, parent) => {
     if (node.type === "yaml") {
       node.value = fill(node.value, node, pageFacts);
+    }
+
+    if (
+      node.type === "mdxTextExpression" &&
+      TEXT_FACT.test(node.value) &&
+      parent !== undefined &&
+      index !== undefined
+    ) {
+      parent.children[index] = {
+        position: node.position,
+        type: "text",
+        value: fill(`{${node.value}}`, node, pageFacts),
+      };
     }
 
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
