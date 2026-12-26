@@ -162,8 +162,8 @@ const operation = fc.record({
 });
 
 describe("binding lookups against a history-free model", () => {
-  it("agree after every step of any operation sequence", () => {
-    expect(() => {
+  it("agree after every step of any operation sequence", async () => {
+    await expect(
       fc.assert(
         fc.property(fc.array(operation, { maxLength: 40 }), (steps) => {
           const fleet = createFleet();
@@ -235,7 +235,7 @@ describe("binding lookups against a history-free model", () => {
           }
         }),
         { numRuns: 300 },
-      );
-    }).not.toThrow();
+      ),
+    ).resolves.toBeUndefined();
   });
 });

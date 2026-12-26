@@ -95,8 +95,8 @@ function applyBind(
 }
 
 describe("explain() against resolve", () => {
-  it("selects the binding resolve answers with, and ends where resolve throws", () => {
-    fc.assert(
+  it("selects the binding resolve answers with, and ends where resolve throws", async () => {
+    await fc.assert(
       fc.property(fc.array(bindStep, { maxLength: 8 }), (steps) => {
         const root = Container.create();
         const containers = { root, child: root.createChild() };

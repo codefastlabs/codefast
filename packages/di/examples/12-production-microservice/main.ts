@@ -71,14 +71,10 @@ class PostgresDatabasePool implements DatabasePool {
   #connectedAt = 0;
   #queryCount = 0;
 
-  constructor(
-    private readonly connectionString: string,
-    private readonly maxConnections: number,
-    private readonly clock: Clock,
-  ) {}
+  constructor(private readonly clock: Clock) {}
 
   static async connect(connectionString: string, maxConnections: number, clock: Clock): Promise<PostgresDatabasePool> {
-    const pool = new PostgresDatabasePool(connectionString, maxConnections, clock);
+    const pool = new PostgresDatabasePool(clock);
     await clock.sleep(30); // simulate connection handshake
     pool.#connected = true;
     pool.#connectedAt = clock.now();

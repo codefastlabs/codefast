@@ -100,7 +100,7 @@ class AppConfig implements Config {
 class PostgresDatabase implements Database {
   constructor(
     private readonly logger: Logger,
-    private readonly config: Config,
+    config: Config,
   ) {
     logger.log(`Database connected to ${config.databaseUrl}`);
   }

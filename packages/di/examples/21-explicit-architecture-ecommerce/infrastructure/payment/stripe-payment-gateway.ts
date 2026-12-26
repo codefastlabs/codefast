@@ -11,7 +11,11 @@ export class StripePaymentGateway implements PaymentGateway {
 
   #seq = 0;
 
-  constructor(private readonly apiKey: string) {}
+  constructor(apiKey: string) {
+    if (apiKey === "") {
+      throw new Error("Stripe needs an API key");
+    }
+  }
 
   supports(currency: string): boolean {
     return ["USD", "EUR", "GBP"].includes(currency);
