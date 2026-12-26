@@ -53,6 +53,8 @@
   /* ── Keyframes ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
   --animate-shimmer: shimmer 2.2s linear infinite;
+  /* A target for its scroller to snap to, for one second. A delay holds it, which "less motion" leaves alone. */
+  --animate-snap-once: snap-once 1ms 1s backwards;
 
   @keyframes shimmer {
     from {
@@ -60,6 +62,13 @@
     }
     to {
       background-position: -200% center;
+    }
+  }
+
+  @keyframes snap-once {
+    from,
+    to {
+      scroll-snap-align: start;
     }
   }
 }

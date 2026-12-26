@@ -32,7 +32,8 @@ Each part is its own export and its own `data-slot`, except the provider, which 
 ## Features
 
 - The list opens at its newest message by default. `defaultScrollPosition` sets `start`, `end` or `last-anchor` for the
-  first render that has messages.
+  first render that has messages. A list that comes from the server is there from the first paint, before any script
+  runs.
 - With `autoScroll`, the view follows new messages, and text streaming into the last one, while the reader is at the
   end. Scrolling away stops it, and returning to the end starts it again.
 - Loading older messages at the top keeps the message the reader was on in place.

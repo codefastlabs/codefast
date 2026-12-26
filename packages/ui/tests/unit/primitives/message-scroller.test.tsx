@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactElement, RefCallback } from "react";
 import { createRef } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 
 import {
   MessageScroller,
@@ -224,6 +226,76 @@ describe("message scroller primitive", () => {
       cleanup();
 
       expect(isFollowingAfter(gesture, { [name]: (event: Event) => event.preventDefault() })).toBe(true);
+    });
+  });
+
+  describe("a list that comes from the server", () => {
+    interface ServerListProps extends ComponentProps<typeof MessageScrollerProvider> {
+      readonly listRef?: RefCallback<HTMLElement>;
+    }
+
+    function ServerList({ listRef, ...props }: ServerListProps): ReactElement {
+      return (
+        <MessageScrollerProvider {...props}>
+          <MessageScrollerViewport ref={listRef}>
+            <MessageScrollerContent style={{ padding: 12 }}>
+              <MessageScrollerItem isScrollAnchor messageId="one">
+                Hello
+              </MessageScrollerItem>
+            </MessageScrollerContent>
+          </MessageScrollerViewport>
+        </MessageScrollerProvider>
+      );
+    }
+
+    const getOpenings = () => [screen.getByRole("region"), screen.getByRole("log")].map((part) => part.dataset.opening);
+
+    test.each([
+      { defaultScrollPosition: undefined, opening: "end" },
+      { defaultScrollPosition: "last-anchor", opening: "last-anchor" },
+      { defaultScrollPosition: "start", opening: undefined },
+    ] as const)(
+      "says that it opens at its $opening until the script has it, for $defaultScrollPosition",
+      async ({ defaultScrollPosition, opening }) => {
+        const container = document.body.appendChild(document.createElement("div"));
+        const onRecoverableError = vi.fn();
+
+        onTestFinished(() => container.remove());
+
+        const list = <ServerList {...(defaultScrollPosition && { defaultScrollPosition })} />;
+
+        container.innerHTML = renderToString(list);
+
+        expect(getOpenings()).toEqual([opening, opening]);
+
+        const root = await act(() => hydrateRoot(container, list, { onRecoverableError }));
+
+        expect(getOpenings()).toEqual([undefined, undefined]);
+        expect(onRecoverableError).not.toHaveBeenCalled();
+
+        act(() => root.unmount());
+      },
+    );
+
+    test("tells the styles how far below the top of the view its last turn goes, beside the caller's own style", () => {
+      const container = document.createElement("div");
+
+      container.innerHTML = renderToString(
+        <ServerList defaultScrollPosition="last-anchor" scrollMargin={8} scrollPreviousItemPeek={40} />,
+      );
+
+      const { style } = container.querySelector<HTMLElement>("[role=log]") ?? container;
+
+      expect(style.getPropertyValue("--message-scroller-peek")).toBe("48px");
+      expect(style.padding).toBe("12px");
+    });
+
+    test("has no such mark in a list the app draws in the browser, not even at first", () => {
+      const openings: Array<string | undefined> = [];
+
+      render(<ServerList listRef={(list) => void openings.push(list?.dataset.opening)} />);
+
+      expect(openings).toEqual([undefined]);
     });
   });
 

@@ -470,6 +470,25 @@ that they have to count. A step button of `InputNumber` always stops when it is 
 that calls the caller's handler by hand and goes on without a look at `defaultPrevented`. A `ref` that returns a cleanup
 function gets it called, and is not called with `null`.
 
+## CSS opens a list from the server in its place
+
+**Status:** Accepted
+
+**Context.** The browser painted a message scroller from the server at its top, and the list went to its newest message
+once the script had it. Hiding the list until then leaves an empty box, which stays empty without JavaScript. A script
+in the page itself needs a nonce where an app has a strict Content Security Policy. `scroll-initial-target`, which is
+made for this, is in Chrome only.
+
+**Decision.** Until the script has the list, its parts carry `data-opening` and the view snaps. All there is to snap to
+is a mark in the content: at its end, or, for `last-anchor`, above the last turn, where anchor positioning puts it. It
+is a mark for one second only, since a view with a single place to snap to holds the reader there. The script goes by
+what CSS can tell: the last turn stands at the reading line, unless the list ends before that.
+
+**Consequences.** Nothing moves when the script comes. A reader who has scrolled by then is taken back to where the list
+opens, and rows that come in more than a second after the first paint are followed only then. A browser without anchor
+positioning opens `last-anchor` at the end, and the script goes on to the turn. The primitives carry `data-opening` and
+`--message-scroller-peek`, and leave the rest to the styles of the app.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

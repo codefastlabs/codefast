@@ -373,6 +373,10 @@ type MessageScrollerContextValue = {
   focusViewport: () => void;
   handleContentChange: () => void;
   observeVisibility: () => void;
+  // How far below the top of the view the last turn of a list from the server goes, but for the content's own padding.
+  openingPeek: number;
+  // Where a list from the server opens. CSS alone sees to it, until the script has the list and this goes away.
+  openingPosition: Exclude<MessageScrollerDefaultScrollPosition, "start"> | undefined;
   preserveScrollOnPrependRef: RefObject<boolean>;
   releaseLanding: () => void;
   scheduleResize: () => void;

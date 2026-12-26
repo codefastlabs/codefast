@@ -119,6 +119,7 @@
 @custom-variant data-autoscrolling (&:where([data-autoscrolling]:not([data-autoscrolling="false"])));
 @custom-variant data-inset (&:where([data-inset]:not([data-inset="false"])));
 @custom-variant data-invalid (&:where([data-invalid]:not([data-invalid="false"])));
+@custom-variant data-opening (&:where([data-opening]:not([data-opening="false"])));
 @custom-variant data-placeholder (&:where([data-placeholder]:not([data-placeholder="false"])));
 
 /* ── State — Radix-only (no boolean data-* equivalent) ───────────────────────────────────────────────────────────── */
