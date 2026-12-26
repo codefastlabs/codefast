@@ -57,6 +57,15 @@ is what every current major browser ships, not what the oldest browser in use sh
 The floor rises with the edition. When every current major browser ships the builtins of the next ECMAScript edition,
 `lib` moves to that edition and the versions above move with it.
 
+## React
+
+`@codefast/ui` supports **React 19.2 or later**, the first release with `useEffectEvent`, which `Sidebar` and `Command`
+call. `@codefast/theme` and the React part of `@codefast/tracking` also work without `@codefast/ui`, and use nothing
+newer than **React 19.0**. Each package declares its floor as its `react` peer range.
+
+- **`@types/react` and `@types/react-dom`** are pinned in the default catalog to the line of the highest of these
+  floors. A React API newer than that is then a type error, and the pin moves only when that floor does.
+
 ## TypeScript
 
 The `@codefast/*` packages support **TypeScript 7 or later**. The floor is the compiler the repo builds and type-checks

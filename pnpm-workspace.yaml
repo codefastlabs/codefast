@@ -55,8 +55,9 @@ catalog:
   # the tilde range takes patches only, and it moves with the floor.
   "@types/node": ~24.13.6
   "@types/picomatch": ^4.0.3
-  "@types/react": ^19.3.3
-  "@types/react-dom": ^19.3.0
+  # The line of the React floor (19.2), so a newer API is a type error; it moves with the floor.
+  "@types/react": ~19.2.18
+  "@types/react-dom": ~19.2.7
   "@types/semver": ^7.8.0
   "@unpic/react": ^1.0.2
   "@vercel/analytics": ^2.0.1
