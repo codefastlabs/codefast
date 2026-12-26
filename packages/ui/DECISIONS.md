@@ -508,6 +508,26 @@ scrolls the list in some browsers, which counts as any other move. An app that m
 as new words, is taken back to the end, because the browser tells of the move after the size; `scrollToMessage` and
 `scrollToStart` let go first.
 
+## A chart takes its colors from a Recharts theme
+
+**Status:** Accepted
+
+**Context.** Recharts has a color of its own for every part that an app gives none: gray labels, a white brush, black
+error bars. Some are hard to read, and in dark mode the white ones are the brightest thing in the chart. It writes the
+color of a text inline, where a class of the container does not reach it.
+
+**Decision.** `ChartContainer` hands Recharts a theme made of the palette's variables, unless the app has one around it.
+A theme switches off all that Recharts has by default, so classes put back what is not a color: the opacity of an area
+and of a reference area. The theme itself holds no opacity, since the app's own colors would take it too. A part that
+needs another line than the rest of its kind sets `--chart-line`. A data label leaves its color to CSS with
+`revert-layer`, so a class on it wins. Without one it is in the text color, outlined in the color of the page, because
+nobody knows the color of the shape under it.
+
+**Consequences.** Whatever an app sets on a part wins. Series without a color take `--chart-1` to `--chart-5` by the
+order of their data keys. An `Area` with a `fill` and no `stroke` has no line, and a dot has the color of its line. An
+`Area` draws a label at each point as soon as its theme has a style for labels, so that style also says that the label
+has no text; this can go with the Recharts release that puts it right.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

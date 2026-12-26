@@ -46,8 +46,12 @@ error.
   variable scoped to the chart, so a series uses `fill="var(--color-desktop)"`.
 - A color is either one `color` for both themes or a `theme` object with a `light` and a `dark` value; the dark one
   applies under the `.dark` class.
-- The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
-  the white outline of its dots.
+- Every part you give no color takes one of the palette, in light and dark: the axes, the grid, the labels, the
+  tooltip's cursor, the brush, the background of a bar, and the reference and error lines. A series without a color
+  takes one from `--chart-1` to `--chart-5`.
+- A `fill` or `stroke` of yours wins, and on a `Label` or `LabelList` so does a class such as `fill-primary`. For the
+  same colors in every chart of an app, put Recharts' `RechartsThemeProvider` around them: the container then uses your
+  theme and none of its own colors.
 - `ChartTooltipContent` has the value on the axis for a heading, such as a month or a year. Where there is no axis, as
   in a pie, the heading is the name of the series, unless the row has that name already. A row takes its name from the
   config, and its number has the `unit` of the series. `indicator` puts a `dot`, a `line` or a `dashed` line before each
