@@ -5,7 +5,8 @@ import path from "node:path";
 
 import { docsPrerender } from "#node/prerender";
 
-// A fixture, not a package's docs: the plan only lists what the folder holds, and collecting parses every page.
+const PAGES = [{ url: "/" }, { url: "/start" }];
+
 describe("docsPrerender", () => {
   let docsDir = "";
 
@@ -13,9 +14,6 @@ describe("docsPrerender", () => {
     docsDir = path.join(mkdtempSync(path.join(tmpdir(), "docs-shell-prerender-")), "docs");
     mkdirSync(docsDir);
 
-    writeFileSync(path.join(docsDir, "meta.json"), JSON.stringify({ pages: ["start"] }));
-    writeFileSync(path.join(docsDir, "index.mdx"), "---\ntitle: Home\ndescription: The home page.\n---\n");
-    writeFileSync(path.join(docsDir, "start.mdx"), "---\ntitle: Start\ndescription: Where to start.\n---\n");
     writeFileSync(
       path.join(docsDir, "api.json"),
       JSON.stringify({
@@ -38,7 +36,7 @@ describe("docsPrerender", () => {
   });
 
   it("lists the authored pages, then the API pages, for Start to render without crawling", () => {
-    const plan = docsPrerender({ docsDir });
+    const plan = docsPrerender({ docsDir, pages: PAGES });
 
     expect(plan.paths).toEqual(["/", "/start", "/api", "/api/select", "/api/hooks"]);
     expect(plan.startOptions.pages).toEqual(plan.paths.map((url) => ({ path: url })));
@@ -46,24 +44,24 @@ describe("docsPrerender", () => {
   });
 
   it("lists a gallery's pages after the API pages on a site that has one", () => {
-    expect(docsPrerender({ docsDir, gallery: true }).paths).toEqual([
-      ...docsPrerender({ docsDir }).paths,
+    expect(docsPrerender({ docsDir, gallery: true, pages: PAGES }).paths).toEqual([
+      ...docsPrerender({ docsDir, pages: PAGES }).paths,
       "/components",
       "/components/form",
     ]);
   });
 
   it("also writes the page a gallery's framed demos run in, and leaves it out of the paths the sitemap lists", () => {
-    const plan = docsPrerender({ docsDir, gallery: true });
+    const plan = docsPrerender({ docsDir, gallery: true, pages: PAGES });
 
     expect(plan.startOptions.pages).toContainEqual({ path: "/demo-frame" });
     expect(plan.paths).not.toContain("/demo-frame");
     expect(plan.unrendered()).toContain("/demo-frame");
-    expect(docsPrerender({ docsDir }).startOptions.pages).not.toContainEqual({ path: "/demo-frame" });
+    expect(docsPrerender({ docsDir, pages: PAGES }).startOptions.pages).not.toContainEqual({ path: "/demo-frame" });
   });
 
   it("reports every listed page Start has not written", () => {
-    const plan = docsPrerender({ docsDir });
+    const plan = docsPrerender({ docsDir, pages: PAGES });
     const [first, ...rest] = plan.paths;
 
     expect(plan.unrendered()).toEqual(plan.paths);

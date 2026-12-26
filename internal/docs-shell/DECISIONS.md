@@ -1047,3 +1047,23 @@ request that brings it, and the test names every wrong page. A new page edits no
 it draws nothing: a demo that throws while its page renders is met in the site's build, before the merge only when the
 author runs it. Building the sites in CI would catch that as well, at the price of nine site builds for each change to
 the shell.
+
+## A page's Markdown is read at its address
+
+**Status:** Accepted
+
+**Context.** "Copy page" took its text from a module that held the Markdown of every page, so one press downloaded the
+text of the whole site. The build wrote that text a second time for the `.md` files, and each option of it was handed to
+both by hand; all of them were optional, so a forgotten one passed the type check. The dev server answered no `.md`
+address. A browser also refuses a copy that starts too long after the press, which a copy that waits for its download
+meets on a slow connection.
+
+**Decision.** `docsContent` hands out its pages and writes each as Markdown, as `docsApi` hands out the reference, and
+`docsPrerender` and `docsSiteOutput` take them from there. A build writes the text of each page to its `.md` address,
+and a dev server answers that address with the same text. "Copy page" downloads the address of its own page. It starts
+the copy at the press and hands the browser the download as a promise.
+
+**Consequences.** One press downloads one page. What the Markdown needs is declared in `PageToMarkdownOptions` and given
+in `src/node/site-content.ts`; the files, the dev server and
+[the check before the merge](#every-page-is-checked-before-the-merge) all follow. A dev server writes the text when it
+is asked for, so an edit shows on the next request. `llms.txt`, the sitemap and the search index exist only in a build.

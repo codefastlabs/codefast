@@ -39,7 +39,7 @@ async function buildSite(files: Readonly<Record<string, string>>): Promise<Array
     },
     configFile: false,
     logLevel: "silent",
-    plugins: docsContent({ docsDir: fixture.docsDir, repoRoot: fixture.root }),
+    plugins: [docsContent({ docsDir: fixture.docsDir, repoRoot: fixture.root })],
     root: fixture.root,
   });
   const outputs = Array.isArray(result) ? result : [result];
@@ -92,15 +92,14 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     expect(modules).not.toContain("server.ts");
   });
 
-  it("writes the twins from the API reference, and again after an edit outside docs/", async () => {
+  it("hands out its pages and their Markdown, as the docs and the API reference are now", async () => {
     let description = "Before the edit.";
 
     fixture = writeDocsFixture({
-      "../src/box.ts": "export const box = 1;\n",
       "components/box.mdx": page("Box", '<Props pick="Box: label" />'),
+      "components/meta.json": meta(["box"], "Components"),
       "index.mdx": page("Home"),
       "meta.json": meta(["components"]),
-      "components/meta.json": meta(["box"], "Components"),
     });
 
     const { docsDir, root } = fixture;
@@ -131,24 +130,32 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
           title: "Box",
         },
       ]);
+    const content = docsContent({ apiPages, docsDir, repoRoot: root });
+    const markdown = async (slug: string) => {
+      const found = content.api.pages().find((candidate) => candidate.slug === slug);
+
+      return found && (await content.api.markdown(found));
+    };
     const server = await createServer({
       configFile: false,
       logLevel: "silent",
-      plugins: docsContent({ apiPages, docsDir, repoRoot: root }),
+      plugins: [content],
       root,
       server: { middlewareMode: true, ws: false },
     });
 
     try {
-      const twins = async () =>
-        (await server.environments.ssr.transformRequest("virtual:docs-content/markdown"))?.code ?? "";
-
-      expect(await twins()).toContain("Before the edit.");
+      expect(await markdown("components/box")).toContain("Before the edit.");
+      expect(await markdown("guide")).toBeUndefined();
 
       description = "After the edit.";
-      writeFileSync(path.join(root, "src/box.ts"), "export const box = 2;\n");
+      writeFileSync(path.join(docsDir, "guide.mdx"), page("Guide"));
+      writeFileSync(path.join(docsDir, "meta.json"), meta(["components", "guide"]));
+      // What the watcher says of a new file, said here so that the test does not wait for it to be found.
+      server.watcher.emit("all", "add", path.join(docsDir, "guide.mdx"));
 
-      await vi.waitFor(async () => expect(await twins()).toContain("After the edit."), { interval: 50, timeout: 5000 });
+      expect(await markdown("components/box")).toContain("After the edit.");
+      expect(await markdown("guide")).toBe("# Guide\n\nAbout Guide.\n\nBody.\n");
     } finally {
       await server.close();
     }

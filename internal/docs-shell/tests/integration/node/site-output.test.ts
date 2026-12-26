@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import type { ApiPage } from "@internal/docs-api/model";
+import { docsContent } from "@internal/docs-content/vite-plugin";
 
 import { writeSiteOutput } from "#node/site-output";
 
@@ -60,7 +61,7 @@ describe("writeSiteOutput", () => {
   });
 
   it(
-    "writes the Markdown twins, llms.txt, the sitemap, robots.txt and the search index",
+    "writes each page's Markdown, llms.txt, the sitemap, robots.txt and the search index",
     { timeout: 30_000 },
     async () => {
       for (const [page, title] of Object.entries({ "": "Home", "guides/first/": "First" })) {
@@ -70,10 +71,14 @@ describe("writeSiteOutput", () => {
         );
       }
 
-      const report = await writeSiteOutput({
-        apiPages: [BOX],
+      const { api: content } = docsContent({
+        apiPages: () => Promise.resolve([BOX]),
         docsDir: path.join(root, "docs"),
         facts: { components: "68" },
+        repoRoot: root,
+      });
+      const report = await writeSiteOutput({
+        content,
         outputDir: path.join(root, "output"),
         paths: ["/", "/guides/first"],
         siteUrl: "https://ui.codefastlabs.com/",
@@ -82,7 +87,7 @@ describe("writeSiteOutput", () => {
       expect(report).toEqual({ markdownFiles: 3, searchRecords: 2 });
       expect(read("index.md")).toBe("# 68 components\n\nThe home page.\n");
       expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
-      // A component page's twin has the props table its page draws.
+      // A component page's Markdown has the props table its page draws.
       expect(read("box.md")).toMatch(/\n\| `label` \(required\) \| `string` \| What the box says\. \|\n/);
       expect(read("llms.txt")).toContain("(https://ui.codefastlabs.com/guides/first.md)");
       expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com</loc>");
