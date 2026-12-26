@@ -71,5 +71,6 @@ export default defineConfig({
     globals: true,
     include: ["tests/{unit,integration,e2e,types}/**/*.test.ts?(x)"],
     pool: "threads",
+    setupFiles: ["./vitest.setup.ts"],
   },
 });

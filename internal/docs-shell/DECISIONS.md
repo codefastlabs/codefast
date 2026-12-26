@@ -1214,3 +1214,22 @@ its type check, and the entry comes with the route that needs it. An entry, an e
 `pnpm knip`, so a name that only its own file reads is not exported. A file that is started by its path, such as the
 runner of `docs-capture`, is an `entry` in `knip.json`. A published package keeps a generated list, since the people who
 use it are outside the repository.
+
+## One frame draws every docs page
+
+**Status:** Accepted
+
+**Context.** A docs page was put together in two places. Its route wrapped it in the sidebar and the main landmark, and
+the page wrote its own title and lead, worked out the pages before and after it, and some wrote their own source
+caption. A route without the wrapper had neither sidebar nor landmark, and nothing failed. The eight kinds of page had
+started to write the same parts in different ways.
+
+**Decision.** `DocsFrame` draws everything around the body of a docs page: the sidebar, the main landmark, the
+breadcrumb, the title block and the outline. A page gives it the texts, the folders above it and a body, and a page with
+a navigation of its own gives that too. The parts a body repeats are shared: `SourceFileRow` under the title,
+`SourceCaption` for what a block is generated from, and `Pager`, which finds its neighbours in the list it is given. A
+route loads the data and renders the page, with nothing around it.
+
+**Consequences.** A new kind of page is its body. What every title needs, such as the language it is written in, goes in
+one place. The first folder above a page also names its section in the search, so an index has none. The homes, the
+gallery, the 404 and the pages that stand alone keep frames of their own.

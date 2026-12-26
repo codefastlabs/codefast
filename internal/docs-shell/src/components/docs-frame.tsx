@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from "react";
 
 import type { DocsBreadcrumbProps } from "#components/docs-breadcrumb";
 import { DocsBreadcrumb } from "#components/docs-breadcrumb";
+import { DocsLayout } from "#components/docs-layout";
 import { TableOfContentsPopover, TableOfContentsRail } from "#components/table-of-contents";
 import { useSite } from "#site-context";
 import { withInlineCode } from "#tags/feature";
@@ -58,14 +59,16 @@ export interface DocsFrameProps extends TitleBlockProps {
   readonly editUrl: string;
   /** Where the folders of `section` lead, in the same order. */
   readonly folderUrls?: DocsBreadcrumbProps["folderUrls"];
+  /** The sidebar's navigation, where the page has one of its own in place of the site's. */
+  readonly nav?: ReactNode;
   /** The titles of the folders above the page, for its breadcrumb; the search lists the page under the first. */
   readonly section: ReadonlyArray<string>;
   readonly toc: ReadonlyArray<TocEntry>;
 }
 
 /**
- * The frame of every docs page: the phone bar, the article under its breadcrumb and its title, 720px wide or 780px when
- * `wide`, and the TOC rail. A page brings its texts and its body.
+ * Everything around the body of a docs page: the sidebar and the main landmark, the phone bar, the article under its
+ * breadcrumb and its title, 720px wide or 780px when `wide`, and the TOC rail.
  *
  * @since 0.0.1
  */
@@ -76,6 +79,7 @@ export function DocsFrame({
   eyebrow,
   folderUrls,
   lead,
+  nav,
   section,
   title,
   toc,
@@ -85,33 +89,35 @@ export function DocsFrame({
   const crumbs = { section, title };
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col">
-      {/* Below 1280px the outline folds into this bar; below 768px the breadcrumb moves into it too. */}
-      <div
-        className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-2 md:justify-end xl:hidden"
-        data-pagefind-ignore=""
-      >
-        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={folderUrls} page={crumbs} withoutRoot />
-        <TableOfContentsPopover editUrl={editUrl} toc={toc} />
-      </div>
-      <div className="flex min-w-0 flex-1">
-        <article
-          className="flex min-w-0 flex-1 justify-center px-4 pt-6 pb-12 md:px-12 md:pt-8 md:pb-18"
-          data-pagefind-body=""
-          data-pagefind-meta={`site:${config.id}`}
+    <DocsLayout nav={nav}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Below 1280px the outline folds into this bar; below 768px the breadcrumb moves into it too. */}
+        <div
+          className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-2 md:justify-end xl:hidden"
+          data-pagefind-ignore=""
         >
-          {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
-          {section[0] === undefined ? null : <span data-pagefind-meta={`section:${section[0]}`} hidden />}
-          <div className={cn("flex w-full min-w-0 flex-col gap-5", wide ? "max-w-[780px]" : "max-w-[720px]")}>
-            <div className="max-md:hidden" data-pagefind-ignore="">
-              <DocsBreadcrumb folderUrls={folderUrls} page={crumbs} />
+          <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={folderUrls} page={crumbs} withoutRoot />
+          <TableOfContentsPopover editUrl={editUrl} toc={toc} />
+        </div>
+        <div className="flex min-w-0 flex-1">
+          <article
+            className="flex min-w-0 flex-1 justify-center px-4 pt-6 pb-12 md:px-12 md:pt-8 md:pb-18"
+            data-pagefind-body=""
+            data-pagefind-meta={`site:${config.id}`}
+          >
+            {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
+            {section[0] === undefined ? null : <span data-pagefind-meta={`section:${section[0]}`} hidden />}
+            <div className={cn("flex w-full min-w-0 flex-col gap-5", wide ? "max-w-[780px]" : "max-w-[720px]")}>
+              <div className="max-md:hidden" data-pagefind-ignore="">
+                <DocsBreadcrumb folderUrls={folderUrls} page={crumbs} />
+              </div>
+              <TitleBlock concepts={concepts} eyebrow={eyebrow} lead={lead} title={title} wide={wide} />
+              {children}
             </div>
-            <TitleBlock concepts={concepts} eyebrow={eyebrow} lead={lead} title={title} wide={wide} />
-            {children}
-          </div>
-        </article>
-        <TableOfContentsRail editUrl={editUrl} toc={toc} />
+          </article>
+          <TableOfContentsRail editUrl={editUrl} toc={toc} />
+        </div>
       </div>
-    </div>
+    </DocsLayout>
   );
 }

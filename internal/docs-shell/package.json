@@ -87,11 +87,6 @@
       "types": "./dist/components/demo-frame-page.d.ts",
       "import": "./dist/components/demo-frame-page.js"
     },
-    "./components/docs-layout": {
-      "source": "./src/components/docs-layout.tsx",
-      "types": "./dist/components/docs-layout.d.ts",
-      "import": "./dist/components/docs-layout.js"
-    },
     "./components/docs-page": {
       "source": "./src/components/docs-page.tsx",
       "types": "./dist/components/docs-page.d.ts",

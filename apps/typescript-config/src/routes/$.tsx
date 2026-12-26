@@ -1,4 +1,3 @@
-import { DocsLayout } from "@internal/docs-shell/components/docs-layout";
 import { DocsPage } from "@internal/docs-shell/components/docs-page";
 import { pageHead } from "@internal/docs-shell/head";
 import type { DocsPageData } from "@internal/docs-shell/page-loader";
@@ -10,11 +9,7 @@ import { siteConfig } from "#site";
 function Page() {
   const { page } = Route.useLoaderData();
 
-  return (
-    <DocsLayout>
-      <DocsPage page={page} />
-    </DocsLayout>
-  );
+  return <DocsPage page={page} />;
 }
 
 export const Route = createFileRoute("/$")({

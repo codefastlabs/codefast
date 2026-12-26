@@ -1,7 +1,6 @@
 import type { ApiPageData } from "@internal/docs-shell/api-loader";
 import { loadApiPage } from "@internal/docs-shell/api-loader";
 import { ApiPageView } from "@internal/docs-shell/components/api/api-page";
-import { DocsLayout } from "@internal/docs-shell/components/docs-layout";
 import { pageHead } from "@internal/docs-shell/head";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -10,11 +9,7 @@ import { siteConfig } from "#site";
 function ApiPage() {
   const { slug } = Route.useLoaderData();
 
-  return (
-    <DocsLayout>
-      <ApiPageView slug={slug} />
-    </DocsLayout>
-  );
+  return <ApiPageView slug={slug} />;
 }
 
 export const Route = createFileRoute("/api/$slug")({

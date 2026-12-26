@@ -44,6 +44,13 @@ describe("DocsFrame", () => {
     ).toEqual(["bind", "resolve"]);
   });
 
+  it("stands in the main landmark, beside the navigation the page brings", () => {
+    renderFrame({ nav: <nav aria-label="Components">Parts</nav> });
+
+    expect(within(screen.getByRole("main")).getByRole("article")).toBeDefined();
+    expect(screen.getByRole("navigation", { name: "Components" }).closest("main")).toBeNull();
+  });
+
   it("gives Pagefind one literal key:value per attribute, since a comma would fold the section into the site", () => {
     expect(metaOf(["Guides", "How-to guides"])).toEqual(["site:ui", "section:Guides"]);
   });

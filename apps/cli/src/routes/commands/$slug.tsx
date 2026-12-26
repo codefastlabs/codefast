@@ -1,7 +1,6 @@
 import type { CommandPageData } from "@internal/docs-shell/command-loader";
 import { loadCommandPage } from "@internal/docs-shell/command-loader";
 import { CommandPage } from "@internal/docs-shell/components/commands/command-page";
-import { DocsLayout } from "@internal/docs-shell/components/docs-layout";
 import { pageHead } from "@internal/docs-shell/head";
 import { createFileRoute } from "@tanstack/react-router";
 
@@ -10,11 +9,7 @@ import { siteConfig } from "#site";
 function Command() {
   const { name } = Route.useLoaderData();
 
-  return (
-    <DocsLayout>
-      <CommandPage name={name} />
-    </DocsLayout>
-  );
+  return <CommandPage name={name} />;
 }
 
 export const Route = createFileRoute("/commands/$slug")({
