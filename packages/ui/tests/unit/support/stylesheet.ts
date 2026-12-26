@@ -9,7 +9,12 @@ const cssDirectory = join(import.meta.dirname, "../../../src/css");
 /** Compiles the preset, which scans the package's own source, as an app's Tailwind would, with the palettes given. */
 async function compilePreset(palettes: ReadonlyArray<string> = []): Promise<Root> {
   const imports = [...palettes.map((palette) => `./themes/${palette}.css`), "./preset.css"];
-  const entry = ['@import "tailwindcss" source(none);', ...imports.map((file) => `@import "${file}";`)].join("\n");
+  const entry = [
+    '@import "tailwindcss" source(none);',
+    ...imports.map((file) => `@import "${file}";`),
+    // The preset scans `dist/` too, where an older build may still hold a class the source has dropped.
+    '@source not "../../dist";',
+  ].join("\n");
   const { root } = await postcss([tailwindcss()]).process(entry, { from: join(cssDirectory, "app.css") });
 
   return root;

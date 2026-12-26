@@ -112,6 +112,15 @@
   }
 }
 
+/* ── State — boolean only ────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A prop that is `false` reaches the page as `"false"`, which has to look the same as leaving it out. Tailwind's own
+   `data-*:` variants ask only whether the attribute is there. */
+@custom-variant data-autoscrolling (&:where([data-autoscrolling]:not([data-autoscrolling="false"])));
+@custom-variant data-inset (&:where([data-inset]:not([data-inset="false"])));
+@custom-variant data-invalid (&:where([data-invalid]:not([data-invalid="false"])));
+@custom-variant data-placeholder (&:where([data-placeholder]:not([data-placeholder="false"])));
+
 /* ── State — Radix-only (no boolean data-* equivalent) ───────────────────────────────────────────────────────────── */
 
 @custom-variant data-on (&:where([data-state="on"]));
