@@ -15,12 +15,14 @@ import { progressCircleVariants } from "#variants/progress-circle";
 interface ProgressCircleProps
   extends Omit<ComponentProps<typeof ProgressCirclePrimitive.Provider>, "children" | "size">, ProgressCircleVariants {
   /**
-   * Names the progressbar, "Progress" by default
+   * What the ring measures, such as `Upload`; a screen reader reads it as the name.
+   *
+   * @defaultValue `"Progress"`
    */
   "aria-label"?: string | undefined;
 
   /**
-   * Names the progressbar by the id of an element
+   * The `id` of the text on the page that names the ring, in place of `aria-label`.
    */
   "aria-labelledby"?: string | undefined;
 
@@ -88,7 +90,7 @@ interface ProgressCircleProps
   showValue?: boolean;
 
   /**
-   * How large the ring and the text in its center are.
+   * `sm` is 32 pixels wide, `md` 48, `lg` 64, `xl` 96 and `2xl` 128. The text in the center follows.
    *
    * @defaultValue `"md"`
    */
