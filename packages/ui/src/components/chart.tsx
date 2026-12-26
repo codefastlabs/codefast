@@ -1,6 +1,6 @@
 import { Context } from "radix-ui/internal";
 import type { ComponentProps, ComponentType, CSSProperties, JSX, ReactNode } from "react";
-import { useId, useMemo } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 import type { TooltipContentProps, TooltipPayloadEntry, TooltipProps, TooltipValueType } from "recharts";
 import * as RechartsPrimitive from "recharts";
 
@@ -41,6 +41,9 @@ const CHART_PROVIDER_NAME = "ChartProvider";
 // A type alias, since an interface cannot extend the type parameter `P` it scopes.
 type ScopedProps<P> = P & { __scopeChart?: Context.Scope };
 
+/** Which data point the tooltip is at, as Recharts counts them. */
+type PointIndex = TooltipContentProps["activeIndex"];
+
 /**
  * Value provided by Chart Context
  */
@@ -49,6 +52,10 @@ interface ChartContextValue {
    * Display configuration for the chart
    */
   config: ChartConfig;
+  /**
+   * Takes the tooltip's text and index each time it is drawn, and tells a screen reader if the keyboard asked for them
+   */
+  tellPoint: (text: string, index: PointIndex) => void;
 }
 
 const [createChartContext, createScope] = Context.createContextScope(CHART_PROVIDER_NAME);
@@ -94,26 +101,58 @@ function ChartContainer({
   config,
   id,
   initialDimension = INITIAL_DIMENSION,
+  onFocusCapture,
+  onKeyDownCapture,
+  onPointerMoveCapture,
   ...props
 }: ScopedProps<ChartContainerProps>): JSX.Element {
   const uniqueId = useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
+  const isPointAskedRef = useRef(false);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const toldIndexRef = useRef<PointIndex>(undefined);
+
+  const tellPoint = useCallback((text: string, index: PointIndex): void => {
+    const status = statusRef.current;
+
+    // Recharts draws a point again while it places the tooltip, and two points in a row may read the same.
+    if (status !== null && (status.textContent !== text || toldIndexRef.current !== index)) {
+      status.textContent = isPointAskedRef.current ? text : "";
+      toldIndexRef.current = index;
+      isPointAskedRef.current = false;
+    }
+  }, []);
 
   return (
-    <ChartContextProvider config={config} scope={__scopeChart}>
+    <ChartContextProvider config={config} scope={__scopeChart} tellPoint={tellPoint}>
       <div
+        // Positioned, so that in a scrolling box the hidden live region cannot lengthen the page.
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden [&_.recharts-wrapper:empty]:hidden",
+          "relative flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer:not(.recharts-brush-traveller:focus-visible)]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:-outline-offset-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-ring [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-solid [&_.recharts-wrapper:empty]:hidden",
           className,
         )}
         data-chart={chartId}
         data-slot="chart"
         {...props}
+        // Owned: Recharts moves one tooltip for the keyboard and for the mouse, and only the keyboard asks to hear it.
+        onFocusCapture={(event) => {
+          onFocusCapture?.(event);
+          isPointAskedRef.current = event.target.matches(":focus-visible");
+        }}
+        onKeyDownCapture={(event) => {
+          onKeyDownCapture?.(event);
+          isPointAskedRef.current = true;
+        }}
+        onPointerMoveCapture={(event) => {
+          onPointerMoveCapture?.(event);
+          isPointAskedRef.current = false;
+        }}
       >
         <ChartStyle config={config} id={chartId} />
         <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
           {children}
         </RechartsPrimitive.ResponsiveContainer>
+        <div ref={statusRef} className="sr-only" data-slot="chart-status" role="status" />
       </div>
     </ChartContextProvider>
   );
@@ -187,7 +226,7 @@ interface ChartTooltipContentProps<TValue extends TooltipValueType, TName extend
    */
   hideIndicator?: boolean;
   /**
-   * Whether to leave out the heading, which is the value on the axis.
+   * Whether to hide the heading, which is the value on the axis. A screen reader still says it.
    *
    * @defaultValue false
    */
@@ -224,6 +263,7 @@ interface ChartTooltipContentProps<TValue extends TooltipValueType, TName extend
 function ChartTooltipContent<TValue extends TooltipValueType, TName extends TooltipNameType>({
   __scopeChart,
   active,
+  activeIndex,
   className,
   color,
   formatter,
@@ -237,10 +277,16 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
   nameKey,
   payload = [],
 }: ScopedProps<ChartTooltipContentProps<TValue, TName>>): ReactNode {
-  const { config } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
+  const { config, tellPoint } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Reads the tooltip off the page, since `config`, `labelFormatter` and `formatter` may put any element in it.
+  useEffect(() => {
+    tellPoint(contentRef.current === null ? "" : readTooltip(contentRef.current), activeIndex);
+  });
 
   const tooltipLabel = useMemo((): ReactNode => {
-    if (hideLabel || payload.length === 0) {
+    if (payload.length === 0) {
       return null;
     }
 
@@ -258,15 +304,15 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
           : label
         : itemConfig?.label;
 
-    if (labelFormatter) {
-      return <div className={cn("font-medium", labelClassName)}>{labelFormatter(value, payload)}</div>;
-    }
-
-    if (!value) {
+    if (!labelFormatter && !value) {
       return null;
     }
 
-    return <div className={cn("font-medium", labelClassName)}>{value}</div>;
+    return (
+      <div className={hideLabel ? "sr-only" : cn("font-medium", labelClassName)}>
+        {labelFormatter ? labelFormatter(value, payload) : value}
+      </div>
+    );
   }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey]);
 
   if (!active || payload.length === 0) {
@@ -277,6 +323,7 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
 
   return (
     <div
+      ref={contentRef}
       className={cn(
         "grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
         className,
@@ -432,6 +479,34 @@ function ChartLegendContent({
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Reads a tooltip as one sentence, with a comma after the heading and after each row
+ */
+function readTooltip(tooltip: Element): string {
+  const lines = tooltip.querySelectorAll(":scope > :not(:last-child), :scope > :last-child > *");
+
+  return Array.from(lines, readLine).filter(Boolean).join(", ");
+}
+
+/**
+ * Reads the texts of a line, with a space between two unless they touch, as the two that React makes of `{value}%` do
+ */
+function readLine(line: Element): string {
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  let text = "";
+  let previous: Node | null = null;
+
+  while (walker.nextNode()) {
+    const { currentNode } = walker;
+
+    text += previous === null || previous.nextSibling === currentNode ? "" : " ";
+    text += currentNode.textContent ?? "";
+    previous = currentNode;
+  }
+
+  return text;
+}
 
 /**
  * Type guard to check if an unknown value is a record with string keys
