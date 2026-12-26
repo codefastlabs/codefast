@@ -41,8 +41,31 @@ Each part is its own export and its own `data-slot`.
 - `navigationMenuTriggerVariants` from `@codefast/ui/variants/navigation-menu` styles a plain link like a trigger, as
   the Blog entry in the demo does.
 - The trigger's chevron turns over while its panel is open.
+- With TanStack Router, put a `Link` inside `NavigationMenuLink asChild`. The router marks the current page for a screen
+  reader by itself; `activeProps={{ "data-active": true }}` on the `Link` gives it its color.
 
 ## Examples
+
+### A wide panel
+
+The panel is as wide as the list inside it. This list has one column on a phone and two from the `sm` breakpoint up, and
+each link has a line about its page.
+
+<ComponentPreview frame="lg" name="navigation-menu-wide-panel" />
+
+### With a router
+
+Each link leads to a page of this site, and the one to this page has the color of the current page.
+
+<ComponentPreview name="navigation-menu-router" />
+
+### On a phone
+
+The entries stay on one line. When they do not fit, the whole page scrolls sideways. So on narrow screens hide the menu
+and put the same links in a [Sheet](/components/overlay/sheet), as this header does below the `lg` breakpoint.
+`SheetClose` around a link closes the sheet when someone follows it.
+
+<ComponentPreview frame="md" name="navigation-menu-phone" />
 
 ### Without the viewport
 
@@ -52,8 +75,10 @@ Each part is its own export and its own `data-slot`.
 
 ## API
 
-Each part passes the rest of its props to the Radix Navigation Menu part under it, and `NavigationMenu` also takes
-`viewport`. Every part's props are on its API page.
+<Props pick="NavigationMenu: viewport, delayDuration; NavigationMenuLink: active, asChild" />
+
+Each part passes the rest of its props to the Radix Navigation Menu part under it. Every part's props are on its API
+page, generated from the package's declarations.
 
 <PageLink href="/api/navigation-menu" label="Navigation menu in the API tab" />
 
@@ -81,5 +106,8 @@ Each part passes the rest of its props to the Radix Navigation Menu part under i
 - [Menubar](/components/navigation/menubar), for menus of commands rather than links.
 - [Breadcrumb](/components/navigation/breadcrumb), for the path to the current page.
 - [Tabs](/components/navigation/tabs), for switching panels within one page.
+- [Sidebar](/components/layout/sidebar), for an app whose pages people move between all day.
 
 </Related>
+
+<PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />

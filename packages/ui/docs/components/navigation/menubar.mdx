@@ -42,15 +42,34 @@ Each part is its own export. The menus render in a portal, so they escape any pa
 - Once one menu is open, pointing at another trigger opens that menu instead, with no closing animation in between.
 - `MenubarCheckboxItem` and `MenubarRadioItem` draw a check when on. You hold their state: `checked` and
   `onCheckedChange` on a checkbox item, `value` and `onValueChange` on `MenubarRadioGroup`.
+- A menu closes when someone picks a checkbox or a radio item in it, as with any item. To keep it open, call
+  `event.preventDefault()` in the item's `onSelect`; the state still changes.
 - `MenubarSub` nests a submenu, opened from a `MenubarSubTrigger` with a chevron that turns around under `dir="rtl"`.
 - `variant="destructive"` colors an item for an action that deletes or cannot be undone.
 - `inset` on an item, a label or a sub trigger indents it to line up with checkbox and radio items.
 - `disabled` on an item or a sub trigger fades it and leaves it out of the arrow-key order.
-- `MenubarShortcut` shows a key combination at the end of an item. It only shows it; bind the key yourself.
+- `MenubarShortcut` shows a key combination at the end of an item. It only shows it;
+  [bind the key yourself](#a-shortcut-that-works).
 - Each menu opens below its trigger, aligned to its start edge. `MenubarArrow` draws an arrow in the menu's color, and
   the menu's outline goes around it.
+- The menus stay on one line. When they do not fit, as on a phone, the whole page scrolls sideways. So on narrow screens
+  put the commands in one [Dropdown menu](/components/overlay/dropdown-menu).
 
 ## Examples
+
+### Options that keep the menu open
+
+`onSelect` calls `event.preventDefault()`, so people can turn several options on and off in one go.
+
+<ComponentPreview frame="md" name="menubar-keep-open" />
+
+### A shortcut that works
+
+One `keydown` listener runs the same function as the item's `onSelect`, whether the menu is open or closed. Press in the
+example first, so that it gets the keys; ⌘S works too. The code is the same for a
+[Dropdown menu](/components/overlay/dropdown-menu) and a [Context menu](/components/overlay/context-menu).
+
+<ComponentPreview frame="sm" name="menubar-shortcut" />
 
 ### Radio group
 
@@ -61,7 +80,10 @@ items up with the radio items above them.
 
 ## API
 
-Each part passes the rest of its props to the Radix Menubar part under it. Every part's props are on its API page.
+<Props pick="MenubarItem: onSelect, variant, disabled, inset; MenubarCheckboxItem: checked, onCheckedChange; MenubarRadioGroup: value, onValueChange" />
+
+Each part passes the rest of its props to the Radix Menubar part under it. Every part's props are on its API page,
+generated from the package's declarations.
 
 <PageLink href="/api/menubar" label="Menubar in the API tab" />
 
@@ -70,11 +92,14 @@ Each part passes the rest of its props to the Radix Menubar part under it. Every
 | Key             | Action                                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | `←` `→`         | On a trigger, moves to the previous or next trigger. In an open menu, opens the previous or next menu. |
-| `Enter` `Space` | On a trigger, opens or closes its menu. On an item, selects it.                                        |
+| `Enter` `Space` | On a trigger, opens its menu. On an item, selects it or opens its submenu.                             |
 | `↓`             | On a trigger, opens its menu. In a menu, moves to the next item.                                       |
 | `↑`             | In a menu, moves to the previous item.                                                                 |
 | `→`             | On a sub trigger, opens the submenu.                                                                   |
+| `←`             | In a submenu, closes it and returns to its trigger.                                                    |
+| `Home` `End`    | Moves to the first or last trigger, and in a menu to the first or last item.                           |
 | `Esc`           | Closes the open menu and returns focus to its trigger.                                                 |
+| Typing          | In a menu, moves to the next item whose text starts with what was typed.                               |
 
 - The bar is a `menubar`, each content a `menu`, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`, which
   announce whether they are checked.

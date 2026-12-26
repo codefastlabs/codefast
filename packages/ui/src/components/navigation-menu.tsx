@@ -161,6 +161,12 @@ interface NavigationMenuLinkProps extends ComponentProps<typeof NavigationMenuPr
    */
   active?: ComponentProps<typeof NavigationMenuPrimitive.Link>["active"];
   /**
+   * Puts your own link, such as your router's, in place of the `a`.
+   *
+   * @defaultValue false
+   */
+  asChild?: ComponentProps<typeof NavigationMenuPrimitive.Link>["asChild"];
+  /**
    * Called when the link is followed; `event.preventDefault()` keeps the panel open, and the link still goes.
    */
   onSelect?: ComponentProps<typeof NavigationMenuPrimitive.Link>["onSelect"];

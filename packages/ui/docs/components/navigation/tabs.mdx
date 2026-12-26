@@ -31,7 +31,8 @@ Each part is its own export and its own `data-slot`.
 - `orientation="vertical"` stacks the tabs in a column beside the panels.
 - An icon with `data-icon="inline-start"` or `data-icon="inline-end"` tightens the tab's padding on that side.
 - `disabled` on a `TabsTrigger` dims it and takes it out of the keyboard order.
-- Controlled through `value` and `onValueChange`, or uncontrolled with `defaultValue`.
+- Controlled through `value` and `onValueChange`, for example to
+  [keep the tab in the address](#a-tab-with-its-own-address), or uncontrolled with `defaultValue`.
 - Only the active panel's content is rendered; `forceMount` keeps a panel rendered and visible, so hide it yourself with
   `data-[state=inactive]:hidden`.
 
@@ -43,6 +44,23 @@ Each part is its own export and its own `data-slot`.
 
 <ComponentPreview name="tabs-line" />
 
+### A tab with its own address
+
+With TanStack Router, `value` comes from the address, as in `/project?tab=activity`, and `onValueChange` writes it
+there. So a link can lead to a tab, and a reload keeps it. `replace: true` makes the Back button leave the page, not go
+back tab by tab. `resetScroll: false` keeps the page where it is; without it, the router scrolls to the top.
+
+<ComponentSource name="project-route" title="src/routes/project.tsx" />
+
+### More tabs than fit
+
+The tabs stay on one line. When they do not fit, as on a phone, the whole page scrolls sideways. To scroll the list
+instead, put `max-w-full overflow-x-auto` on `TabsList`, with `justify-start` so that the first tabs stay within reach.
+`scrollIntoView` in `onFocus` brings a tab that is partly hidden into full view, and `scroll-px-8` leaves a piece of the
+next one beside it.
+
+<ComponentPreview name="tabs-scroll" />
+
 ### Vertical
 
 `orientation="vertical"` puts the list beside the panels, and the up and down arrow keys move between the tabs.
@@ -51,8 +69,10 @@ Each part is its own export and its own `data-slot`.
 
 ## API
 
-Each part passes the rest of its props to the Radix Tabs part under it, and `TabsList` also takes `variant`. Every
-part's props are on its API page.
+<Props pick="Tabs: defaultValue, value, onValueChange, orientation, activationMode; TabsList: variant; TabsTrigger: value; TabsContent: value" />
+
+Each part passes the rest of its props to the Radix Tabs part under it. Every part's props are on its API page,
+generated from the package's declarations.
 
 <PageLink href="/api/tabs" label="Tabs in the API tab" />
 

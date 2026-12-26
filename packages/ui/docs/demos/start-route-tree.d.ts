@@ -17,5 +17,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: unknown;
       parentRoute: AnyRoute;
     };
+    "/project": {
+      id: "/project";
+      path: "/project";
+      fullPath: "/project";
+      preLoaderRoute: unknown;
+      parentRoute: AnyRoute;
+    };
   }
 }

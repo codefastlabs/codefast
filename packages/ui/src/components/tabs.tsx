@@ -12,10 +12,34 @@ import { tabsListVariants } from "#variants/tabs";
  */
 interface TabsProps extends ComponentProps<typeof TabsPrimitive.Root> {
   /**
+   * Whether an arrow key makes the tab it reaches active at once; with `manual`, Enter or Space does.
+   *
+   * @defaultValue `"automatic"`
+   */
+  activationMode?: ComponentProps<typeof TabsPrimitive.Root>["activationMode"];
+  /**
+   * The `value` of the tab that is active at first, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof TabsPrimitive.Root>["defaultValue"];
+  /**
    * The reading direction, which decides the arrow key that goes to the next tab; without it, the `DirectionProvider`
    * above decides.
    */
   dir?: ComponentProps<typeof TabsPrimitive.Root>["dir"];
+  /**
+   * Called with a tab's `value` when it becomes active.
+   */
+  onValueChange?: ComponentProps<typeof TabsPrimitive.Root>["onValueChange"];
+  /**
+   * Whether the tabs stand in a row above the panels or in a column beside them, and which arrow keys move between them.
+   *
+   * @defaultValue `"horizontal"`
+   */
+  orientation?: ComponentProps<typeof TabsPrimitive.Root>["orientation"];
+  /**
+   * The `value` of the active tab, for an app that keeps it itself.
+   */
+  value?: ComponentProps<typeof TabsPrimitive.Root>["value"];
 }
 
 /**
