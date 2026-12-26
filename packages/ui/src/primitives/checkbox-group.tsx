@@ -2,9 +2,9 @@ import * as CheckboxPrimitive from "radix-ui/checkbox";
 import * as Direction from "radix-ui/direction";
 import { Context } from "radix-ui/internal";
 import { RovingFocus } from "radix-ui/internal";
-import { useControllableState } from "radix-ui/internal";
+import { composeEventHandlers, useComposedRefs, useControllableState } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 // ── Context: CheckboxGroup ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -61,6 +61,11 @@ interface CheckboxGroupContextValue {
   required: boolean;
 
   /**
+   * Array of the values the group started with, which a form reset goes back to
+   */
+  initialValue?: Array<string> | undefined;
+
+  /**
    * Optional name attribute for the checkbox group form field
    */
   name?: string | undefined;
@@ -68,7 +73,7 @@ interface CheckboxGroupContextValue {
   /**
    * Array of currently selected checkbox values
    */
-  value?: Array<string>;
+  value?: Array<string> | undefined;
 }
 
 const [CheckboxGroupContextProvider, useCheckboxGroupContext] =
@@ -109,7 +114,7 @@ interface CheckboxGroupBaseProps {
    * Callback fired when the selected values change
    * @param value - The new array of selected values
    */
-  onValueChange?: (value?: Array<string>) => void;
+  onValueChange?: (value: Array<string>) => void;
 
   /**
    * Orientation of the checkbox group (horizontal or vertical)
@@ -117,7 +122,7 @@ interface CheckboxGroupBaseProps {
   orientation?: RovingFocus.RovingFocusGroupProps["orientation"];
 
   /**
-   * Whether at least one checkbox must be selected
+   * Whether at least one item must be checked: a form is not sent without one, and the last checked item stays checked
    */
   required?: boolean;
 
@@ -149,6 +154,7 @@ function CheckboxGroup({
   name,
   onValueChange,
   orientation,
+  ref,
   required = false,
   value: valueProperty,
   ...props
@@ -166,11 +172,36 @@ function CheckboxGroup({
   /**
    * State for managing selected checkbox values
    */
-  const [value = [], setValue] = useControllableState<Array<string> | undefined>({
+  const [value, setValue] = useControllableState<Array<string> | undefined>({
     defaultProp: defaultValue,
+    onChange: (nextValue = []) => onValueChange?.(nextValue),
     prop: valueProperty,
-    ...(onValueChange === undefined ? {} : { onChange: onValueChange }),
   });
+
+  /**
+   * Values the group started with
+   */
+  const [initialValue] = useState(value);
+
+  const rootRef = useRef<HTMLDivElement>(null);
+  const composedRef = useComposedRefs(ref, rootRef);
+
+  /**
+   * Puts the group back to its first values when its form is reset
+   */
+  useEffect(() => {
+    const form = rootRef.current?.closest("form");
+
+    const handleReset = (): void => {
+      setValue(initialValue);
+    };
+
+    form?.addEventListener("reset", handleReset);
+
+    return (): void => {
+      form?.removeEventListener("reset", handleReset);
+    };
+  }, [initialValue, setValue]);
 
   /**
    * Handles checking a checkbox item
@@ -207,6 +238,7 @@ function CheckboxGroup({
   return (
     <CheckboxGroupContextProvider
       disabled={disabled}
+      initialValue={initialValue}
       name={name}
       required={required}
       scope={__scopeCheckboxGroup}
@@ -221,7 +253,7 @@ function CheckboxGroup({
         loop={loop}
         {...(orientation === undefined ? {} : { orientation })}
       >
-        <div data-disabled={disabled ? "" : undefined} dir={direction} role="group" {...props} />
+        <div ref={composedRef} data-disabled={disabled ? "" : undefined} dir={direction} role="group" {...props} />
       </RovingFocus.Root>
     </CheckboxGroupContextProvider>
   );
@@ -258,6 +290,7 @@ interface CheckboxGroupItemProps extends Omit<
 function CheckboxGroupItem({
   __scopeCheckboxGroup,
   disabled,
+  onClick,
   ...props
 }: ScopedProps<CheckboxGroupItemProps>): JSX.Element {
   /**
@@ -289,18 +322,22 @@ function CheckboxGroupItem({
     <RovingFocus.Item asChild {...rovingFocusGroupScope} active={checked} focusable={!isDisabled}>
       <CheckboxPrimitive.Root
         checked={checked}
+        // What a form reset puts the hidden input back to, also in an item that joins the group later.
+        defaultChecked={context.initialValue?.includes(props.value) ?? false}
         disabled={isDisabled}
         name={context.name}
-        required={context.required}
+        // One checked item is enough: from then on the form asks for no other.
+        required={context.required && !context.value?.length}
         {...checkboxScope}
         {...props}
-        onCheckedChange={(checkedState: CheckboxPrimitive.CheckedState) => {
-          if (checkedState) {
-            context.onItemCheck(props.value);
-          } else {
+        // A form reset calls `onCheckedChange` too, item by item, and the group takes a reset as a whole.
+        onClick={composeEventHandlers(onClick, () => {
+          if (checked) {
             context.onItemUncheck(props.value);
+          } else {
+            context.onItemCheck(props.value);
           }
-        }}
+        })}
       />
     </RovingFocus.Item>
   );
