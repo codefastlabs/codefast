@@ -254,7 +254,7 @@
 {"level":"INFO","msg":"query","app":"ecommerce","service":"Database","sql":"SELECT * FROM products WHERE to_tsvector(name) @@ plainto_ts","paramCount":1,"ts":"2026-01-05T09:00:00.121Z"}
 [Catalog] Found 2 results
 
-[Graph] Dependency graph: 155 lines (paste at graphviz.org to visualize)
+[Graph] Dependency graph: 152 lines (paste at graphviz.org to visualize)
 [Inspect] Total bindings registered: 40
 [Inspect] Singletons: 39, Transients: 0, Scoped: 1
 

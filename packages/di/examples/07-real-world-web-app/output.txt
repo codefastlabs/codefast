@@ -10,7 +10,7 @@ Response 1: {"status":200,"body":{"user":{"id":"42","email":"user42@example.com"
 ← 401 (0ms) [req-002]
 Response 2: {"status":401,"body":{"error":"Unauthorized"}}
 
-DOT graph (20 lines, paste at graphviz.org)
+DOT graph (18 lines, paste at graphviz.org)
 [DB] disconnected
 
 [Server] gracefully shut down

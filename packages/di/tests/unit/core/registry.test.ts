@@ -320,11 +320,11 @@ describe("last-wins displacement inside a record is answered by slot index", () 
 describe("the version is a strictly increasing count of mutations", () => {
   // Every version-stamped memo in the engine compares a sum of registry versions across a chain for
   // equality, which is sound only while each version can never take a value it already took.
-  it("rises on every mutation the registry accepts, in any order", () => {
+  it("rises on every mutation the registry accepts, in any order", async () => {
     const tokens = [token<string>("mono-a"), token<string>("mono-b")];
     const criterion = ENV_TAG.of("mono");
 
-    expect(() => {
+    await expect(
       fc.assert(
         fc.property(fc.array(fc.tuple(fc.nat(8), fc.nat(64)), { maxLength: 40 }), (steps) => {
           const registry = new BindingRegistry();
@@ -395,7 +395,7 @@ describe("the version is a strictly increasing count of mutations", () => {
           }
         }),
         { numRuns: 200 },
-      );
-    }).not.toThrow();
+      ),
+    ).resolves.toBeUndefined();
   });
 });

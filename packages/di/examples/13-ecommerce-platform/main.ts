@@ -1409,7 +1409,6 @@ interface OrderService {
 
 @injectable([
   inject(OrderRepositoryToken),
-  inject(FulfillmentServiceToken),
   inject(EventBusToken),
   inject(LoggerToken),
   inject(IdGeneratorToken),
@@ -1420,7 +1419,6 @@ class OrderManager implements OrderService {
 
   constructor(
     private readonly orderRepository: OrderRepository,
-    private readonly fulfillment: FulfillmentService,
     private readonly eventBus: EventBus,
     logger: Logger,
     private readonly idGenerator: IdGenerator,
@@ -1879,13 +1877,12 @@ interface NotificationChannel {
 }
 
 // Multi-binding: Email
-@injectable([inject(AppConfigToken), inject(LoggerToken), inject(ClockToken)])
+@injectable([inject(LoggerToken), inject(ClockToken)])
 class EmailChannel implements NotificationChannel {
   channelId = "email";
   readonly #log: Logger;
 
   constructor(
-    private readonly config: AppConfig,
     logger: Logger,
     private readonly clock: Clock,
   ) {
@@ -1908,13 +1905,12 @@ class EmailChannel implements NotificationChannel {
 }
 
 // Multi-binding: SMS
-@injectable([inject(AppConfigToken), inject(LoggerToken), inject(ClockToken)])
+@injectable([inject(LoggerToken), inject(ClockToken)])
 class SmsChannel implements NotificationChannel {
   channelId = "sms";
   readonly #log: Logger;
 
   constructor(
-    private readonly config: AppConfig,
     logger: Logger,
     private readonly clock: Clock,
   ) {

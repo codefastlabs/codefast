@@ -108,12 +108,9 @@ interface AuthService {
   issueToken(userId: string): string;
 }
 
-@injectable([inject(AppConfigToken), inject(UserRepositoryToken)])
+@injectable([inject(UserRepositoryToken)])
 class AuthManager implements AuthService {
-  constructor(
-    private readonly config: AppConfig,
-    private readonly users: UserRepository,
-  ) {}
+  constructor(private readonly users: UserRepository) {}
 
   async authenticate(token: string): Promise<User | undefined> {
     const userId = token.replace("bearer-", ""); // simplified
@@ -174,11 +171,10 @@ class AuthMiddleware implements Middleware {
 // Controllers (scoped — one per request via scoped child container)
 // ============================================================================
 
-@injectable([inject(HttpRequestToken), inject(UserRepositoryToken), inject(AuthServiceToken)])
+@injectable([inject(HttpRequestToken), inject(AuthServiceToken)])
 class UserController {
   constructor(
     private readonly httpRequest: HttpRequest,
-    private readonly userRepository: UserRepository,
     private readonly authService: AuthService,
   ) {}
 
