@@ -1,6 +1,7 @@
 import * as CollapsiblePrimitive from "radix-ui/collapsible";
 import type { ComponentProps, JSX } from "react";
 
+import { ContentIdProvider, ControlsContent, SharesContentId } from "#lib/collapsible-parts";
 import { behaviorSlot } from "#lib/slot";
 
 // ── Component: Collapsible ───────────────────────────────────────────────────────────────────────────────────────────
@@ -35,7 +36,11 @@ interface CollapsibleProps extends ComponentProps<typeof CollapsiblePrimitive.Ro
  * @since 0.3.16-canary.0
  */
 function Collapsible({ ...props }: CollapsibleProps): JSX.Element {
-  return <CollapsiblePrimitive.Root {...behaviorSlot("collapsible", props.asChild)} {...props} />;
+  return (
+    <ContentIdProvider>
+      <CollapsiblePrimitive.Root {...behaviorSlot("collapsible", props.asChild)} {...props} />
+    </ContentIdProvider>
+  );
 }
 
 // ── Component: CollapsibleTrigger ────────────────────────────────────────────────────────────────────────────────────
@@ -49,7 +54,11 @@ type CollapsibleTriggerProps = ComponentProps<typeof CollapsiblePrimitive.Collap
  * @since 0.3.16-canary.0
  */
 function CollapsibleTrigger({ ...props }: CollapsibleTriggerProps): JSX.Element {
-  return <CollapsiblePrimitive.CollapsibleTrigger {...behaviorSlot("collapsible-trigger", props.asChild)} {...props} />;
+  return (
+    <ControlsContent>
+      <CollapsiblePrimitive.CollapsibleTrigger {...behaviorSlot("collapsible-trigger", props.asChild)} {...props} />
+    </ControlsContent>
+  );
 }
 
 // ── Component: CollapsibleContent ────────────────────────────────────────────────────────────────────────────────────
@@ -63,7 +72,11 @@ type CollapsibleContentProps = ComponentProps<typeof CollapsiblePrimitive.Collap
  * @since 0.3.16-canary.0
  */
 function CollapsibleContent({ ...props }: CollapsibleContentProps): JSX.Element {
-  return <CollapsiblePrimitive.CollapsibleContent {...behaviorSlot("collapsible-content", props.asChild)} {...props} />;
+  return (
+    <SharesContentId>
+      <CollapsiblePrimitive.CollapsibleContent {...behaviorSlot("collapsible-content", props.asChild)} {...props} />
+    </SharesContentId>
+  );
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────
