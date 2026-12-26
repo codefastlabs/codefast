@@ -1,6 +1,8 @@
+import { composeEventHandlers } from "radix-ui/internal";
 import * as PopoverPrimitive from "radix-ui/popover";
 import type { ComponentProps, JSX } from "react";
 
+import { noteFocusOrigin } from "#lib/focus-return";
 import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
@@ -88,6 +90,7 @@ function PopoverContent({
   align = "center",
   arrowPadding = POPUP_ARROW_PADDING,
   className,
+  onFocus,
   sideOffset = 4,
   ...props
 }: PopoverContentProps): JSX.Element {
@@ -102,6 +105,8 @@ function PopoverContent({
         )}
         data-slot="popover-content"
         sideOffset={sideOffset}
+        // For a dialog opened from here, which outlives the popover.
+        onFocus={composeEventHandlers(onFocus, noteFocusOrigin)}
         {...props}
       />
     </PopoverPrimitive.Portal>

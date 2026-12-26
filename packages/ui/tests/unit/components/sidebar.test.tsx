@@ -371,7 +371,7 @@ describe("sidebar", () => {
       await waitFor(() => expect(trigger).toHaveFocus());
     });
 
-    test("closes without a focus to return when an SVG element had it", async () => {
+    test("returns the focus to an SVG element that had it", async () => {
       stubViewport({ isBelowBreakpoint: true });
       const user = userEvent.setup();
       render(
@@ -389,7 +389,7 @@ describe("sidebar", () => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       await user.keyboard("{Escape}");
 
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId("bar")).toHaveFocus());
     });
   });
 

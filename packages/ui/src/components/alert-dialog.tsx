@@ -4,6 +4,7 @@ import type { ComponentProps, JSX } from "react";
 import { Button } from "#components/button";
 import type { ButtonProps } from "#components/button";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -42,8 +43,8 @@ function AlertDialogTrigger({ ...props }: AlertDialogTriggerProps): JSX.Element 
  */
 interface AlertDialogContentProps extends ComponentProps<typeof AlertDialogPrimitive.Content> {
   /**
-   * Called as the dialog closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
-   * there is no trigger.
+   * Called as the dialog closes, before the focus goes back to what opened it. Prevent it to move the focus somewhere
+   * else.
    */
   onCloseAutoFocus?: ComponentProps<typeof AlertDialogPrimitive.Content>["onCloseAutoFocus"];
   /**
@@ -73,7 +74,7 @@ function AlertDialogContent({ className, size = "default", ...props }: AlertDial
         )}
         data-size={size}
         data-slot="alert-dialog-content"
-        {...props}
+        {...withFocusReturn(props)}
       />
     </AlertDialogPrimitive.Portal>
   );

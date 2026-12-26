@@ -5,6 +5,7 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { useDirection } from "#components/direction";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import type { VariantProps } from "#lib/utils";
 import { cn } from "#lib/utils";
@@ -209,7 +210,7 @@ function DrawerContent({ children, className, ...props }: DrawerContentProps): J
           className,
         )}
         data-slot="drawer-content"
-        {...props}
+        {...withFocusReturn(props)}
       >
         <div className="mx-auto mt-4 hidden h-1 w-25 shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />
         {children}
