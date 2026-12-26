@@ -1,6 +1,7 @@
 import type { AppearanceState, AppearanceStore, ColorScheme } from "@codefast/theme";
 import { AppearanceContext } from "@codefast/theme/appearance-context";
 import { act, render, screen } from "@testing-library/react";
+import type { CSSProperties } from "react";
 
 import { toast, Toaster } from "#components/sonner";
 
@@ -85,6 +86,34 @@ describe("toaster", () => {
     });
 
     expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "dark");
+  });
+
+  test("adds a style and an icon to its own, and lets each key be replaced", async () => {
+    const { container } = render(
+      <AppearanceContext value={appearanceStore("light")}>
+        <Toaster
+          icons={{ success: <svg data-testid="own-icon" /> }}
+          style={{ "--normal-border": "red", zIndex: 40 } as CSSProperties}
+        />
+      </AppearanceContext>,
+    );
+
+    act(() => {
+      toast.success("Saved");
+      toast.info("Read this");
+    });
+
+    const saved = await screen.findByText("Saved");
+    const info = await screen.findByText("Read this");
+    const { style } = toasterOf(container);
+
+    expect(saved.closest("li")).toContainElement(screen.getByTestId("own-icon"));
+    expect(info.closest("li")?.querySelector("[data-icon] svg")).toHaveClass("lucide-info");
+    expect(style.zIndex).toBe("40");
+    expect(style.getPropertyValue("--normal-border")).toBe("red");
+    expect(style.getPropertyValue("--normal-bg")).toBe("var(--popover)");
+    expect(style.getPropertyValue("--normal-text")).toBe("var(--popover-foreground)");
+    expect(style.getPropertyValue("--border-radius")).toBe("var(--radius)");
   });
 
   test("requires an AppearanceProvider", () => {

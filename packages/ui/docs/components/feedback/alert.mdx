@@ -29,7 +29,8 @@ text takes the full width.
 ## Features
 
 - Two variants: `default`, in the card colors, and `destructive`, which turns the text and icon the destructive color.
-- `AlertAction` pins its content to the top inline-end corner and pads the alert so the text does not run under it.
+- `AlertAction` takes a column of its own at the top inline-end corner, as wide as its content, and the text ends before
+  it. On a narrow screen, `className="max-sm:-col-end-2 max-sm:row-start-3"` puts a wide action under the text.
 - Links inside the title or description are underlined, and paragraphs in the description are spaced apart.
 - Text starts at the inline start, so the layout mirrors under `dir="rtl"`.
 

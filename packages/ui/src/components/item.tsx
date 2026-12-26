@@ -57,8 +57,8 @@ interface ItemProps extends ComponentProps<"div">, ItemVariants {
    */
   asChild?: boolean;
   /**
-   * `xs` tightens the row and its description; `sm` only makes a picture smaller and brings the items of a group
-   * closer.
+   * How much room the row takes: `sm` and then `xs` tighten its padding, its gaps, its picture and the gaps of a group,
+   * and `xs` shrinks the description too.
    *
    * @defaultValue `"default"`
    */
@@ -131,7 +131,7 @@ function ItemContent({ className, ...props }: ItemContentProps): JSX.Element {
   return (
     <div
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+        "flex flex-1 flex-col gap-1 group-data-[size=sm]/item:gap-0.5 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
         className,
       )}
       data-slot="item-content"

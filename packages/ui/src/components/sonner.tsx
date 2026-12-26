@@ -33,6 +33,10 @@ interface ToasterProps extends SonnerToasterProps {
    */
   expand?: boolean;
   /**
+   * An icon for a kind of toast, such as `success`; a kind left out keeps its own.
+   */
+  icons?: NonNullable<SonnerToasterProps["icons"]>;
+  /**
    * The corner or the edge the toasts come in at.
    *
    * @defaultValue `"bottom-right"`
@@ -44,6 +48,11 @@ interface ToasterProps extends SonnerToasterProps {
    * @defaultValue false
    */
   richColors?: boolean;
+  /**
+   * Styles of the toast region, added to the theme's; `--normal-bg`, `--normal-border`, `--normal-text` and
+   * `--border-radius` each replace one of them.
+   */
+  style?: CSSProperties;
   /**
    * How many toasts show at once.
    *
@@ -57,7 +66,7 @@ interface ToasterProps extends SonnerToasterProps {
  *
  * @since 0.3.16-canary.0
  */
-function Toaster({ ...props }: ToasterProps): JSX.Element {
+function Toaster({ icons, style, ...props }: ToasterProps): JSX.Element {
   const { colorScheme } = useAppearance();
 
   return (
@@ -69,6 +78,7 @@ function Toaster({ ...props }: ToasterProps): JSX.Element {
         loading: <Loader2Icon className="size-4 animate-spin" />,
         success: <CircleCheckIcon className="size-4" />,
         warning: <TriangleAlertIcon className="size-4" />,
+        ...icons,
       }}
       style={
         {
@@ -76,6 +86,7 @@ function Toaster({ ...props }: ToasterProps): JSX.Element {
           "--normal-bg": "var(--popover)",
           "--normal-border": "var(--border)",
           "--normal-text": "var(--popover-foreground)",
+          ...style,
         } as CSSProperties
       }
       theme={colorScheme}

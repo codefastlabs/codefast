@@ -49,7 +49,7 @@ The five size presets with the value shown.
 
 - The ring's `svg` is a progressbar with its minimum, maximum and current value. A screen reader reads the value as a
   rounded percentage, or as the text `formatValue` returns.
-- `value={null}` leaves out the current value, for work whose progress is unknown.
+- `value={null}`, for work whose progress is unknown, leaves out the current value, and `showValue` then prints nothing.
 - The progressbar is named Progress; pass `aria-label` or `aria-labelledby` to say what is progressing, as the demo
   does.
 

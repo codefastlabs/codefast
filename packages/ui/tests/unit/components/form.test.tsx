@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX, ReactElement, ReactNode } from "react";
-import { Profiler, Suspense } from "react";
+import { Profiler, Suspense, useEffect } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { useForm } from "react-hook-form";
@@ -62,12 +62,20 @@ function EmailForm({ children }: { readonly children?: ReactNode }): JSX.Element
 
 interface OneFieldFormProps {
   readonly children: ReactNode;
+  readonly error?: string;
   readonly label?: ReactElement;
 }
 
 /** A field with a label, if one is given, and whatever holds its `FormControl`. */
-function OneFieldForm({ children, label }: OneFieldFormProps): JSX.Element {
+function OneFieldForm({ children, error, label }: OneFieldFormProps): JSX.Element {
   const form = useForm();
+  const { setError } = form;
+
+  useEffect(() => {
+    if (error !== undefined) {
+      setError("field", { message: error });
+    }
+  }, [error, setError]);
 
   return (
     <Form {...form}>
@@ -167,6 +175,26 @@ describe("form", () => {
 
     expect(screen.getByLabelText("Email")).toHaveAccessibleDescription("Use your work address.");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  test.each([
+    ["of its own", { description: "hint", message: "error" }],
+    ["that is undefined", { description: undefined, message: undefined }],
+  ])("describes the control by a description and a message, each with an id %s", async (_, ids) => {
+    const user = userEvent.setup();
+
+    render(
+      <EmailForm>
+        <FormDescription id={ids.description}>We never share it.</FormDescription>
+        <FormMessage id={ids.message} />
+      </EmailForm>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Email")).toHaveAccessibleDescription("We never share it. Enter your email.");
+    });
   });
 
   test("announces an error and adds it to the description, then drops both once fixed", async () => {
@@ -321,6 +349,24 @@ describe("form", () => {
       render(<OneFieldForm label={<FormLabel>Plan</FormLabel>}>{inFormControl(draw())}</OneFieldForm>);
 
       expect(screen.getByRole(role, { name: "Plan" })).toBeInTheDocument();
+    });
+
+    test.each([
+      ["InputNumber", "spinbutton", () => CONTROLS.InputNumber((element) => element)],
+      ["RadioGroup", "radiogroup", () => <RadioGroup />],
+      ["a ToggleGroup", "radiogroup", () => <ToggleGroup type="single" />],
+    ] as const)("describes %s, and says that it is wrong, where a screen reader looks", async (_, role, draw) => {
+      render(
+        <OneFieldForm error="Pick one.">
+          {inFormControl(draw())}
+          <FormMessage />
+        </OneFieldForm>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByRole(role)).toHaveAccessibleDescription("Pick one.");
+      });
+      expect(screen.getByRole(role)).toBeInvalid();
     });
 
     test("names a group by a label with an id of its own", () => {

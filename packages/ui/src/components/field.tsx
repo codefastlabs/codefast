@@ -261,20 +261,18 @@ interface FieldErrorProps extends ComponentProps<"div"> {
  * @since 0.3.16-canary.0
  */
 function FieldError({ children, className, errors, ...props }: FieldErrorProps): JSX.Element | null {
-  const fallbackContent = useMemo<null | ReactNode>(() => {
-    if (!errors?.length) {
-      return null;
-    }
+  const fallbackContent = useMemo<ReactNode>(() => {
+    const messages = [...new Set(errors?.flatMap((error) => (error?.message ? [error.message] : [])))];
 
-    const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
-
-    if (uniqueErrors.length === 1) {
-      return uniqueErrors[0]?.message ?? null;
+    if (messages.length < 2) {
+      return messages[0];
     }
 
     return (
       <ul className="ms-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map((error) => (error?.message ? <li key={error.message}>{error.message}</li> : null))}
+        {messages.map((message) => (
+          <li key={message}>{message}</li>
+        ))}
       </ul>
     );
   }, [errors]);

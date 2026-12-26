@@ -1,6 +1,7 @@
 import * as RadioGroupPrimitive from "radix-ui/radio-group";
 import type { ComponentProps, JSX } from "react";
 
+import { useRadioNavigation } from "#hooks/use-radio-navigation";
 import { cn } from "#lib/utils";
 
 // ── Component: RadioGroup ────────────────────────────────────────────────────────────────────────────────────────────
@@ -31,12 +32,15 @@ interface RadioGroupProps extends ComponentProps<typeof RadioGroupPrimitive.Root
 /**
  * @since 0.3.16-canary.0
  */
-function RadioGroup({ className, ...props }: RadioGroupProps): JSX.Element {
+function RadioGroup({ className, onFocus, onKeyDown, ...props }: RadioGroupProps): JSX.Element {
+  const navigation = useRadioNavigation({ onFocus, onKeyDown });
+
   return (
     <RadioGroupPrimitive.Root
       className={cn("group/radio-group flex flex-col gap-2", className)}
       data-slot="radio-group"
       {...props}
+      {...navigation}
     />
   );
 }
@@ -62,7 +66,8 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps): JSX.Eleme
   return (
     <RadioGroupPrimitive.Item
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none group-aria-invalid/radio-group:border-destructive group-aria-invalid/radio-group:ring-3 group-aria-invalid/radio-group:ring-destructive/20 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 group-aria-invalid/radio-group:aria-checked:border-primary aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-group:border-destructive/50 dark:group-aria-invalid/radio-group:ring-destructive/40 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        // The browser focuses the hidden input after the button when it refuses a form for want of a value.
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none group-aria-invalid/radio-group:border-destructive group-aria-invalid/radio-group:ring-3 group-aria-invalid/radio-group:ring-destructive/20 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 has-[+input[aria-hidden=true]:focus]:outline-2 has-[+input[aria-hidden=true]:focus]:outline-offset-2 has-[+input[aria-hidden=true]:focus]:outline-ring has-[+input[aria-hidden=true]:focus]:outline-solid group-aria-invalid/radio-group:aria-checked:border-primary aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-group:border-destructive/50 dark:group-aria-invalid/radio-group:ring-destructive/40 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
         className,
       )}
       data-slot="radio-group-item"

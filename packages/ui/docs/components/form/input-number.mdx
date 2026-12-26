@@ -22,7 +22,7 @@ description: A number input with step buttons, bounds and formatting.
 
 </Anatomy>
 
-Put the `id` on `InputNumber`; it passes it to the field.
+Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes them to the field.
 
 ## Usage
 
@@ -39,7 +39,7 @@ Put the `id` on `InputNumber`; it passes it to the field.
   the characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
 - Holding a step button repeats the step until you let go or the bound is reached.
 - A form reset puts the field back to `defaultValue`.
-- `aria-invalid` on the field draws the whole control in the destructive color.
+- `aria-invalid` draws the whole control in the destructive color.
 
 ## Examples
 

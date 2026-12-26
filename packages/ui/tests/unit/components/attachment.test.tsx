@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 
 import {
@@ -13,6 +13,7 @@ import {
   AttachmentTrigger,
 } from "#components/attachment";
 import { stubLayout } from "#tests/unit/support/layout";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 describe("attachment", () => {
   describe("Attachment component", () => {
@@ -117,6 +118,33 @@ describe("attachment", () => {
       layout.report();
 
       expect(screen.getByTestId("group")).toHaveAttribute("tabindex", "0");
+    });
+
+    describe("around a card with the focus", () => {
+      beforeAll(addStylesheet);
+
+      test("has room for the whole ring on every side", () => {
+        render(
+          <AttachmentGroup data-testid="group">
+            <Attachment data-testid="card">
+              <AttachmentTrigger aria-label="Open brief.pdf" />
+            </Attachment>
+          </AttachmentGroup>,
+        );
+        act(() => screen.getByRole("button").focus());
+
+        const [, ring] = / 0px 0px 0px ([\d.]+)px/.exec(getComputedStyle(screen.getByTestId("card")).boxShadow) ?? [];
+        const { paddingBlockEnd, paddingBlockStart, paddingInlineEnd, paddingInlineStart } = getComputedStyle(
+          screen.getByTestId("group"),
+        );
+
+        expect(Number(ring)).toBeGreaterThan(0);
+
+        // The group clips what stands outside its padding.
+        for (const room of [paddingBlockStart, paddingBlockEnd, paddingInlineStart, paddingInlineEnd]) {
+          expect(Number.parseFloat(room)).toBeGreaterThanOrEqual(Number(ring));
+        }
+      });
     });
   });
 });

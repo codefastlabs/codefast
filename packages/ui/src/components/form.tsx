@@ -289,19 +289,20 @@ type FormDescriptionProps = ComponentProps<"p">;
 /**
  * @since 0.3.16-canary.0
  */
-function FormDescription({ __scopeFormField, className, ...props }: ScopedProps<FormDescriptionProps>): JSX.Element {
+function FormDescription({
+  __scopeFormField,
+  className,
+  id,
+  ...props
+}: ScopedProps<FormDescriptionProps>): JSX.Element {
   const { formDescriptionId } = useFormItem(FORM_DESCRIPTION_NAME, __scopeFormField);
   const { setDescriptionId } = useFormItemContext(FORM_DESCRIPTION_NAME, __scopeFormField);
+  const partId = id ?? formDescriptionId;
 
-  useMountedFormPart(setDescriptionId, formDescriptionId);
+  useMountedFormPart(setDescriptionId, partId);
 
   return (
-    <p
-      className={cn("text-xs text-muted-foreground", className)}
-      data-slot="form-description"
-      id={formDescriptionId}
-      {...props}
-    />
+    <p className={cn("text-xs text-muted-foreground", className)} data-slot="form-description" id={partId} {...props} />
   );
 }
 
@@ -317,12 +318,19 @@ type FormMessageProps = ComponentProps<"p">;
 /**
  * @since 0.3.16-canary.0
  */
-function FormMessage({ __scopeFormField, children, className, ...props }: ScopedProps<FormMessageProps>): ReactNode {
+function FormMessage({
+  __scopeFormField,
+  children,
+  className,
+  id,
+  ...props
+}: ScopedProps<FormMessageProps>): ReactNode {
   const { error, formMessageId } = useFormItem(FORM_MESSAGE_NAME, __scopeFormField);
   const { setMessageId } = useFormItemContext(FORM_MESSAGE_NAME, __scopeFormField);
   const body = error?.message ?? children;
+  const partId = id ?? formMessageId;
 
-  useMountedFormPart(setMessageId, body ? formMessageId : undefined);
+  useMountedFormPart(setMessageId, body ? partId : undefined);
 
   if (!body) {
     return null;
@@ -332,7 +340,7 @@ function FormMessage({ __scopeFormField, children, className, ...props }: Scoped
     <p
       className={cn("text-xs", error?.message ? "font-medium text-destructive" : "text-muted-foreground", className)}
       data-slot="form-message"
-      id={formMessageId}
+      id={partId}
       role={error?.message ? "alert" : undefined}
       {...props}
     >

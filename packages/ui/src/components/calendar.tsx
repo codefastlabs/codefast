@@ -83,29 +83,33 @@ function Calendar({
 }: CalendarProps): JSX.Element {
   const defaultClassNames = getDefaultClassNames();
   const direction = useDirection();
+  const isNavAround = props.navLayout === "around";
 
   return (
     <DayPicker
       captionLayout={captionLayout}
       className={cn(
         "group/calendar bg-background p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
+        // DayPicker swaps the two arrows itself in this one layout, once `dir` tells it the direction.
+        String.raw`rtl:not-[[data-nav-layout=around][dir=rtl]]:**:[.rdp-button\_next>svg]:rotate-180`,
+        String.raw`rtl:not-[[data-nav-layout=around][dir=rtl]]:**:[.rdp-button\_previous>svg]:rotate-180`,
         className,
       )}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),
         months: cn("relative flex flex-col gap-4 md:flex-row", defaultClassNames.months),
-        month: cn("flex w-full flex-col gap-4", defaultClassNames.month),
+        month: cn("flex w-full flex-col gap-4", isNavAround && "relative", defaultClassNames.month),
         nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1", defaultClassNames.nav),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          isNavAround && "absolute inset-s-0 top-0",
           defaultClassNames.button_previous,
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          isNavAround && "absolute inset-e-0 top-0",
           defaultClassNames.button_next,
         ),
         month_caption: cn(
@@ -184,13 +188,24 @@ function Calendar({
 
 // ── Component: CalendarChevron (internal) ────────────────────────────────────────────────────────────────────────────
 
+/** Mirrors its arrow right to left, except where DayPicker has swapped the two arrows itself. */
 function CalendarChevron({ className, orientation, ...props }: ComponentProps<typeof Chevron>): JSX.Element {
   if (orientation === "left") {
-    return <ChevronLeftIcon className={cn("size-4 rtl:rotate-180", className)} {...props} />;
+    return (
+      <ChevronLeftIcon
+        className={cn("size-4 rtl:not-in-[[data-nav-layout=around][dir=rtl]]:rotate-180", className)}
+        {...props}
+      />
+    );
   }
 
   if (orientation === "right") {
-    return <ChevronRightIcon className={cn("size-4 rtl:rotate-180", className)} {...props} />;
+    return (
+      <ChevronRightIcon
+        className={cn("size-4 rtl:not-in-[[data-nav-layout=around][dir=rtl]]:rotate-180", className)}
+        {...props}
+      />
+    );
   }
 
   return <ChevronDownIcon className={cn("size-4", className)} {...props} />;

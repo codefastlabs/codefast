@@ -146,6 +146,19 @@ describe("ProgressCircle", () => {
     expect(progressbar).not.toHaveAttribute("aria-valuenow");
   });
 
+  test("prints no number in an indeterminate state", () => {
+    const { container } = render(
+      <ProgressCircleProvider value={null}>
+        <ProgressCircle>
+          <ProgressCircleValue />
+          <ProgressCircleValue>{({ value, valueText }) => `[${String(value)}][${valueText}]`}</ProgressCircleValue>
+        </ProgressCircle>
+      </ProgressCircleProvider>,
+    );
+
+    expect(container.textContent).toBe("[undefined][]");
+  });
+
   test("renders correctly with zero value", () => {
     render(
       <ProgressCircleProvider max={100} value={0}>
