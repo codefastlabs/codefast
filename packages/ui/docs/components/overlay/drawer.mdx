@@ -12,15 +12,16 @@ portal, over an overlay that dims the page.
 
 <Anatomy
   renders="The portal, the overlay, and the drag handle at the top of a bottom drawer."
-  write="Drawer, DrawerTrigger, DrawerContent and a DrawerTitle; the header, description and footer as the content needs them."
+  write="Drawer, DrawerTrigger, DrawerContent and a DrawerTitle; the header, description, body and footer as the content needs them."
 >
 
-- `Drawer` · `direction`
+- `Drawer` · `direction`, `snapPoints`
   - `DrawerTrigger`
   - `DrawerContent`
     - `DrawerHeader`
       - `DrawerTitle`
       - `DrawerDescription`
+    - `DrawerBody`
     - `DrawerFooter`
       - `DrawerClose` · `variant`, `size`
 
@@ -37,6 +38,10 @@ portal, over an overlay that dims the page.
   at 80% of the screen height; side drawers take three quarters of the width, up to 24rem from the `sm` breakpoint.
 - `left` and `right` follow the reading direction: under a `DirectionProvider` set to `rtl`, a `right` drawer opens from
   the left edge.
+- `DrawerBody` scrolls on its own between the header and the footer. Anything that can grow long goes in it, since the
+  rest of a drawer does not scroll.
+- `snapPoints` on `Drawer` are the places where a drag stops: `[0.5, 1]` for half of the screen and all of it, or a size
+  such as `"320px"`. The header, `DrawerBody` and the footer share the part that shows.
 - `DrawerClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
 - `shouldScaleBackground` is on: a page element marked with the `data-vaul-drawer-wrapper` attribute scales back while
   the drawer is open.
@@ -59,9 +64,11 @@ the package's declarations.
 ## Accessibility
 
 Vaul builds the drawer on the Radix dialog primitive, so it is a modal dialog: named by `DrawerTitle`, described by
-`DrawerDescription`, and Escape closes it. Focus moves into the drawer as it opens and is kept there;
-`autoFocus={false}` on `Drawer` leaves it on the trigger, for a first field whose on-screen keyboard would cover the
-drawer.
+`DrawerDescription`, and Escape closes it. Focus moves into the drawer as it opens and is kept there. `Tab` stops at
+`DrawerBody` too while it overflows and holds nothing to focus, so the arrow keys can scroll it.
+
+A field that is the first control takes the focus, and its on-screen keyboard comes up with the drawer. To keep the
+keyboard down, prevent `onOpenAutoFocus` on `DrawerContent` and focus the content itself.
 
 ## Related
 

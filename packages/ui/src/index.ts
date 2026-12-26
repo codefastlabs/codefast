@@ -230,6 +230,7 @@ export { DirectionProvider, useDirection } from "#components/direction";
 export type { DirectionProviderProps } from "#components/direction";
 export {
   Drawer,
+  DrawerBody,
   DrawerClose,
   DrawerContent,
   DrawerDescription,
@@ -239,6 +240,7 @@ export {
   DrawerTrigger,
 } from "#components/drawer";
 export type {
+  DrawerBodyProps,
   DrawerCloseProps,
   DrawerContentProps,
   DrawerDescriptionProps,

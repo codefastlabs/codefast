@@ -34,12 +34,14 @@ portal, over an overlay that dims the page.
 ## Features
 
 - `side` picks the edge: `right` by default, or `left`, `top` or `bottom`. Side sheets take three quarters of the width,
-  up to 24rem from the `sm` breakpoint, and the full height; top and bottom sheets take the height of their content.
+  up to 24rem from the `sm` breakpoint, and the full height; top and bottom sheets take the height of their content, up
+  to 80% of the screen.
 - `left` and `right` follow the reading direction: under right to left, a `right` sheet sits on the left edge.
 - `SheetContent` draws an icon close button at its top end; `showCloseButton={false}` removes it, and `closeLabel` names
   it for screen readers, "Close" by default.
 - `SheetClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
-- `SheetBody` scrolls on its own between the header and the footer.
+- A sheet with more content than room scrolls; `SheetBody` scrolls on its own between the header and the footer, which
+  stay in view.
 
 ## Examples
 
