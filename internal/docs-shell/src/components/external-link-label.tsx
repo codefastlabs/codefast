@@ -3,11 +3,15 @@ import type { JSX } from "react";
 
 /**
  * What a link to another site says about itself to a screen reader, for an accessible name that is written as one text.
+ *
+ * @since 0.0.3
  */
 export const EXTERNAL_LINK_NOTE = "(opens another site)";
 
 /**
  * {@link EXTERNAL_LINK_NOTE} inside a link that draws its own arrow, or none.
+ *
+ * @since 0.0.3
  */
 export function ExternalLinkNote(): JSX.Element {
   return <span className="sr-only">{EXTERNAL_LINK_NOTE}</span>;

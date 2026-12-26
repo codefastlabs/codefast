@@ -38,6 +38,8 @@ const UNFINISHED_NUMBER = /^-?\d*[.?]?\d*(?:e-?\d*)?$/;
 
 /**
  * The way back from the text of an `Intl.NumberFormat` to its number, also after someone has typed over that text.
+ *
+ * @since 0.19.0
  */
 interface NumberReader {
   /**
@@ -191,6 +193,8 @@ function collectSymbols(format: Intl.NumberFormat): NumberSymbols {
  * Creates the reader of a number format, whatever its locale and options.
  *
  * @remarks Collects the symbols when they are first needed, since most fields are only looked at.
+ *
+ * @since 0.19.0
  */
 function createNumberReader(format: Intl.NumberFormat): NumberReader {
   let collected: NumberSymbols | undefined;

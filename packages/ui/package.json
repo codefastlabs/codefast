@@ -1,6 +1,6 @@
 {
   "name": "@codefast/ui",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Core UI components library built with React and Tailwind CSS",
   "keywords": [
     "components",
@@ -643,7 +643,7 @@
     "zod": "catalog:"
   },
   "peerDependencies": {
-    "@codefast/theme": ">=0.13.0",
+    "@codefast/theme": ">=0.14.0",
     "@types/react": ">=19.0.0",
     "@types/react-dom": ">=19.0.0",
     "react": ">=19.2.0",

@@ -38,6 +38,8 @@ function getMessageScrollerScrollable({
 /**
  * How far below the top of the view the reading line is: the line a new turn lands on, under the padding of the content
  * and with the end of the previous turn peeking above.
+ *
+ * @since 0.19.0
  */
 function getReadingLineOffset({
   scrollMargin,
@@ -135,6 +137,8 @@ function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | nul
  * Sorts the anchors that a content change brought in. One below the last message the list had is a new turn, which older
  * messages never are. One in the place of an anchor that is gone is the same turn in a new element, as when a message
  * gets its real id, and takes over the hold.
+ *
+ * @since 0.19.0
  */
 function getTurnChanges({
   heldTurn,

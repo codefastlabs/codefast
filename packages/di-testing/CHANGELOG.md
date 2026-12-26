@@ -1,5 +1,18 @@
 # @codefast/di-testing
 
+## 0.6.0
+
+### Minor Changes
+
+- [#1660](https://github.com/codefastlabs/codefast/pull/1660) **Breaking:** the package needs Node.js 26 or later. It is not tested on Node.js 24.
+
+  An app in the browser meets this only where it builds, tests or renders on a server.
+
+### Patch Changes
+
+- Updated dependencies:
+  - @codefast/di@0.17.0
+
 ## 0.5.0
 
 ### Minor Changes

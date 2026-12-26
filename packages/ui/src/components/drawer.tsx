@@ -257,6 +257,9 @@ function DrawerHeader({ className, ...props }: DrawerHeaderProps): JSX.Element {
 
 // ── Component: DrawerBody ────────────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * @since 0.19.0
+ */
 type DrawerBodyProps = ComponentProps<"div">;
 
 /**
@@ -276,6 +279,8 @@ function holdDrawerWhileScrolling({ currentTarget: body }: PointerEvent<HTMLElem
 
 /**
  * The part of a drawer that scrolls, so that the header and the footer stay in view beside long content.
+ *
+ * @since 0.19.0
  */
 function DrawerBody({ className, onPointerDown, ref, ...props }: DrawerBodyProps): JSX.Element {
   const tabStop = useScrollTabStop(ref);

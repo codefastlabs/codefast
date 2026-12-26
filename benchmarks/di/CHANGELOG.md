@@ -1,5 +1,13 @@
 # @codefast/benchmark-di
 
+## 0.11.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @codefast/di@0.17.0
+  - @internal/bench@0.0.0
+
 ## 0.11.4
 
 ### Patch Changes

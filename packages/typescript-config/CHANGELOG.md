@@ -1,5 +1,13 @@
 # @codefast/typescript-config
 
+## 0.13.0
+
+### Minor Changes
+
+- [#1660](https://github.com/codefastlabs/codefast/pull/1660) **Breaking:** the package needs Node.js 26 or later. It is not tested on Node.js 24.
+
+  An app in the browser meets this only where it builds, tests or renders on a server.
+
 ## 0.12.1
 
 ### Patch Changes

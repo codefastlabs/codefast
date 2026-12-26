@@ -1,5 +1,13 @@
 # @internal/docs-content
 
+## 0.0.3
+
+### Patch Changes
+
+- Updated dependencies:
+  - @internal/docs-capture@0.0.3
+  - @internal/docs-api@0.0.0
+
 ## 0.0.2
 
 ### Patch Changes

@@ -19,6 +19,8 @@ interface UseRadioNavigationResult {
  *
  * @param givenHandlers - The handlers the group has already, which run first.
  * @returns The props to spread on the group, after its others.
+ *
+ * @since 0.19.0
  */
 function useRadioNavigation({ onFocus, onKeyDown }: GivenHandlers): UseRadioNavigationResult {
   const pendingMovesRef = useRef(0);

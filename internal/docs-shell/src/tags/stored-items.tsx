@@ -7,6 +7,8 @@ import { LISTED_ITEMS } from "#privacy-facts";
 
 /**
  * What the sites keep in a visitor's browser, one row a cookie or key, then the note the page adds to it.
+ *
+ * @since 0.0.3
  */
 export function StoredItems({ children }: { readonly children?: ReactNode }): JSX.Element {
   return (

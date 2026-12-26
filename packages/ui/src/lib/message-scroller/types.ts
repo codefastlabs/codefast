@@ -36,6 +36,8 @@ const SCROLL_POSITION_EPSILON = 0.5;
 /**
  * How far from its place a row can stop and still count as being there: under a pixel, since engines round a scroll
  * position and WebKit drops its fraction.
+ *
+ * @since 0.19.0
  */
 const PLACE_TOLERANCE = 1;
 
@@ -134,6 +136,8 @@ type MessageScrollerTarget =
 /**
  * Where a turn or a jump was last placed, and how far from there the view was when last seen. A view that moves away
  * while the layout stays the same is the reader's doing.
+ *
+ * @since 0.19.0
  */
 type MessageScrollerPlace = {
   distance: number;
