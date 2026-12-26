@@ -177,6 +177,7 @@ function useGestureHandlers(holdForGesture: (heading: MessageScrollerHeading) =>
 function MessageScrollerViewport({
   "aria-label": ariaLabel,
   children,
+  onClickCapture,
   onKeyDown,
   onPointerDown,
   onScroll,
@@ -190,11 +191,12 @@ function MessageScrollerViewport({
   ...props
 }: MessageScrollerViewportProps) {
   const {
+    handleResize,
     holdForGesture,
+    noteFold,
     openingPosition,
     preserveScrollOnPrependRef,
     releaseLanding,
-    scheduleResize,
     setViewportElement,
     syncAfterScroll,
     viewportRef,
@@ -215,14 +217,12 @@ function MessageScrollerViewport({
       return;
     }
 
-    // scheduleResize self-coalesces, deferring any pass that would resize the
-    // observed spacer out of ResizeObserver delivery.
-    const observer = new ResizeObserver(scheduleResize);
+    const observer = new ResizeObserver(handleResize);
 
     observer.observe(viewport);
 
     return () => observer.disconnect();
-  }, [scheduleResize, viewportRef]);
+  }, [handleResize, viewportRef]);
 
   return (
     // The viewport defaults to role="region"; the scroll/key handlers back that landmark.
@@ -233,6 +233,8 @@ function MessageScrollerViewport({
       aria-label={ariaLabel ?? "Messages"}
       data-opening={openingPosition}
       tabIndex={tabIndex ?? 0}
+      // On the way down, since what the press opens has not grown yet.
+      onClickCapture={composeEventHandlers(onClickCapture, noteFold)}
       onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
       onPointerDown={composeEventHandlers(onPointerDown, releaseLanding)}
@@ -259,7 +261,7 @@ function MessageScrollerContent({
   style,
   ...props
 }: MessageScrollerContentProps) {
-  const { handleContentChange, openingPeek, openingPosition, scheduleResize, setContentElement, setSpacerElement } =
+  const { handleContentChange, handleResize, openingPeek, openingPosition, setContentElement, setSpacerElement } =
     useMessageScrollerContext();
   const contentRef = useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(ref, contentRef, setContentElement);
@@ -293,14 +295,33 @@ function MessageScrollerContent({
       return;
     }
 
-    // scheduleResize self-coalesces, deferring any pass that would resize the
-    // spacer inside this observed element out of ResizeObserver delivery.
-    const observer = new ResizeObserver(scheduleResize);
+    let frame: number | null = null;
+
+    // At once, or the list would be painted out of its place for a frame.
+    const observer = new ResizeObserver(() => {
+      if (!handleResize()) {
+        return;
+      }
+
+      // The pass has resized this element itself, which a browser reports as an error unless it is left alone until the
+      // next frame.
+      observer.unobserve(content);
+      frame = window.requestAnimationFrame(() => {
+        frame = null;
+        observer.observe(content);
+      });
+    });
 
     observer.observe(content);
 
-    return () => observer.disconnect();
-  }, [scheduleResize]);
+    return () => {
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
+      }
+
+      observer.disconnect();
+    };
+  }, [handleResize]);
 
   return (
     <div

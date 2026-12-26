@@ -1,11 +1,12 @@
 // Callbacks read from stable refs; omitting them from deps is intentional and keeps identities stable.
 /* oxlint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import type { RefObject } from "react";
+import type { MouseEvent, RefObject } from "react";
 
 import { useHasHydrated } from "#hooks/use-has-hydrated";
 import { useMessageScrollerCommands } from "#hooks/use-message-scroller-commands";
 import { useMessageScrollerRefs } from "#hooks/use-message-scroller-refs";
+import { getClosedFoldHeight, getFoldControl, getOpenFoldHeight } from "#lib/message-scroller/fold";
 import {
   getContentBottom,
   getElementTop,
@@ -18,7 +19,10 @@ import {
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
   getReadingLineOffset,
+  getTailSpacerHeight,
   getTurnChanges,
+  hasFirstMessages,
+  isLaidOut,
 } from "#lib/message-scroller/geometry";
 import {
   DEFAULT_SCROLL_EDGE_THRESHOLD,
@@ -30,6 +34,7 @@ import {
 } from "#lib/message-scroller/types";
 import type {
   MessageScrollerContextValue,
+  MessageScrollerFold,
   MessageScrollerHeading,
   MessageScrollerMode,
   MessageScrollerProviderProps,
@@ -38,6 +43,11 @@ import type {
   MessageScrollerScrollable,
   MessageScrollerTarget,
 } from "#lib/message-scroller/types";
+
+interface ViewSize {
+  readonly height: number;
+  readonly width: number;
+}
 
 // Builds a ref callback that stores the node and runs onMount once it attaches.
 function useElementRef(elementRef: RefObject<HTMLDivElement | null>, onMount: () => void) {
@@ -77,8 +87,6 @@ function useMessageScrollerController({
   const {
     streamingTurnRef,
     autoScrollRef,
-    autoscrollingRef,
-    autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
     gestureFrameRef,
@@ -112,15 +120,16 @@ function useMessageScrollerController({
   const hasHydrated = useHasHydrated();
   const openingPeek = scrollMargin + scrollPreviousItemPeek;
   const openingPosition = hasHydrated || defaultScrollPosition === "start" ? undefined : defaultScrollPosition;
+  const foldRef = useRef<MessageScrollerFold | null>(null);
+  const hasMissedContentRef = useRef(false);
   const previousDefaultScrollPositionRef = useRef(defaultScrollPosition);
-  const previousViewportHeightRef = useRef(0);
-  const resizeFrameRef = useRef<number | null>(null);
+  // The size of the view as the last resize pass left it, with its scrollbar: one that comes or goes is no new size.
+  const viewSizeRef = useRef<ViewSize | null>(null);
 
   const writeStateAttributes = useCallback((state: MessageScrollerScrollable) => {
     const root = rootRef.current;
     const viewport = viewportRef.current;
     const scrollable = [state.start && "start", state.end && "end"].filter(Boolean).join(" ");
-    const autoScrolling = autoscrollingRef.current;
 
     for (const element of [root, viewport]) {
       if (!element) {
@@ -133,7 +142,6 @@ function useMessageScrollerController({
         element.removeAttribute("data-scrollable");
       }
 
-      element.toggleAttribute("data-autoscrolling", autoScrolling);
       element.toggleAttribute("data-following", state.following);
     }
   }, []);
@@ -191,11 +199,18 @@ function useMessageScrollerController({
   }, []);
 
   const commitScrollState = useCallback(() => {
+    const viewport = viewportRef.current;
+
+    // A view with a new size gets its resize pass before the next paint, which settles where it stands in it.
+    if (!isLaidOut(viewport) || (viewSizeRef.current && !hasSize(viewport, viewSizeRef.current))) {
+      return;
+    }
+
     const nextEdges = getMessageScrollerScrollable({
       content: contentRef.current,
       scrollEdgeThreshold: scrollEdgeThresholdRef.current,
       spacer: spacerRef.current,
-      viewport: viewportRef.current,
+      viewport,
     });
 
     reconcileFollowMode(nextEdges);
@@ -256,12 +271,12 @@ function useMessageScrollerController({
   }, [visibilityStore]);
 
   const {
-    canResizeSpacer,
     correctLanding,
     fillTailSpacer,
     flushPendingScrollToMessage,
     isLeavingPlace,
     land,
+    moveToEnd,
     reanchorToAnchoredMessage,
     scrollToElement,
     scrollToEnd,
@@ -372,6 +387,57 @@ function useMessageScrollerController({
     [],
   );
 
+  // The reader has the view: nothing takes it back to where it was, or along with what comes in.
+  const letGo = useCallback(() => {
+    streamingTurnRef.current = null;
+    modeRef.current = "free-scrolling";
+  }, []);
+
+  // What a reader opens stays where they opened it. Reports whether that is what the list grows by now, and lets go of
+  // what would take the view along: a turn below it, or the end once that is out of view.
+  const letGoForFold = useCallback(() => {
+    const content = contentRef.current;
+    const fold = foldRef.current;
+    const viewport = viewportRef.current;
+
+    if (!content || !fold || !viewport) {
+      return false;
+    }
+
+    const hasMoved = Math.abs(viewport.scrollTop - fold.scrollTop) > SCROLL_POSITION_EPSILON;
+    const height = hasMoved ? null : getOpenFoldHeight(fold.control, content);
+
+    foldRef.current = height === null ? null : { ...fold, height };
+
+    if (height === null || height === fold.height) {
+      return false;
+    }
+
+    const turn = streamingTurnRef.current;
+    const isAboveTurn = turn !== null && isBefore(fold.control, turn);
+
+    // What has room below the list takes nothing out of view.
+    if (!isAboveTurn && height - fold.closedHeight <= fold.room) {
+      return false;
+    }
+
+    if (!turn || isAboveTurn) {
+      letGo();
+    }
+
+    return true;
+  }, [letGo]);
+
+  // Whether the last row ends out of view. The room kept below it is no part of the list.
+  const isEndBelow = useCallback((viewport: HTMLElement) => {
+    const content = contentRef.current;
+
+    return (
+      content !== null &&
+      getContentBottom({ content, spacer: spacerRef.current, viewport }) > viewport.scrollTop + viewport.clientHeight
+    );
+  }, []);
+
   const applyDefaultScrollPosition = useCallback(() => {
     if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemsRef.current.length === 0) {
       return false;
@@ -400,8 +466,16 @@ function useMessageScrollerController({
       return;
     }
 
+    // Rows mount before the view around them, and can come in while the list is hidden. They wait until it is shown.
+    hasMissedContentRef.current = !isLaidOut(viewportRef.current);
+
+    if (hasMissedContentRef.current) {
+      return;
+    }
+
     const items = getMessageScrollerItems(content, spacerRef.current);
     const previousItems = itemsRef.current;
+    const { heldTurn, newTurns } = getTurnChanges({ heldTurn: streamingTurnRef.current, items, previousItems });
 
     itemsRef.current = items;
 
@@ -414,12 +488,24 @@ function useMessageScrollerController({
         return;
       }
 
-      if (previousItems.length === 0) {
+      if (hasFirstMessages({ items, newTurns, previousItems })) {
+        // The app can have gone to a message of its choice already, from the commit that brings them in.
+        const hasOwnTarget = modeRef.current === "settling-jump" || pendingScrollToMessageRef.current !== null;
+
+        if (previousItems.length > 0 && !hasOwnTarget) {
+          defaultScrollPositionAppliedRef.current = false;
+        }
+
         if (applyDefaultScrollPosition()) {
           return;
         }
 
-        if (items.length > 0 && autoScrollRef.current && scrollToEnd({ behavior: "auto" })) {
+        if (
+          items.length > 0 &&
+          autoScrollRef.current &&
+          modeRef.current === "following-bottom" &&
+          scrollToEnd({ behavior: "auto" })
+        ) {
           return;
         }
 
@@ -428,8 +514,8 @@ function useMessageScrollerController({
         return;
       }
 
+      const isFoldOpening = letGoForFold();
       const isFollowing = modeRef.current === "following-bottom" && autoScrollRef.current;
-      const { heldTurn, newTurns } = getTurnChanges({ heldTurn: streamingTurnRef.current, items, previousItems });
       const [newTurn] = newTurns;
 
       // Several turns at once leave a reader at the live end there, rather than go back to the first of them.
@@ -448,7 +534,7 @@ function useMessageScrollerController({
       streamingTurnRef.current = heldTurn;
 
       // Not left to the resize pass: a row that goes away below would let the turn slip for a frame.
-      if (!isHeld && reanchorToAnchoredMessage({ followOnSpacerConsumed: true })) {
+      if (!isHeld && reanchorToAnchoredMessage({ followOnSpacerConsumed: !isFoldOpening })) {
         return;
       }
 
@@ -461,7 +547,7 @@ function useMessageScrollerController({
         restorePrependedAnchor();
       }
 
-      if (fillTailSpacer()) {
+      if (fillTailSpacer({ followOnSpacerConsumed: !isFoldOpening })) {
         return;
       }
 
@@ -478,6 +564,7 @@ function useMessageScrollerController({
     fillTailSpacer,
     flushPendingScrollToMessage,
     isHeldByGesture,
+    letGoForFold,
     reanchorToAnchoredMessage,
     restorePrependedAnchor,
     scheduleVisibilitySync,
@@ -486,12 +573,31 @@ function useMessageScrollerController({
   ]);
 
   const handleResize = useCallback(() => {
-    const viewportHeight = viewportRef.current?.clientHeight ?? 0;
-    // A shrinking viewport consumes tail spacer without any reply growth, so
-    // the anchor hold must survive it instead of handing off to the live edge.
-    const viewportShrank = viewportHeight < previousViewportHeightRef.current;
+    const viewport = viewportRef.current;
 
-    previousViewportHeightRef.current = viewportHeight;
+    if (!isLaidOut(viewport)) {
+      return false;
+    }
+
+    const spacerHeight = spacerHeightRef.current;
+    const previousSize = viewSizeRef.current;
+    const size = { height: viewport.offsetHeight, width: viewport.offsetWidth };
+    // A smaller view consumes tail spacer without any reply growth, so the
+    // anchor hold must survive it instead of handing off to the live edge.
+    const viewportShrank =
+      previousSize !== null && (size.height < previousSize.height || size.width < previousSize.width);
+    const { end, start } = stateStore.getSnapshot();
+    // With both ends in view, the reader is at the one the list opens at.
+    const hasLostEnd =
+      previousSize !== null && !hasSize(viewport, previousSize) && !end && (start || defaultScrollPosition !== "start");
+
+    viewSizeRef.current = size;
+
+    if (hasMissedContentRef.current) {
+      handleContentChange();
+    } else {
+      flushPendingScrollToMessage();
+    }
 
     const reconcileScrollPosition = () => {
       if (correctLanding()) {
@@ -505,6 +611,8 @@ function useMessageScrollerController({
         return;
       }
 
+      const isFoldOpening = letGoForFold();
+
       if (modeRef.current === "following-bottom" && autoScrollRef.current) {
         scrollToEnd({ behavior: "auto" });
         return;
@@ -513,11 +621,18 @@ function useMessageScrollerController({
       // Hold the anchored turn in place as content below it resizes (a reply
       // streaming in, or a transient marker collapsing) — otherwise the shrinking
       // content lets the browser clamp scrollTop and the turn drops.
-      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank })) {
+      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank && !isFoldOpening })) {
         return;
       }
 
-      if (!viewportShrank && fillTailSpacer()) {
+      // A reader at the end stays there when the view gets lower, or so narrow that the rows get higher. One who is on
+      // the way somewhere else does not.
+      if (hasLostEnd && gestureFramesLeftRef.current === 0 && isEndBelow(viewport)) {
+        moveToEnd("auto");
+        return;
+      }
+
+      if (!viewportShrank && fillTailSpacer({ followOnSpacerConsumed: !isFoldOpening })) {
         return;
       }
 
@@ -526,43 +641,27 @@ function useMessageScrollerController({
     };
 
     reconcileScrollPosition();
-    // The first pass after the mount is the first to know where the rows are: a list that opens at its start sends no
-    // scroll event, and the rows mount before the view around them.
+    // A list that opens at its start sends no scroll event, so its first pass is the first to know the reader's row.
     capturePrependAnchor();
+
+    return spacerHeightRef.current !== spacerHeight;
   }, [
     capturePrependAnchor,
     correctLanding,
+    defaultScrollPosition,
     fillTailSpacer,
+    flushPendingScrollToMessage,
+    handleContentChange,
+    isEndBelow,
     isHeldByGesture,
+    letGoForFold,
+    moveToEnd,
     reanchorToAnchoredMessage,
     scheduleStateCommit,
     scheduleVisibilitySync,
     scrollToEnd,
+    stateStore,
   ]);
-
-  // Runs the resize pass synchronously only when no spacer write can occur;
-  // otherwise it coalesces onto one shared frame, since resizing the observed
-  // spacer during ResizeObserver delivery fires the loop-completed error.
-  const scheduleResize = useCallback(() => {
-    if (!canResizeSpacer()) {
-      if (resizeFrameRef.current !== null) {
-        window.cancelAnimationFrame(resizeFrameRef.current);
-        resizeFrameRef.current = null;
-      }
-
-      handleResize();
-      return;
-    }
-
-    if (resizeFrameRef.current !== null) {
-      return;
-    }
-
-    resizeFrameRef.current = window.requestAnimationFrame(() => {
-      resizeFrameRef.current = null;
-      handleResize();
-    });
-  }, [canResizeSpacer, handleResize]);
 
   const observeVisibility = useCallback(() => {
     const viewport = viewportRef.current;
@@ -657,12 +756,6 @@ function useMessageScrollerController({
     landingRef.current = null;
   }, []);
 
-  // The reader has the view: nothing takes it back to where it was, or along with what comes in.
-  const letGo = useCallback(() => {
-    streamingTurnRef.current = null;
-    modeRef.current = "free-scrolling";
-  }, []);
-
   const watchGesture = useCallback(() => {
     const watchFrame = () => {
       gestureFrameRef.current = window.requestAnimationFrame(() => {
@@ -705,6 +798,33 @@ function useMessageScrollerController({
     [letGo, releaseLanding, watchGesture],
   );
 
+  // The list stands still for this press too, until what it opens has begun to grow.
+  const noteFold = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      const content = contentRef.current;
+      const viewport = viewportRef.current;
+      const control = content && getFoldControl(event.target as Element, content);
+
+      if (!content || !control || !isLaidOut(viewport)) {
+        return;
+      }
+
+      const height = getClosedFoldHeight(control, content);
+      const { scrollTop } = viewport;
+
+      foldRef.current = {
+        closedHeight: height,
+        control,
+        height,
+        room: getTailSpacerHeight({ content, scrollTop, spacer: spacerRef.current, viewport }),
+        scrollTop,
+      };
+      gestureFramesLeftRef.current = GESTURE_FRAMES;
+      watchGesture();
+    },
+    [watchGesture],
+  );
+
   const mirrorStateAttributes = useCallback(
     () => writeStateAttributes(stateStore.getSnapshot()),
     [stateStore, writeStateAttributes],
@@ -727,6 +847,10 @@ function useMessageScrollerController({
   }, []);
 
   const syncAfterScroll = useCallback(() => {
+    if (!isLaidOut(viewportRef.current)) {
+      return;
+    }
+
     const distance = getRestingScrollTop(viewportRef.current) - lastScrollTopRef.current;
     const isLed = gestureFramesLeftRef.current > 0;
     // Rows that grow above move the view down as well, and it is still at the end then.
@@ -750,13 +874,14 @@ function useMessageScrollerController({
     () => ({
       focusViewport,
       handleContentChange,
+      handleResize,
       holdForGesture,
+      noteFold,
       observeVisibility,
       openingPeek,
       openingPosition,
       preserveScrollOnPrependRef,
       releaseLanding,
-      scheduleResize,
       scrollToEnd,
       scrollToMessage,
       scrollToStart,
@@ -773,12 +898,13 @@ function useMessageScrollerController({
     [
       focusViewport,
       handleContentChange,
+      handleResize,
       holdForGesture,
+      noteFold,
       observeVisibility,
       openingPeek,
       openingPosition,
       releaseLanding,
-      scheduleResize,
       scrollToEnd,
       scrollToMessage,
       scrollToStart,
@@ -801,8 +927,12 @@ function useMessageScrollerController({
       defaultScrollPositionAppliedRef.current = false;
     }
 
+    if (hasMissedContentRef.current) {
+      handleContentChange();
+    }
+
     applyDefaultScrollPosition();
-  }, [applyDefaultScrollPosition, defaultScrollPosition]);
+  }, [applyDefaultScrollPosition, defaultScrollPosition, handleContentChange]);
 
   useEffect(() => {
     // A StrictMode replay cancels the frame below but keeps the landing, so pick its watch up again.
@@ -822,19 +952,9 @@ function useMessageScrollerController({
         visibilityFrameRef.current = null;
       }
 
-      if (autoscrollingTimeoutRef.current !== null) {
-        window.clearTimeout(autoscrollingTimeoutRef.current);
-        autoscrollingTimeoutRef.current = null;
-      }
-
       if (pendingScrollFrameRef.current !== null) {
         window.cancelAnimationFrame(pendingScrollFrameRef.current);
         pendingScrollFrameRef.current = null;
-      }
-
-      if (resizeFrameRef.current !== null) {
-        window.cancelAnimationFrame(resizeFrameRef.current);
-        resizeFrameRef.current = null;
       }
 
       if (landingFrameRef.current !== null) {
@@ -871,6 +991,14 @@ function useMessageScrollerController({
 // Where the view stands, without the stretch past the end that an elastic scroll shows for a moment.
 function getRestingScrollTop(viewport: HTMLElement | null): number {
   return viewport ? Math.min(viewport.scrollTop, getMaxScrollTop(viewport)) : 0;
+}
+
+function isBefore(element: Element, other: Element): boolean {
+  return (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+function hasSize(viewport: HTMLElement, { height, width }: ViewSize): boolean {
+  return viewport.offsetHeight === height && viewport.offsetWidth === width;
 }
 
 // Whether the list keeps the view at a row, so that a way down leads away from there too.
