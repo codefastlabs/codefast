@@ -15,6 +15,8 @@ const config = {
         "./lib/message-scroller/*",
         // Shared by the media query hook and the parts whose motion a script drives.
         "./lib/media-query",
+        // The input number primitive's own.
+        "./lib/number-reader",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
       ],
