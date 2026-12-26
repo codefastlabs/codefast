@@ -1,5 +1,5 @@
 import { Button } from "@codefast/ui/button";
-import { Calendar, CalendarDayButton } from "@codefast/ui/calendar";
+import { Calendar } from "@codefast/ui/calendar";
 import { Field, FieldLabel } from "@codefast/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@codefast/ui/popover";
 import { CalendarIcon } from "lucide-react";
@@ -36,8 +36,6 @@ export default function CalendarDatePicker() {
           <Calendar
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the popover moves the focus as it opens
             autoFocus
-            // Without it, every render replaces the day buttons, and a click that has begun is lost.
-            components={{ DayButton: CalendarDayButton }}
             mode="single"
             required
             selected={date}
