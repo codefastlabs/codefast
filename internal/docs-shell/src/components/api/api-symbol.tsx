@@ -4,13 +4,13 @@ import { hasDefaults } from "@internal/docs-api/props";
 import { Fragment } from "react";
 import type { JSX, ReactNode } from "react";
 
-import { CAPTION_CODE_CLASS, CODE_PRE_CLASS } from "#code-styles";
 import { ApiBlocks } from "#components/api/api-blocks";
 import { Condition, DefaultCell, RequiredMark } from "#components/api/member-cells";
+import { CodeBlock } from "#components/code/code-block";
+import { CodePre } from "#components/code/code-pre";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { ScrollRegion } from "#components/scroll-region";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
-import { CodeBlock } from "#tags/code-block";
 
 function memberLabel(member: ApiMember): string {
   return member.kind === "method" ? `${member.name}(${member.parameters ?? ""})` : member.name;
@@ -284,17 +284,14 @@ export function ApiSymbolSection({
         </Labelled>
       )}
       <ApiBlocks blocks={comment.summary} className="leading-7 text-pretty" />
-      <CodeBlock code={symbol.signature} label="ts">
-        {symbol.signatureHtml === undefined ? (
-          <ScrollRegion as="pre" aria-label={`${symbol.name} signature, scrollable code`} className={CODE_PRE_CLASS}>
+      <CodeBlock code={symbol.signature} copyLabel="Copy signature" label="ts">
+        <CodePre aria-label={`${symbol.name} signature, scrollable code`}>
+          {symbol.signatureHtml === undefined ? (
             <code>{symbol.signature}</code>
-          </ScrollRegion>
-        ) : (
-          <div
-            className="[&_pre]:overflow-x-auto [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-sm [&_pre]:leading-6"
-            dangerouslySetInnerHTML={{ __html: symbol.signatureHtml }}
-          />
-        )}
+          ) : (
+            <code className="shiki" dangerouslySetInnerHTML={{ __html: symbol.signatureHtml }} />
+          )}
+        </CodePre>
       </CodeBlock>
       <MemberTable symbol={symbol} />
       <LibraryNote symbol={symbol} />

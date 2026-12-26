@@ -2,7 +2,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import { ArrowRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
-import { CAPTION_CODE_CLASS } from "#code-styles";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { OnGithub } from "#components/on-github";
 import { SiteLink } from "#components/site-link";
 import { BROWSER_FLOOR, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";

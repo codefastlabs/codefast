@@ -4,7 +4,7 @@ import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
-import { INLINE_CODE_CLASS } from "#code-styles";
+import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { NoMatches } from "#components/no-matches";
 import { SiteLink } from "#components/site-link";
 

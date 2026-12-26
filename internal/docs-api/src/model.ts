@@ -141,7 +141,7 @@ export interface ApiSymbol {
   readonly name: string;
   /** The declarations as emitted, without comments; an interface past the member threshold is collapsed. */
   readonly signature: string;
-  /** The signature highlighted to HTML, when the build supplies a highlighter. */
+  /** The signature's lines highlighted as HTML, for inside a `<code>`, when the build supplies a highlighter. */
   readonly signatureHtml?: string | undefined;
   readonly source?: ApiSourceLocation | undefined;
 }

@@ -6,9 +6,9 @@ import { visible } from "@tanstack/react-start/hydration";
 import type { Context, JSX, ReactNode } from "react";
 import { createContext, use } from "react";
 
+import { CodeBlockHeaderContext } from "#components/code/code-block";
 import { demoFrameUrl } from "#demo-frame";
 import { demoModule } from "#page-loader";
-import { CodeBlockHeaderContext } from "#tags/code-block";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.
@@ -76,8 +76,12 @@ export function ComponentPreview({
         className="mb-2"
         variant="line"
       >
-        <TabsTrigger value="preview">Preview</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
+        <TabsTrigger className="hit-area" value="preview">
+          Preview
+        </TabsTrigger>
+        <TabsTrigger className="hit-area" value="code">
+          Code
+        </TabsTrigger>
       </TabsList>
       <TabsContent
         className={cn(

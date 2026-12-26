@@ -25,13 +25,25 @@ import { buildSearchRecords } from "#search";
 export const PAGES_MODULE_ID = "virtual:docs-content/pages";
 
 /**
- * Highlights a snippet to HTML with the themes and colors MDX code blocks use, for generated content such as API
- * signatures.
+ * Highlights a snippet with the themes and colors MDX code blocks use, for generated content such as API signatures.
+ * The HTML holds the lines alone, for the `<code>` of a panel that draws its own `<pre>`.
  *
  * @since 0.0.1
  */
 export function highlightCode(code: string, lang: string): Promise<string> {
-  return codeToHtml(code, { defaultColor: "light", lang, themes: SHIKI_THEMES });
+  return codeToHtml(code, {
+    defaultColor: "light",
+    lang,
+    themes: SHIKI_THEMES,
+    transformers: [
+      {
+        name: "docs-content:lines-alone",
+        root() {
+          return { children: this.code.children, type: "root" };
+        },
+      },
+    ],
+  });
 }
 
 /**

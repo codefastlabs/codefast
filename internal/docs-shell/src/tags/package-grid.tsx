@@ -1,11 +1,11 @@
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
+import { CopyButton } from "#components/code/copy-button";
 import type { PackageFacts, PackageGroup } from "#site-config";
 import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
-import { CopyButton } from "#tags/copy-button";
 import type { SectionParts } from "#tags/section";
 
 type Filter = PackageGroup | "All";
@@ -81,7 +81,6 @@ function PackageFilter(): JSX.Element {
 }
 
 function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
-  const [status, setStatus] = useState("");
   const entry = siteEntry(facts.id);
   const href = siteHref(facts.id);
   const where = entry.live ? new URL(href).host : "Package on GitHub";
@@ -112,10 +111,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
           </span>
           <code className="min-w-0 wrap-anywhere">{facts.install}</code>
         </span>
-        <CopyButton label={`Copy install command for ${facts.id}`} text={facts.install} onStatus={setStatus} />
-        <output aria-live="polite" className="sr-only">
-          {status}
-        </output>
+        <CopyButton label={`Copy install command for ${facts.id}`} text={facts.install} />
       </div>
       <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary">
         {where}

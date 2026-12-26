@@ -6,9 +6,9 @@ import { manifest } from "virtual:docs-content/pages";
 
 import { apiAnchors } from "#api-anchors";
 import { apiPageList, apiPageModule } from "#api-loader";
-import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { componentPageUrl } from "#component-catalog";
 import { ApiSymbolSection } from "#components/api/api-symbol";
+import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { SourceLink } from "#components/reference-parts";

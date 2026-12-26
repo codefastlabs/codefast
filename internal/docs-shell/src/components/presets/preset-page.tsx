@@ -1,17 +1,17 @@
 import type { JSX } from "react";
 import type { PresetEntry } from "virtual:docs-shell/presets";
 
-import { CAPTION_CODE_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
+import { CodeBlock } from "#components/code/code-block";
+import { CodePre } from "#components/code/code-pre";
+import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
-import { ScrollRegion } from "#components/scroll-region";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { githubEditUrl } from "#github";
 import type { ListedPreset } from "#preset-loader";
 import { formatOptionValue, presetFiles, presetList } from "#preset-loader";
 import { useSite } from "#site-context";
-import { CodeBlock } from "#tags/code-block";
 
 const USE_IT = { depth: 2 as const, id: "use-it", title: "Use it" };
 const LAYER_IT = { depth: 2 as const, id: "layer-it-over", title: "Layer it over" };
@@ -37,9 +37,9 @@ function InlineCode({ children }: { readonly children: string }): JSX.Element {
 function ConfigBlock({ code, file }: { readonly code: string; readonly file: string }): JSX.Element {
   return (
     <CodeBlock code={code} label={file}>
-      <ScrollRegion as="pre" aria-label={`${file}, scrollable code`} className={CODE_PRE_CLASS}>
+      <CodePre aria-label={`${file}, scrollable code`}>
         <code>{code}</code>
-      </ScrollRegion>
+      </CodePre>
     </CodeBlock>
   );
 }

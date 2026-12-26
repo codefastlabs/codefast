@@ -10,12 +10,10 @@ import {
 import { markdownPath } from "@internal/docs-content/paths";
 import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useEffect, useState } from "react";
 
+import { useCopy } from "#components/code/use-copy";
 import { siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
-
-type CopyStatus = "copied" | "failed" | "idle";
 
 /** Downloads a page's Markdown, as the plain text a clipboard takes. */
 async function downloadMarkdown(href: string): Promise<Blob> {
@@ -59,23 +57,9 @@ const HINT_CLASS = "ms-auto font-mono text-xs text-muted-foreground";
  */
 export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
   const { config } = useSite();
-  const [status, setStatus] = useState<CopyStatus>("idle");
+  const { copy, state } = useCopy();
   const markdownHref = markdownPath(slug);
   const assistants = assistantUrls(`${siteOrigin(config.id)}${markdownHref}`);
-
-  useEffect(() => {
-    if (status === "idle") {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      setStatus("idle");
-    }, 2000);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [status]);
 
   return (
     <div className="flex items-center">
@@ -85,18 +69,11 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
           size="sm"
           variant="outline"
           onClick={() => {
-            copyMarkdown(markdownHref).then(
-              () => {
-                setStatus("copied");
-              },
-              () => {
-                setStatus("failed");
-              },
-            );
+            copy(() => copyMarkdown(markdownHref));
           }}
         >
-          {status === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
-          {status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : "Copy page"}
+          {state === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+          {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy page"}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -134,7 +111,7 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
         </DropdownMenu>
       </ButtonGroup>
       <output aria-live="polite" className="sr-only">
-        {status === "copied" ? "Page copied as Markdown" : status === "failed" ? "Copying the page failed" : ""}
+        {state === "copied" ? "Page copied as Markdown" : state === "failed" ? "Copying the page failed" : ""}
       </output>
     </div>
   );

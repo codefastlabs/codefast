@@ -8,7 +8,6 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { CAPTION_CODE_CLASS } from "#code-styles";
 import {
   categoryId,
   COMPONENTS_PATH,
@@ -17,6 +16,7 @@ import {
   componentDemo,
   componentPageUrl,
 } from "#component-catalog";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 import { NoMatches } from "#components/no-matches";
 import { PageMain } from "#components/page-main";

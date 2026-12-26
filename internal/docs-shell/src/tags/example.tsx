@@ -1,17 +1,16 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { ExampleFile, InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import { CheckIcon, FileCodeIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { Children, use, useState } from "react";
 
-import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
+import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#components/code/code-block";
+import { CodePre } from "#components/code/code-pre";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
+import { CodeTabs } from "#components/code/code-tabs";
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { ScrollRegion } from "#components/scroll-region";
 import { githubBlobUrl } from "#github";
 import { HeroContext } from "#home-context";
 import { useSite } from "#site-context";
-import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#tags/code-block";
-import { CopyButton } from "#tags/copy-button";
 
 type InjectedExampleProps = InjectedTagProps["Example"];
 
@@ -61,7 +60,7 @@ function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
   const lines = output.split("\n");
 
   return (
-    <ScrollRegion as="pre" aria-label="Captured output, scrollable" className={CODE_PRE_CLASS}>
+    <CodePre aria-label="Captured output, scrollable">
       <code>
         {lines.map((line, index) => (
           <span key={index} className="block min-h-6">
@@ -69,7 +68,7 @@ function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
           </span>
         ))}
       </code>
-    </ScrollRegion>
+    </CodePre>
   );
 }
 
@@ -198,7 +197,6 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const inHero = use(HeroContext);
   const [panel, setPanel] = useState<Panel>("output");
   const [selected, setSelected] = useState(0);
-  const [status, setStatus] = useState("");
   const file = files[selected] ?? files[0];
   const several = files.length > 1;
   // Paths are shown from the package folder, where the run command is typed.
@@ -209,7 +207,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const number = /^(\d+)-/.exec(name)?.[1];
   const caption = (
     <span>
-      From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${file?.path ?? "main.ts"}`}</code>
+      From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${shownPath}`}</code>
       {region === undefined || selected !== 0 ? null : (
         <>
           {" "}
@@ -223,24 +221,15 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   if (inHero || quoted === true) {
     return (
       <div className="not-prose flex flex-col gap-2">
-        <figure className={CODE_FRAME_CLASS} data-slot="example">
-          <figcaption className={`${CODE_HEAD_CLASS} ps-4`}>
-            <span className="font-mono">{files[0]?.path ?? "main.ts"}</span>
-            <CopyButton text={files[0]?.code ?? ""} onStatus={setStatus} />
-          </figcaption>
-          <CodeBlockHeaderContext
-            value={{
-              name: inHero
-                ? (files[0]?.path ?? "main.ts")
-                : `${fromPackage}/${files[0]?.path ?? "main.ts"}${region === undefined ? "" : `, region ${region}`}`,
-            }}
-          >
-            <BareCodeContext value>{several ? Children.toArray(children)[0] : children}</BareCodeContext>
-          </CodeBlockHeaderContext>
-          <output aria-live="polite" className="sr-only">
-            {status}
-          </output>
-        </figure>
+        <CodeBlockHeaderContext
+          value={{
+            code: file?.code,
+            label: shownPath,
+            name: inHero ? shownPath : `${fromPackage}/${shownPath}${regionName}`,
+          }}
+        >
+          {several ? Children.toArray(children)[0] : children}
+        </CodeBlockHeaderContext>
         {inHero ? (
           <p className="text-xs text-muted-foreground">{caption}</p>
         ) : (
@@ -256,49 +245,44 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   return (
     <div className="not-prose flex flex-col gap-5">
       <CodeBlock code={run} copyLabel="Copy command" label="shell">
-        <ScrollRegion as="pre" aria-label="Run command, scrollable" className={CODE_PRE_CLASS}>
+        <CodePre aria-label="Run command, scrollable">
           <code>{run}</code>
-        </ScrollRegion>
+        </CodePre>
       </CodeBlock>
-      <figure className={CODE_FRAME_CLASS} data-slot="example">
-        <Tabs
-          value={panel}
-          onValueChange={(value) => {
-            setPanel(value === "code" ? "code" : "output");
-          }}
-        >
-          <div className={`${CODE_HEAD_CLASS} ps-1`}>
-            <TabsList aria-label={`Example ${number ?? name}`} variant="line">
-              <TabsTrigger value="code">{several ? "Code" : (file?.path ?? "main.ts")}</TabsTrigger>
-              <TabsTrigger value="output">Output</TabsTrigger>
-            </TabsList>
-            <CopyButton
-              label={panel === "code" ? "Copy code" : "Copy output"}
-              text={panel === "code" ? (file?.code ?? "") : output}
-              onStatus={setStatus}
-            />
-          </div>
-          <TabsContent value="code">
-            <CodeBlockHeaderContext value={{ name: `${shownPath}${regionName}` }}>
-              <BareCodeContext value>
-                {several ? (
-                  <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>
-                    {children}
-                  </ExampleFiles>
-                ) : (
-                  children
-                )}
-              </BareCodeContext>
-            </CodeBlockHeaderContext>
-          </TabsContent>
-          <TabsContent value="output">
-            <CapturedOutput output={output} />
-          </TabsContent>
-        </Tabs>
-        <output aria-live="polite" className="sr-only">
-          {status}
-        </output>
-      </figure>
+      <CodeTabs
+        aria-label={`Example ${number ?? name}`}
+        data-slot="example"
+        tabs={[
+          {
+            content: (
+              <CodeBlockHeaderContext value={{ name: `${shownPath}${regionName}` }}>
+                <BareCodeContext value>
+                  {several ? (
+                    <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>
+                      {children}
+                    </ExampleFiles>
+                  ) : (
+                    children
+                  )}
+                </BareCodeContext>
+              </CodeBlockHeaderContext>
+            ),
+            copyLabel: "Copy code",
+            label: several ? "Code" : shownPath,
+            text: file?.code ?? "",
+            value: "code",
+          },
+          {
+            content: <CapturedOutput output={output} />,
+            copyLabel: "Copy output",
+            label: "Output",
+            text: output,
+            value: "output",
+          },
+        ]}
+        value={panel}
+        onValueChange={setPanel}
+      />
       <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
         <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
         {panel === "code" ? (

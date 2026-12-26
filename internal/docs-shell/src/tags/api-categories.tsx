@@ -4,8 +4,8 @@ import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
 import { API_PATH, apiCategoryId } from "#api-loader";
-import { CAPTION_CODE_CLASS } from "#code-styles";
 import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
 import { listOf } from "#package-facts";
 import { useSite } from "#site-context";

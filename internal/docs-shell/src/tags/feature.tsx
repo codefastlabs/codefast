@@ -2,7 +2,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 import { use } from "react";
 
-import { INLINE_CODE_CLASS } from "#code-styles";
+import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
 import { linkKind } from "#page-kind";
 import { FeatureGridVariantContext } from "#tags/feature-grid";

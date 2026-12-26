@@ -5,8 +5,8 @@ import { visible } from "@tanstack/react-start/hydration";
 import type { ChangeEvent, JSX, ReactNode } from "react";
 import { Children, use } from "react";
 
+import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
 import { demoModule } from "#page-loader";
-import { CodeBlockHeaderContext, Pre } from "#tags/code-block";
 
 type InjectedDemoProps = InjectedTagProps["Demo"];
 

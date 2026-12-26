@@ -5,7 +5,7 @@ import type { ApiIndex, ApiPage, ApiSymbol } from "#model";
 import type { ApiOutline } from "#outline";
 
 /**
- * Highlights a code snippet to HTML; the site build passes the one its code blocks use.
+ * Highlights a code snippet's lines as HTML; the site build passes the one its code blocks use.
  *
  * @since 0.0.0
  */

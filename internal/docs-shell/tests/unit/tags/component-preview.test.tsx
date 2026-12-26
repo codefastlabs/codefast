@@ -203,6 +203,13 @@ describe("ComponentPreview", () => {
     ]);
   });
 
+  it("gives its tabs the tap area of a phone control", async () => {
+    await demoModule("counter-demo");
+    render(<ComponentPreview code="" name="counter-demo" />);
+
+    expect(screen.getAllByRole("tab").map((tab) => tab.classList.contains("hit-area"))).toEqual([true, true]);
+  });
+
   it("points a framed demo's frame at the demo page, and names it after the heading", () => {
     render(<ComponentPreview code="" frame="md" heading="Submenu" name="counter-demo" />);
 

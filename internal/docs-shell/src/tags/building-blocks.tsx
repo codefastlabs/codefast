@@ -3,8 +3,8 @@ import { ArrowRightIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import { API_PATH, apiCategoryId } from "#api-loader";
-import { INLINE_CODE_CLASS } from "#code-styles";
 import { BUILDING_BLOCKS_CATEGORY } from "#component-catalog";
+import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
 import { camelName, countWord, spokenName, subpathNames } from "#package-facts";
 import { ownPackageFacts } from "#site-config";

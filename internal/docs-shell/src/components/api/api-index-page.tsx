@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
 import { API_PATH, apiCategoryId } from "#api-loader";
-import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
+import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
 import { FilteredIndex } from "#components/filtered-index";
 import { githubEditUrl } from "#github";

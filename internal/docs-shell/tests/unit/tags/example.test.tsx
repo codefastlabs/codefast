@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { Pre } from "#tags/code-block";
+import { Pre } from "#components/code/code-block";
 import { Example } from "#tags/example";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
@@ -93,6 +93,8 @@ describe("Example", () => {
     renderExample({ quoted: true, readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     expect(screen.getByText("const a = 1;")).toBeDefined();
+    expect(screen.getByText("main.ts")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
     expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
     expect(screen.getByLabelText("examples/01-basic/main.ts, region setup, scrollable code")).toBeDefined();
     expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();

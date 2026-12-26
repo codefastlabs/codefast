@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react";
 
-import { CODE_FRAME_CLASS, CODE_PRE_CLASS } from "#code-styles";
-import { ScrollRegion } from "#components/scroll-region";
+import { CodeSnippet } from "#components/code/code-snippet";
 import { defaultPalette, pascalName } from "#package-facts";
 import { usePickedPalette } from "#palette-store";
 import { ownPackageFacts, siteEntry } from "#site-config";
@@ -33,11 +32,7 @@ function Step({ children, label }: { readonly children: string; readonly label: 
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <figure className={`m-0 ${CODE_FRAME_CLASS}`}>
-        <ScrollRegion as="pre" aria-label="Code, scrollable" className={CODE_PRE_CLASS}>
-          <code>{highlighted(children)}</code>
-        </ScrollRegion>
-      </figure>
+      <CodeSnippet aria-label="Code, scrollable">{highlighted(children)}</CodeSnippet>
     </li>
   );
 }
