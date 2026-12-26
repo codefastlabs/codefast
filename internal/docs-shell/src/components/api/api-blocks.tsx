@@ -8,12 +8,8 @@ import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { SiteLink } from "#components/site-link";
 
-/**
- * One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site.
- *
- * @since 0.0.1
- */
-export function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
+/** One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site. */
+function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
   if (inline.kind === "text") {
     return inline.text;
   }

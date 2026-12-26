@@ -21,10 +21,8 @@ import type { LineMapper } from "#source-map";
 
 /**
  * An interface, class or object type with more members than this shows `{ … }` in its signature; the member table lists them.
- *
- * @since 0.0.0
  */
-export const COLLAPSE_MEMBERS = 4;
+const COLLAPSE_MEMBERS = 4;
 
 /**
  * Options for {@link extractPackage}.

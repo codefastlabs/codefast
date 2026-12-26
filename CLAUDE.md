@@ -16,7 +16,8 @@ benchmark suites, `apps/` deployed sites. The package list is in [README.md](REA
 - One TypeScript, native TypeScript 7 (`tsc`), type-checks and builds everything; it is also every package's consumer
   floor ([SUPPORT.md](SUPPORT.md#typescript)), so a `typescript` major bump raises that floor in the same PR.
 - Libraries build with plain `tsc` (`tsconfig.build.json`) to per-file `dist/*.js` + `.d.ts`; Vite is only for the
-  browser bundles of `apps/*`. `pnpm cli:exports:generate` writes `exports` from `dist/`.
+  browser bundles of `apps/*`. `pnpm cli:exports:generate` writes `exports` from `dist/`; `tv` and `internal/docs-*`
+  list theirs by hand ([decision](internal/docs-shell/DECISIONS.md#a-docs-package-exports-only-what-someone-uses)).
 - A build loads only its runtime's ambient types: `types: ["node"]` only where the code runs on Node, and explicit
   resource management only in `di` and `di-testing`; copy a build config from a package in the same lane.
 - `exactOptionalPropertyTypes` is on: an optional property that may receive `undefined` is typed `?: T | undefined`.

@@ -21,12 +21,8 @@ import type { Checker, NodeHandle, Project, Symbol as TypeSymbol, Type } from "t
 import { isInternalComment, leadingDocComment, parseComment, stripComments } from "#comment";
 import type { ApiCondition, ApiLibrary, ApiMember } from "#model";
 
-/**
- * A library that declares more of a type's members than this is named with their number instead of listed.
- *
- * @since 0.0.0
- */
-export const LIBRARY_MEMBER_LIMIT = 30;
+/** A library that declares more of a type's members than this is named with their number instead of listed. */
+const LIBRARY_MEMBER_LIMIT = 30;
 
 /**
  * What {@link MemberReader.read} finds on a type.

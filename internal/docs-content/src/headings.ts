@@ -73,10 +73,8 @@ const folderMetaSchema = z.object({ pages: z.array(z.string()), title: z.string(
  *
  * @remarks
  * Only a folder's own `index.mdx` lists the folder; on any other page the tag draws nothing, so it adds no entry.
- *
- * @since 0.0.1
  */
-export function sectionIndexToc(file: string): Array<TocEntry> {
+function sectionIndexToc(file: string): Array<TocEntry> {
   if (path.basename(file) !== "index.mdx") {
     return [];
   }

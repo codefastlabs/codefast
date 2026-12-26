@@ -44,6 +44,9 @@ and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and b
   pnpm cli:exports:generate              # write it
   ```
 
+  `@codefast/tv` and the docs packages (`internal/docs-*`) list theirs by hand. In a docs package only a module that a
+  site or another package imports has an entry; write `"./x": {}`, and the command fills it in.
+
 ## Tests
 
 Every test file lives under exactly one of `tests/{unit,integration,e2e,types}/`, mirroring its `src/` path; anywhere

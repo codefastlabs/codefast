@@ -9,12 +9,8 @@ import type { Plugin } from "vite";
 // (tests/unit/vitest-config.test.ts fails on one).
 import type { PackageId, PackageMetadata, PackagePeer, PackageRelease, Palette, PaletteColors } from "#package-ids";
 
-/**
- * The module the shell imports each package's description and version from.
- *
- * @since 0.0.1
- */
-export const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
+/** The module the shell imports each package's description and version from. */
+const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";
 
 const RESOLVED_ID = `\0${PACKAGES_MODULE_ID}`;
 
@@ -232,13 +228,8 @@ export function readPackagePeers(
 /**
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, and the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog.
- *
- * @since 0.0.1
  */
-export function readPackageMetadata(
-  repoRoot: string,
-  ids: ReadonlyArray<PackageId>,
-): Record<PackageId, PackageMetadata> {
+function readPackageMetadata(repoRoot: string, ids: ReadonlyArray<PackageId>): Record<PackageId, PackageMetadata> {
   const entries = ids.map((id): [PackageId, PackageMetadata] => {
     const { fields, file } = readFields(repoRoot, id);
     const { description, license, version } = fields;

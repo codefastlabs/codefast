@@ -32,40 +32,10 @@
     }
   },
   "exports": {
-    "./capture": {
-      "source": "./src/capture.ts",
-      "types": "./dist/capture.d.ts",
-      "import": "./dist/capture.js"
-    },
-    "./cli": {
-      "source": "./src/cli.ts",
-      "types": "./dist/cli.d.ts",
-      "import": "./dist/cli.js"
-    },
-    "./cli-capture-runner": {
-      "source": "./src/cli-capture-runner.ts",
-      "types": "./dist/cli-capture-runner.d.ts",
-      "import": "./dist/cli-capture-runner.js"
-    },
-    "./cli-reference": {
-      "source": "./src/cli-reference.ts",
-      "types": "./dist/cli-reference.d.ts",
-      "import": "./dist/cli-reference.js"
-    },
     "./node-examples": {
       "source": "./src/node-examples.ts",
       "types": "./dist/node-examples.d.ts",
       "import": "./dist/node-examples.js"
-    },
-    "./targets": {
-      "source": "./src/targets.ts",
-      "types": "./dist/targets.d.ts",
-      "import": "./dist/targets.js"
-    },
-    "./tsconfig-presets": {
-      "source": "./src/tsconfig-presets.ts",
-      "types": "./dist/tsconfig-presets.d.ts",
-      "import": "./dist/tsconfig-presets.js"
     },
     "./package.json": "./package.json"
   },

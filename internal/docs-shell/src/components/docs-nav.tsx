@@ -81,12 +81,8 @@ export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string): Array
     : [{ links: [{ title: `All ${branch.title.toLowerCase()}`, url: branch.url }] }, ...groups];
 }
 
-/**
- * The API tab's groups: the overview, then each category's pages in outline order.
- *
- * @since 0.0.1
- */
-export function apiNavGroups(): Array<NavGroup> {
+/** The API tab's groups: the overview, then each category's pages in outline order. */
+function apiNavGroups(): Array<NavGroup> {
   const groups: Array<NavGroup> = [{ links: [{ title: "API overview", url: API_PATH }] }];
 
   for (const page of apiPageList()) {

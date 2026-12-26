@@ -38,12 +38,8 @@ type SearchResult =
 
 type SearchState = SearchResult | { status: "idle" | "loading" };
 
-/**
- * One row of the palette: a title, where it sits, and where it goes.
- *
- * @since 0.0.1
- */
-export interface PaletteRow {
+/** One row of the palette: a title, where it sits, and where it goes. */
+interface PaletteRow {
   readonly title: string;
   readonly url: string;
   readonly where: string;
