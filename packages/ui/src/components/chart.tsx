@@ -23,6 +23,9 @@ const THEMES = { dark: ".dark", light: "" } as const;
 
 const INITIAL_DIMENSION = { height: 200, width: 320 } as const;
 
+/** Where `Tab` stops to reach the points of a chart: its drawing, and each pie in it. */
+const POINT_STOPS = ".recharts-surface, .recharts-pie";
+
 /**
  * @since 0.3.16-canary.0
  */
@@ -44,6 +47,12 @@ type ScopedProps<P> = P & { __scopeChart?: Context.Scope };
 /** Which data point the tooltip is at, as Recharts counts them. */
 type PointIndex = TooltipContentProps["activeIndex"];
 
+interface TooltipReport {
+  index: PointIndex;
+  isShown: boolean;
+  text: string;
+}
+
 /**
  * Value provided by Chart Context
  */
@@ -53,9 +62,9 @@ interface ChartContextValue {
    */
   config: ChartConfig;
   /**
-   * Takes the tooltip's text and index each time it is drawn, and tells a screen reader if the keyboard asked for them
+   * Takes the tooltip each time it is drawn, and tells a screen reader its text if the keyboard asked for the point
    */
-  tellPoint: (text: string, index: PointIndex) => void;
+  reportTooltip: (tooltip: TooltipReport) => void;
 }
 
 const [createChartContext, createScope] = Context.createContextScope(CHART_PROVIDER_NAME);
@@ -101,19 +110,26 @@ function ChartContainer({
   config,
   id,
   initialDimension = INITIAL_DIMENSION,
-  onFocusCapture,
-  onKeyDownCapture,
+  onFocus,
+  onKeyDown,
   onPointerMoveCapture,
   ...props
 }: ScopedProps<ChartContainerProps>): JSX.Element {
   const uniqueId = useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
+  const isMouseLastRef = useRef(false);
   const isPointAskedRef = useRef(false);
+  // Undefined while nobody knows, as with a content that is not `ChartTooltipContent`.
+  const isTooltipShownRef = useRef<boolean>(undefined);
+  const nextFrameRef = useRef(0);
+  const sentKeyRef = useRef<KeyboardEvent>(undefined);
   const statusRef = useRef<HTMLDivElement>(null);
   const toldIndexRef = useRef<PointIndex>(undefined);
 
-  const tellPoint = useCallback((text: string, index: PointIndex): void => {
+  const reportTooltip = useCallback(({ index, isShown, text }: TooltipReport): void => {
     const status = statusRef.current;
+
+    isTooltipShownRef.current = isShown;
 
     // Recharts draws a point again while it places the tooltip, and two points in a row may read the same.
     if (status !== null && (status.textContent !== text || toldIndexRef.current !== index)) {
@@ -123,8 +139,32 @@ function ChartContainer({
     }
   }, []);
 
+  // Recharts shows the mouse's point until the mouse leaves, so a key changes nothing while it rests on the chart.
+  const takeTooltipFromMouse = (target: EventTarget): void => {
+    const wrapper = findRecharts(target);
+
+    if (isMouseLastRef.current && isTooltipShownRef.current) {
+      wrapper?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: wrapper.parentElement }));
+    }
+
+    isMouseLastRef.current = false;
+  };
+
+  // Recharts shows no point on a second visit, nor for a key that finds no further one. `Enter` shows the one it is at.
+  const showTooltipIfHidden = (target: EventTarget): void => {
+    nextFrameRef.current = requestAnimationFrame(() => {
+      if (isTooltipShownRef.current === false && target === document.activeElement) {
+        sentKeyRef.current = new KeyboardEvent("keydown", { bubbles: true, key: "Enter" });
+        findRecharts(target)?.dispatchEvent(sentKeyRef.current);
+        // A second `Enter` would hide the tooltip again.
+        isTooltipShownRef.current = undefined;
+      }
+    });
+  };
+
   return (
-    <ChartContextProvider config={config} scope={__scopeChart} tellPoint={tellPoint}>
+    <ChartContextProvider config={config} reportTooltip={reportTooltip} scope={__scopeChart}>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the chart inside has the role and the focus */}
       <div
         // Positioned, so that in a scrolling box the hidden live region cannot lengthen the page.
         className={cn(
@@ -134,18 +174,50 @@ function ChartContainer({
         data-chart={chartId}
         data-slot="chart"
         {...props}
-        // Owned: Recharts moves one tooltip for the keyboard and for the mouse, and only the keyboard asks to hear it.
-        onFocusCapture={(event) => {
-          onFocusCapture?.(event);
+        // Owned: Recharts moves one tooltip for the keyboard and for the mouse. The last to act on the chart has it, and
+        // only the keyboard asks to hear it. Recharts answers the focus and a key before they get here.
+        onFocus={(event) => {
+          onFocus?.(event);
           isPointAskedRef.current = event.target.matches(":focus-visible");
+
+          if (isPointAskedRef.current && event.target.matches(POINT_STOPS)) {
+            takeTooltipFromMouse(event.target);
+            showTooltipIfHidden(event.target);
+          }
         }}
-        onKeyDownCapture={(event) => {
-          onKeyDownCapture?.(event);
+        onKeyDown={(event) => {
+          const isArrow = event.key === "ArrowLeft" || event.key === "ArrowRight";
+
           isPointAskedRef.current = true;
+
+          // Nobody pressed this one, so it goes no further.
+          if (event.nativeEvent === sentKeyRef.current) {
+            event.stopPropagation();
+
+            return;
+          }
+
+          onKeyDown?.(event);
+
+          // With one of these held down, the key is the browser's.
+          if (event.altKey || event.ctrlKey || event.metaKey) {
+            return;
+          }
+
+          if (isArrow || event.key === "Enter") {
+            // Else the check that an earlier event left for the next frame shows again what `Enter` just hid.
+            cancelAnimationFrame(nextFrameRef.current);
+            takeTooltipFromMouse(event.target);
+          }
+
+          if (isArrow) {
+            showTooltipIfHidden(event.target);
+          }
         }}
         onPointerMoveCapture={(event) => {
           onPointerMoveCapture?.(event);
           isPointAskedRef.current = false;
+          isMouseLastRef.current = true;
         }}
       >
         <ChartStyle config={config} id={chartId} />
@@ -264,6 +336,7 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
   __scopeChart,
   active,
   activeIndex,
+  axisId,
   className,
   color,
   formatter,
@@ -277,12 +350,17 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
   nameKey,
   payload = [],
 }: ScopedProps<ChartTooltipContentProps<TValue, TName>>): ReactNode {
-  const { config, tellPoint } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
+  const { config, reportTooltip } = useChartContext(CHART_TOOLTIP_CONTENT_NAME, __scopeChart);
   const contentRef = useRef<HTMLDivElement>(null);
+  const isLabelOnAxis = useIsLabelOnAxis({ activeIndex, axisId, label, payload });
 
   // Reads the tooltip off the page, since `config`, `labelFormatter` and `formatter` may put any element in it.
   useEffect(() => {
-    tellPoint(contentRef.current === null ? "" : readTooltip(contentRef.current), activeIndex);
+    reportTooltip({
+      index: activeIndex,
+      isShown: active ?? false,
+      text: contentRef.current === null ? "" : readTooltip(contentRef.current),
+    });
   });
 
   const tooltipLabel = useMemo((): ReactNode => {
@@ -295,25 +373,21 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
       return null;
     }
     const key = safeToString(labelKey ?? item.dataKey ?? item.name ?? "value");
-    const itemConfig = getPayloadConfigFromPayload(config, item, key);
-    const configEntry = typeof label === "string" && label in config ? config[label] : undefined;
     const value =
-      !labelKey && typeof label === "string"
-        ? configEntry !== undefined
-          ? (configEntry.label ?? label)
-          : label
-        : itemConfig?.label;
+      labelKey || !isLabelOnAxis
+        ? getPayloadConfigFromPayload(config, item, key)?.label
+        : (config[safeToString(label)]?.label ?? label);
 
-    if (!labelFormatter && !value) {
+    if (!labelFormatter && !value && value !== 0) {
       return null;
     }
 
     return (
       <div className={hideLabel ? "sr-only" : cn("font-medium", labelClassName)}>
-        {labelFormatter ? labelFormatter(value, payload) : value}
+        {labelFormatter ? labelFormatter(value, payload) : value instanceof Date ? value.toLocaleString() : value}
       </div>
     );
-  }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey]);
+  }, [label, isLabelOnAxis, labelFormatter, payload, hideLabel, labelClassName, config, labelKey]);
 
   if (!active || payload.length === 0) {
     return null;
@@ -479,6 +553,56 @@ function ChartLegendContent({
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+interface AxisLabelOptions {
+  activeIndex: PointIndex;
+  axisId: TooltipContentProps["axisId"];
+  /** A `Date` on an axis of dates, which the type that Recharts gives it leaves out. */
+  label: unknown;
+  payload: ReadonlyArray<Pick<TooltipPayloadEntry, "dataKey" | "payload">>;
+}
+
+/**
+ * Tells whether the label that Recharts hands to a tooltip is a value on the axis
+ *
+ * @remarks
+ * A chart without an axis has a label too: the place of the point in the data, counted from 0.
+ */
+function useIsLabelOnAxis({ activeIndex, axisId, label, payload }: AxisLabelOptions): boolean {
+  const isFlat = RechartsPrimitive.useCartesianChartLayout() === "vertical";
+  const isRadar = RechartsPrimitive.usePolarChartLayout() === "centric";
+  const xDomain = RechartsPrimitive.useXAxisDomain(axisId);
+  const xTicks = RechartsPrimitive.useXAxisTicks(axisId);
+  const yDomain = RechartsPrimitive.useYAxisDomain(axisId);
+  const yTicks = RechartsPrimitive.useYAxisTicks(axisId);
+
+  if (typeof label !== "number" || activeIndex !== String(label)) {
+    return typeof label === "string" || typeof label === "number" || label instanceof Date;
+  }
+
+  // Recharts tells nothing about the axis of a radar, but a value on it is in the row, beside those of the series.
+  if (isRadar) {
+    const row: unknown = payload[0]?.payload;
+
+    return (
+      isRecord(row) &&
+      Object.keys(row).some((field) => row[field] === label && !payload.some(({ dataKey }) => dataKey === field))
+    );
+  }
+
+  const domain = isFlat ? yDomain : xDomain;
+  const ticks = isFlat ? yTicks : xTicks;
+
+  // A hidden axis draws no ticks. Without any axis, the domain is the count itself.
+  return ticks !== undefined || (domain?.some((value, index) => value !== index) ?? false);
+}
+
+/**
+ * Finds the element on which Recharts hears the mouse and the keys of a chart
+ */
+function findRecharts(target: EventTarget): Element | null {
+  return target instanceof Element ? target.closest(".recharts-wrapper") : null;
+}
 
 /**
  * Reads a tooltip as one sentence, with a comma after the heading and after each row

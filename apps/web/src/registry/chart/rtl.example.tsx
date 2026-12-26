@@ -17,6 +17,7 @@ const translations: Translations = {
       june: "June",
       desktop: "Desktop",
       mobile: "Mobile",
+      visitorsByMonth: "Visitors by month",
     },
   },
   ar: {
@@ -30,6 +31,7 @@ const translations: Translations = {
       june: "يونيو",
       desktop: "سطح المكتب",
       mobile: "الجوال",
+      visitorsByMonth: "الزوار حسب الشهر",
     },
   },
   he: {
@@ -43,6 +45,7 @@ const translations: Translations = {
       june: "יוני",
       desktop: "מחשב",
       mobile: "נייד",
+      visitorsByMonth: "מבקרים לפי חודש",
     },
   },
 };
@@ -72,7 +75,7 @@ export function ChartRtl() {
 
   return (
     <ChartContainer config={chartConfig} className="min-h-50 w-full">
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer aria-label={t.visitorsByMonth} data={chartData}>
         <CartesianGrid vertical={false} orientation={dir === "rtl" ? "right" : "left"} />
         <XAxis
           dataKey="month"
