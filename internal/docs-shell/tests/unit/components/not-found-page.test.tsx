@@ -1,19 +1,8 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, screen, within } from "@testing-library/react";
 
 import { NotFoundPage } from "#components/not-found-page";
 import { PACKAGE_ENTRIES } from "#site-config";
-import {
-  createMemoryConsentStorage,
-  createTestRuntime,
-  renderInSite,
-  TestSite,
-  UI_SITE,
-} from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-}));
+import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
@@ -21,11 +10,7 @@ afterEach(() => {
 
 describe("NotFoundPage", () => {
   beforeEach(() => {
-    render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-        <NotFoundPage />
-      </TestSite>,
-    );
+    renderInSite(<NotFoundPage />);
   });
 
   it("puts the whole page in the main landmark", () => {
@@ -58,7 +43,7 @@ describe("NotFoundPage", () => {
 
 describe("NotFoundPage on the hub", () => {
   it("offers the home page and every package", () => {
-    renderInSite(<NotFoundPage />, { ...UI_SITE, id: "hub" });
+    renderInSite(<NotFoundPage />, { config: { ...UI_SITE, id: "hub" } });
 
     expect(screen.getByRole("link", { name: "Go to the home page" }).getAttribute("href")).toBe("/");
     const packages = screen.getByRole("navigation", { name: "Or open a package" });

@@ -19,7 +19,7 @@ describe("Setup", () => {
   });
 
   it("renders nothing for a site whose package ships no themes", () => {
-    renderInSite(<Setup />, { ...UI_SITE, id: "di" });
+    renderInSite(<Setup />, { config: { ...UI_SITE, id: "di" } });
 
     expect(screen.queryByRole("list")).toBeNull();
   });

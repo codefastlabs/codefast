@@ -1,5 +1,4 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
-import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -107,18 +106,9 @@ async function renderButton(): Promise<void> {
     throw new Error("The Button page is missing");
   }
 
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [BUTTON.url] }),
-    routeTree: createRootRoute(),
-  });
-
   await Promise.all([pageModule("button"), apiPageModule("button")]);
   await act(async () => {
-    renderInSite(
-      <RouterContextProvider router={router}>
-        <ComponentPage page={BUTTON} />
-      </RouterContextProvider>,
-    );
+    renderInSite(<ComponentPage page={BUTTON} />, { at: BUTTON.url });
   });
 }
 

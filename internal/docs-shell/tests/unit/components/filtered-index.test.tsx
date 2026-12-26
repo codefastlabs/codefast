@@ -1,14 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import type { JSX, ReactNode } from "react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import type { JSX } from "react";
 
 import { setCommandPaletteOpen, useCommandPaletteOpen } from "#command-palette-store";
 import type { IndexGroup } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-}));
+import { renderInSite } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
@@ -71,8 +67,8 @@ function PaletteState(): JSX.Element {
 }
 
 function renderIndex(explain?: string): HTMLElement {
-  render(
-    <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+  renderInSite(
+    <>
       <FilteredIndex
         caption="From each page's front matter"
         explain={explain}
@@ -82,7 +78,7 @@ function renderIndex(explain?: string): HTMLElement {
         placeholder="Title or API"
       />
       <PaletteState />
-    </TestSite>,
+    </>,
   );
 
   return screen.getByLabelText("Filter guides");
@@ -175,16 +171,14 @@ describe("FilteredIndex", () => {
   });
 
   it("says the filter reads titles and summaries when no row names an API", () => {
-    render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-        <FilteredIndex
-          caption="From describeCommands()"
-          groups={[GROUPS[0]!]}
-          label="Filter commands"
-          noun={["command", "commands"]}
-          placeholder="Name"
-        />
-      </TestSite>,
+    renderInSite(
+      <FilteredIndex
+        caption="From describeCommands()"
+        groups={[GROUPS[0]!]}
+        label="Filter commands"
+        noun={["command", "commands"]}
+        placeholder="Name"
+      />,
     );
 
     fireEvent.change(screen.getByLabelText("Filter commands"), { target: { value: "zzz" } });

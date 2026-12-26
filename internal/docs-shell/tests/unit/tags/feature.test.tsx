@@ -1,23 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { Feature } from "#tags/feature";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-    to,
-  }: {
-    readonly children: ReactNode;
-    readonly className: string;
-    readonly to: string;
-  }) => (
-    <a className={className} href={to}>
-      {children}
-    </a>
-  ),
-}));
+import { atPath } from "#tests/unit/support/router";
 
 afterEach(() => {
   cleanup();
@@ -25,9 +9,12 @@ afterEach(() => {
 
 function renderFeature(href?: string): HTMLElement {
   render(
-    <ul>
-      <Feature description="Resolve by token." href={href} title="Tokens" />
-    </ul>,
+    atPath(
+      "/",
+      <ul>
+        <Feature description="Resolve by token." href={href} title="Tokens" />
+      </ul>,
+    ),
   );
 
   return screen.getByRole("listitem");
@@ -54,9 +41,12 @@ describe("Feature", () => {
 
   it("opens the card with the problem it removes, inline code set as code", () => {
     render(
-      <ul>
-        <Feature description="Built for you." problem="A `bind()` per collaborator" title="Auto-mocking" />
-      </ul>,
+      atPath(
+        "/",
+        <ul>
+          <Feature description="Built for you." problem="A `bind()` per collaborator" title="Auto-mocking" />
+        </ul>,
+      ),
     );
 
     expect(screen.getByRole("listitem").textContent).toBe("A bind() per collaboratorAuto-mockingBuilt for you.");
@@ -65,9 +55,17 @@ describe("Feature", () => {
 
   it("names the eyebrow above the title, in place of the target's kind", () => {
     render(
-      <ul>
-        <Feature description="Once." eyebrow="After hydration" href="/examples/basics/03-scopes" title="One request" />
-      </ul>,
+      atPath(
+        "/",
+        <ul>
+          <Feature
+            description="Once."
+            eyebrow="After hydration"
+            href="/examples/basics/03-scopes"
+            title="One request"
+          />
+        </ul>,
+      ),
     );
 
     expect(screen.getByRole("listitem").textContent).toBe("After hydrationOne requestOnce.");

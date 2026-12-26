@@ -2,7 +2,6 @@ import { cleanup, screen, within } from "@testing-library/react";
 
 import { SiteHeader } from "#components/site-header";
 import type { SiteConfig } from "#site-config";
-import { atPath } from "#tests/unit/support/router";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
 vi.mock("#components/appearance-menu", () => ({ AppearanceMenu: () => null }));
@@ -23,7 +22,7 @@ afterEach(() => {
 
 describe("SiteHeader", () => {
   it("lists every hub tab in the main navigation, then Dấu, and marks the current one", () => {
-    renderInSite(atPath("/brand", <SiteHeader />), HUB_SITE);
+    renderInSite(<SiteHeader />, { at: "/brand", config: HUB_SITE });
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
 
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/", "/brand", "https://dau.codefastlabs.com"]);
@@ -35,7 +34,7 @@ describe("SiteHeader", () => {
   it("calls a tab the page only where the tab opens it, and current on the pages under it", () => {
     const current = (pathname: string): ReadonlyArray<ReadonlyArray<string | null>> => {
       cleanup();
-      renderInSite(atPath(pathname, <SiteHeader />));
+      renderInSite(<SiteHeader />, { at: pathname });
 
       return within(screen.getByRole("navigation", { name: "ui sections" }))
         .getAllByRole("link")
@@ -49,13 +48,13 @@ describe("SiteHeader", () => {
   });
 
   it("gives a package site no main navigation in the org bar", () => {
-    renderInSite(atPath("/", <SiteHeader />));
+    renderInSite(<SiteHeader />, { at: "/" });
 
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
   it("names the package in full on one tab stop, although the name can scroll", () => {
-    renderInSite(atPath("/", <SiteHeader />));
+    renderInSite(<SiteHeader />, { at: "/" });
     const name = screen.getByRole("link", { name: "@codefast/ui" });
 
     expect(name.getAttribute("href")).toBe("/");
@@ -63,7 +62,7 @@ describe("SiteHeader", () => {
   });
 
   it("names the wide search button by the label it shows, and the icon button by an aria-label", () => {
-    renderInSite(atPath("/", <SiteHeader />));
+    renderInSite(<SiteHeader />, { at: "/" });
     const [wide, icon] = screen.getAllByRole("button", { name: "Search components" });
 
     expect(wide?.textContent).toContain("Search components");

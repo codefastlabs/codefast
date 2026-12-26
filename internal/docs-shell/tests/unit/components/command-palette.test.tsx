@@ -1,11 +1,9 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 
 import { setCommandPaletteOpen } from "#command-palette-store";
 import { CommandPalette, paletteGroups } from "#components/command-palette";
 import { PACKAGE_ENTRIES } from "#site-config";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({ useNavigate: () => vi.fn() }));
+import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-content/pages", () => ({
   demos: {},
@@ -85,11 +83,7 @@ describe("paletteGroups", () => {
 
 describe("CommandPalette", () => {
   it("searches this site's docs, shows its scope and names the keys in a footer row", () => {
-    render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-        <CommandPalette />
-      </TestSite>,
-    );
+    renderInSite(<CommandPalette />);
     act(() => {
       setCommandPaletteOpen(true);
     });

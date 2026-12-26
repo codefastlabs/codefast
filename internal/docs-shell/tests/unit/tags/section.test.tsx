@@ -8,22 +8,7 @@ import { PageLayoutContext } from "#home-context";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
 import { Section } from "#tags/section";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-    to,
-  }: {
-    readonly children: ReactNode;
-    readonly className: string;
-    readonly to: string;
-  }) => (
-    <a className={className} href={to}>
-      {children}
-    </a>
-  ),
-}));
+import { atPath } from "#tests/unit/support/router";
 
 afterEach(() => {
   cleanup();
@@ -41,12 +26,15 @@ const PAGE: ManifestPage = {
 
 function renderSection(layout: SectionLayout, content: ReactNode): HTMLElement {
   render(
-    <PageLayoutContext value={{ layout, page: PAGE }}>
-      <Section href="/guides/migrate" label="The migration guide" title="Coming from elsewhere">
-        <p>The intro.</p>
-        {content}
-      </Section>
-    </PageLayoutContext>,
+    atPath(
+      "/",
+      <PageLayoutContext value={{ layout, page: PAGE }}>
+        <Section href="/guides/migrate" label="The migration guide" title="Coming from elsewhere">
+          <p>The intro.</p>
+          {content}
+        </Section>
+      </PageLayoutContext>,
+    ),
   );
 
   return screen.getByRole("region", { name: "Coming from elsewhere" });

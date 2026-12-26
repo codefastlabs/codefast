@@ -1,8 +1,8 @@
-import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { galleryModel } from "#components/component-gallery";
 import { ComponentNav } from "#components/component-nav";
+import { atPath } from "#tests/unit/support/router";
 
 const page = (title: string) => ({
   description: `${title}.`,
@@ -18,15 +18,11 @@ const { categories } = galleryModel([
 ]);
 
 function renderAt(url: string, name: string): void {
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: [url] }),
-    routeTree: createRootRoute(),
-  });
-
   render(
-    <RouterContextProvider router={router}>
-      <ComponentNav categories={categories} current={categories.find((category) => category.name === name)} />
-    </RouterContextProvider>,
+    atPath(
+      url,
+      <ComponentNav categories={categories} current={categories.find((category) => category.name === name)} />,
+    ),
   );
 }
 

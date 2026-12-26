@@ -1,6 +1,5 @@
 import type { PresetReference } from "@internal/docs-capture/model";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { presetNavGroups } from "#components/docs-nav";
 import { PresetPage } from "#components/presets/preset-page";
@@ -8,12 +7,6 @@ import { PresetsIndexPage } from "#components/presets/presets-index-page";
 import { formatOptionValue } from "#preset-loader";
 import type { SiteConfig } from "#site-config";
 import { renderInSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-  notFound: () => new Error("not found"),
-  useLocation: () => ({ pathname: "/presets" }),
-}));
 
 vi.mock("virtual:docs-shell/presets", () => {
   // Typed by the package that writes the data, so a field it renames fails here and not on a page.
@@ -86,7 +79,7 @@ afterEach(() => {
 
 describe("PresetPage", () => {
   it("shows how to extend the preset, its options, the resolved ones and the build overlay", () => {
-    renderInSite(<PresetPage name="library" />, SITE);
+    renderInSite(<PresetPage name="library" />, { config: SITE });
 
     expect(headings()).toEqual(["Use it", "Its own options", "Resolved options", "With the build overlay"]);
     expect(screen.getByLabelText("tsconfig.json, scrollable code").textContent).toBe(
@@ -96,20 +89,20 @@ describe("PresetPage", () => {
   });
 
   it("compares each option of the overlay with what the preset resolves to", () => {
-    renderInSite(<PresetPage name="library" />, SITE);
+    renderInSite(<PresetPage name="library" />, { config: SITE });
 
     expect(rowOf("What the overlay changes", "noEmit")).toEqual(["noEmit", "true", "false"]);
     expect(rowOf("What the overlay changes", "declaration")).toEqual(["declaration", "not set", "true"]);
   });
 
   it("leaves out the resolved options of a preset that extends nothing", () => {
-    renderInSite(<PresetPage name="base" />, SITE);
+    renderInSite(<PresetPage name="base" />, { config: SITE });
 
     expect(headings()).toEqual(["Use it", "Its own options", "With the build overlay"]);
   });
 
   it("shows an overlay as something to layer, not to extend", () => {
-    renderInSite(<PresetPage name="library-build" />, SITE);
+    renderInSite(<PresetPage name="library-build" />, { config: SITE });
 
     expect(headings()).toEqual(["Layer it over", "Its own options"]);
     expect(screen.getByLabelText("tsconfig.build.json, scrollable code").textContent).toContain(
@@ -120,7 +113,7 @@ describe("PresetPage", () => {
 
 describe("PresetsIndexPage", () => {
   it("lists the presets with no heading, then the overlays, and filters both", () => {
-    renderInSite(<PresetsIndexPage />, SITE);
+    renderInSite(<PresetsIndexPage />, { config: SITE });
 
     expect(headings()).toEqual(["Overlays"]);
     expect(within(screen.getByRole("region", { name: "Presets" })).getAllByRole("link")).toHaveLength(2);

@@ -1,12 +1,14 @@
 import type { ConsentDecision, ConsentRecord, ConsentStorage, InitialConsent } from "@codefast/tracking";
 import type { ConsentRuntime } from "@codefast/tracking/client/consent-runtime";
 import { createConsentRuntime } from "@codefast/tracking/client/consent-runtime";
+import type { RenderResult } from "@testing-library/react";
 import { render } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
 
 import { CONSENT_CONFIG } from "#preferences";
 import type { SiteConfig } from "#site-config";
 import { SiteProvider } from "#site-context";
+import { atPath } from "#tests/unit/support/router";
 
 /**
  * A consent storage held in memory that notifies its subscribers on every write, like the cookie storage does.
@@ -123,12 +125,29 @@ export const UI_SITE: SiteConfig = {
 };
 
 /**
- * Renders `children` inside a site, the ui one with an API tab unless `config` names another.
+ * Options for {@link renderInSite}.
  */
-export function renderInSite(children: ReactNode, config: SiteConfig = UI_SITE): void {
-  render(
-    <TestSite config={config} consent={createTestRuntime(createMemoryConsentStorage())}>
-      {children}
-    </TestSite>,
+export interface RenderInSiteOptions {
+  /** The address that is open; the home without one. */
+  readonly at?: string | undefined;
+  /** The site; the ui one with an API tab without one. */
+  readonly config?: SiteConfig | undefined;
+}
+
+/**
+ * Renders `children` inside a site with one of its addresses open, under the real router: it puts more on a link than
+ * its address, such as the mark of the current page.
+ */
+export function renderInSite(
+  children: ReactNode,
+  { at = "/", config = UI_SITE }: RenderInSiteOptions = {},
+): RenderResult {
+  return render(
+    atPath(
+      at,
+      <TestSite config={config} consent={createTestRuntime(createMemoryConsentStorage())}>
+        {children}
+      </TestSite>,
+    ),
   );
 }
