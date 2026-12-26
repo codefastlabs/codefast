@@ -33,13 +33,23 @@ portal, over an overlay that dims the page.
 
 ## Features
 
-- `DialogContent` draws an icon close button at its top end; `showCloseButton={false}` removes it, and `closeLabel`
-  names it for screen readers, "Close" by default.
-- `DialogFooter` with `showCloseButton` adds an outline close button after its children.
-- `DialogClose` closes the dialog from any button, through `asChild`.
-- The content stops 2rem short of the screen height and scrolls; `DialogBody` scrolls on its own between the header and
-  the footer.
-- Controlled or uncontrolled, through `open` and `onOpenChange` or `defaultOpen`.
+- `DialogClose` has no style of its own: put a `Button` in it with `asChild`. `SheetClose` and `DrawerClose` are buttons
+  already.
+- The content is at most 24rem wide from the `sm` breakpoint. A class such as `sm:max-w-2xl` on `DialogContent` makes it
+  wider.
+- It stops 2rem short of the screen height and scrolls; `DialogBody` scrolls on its own between the header and the
+  footer.
+- To open one from a menu, set `open` from the item and keep the dialog beside the menu, as
+  [Dropdown menu](/components/overlay/dropdown-menu#an-item-that-opens-a-dialog) shows.
+
+### With a form
+
+- The form goes inside `DialogContent`, around the header, the fields and the footer, as in the example at the top.
+  Around the `Dialog` it does nothing, because the content renders in a portal. `className="contents"` keeps the layout.
+- Save is a plain submit button, and your app sets `open` to `false` after the save. A `DialogClose` would close the
+  dialog even when a field is wrong and nothing was saved.
+- What was typed is gone once the dialog closes, and a click outside closes it too. `event.preventDefault()` in
+  `onInteractOutside` stops that click; Escape still closes the dialog.
 
 ## Examples
 
@@ -50,6 +60,8 @@ With `DialogBody`, only the middle scrolls; the title and the footer stay in vie
 <ComponentPreview frame="lg" name="dialog-scrollable" />
 
 ## API
+
+<Props pick="Dialog: open, onOpenChange; DialogContent: showCloseButton, closeLabel, onInteractOutside, onCloseAutoFocus; DialogFooter: showCloseButton" />
 
 Each part passes the rest of its props to the Radix dialog primitive under it. Every part's props are on its API page,
 generated from the package's declarations.
@@ -66,6 +78,7 @@ generated from the package's declarations.
 | `Esc`           | Closes the dialog and returns focus to what opened it.                                |
 
 - The content has the `dialog` role, named by `DialogTitle` and described by `DialogDescription`.
+- As it opens, the focus goes to the first control that is not a link, or to the dialog itself when there is none.
 - While it is open, the rest of the page is hidden from assistive technology and does not scroll.
 - When it closes, the focus goes back to where it was, or to the button of the menu or popover it was opened from. Once
   that is gone, such as a row that the dialog deleted,
@@ -76,10 +89,13 @@ generated from the package's declarations.
 
 <Related>
 
-- [Alert dialog](/components/overlay/alert-dialog), to confirm an action, with no close on an outside click.
-- [Sheet](/components/overlay/sheet), the same dialog sliding in from a side of the screen.
-- [Drawer](/components/overlay/drawer), a panel that can be dragged closed, for phones.
+- [Alert dialog](/components/overlay/alert-dialog), for a question before something that cannot be undone.
+- [Sheet](/components/overlay/sheet), for a longer task, while the page stays partly in view.
+- [Drawer](/components/overlay/drawer), for a few choices, mostly on a phone.
+- [Popover](/components/overlay/popover), for a small form next to what it changes.
 
 </Related>
 
 <PageLink href="/guides/explanation/choose-an-overlay" label="Guide: Choose an overlay" />
+
+<PageLink href="/guides/how-to/build-a-form-that-validates" label="Guide: Build a form that validates" />
