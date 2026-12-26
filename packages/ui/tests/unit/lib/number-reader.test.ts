@@ -151,22 +151,33 @@ describe("createNumberReader", () => {
   });
 
   test.each([
-    ["ar-AE", "AED"],
-    ["bg-BG", "BGN"],
-    ["da-DK", "DKK"],
-    ["es-PA", "PAB"],
-  ])("reads an amount in %s after a character of its %s sign is deleted", (locale, currency) => {
-    const format = new Intl.NumberFormat(locale, { currency, style: "currency" });
-    const { read } = createNumberReader(format);
-    const sign = getPart(format, 1249.5, "currency") ?? "";
-    const cutSigns = Array.from(sign, (_, index) => sign.slice(0, index) + sign.slice(index + 1));
+    ["ar-AE", "AED", "symbol"],
+    ["bg-BG", "BGN", "symbol"],
+    ["da-DK", "DKK", "symbol"],
+    ["es-PA", "PAB", "symbol"],
+    // Two dots, which stand side by side without the letter between them.
+    ["de-CH", "GNF", "narrowSymbol"],
+    ["syr-SY", "SYP", "symbol"],
+  ] as const)(
+    "reads an amount in %s after a character of its %s sign is deleted",
+    (locale, currency, currencyDisplay) => {
+      const format = new Intl.NumberFormat(locale, {
+        currency,
+        currencyDisplay,
+        minimumFractionDigits: 2,
+        style: "currency",
+      });
+      const { read } = createNumberReader(format);
+      const sign = getPart(format, 1249.5, "currency") ?? "";
+      const cutSigns = Array.from(sign, (_, index) => sign.slice(0, index) + sign.slice(index + 1));
 
-    // The dot is what can be taken for a separator.
-    expect(sign).toContain(".");
-    expect(cutSigns.map((cutSign) => read(format.format(1249.5).replace(sign, cutSign)))).toEqual(
-      cutSigns.map(() => 1249.5),
-    );
-  });
+      // The dot is what can be taken for a separator.
+      expect(sign).toContain(".");
+      expect(cutSigns.map((cutSign) => read(format.format(1249.5).replace(sign, cutSign)))).toEqual(
+        cutSigns.map(() => 1249.5),
+      );
+    },
+  );
 
   test("reads a number written with two compact words", () => {
     const format = new Intl.NumberFormat("yrl", { compactDisplay: "long", notation: "compact" });
@@ -194,6 +205,7 @@ describe("createNumberReader", () => {
   test.each([
     ["a second decimal separator", "en-US", "1,249.5", ".", ""],
     ["another separator after the decimal one", "sv-SE", "1249,5", ".", ""],
+    ["a second separator before any digit", "en-US", ".", ".", ""],
     ["a minus sign after a digit", "en-US", "5", "-", ""],
     ["a second minus sign", "en-US", "-", "-", "5"],
     ["a space where the locale groups with none", "en-US", "1", " ", "249"],
