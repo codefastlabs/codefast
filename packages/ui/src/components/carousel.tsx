@@ -18,6 +18,9 @@ const CAROUSEL_NAME = "Carousel";
 type ScopedProps<P> = P & { __scopeCarousel?: Context.Scope };
 
 const [createCarouselContext, createScope] = Context.createContextScope(CAROUSEL_NAME);
+/**
+ * @since 0.18.0
+ */
 const createCarouselScope: Context.CreateScope = createScope;
 
 /**

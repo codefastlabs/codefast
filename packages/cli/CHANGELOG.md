@@ -1,5 +1,18 @@
 # @codefast/cli
 
+## 0.19.0
+
+### Minor Changes
+
+- [#1510](https://github.com/codefastlabs/codefast/pull/1510) `audit:docs`, `audit:links` and `audit:di-display-names` read `.mdx` files as well as `.md`, so a project that keeps MDX
+  can get new findings. A link that starts with `/` in an MDX file is left to the site's build. To keep a line past
+  `audit:docs`, write `{/* codefast-allow-docs: <reason> */}` above it.
+
+- [#1531](https://github.com/codefastlabs/codefast/pull/1531) `audit:props` reads types through the API TypeScript 7.1 ships as `typescript/sync`.
+
+  - **Breaking:** the optional `typescript` peer goes from `>=7.0.0` to `>=7.1.0`. If you run `audit:props`, upgrade
+    `typescript` to 7.1 or later; no other command loads it.
+
 ## 0.18.0
 
 ### Minor Changes

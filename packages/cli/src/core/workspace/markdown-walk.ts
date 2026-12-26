@@ -3,6 +3,8 @@ import { walkFiles } from "#core/workspace/walk-files";
 
 /**
  * Whether a path names an MDX file, whose links and comments differ from markdown's.
+ *
+ * @since 0.19.0
  */
 export function isMdxFile(filePath: string): boolean {
   return filePath.endsWith(".mdx");
@@ -10,6 +12,8 @@ export function isMdxFile(filePath: string): boolean {
 
 /**
  * Whether a path names a markdown or MDX file.
+ *
+ * @since 0.19.0
  */
 export function isMarkdownFile(filePath: string): boolean {
   return filePath.endsWith(".md") || isMdxFile(filePath);

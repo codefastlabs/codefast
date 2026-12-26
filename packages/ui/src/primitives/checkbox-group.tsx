@@ -26,6 +26,9 @@ const [createCheckboxGroupContext, createScope] = Context.createContextScope(CHE
   RovingFocus.createRovingFocusGroupScope,
   CheckboxPrimitive.createCheckboxScope,
 ]);
+/**
+ * @since 0.18.0
+ */
 const createCheckboxGroupScope: Context.CreateScope = createScope;
 
 const useRovingFocusGroupScope = RovingFocus.createRovingFocusGroupScope();

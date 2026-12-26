@@ -1,6 +1,6 @@
 {
   "name": "@internal/docs-content",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "Compiles packages/<pkg>/docs/ MDX for the docs sites: tag vocabulary, guard, Shiki, heading ids, nav tree, Markdown out and search metadata",
   "license": "MIT",

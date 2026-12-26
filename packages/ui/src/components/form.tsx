@@ -29,6 +29,9 @@ const FORM_FIELD_NAME = "FormField";
 type ScopedProps<P> = P & { __scopeFormField?: Context.Scope };
 
 const [createFormFieldContext, createScope] = Context.createContextScope(FORM_FIELD_NAME);
+/**
+ * @since 0.18.0
+ */
 const createFormFieldScope: Context.CreateScope = createScope;
 
 interface FormFieldContextValue<
