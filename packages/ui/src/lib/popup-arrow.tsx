@@ -7,6 +7,8 @@ import { cn } from "#lib/utils";
  * The room an arrow leaves at each end of its panel, in pixels.
  *
  * @remarks Enough to clear the rounded corners, and no more than a popup in line with the smallest button has.
+ *
+ * @since 0.19.0
  */
 const POPUP_ARROW_PADDING = 7;
 
@@ -20,6 +22,8 @@ interface PopupArrowProps extends ComponentProps<typeof PopoverPrimitive.Arrow> 
  *
  * @remarks The line is twice as wide as the outline, since the fill covers its inner half, and is clipped where the
  * panel's own outline runs. A shape given with `asChild` takes only the color.
+ *
+ * @since 0.19.0
  */
 function PopupArrow({ className, primitive: Arrow, ...props }: PopupArrowProps): JSX.Element {
   return (

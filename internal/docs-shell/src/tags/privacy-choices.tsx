@@ -10,6 +10,8 @@ import { useSiteConsent } from "#use-site-consent";
  * @remarks
  * The page is prerendered and the region default resolves only after hydration, so until it does the card shows an
  * empty, unavailable track in the switch's place and says why, never a position it may have to take back.
+ *
+ * @since 0.0.3
  */
 export function PrivacyChoices(): JSX.Element {
   const { consent, isResolved, mode } = useSiteConsent();

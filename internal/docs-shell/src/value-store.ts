@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /**
  * One value that parts of the page far from each other share, kept outside React's tree.
+ *
+ * @since 0.0.3
  */
 export interface ValueStore<Value> {
   readonly get: () => Value;
@@ -12,6 +14,8 @@ export interface ValueStore<Value> {
 
 /**
  * Creates a store that starts with `initial`.
+ *
+ * @since 0.0.3
  */
 export function createValueStore<Value>(initial: Value): ValueStore<Value> {
   const listeners = new Set<() => void>();

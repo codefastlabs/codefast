@@ -92,5 +92,7 @@ export const EXAMPLE_ITEMS: ReadonlyArray<StoredItem> = [
 
 /**
  * Every row of the privacy page's table and of its Markdown: what the sites store, then what their examples do.
+ *
+ * @since 0.0.3
  */
 export const LISTED_ITEMS: ReadonlyArray<StoredItem> = [...STORED_ITEMS, ...EXAMPLE_ITEMS];

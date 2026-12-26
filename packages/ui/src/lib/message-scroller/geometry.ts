@@ -38,6 +38,8 @@ function getMessageScrollerScrollable({
 /**
  * How far below the top of the view the reading line is: the line a new turn lands on, under the padding of the content
  * and with the end of the previous turn peeking above.
+ *
+ * @since 0.19.0
  */
 function getReadingLineOffset({
   scrollMargin,

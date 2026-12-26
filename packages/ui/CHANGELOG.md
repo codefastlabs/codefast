@@ -1,5 +1,213 @@
 # @codefast/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) The title and the text of an `Alert` end before its `AlertAction`, whatever the width of the action.
+
+  - **Breaking:** `AlertAction` stands in a grid column of its own, so it must be a direct child of `Alert`. Classes such
+    as `top-3` and `inset-e-3` on it → margins, such as `mt-1` and `me-1`. Drop any padding you gave the `Alert` to keep
+    its text clear of the action.
+  - On a narrow screen, `className="max-sm:-col-end-2 max-sm:row-start-3"` puts a wide action under the text.
+
+- [#1640](https://github.com/codefastlabs/codefast/pull/1640) `Carousel` and `MessageScroller` keep the keyboard's focus at their ends, and what is on a slide keeps its arrow keys.
+
+  - **Breaking:** at an end, `CarouselPrevious` and `CarouselNext` have `aria-disabled`, not `disabled`. `disabled:`
+    classes on them → `aria-disabled:`.
+  - **Breaking:** the arrow keys scroll from those two buttons, or from a focused `Carousel`, not from anywhere inside.
+    From controls of your own → scroll through `setApi`.
+  - **Breaking:** an `onClick` on the two buttons runs before the scrolling, not in its place. To stop the scrolling →
+    call `event.preventDefault()` in it.
+  - `MessageScrollerButton` gives its focus to the list, and `currentAnchorId` names a new turn at once, whatever the
+    padding of the content.
+
+- [#1638](https://github.com/codefastlabs/codefast/pull/1638) A `Command` leaves the page where it is, and Enter runs the item a screen reader names.
+
+  - **Breaking:** in React Server Components, a server file that imports from `@codefast/ui/command` → one that starts
+    with `"use client"`. Add that line, or move the command list to a file that has it.
+  - The page no longer jumps to an inline `Command` as it mounts or as one types, and a long list opens at its highlighted
+    item.
+  - The input points at the highlighted item from the start and after each letter, not only after an arrow key.
+  - When your app replaces the rows, the first one is highlighted if the highlighted one is gone.
+
+- [#1634](https://github.com/codefastlabs/codefast/pull/1634) A dialog, sheet, alert dialog or drawer gives the focus back to what opened it, with or without a trigger part.
+
+  - **Breaking:** in React Server Components, a server file that renders a `Popover` → one that starts with
+    `"use client"`. Add that line, or move the popover to a file that has it.
+  - Opened by setting `open`, it gives the focus back to the button or field that had it. Opened from a menu item or a
+    popover, it gives it to the button of that menu or popover.
+  - `onCloseAutoFocus` with `event.preventDefault()` still sends it elsewhere, so code that did this by hand keeps working
+    and can go.
+  - A field whose `onFocus` opens a dialog opens it again as it closes. Open it on a click or a key instead.
+
+- [#1626](https://github.com/codefastlabs/codefast/pull/1626) A control in a `Form` keeps its focus ring, has a name and shows its error.
+
+  - **Breaking:** `data-slot="form-control"` → the control's own slot, such as `data-slot="input"`; update any selector on
+    it.
+  - `InputPassword`, `InputSearch`, `InputGroupInput` and `InputGroupTextarea` show their focus ring in a `FormControl`.
+  - `FormLabel` names a `RadioGroup`, `RadioCards`, `CheckboxGroup`, `CheckboxCards`, `ToggleGroup` or `Slider`.
+  - `aria-invalid` on `InputOTP`, `Slider`, or the root of radios or checkboxes shows on each slot, thumb or item.
+
+- [#1626](https://github.com/codefastlabs/codefast/pull/1626) A pasted `123-456` or `123 456` fills the six slots of an `InputOTP`, instead of losing its last digit.
+
+  - **Breaking:** a paste drops spaces and dashes, before your `onPaste` runs. For a code that has them, pass
+    `pasteTransformer={(text) => text}`.
+  - A class on `InputOTPSeparator` adds to its own classes, instead of replacing them.
+  - The editor says what `maxLength`, `value`, `onChange`, `onComplete`, `pattern` and `pasteTransformer` do.
+
+- [#1632](https://github.com/codefastlabs/codefast/pull/1632) A popover is named by its title, the arrow of a popup continues its panel's border, and a disabled menu item always
+  looks disabled.
+
+  - **Breaking:** `PopoverTitle` is an `h2` instead of a `div`, and `PopoverTitle` and `PopoverDescription` throw outside
+    a `Popover`; use an element of your own there.
+  - `PopoverTitle` names the popover for screen readers, and `PopoverDescription` describes it.
+  - The arrows of `Popover`, `HoverCard`, `DropdownMenu`, `ContextMenu` and `Menubar` leave no gap in the border and keep
+    off the rounded corners.
+  - A disabled `MenubarCheckboxItem`, and a disabled sub trigger in any menu, fades like the other items.
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) In `RadioGroup` and `RadioCards`, Home, End, Page Up and Page Down check the radio they move to, as the arrow keys do.
+
+  - **Breaking:** in React Server Components, a server file that renders either group → one that starts with
+    `"use client"`. Add that line, or move the group to a file that has it.
+
+- [#1648](https://github.com/codefastlabs/codefast/pull/1648) - **Breaking:** the package needs React 19.2 or later. `Sidebar` and `Command` call `useEffectEvent`, which React has
+  from that release on, so with 19.0 or 19.1 they did not work. Update `react` and `react-dom`; the rest of your app
+  needs no change for it.
+
+- [#1626](https://github.com/codefastlabs/codefast/pull/1626) A `required` `CheckboxGroup` or `CheckboxCards` holds its form back until one item is checked, not until all are.
+
+  - **Breaking:** `onValueChange` `(value?: Array<string>) => void` → `(value: Array<string>) => void`. Your handlers
+    still fit, and a plain `useState` setter does too; code that calls it with no argument must pass `[]`.
+  - To ask for every item, set `required` on each one.
+  - A form reset puts the group back to the value it started with.
+
+- [#1635](https://github.com/codefastlabs/codefast/pull/1635) A toast can be used while a dialog, sheet, drawer, popover or menu is open under it.
+
+  - A press on its button runs the action, and what is under it stays open. `Alt` + `T` reaches it.
+  - Escape in the toasts gives the focus back.
+  - The focus shows on dark toasts.
+  - `className` and `toastOptions` on `Toaster` add to its classes.
+
+- [#1631](https://github.com/codefastlabs/codefast/pull/1631) Long drawers and sheets stay on the screen and scroll.
+
+  - `DrawerBody` is new: it scrolls between the header and the footer.
+  - A sheet from the top or the bottom stops at 80% of the screen.
+  - A drawer with `snapPoints` shows the share of the screen each one names, its footer included.
+  - `DrawerProps` lists its props with their defaults.
+
+- [#1630](https://github.com/codefastlabs/codefast/pull/1630) The editor says what each prop does and shows its default, on nearly every part.
+
+  - **Breaking:** `RadioGroupItem` and `RadioCardsItem` no longer take `checked` and `required`, which did nothing; set
+    `value` and `required` on the group.
+  - **Breaking:** `MenubarCheckboxItem` and `MenubarRadioItem` no longer take `inset`, which did nothing; remove it, since
+    their text is always indented.
+  - `TooltipProvider` shows the default its `delayDuration` really has, `0`, and `ButtonGroupSeparator` that of its
+    `orientation`, `vertical`.
+
+### Patch Changes
+
+- [#1637](https://github.com/codefastlabs/codefast/pull/1637) `Calendar` keeps its day buttons when it renders again, so a click or the focus on a day is not lost.
+
+- [#1636](https://github.com/codefastlabs/codefast/pull/1636) A chart works by keyboard with a screen reader, and shows a ring while it has the focus.
+
+  - At each point the arrow keys reach, a screen reader says what `ChartTooltipContent` shows, and the heading that
+    `hideLabel` hides.
+  - Several series with one `nameKey` give no key error.
+  - `ChartLegendContent` names a series that `config` leaves out, as the tooltip does.
+
+- [#1640](https://github.com/codefastlabs/codefast/pull/1640) Chat parts, avatars and badges look right together.
+
+  - In a `Message`, the name stays in line with the text, the `AvatarBadge` whole, and a short bubble of a `BubbleGroup`
+    on one line.
+  - The media fills a small vertical `Attachment`.
+  - `AvatarGroup` overlaps less below `lg`, so initials stay readable.
+  - A `Spinner` in a `Badge` is icon-sized.
+
+- [#1637](https://github.com/codefastlabs/codefast/pull/1637) The editor says what each prop of `CheckboxGroup` and `CheckboxCards` does in the words it uses for `RadioGroup`, and
+  shows the default of `defaultChecked` on `Switch`.
+
+- [#1632](https://github.com/codefastlabs/codefast/pull/1632) `inset={false}` on a menu part and `data-invalid={false}` on a `Label` look the same as leaving them out.
+
+  - The preset's `data-inset:`, `data-invalid:`, `data-placeholder:` and `data-autoscrolling:` variants skip an attribute
+    that is `false`, in your own classes too.
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) Forms show an error on more controls, and tell it to a screen reader.
+
+  - `aria-invalid` on `ToggleGroup`, `Toggle` or `InputNumber` draws the control in the destructive color.
+  - A checked, invalid `Radio` keeps its fill.
+  - The item that a refused form points at shows its focus ring.
+  - `FormDescription` and `FormMessage` with an `id` of their own describe the control.
+
+- [#1632](https://github.com/codefastlabs/codefast/pull/1632) An `InputGroup` looks disabled only when its control is, not when a button in it is.
+
+  - A control of your own needs `data-slot="input-group-control"` for that, as for the focus ring.
+  - A link, a select or a label in an `InputGroupAddon` keeps the press and the focus.
+  - A press in a popover opened from an addon leaves it open.
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) A whole code pasted into `InputOTP` takes the place of the one that is there.
+
+  - `onComplete` runs for the new code too, and each time a changed code fills every slot.
+  - `defaultValue` fills the slots without an error from React.
+  - A form reset puts the code back to `defaultValue`, or empties the slots.
+
+- [#1649](https://github.com/codefastlabs/codefast/pull/1649) A small button in an `Item` leaves the gaps of its `ItemGroup` alone.
+
+  - `MessageScroller` keeps the reader's place when older messages come in below a row that stays first, such as a button
+    that loads them.
+  - `SidebarProvider` and `SidebarInset` follow an `inset` `Sidebar` only.
+  - Outside a `MessageScrollerProvider`, the error names the provider.
+
+- [#1642](https://github.com/codefastlabs/codefast/pull/1642) The editor says what `value`, `defaultValue`, `onValueChange`, `orientation` and `activationMode` of `Tabs` and
+  `asChild` of `NavigationMenuLink` do, in the words it uses for the other parts.
+
+- [#1645](https://github.com/codefastlabs/codefast/pull/1645) The editor says what `shouldFilter`, `vimBindings` and `loop` of `Command` do and which value each starts with, what the
+  props of `CommandItem` are for, and when a dialog, a sheet or a drawer calls `onInteractOutside`, `onOpenAutoFocus` and
+  `onCloseAutoFocus`.
+
+- [#1632](https://github.com/codefastlabs/codefast/pull/1632) `usePagination` returns a list you can show as it is, for any `siblingPagesCount`.
+
+  - No list is empty, repeats a page, or has an ellipsis where one page fits.
+  - Page 4 of 10 is `1 2 3 4 5 ••• 10`, instead of `1 ••• 3 4 5 ••• 10`.
+  - A `currentPage` outside the list counts as the nearest page in it.
+
+- [#1641](https://github.com/codefastlabs/codefast/pull/1641) The editor says how wide each `size` of `ProgressCircle` is, and what its `aria-label` is for.
+
+- [#1643](https://github.com/codefastlabs/codefast/pull/1643) fix(ui): use Radix 1.10, and keep a layer on top of the one it opens in
+
+  - An arrow key pressed quickly still checks the next radio.
+  - A focus that a script moves opens no tooltip.
+  - `Home` and `End` move the focused thumb of a `Slider`.
+  - `orientation` on `RadioGroup` and `RadioCards` no longer limits the arrow keys.
+
+- [#1646](https://github.com/codefastlabs/codefast/pull/1646) When the browser refuses a form, the focus goes to the control people see. Space then checks a `Checkbox`, a `Switch`, a
+  radio or a card, and opens a `Select`. Before, it changed only a hidden input, so a box that looked empty was sent as
+  checked.
+
+- [#1639](https://github.com/codefastlabs/codefast/pull/1639) The editor says how big a step of `spacing` on `ToggleGroup` is, and how wide a `FieldGroup` has to be before a
+  `responsive` `Field` puts its label beside the control.
+
+- [#1627](https://github.com/codefastlabs/codefast/pull/1627) `InputNumber` keeps an amount until someone changes it, in every locale.
+
+  - Leaving a field untouched changes nothing, and any part of its text can be typed again.
+  - A step keeps the decimals: `$9.99` goes to `$10.99`.
+  - Only the main mouse button steps, and only a vertical wheel move.
+  - `prefix`, `suffix` and the spinner have padding, so drop your own.
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) Six parts are laid out as they should be.
+
+  - A `Button` keeps its width while the `Spinner` around its icon and text loads.
+  - `Calendar` with `navLayout="around"` has a button on each side of the title.
+  - `Item` with `size="sm"` is a few pixels smaller than `default`.
+  - `ButtonGroupText` joins its neighbours, a long `Breadcrumb` name wraps, and `AttachmentGroup` cuts no focus ring.
+
+- [#1633](https://github.com/codefastlabs/codefast/pull/1633) Four parts do what their props say.
+
+  - `style` and `icons` on `Toaster` add to the theme's, so one color or icon can change alone.
+  - `ProgressCircle` shows no number for `value={null}`.
+  - `FieldError` shows one message without a list, and nothing for entries without a message.
+  - A `NavigationMenuViewport` that you place under `viewport={false}` holds the open panel.
+
 ## 0.18.0
 
 ### Minor Changes

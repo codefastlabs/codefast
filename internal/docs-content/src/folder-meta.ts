@@ -30,6 +30,8 @@ const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
  * @param docsDir - The `docs/` folder, which an error names the file from; its whole path without it.
  *
  * @throws When the file does not fit its schema.
+ *
+ * @since 0.0.2
  */
 export function readFolderMeta(folder: string, docsDir?: string): FolderMeta | undefined {
   const file = path.join(folder, "meta.json");

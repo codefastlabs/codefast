@@ -13,6 +13,8 @@ interface AfterMountProps {
  *
  * @remarks
  * Radix puts layers that open together into the page from the inside out, which leaves the inner one under the other.
+ *
+ * @since 0.19.0
  */
 function AfterMount({ children }: AfterMountProps): ReactNode {
   const [isMounted, setIsMounted] = useState(false);
