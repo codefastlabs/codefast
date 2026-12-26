@@ -8,7 +8,25 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type RadioGroupProps = ComponentProps<typeof RadioGroupPrimitive.Root>;
+interface RadioGroupProps extends ComponentProps<typeof RadioGroupPrimitive.Root> {
+  /**
+   * The value of the item checked at first, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof RadioGroupPrimitive.Root>["defaultValue"];
+  /**
+   * Called with an item's `value` when it becomes checked.
+   */
+  onValueChange?: ComponentProps<typeof RadioGroupPrimitive.Root>["onValueChange"];
+  /**
+   * Which arrow keys move between the items: Left and Right, or Up and Down. Without it all four do; it does not lay
+   * the items out.
+   */
+  orientation?: ComponentProps<typeof RadioGroupPrimitive.Root>["orientation"];
+  /**
+   * The checked item's value, for an app that keeps it itself; `null` checks none.
+   */
+  value?: ComponentProps<typeof RadioGroupPrimitive.Root>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -26,9 +44,16 @@ function RadioGroup({ className, ...props }: RadioGroupProps): JSX.Element {
 // ── Component: RadioGroupItem ────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * @remarks `checked` and `required` are left out, since the group's `value` and `required` decide both.
+ *
  * @since 0.3.16-canary.0
  */
-type RadioGroupItemProps = ComponentProps<typeof RadioGroupPrimitive.Item>;
+interface RadioGroupItemProps extends Omit<ComponentProps<typeof RadioGroupPrimitive.Item>, "checked" | "required"> {
+  /**
+   * What the group reports while this item is checked.
+   */
+  value: ComponentProps<typeof RadioGroupPrimitive.Item>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0

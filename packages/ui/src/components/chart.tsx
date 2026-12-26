@@ -65,8 +65,19 @@ const [ChartContextProvider, useChartContext] = createChartContext<ChartContextV
  * @since 0.3.16-canary.0
  */
 interface ChartContainerProps extends ComponentProps<"div"> {
+  /**
+   * The Recharts chart, such as a `BarChart`.
+   */
   children: ComponentProps<typeof RechartsPrimitive.ResponsiveContainer>["children"];
+  /**
+   * The label, the color and the icon of each series, by its data key; in a pie, of each slice, by its name.
+   */
   config: ChartConfig;
+  /**
+   * The size the chart is drawn at before the browser has measured its box, on the server too.
+   *
+   * @defaultValue `{ height: 200, width: 320 }`
+   */
   initialDimension?: {
     height: number;
     width: number;
@@ -114,7 +125,13 @@ function ChartContainer({
  * @since 0.3.16-canary.0
  */
 interface ChartStyleProps {
+  /**
+   * The colors to write, one CSS variable for each entry.
+   */
   config: ChartConfig;
+  /**
+   * The chart's `data-chart` attribute, which the variables are written for.
+   */
   id: string;
 }
 
@@ -163,13 +180,41 @@ interface ChartTooltipContentProps<TValue extends TooltipValueType, TName extend
   >,
   "payload"
 > {
+  /**
+   * Whether to leave out the swatch before each row.
+   *
+   * @defaultValue false
+   */
   hideIndicator?: boolean;
+  /**
+   * Whether to leave out the heading, which is the value on the axis.
+   *
+   * @defaultValue false
+   */
   hideLabel?: boolean;
+  /**
+   * The swatch before each row: a `dot`, a `line` or a `dashed` line.
+   *
+   * @defaultValue `"dot"`
+   */
   indicator?: "dashed" | "dot" | "line";
+  /**
+   * The `config` entry whose label is the heading, in place of the value on the axis.
+   */
   labelKey?: string;
+  /**
+   * The `config` entry that names each row: its key, or the data field that holds its key. Without it, the series names
+   * the row.
+   */
   nameKey?: string;
+  /**
+   * The color of every swatch, in place of the series' own.
+   */
   color?: string | undefined;
   className?: string | undefined;
+  /**
+   * The rows, which Recharts passes in.
+   */
   payload?: Array<TooltipPayloadEntry<TValue, TName>>;
 }
 
@@ -324,7 +369,15 @@ const CHART_LEGEND_CONTENT_NAME = "ChartLegendContent";
  * @since 0.3.16-canary.0
  */
 interface ChartLegendContentProps extends Omit<ComponentProps<"div">, keyof LegendContentProps>, LegendContentProps {
+  /**
+   * Whether to show the color even for a series whose `config` has an icon.
+   *
+   * @defaultValue false
+   */
   hideIcon?: boolean;
+  /**
+   * The data field that holds each slice's key in `config`; a pie needs it.
+   */
   nameKey?: string;
 }
 

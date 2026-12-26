@@ -191,17 +191,20 @@ const [InputNumberContextProvider, useInputNumberContext] =
  */
 interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
   /**
-   * Accessible label for the decrement button
+   * The accessible name of the button that lowers the value.
+   *
+   * @defaultValue `"Decrement"`
    */
   decrementLabel?: string;
 
   /**
-   * Initial value when uncontrolled
+   * The number at first, when `value` does not decide it.
    */
   defaultValue?: number;
 
   /**
-   * Options for number formatting
+   * How `Intl.NumberFormat` writes the number: as a currency, with a unit, or as a percentage of a fraction. Without
+   * it, a plain decimal.
    */
   formatOptions?: Intl.NumberFormatOptions;
 
@@ -211,37 +214,43 @@ interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
   id?: string;
 
   /**
-   * Accessible label for the increment button
+   * The accessible name of the button that raises the value.
+   *
+   * @defaultValue `"Increment"`
    */
   incrementLabel?: string;
 
   /**
-   * Locale used for number formatting
+   * The language the number is written and read in; set it, so the server and the browser write the same. Without it,
+   * the runtime's own.
    */
   locale?: string;
 
   /**
-   * Maximum allowed value
+   * The highest number.
    */
   max?: number;
 
   /**
-   * Minimum allowed value
+   * The lowest number.
    */
   min?: number;
 
   /**
-   * Handler called when the value changes
+   * Called with the number, or `undefined` for an empty field: on Enter, on each step, and when the focus leaves a
+   * field someone changed.
    */
   onChange?: (value?: number) => void;
 
   /**
-   * Step value for increments/decrements
+   * How far a step button, an arrow key or the mouse wheel moves the number.
+   *
+   * @defaultValue 1
    */
   step?: number;
 
   /**
-   * Current value when controlled
+   * The number, for an app that keeps it itself.
    */
   value?: number;
 }

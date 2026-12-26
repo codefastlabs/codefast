@@ -3,10 +3,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { Node, SourceFile } from "typescript/ast";
+import type { Node, SourceFile, TypeNode } from "typescript/ast";
 import {
   isGetAccessorDeclaration,
   isIndexedAccessTypeNode,
+  isLiteralTypeNode,
   isMethodDeclaration,
   isMethodSignatureDeclaration,
   isPropertyDeclaration,
@@ -284,7 +285,7 @@ export class MemberReader {
     }
 
     if (nodes.length > 1 || (isUnionTypeNode(written) ? written.types : [written]).some(isIndexedAccessTypeNode)) {
-      return this.#typeOf(property);
+      return this.#inAuthorOrder(this.#typeOf(property), written);
     }
 
     if (!property.symbols.some(({ checkFlags }) => (checkFlags & CheckFlags.Mapped) !== 0)) {
@@ -294,16 +295,38 @@ export class MemberReader {
     const resolved = this.#typeOf(property);
 
     // `Omit` and `Pick` are mapped types too, and leave the type as it is written.
-    if (resolved === this.#typeText(this.#checker.getTypeFromTypeNode(written))) {
-      return undefined;
+    return resolved === this.#typeText(this.#checker.getTypeFromTypeNode(written))
+      ? undefined
+      : this.#inAuthorOrder(resolved, written);
+  }
+
+  /** The checker sorts a union; the keys of a map are in the order their author gave them, such as small to large. */
+  #inAuthorOrder(type: string, written: TypeNode): string {
+    const keys = this.#mapKeysOf(written);
+
+    return keys.toSorted().join() === type.split(" | ").toSorted().join() ? keys.join(" | ") : type;
+  }
+
+  /** The keys of the map a type stands for, which may read it from another property, as `ButtonVariants["size"]` does. */
+  #mapKeysOf(written: TypeNode): ReadonlyArray<string> {
+    if (isTypeLiteralNode(written)) {
+      return written.members.filter(isPropertySignatureDeclaration).map(({ name }) => `"${nameOf(name)}"`);
     }
 
-    // The checker sorts a union; the keys of the map are in the order their author gave them, such as small to large.
-    const keys = isTypeLiteralNode(written)
-      ? written.members.filter(isPropertySignatureDeclaration).map(({ name }) => `"${nameOf(name)}"`)
-      : [];
+    if (!isIndexedAccessTypeNode(written)) {
+      return [];
+    }
 
-    return keys.toSorted().join() === resolved.split(" | ").toSorted().join() ? keys.join(" | ") : resolved;
+    const { indexType, objectType } = written;
+    const read =
+      isLiteralTypeNode(indexType) && isStringLiteral(indexType.literal)
+        ? this.#checker.getPropertyOfType(this.#checker.getTypeFromTypeNode(objectType), indexType.literal.text)
+        : undefined;
+    const [node] = this.#resolve(read?.declarations ?? [], "package");
+
+    return node !== undefined && isPropertySignatureDeclaration(node) && node.type !== undefined
+      ? this.#mapKeysOf(node.type)
+      : [];
   }
 
   /** A library's member, always a property: a callback prop is often declared as a method, `onOpenChange?(open): void`. */

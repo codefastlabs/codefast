@@ -9,6 +9,9 @@ import { cn } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 interface RadioProps extends Omit<ComponentProps<"input">, "type"> {
+  /**
+   * Called with the radio's `value` when it becomes checked, after `onChange`.
+   */
   onValueChange?: (value: string) => void;
 }
 

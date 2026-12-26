@@ -9,7 +9,48 @@ import { Toaster as Sonner } from "sonner";
 /**
  * @since 0.3.16-canary.0
  */
-type ToasterProps = SonnerToasterProps;
+interface ToasterProps extends SonnerToasterProps {
+  /**
+   * Whether every toast has a close button.
+   *
+   * @defaultValue false
+   */
+  closeButton?: boolean;
+  /**
+   * The reading direction of the toasts; without it, or with `auto`, the direction of the `html` element decides.
+   */
+  dir?: "auto" | "ltr" | "rtl";
+  /**
+   * How many milliseconds a toast stays; `Infinity` keeps it until it is closed.
+   *
+   * @defaultValue 4000
+   */
+  duration?: number;
+  /**
+   * Whether the toasts show below each other instead of stacked.
+   *
+   * @defaultValue false
+   */
+  expand?: boolean;
+  /**
+   * The corner or the edge the toasts come in at.
+   *
+   * @defaultValue `"bottom-right"`
+   */
+  position?: "bottom-center" | "bottom-left" | "bottom-right" | "top-center" | "top-left" | "top-right";
+  /**
+   * Whether the success, info, warning and error toasts take Sonner's own colors.
+   *
+   * @defaultValue false
+   */
+  richColors?: boolean;
+  /**
+   * How many toasts show at once.
+   *
+   * @defaultValue 3
+   */
+  visibleToasts?: number;
+}
 
 /**
  * Renders the toast region in the color scheme resolved by the enclosing `AppearanceProvider`.

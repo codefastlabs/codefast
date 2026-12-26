@@ -10,7 +10,19 @@ import { badgeVariants } from "#variants/badge";
  * @since 0.3.16-canary.0
  */
 interface BadgeProps extends ComponentProps<"span">, BadgeVariants {
+  /**
+   * Gives the badge's look to the one child, such as a link, instead of rendering a `span`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * How much the badge stands out; `destructive` is for what failed. `ghost` has a background only under the pointer,
+   * and `link` an underline only there.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: BadgeVariants["variant"];
 }
 
 /**

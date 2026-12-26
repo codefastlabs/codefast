@@ -15,6 +15,23 @@ import { attachmentMediaVariants, attachmentVariants } from "#variants/attachmen
  * @since 0.5.0-canary.3
  */
 interface AttachmentProps extends ComponentProps<"div">, AttachmentVariants {
+  /**
+   * `horizontal` puts the parts in a row; `vertical` makes a tile, with the media on top and the actions in its corner.
+   *
+   * @defaultValue `"horizontal"`
+   */
+  orientation?: AttachmentVariants["orientation"];
+  /**
+   * How large the card is: its padding, its media and its title.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: AttachmentVariants["size"];
+  /**
+   * Which step of an upload the card shows. It changes the look alone, so say the step in the description too.
+   *
+   * @defaultValue `"done"`
+   */
   state?: "idle" | "uploading" | "processing" | "error" | "done";
 }
 
@@ -47,7 +64,15 @@ function Attachment({
  *
  * @since 0.5.0-canary.3
  */
-interface AttachmentMediaProps extends ComponentProps<"div">, AttachmentMediaVariants {}
+interface AttachmentMediaProps extends ComponentProps<"div">, AttachmentMediaVariants {
+  /**
+   * `icon` centers an icon on a muted tile; `image` fills the tile with a picture, which fades while the file uploads
+   * and when it fails.
+   *
+   * @defaultValue `"icon"`
+   */
+  variant?: AttachmentMediaVariants["variant"];
+}
 
 /**
  * @since 0.5.0-canary.3
@@ -170,7 +195,20 @@ function AttachmentActions({ className, ...props }: AttachmentActionsProps): JSX
  *
  * @since 0.5.0-canary.3
  */
-interface AttachmentActionProps extends ComponentProps<typeof Button> {}
+interface AttachmentActionProps extends ComponentProps<typeof Button> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"icon-xs"`
+   */
+  size?: ComponentProps<typeof Button>["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"ghost"`
+   */
+  variant?: ComponentProps<typeof Button>["variant"];
+}
 
 /**
  * @since 0.5.0-canary.3
@@ -195,6 +233,11 @@ function AttachmentAction({ className, size = "icon-xs", variant, ...props }: At
  * @since 0.5.0-canary.3
  */
 interface AttachmentTriggerProps extends ComponentProps<"button"> {
+  /**
+   * Stretches the one child over the card, such as a link to the file, in place of its own `button`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 

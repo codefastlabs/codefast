@@ -9,6 +9,11 @@ import { cn } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 interface AvatarProps extends ComponentProps<typeof AvatarPrimitive.Root> {
+  /**
+   * How large the avatar is.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm" | "lg";
 }
 
@@ -54,7 +59,13 @@ function AvatarImage({ className, ...props }: AvatarImageProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type AvatarFallbackProps = ComponentProps<typeof AvatarPrimitive.Fallback>;
+interface AvatarFallbackProps extends ComponentProps<typeof AvatarPrimitive.Fallback> {
+  /**
+   * How many milliseconds the fallback waits before it shows, so a picture that loads fast does not flash the initials
+   * first.
+   */
+  delayMs?: ComponentProps<typeof AvatarPrimitive.Fallback>["delayMs"];
+}
 
 /**
  * @since 0.3.16-canary.0

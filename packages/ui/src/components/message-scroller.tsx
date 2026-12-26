@@ -133,7 +133,20 @@ function MessageScrollerItem({ className, isScrollAnchor = false, ...props }: Me
 interface MessageScrollerButtonProps
   extends
     ComponentProps<typeof MessageScrollerButtonPrimitive>,
-    Pick<ComponentProps<typeof Button>, "size" | "variant"> {}
+    Pick<ComponentProps<typeof Button>, "size" | "variant"> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"icon-sm"`
+   */
+  size?: ComponentProps<typeof Button>["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"secondary"`
+   */
+  variant?: ComponentProps<typeof Button>["variant"];
+}
 
 /**
  * @since 0.5.0-canary.3

@@ -50,11 +50,35 @@ const NAVIGATION_KEYS = new Set([
  *
  * @since 0.3.16-canary.0
  */
-type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants> & {
-    orientation?: "horizontal" | "vertical";
-    spacing?: number;
-  };
+type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> & {
+  /**
+   * Whether the items sit in a row, as they do without it, or in a stack. Once set, only the arrow keys along it move
+   * the focus.
+   */
+  orientation?: "horizontal" | "vertical";
+  /**
+   * The height of the items, as on `Toggle`; it wins over an item's own.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: VariantProps<typeof toggleVariants>["size"];
+  /**
+   * The gap between the items, as a step of the spacing scale; `0` joins them into one bar.
+   *
+   * @defaultValue 2
+   */
+  spacing?: number;
+  /**
+   * Whether one item can be pressed at a time, or several; `value` is a string for one and an array for several.
+   */
+  type: ComponentProps<typeof ToggleGroupPrimitive.Root>["type"];
+  /**
+   * Whether each item has a border, as on `Toggle`; it wins over an item's own.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: VariantProps<typeof toggleVariants>["variant"];
+};
 
 /**
  * @since 0.3.16-canary.0
@@ -140,7 +164,20 @@ const TOGGLE_GROUP_ITEM_NAME = "ToggleGroupItem";
  * @since 0.3.16-canary.0
  */
 interface ToggleGroupItemProps
-  extends ScopedProps<ComponentProps<typeof ToggleGroupPrimitive.Item>>, VariantProps<typeof toggleVariants> {}
+  extends ScopedProps<ComponentProps<typeof ToggleGroupPrimitive.Item>>, VariantProps<typeof toggleVariants> {
+  /**
+   * The height of the item, when the group sets none.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: VariantProps<typeof toggleVariants>["size"];
+  /**
+   * Whether the item has a border, when the group does not say.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: VariantProps<typeof toggleVariants>["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

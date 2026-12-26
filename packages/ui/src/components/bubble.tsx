@@ -29,7 +29,18 @@ function BubbleGroup({ className, ...props }: BubbleGroupProps): JSX.Element {
  * @since 0.5.0-canary.3
  */
 interface BubbleProps extends ComponentProps<"div">, BubbleVariants {
+  /**
+   * The side of its column the bubble sits on. In a `Message` with `align="end"` it is at the end already.
+   *
+   * @defaultValue `"start"`
+   */
   align?: "start" | "end";
+  /**
+   * The colors of the bubble; `ghost` has no background and takes the full width.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: BubbleVariants["variant"];
 }
 
 /**
@@ -55,6 +66,11 @@ function Bubble({ align = "start", className, variant = "default", ...props }: B
  * @since 0.5.0-canary.3
  */
 interface BubbleContentProps extends ComponentProps<"div"> {
+  /**
+   * Makes the bubble out of the one child, such as a button or a link, instead of rendering a `div`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 
@@ -83,7 +99,20 @@ function BubbleContent({ asChild = false, className, ...props }: BubbleContentPr
  *
  * @since 0.5.0-canary.3
  */
-interface BubbleReactionsProps extends ComponentProps<"div">, BubbleReactionsVariants {}
+interface BubbleReactionsProps extends ComponentProps<"div">, BubbleReactionsVariants {
+  /**
+   * The corner the reactions sit at, on the edge that `side` names.
+   *
+   * @defaultValue `"end"`
+   */
+  align?: BubbleReactionsVariants["align"];
+  /**
+   * The edge of the bubble the reactions sit on.
+   *
+   * @defaultValue `"bottom"`
+   */
+  side?: BubbleReactionsVariants["side"];
+}
 
 /**
  * @since 0.5.0-canary.3

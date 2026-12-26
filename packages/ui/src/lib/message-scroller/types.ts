@@ -125,7 +125,6 @@ type MessageScrollerTarget =
       keepPreviousPeek?: boolean;
       scrollMargin?: number | undefined;
     };
-
 /**
  * A jump that has not settled. It keeps the target rather than a position, which is only as right as the heights known
  * when it was read.
@@ -186,15 +185,35 @@ type MessageScrollerVisibilityState = {
  */
 type MessageScrollerProviderProps = {
   children?: ReactNode;
-  // Follow new content at the bottom while the viewport is already at the end.
+  /**
+   * Whether the view follows new messages, and text that grows, while the reader is at the end.
+   *
+   * @defaultValue false
+   */
   autoScroll?: boolean;
-  // Opening position on the first non-empty render, applied once.
+  /**
+   * Where the list opens: at its `start`, at its `end`, or at `last-anchor`, the last item with `isScrollAnchor`.
+   *
+   * @defaultValue `"end"`
+   */
   defaultScrollPosition?: MessageScrollerDefaultScrollPosition;
-  // Distance from an edge that still counts as at-top/at-bottom. Defaults to 8.
+  /**
+   * How many pixels from an edge still count as being at it.
+   *
+   * @defaultValue 8
+   */
   scrollEdgeThreshold?: number | undefined;
-  // Extra top margin for a newly anchored row, added to scrollMargin. Defaults to 64.
+  /**
+   * How many pixels of the messages above stay in view when a new anchored item comes in.
+   *
+   * @defaultValue 64
+   */
   scrollPreviousItemPeek?: number | undefined;
-  // Default margin on the aligned edge for commands and visibility. Defaults to 0.
+  /**
+   * How many pixels a jump leaves between the item it goes to and the edge.
+   *
+   * @defaultValue 0
+   */
   scrollMargin?: number | undefined;
 };
 
@@ -212,7 +231,11 @@ type MessageScrollerProps = ComponentProps<"div">;
  * @since 0.5.0-canary.3
  */
 interface MessageScrollerViewportProps extends ComponentProps<"div"> {
-  // Keep the first visible messageId row stable on prepend. Defaults to true.
+  /**
+   * Whether the reader's place is kept when older messages load above it.
+   *
+   * @defaultValue true
+   */
   preserveScrollOnPrepend?: boolean;
 }
 
@@ -222,7 +245,9 @@ interface MessageScrollerViewportProps extends ComponentProps<"div"> {
  * @since 0.5.0-canary.3
  */
 interface MessageScrollerContentProps extends ComponentProps<"div"> {
-  // Class name for the internal tail spacer used when anchoring turns near the top.
+  /**
+   * Classes for the space after the last item, which lets a new turn come near the top.
+   */
   spacerClassName?: string;
 }
 
@@ -232,9 +257,16 @@ interface MessageScrollerContentProps extends ComponentProps<"div"> {
  * @since 0.5.0-canary.3
  */
 interface MessageScrollerItemProps extends ComponentProps<"div"> {
-  // Stable row id for scrollToMessage, visibility, and prepend preservation.
+  /**
+   * The id `scrollToMessage` finds the message by. Give every message one: it also keeps the reader's place when older
+   * ones load.
+   */
   messageId?: string;
-  // Marks a turn boundary that newly appended anchors and last-anchor restore use.
+  /**
+   * Marks the start of a turn: a new one comes near the top of the view, wherever the reader was.
+   *
+   * @defaultValue false
+   */
   isScrollAnchor?: boolean;
 }
 
@@ -244,8 +276,13 @@ interface MessageScrollerItemProps extends ComponentProps<"div"> {
  * @since 0.5.0-canary.3
  */
 type MessageScrollerButtonRenderState = {
-  // Whether overflow exists toward this button's direction.
+  /**
+   * Whether there is something to scroll to in that direction.
+   */
   active: boolean;
+  /**
+   * Which end of the list the button scrolls to.
+   */
   direction: MessageScrollerButtonDirection;
 };
 
@@ -255,9 +292,17 @@ type MessageScrollerButtonRenderState = {
  * @since 0.5.0-canary.3
  */
 interface MessageScrollerButtonProps extends UseRenderComponentProps<"button", MessageScrollerButtonRenderState> {
-  // Native scroll behavior when clicked. Defaults to "smooth", which jumps for people who ask for less motion.
+  /**
+   * How the list scrolls there; `smooth` jumps for people who ask their system for less motion.
+   *
+   * @defaultValue `"smooth"`
+   */
   behavior?: ScrollBehavior;
-  // Transcript edge to scroll toward. Defaults to "end".
+  /**
+   * Which end of the list the button scrolls to: its `start` or its `end`.
+   *
+   * @defaultValue `"end"`
+   */
   direction?: MessageScrollerButtonDirection;
 }
 

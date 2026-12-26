@@ -8,7 +8,24 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type ProgressProps = ComponentProps<typeof ProgressPrimitive.Root>;
+interface ProgressProps extends ComponentProps<typeof ProgressPrimitive.Root> {
+  /**
+   * The text a screen reader reads for the value, made from `value` and `max`. Without it, the rounded percentage.
+   */
+  getValueLabel?: ComponentProps<typeof ProgressPrimitive.Root>["getValueLabel"];
+  /**
+   * The value that fills the bar.
+   *
+   * @defaultValue 100
+   */
+  max?: ComponentProps<typeof ProgressPrimitive.Root>["max"];
+  /**
+   * How far the work has come, from 0 to `max`; `null` when nobody knows, which leaves the bar empty.
+   *
+   * @defaultValue 0
+   */
+  value?: ComponentProps<typeof ProgressPrimitive.Root>["value"];
+}
 
 /**
  * A horizontal bar that fills to `value` out of `max`.

@@ -9,7 +9,14 @@ import { alertVariants } from "#variants/alert";
 /**
  * @since 0.3.16-canary.0
  */
-interface AlertProps extends ComponentProps<"div">, AlertVariants {}
+interface AlertProps extends ComponentProps<"div">, AlertVariants {
+  /**
+   * `destructive` turns the text and the icon the destructive color.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: AlertVariants["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

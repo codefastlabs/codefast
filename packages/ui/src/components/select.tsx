@@ -10,7 +10,20 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type SelectProps = ComponentProps<typeof SelectPrimitive.Root>;
+interface SelectProps extends ComponentProps<typeof SelectPrimitive.Root> {
+  /**
+   * The value picked at first, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof SelectPrimitive.Root>["defaultValue"];
+  /**
+   * Called with the new value when someone picks an option.
+   */
+  onValueChange?: ComponentProps<typeof SelectPrimitive.Root>["onValueChange"];
+  /**
+   * The picked value, for an app that keeps it itself. An empty string shows the placeholder.
+   */
+  value?: ComponentProps<typeof SelectPrimitive.Root>["value"];
+}
 
 /**
  * The root that owns the value and the open state, controlled or not; with `name` it submits with a form like a
@@ -49,7 +62,12 @@ function SelectGroup({ className, ...props }: SelectGroupProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type SelectValueProps = ComponentProps<typeof SelectPrimitive.Value>;
+interface SelectValueProps extends ComponentProps<typeof SelectPrimitive.Value> {
+  /**
+   * What the trigger shows while nothing is picked.
+   */
+  placeholder?: ComponentProps<typeof SelectPrimitive.Value>["placeholder"];
+}
 
 /**
  * The selected option's text inside the trigger, or `placeholder` while nothing is selected.
@@ -66,7 +84,11 @@ function SelectValue({ ...props }: SelectValueProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface SelectTriggerProps extends ComponentProps<typeof SelectPrimitive.Trigger> {
-  /** The trigger height: `sm` sits in a dense toolbar or table row. */
+  /**
+   * The height: `sm` is for a dense toolbar or a table row.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm";
 }
 
@@ -153,7 +175,28 @@ function SelectScrollDownButton({ className, ...props }: SelectScrollDownButtonP
 /**
  * @since 0.3.16-canary.0
  */
-type SelectContentProps = ComponentProps<typeof SelectPrimitive.Content>;
+interface SelectContentProps extends ComponentProps<typeof SelectPrimitive.Content> {
+  /**
+   * The part of the list that lines up with the trigger, with `position="popper"`: its start, its center or its end.
+   *
+   * @defaultValue `"center"`
+   */
+  align?: ComponentProps<typeof SelectPrimitive.Content>["align"];
+  /**
+   * How far the list stays from the edges of the window, in pixels, with `position="popper"`: one number, or one for
+   * each side.
+   *
+   * @defaultValue 10
+   */
+  collisionPadding?: ComponentProps<typeof SelectPrimitive.Content>["collisionPadding"];
+  /**
+   * Whether the list opens with the picked option over the trigger, or beside it. `side`, `align` and the offsets need
+   * `popper`.
+   *
+   * @defaultValue `"item-aligned"`
+   */
+  position?: ComponentProps<typeof SelectPrimitive.Content>["position"];
+}
 
 /**
  * The popup list, rendered in a portal so a parent's `overflow: hidden` cannot clip it, with a scroll button at
@@ -223,7 +266,12 @@ function SelectLabel({ className, ...props }: SelectLabelProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type SelectItemProps = ComponentProps<typeof SelectPrimitive.Item>;
+interface SelectItemProps extends ComponentProps<typeof SelectPrimitive.Item> {
+  /**
+   * The value the option stands for. An empty string makes an option that clears the choice.
+   */
+  value: ComponentProps<typeof SelectPrimitive.Item>["value"];
+}
 
 /**
  * An option, with a check beside it while it is selected; `value` is what the root reports.

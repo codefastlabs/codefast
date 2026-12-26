@@ -9,7 +9,12 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root>;
+interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
+  /**
+   * Whether the box is checked, for an app that keeps the state itself; `"indeterminate"` draws a dash.
+   */
+  checked?: ComponentProps<typeof CheckboxPrimitive.Root>["checked"];
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -97,11 +97,15 @@ interface CheckboxGroupBaseProps {
 
   /**
    * Whether the entire checkbox group is disabled
+   *
+   * @defaultValue false
    */
   disabled?: boolean;
 
   /**
    * Whether focus should loop to the start/end when reaching the boundaries
+   *
+   * @defaultValue true
    */
   loop?: RovingFocus.RovingFocusGroupProps["loop"];
 
@@ -117,12 +121,15 @@ interface CheckboxGroupBaseProps {
   onValueChange?: (value: Array<string>) => void;
 
   /**
-   * Orientation of the checkbox group (horizontal or vertical)
+   * Which arrow keys move between the items: Left and Right, or Up and Down. Without it all four do; it does not lay
+   * the items out.
    */
   orientation?: RovingFocus.RovingFocusGroupProps["orientation"];
 
   /**
    * Whether at least one item must be checked: a form is not sent without one, and the last checked item stays checked
+   *
+   * @defaultValue false
    */
   required?: boolean;
 

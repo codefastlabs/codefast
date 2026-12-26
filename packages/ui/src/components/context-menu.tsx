@@ -24,7 +24,14 @@ function ContextMenu({ ...props }: ContextMenuProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type ContextMenuTriggerProps = ComponentProps<typeof ContextMenuPrimitive.Trigger>;
+interface ContextMenuTriggerProps extends ComponentProps<typeof ContextMenuPrimitive.Trigger> {
+  /**
+   * Whether the browser's own menu opens on the area, in place of this one.
+   *
+   * @defaultValue false
+   */
+  disabled?: ComponentProps<typeof ContextMenuPrimitive.Trigger>["disabled"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -72,7 +79,16 @@ function ContextMenuSub({ ...props }: ContextMenuSubProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type ContextMenuRadioGroupProps = ComponentProps<typeof ContextMenuPrimitive.RadioGroup>;
+interface ContextMenuRadioGroupProps extends ComponentProps<typeof ContextMenuPrimitive.RadioGroup> {
+  /**
+   * Called with the `value` of the radio item someone picks.
+   */
+  onValueChange?: ComponentProps<typeof ContextMenuPrimitive.RadioGroup>["onValueChange"];
+  /**
+   * The `value` of the radio item that is on; the app keeps it.
+   */
+  value?: ComponentProps<typeof ContextMenuPrimitive.RadioGroup>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -87,6 +103,11 @@ function ContextMenuRadioGroup({ ...props }: ContextMenuRadioGroupProps): JSX.El
  * @since 0.3.16-canary.0
  */
 interface ContextMenuSubTriggerProps extends ComponentProps<typeof ContextMenuPrimitive.SubTrigger> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 
@@ -140,7 +161,26 @@ function ContextMenuSubContent({ className, ...props }: ContextMenuSubContentPro
 /**
  * @since 0.3.16-canary.0
  */
-type ContextMenuContentProps = ComponentProps<typeof ContextMenuPrimitive.Content>;
+interface ContextMenuContentProps extends ComponentProps<typeof ContextMenuPrimitive.Content> {
+  /**
+   * The part of the menu that lines up with the pointer: its start, its center or its end.
+   *
+   * @defaultValue `"start"`
+   */
+  align?: ComponentProps<typeof ContextMenuPrimitive.Content>["align"];
+  /**
+   * The side of the pointer the menu opens on; without room there, it takes the opposite one.
+   *
+   * @defaultValue `"right"`
+   */
+  side?: ComponentProps<typeof ContextMenuPrimitive.Content>["side"];
+  /**
+   * How far the menu stays from the pointer, in pixels.
+   *
+   * @defaultValue 2
+   */
+  sideOffset?: ComponentProps<typeof ContextMenuPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -166,7 +206,17 @@ function ContextMenuContent({ className, ...props }: ContextMenuContentProps): J
  * @since 0.3.16-canary.0
  */
 interface ContextMenuItemProps extends ComponentProps<typeof ContextMenuPrimitive.Item> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
+  /**
+   * `destructive` draws the item in the destructive color, for one that deletes.
+   *
+   * @defaultValue `"default"`
+   */
   variant?: "default" | "destructive";
 }
 
@@ -194,6 +244,11 @@ function ContextMenuItem({ className, inset, variant = "default", ...props }: Co
  * @since 0.3.16-canary.0
  */
 interface ContextMenuCheckboxItemProps extends ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 
@@ -227,7 +282,16 @@ function ContextMenuCheckboxItem({ children, className, inset, ...props }: Conte
  * @since 0.3.16-canary.0
  */
 interface ContextMenuRadioItemProps extends ComponentProps<typeof ContextMenuPrimitive.RadioItem> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
+  /**
+   * What the group reports when someone picks this item.
+   */
+  value: ComponentProps<typeof ContextMenuPrimitive.RadioItem>["value"];
 }
 
 /**
@@ -260,6 +324,11 @@ function ContextMenuRadioItem({ children, className, inset, ...props }: ContextM
  * @since 0.3.16-canary.0
  */
 interface ContextMenuLabelProps extends ComponentProps<typeof ContextMenuPrimitive.Label> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 

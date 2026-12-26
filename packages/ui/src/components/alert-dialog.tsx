@@ -41,6 +41,16 @@ function AlertDialogTrigger({ ...props }: AlertDialogTriggerProps): JSX.Element 
  * @since 0.3.16-canary.0
  */
 interface AlertDialogContentProps extends ComponentProps<typeof AlertDialogPrimitive.Content> {
+  /**
+   * Called as the dialog closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
+   * there is no trigger.
+   */
+  onCloseAutoFocus?: ComponentProps<typeof AlertDialogPrimitive.Content>["onCloseAutoFocus"];
+  /**
+   * `sm` is narrower, keeps the header centered and gives the two buttons equal widths.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm";
 }
 
@@ -220,7 +230,20 @@ function AlertDialogDescription({ className, ...props }: AlertDialogDescriptionP
  * @since 0.3.16-canary.0
  */
 interface AlertDialogActionProps
-  extends ComponentProps<typeof AlertDialogPrimitive.Action>, Pick<ButtonProps, "size" | "variant"> {}
+  extends ComponentProps<typeof AlertDialogPrimitive.Action>, Pick<ButtonProps, "size" | "variant"> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: ButtonProps["size"];
+  /**
+   * How much the button stands out, as on `Button`; `destructive` is for one that deletes.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ButtonProps["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -239,7 +262,20 @@ function AlertDialogAction({ size = "default", variant = "default", ...props }: 
  * @since 0.3.16-canary.0
  */
 interface AlertDialogCancelProps
-  extends ComponentProps<typeof AlertDialogPrimitive.Cancel>, Pick<ButtonProps, "size" | "variant"> {}
+  extends ComponentProps<typeof AlertDialogPrimitive.Cancel>, Pick<ButtonProps, "size" | "variant"> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: ButtonProps["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"outline"`
+   */
+  variant?: ButtonProps["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

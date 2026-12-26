@@ -178,7 +178,17 @@ function DrawerDescription({ className, ...props }: DrawerDescriptionProps): JSX
  * @since 0.3.16-canary.0
  */
 interface DrawerCloseProps extends ComponentProps<typeof DrawerPrimitive.Close> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
   size?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
   variant?: VariantProps<typeof buttonVariants>["variant"];
 }
 

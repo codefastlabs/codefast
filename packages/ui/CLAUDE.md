@@ -14,6 +14,9 @@ Every `*Props` type takes one of three forms → `pnpm cli:audit:props`.
   interface.
 - A base that is a union or a type parameter: `type` with `&`, plus a one-line `//` naming which.
 
+A prop its library leaves undescribed takes its line from `libraryProps` in `docs/api.json`; where it means something
+else on a part, declare it again there with a comment.
+
 ## Components
 
 - No inline prop types: name the props type, extend `ComponentProps<"element">` for the host element (or

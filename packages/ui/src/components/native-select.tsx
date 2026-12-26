@@ -9,6 +9,11 @@ import { cn } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"> {
+  /**
+   * The height: `sm` is for a dense toolbar or a table row.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm";
 }
 

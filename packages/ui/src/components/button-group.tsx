@@ -11,7 +11,14 @@ import { buttonGroupVariants } from "#variants/button-group";
 /**
  * @since 0.3.16-canary.0
  */
-interface ButtonGroupProps extends ComponentProps<"div">, ButtonGroupVariants {}
+interface ButtonGroupProps extends ComponentProps<"div">, ButtonGroupVariants {
+  /**
+   * Whether the children sit in a row or in a stack.
+   *
+   * @defaultValue `"horizontal"`
+   */
+  orientation?: ButtonGroupVariants["orientation"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -34,6 +41,11 @@ function ButtonGroup({ className, orientation, ...props }: ButtonGroupProps): JS
  * @since 0.3.16-canary.0
  */
 interface ButtonGroupTextProps extends ComponentProps<"div"> {
+  /**
+   * Gives the look to the one child, such as a `label`, instead of rendering a `div`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 
@@ -59,7 +71,14 @@ function ButtonGroupText({ asChild = false, className, ...props }: ButtonGroupTe
 /**
  * @since 0.3.16-canary.0
  */
-type ButtonGroupSeparatorProps = ComponentProps<typeof Separator>;
+interface ButtonGroupSeparatorProps extends ComponentProps<typeof Separator> {
+  /**
+   * The way the line runs: `vertical` between buttons in a row; a vertical group needs `horizontal`.
+   *
+   * @defaultValue `"vertical"`
+   */
+  orientation?: ComponentProps<typeof Separator>["orientation"];
+}
 
 /**
  * @since 0.3.16-canary.0

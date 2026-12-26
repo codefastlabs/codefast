@@ -20,8 +20,17 @@ interface InputSearchProps extends Omit<
    * @defaultValue `"Clear search"`
    */
   clearLabel?: string | undefined;
+  /**
+   * The text at the start, when `value` does not decide it.
+   */
   defaultValue?: string;
+  /**
+   * Called with the new text, which is empty after a clear; not with an event.
+   */
   onChange?: (value?: string) => void;
+  /**
+   * The text, for an app that keeps it itself.
+   */
   value?: string;
 }
 

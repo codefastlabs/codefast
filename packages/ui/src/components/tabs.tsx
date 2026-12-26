@@ -10,7 +10,13 @@ import { tabsListVariants } from "#variants/tabs";
 /**
  * @since 0.3.16-canary.0
  */
-type TabsProps = ComponentProps<typeof TabsPrimitive.Root>;
+interface TabsProps extends ComponentProps<typeof TabsPrimitive.Root> {
+  /**
+   * The reading direction, which decides the arrow key that goes to the next tab; without it, the `DirectionProvider`
+   * above decides.
+   */
+  dir?: ComponentProps<typeof TabsPrimitive.Root>["dir"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -32,7 +38,14 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsProps): J
 /**
  * @since 0.3.16-canary.0
  */
-interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List>, TabsListVariants {}
+interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List>, TabsListVariants {
+  /**
+   * `default` is a muted track with the active tab raised; `line` is plain tabs with a bar under the active one.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: TabsListVariants["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -53,7 +66,12 @@ function TabsList({ className, variant = "default", ...props }: TabsListProps): 
 /**
  * @since 0.3.16-canary.0
  */
-type TabsTriggerProps = ComponentProps<typeof TabsPrimitive.Trigger>;
+interface TabsTriggerProps extends ComponentProps<typeof TabsPrimitive.Trigger> {
+  /**
+   * The name of the panel this tab shows.
+   */
+  value: ComponentProps<typeof TabsPrimitive.Trigger>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -79,7 +97,12 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type TabsContentProps = ComponentProps<typeof TabsPrimitive.Content>;
+interface TabsContentProps extends ComponentProps<typeof TabsPrimitive.Content> {
+  /**
+   * The `value` of the tab that shows this panel.
+   */
+  value: ComponentProps<typeof TabsPrimitive.Content>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0

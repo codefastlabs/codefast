@@ -13,7 +13,18 @@ import { markerVariants } from "#variants/marker";
  * @since 0.5.0-canary.3
  */
 interface MarkerProps extends ComponentProps<"div">, MarkerVariants {
+  /**
+   * Makes the marker out of the one child, such as a link, or an `output` for a status that changes.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * How the line is drawn: as plain text, between two rules with `separator`, or with a rule under it with `border`.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: MarkerVariants["variant"];
 }
 
 /**

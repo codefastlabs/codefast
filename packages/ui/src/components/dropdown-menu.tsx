@@ -66,7 +66,16 @@ function DropdownMenuSub({ ...props }: DropdownMenuSubProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type DropdownMenuRadioGroupProps = ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>;
+interface DropdownMenuRadioGroupProps extends ComponentProps<typeof DropdownMenuPrimitive.RadioGroup> {
+  /**
+   * Called with the `value` of the radio item someone picks.
+   */
+  onValueChange?: ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>["onValueChange"];
+  /**
+   * The `value` of the radio item that is on; the app keeps it.
+   */
+  value?: ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -81,6 +90,11 @@ function DropdownMenuRadioGroup({ ...props }: DropdownMenuRadioGroupProps): JSX.
  * @since 0.3.16-canary.0
  */
 interface DropdownMenuSubTriggerProps extends ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 
@@ -134,7 +148,20 @@ function DropdownMenuSubContent({ className, ...props }: DropdownMenuSubContentP
 /**
  * @since 0.3.16-canary.0
  */
-type DropdownMenuContentProps = ComponentProps<typeof DropdownMenuPrimitive.Content>;
+interface DropdownMenuContentProps extends ComponentProps<typeof DropdownMenuPrimitive.Content> {
+  /**
+   * The part of the menu that lines up with the trigger: its start, its center or its end.
+   *
+   * @defaultValue `"start"`
+   */
+  align?: ComponentProps<typeof DropdownMenuPrimitive.Content>["align"];
+  /**
+   * How far it stays from the trigger, in pixels.
+   *
+   * @defaultValue 4
+   */
+  sideOffset?: ComponentProps<typeof DropdownMenuPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -167,7 +194,17 @@ function DropdownMenuContent({
  * @since 0.3.16-canary.0
  */
 interface DropdownMenuItemProps extends ComponentProps<typeof DropdownMenuPrimitive.Item> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
+  /**
+   * `destructive` draws the item in the destructive color, for one that deletes.
+   *
+   * @defaultValue `"default"`
+   */
   variant?: "default" | "destructive";
 }
 
@@ -195,6 +232,11 @@ function DropdownMenuItem({ className, inset, variant = "default", ...props }: D
  * @since 0.3.16-canary.0
  */
 interface DropdownMenuCheckboxItemProps extends ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 
@@ -236,7 +278,16 @@ function DropdownMenuCheckboxItem({
  * @since 0.3.16-canary.0
  */
 interface DropdownMenuRadioItemProps extends ComponentProps<typeof DropdownMenuPrimitive.RadioItem> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
+  /**
+   * What the group reports when someone picks this item.
+   */
+  value: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>["value"];
 }
 
 /**
@@ -272,6 +323,11 @@ function DropdownMenuRadioItem({ children, className, inset, ...props }: Dropdow
  * @since 0.3.16-canary.0
  */
 interface DropdownMenuLabelProps extends ComponentProps<typeof DropdownMenuPrimitive.Label> {
+  /**
+   * Indents the text, to line it up with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 

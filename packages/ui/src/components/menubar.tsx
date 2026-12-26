@@ -10,7 +10,20 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type MenubarProps = ComponentProps<typeof MenubarPrimitive.Root>;
+interface MenubarProps extends ComponentProps<typeof MenubarPrimitive.Root> {
+  /**
+   * The `value` of the menu that starts open, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof MenubarPrimitive.Root>["defaultValue"];
+  /**
+   * Called with the `value` of the menu that opens, or with an empty string when the last one closes.
+   */
+  onValueChange?: ComponentProps<typeof MenubarPrimitive.Root>["onValueChange"];
+  /**
+   * The `value` of the open menu, for an app that keeps it itself; an empty string closes them all.
+   */
+  value?: ComponentProps<typeof MenubarPrimitive.Root>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -30,7 +43,12 @@ function Menubar({ className, ...props }: MenubarProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type MenubarMenuProps = ComponentProps<typeof MenubarPrimitive.Menu>;
+interface MenubarMenuProps extends ComponentProps<typeof MenubarPrimitive.Menu> {
+  /**
+   * The menu's name in the menubar's `value`. Without it, the menu makes one of its own.
+   */
+  value?: ComponentProps<typeof MenubarPrimitive.Menu>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -72,7 +90,16 @@ function MenubarSub({ ...props }: MenubarSubProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type MenubarRadioGroupProps = ComponentProps<typeof MenubarPrimitive.RadioGroup>;
+interface MenubarRadioGroupProps extends ComponentProps<typeof MenubarPrimitive.RadioGroup> {
+  /**
+   * Called with the `value` of the radio item someone picks.
+   */
+  onValueChange?: ComponentProps<typeof MenubarPrimitive.RadioGroup>["onValueChange"];
+  /**
+   * The `value` of the radio item that is on; the app keeps it.
+   */
+  value?: ComponentProps<typeof MenubarPrimitive.RadioGroup>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -110,6 +137,11 @@ function MenubarTrigger({ className, ...props }: MenubarTriggerProps): JSX.Eleme
  * @since 0.3.16-canary.0
  */
 interface MenubarSubTriggerProps extends ComponentProps<typeof MenubarPrimitive.SubTrigger> {
+  /**
+   * Indents the text, to line it up with checkbox and radio items, and with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 
@@ -163,7 +195,26 @@ function MenubarSubContent({ className, ...props }: MenubarSubContentProps): JSX
 /**
  * @since 0.3.16-canary.0
  */
-type MenubarContentProps = ComponentProps<typeof MenubarPrimitive.Content>;
+interface MenubarContentProps extends ComponentProps<typeof MenubarPrimitive.Content> {
+  /**
+   * The part of the menu that lines up with the trigger: its start, its center or its end.
+   *
+   * @defaultValue `"start"`
+   */
+  align?: ComponentProps<typeof MenubarPrimitive.Content>["align"];
+  /**
+   * How far it moves in from the `start` or the `end` it lines up with, in pixels; below 0 it moves out.
+   *
+   * @defaultValue -4
+   */
+  alignOffset?: ComponentProps<typeof MenubarPrimitive.Content>["alignOffset"];
+  /**
+   * How far it stays from the trigger, in pixels.
+   *
+   * @defaultValue 8
+   */
+  sideOffset?: ComponentProps<typeof MenubarPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -200,7 +251,17 @@ function MenubarContent({
  * @since 0.3.16-canary.0
  */
 interface MenubarItemProps extends ComponentProps<typeof MenubarPrimitive.Item> {
+  /**
+   * Indents the text, to line it up with checkbox and radio items, and with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
+  /**
+   * `destructive` draws the item in the destructive color, for one that deletes.
+   *
+   * @defaultValue `"default"`
+   */
   variant?: "default" | "destructive";
 }
 
@@ -227,21 +288,18 @@ function MenubarItem({ className, inset, variant = "default", ...props }: Menuba
 /**
  * @since 0.3.16-canary.0
  */
-interface MenubarCheckboxItemProps extends ComponentProps<typeof MenubarPrimitive.CheckboxItem> {
-  inset?: boolean;
-}
+type MenubarCheckboxItemProps = ComponentProps<typeof MenubarPrimitive.CheckboxItem>;
 
 /**
  * @since 0.3.16-canary.0
  */
-function MenubarCheckboxItem({ children, className, inset, ...props }: MenubarCheckboxItemProps): JSX.Element {
+function MenubarCheckboxItem({ children, className, ...props }: MenubarCheckboxItemProps): JSX.Element {
   return (
     <MenubarPrimitive.CheckboxItem
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
-      data-inset={inset}
       data-slot="menubar-checkbox-item"
       {...props}
     >
@@ -261,20 +319,22 @@ function MenubarCheckboxItem({ children, className, inset, ...props }: MenubarCh
  * @since 0.3.16-canary.0
  */
 interface MenubarRadioItemProps extends ComponentProps<typeof MenubarPrimitive.RadioItem> {
-  inset?: boolean;
+  /**
+   * What the group reports when someone picks this item.
+   */
+  value: ComponentProps<typeof MenubarPrimitive.RadioItem>["value"];
 }
 
 /**
  * @since 0.3.16-canary.0
  */
-function MenubarRadioItem({ children, className, inset, ...props }: MenubarRadioItemProps): JSX.Element {
+function MenubarRadioItem({ children, className, ...props }: MenubarRadioItemProps): JSX.Element {
   return (
     <MenubarPrimitive.RadioItem
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
-      data-inset={inset}
       data-slot="menubar-radio-item"
       {...props}
     >
@@ -294,6 +354,11 @@ function MenubarRadioItem({ children, className, inset, ...props }: MenubarRadio
  * @since 0.3.16-canary.0
  */
 interface MenubarLabelProps extends ComponentProps<typeof MenubarPrimitive.Label> {
+  /**
+   * Indents the text, to line it up with checkbox and radio items, and with items that start with an icon.
+   *
+   * @defaultValue false
+   */
   inset?: boolean;
 }
 

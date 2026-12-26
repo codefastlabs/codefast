@@ -1,7 +1,8 @@
 /** Places a package's extracted exports onto the pages its outline names, and checks that each lands exactly once. */
 
+import { parseComment } from "#comment";
 import type { ExtractedPackage, ExtractedSymbol } from "#extract";
-import type { ApiIndex, ApiPage, ApiSymbol } from "#model";
+import type { ApiComment, ApiIndex, ApiMember, ApiPage, ApiSymbol } from "#model";
 import type { ApiOutline } from "#outline";
 
 /**
@@ -22,9 +23,10 @@ export interface ApiReference {
 }
 
 /**
- * Builds the reference, failing when an export is unplaced, placed twice, or named by the outline but not exported.
+ * Builds the reference, failing when an export is unplaced, placed twice, or named by the outline but not exported, and
+ * when the outline describes a prop that needs no line.
  *
- * @throws Error listing every placement problem at once.
+ * @throws Error listing every problem at once.
  *
  * @since 0.0.0
  */
@@ -88,6 +90,19 @@ export async function buildReference(
     }
   }
 
+  const undescribed = new Set(
+    extracted.symbols.flatMap(({ members }) => members.filter(isUndescribed).map(({ name }) => name)),
+  );
+  const lines = new Map(
+    Object.entries(outline.libraryProps ?? {}).map(([name, line]) => [name, parseComment(`/** ${line} */`)] as const),
+  );
+
+  for (const name of lines.keys()) {
+    if (!undescribed.has(name)) {
+      problems.push(`"libraryProps" has a line for "${name}", and no library leaves a prop of that name without one`);
+    }
+  }
+
   if (problems.length > 0) {
     throw new Error(`docs-api: the API outline does not match ${extracted.name}:\n  ${problems.join("\n  ")}`);
   }
@@ -103,7 +118,9 @@ export async function buildReference(
       const fromModules = extracted.symbols.filter(
         (symbol) => placedOn.get(symbol.name) === page.slug && !explicit.includes(symbol),
       );
-      const symbols = await Promise.all([...explicit, ...fromModules].map((symbol) => toApiSymbol(symbol, highlight)));
+      const symbols = await Promise.all(
+        [...explicit, ...fromModules].map((symbol) => toApiSymbol(symbol, lines, highlight)),
+      );
 
       pages.push({
         category: category.title,
@@ -148,8 +165,30 @@ function isValue(symbol: ApiSymbol): boolean {
   return symbol.kinds.some((kind) => kind === "class" || kind === "const" || kind === "enum" || kind === "function");
 }
 
-async function toApiSymbol(symbol: ExtractedSymbol, highlight: Highlight | undefined): Promise<ApiSymbol> {
-  const { module: _module, ...apiSymbol } = symbol;
+/**
+ * Whether a library declares a member and says nothing about it. The package's own members are described where they are
+ * declared, which an editor shows too.
+ */
+function isUndescribed({ library, summary }: ApiMember): boolean {
+  return library !== undefined && summary.length === 0;
+}
+
+async function toApiSymbol(
+  symbol: ExtractedSymbol,
+  lines: ReadonlyMap<string, ApiComment>,
+  highlight: Highlight | undefined,
+): Promise<ApiSymbol> {
+  const { module: _module, ...extracted } = symbol;
+  const apiSymbol = {
+    ...extracted,
+    members: symbol.members.map((member) => {
+      const line = isUndescribed(member) ? lines.get(member.name) : undefined;
+
+      return line === undefined
+        ? member
+        : { ...member, defaultValue: member.defaultValue ?? line.defaultValue, summary: line.summary };
+    }),
+  };
 
   return highlight === undefined ? apiSymbol : { ...apiSymbol, signatureHtml: await highlight(symbol.signature, "ts") };
 }
