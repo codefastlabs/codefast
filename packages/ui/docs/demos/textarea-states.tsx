@@ -9,7 +9,7 @@ export default function TextareaStates() {
 
   return (
     <div className="flex w-80 flex-col gap-6">
-      <Field>
+      <Field data-invalid>
         <FieldLabel htmlFor={invalidId}>Reason for refund</FieldLabel>
         <Textarea aria-describedby={errorId} aria-invalid id={invalidId} />
         <FieldError id={errorId}>Please tell us why you want a refund.</FieldError>

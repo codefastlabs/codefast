@@ -11,24 +11,37 @@ description: A text input.
 
 ## Features
 
-- A styled native `input`: every attribute and `type` works as in HTML, and it is controlled or uncontrolled the same
-  way.
+- For a number, a search, a password or a one-time code, take [Input number](/components/form/input-number),
+  [Input search](/components/form/input-search), [Input password](/components/form/input-password) or
+  [Input otp](/components/form/input-otp).
+- A styled native `input`: the attributes and types work as in HTML, and it is controlled or uncontrolled the same way.
+  `type="number"` shows no arrows, though the arrow keys still change the number, and `type="search"` shows no cross to
+  clear it.
 - `type="file"` styles the browser's file button to match.
-- `aria-invalid` draws the input in the destructive color; `disabled` grays it and blocks the pointer.
+- `aria-invalid` gives the input a destructive border and ring; `disabled` grays it and blocks the pointer.
 - The text is 16px on small screens, which keeps phones from zooming in on focus, and 14px from the `md` breakpoint up.
 - It fills the width of its container.
 
 ## Examples
 
+### Required
+
+With `required` the browser does not send the form while the input is empty, and a screen reader says that it must be
+filled in. The red asterisk says so to the eye, and is hidden from the screen reader.
+
+<ComponentPreview name="input-required" />
+
 ### File
 
-`type="file"` with `accept` limits the picker to the listed file types.
+`type="file"` with `accept` makes the picker offer the listed file types. It does not check the file: a person can still
+pick another type, so check it in your app and on your server.
 
 <ComponentPreview name="input-file" />
 
 ### Invalid and disabled
 
-`aria-invalid` with `aria-describedby` pointing at a `FieldError` marks the field and says why; `disabled` turns it off.
+`aria-invalid` with `aria-describedby` pointing at a `FieldError` marks the field and says why, and `data-invalid` on
+the `Field` turns the label and the text red. `disabled` turns the input off, and `data-disabled` grays its label.
 
 <ComponentPreview name="input-states" />
 
@@ -50,5 +63,8 @@ description: A text input.
 - [Input group](/components/form/input-group), for an input with an icon, text or a button inside its border.
 - [Textarea](/components/form/textarea), for text that runs over several lines.
 - [Input number](/components/form/input-number), for a number with step buttons and bounds.
+- [Input search](/components/form/input-search), for a search, with a button that clears it.
+- [Input password](/components/form/input-password), for a password, with a button that shows it.
+- [Input otp](/components/form/input-otp), for a one-time code, with a box for each character.
 
 </Related>

@@ -4,15 +4,17 @@ import { useId } from "react";
 
 export default function FieldChoiceCard() {
   const id = useId();
+  const titleId = `${id}-title`;
+  const helpId = `${id}-help`;
 
   return (
     <FieldLabel className="max-w-sm" htmlFor={id}>
       <Field orientation="horizontal">
         <FieldContent>
-          <FieldTitle>Two-factor authentication</FieldTitle>
-          <FieldDescription>Ask for a code from your authenticator app at every sign-in.</FieldDescription>
+          <FieldTitle id={titleId}>Two-factor authentication</FieldTitle>
+          <FieldDescription id={helpId}>Ask for a code from your authenticator app at every sign-in.</FieldDescription>
         </FieldContent>
-        <Switch defaultChecked id={id} />
+        <Switch aria-describedby={helpId} aria-labelledby={titleId} defaultChecked id={id} />
       </Field>
     </FieldLabel>
   );

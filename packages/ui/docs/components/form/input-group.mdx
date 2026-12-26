@@ -20,7 +20,8 @@ description: An input with addons, buttons or text before and after it.
 
 </Anatomy>
 
-The addons can come before or after the control in the markup; `align` decides where they show.
+Write a start addon before the control and an end addon after it. `align` decides only where an addon shows: the Tab key
+follows the markup, so a button that shows first and is written last is reached last.
 
 ## Usage
 
@@ -28,14 +29,10 @@ The addons can come before or after the control in the markup; `align` decides w
 
 ## Features
 
-- `align` places an addon: `inline-start`, the default, and `inline-end` beside the control, `block-start` and
-  `block-end` above and below it, which suits a textarea.
-- The group draws one border and one focus ring around the control and its addons, and turns the destructive color when
-  the control has `aria-invalid`.
+- The group draws one border and one focus ring around the control and its addons. With `aria-invalid` on the control,
+  both turn the destructive color.
 - A click on an addon moves focus to the control, unless it lands on something that uses the click itself: a button, a
   link, another field or its label.
-- `InputGroupButton` is a `Button` sized for the addon, `xs` by default, with `icon-xs`, `sm` and `icon-sm`, in the
-  `ghost` variant unless you pass another, and with `type="button"`.
 - `InputGroupInput` and `InputGroupTextarea` are `Input` and `Textarea` without their own border, background or ring.
 - A disabled control gives the whole group the disabled background. A disabled button grays only itself.
 - A control of your own needs `data-slot="input-group-control"`, which the focus ring and the disabled background
@@ -46,8 +43,29 @@ The addons can come before or after the control in the markup; `align` decides w
 ### Buttons
 
 `InputGroupButton` with `size="icon-xs"` fits an icon at either end; with a label it reads as an action on the value.
+The first one copies the link, and shows a check mark once it is copied.
 
 <ComponentPreview name="input-group-button" />
+
+### Shortcut hint
+
+`Kbd` only shows the keys. Your app listens for them and moves the focus to the field.
+
+<ComponentPreview name="input-group-shortcut" />
+
+### Checking a value
+
+A `Spinner` turns while the app asks whether the name is free, and a check mark takes its place once it is. The text
+beside them says the same, in an `output`, so a screen reader reads it when it changes. The input stays enabled, so a
+person can go on typing.
+
+<ComponentPreview name="input-group-checking" />
+
+### With a menu
+
+A button in the addon opens a menu, and shows what is picked in it.
+
+<ComponentPreview name="input-group-menu" />
 
 ### Textarea
 
@@ -63,8 +81,11 @@ With a `block-end` addon the group grows to the textarea's height and puts the a
 
 ## API
 
-`InputGroup`, `InputGroupAddon` and `InputGroupText` take the props of the element they render; `InputGroupButton`,
-`InputGroupInput` and `InputGroupTextarea` the props of `Button`, `Input` and `Textarea`.
+<Props pick="InputGroupAddon: align; InputGroupButton: size, variant" />
+
+`InputGroupButton`, `InputGroupInput` and `InputGroupTextarea` pass the rest of their props to `Button`, `Input` and
+`Textarea`, and the other parts to the element they render. Every part's props are on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/input-group" label="Input group in the API tab" />
 

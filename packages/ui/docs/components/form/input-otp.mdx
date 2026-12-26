@@ -44,8 +44,8 @@ description: A one-time code input split into slots.
 
 ### A wrong code
 
-`aria-invalid` on `InputOTP` turns all the slots red. `aria-describedby` takes the `id` of both lines, so a screen
-reader says what to type and what was wrong with it.
+`aria-invalid` on `InputOTP` turns all the slots red, and `data-invalid` on the `Field` the label. `aria-describedby`
+takes the `id` of both lines, so a screen reader says what to type and what was wrong with it.
 
 <ComponentPreview name="input-otp-wrong-code" />
 

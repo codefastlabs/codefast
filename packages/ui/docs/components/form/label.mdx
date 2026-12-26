@@ -16,7 +16,19 @@ description: A label for a form control.
 - A double click on the label's text does not select it.
 - Placed after a control that carries the `peer` class, as `Checkbox`, `Radio`, `RadioGroupItem` and `Switch` do, it
   fades when that control is disabled and turns the destructive color when the control has `aria-invalid`.
+- `Input` and `Textarea` do not carry that class, and their label stands before them, so a `Label` over a disabled or
+  invalid one does not change. Put the two in a [Field](/components/form/field) with `data-disabled` or `data-invalid`,
+  and the `FieldLabel` changes with it.
 - `data-invalid` on the label itself turns it the destructive color, for a control that is not its sibling.
+
+### Label, Field or Form
+
+- `Label` is only a name.
+- [Field](/components/form/field) lays out a name, help and an error. You pass the ids that tie them to the control.
+- [Form](/components/form/form) lays out the same parts and ties them for you. It needs react-hook-form.
+
+In a `Field` the label is a `FieldLabel`, and in a `FormItem` a `FormLabel`. `Label` is for a control outside both, and
+for one item of a radio or checkbox group.
 
 ## Examples
 
@@ -37,14 +49,15 @@ turns its label red.
 
 - Point `htmlFor` at the control's `id`, or wrap the control in the label, so the control takes the label's text as its
   accessible name.
-- A label names only form elements, which includes the `button` a checkbox, a switch or a select trigger renders; a
-  group of controls is named with a `legend` or `aria-label` instead.
+- A label names only form elements, which includes the `button` a checkbox, a switch or a select trigger renders. A
+  group of controls, such as a `RadioGroup`, takes its name from `aria-labelledby` or `aria-label` instead.
 
 ## Related
 
 <Related>
 
 - [Field](/components/form/field), for a label, description and error message laid out around one control.
+- [Form](/components/form/form), for the fields of a form that react-hook-form checks.
 
 </Related>
 

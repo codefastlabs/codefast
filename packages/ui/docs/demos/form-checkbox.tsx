@@ -1,6 +1,7 @@
 import { Button } from "@codefast/ui/button";
 import { Checkbox } from "@codefast/ui/checkbox";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@codefast/ui/form";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 interface ConsentValues {
@@ -8,6 +9,7 @@ interface ConsentValues {
 }
 
 export default function FormCheckbox() {
+  const [accepted, setAccepted] = useState(false);
   const form = useForm<ConsentValues>({ defaultValues: { terms: false } });
 
   return (
@@ -16,8 +18,9 @@ export default function FormCheckbox() {
         className="grid w-80 gap-4"
         noValidate
         onSubmit={(event) => {
-          void form.handleSubmit(() => {
-            form.reset();
+          setAccepted(false);
+          void form.handleSubmit(({ terms }) => {
+            setAccepted(terms);
           })(event);
         }}
       >
@@ -28,6 +31,7 @@ export default function FormCheckbox() {
             <FormItem className="grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1">
               <FormControl>
                 <Checkbox
+                  ref={field.ref}
                   checked={field.value}
                   className="mt-0.5"
                   onBlur={field.onBlur}
@@ -43,9 +47,10 @@ export default function FormCheckbox() {
           )}
           rules={{ validate: (value) => value || "Accept the terms to continue." }}
         />
-        <Button className="justify-self-start" type="submit">
-          Continue
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit">Continue</Button>
+          <output className="text-sm text-muted-foreground">{accepted ? "You accepted the terms." : null}</output>
+        </div>
       </form>
     </Form>
   );

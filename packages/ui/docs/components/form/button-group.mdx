@@ -25,10 +25,8 @@ description: Buttons, inputs and selects joined into one control.
 ## Features
 
 - The children share their borders: the inner corners are squared and the border between two children is drawn once.
-- `orientation="horizontal"`, the default, lays the children out in a row; `orientation="vertical"` stacks them.
-- A `ButtonGroup` inside another keeps a gap between the inner groups.
+- The group has no `variant` and no `size`. Set them on each `Button`.
 - An `Input` in the group takes the free width, and a `SelectTrigger` without a width class fits its content.
-- `ButtonGroupText` renders a `div`, or its child with `asChild`, such as a `label`.
 
 ## Examples
 
@@ -45,15 +43,32 @@ to show where one ends.
 
 <ComponentPreview name="button-group-nested" />
 
+### Split button
+
+A main action and a chevron that opens a menu of others. The chevron has only an icon, so it needs an `aria-label`.
+
+<ComponentPreview name="button-group-split" />
+
 ### With an input
 
-`ButtonGroupText` with `asChild` turns a fixed prefix into the input's `label`.
+`ButtonGroupText` holds the part that is always the same. It is not a label: an input named `https://` does not say what
+to type, so this one has a `FieldLabel`.
 
 <ComponentPreview name="button-group-input" />
 
+### With a select
+
+A currency, an amount and a button in one bar. Nothing on the screen names the select and the input, so each has an
+`aria-label`.
+
+<ComponentPreview name="button-group-select" />
+
 ## API
 
-`ButtonGroup` and `ButtonGroupText` take the props of a `div`, and `ButtonGroupSeparator` the props of `Separator`.
+<Props pick="ButtonGroup: orientation; ButtonGroupSeparator: orientation; ButtonGroupText: asChild" />
+
+`ButtonGroup` and `ButtonGroupText` pass the rest of their props to the `div` they render, and `ButtonGroupSeparator` to
+`Separator`. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/button-group" label="Button group in the API tab" />
 

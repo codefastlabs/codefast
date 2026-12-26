@@ -63,7 +63,7 @@ type ToggleGroupProps = ComponentProps<typeof ToggleGroupPrimitive.Root> & {
    */
   size?: VariantProps<typeof toggleVariants>["size"];
   /**
-   * The gap between the items, as a step of the spacing scale; `0` joins them into one bar.
+   * The gap between the items, on Tailwind's spacing scale, where `2` is 8px; `0` joins them into one bar.
    *
    * @defaultValue 2
    */

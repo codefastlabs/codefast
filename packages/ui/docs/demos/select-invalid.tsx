@@ -7,7 +7,7 @@ export default function SelectInvalid() {
   const errorId = `${id}-error`;
 
   return (
-    <Field className="w-56">
+    <Field className="w-56" data-invalid>
       <FieldLabel htmlFor={id}>Fruit</FieldLabel>
       <Select>
         <SelectTrigger aria-describedby={errorId} aria-invalid id={id}>

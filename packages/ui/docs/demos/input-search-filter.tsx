@@ -17,11 +17,15 @@ export default function InputSearchFilter() {
           setQuery(value ?? "");
         }}
       />
-      <ul className="flex flex-col gap-1 text-sm">
-        {matches.map((name) => (
-          <li key={name}>{name}</li>
-        ))}
-      </ul>
+      {matches.length === 0 ? (
+        <p className="text-sm">No framework has “{query.trim()}” in its name.</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-sm">
+          {matches.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      )}
       <p aria-live="polite" className="text-xs text-muted-foreground">
         {matches.length === 1 ? "1 result" : `${matches.length} results`}
       </p>

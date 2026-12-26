@@ -13,10 +13,12 @@ description: A multi-line text input that grows with its content.
 
 - Grows with its content through `field-sizing: content`, from a minimum height of 64px. In a browser without that
   property it keeps its height and scrolls.
+- `min-h-*` makes the empty box taller, and `max-h-*` stops it from growing, so that it scrolls. `rows` counts only with
+  the class `field-sizing-fixed`: without it, the box follows its content.
+- A person can drag its corner. The box then keeps that height and scrolls. `resize-none` takes the corner away.
 - 16px text below the `md` breakpoint and 14px from it up.
 - With `disabled` it fades and takes a muted background; with `aria-invalid` its border and ring turn the destructive
   color.
-- Every `textarea` prop passes through, including `rows`, `maxLength` and `name`.
 
 ## Examples
 
@@ -27,10 +29,18 @@ In a `Field`, `FieldLabel` names the textarea through `htmlFor`, and `aria-descr
 
 <ComponentPreview name="textarea-field" />
 
+### With a limit
+
+`maxLength` stops the typing at the limit, and the line under the box counts the characters. `aria-describedby` ties the
+two, so a screen reader reads the count as the person enters the box, and not at every letter. `max-h-20` stops the box
+from growing.
+
+<ComponentPreview name="textarea-limit" />
+
 ### Invalid and disabled
 
-`aria-invalid` with `aria-describedby` marks the textarea wrong and points it at the `FieldError`; `disabled` turns it
-off.
+`aria-invalid` with `aria-describedby` marks the textarea wrong and points it at the `FieldError`, and `data-invalid` on
+the `Field` turns the label red. `disabled` turns the textarea off.
 
 <ComponentPreview name="textarea-states" />
 
@@ -51,5 +61,6 @@ visible label.
 
 - [Input](/components/form/input), for a single line of text.
 - [Field](/components/form/field), for a label, description and error message around the textarea.
+- [Input group](/components/form/input-group), for a message box with its buttons inside the border.
 
 </Related>

@@ -11,12 +11,19 @@ description: A two-state button.
 
 ## Features
 
-- Two variants, `default` and `outline`, and three sizes, `sm`, `default` and `lg`.
-- Controlled through `pressed` and `onPressedChange`, or uncontrolled through `defaultPressed`.
 - A pressed toggle takes the muted background; a disabled one fades and ignores the pointer.
 - An icon inside is sized to match the toggle unless it sets its own `size-*` class.
+- A toggle belongs in a toolbar. It sends nothing with a form, even with a `name`; a [Switch](/components/form/switch)
+  and a [Checkbox](/components/form/checkbox) do.
 
 ## Examples
+
+### Fill the icon
+
+The background of a pressed toggle is easy to miss, so this one fills its icon as well. The text stays the same, since a
+screen reader already says whether the toggle is pressed.
+
+<ComponentPreview name="toggle-bookmark" />
 
 ### Variants and states
 
@@ -26,14 +33,16 @@ A pressed `default` toggle, an `outline` toggle and a disabled one.
 
 ### Sizes
 
-`sm`, `default` and `lg` are 28, 32 and 36 pixels tall, and about as wide when the toggle holds only an icon.
+`sm`, `default` and `lg` are 28, 32 and 36 pixels tall. A toggle that holds only an icon is a little wider than tall.
 
 <ComponentPreview name="toggle-sizes" />
 
 ## API
 
+<Props pick="Toggle: pressed, defaultPressed, onPressedChange, variant, size" />
+
 `Toggle` passes the rest of its props to the Radix toggle. The classes come from `toggleVariants`, which
-`ToggleGroupItem` shares.
+`ToggleGroupItem` shares. Every prop is on its API page, generated from the package's declarations.
 
 <PageLink href="/api/toggle" label="Toggle in the API tab" />
 
@@ -51,7 +60,7 @@ A pressed `default` toggle, an `outline` toggle and a disabled one.
 <Related>
 
 - [Toggle group](/components/form/toggle-group), for a set of toggles that share a value.
-- [Switch](/components/form/switch), for a setting that turns on or off.
+- [Switch](/components/form/switch), for a setting that turns on or off, and that a form can send.
 - [Button](/components/form/button), for an action without a pressed state.
 
 </Related>

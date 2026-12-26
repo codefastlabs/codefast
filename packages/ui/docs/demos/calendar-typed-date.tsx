@@ -39,7 +39,7 @@ export default function CalendarTypedDate() {
   }
 
   return (
-    <Field className="w-full max-w-72">
+    <Field className="w-full max-w-72" data-invalid={isWrong}>
       <FieldLabel htmlFor={id} id={labelId}>
         Start date
       </FieldLabel>
