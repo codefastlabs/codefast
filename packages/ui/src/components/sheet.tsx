@@ -3,6 +3,7 @@ import * as SheetPrimitive from "radix-ui/dialog";
 import type { ComponentProps, JSX } from "react";
 
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 import type { ButtonVariants } from "#variants/button";
@@ -51,8 +52,8 @@ interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content
    */
   closeLabel?: string | undefined;
   /**
-   * Called as the sheet closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
-   * there is no trigger.
+   * Called as the sheet closes, before the focus goes back to what opened it. Prevent it to move the focus somewhere
+   * else.
    */
   onCloseAutoFocus?: ComponentProps<typeof SheetPrimitive.Content>["onCloseAutoFocus"];
   /**
@@ -92,7 +93,7 @@ function SheetContent({
         className={sheetContentVariants({ className, side })}
         data-side={side}
         data-slot="sheet-content"
-        {...props}
+        {...withFocusReturn(props)}
       >
         {children}
         {showCloseButton ? (

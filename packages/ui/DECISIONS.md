@@ -212,6 +212,28 @@ that time is clicked. The arrows stay with Radix.
 `onValueChange` runs once for it. A disabled item is skipped and never checked. The hook holds state, so in React Server
 Components both groups need a client component around them.
 
+## A dialog gives the focus back to what had it
+
+**Status:** Accepted
+
+**Context.** Radix gives the focus of a closed dialog to its trigger part, and to nothing when there is none. A dialog
+is often opened from state: by a shortcut, by a button in a row, or by a menu item, which is gone by the time the dialog
+closes. The next Tab then starts at the top of the page, and a screen reader loses its place.
+
+**Decision.** `DialogContent`, `SheetContent`, `AlertDialogContent` and `DrawerContent` note what had the focus as it
+enters them, and what stands in for that once it is gone: the button of the menu it was in, or what opened the popover
+or the dialog it was in. When they have closed and nothing else has the focus, the first of these that can take it gets
+it. A trigger part, and an app's own `onCloseAutoFocus`, win. The note is taken from the focus events, because
+`onOpenAutoFocus` does not run for a field with `autoFocus`, and a closing menu hands the focus to its button only after
+the dialog has it. `PopoverContent` takes the note too, for a dialog opened from it, and does not give the focus back
+itself: a field that opens a popover as it takes the focus would open it again.
+
+**Consequences.** `CommandDialog` and the sidebar's sheet need no code of their own for this. An element that is gone or
+disabled takes no focus, so that case stays with the app. Safari does not focus a button that is clicked, so there only
+a trigger part gets the focus back after a click. A field that opens a dialog as it takes the focus opens it again, as
+with a native `dialog`. The popover passes a handler to Radix, so in React Server Components it needs a client component
+around it.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

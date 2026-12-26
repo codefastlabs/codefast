@@ -2,7 +2,7 @@ import { PanelLeftIcon } from "lucide-react";
 import { Context, useControllableState } from "radix-ui/internal";
 import * as Slot from "radix-ui/slot";
 import type { ComponentProps, CSSProperties, Dispatch, JSX, SetStateAction } from "react";
-import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useState } from "react";
 
 import { Button } from "#components/button";
 import { Input } from "#components/input";
@@ -228,7 +228,6 @@ function Sidebar({
   ...props
 }: SidebarProps): JSX.Element {
   const { isMobile, openMobile, setOpenMobile, state } = useSidebar(SIDEBAR_NAME);
-  const sheetOpenerRef = useRef<Element | null>(null);
 
   if (collapsible === "none") {
     return (
@@ -259,17 +258,6 @@ function Sidebar({
               ...style,
             } as CSSProperties
           }
-          // The sheet has no trigger part to give the focus back to, so it goes to what had it before.
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-
-            if (sheetOpenerRef.current instanceof HTMLElement) {
-              sheetOpenerRef.current.focus();
-            }
-          }}
-          onOpenAutoFocus={() => {
-            sheetOpenerRef.current = document.activeElement;
-          }}
           {...props}
         >
           <SheetHeader className="sr-only">

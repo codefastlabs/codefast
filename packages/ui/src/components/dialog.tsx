@@ -4,6 +4,7 @@ import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -48,8 +49,8 @@ interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Conte
    */
   closeLabel?: string | undefined;
   /**
-   * Called as the dialog closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
-   * there is no trigger.
+   * Called as the dialog closes, before the focus goes back to what opened it. Prevent it to move the focus somewhere
+   * else.
    */
   onCloseAutoFocus?: ComponentProps<typeof DialogPrimitive.Content>["onCloseAutoFocus"];
   /**
@@ -84,7 +85,7 @@ function DialogContent({
           className,
         )}
         data-slot="dialog-content"
-        {...props}
+        {...withFocusReturn(props)}
       >
         {children}
         {showCloseButton ? (
