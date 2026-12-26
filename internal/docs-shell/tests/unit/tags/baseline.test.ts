@@ -12,8 +12,10 @@ function facts(overrides: Partial<PackageFacts> & Pick<PackageFacts, "id">): Pac
     node: ">=24.15.0",
     palettes: [],
     peers: [],
+    records: [],
     release: { breaking: false },
     runsInBrowser: false,
+    sections: [],
     version: "0.4.0",
     ...overrides,
   };

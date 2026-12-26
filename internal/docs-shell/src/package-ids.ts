@@ -22,11 +22,6 @@ export interface PackageRelease {
   readonly breaking: boolean;
   /** The day the `@codefast/<id>@<version>` tag was made, as `YYYY-MM-DD`; absent while the version is untagged. */
   readonly date?: string | undefined;
-  /**
-   * The paths, from the repository root, of the package folder's own entries at that tag (`packages/ui/README.md`,
-   * `packages/di/spec`); absent when the tag is not in the clone.
-   */
-  readonly paths?: ReadonlyArray<string> | undefined;
 }
 
 /**
@@ -66,7 +61,16 @@ export interface PackagePeer {
 }
 
 /**
- * What the shell shows of a package's own `package.json`, and of the release its version came out in.
+ * A section of a package's site: pages the package writes in a folder of its `docs/`, or pages the site builds from
+ * data kept there.
+ *
+ * @since 0.0.1
+ */
+export type SiteSection = "api" | "commands" | "components" | "examples" | "guides" | "presets";
+
+/**
+ * What the shell shows of a package: its own `package.json`, the release its version came out in, and what its folder
+ * holds for its site.
  *
  * @since 0.0.1
  */
@@ -85,7 +89,11 @@ export interface PackageMetadata {
   readonly palettes: ReadonlyArray<Palette>;
   /** `peerDependencies` with their ranges. */
   readonly peers: ReadonlyArray<PackagePeer>;
+  /** The records in the package's folder, by name, in the order its site lists them; a folder's name ends in `/`. */
+  readonly records: ReadonlyArray<string>;
   readonly release: PackageRelease;
+  /** The sections of the package's site, in the order of its tabs. */
+  readonly sections: ReadonlyArray<SiteSection>;
   /** `package.json#version`. */
   readonly version: string;
 }

@@ -26,7 +26,7 @@ afterEach(() => {
 
 const GALLERY_SITE = {
   ...UI_SITE,
-  tabs: [...UI_SITE.tabs, { label: "Components", section: "/components", url: "/components" }],
+  tabs: [...UI_SITE.tabs, { label: "Components", url: "/components" }],
 };
 
 describe("ApiCategories", () => {

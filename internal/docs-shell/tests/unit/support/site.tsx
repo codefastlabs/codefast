@@ -120,7 +120,7 @@ export const UI_SITE: SiteConfig = {
   ...TEST_SITE,
   tabs: [
     { label: "Overview", url: "/" },
-    { label: "API", section: "/api", url: "/api" },
+    { label: "API", url: "/api" },
   ],
 };
 

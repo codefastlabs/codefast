@@ -7,14 +7,17 @@
     },
     "apps/cli": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/cli"],
       "vite": false
     },
     "apps/di": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/di"],
       "vite": false
     },
     "apps/di-testing": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/di-testing"],
       "vite": false
     },
     "apps/hub": {
@@ -23,6 +26,7 @@
     },
     "apps/theme": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/theme"],
       "vite": false
     },
     "apps/tracking": {
@@ -31,6 +35,7 @@
     },
     "apps/tv": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/tv"],
       "vite": false
     },
     "apps/typescript-config": {
@@ -39,6 +44,7 @@
     },
     "apps/ui": {
       "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "ignoreDependencies": ["@codefast/ui"],
       "vite": false
     },
     "apps/web": {

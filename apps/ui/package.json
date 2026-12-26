@@ -18,7 +18,6 @@
     "dev": "node --watch --watch-preserve-output --conditions=source node_modules/vite/bin/vite.js dev --configLoader native --port 3011"
   },
   "dependencies": {
-    "@codefast/theme": "workspace:*",
     "@codefast/tracking": "workspace:*",
     "@codefast/ui": "workspace:*",
     "@internal/docs-shell": "workspace:*",

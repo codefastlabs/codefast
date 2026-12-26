@@ -1,7 +1,7 @@
 import { packages } from "virtual:docs-shell/packages";
 
 import { installPackages } from "#package-facts";
-import type { PackageId, PackageMetadata } from "#package-ids";
+import type { PackageId, PackageMetadata, SiteSection } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
 import type { SiteId } from "#site-origin";
 import { productionOrigin, resolveSiteOrigin } from "#site-origin";
@@ -36,9 +36,7 @@ export interface SiteEntry {
  */
 export interface SiteTab {
   readonly label: string;
-  /** The path prefix the tab is current for, when it differs from `url`; `/` matches only the home page. */
-  readonly section?: string | undefined;
-  /** The URL path the tab opens. */
+  /** The URL path the tab opens: a section's index, or `/` for the home. */
   readonly url: string;
 }
 
@@ -61,27 +59,7 @@ export function tabCurrent(tab: SiteTab, pathname: string): "page" | "true" | un
     return "page";
   }
 
-  const section = tab.section ?? tab.url;
-
-  return section !== "/" && isInSection(section, pathname) ? "true" : undefined;
-}
-
-/**
- * The package records the "On GitHub" block can link to; `spec` is a folder, the rest are files.
- *
- * @since 0.0.1
- */
-export type GithubFileKind = "architecture" | "changelog" | "decisions" | "readme" | "spec";
-
-/**
- * A package record the "On GitHub" block links to, at the deployed release tag.
- *
- * @since 0.0.1
- */
-export interface GithubFile {
-  readonly kind: GithubFileKind;
-  /** Path from the repository root. */
-  readonly path: string;
+  return tab.url !== "/" && isInSection(tab.url, pathname) ? "true" : undefined;
 }
 
 /**
@@ -92,10 +70,10 @@ export interface GithubFile {
 export interface SiteConfig {
   /** Folder of the site's authored pages, from the repository root, for "Edit on GitHub". */
   readonly contentPath: string;
-  /** Files the "On GitHub" block links to; a package lists only the ones it has. */
-  readonly githubFiles: ReadonlyArray<GithubFile>;
+  /** The package's records the "On GitHub" block links to, from the repository root; a folder's path ends in `/`. */
+  readonly githubFiles: ReadonlyArray<string>;
   readonly id: SiteId;
-  /** The git ref GitHub links point at: the release tag the site was built from, or `main`. */
+  /** The git ref GitHub links point at: the commit a deploy is built from, or `main`. */
   readonly ref: string;
   /** Tabs of the package bar; the hub's sit in the org bar. */
   readonly tabs: ReadonlyArray<SiteTab>;
@@ -231,6 +209,38 @@ export function allPackageFacts(): ReadonlyArray<PackageFacts> {
  */
 export function ownPackageFacts(id: SiteId): PackageFacts | undefined {
   return id === "hub" ? undefined : packageFacts(id);
+}
+
+/** What the tab of each section is called. */
+const SECTION_LABELS: Readonly<Record<SiteSection, string>> = {
+  api: "API",
+  commands: "Commands",
+  components: "Components",
+  examples: "Examples",
+  guides: "Guides",
+  presets: "Presets",
+};
+
+/**
+ * The settings of a package's site, all of them from what the package's folder holds.
+ *
+ * @since 0.0.1
+ */
+export function packageSite(id: PackageId): SiteConfig {
+  const { records, sections, version } = metadataOf(id);
+  const folder = `packages/${id}`;
+
+  return {
+    contentPath: `${folder}/docs`,
+    githubFiles: records.map((name) => `${folder}/${name}`),
+    id,
+    ref: import.meta.env.VITE_RELEASE_REF ?? "main",
+    tabs: [
+      { label: "Overview", url: "/" },
+      ...sections.map((section) => ({ label: SECTION_LABELS[section], url: `/${section}` })),
+    ],
+    version,
+  };
 }
 
 function packageEntry(id: PackageId): SiteEntry {

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
+import type { ApiOutline } from "@internal/docs-api/outline";
 import { readOutline } from "@internal/docs-api/outline";
 import { readPresetReference } from "@internal/docs-capture/reference-files";
 import { countWord } from "@internal/docs-content/facts";
@@ -80,21 +81,29 @@ function apiPaths(docsDir: string): Array<string> {
 }
 
 /**
- * The URL paths of a component gallery: every component, then each component category, in outline order; empty
- * without an outline.
+ * The component categories a gallery lists, for a package that writes a page per component under `docs/components/`;
+ * `undefined` for any other.
+ */
+function galleryCategories(docsDir: string): ApiOutline["categories"] | undefined {
+  const { apiOutline } = siteSources(docsDir);
+
+  return apiOutline === undefined || !existsSync(path.join(docsDir, COMPONENTS_FOLDER))
+    ? undefined
+    : componentCategories(readOutline(apiOutline).categories);
+}
+
+/**
+ * The URL paths of a component gallery: every component, then each component category, in outline order; empty for a
+ * package without one.
  *
  * @since 0.0.1
  */
 export function galleryPaths(docsDir: string): Array<string> {
-  const { apiOutline } = siteSources(docsDir);
+  const categories = galleryCategories(docsDir);
 
-  if (apiOutline === undefined) {
-    return [];
-  }
-
-  const categories = componentCategories(readOutline(apiOutline).categories);
-
-  return [COMPONENTS_PATH, ...categories.map((category) => `${COMPONENTS_PATH}/${categoryId(category.title)}`)];
+  return categories === undefined
+    ? []
+    : [COMPONENTS_PATH, ...categories.map((category) => `${COMPONENTS_PATH}/${categoryId(category.title)}`)];
 }
 
 /**
@@ -106,34 +115,28 @@ export function galleryPaths(docsDir: string): Array<string> {
  *
  * @since 0.0.1
  */
-export function generatedPaths(docsDir: string, gallery: boolean): Array<string> {
-  return [
-    ...apiPaths(docsDir),
-    ...commandPaths(docsDir),
-    ...presetPaths(docsDir),
-    ...(gallery ? galleryPaths(docsDir) : []),
-  ];
+export function generatedPaths(docsDir: string): Array<string> {
+  return [...apiPaths(docsDir), ...commandPaths(docsDir), ...presetPaths(docsDir), ...galleryPaths(docsDir)];
 }
 
 /**
  * What keeps a component gallery's pages in step with its API outline: each component has its page at
  * `docs/components/<category id>/<slug>.mdx` and its demo at `docs/demos/<slug>-demo.tsx`, and each category folder
- * holds only its own components' pages. Empty when they are in step, or without an outline.
+ * holds only its own components' pages. Empty when they are in step, or for a package without a gallery.
  *
  * @since 0.0.1
  */
 export function componentPageProblems(docsDir: string): Array<string> {
-  const { apiOutline } = siteSources(docsDir);
+  const categories = galleryCategories(docsDir);
 
-  if (apiOutline === undefined) {
+  if (categories === undefined) {
     return [];
   }
 
   const problems: Array<string> = [];
-  const componentsDir = path.join(docsDir, COMPONENTS_FOLDER);
   const expected = new Set<string>();
 
-  for (const category of componentCategories(readOutline(apiOutline).categories)) {
+  for (const category of categories) {
     for (const page of category.pages) {
       const file = path.join(COMPONENTS_FOLDER, categoryId(category.title), `${page.slug}.mdx`);
       const demo = path.join("demos", `${componentDemo(page.slug)}.tsx`);
@@ -150,11 +153,9 @@ export function componentPageProblems(docsDir: string): Array<string> {
     }
   }
 
-  const found = existsSync(componentsDir)
-    ? readdirSync(componentsDir, { recursive: true, encoding: "utf8" })
-        .filter((file) => file.endsWith(".mdx"))
-        .map((file) => path.join(COMPONENTS_FOLDER, file))
-    : [];
+  const found = readdirSync(path.join(docsDir, COMPONENTS_FOLDER), { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".mdx"))
+    .map((file) => path.join(COMPONENTS_FOLDER, file));
 
   for (const file of found) {
     if (!expected.has(file)) {

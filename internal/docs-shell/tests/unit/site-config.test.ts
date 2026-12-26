@@ -1,7 +1,17 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { PACKAGE_ENTRIES, allPackageFacts, installCommand, searchLabel, siteHref, tabCurrent } from "#site-config";
+import type { PackageId } from "#package-ids";
+import { PACKAGE_IDS } from "#package-ids";
+import {
+  PACKAGE_ENTRIES,
+  allPackageFacts,
+  installCommand,
+  packageSite,
+  searchLabel,
+  siteHref,
+  tabCurrent,
+} from "#site-config";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -36,19 +46,50 @@ describe("tabCurrent", () => {
   });
 
   it("calls a tab the page only where it opens it, and current in the rest of its section", () => {
-    const guides = { label: "Guides", section: "/guides", url: "/guides/how-to/first" };
+    const guides = { label: "Guides", url: "/guides" };
 
-    expect(tabCurrent(guides, "/guides/how-to/first")).toBe("page");
-    expect(tabCurrent(guides, "/guides")).toBe("true");
-    expect(tabCurrent(guides, "/guides/how-to/other")).toBe("true");
+    expect(tabCurrent(guides, "/guides")).toBe("page");
+    expect(tabCurrent(guides, "/guides/how-to/first")).toBe("true");
     expect(tabCurrent(guides, "/guidelines")).toBeUndefined();
   });
+});
 
-  it("takes a tab's own address as its section when it names none", () => {
-    const brand = { label: "Brand", url: "/brand" };
+describe("packageSite", () => {
+  // Read from each package's folder, so a renamed file or folder would take its tab or its link away unseen.
+  const PARTS: Readonly<Record<PackageId, { readonly records: string; readonly tabs: string }>> = {
+    cli: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "Guides Commands API" },
+    di: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "Guides Examples API" },
+    "di-testing": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides API" },
+    theme: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides API" },
+    tracking: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "Guides API" },
+    tv: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "Guides API" },
+    "typescript-config": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides Presets" },
+    ui: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides Components API" },
+  };
 
-    expect(tabCurrent(brand, "/brand")).toBe("page");
-    expect(tabCurrent(brand, "/brand/logo")).toBe("true");
+  it.each(PACKAGE_IDS)("gives %s the tabs and the records of its folder", (id) => {
+    const { records, tabs } = PARTS[id];
+
+    expect(packageSite(id)).toEqual({
+      contentPath: `packages/${id}/docs`,
+      githubFiles: records.split(" ").map((name) => `packages/${id}/${name}`),
+      id,
+      ref: "main",
+      tabs: ["Overview", ...tabs.split(" ")].map((label) => ({
+        label,
+        url: label === "Overview" ? "/" : `/${label.toLowerCase()}`,
+      })),
+      version: packageJson(id).version,
+    });
+  });
+
+  it("points at the commit a deploy is built from", () => {
+    vi.stubEnv("VITE_RELEASE_REF", "3ce52507d");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+
+    expect(packageSite("ui").ref).toBe("3ce52507d");
   });
 });
 
