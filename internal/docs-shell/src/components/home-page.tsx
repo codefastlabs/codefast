@@ -40,6 +40,8 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
 
 /**
  * Props for {@link StandalonePage}.
+ *
+ * @since 0.0.3
  */
 export interface StandalonePageProps extends HomePageProps {
   /** Whether the page is running text that opens with a tag drawn as an `aside`, which then stands beside the text. */

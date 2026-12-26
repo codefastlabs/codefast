@@ -1,5 +1,7 @@
 /**
  * Runs `run` over `items`, `size` at a time and at least one, and returns the results in the order of the items.
+ *
+ * @since 0.0.2
  */
 export async function mapInPool<Item, Result>(
   items: ReadonlyArray<Item>,

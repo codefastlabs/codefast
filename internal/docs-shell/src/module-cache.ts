@@ -24,6 +24,8 @@ function track<Value>(promise: Promise<Value>): Promise<Value> {
  *
  * @param loaders - The loader of each chunk, by name.
  * @param what - What a chunk is, for the error.
+ *
+ * @since 0.0.3
  */
 export function moduleCache<Module>(
   loaders: Readonly<Record<string, (() => Promise<Module>) | undefined>>,

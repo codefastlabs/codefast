@@ -470,6 +470,8 @@ export interface RelatedPage {
 /**
  * One thing the sites keep in a visitor's browser, as `StoredItems` lists it: its name, where it is kept, how long it
  * lasts and what it is for.
+ *
+ * @since 0.0.2
  */
 export interface StoredItem {
   readonly lasts: string;

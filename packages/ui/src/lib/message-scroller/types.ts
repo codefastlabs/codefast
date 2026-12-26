@@ -36,6 +36,8 @@ const SCROLL_POSITION_EPSILON = 0.5;
 /**
  * How far below the reading line a turn can stop and still count as having reached it: under a pixel, since engines
  * round a scroll position and WebKit drops its fraction.
+ *
+ * @since 0.19.0
  */
 const READING_LINE_TOLERANCE = 1;
 

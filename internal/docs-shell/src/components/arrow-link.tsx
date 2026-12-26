@@ -7,6 +7,8 @@ import { SiteLink } from "#components/site-link";
 
 /**
  * A link to a page of this site with an arrow after its text, for a link that stands on its own.
+ *
+ * @since 0.0.3
  */
 export function ArrowLink({ children, className, ...props }: SiteLinkProps): JSX.Element {
   return (
