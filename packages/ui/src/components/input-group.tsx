@@ -29,7 +29,14 @@ function InputGroup({ className, ...props }: InputGroupProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-interface InputGroupAddonProps extends ComponentProps<"div">, InputGroupAddonVariants {}
+interface InputGroupAddonProps extends ComponentProps<"div">, InputGroupAddonVariants {
+  /**
+   * Where the addon shows: before, after, above or below the control.
+   *
+   * @defaultValue `"inline-start"`
+   */
+  align?: InputGroupAddonVariants["align"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -64,7 +71,20 @@ function InputGroupAddon({ align = "inline-start", className, ...props }: InputG
 /**
  * @since 0.3.16-canary.0
  */
-interface InputGroupButtonProps extends Omit<ButtonProps, "size">, InputGroupButtonVariants {}
+interface InputGroupButtonProps extends Omit<ButtonProps, "size">, InputGroupButtonVariants {
+  /**
+   * The `xs` sizes fit a line of text; the `sm` ones fit an addon above or below.
+   *
+   * @defaultValue `"xs"`
+   */
+  size?: InputGroupButtonVariants["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"ghost"`
+   */
+  variant?: ButtonProps["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

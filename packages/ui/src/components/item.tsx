@@ -50,7 +50,25 @@ function ItemSeparator({ className, ...props }: ItemSeparatorProps): JSX.Element
  * @since 0.3.16-canary.0
  */
 interface ItemProps extends ComponentProps<"div">, ItemVariants {
+  /**
+   * Makes the row out of the one child, such as a link, instead of rendering a `div`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * `xs` tightens the row and its description; `sm` only makes a picture smaller and brings the items of a group
+   * closer.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: ItemVariants["size"];
+  /**
+   * The frame of the row: none, a border with `outline`, or a fill with `muted`.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ItemVariants["variant"];
 }
 
 /**
@@ -75,7 +93,15 @@ function Item({ asChild = false, className, size = "default", variant = "default
 /**
  * @since 0.3.16-canary.0
  */
-interface ItemMediaProps extends ComponentProps<"div">, ItemMediaVariants {}
+interface ItemMediaProps extends ComponentProps<"div">, ItemMediaVariants {
+  /**
+   * `icon` gives an icon its size, `image` crops a picture to a square that follows the item's `size`, and `default`
+   * leaves an avatar as it is.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ItemMediaVariants["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

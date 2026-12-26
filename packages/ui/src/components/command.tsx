@@ -43,8 +43,23 @@ interface CommandDialogProps extends ComponentProps<typeof Dialog> {
    * @defaultValue `"Close"`
    */
   closeLabel?: string | undefined;
+  /**
+   * What a screen reader says after the name of the dialog; nothing shows it.
+   *
+   * @defaultValue `"Search for a command to run..."`
+   */
   description?: string;
+  /**
+   * Whether to draw the icon close button at the top end.
+   *
+   * @defaultValue false
+   */
   showCloseButton?: boolean;
+  /**
+   * The accessible name of the dialog; nothing shows it.
+   *
+   * @defaultValue `"Command Palette"`
+   */
   title?: string;
 }
 

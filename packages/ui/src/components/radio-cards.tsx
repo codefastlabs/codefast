@@ -10,7 +10,25 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type RadioCardsProps = ComponentProps<typeof RadioGroupPrimitive.Root>;
+interface RadioCardsProps extends ComponentProps<typeof RadioGroupPrimitive.Root> {
+  /**
+   * The value of the item checked at first, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof RadioGroupPrimitive.Root>["defaultValue"];
+  /**
+   * Called with an item's `value` when it becomes checked.
+   */
+  onValueChange?: ComponentProps<typeof RadioGroupPrimitive.Root>["onValueChange"];
+  /**
+   * Which arrow keys move between the items: Left and Right, or Up and Down. Without it all four do; it does not lay
+   * the items out.
+   */
+  orientation?: ComponentProps<typeof RadioGroupPrimitive.Root>["orientation"];
+  /**
+   * The checked item's value, for an app that keeps it itself; `null` checks none.
+   */
+  value?: ComponentProps<typeof RadioGroupPrimitive.Root>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -28,10 +46,19 @@ function RadioCards({ className, ...props }: RadioCardsProps): JSX.Element {
 // ── Component: RadioCardsItem ────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * @remarks `checked` and `required` are left out, since the group's `value` and `required` decide both.
+ *
  * @since 0.3.16-canary.0
  */
-interface RadioCardsItemProps extends ComponentProps<typeof RadioGroupPrimitive.Item> {
+interface RadioCardsItemProps extends Omit<ComponentProps<typeof RadioGroupPrimitive.Item>, "checked" | "required"> {
+  /**
+   * Classes for the radio itself; `className` is for the card.
+   */
   radioClassName?: string | undefined;
+  /**
+   * What the group reports while this item is checked.
+   */
+  value: ComponentProps<typeof RadioGroupPrimitive.Item>["value"];
 }
 
 /**

@@ -11,6 +11,11 @@ const SPINNER_COUNT = 8;
  * @since 0.3.16-canary.0
  */
 interface SpinnerProps extends ComponentProps<"span"> {
+  /**
+   * While `false`, renders the children alone, or nothing when there are none.
+   *
+   * @defaultValue true
+   */
   loading?: boolean;
 }
 

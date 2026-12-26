@@ -105,6 +105,9 @@ function InputOTPGroup({ className, ...props }: InputOTPGroupProps): JSX.Element
  * @since 0.3.16-canary.0
  */
 interface InputOTPSlotProps extends ComponentProps<"div"> {
+  /**
+   * Which character of the code the slot shows, counting from 0.
+   */
   index: number;
 }
 

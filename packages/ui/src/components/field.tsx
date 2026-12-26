@@ -36,6 +36,11 @@ function FieldSet({ className, ...props }: FieldSetProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface FieldLegendProps extends ComponentProps<"legend"> {
+  /**
+   * The size of the text: a section heading, or the size of a field label.
+   *
+   * @defaultValue `"legend"`
+   */
   variant?: "label" | "legend";
 }
 
@@ -81,7 +86,15 @@ function FieldGroup({ className, ...props }: FieldGroupProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-interface FieldProps extends ComponentProps<"div">, FieldVariants {}
+interface FieldProps extends ComponentProps<"div">, FieldVariants {
+  /**
+   * Whether the label sits above the control, beside it (`horizontal`), or beside it once the `FieldGroup` is wide
+   * enough (`responsive`).
+   *
+   * @defaultValue `"vertical"`
+   */
+  orientation?: FieldVariants["orientation"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -196,6 +209,9 @@ function FieldDescription({ className, ...props }: FieldDescriptionProps): JSX.E
  * @since 0.3.16-canary.0
  */
 interface FieldSeparatorProps extends ComponentProps<"div"> {
+  /**
+   * A word to show in the middle of the line, such as "or".
+   */
   children?: ComponentProps<"span">["children"];
 }
 
@@ -235,6 +251,9 @@ interface FieldErrorMessage {
  * @since 0.3.16-canary.0
  */
 interface FieldErrorProps extends ComponentProps<"div"> {
+  /**
+   * The messages to show, each once; two or more become a list. Children win over it.
+   */
   errors?: Array<FieldErrorMessage | undefined>;
 }
 

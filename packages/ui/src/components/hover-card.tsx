@@ -9,7 +9,20 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type HoverCardProps = ComponentProps<typeof HoverCardPrimitive.Root>;
+interface HoverCardProps extends ComponentProps<typeof HoverCardPrimitive.Root> {
+  /**
+   * How many milliseconds the card stays after the pointer or the focus leaves.
+   *
+   * @defaultValue 300
+   */
+  closeDelay?: ComponentProps<typeof HoverCardPrimitive.Root>["closeDelay"];
+  /**
+   * How many milliseconds the pointer or the focus rests on the trigger before the card opens.
+   *
+   * @defaultValue 700
+   */
+  openDelay?: ComponentProps<typeof HoverCardPrimitive.Root>["openDelay"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -37,7 +50,20 @@ function HoverCardTrigger({ ...props }: HoverCardTriggerProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type HoverCardContentProps = ComponentProps<typeof HoverCardPrimitive.Content>;
+interface HoverCardContentProps extends ComponentProps<typeof HoverCardPrimitive.Content> {
+  /**
+   * The part of the card that lines up with the trigger: its start, its center or its end.
+   *
+   * @defaultValue `"center"`
+   */
+  align?: ComponentProps<typeof HoverCardPrimitive.Content>["align"];
+  /**
+   * How far it stays from the trigger, in pixels.
+   *
+   * @defaultValue 4
+   */
+  sideOffset?: ComponentProps<typeof HoverCardPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0

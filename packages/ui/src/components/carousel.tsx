@@ -32,9 +32,23 @@ type CarouselOptions = UseCarouselParameters[0];
 type CarouselPlugin = UseCarouselParameters[1];
 
 interface BaseCarouselProps {
+  /**
+   * Embla's options, such as `align` or `loop`.
+   */
   opts?: CarouselOptions;
+  /**
+   * The way the slides move; `vertical` needs a height on `CarouselContent`.
+   *
+   * @defaultValue `"horizontal"`
+   */
   orientation?: "horizontal" | "vertical";
+  /**
+   * Embla's plugins, each a package of its own, such as `embla-carousel-autoplay`.
+   */
   plugins?: CarouselPlugin;
+  /**
+   * Called with Embla's API once it is ready, to read the current slide or to scroll from controls of your own.
+   */
   setApi?: (api: CarouselApi) => void;
 }
 
@@ -182,6 +196,9 @@ const CAROUSEL_CONTENT_NAME = "CarouselContent";
  * @since 0.3.16-canary.0
  */
 interface CarouselContentProps extends ComponentProps<"div"> {
+  /**
+   * Classes for the two elements the slides sit in; `className` goes to the inner one, `content`.
+   */
   classNames?: {
     /** Class applied to the flex track that holds the slides. */
     content?: string;
@@ -261,7 +278,20 @@ const CAROUSEL_PREVIOUS_NAME = "CarouselPrevious";
 /**
  * @since 0.3.16-canary.0
  */
-type CarouselPreviousProps = Omit<ComponentProps<typeof Button>, "asChild" | "children">;
+interface CarouselPreviousProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"icon-sm"`
+   */
+  size?: ComponentProps<typeof Button>["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"outline"`
+   */
+  variant?: ComponentProps<typeof Button>["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -305,7 +335,20 @@ const CAROUSEL_NEXT_NAME = "CarouselNext";
 /**
  * @since 0.3.16-canary.0
  */
-type CarouselNextProps = Omit<ComponentProps<typeof Button>, "asChild" | "children">;
+interface CarouselNextProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"icon-sm"`
+   */
+  size?: ComponentProps<typeof Button>["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"outline"`
+   */
+  variant?: ComponentProps<typeof Button>["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

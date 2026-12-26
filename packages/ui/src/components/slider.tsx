@@ -8,7 +8,42 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type SliderProps = ComponentProps<typeof SliderPrimitive.Root>;
+interface SliderProps extends ComponentProps<typeof SliderPrimitive.Root> {
+  /**
+   * The values at first, one for each thumb, when `value` does not decide them. Without it, one thumb sits at `min`.
+   */
+  defaultValue?: ComponentProps<typeof SliderPrimitive.Root>["defaultValue"];
+  /**
+   * The highest value.
+   *
+   * @defaultValue 100
+   */
+  max?: ComponentProps<typeof SliderPrimitive.Root>["max"];
+  /**
+   * The lowest value.
+   *
+   * @defaultValue 0
+   */
+  min?: ComponentProps<typeof SliderPrimitive.Root>["min"];
+  /**
+   * Called with all the values each time one of them changes, many times in a drag.
+   */
+  onValueChange?: ComponentProps<typeof SliderPrimitive.Root>["onValueChange"];
+  /**
+   * Called with the values when a drag ends or a key changes them: the place to save or to fetch.
+   */
+  onValueCommit?: ComponentProps<typeof SliderPrimitive.Root>["onValueCommit"];
+  /**
+   * The distance between two values a thumb can stop at.
+   *
+   * @defaultValue 1
+   */
+  step?: ComponentProps<typeof SliderPrimitive.Root>["step"];
+  /**
+   * The thumbs' values, a number for each thumb, for an app that keeps them itself.
+   */
+  value?: ComponentProps<typeof SliderPrimitive.Root>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0

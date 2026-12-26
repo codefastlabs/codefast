@@ -25,12 +25,16 @@ interface ProgressCircleProps
   "aria-labelledby"?: string | undefined;
 
   /**
-   * Enables animation effect when value changes
+   * Whether the ring and the number move to a new value, instead of jumping to it.
+   *
+   * @defaultValue true
    */
   animated?: boolean;
 
   /**
-   * Duration of the animation in milliseconds
+   * How many milliseconds that move takes.
+   *
+   * @defaultValue 1000
    */
   animationDuration?: number;
 
@@ -77,15 +81,50 @@ interface ProgressCircleProps
   renderLabel?: ({ value }: { value: number }) => JSX.Element;
 
   /**
-   * Display the numeric value in the center of the circle
+   * Whether the center shows the value, as a percentage or as `formatValue` writes it.
+   *
+   * @defaultValue false
    */
   showValue?: boolean;
+
+  /**
+   * How large the ring and the text in its center are.
+   *
+   * @defaultValue `"md"`
+   */
+  size?: ProgressCircleVariants["size"];
 
   /**
    * Custom size in pixels
    * When provided, this value overrides the size variant option
    */
   sizeInPixels?: number;
+
+  /**
+   * The width of the ring in pixels, in place of the one `thickness` gives.
+   */
+  strokeWidth?: number;
+
+  /**
+   * How thick the ring is for its size.
+   *
+   * @defaultValue `"regular"`
+   */
+  thickness?: ProgressCircleVariants["thickness"];
+
+  /**
+   * How far the work has come, from `min` to `max`; `null` when nobody knows.
+   *
+   * @defaultValue 0
+   */
+  value?: number | null;
+
+  /**
+   * `destructive` colors the ring and its track with the destructive color.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ProgressCircleVariants["variant"];
 }
 
 /**

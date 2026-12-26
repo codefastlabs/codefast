@@ -31,6 +31,9 @@ function CheckboxCards({ className, ...props }: CheckboxCardsProps): JSX.Element
  * @since 0.3.16-canary.0
  */
 interface CheckboxCardsItemProps extends ComponentProps<typeof CheckboxGroupPrimitive.Item> {
+  /**
+   * Classes for the checkbox itself; `className` is for the card.
+   */
   checkboxClassName?: string;
 }
 

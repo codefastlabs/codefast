@@ -3,7 +3,7 @@ import type * as LabelPrimitive from "radix-ui/label";
 import * as Slot from "radix-ui/slot";
 import type { AriaAttributes, ComponentProps, JSX, ReactNode, RefObject } from "react";
 import { isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
-import type { ControllerProps, FieldError, FieldPath, FieldValues } from "react-hook-form";
+import type { Control, ControllerProps, FieldError, FieldPath, FieldValues, RegisterOptions } from "react-hook-form";
 import { Controller, FormProvider, useFormContext, useFormState } from "react-hook-form";
 
 import { Label } from "#components/label";
@@ -87,10 +87,33 @@ function useFormItem(
 /**
  * @since 0.3.16-canary.0
  */
-type FormFieldProps<
+interface FormFieldProps<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
-> = ControllerProps<TFieldValues, TName>;
+> extends ControllerProps<TFieldValues, TName> {
+  /**
+   * The `control` that `useForm` returned; it types `name`. Inside `Form` it may be left out.
+   */
+  control?: Control<TFieldValues>;
+  /**
+   * Whether the field is out of use: `field.disabled` is set for its control, no rule runs, and the submitted values
+   * leave it out.
+   */
+  disabled?: boolean;
+  /**
+   * The field, as a path into the form's values, such as `address.city`.
+   */
+  name: TName;
+  /**
+   * Returns the `FormItem`; spread `field` on the control to bind it.
+   */
+  render: ControllerProps<TFieldValues, TName>["render"];
+  /**
+   * What makes the value wrong, such as `required` or `minLength`, each with its message. A `resolver` on `useForm`
+   * replaces them.
+   */
+  rules?: Omit<RegisterOptions<TFieldValues, TName>, "disabled" | "setValueAs" | "valueAsDate" | "valueAsNumber">;
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -9,6 +9,23 @@ import { cn } from "#lib/utils";
  * @since 0.3.16-canary.0
  */
 interface SwitchProps extends ComponentProps<typeof SwitchPrimitives.Root> {
+  /**
+   * Whether the switch is on, for an app that keeps the state itself.
+   */
+  checked?: ComponentProps<typeof SwitchPrimitives.Root>["checked"];
+  /**
+   * Whether the switch starts on, when `checked` does not decide it.
+   */
+  defaultChecked?: ComponentProps<typeof SwitchPrimitives.Root>["defaultChecked"];
+  /**
+   * Called with the new state when someone turns the switch on or off.
+   */
+  onCheckedChange?: ComponentProps<typeof SwitchPrimitives.Root>["onCheckedChange"];
+  /**
+   * How large the track and its thumb are.
+   *
+   * @defaultValue `"default"`
+   */
   size?: "default" | "sm";
 }
 

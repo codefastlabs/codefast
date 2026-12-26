@@ -47,6 +47,16 @@ interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Conte
    * @defaultValue `"Close"`
    */
   closeLabel?: string | undefined;
+  /**
+   * Called as the dialog closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
+   * there is no trigger.
+   */
+  onCloseAutoFocus?: ComponentProps<typeof DialogPrimitive.Content>["onCloseAutoFocus"];
+  /**
+   * Whether to draw the icon close button at the top end.
+   *
+   * @defaultValue true
+   */
   showCloseButton?: boolean;
 }
 
@@ -147,6 +157,11 @@ interface DialogFooterProps extends ComponentProps<"div"> {
    * @defaultValue `"Close"`
    */
   closeLabel?: string | undefined;
+  /**
+   * Whether to add an outline close button after the footer's children.
+   *
+   * @defaultValue false
+   */
   showCloseButton?: boolean;
 }
 

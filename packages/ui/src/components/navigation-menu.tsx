@@ -11,6 +11,29 @@ import { navigationMenuTriggerVariants } from "#variants/navigation-menu";
  * @since 0.3.16-canary.0
  */
 interface NavigationMenuProps extends ComponentProps<typeof NavigationMenuPrimitive.Root> {
+  /**
+   * The `value` of the item whose panel starts open, when `value` does not decide it.
+   */
+  defaultValue?: ComponentProps<typeof NavigationMenuPrimitive.Root>["defaultValue"];
+  /**
+   * How long the pointer rests on a trigger before its panel opens, in milliseconds.
+   *
+   * @defaultValue 200
+   */
+  delayDuration?: ComponentProps<typeof NavigationMenuPrimitive.Root>["delayDuration"];
+  /**
+   * Called with the `value` of the item whose panel opens, or with an empty string when the last one closes.
+   */
+  onValueChange?: ComponentProps<typeof NavigationMenuPrimitive.Root>["onValueChange"];
+  /**
+   * The `value` of the item whose panel is open, for an app that keeps it itself; an empty string closes them all.
+   */
+  value?: ComponentProps<typeof NavigationMenuPrimitive.Root>["value"];
+  /**
+   * Whether all panels share one box; with `false` each opens under its own trigger.
+   *
+   * @defaultValue true
+   */
   viewport?: boolean;
 }
 
@@ -59,7 +82,12 @@ function NavigationMenuList({ children, className, ...props }: NavigationMenuLis
 /**
  * @since 0.3.16-canary.0
  */
-type NavigationMenuItemProps = ComponentProps<typeof NavigationMenuPrimitive.Item>;
+interface NavigationMenuItemProps extends ComponentProps<typeof NavigationMenuPrimitive.Item> {
+  /**
+   * The item's name in the menu's `value`. Without it, the item makes one of its own.
+   */
+  value?: ComponentProps<typeof NavigationMenuPrimitive.Item>["value"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -124,7 +152,18 @@ function NavigationMenuContent({ className, ...props }: NavigationMenuContentPro
 /**
  * @since 0.3.16-canary.0
  */
-type NavigationMenuLinkProps = ComponentProps<typeof NavigationMenuPrimitive.Link>;
+interface NavigationMenuLinkProps extends ComponentProps<typeof NavigationMenuPrimitive.Link> {
+  /**
+   * Marks the link to the current page, with a tinted background and `aria-current="page"`.
+   *
+   * @defaultValue false
+   */
+  active?: ComponentProps<typeof NavigationMenuPrimitive.Link>["active"];
+  /**
+   * Called when the link is followed; `event.preventDefault()` keeps the panel open, and the link still goes.
+   */
+  onSelect?: ComponentProps<typeof NavigationMenuPrimitive.Link>["onSelect"];
+}
 
 /**
  * @since 0.3.16-canary.0

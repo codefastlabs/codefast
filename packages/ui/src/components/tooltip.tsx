@@ -9,7 +9,14 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type TooltipProviderProps = ComponentProps<typeof TooltipPrimitive.Provider>;
+interface TooltipProviderProps extends ComponentProps<typeof TooltipPrimitive.Provider> {
+  /**
+   * How long the pointer rests on a trigger before its tooltip opens, in milliseconds.
+   *
+   * @defaultValue 0
+   */
+  delayDuration?: ComponentProps<typeof TooltipPrimitive.Provider>["delayDuration"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -23,7 +30,13 @@ function TooltipProvider({ delayDuration = 0, ...props }: TooltipProviderProps):
 /**
  * @since 0.3.16-canary.0
  */
-type TooltipProps = ComponentProps<typeof TooltipPrimitive.Root>;
+interface TooltipProps extends ComponentProps<typeof TooltipPrimitive.Root> {
+  /**
+   * How long the pointer rests on the trigger before this tooltip opens, in milliseconds; without it, the
+   * `TooltipProvider` above decides.
+   */
+  delayDuration?: ComponentProps<typeof TooltipPrimitive.Root>["delayDuration"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -51,7 +64,26 @@ function TooltipTrigger({ ...props }: TooltipTriggerProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type TooltipContentProps = ComponentProps<typeof TooltipPrimitive.Content>;
+interface TooltipContentProps extends ComponentProps<typeof TooltipPrimitive.Content> {
+  /**
+   * The part of the tooltip that lines up with the trigger: its start, its center or its end.
+   *
+   * @defaultValue `"center"`
+   */
+  align?: ComponentProps<typeof TooltipPrimitive.Content>["align"];
+  /**
+   * The side of the trigger it opens on; without room there, it takes the opposite one.
+   *
+   * @defaultValue `"top"`
+   */
+  side?: ComponentProps<typeof TooltipPrimitive.Content>["side"];
+  /**
+   * How far its arrow stays from the trigger, in pixels.
+   *
+   * @defaultValue 0
+   */
+  sideOffset?: ComponentProps<typeof TooltipPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -26,6 +26,11 @@ function MessageGroup({ className, ...props }: MessageGroupProps): JSX.Element {
  * @since 0.5.0-canary.3
  */
 interface MessageProps extends ComponentProps<"div"> {
+  /**
+   * The side of the conversation the message is on: `end` for the reader's own.
+   *
+   * @defaultValue `"start"`
+   */
   align?: "start" | "end";
 }
 

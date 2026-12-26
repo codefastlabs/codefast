@@ -60,7 +60,18 @@ function PaginationItem(props: PaginationItemProps): JSX.Element {
  * @since 0.3.16-canary.0
  */
 interface PaginationLinkProps extends ComponentProps<"a">, Pick<VariantProps<typeof buttonVariants>, "size"> {
+  /**
+   * Marks the current page, with the outline look and `aria-current="page"`.
+   *
+   * @defaultValue false
+   */
   isActive?: boolean;
+  /**
+   * The size of the link, as on `Button`; `icon` is a square, and `default` fits a number of any length.
+   *
+   * @defaultValue `"icon"`
+   */
+  size?: VariantProps<typeof buttonVariants>["size"];
 }
 
 /**
@@ -86,7 +97,23 @@ function PaginationLink({ children, className, isActive, size = "icon", ...props
  * @since 0.3.16-canary.0
  */
 interface PaginationPreviousProps extends ComponentProps<"a">, Pick<VariantProps<typeof buttonVariants>, "size"> {
+  /**
+   * Marks the link as the current page, as on `PaginationLink`.
+   *
+   * @defaultValue false
+   */
   isActive?: boolean;
+  /**
+   * The size of the link, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * The label beside the arrow, which a narrow screen hides.
+   *
+   * @defaultValue `"Previous"`
+   */
   text?: string;
 }
 
@@ -114,7 +141,23 @@ function PaginationPrevious({ className, text = "Previous", ...props }: Paginati
  * @since 0.3.16-canary.0
  */
 interface PaginationNextProps extends ComponentProps<"a">, Pick<VariantProps<typeof buttonVariants>, "size"> {
+  /**
+   * Marks the link as the current page, as on `PaginationLink`.
+   *
+   * @defaultValue false
+   */
   isActive?: boolean;
+  /**
+   * The size of the link, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * The label beside the arrow, which a narrow screen hides.
+   *
+   * @defaultValue `"Next"`
+   */
   text?: string;
 }
 

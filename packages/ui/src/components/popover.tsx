@@ -9,7 +9,15 @@ import { cn } from "#lib/utils";
 /**
  * @since 0.3.16-canary.0
  */
-type PopoverProps = ComponentProps<typeof PopoverPrimitive.Root>;
+interface PopoverProps extends ComponentProps<typeof PopoverPrimitive.Root> {
+  /**
+   * Whether the rest of the page is out of reach while it is open: no clicks, no scrolling, and nothing for a screen
+   * reader.
+   *
+   * @defaultValue false
+   */
+  modal?: ComponentProps<typeof PopoverPrimitive.Root>["modal"];
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -51,7 +59,20 @@ function PopoverAnchor({ ...props }: PopoverAnchorProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type PopoverContentProps = ComponentProps<typeof PopoverPrimitive.Content>;
+interface PopoverContentProps extends ComponentProps<typeof PopoverPrimitive.Content> {
+  /**
+   * The part of the popover that lines up with the trigger: its start, its center or its end.
+   *
+   * @defaultValue `"center"`
+   */
+  align?: ComponentProps<typeof PopoverPrimitive.Content>["align"];
+  /**
+   * How far it stays from the trigger, in pixels.
+   *
+   * @defaultValue 4
+   */
+  sideOffset?: ComponentProps<typeof PopoverPrimitive.Content>["sideOffset"];
+}
 
 /**
  * @since 0.3.16-canary.0

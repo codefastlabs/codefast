@@ -20,7 +20,51 @@ const DEFAULT_LOCALE_CODE = "en-US";
  * @since 0.3.16-canary.0
  */
 type CalendarProps = ComponentProps<typeof DayPicker> & {
+  /**
+   * How much the two month buttons stand out, as on `Button`.
+   *
+   * @defaultValue `"ghost"`
+   */
   buttonVariant?: ComponentProps<typeof Button>["variant"];
+  /**
+   * Whether the header is a title, or selects for the month (`dropdown-months`), the year (`dropdown-years`) or both
+   * (`dropdown`).
+   *
+   * @defaultValue `"label"`
+   */
+  captionLayout?: ComponentProps<typeof DayPicker>["captionLayout"];
+  /**
+   * The month shown at first; without it, the current one.
+   */
+  defaultMonth?: ComponentProps<typeof DayPicker>["defaultMonth"];
+  /**
+   * The days nobody can pick: a date, a list, a span such as `{ before: new Date() }`, or a function of the day.
+   */
+  disabled?: ComponentProps<typeof DayPicker>["disabled"];
+  /**
+   * The last month anyone can go to; without it, any, or the last of this year when the header has a select for the
+   * year.
+   */
+  endMonth?: ComponentProps<typeof DayPicker>["endMonth"];
+  /**
+   * The language of the months, the days and the buttons' names; without it, US English.
+   */
+  locale?: ComponentProps<typeof DayPicker>["locale"];
+  /**
+   * What a click picks: one day (`single`), several (`multiple`), or a first and a last day (`range`). Without it the
+   * days are not buttons.
+   */
+  mode?: ComponentProps<typeof DayPicker>["mode"];
+  /**
+   * How many months show side by side.
+   *
+   * @defaultValue 1
+   */
+  numberOfMonths?: ComponentProps<typeof DayPicker>["numberOfMonths"];
+  /**
+   * The first month anyone can go to; without it, any, or one a century ago when the header has a select for the year.
+   */
+  startMonth?: ComponentProps<typeof DayPicker>["startMonth"];
 };
 
 /**
@@ -174,6 +218,9 @@ function CalendarWeekNumber({ children, ...props }: ComponentProps<typeof WeekNu
  * @since 0.3.16-canary.0
  */
 interface CalendarDayButtonProps extends ComponentProps<typeof DayButton> {
+  /**
+   * The language the button's `data-day` attribute writes the date in; without it, US English.
+   */
   locale?: Partial<Locale> | undefined;
 }
 

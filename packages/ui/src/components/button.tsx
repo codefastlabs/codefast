@@ -10,7 +10,24 @@ import { buttonVariants } from "#variants/button";
  * @since 0.3.16-canary.0
  */
 interface ButtonProps extends ComponentProps<"button">, ButtonVariants {
+  /**
+   * Gives the look and the props to the one child, such as a link, instead of rendering a `button`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
+  /**
+   * The height and the padding; the `icon` sizes are squares for an icon alone.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: ButtonVariants["size"];
+  /**
+   * How much the button stands out, from the filled `default` to a `link`, which looks like text.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ButtonVariants["variant"];
 }
 
 /**

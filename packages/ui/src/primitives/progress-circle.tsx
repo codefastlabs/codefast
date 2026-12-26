@@ -127,7 +127,7 @@ interface ProgressCircleProviderProps {
   children: ReactNode;
 
   /**
-   * Custom function to format the numeric value for display
+   * Turns the value into the text in the center, which a screen reader reads too. Without it, the rounded percentage.
    */
   formatValue?: (value: number) => string;
 
@@ -137,32 +137,42 @@ interface ProgressCircleProviderProps {
   id?: string;
 
   /**
-   * Maximum value of the progress (defaults to 100)
+   * The value that closes the ring.
+   *
+   * @defaultValue 100
    */
   max?: number;
 
   /**
-   * Minimum value of the progress (defaults to 0)
+   * The value of an empty ring.
+   *
+   * @defaultValue 0
    */
   min?: number;
 
   /**
-   * Size of the progress circle in pixels
+   * The width and height of the ring in pixels.
+   *
+   * @defaultValue 48
    */
   size?: number;
 
   /**
-   * Starting angle of the progress circle in degrees (0 = top)
+   * The angle the arc starts at, in degrees, clockwise from the right: `-90` is the top.
+   *
+   * @defaultValue -90
    */
   startAngle?: number;
 
   /**
-   * Width of the progress circle's stroke in pixels
+   * The width of the ring in pixels.
+   *
+   * @defaultValue 4
    */
   strokeWidth?: number;
 
   /**
-   * Array of threshold configurations for different value ranges
+   * Colors by value: the lowest entry whose `value` is at or above the current one applies.
    */
   thresholds?: Array<Threshold>;
 
@@ -428,6 +438,9 @@ const PROGRESS_CIRCLE_VALUE_NAME = "ProgressCircleValue";
  * @since 0.3.16-canary.0
  */
 interface ProgressCircleValueProps extends Omit<ComponentProps<"div">, "children"> {
+  /**
+   * What to show in place of the value, or a function that is called with the value and its text.
+   */
   children?: ((context: { value: number | undefined; valueText: string }) => ReactNode) | ReactNode;
 }
 

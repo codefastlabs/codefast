@@ -9,7 +9,20 @@ import { toggleVariants } from "#variants/toggle";
 /**
  * @since 0.3.16-canary.0
  */
-interface ToggleProps extends ComponentProps<typeof TogglePrimitive.Root>, ToggleVariants {}
+interface ToggleProps extends ComponentProps<typeof TogglePrimitive.Root>, ToggleVariants {
+  /**
+   * The height, and the smallest width.
+   *
+   * @defaultValue `"default"`
+   */
+  size?: ToggleVariants["size"];
+  /**
+   * Whether the toggle has a border and a light shadow.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: ToggleVariants["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

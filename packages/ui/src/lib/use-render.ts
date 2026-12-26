@@ -33,6 +33,9 @@ type UseRenderComponentProps<
   TElement extends ElementType,
   TState extends RenderState = RenderState,
 > = ComponentPropsWithRef<TElement> & {
+  /**
+   * The element to draw in place of the own one, or a function that is called with the props and the state.
+   */
   render?: RenderProp<TState>;
 };
 

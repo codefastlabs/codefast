@@ -58,6 +58,11 @@ function BreadcrumbItem({ className, ...props }: BreadcrumbItemProps): JSX.Eleme
  * @since 0.3.16-canary.0
  */
 interface BreadcrumbLinkProps extends ComponentProps<"a"> {
+  /**
+   * Puts your own link, such as your router's, in place of the `a`.
+   *
+   * @defaultValue false
+   */
   asChild?: boolean;
 }
 

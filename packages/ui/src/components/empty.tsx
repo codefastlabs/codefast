@@ -48,7 +48,14 @@ function EmptyHeader({ className, ...props }: EmptyHeaderProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-interface EmptyMediaProps extends ComponentProps<"div">, EmptyMediaVariants {}
+interface EmptyMediaProps extends ComponentProps<"div">, EmptyMediaVariants {
+  /**
+   * `icon` puts an icon on a small muted tile; `default` leaves an avatar or a picture as it is.
+   *
+   * @defaultValue `"default"`
+   */
+  variant?: EmptyMediaVariants["variant"];
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -50,7 +50,23 @@ interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content
    * @defaultValue `"Close"`
    */
   closeLabel?: string | undefined;
+  /**
+   * Called as the sheet closes, before the focus goes back to the trigger. Prevent it and move the focus yourself when
+   * there is no trigger.
+   */
+  onCloseAutoFocus?: ComponentProps<typeof SheetPrimitive.Content>["onCloseAutoFocus"];
+  /**
+   * Whether to draw the icon close button at the top end.
+   *
+   * @defaultValue true
+   */
   showCloseButton?: boolean;
+  /**
+   * The edge the sheet slides in from. `left` and `right` follow the reading direction.
+   *
+   * @defaultValue `"right"`
+   */
+  side?: SheetContentVariants["side"];
 }
 
 /**
@@ -203,7 +219,17 @@ function SheetDescription({ className, ...props }: SheetDescriptionProps): JSX.E
  * @since 0.3.16-canary.0
  */
 interface SheetCloseProps extends ComponentProps<typeof SheetPrimitive.Close> {
+  /**
+   * The size of the button, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
   size?: ButtonVariants["size"];
+  /**
+   * How much the button stands out, as on `Button`.
+   *
+   * @defaultValue `"default"`
+   */
   variant?: ButtonVariants["variant"];
 }
 
