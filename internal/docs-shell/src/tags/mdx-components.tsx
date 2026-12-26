@@ -28,6 +28,7 @@ import { PackageGrid } from "#tags/package-grid";
 import { PackageMap } from "#tags/package-map";
 import { PageLink } from "#tags/page-link";
 import { Path, PathPage, Paths } from "#tags/paths";
+import { PrivacyChoices } from "#tags/privacy-choices";
 import { Promo } from "#tags/promo";
 import { Props } from "#tags/props";
 import { Reference, Requirements } from "#tags/reference";
@@ -38,6 +39,7 @@ import { SectionIndex } from "#tags/section-index";
 import { Setup } from "#tags/setup";
 import { Specimen } from "#tags/specimen";
 import { Steps } from "#tags/steps";
+import { StoredItems } from "#tags/stored-items";
 
 type Injected<Name extends TagName> = Name extends keyof InjectedTagProps ? InjectedTagProps[Name] : unknown;
 
@@ -85,6 +87,7 @@ export const tagComponents: TagComponents = {
   Path,
   PathPage,
   Paths,
+  PrivacyChoices,
   Promo,
   Props,
   Reference,
@@ -96,6 +99,7 @@ export const tagComponents: TagComponents = {
   Setup,
   Specimen,
   Steps,
+  StoredItems,
   ThemeToken,
   ThemeTokens,
   TypeSpecimen,

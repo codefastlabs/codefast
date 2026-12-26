@@ -170,4 +170,50 @@ body {
       border-color: var(--color-border);
     }
   }
+
+  /*
+   * The text of a standalone page that opens with an `aside`. The aside comes first, so the Tab key meets it before the
+   * text; it stands at the text's inline end where both fit, and above it elsewhere.
+   */
+  .docs-prose-aside {
+    gap: 1rem;
+
+    > h2 {
+      margin-top: 1.5rem;
+    }
+
+    > aside {
+      margin-bottom: 2rem;
+    }
+
+    > aside + * {
+      margin-top: 0;
+    }
+
+    a:not([class]) {
+      text-decoration-thickness: 1px;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    /* Text of 560px, a gap of 48px and an aside of 300px. */
+    @container (min-width: 908px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      column-gap: 3rem;
+
+      > * {
+        grid-column: 1;
+      }
+
+      /* It spans several blocks of the text, since a block alone would grow to its height. */
+      > aside {
+        grid-area: 1 / 2 / span 6;
+        align-self: start;
+        margin-bottom: 0;
+      }
+    }
+  }
 }

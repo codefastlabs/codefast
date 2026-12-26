@@ -78,7 +78,7 @@ afterEach(() => {
 
 function markdownOf(
   body: string,
-  options: Pick<PageToMarkdownOptions, "apiPages" | "installPackages" | "reference"> = {},
+  options: Pick<PageToMarkdownOptions, "apiPages" | "installPackages" | "reference" | "storedItems"> = {},
   url = "/",
 ): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
@@ -223,6 +223,33 @@ describe("pageToMarkdown", () => {
     expect(markdownOf('<Props pick="AccordionItem: value" />', { apiPages: [ACCORDION] }, url)).not.toContain(
       "Default",
     );
+  });
+
+  it("says how to change the choice that a PrivacyChoices switches, with a link to the page that has the switch", () => {
+    expect(markdownOf("<PrivacyChoices />", {}, "/privacy")).toContain(
+      "Allow or stop analytics with the switch on [this page](/privacy), or from **Privacy choices** in the footer",
+    );
+  });
+
+  it("writes a StoredItems as a table of the items the site gives, then its note", () => {
+    const body = "<StoredItems>\n\nAnd `_ga`.\n\n</StoredItems>";
+    const storedItems = [
+      { lasts: "7 days", name: "sidebar_state", purpose: "Open or closed", where: "Cookie" },
+      { lasts: "Until you clear it", name: "sizes", purpose: "The panel sizes", where: "Local storage" },
+    ] as const;
+
+    expect(markdownOf(body, { storedItems }).replaceAll(/ {2,}/g, " ").replaceAll(/-{4,}/g, "---")).toContain(
+      [
+        "| Name | Where | Lasts | Purpose |",
+        "| --- | --- | --- | --- |",
+        "| `sidebar_state` | Cookie | 7 days | Open or closed |",
+        "| `sizes` | Local storage | Until you clear it | The panel sizes |",
+        "",
+        "And `_ga`.",
+      ].join("\n"),
+    );
+    fixture?.remove();
+    expect(() => markdownOf(body)).toThrow("<StoredItems> needs the items it lists");
   });
 
   it("names the page when a tag on it cannot be written", () => {

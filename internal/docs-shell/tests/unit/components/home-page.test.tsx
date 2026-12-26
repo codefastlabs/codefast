@@ -1,0 +1,60 @@
+import type { ManifestPage } from "@internal/docs-content/manifest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+
+import { StandalonePage } from "#components/home-page";
+import { pageModule } from "#page-loader";
+import { PrivacyChoices } from "#tags/privacy-choices";
+import { createMemoryConsentStorage, createTestRuntime, resolveRegion, TestSite } from "#tests/unit/support/site";
+
+vi.mock("virtual:docs-content/pages", () => ({
+  demos: {},
+  manifest: { pages: [], tree: [] },
+  pages: {
+    privacy: () =>
+      Promise.resolve({
+        default: () => (
+          <>
+            <PrivacyChoices />
+            <h2>What is measured</h2>
+          </>
+        ),
+        toc: [],
+      }),
+  },
+}));
+
+const PAGE: ManifestPage = {
+  demos: [],
+  description: "What the sites measure.",
+  section: [],
+  slug: "privacy",
+  sourcePath: "privacy",
+  title: "Privacy",
+  url: "/privacy",
+};
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("StandalonePage", () => {
+  it("keeps an aside ahead of the text it stands beside, so the Tab key meets it first", async () => {
+    const runtime = createTestRuntime(createMemoryConsentStorage());
+
+    await Promise.all([resolveRegion(runtime), pageModule("privacy")]);
+    await act(async () => {
+      render(
+        <TestSite consent={runtime}>
+          <StandalonePage aside page={PAGE} />
+        </TestSite>,
+      );
+    });
+
+    const aside = screen.getByRole("complementary", { name: "Your choices" });
+
+    // The frame's rules place a child of this box, and only the box's own child.
+    expect(aside.parentElement?.className).toContain("docs-prose-aside");
+    expect(aside.previousElementSibling).toBeNull();
+    expect(aside.nextElementSibling).toBe(screen.getByRole("heading", { name: "What is measured" }));
+  });
+});

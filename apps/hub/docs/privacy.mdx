@@ -5,26 +5,50 @@ description:
   the default, which cookies they set, and how to change your choice."
 ---
 
-The sites count page views with Google Analytics 4 and Vercel Analytics, and only as your choice and your region allow.
-Where the law asks for consent first (the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam), nothing is measured
-until you allow it; elsewhere, page views are counted until you decline. A site that cannot tell where you are treats
-you as opt-in.
+<PrivacyChoices />
 
-Your choice is saved once for codefastlabs.com and every site under it. Change it from **Privacy choices** in the
-footer, or with the switch on this page.
+## What is measured
+
+<FeatureGrid variant="rows">
+  <Feature
+    title="Google Analytics 4"
+    description="The pages you view. While analytics is allowed it sets its own cookies, listed below. Its script loads only when analytics is allowed: after you accept where your region asks first, and from the first page elsewhere."
+  />
+  <Feature
+    title="Vercel Analytics"
+    description="The same page views, counted without cookies; these sites give it no identifier. Like Google Analytics, it waits for your choice wherever your region asks for one first, as below."
+  />
+</FeatureGrid>
+
+The sites ask only for analytics. Nothing here measures ads.
+
+## Your region sets the default
+
+<FeatureGrid variant="panels">
+  <Feature eyebrow="Opt-in" title="{{OptInRegions}}" description="Nothing is measured until you allow it." />
+  <Feature eyebrow="Opt-out" title="US and elsewhere" description="Measured until you decline." />
+</FeatureGrid>
+
+Your region comes from the country your request arrives from. When a site cannot tell where you are, it treats you as
+opt-in: nothing is measured until you allow it.
+
+A browser that sends [Global Privacy Control](https://globalprivacycontrol.org) turns off ad measurement, wherever you
+are. These sites do no ad measurement, so it changes nothing here; your analytics choice is still yours to make.
+
+## One choice for every site
+
+Your choice is saved once for codefastlabs.com and every site under it, so you answer once whether you are reading ui,
+di or any other package. After {{consentDays}} days you are asked again.
 
 ## What the sites store
 
-| Name                            | Where           | Lasts                           | Purpose                                             |
-| ------------------------------- | --------------- | ------------------------------- | --------------------------------------------------- |
-| `codefast-consent`              | Cookie          | 180 days from your choice       | Whether you allowed analytics, shared by every site |
-| `codefast-appearance`           | Cookie          | 400 days; removed for Automatic | Your light or dark choice, shared by every site     |
-| `codefast-initial-consent`      | Session storage | Until the tab closes            | Your region's default, looked up once a session     |
-| `codefast-preferences-reissued` | Session storage | Until the tab closes            | Marks that the cookies were refreshed this session  |
-| `codefast-package-manager`      | Local storage   | Until you clear it              | The package manager the install tabs show           |
-| `sidebar_state`                 | Cookie          | 7 days                          | Whether you left a ui example's sidebar open        |
-| `mail-panel-sizes`              | Local storage   | Until you clear it              | The panel sizes you set in a ui example             |
+{{Cookies}} cookies on `codefastlabs.com`, and {{storageKeys}} keys in your browser's storage. None needs your consent:
+each keeps a choice you made, or what the sites need to apply it, and none identifies you. The last {{exampleItems}}
+rows are set by examples on the ui site, and only when you use them.
 
-The last two rows are set by examples on the ui site, and only when you use them.
+<StoredItems>
 
-Google Analytics adds its own two cookies, `_ga` and `_ga_<id>`, only while analytics is allowed.
+Google Analytics adds its own two cookies, `_ga` and `_ga_<id>`, only while analytics is allowed; see
+[What is measured](#what-is-measured).
+
+</StoredItems>

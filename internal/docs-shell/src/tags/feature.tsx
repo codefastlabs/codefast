@@ -6,6 +6,7 @@ import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
 import { linkKind } from "#page-kind";
 import { FeatureGridVariantContext } from "#tags/feature-grid";
+import type { FeatureGridVariant } from "#tags/feature-grid";
 
 /**
  * Props for {@link Feature}.
@@ -18,6 +19,16 @@ export type FeatureProps = TagProps<"Feature">;
 const CODE_TITLE = /^`([^`]+)`$/;
 
 const CARD_CLASS = "flex w-full flex-col gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10";
+
+const BOX_CLASS: Readonly<Record<Exclude<FeatureGridVariant, "list">, string>> = {
+  cards: CARD_CLASS,
+  pairs: CARD_CLASS,
+  panels: "flex w-full flex-col gap-1 rounded-xl bg-muted p-4",
+  rows: "flex w-full flex-col gap-1 rounded-[inherit] p-4",
+};
+
+/** A row rounds the corners it shares with the card around it, so a linked one keeps its fill and focus ring inside. */
+const ROW_ITEM_CLASS = "flex not-first:border-t not-first:border-border first:rounded-t-xl last:rounded-b-xl";
 
 /**
  * A feature's description with each `backtick` span set as inline code.
@@ -75,12 +86,12 @@ export function Feature({ description, eyebrow, href, problem, title }: FeatureP
   );
 
   return (
-    <li className="flex">
+    <li className={variant === "rows" ? ROW_ITEM_CLASS : "flex"}>
       {href === undefined ? (
-        <div className={CARD_CLASS}>{body}</div>
+        <div className={BOX_CLASS[variant]}>{body}</div>
       ) : (
         <SiteLink
-          className={`${CARD_CLASS} transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring`}
+          className={`${BOX_CLASS[variant]} transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring`}
           to={href}
         >
           {body}

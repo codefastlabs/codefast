@@ -1,6 +1,5 @@
 import type { AppearanceStorage } from "@codefast/theme";
 import type { ConsentConfig } from "@codefast/tracking";
-import { defineConsentConfig } from "@codefast/tracking";
 import type { CookieConsentStorageOptions } from "@codefast/tracking/client/cookie-consent-storage";
 
 /**
@@ -54,16 +53,16 @@ export const CONSENT_STORAGE_OPTIONS: CookieConsentStorageOptions = {
  *
  * @remarks
  * Bump `policyVersion` for a new purpose, controller or analytics vendor (everyone is asked again); a wording change asks
- * no one.
+ * no one. Typed, not built with `defineConsentConfig`, so that Node can load this module from source.
  *
  * @since 0.0.1
  */
-export const CONSENT_CONFIG: ConsentConfig = defineConsentConfig({
+export const CONSENT_CONFIG: ConsentConfig = {
   maxDecisionAgeDays: CONSENT_MAX_AGE_DAYS,
   policyVersion: "1",
   requestedCategories: ["analytics"],
   storageKey: CONSENT_STORAGE_OPTIONS.cookieName,
-});
+};
 
 /**
  * The `sessionStorage` key caching the visitor's resolved region default for the session.

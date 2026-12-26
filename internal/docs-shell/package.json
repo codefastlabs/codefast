@@ -57,10 +57,20 @@
       "types": "./dist/package-ids.d.ts",
       "default": "./dist/package-ids.js"
     },
+    "#preferences": {
+      "source": "./src/preferences.ts",
+      "types": "./dist/preferences.d.ts",
+      "default": "./dist/preferences.js"
+    },
     "#preset-paths": {
       "source": "./src/preset-paths.ts",
       "types": "./dist/preset-paths.d.ts",
       "default": "./dist/preset-paths.js"
+    },
+    "#privacy-facts": {
+      "source": "./src/privacy-facts.ts",
+      "types": "./dist/privacy-facts.d.ts",
+      "default": "./dist/privacy-facts.js"
     },
     "#site-origin": {
       "source": "./src/site-origin.ts",
@@ -657,6 +667,11 @@
       "types": "./dist/tags/paths.d.ts",
       "import": "./dist/tags/paths.js"
     },
+    "./tags/privacy-choices": {
+      "source": "./src/tags/privacy-choices.tsx",
+      "types": "./dist/tags/privacy-choices.d.ts",
+      "import": "./dist/tags/privacy-choices.js"
+    },
     "./tags/promo": {
       "source": "./src/tags/promo.tsx",
       "types": "./dist/tags/promo.d.ts",
@@ -706,6 +721,11 @@
       "source": "./src/tags/steps.tsx",
       "types": "./dist/tags/steps.d.ts",
       "import": "./dist/tags/steps.js"
+    },
+    "./tags/stored-items": {
+      "source": "./src/tags/stored-items.tsx",
+      "types": "./dist/tags/stored-items.d.ts",
+      "import": "./dist/tags/stored-items.js"
     },
     "./use-current-in-view": {
       "source": "./src/use-current-in-view.ts",

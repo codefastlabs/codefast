@@ -52,6 +52,11 @@ const propsPick: z.ZodString = z
  * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
  * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
  *
+ * The privacy tags take no copy either: `PrivacyChoices` is the visitor's own switch over analytics on every site, and
+ * `StoredItems` lists what the sites keep in a browser, then the note it holds.
+ *
+ * A `FeatureGrid` of `rows` is one card with a row a feature, and one of `panels` sets each on a quiet fill.
+ *
  * A `ComponentPreview` with a `frame` runs its demo in a page of its own, of that height, so an overlay can be open from
  * the start without locking the page or taking its focus.
  *
@@ -97,7 +102,7 @@ export interface TagPropsMap {
     problem?: string | undefined;
     title: string;
   };
-  FeatureGrid: { variant?: "cards" | "list" | "pairs" | undefined };
+  FeatureGrid: { variant?: "cards" | "list" | "pairs" | "panels" | "rows" | undefined };
   Fit: Record<string, never>;
   Hero: Record<string, never>;
   InstallCommand: { dev?: boolean | undefined; package: string };
@@ -110,6 +115,7 @@ export interface TagPropsMap {
   Path: { description: string; title: string };
   PathPage: { href: string; label?: string | undefined };
   Paths: { intro?: string | undefined };
+  PrivacyChoices: Record<string, never>;
   Promo: {
     eyebrow: string;
     href: string;
@@ -129,6 +135,7 @@ export interface TagPropsMap {
   Setup: Record<string, never>;
   Specimen: { name: string };
   Steps: Record<string, never>;
+  StoredItems: Record<string, never>;
   ThemeToken: { name: string; role: string };
   ThemeTokens: Record<string, never>;
   TypeSpecimen: { family: string };
@@ -265,7 +272,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   },
   FeatureGrid: {
     children: ["Feature"],
-    props: z.strictObject({ variant: z.enum(["cards", "list", "pairs"]).default("cards") }),
+    props: z.strictObject({ variant: z.enum(["cards", "list", "pairs", "panels", "rows"]).default("cards") }),
   },
   Fit: { children: "markdown", props: z.strictObject({}) },
   Hero: { children: "markdown", props: z.strictObject({}) },
@@ -298,6 +305,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
   },
   Paths: { children: ["Path"], props: z.strictObject({ intro: z.string().min(1).optional() }) },
+  PrivacyChoices: { children: "none", props: z.strictObject({}) },
   Promo: {
     children: "markdown",
     props: z.strictObject({
@@ -336,6 +344,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "markdown",
     props: z.strictObject({}),
   },
+  StoredItems: { children: "markdown", props: z.strictObject({}) },
   ThemeToken: {
     children: "none",
     parent: "ThemeTokens",
@@ -380,6 +389,17 @@ export interface RelatedPage {
   readonly href: string;
   readonly reason: string;
   readonly title: string;
+}
+
+/**
+ * One thing the sites keep in a visitor's browser, as `StoredItems` lists it: its name, where it is kept, how long it
+ * lasts and what it is for.
+ */
+export interface StoredItem {
+  readonly lasts: string;
+  readonly name: string;
+  readonly purpose: string;
+  readonly where: "Cookie" | "Local storage" | "Session storage";
 }
 
 /**

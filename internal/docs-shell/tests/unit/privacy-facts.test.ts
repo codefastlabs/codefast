@@ -5,11 +5,10 @@ import { resolveConsentMode } from "@codefast/tracking";
 import { EU_COUNTRY_CODES, resolveRegionFromCountryCode } from "@codefast/tracking/server/region";
 
 import { listOf } from "#package-facts";
-import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
+import { EXAMPLE_ITEMS, OPT_IN_REGIONS } from "#privacy-facts";
 
 const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 const REPOSITORY = path.resolve(import.meta.dirname, "../../../..");
-const PRIVACY_PAGE = path.join(REPOSITORY, "apps/hub/docs/privacy.mdx");
 
 /** Every opt-in country outside the EU that `@codefast/tracking` knows, by its short English name. */
 function optInCountries(): Array<string> {
@@ -28,18 +27,6 @@ describe("the privacy page's facts", () => {
     expect(OPT_IN_REGIONS).toBe(
       listOf(["the EU", ...optInCountries().map((name) => (name === "UK" ? "the UK" : name))]),
     );
-  });
-
-  it("reads the same in the page's Markdown", () => {
-    const markdown = readFileSync(PRIVACY_PAGE, "utf8").replaceAll(/\s+/g, " ");
-
-    expect(markdown).toContain(`(${OPT_IN_REGIONS})`);
-
-    for (const { lasts, name, purpose, where } of [...STORED_ITEMS, ...EXAMPLE_ITEMS]) {
-      expect(markdown).toContain(`| \`${name}\` | ${where} | ${lasts} | ${purpose} |`);
-    }
-
-    expect(markdown.match(/\| `[\w-]+` \|/g)).toHaveLength(STORED_ITEMS.length + EXAMPLE_ITEMS.length);
   });
 
   it("lists what the examples store, and nothing else", () => {
