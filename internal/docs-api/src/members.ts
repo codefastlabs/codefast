@@ -163,8 +163,9 @@ export class MemberReader {
    *
    * @remarks
    * The checker gives a union those all its sides share, so the ones only some take are read from the sides. A type a
-   * table would mislead about has none: a union whose sides no property tells apart, a type with a part that waits
-   * for a type parameter, or a branded primitive, whose brand is not there at run time.
+   * table would mislead about has none: a union whose sides no property tells apart, or with a property nothing says
+   * when to give, a type with a part that waits for a type parameter, or a branded primitive, whose brand is not there
+   * at run time.
    */
   #propertiesOf(type: Type): ReadonlyArray<Property> {
     if ((type.isIntersectionType() ? type.getTypes() : [type]).some(isOpaque)) {
@@ -179,25 +180,35 @@ export class MemberReader {
 
     const sides = type.getTypes().map((side) => this.#sideOf(side));
     const discriminants = [...shared.keys()].filter((name) => isDiscriminant(name, sides));
+    // A literal such as `type` says more about a side than what the side refuses, so it is the first to select one.
+    const selectors = [...discriminants, ...[...shared.keys()].filter((name) => isRefusedBySome(name, sides))];
 
-    if (!areToldApart(sides, discriminants)) {
+    if (!areToldApart(sides, selectors)) {
       return [];
     }
 
-    return [...new Set([...shared.keys(), ...sides.flatMap((side) => [...side.keys()])])].flatMap((name) => {
+    const properties: Array<Property> = [];
+
+    for (const name of new Set([...shared.keys(), ...sides.flatMap((side) => [...side.keys()])])) {
       const symbol = shared.get(name);
       const taking = sides.filter((side) => side.get(name)?.isTaken === true);
 
       if (symbol !== undefined && (taking.length === sides.length || discriminants.includes(name))) {
-        return [toProperty(symbol)];
+        properties.push(toProperty(symbol));
+      } else if (taking.length > 0) {
+        const condition = conditionOf(taking, sides, selectors);
+
+        if (condition === undefined) {
+          return [];
+        }
+
+        const symbols = taking.flatMap((side) => side.get(name)?.symbol ?? []);
+
+        properties.push({ condition, name, optional: symbols.some(isOptional), symbols });
       }
+    }
 
-      const symbols = taking.flatMap((side) => side.get(name)?.symbol ?? []);
-
-      return symbols.length === 0
-        ? []
-        : [{ condition: conditionOf(taking, sides, discriminants), name, optional: symbols.some(isOptional), symbols }];
-    });
+    return properties;
   }
 
   #sideOf(type: Type): UnionSide {
@@ -509,26 +520,32 @@ function isDiscriminant(name: string, sides: ReadonlyArray<UnionSide>): boolean 
   return literals.every((literal) => literal !== undefined) && new Set(literals).size > 1;
 }
 
-/** Whether no two sides of a union have the same values for all its discriminants. */
-function areToldApart(sides: ReadonlyArray<UnionSide>, discriminants: ReadonlyArray<string>): boolean {
-  return (
-    new Set(sides.map((side) => discriminants.map((name) => side.get(name)?.literal).join())).size === sides.length
-  );
+/** Whether some sides of a union refuse a property that others take, as `render?: never` does. */
+function isRefusedBySome(name: string, sides: ReadonlyArray<UnionSide>): boolean {
+  const answers = new Set(sides.map((side) => side.get(name)?.isTaken));
+
+  return answers.has(false) && answers.has(true);
 }
 
-/** What the sides that take a property have in common: the discriminant whose values no other side has. */
+/** Whether no two sides of a union have the same literals for all the properties that select a side. */
+function areToldApart(sides: ReadonlyArray<UnionSide>, selectors: ReadonlyArray<string>): boolean {
+  return new Set(sides.map((side) => selectors.map((name) => side.get(name)?.literal).join())).size === sides.length;
+}
+
+/** What the sides that take a property have in common: the selecting property whose literals no other side has. */
 function conditionOf(
   taking: ReadonlyArray<UnionSide>,
   sides: ReadonlyArray<UnionSide>,
-  discriminants: ReadonlyArray<string>,
+  selectors: ReadonlyArray<string>,
 ): ApiCondition | undefined {
   const others = sides.filter((side) => !taking.includes(side));
 
-  for (const member of discriminants) {
-    const values = new Set(taking.map((side) => side.get(member)?.literal ?? ""));
+  for (const member of selectors) {
+    const values = new Set(taking.map((side) => side.get(member)?.literal));
 
-    if (!others.some((side) => values.has(side.get(member)?.literal ?? ""))) {
-      return { member, values: [...values] };
+    // A side that takes any string or function there has no value to name.
+    if (!values.has(undefined) && !others.some((side) => values.has(side.get(member)?.literal))) {
+      return { member, values: [...values].filter((value) => value !== undefined) };
     }
   }
 

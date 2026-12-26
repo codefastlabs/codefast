@@ -206,6 +206,17 @@ describe("extractPackage on types that wrap a library or an element", () => {
     ]);
   });
 
+  it("tells the sides of a union apart by a property that one takes and another refuses", () => {
+    const members = (name: string) =>
+      typeNamed(name)?.members.map((member) => [member.name, member.optional, member.type, member.condition]);
+
+    expect(members("SlotsProps")).toEqual([
+      ["length", false, "number", undefined],
+      ["onComplete", true, "(value: string) => void", undefined],
+      ["render", false, "(length: number) => ReactNode", { member: "children", values: ["undefined"] }],
+    ]);
+  });
+
   it("names a library with too many members to list, and lists the package's own", () => {
     expect(typeNamed("GridProps")).toMatchObject({
       libraries: [{ homepage: "https://library.example.com", memberCount: 31, name: "@fixture/library" }],
@@ -216,7 +227,7 @@ describe("extractPackage on types that wrap a library or an element", () => {
   });
 
   it("lists nothing for a type a table would mislead about", () => {
-    for (const name of ["Brand", "Compound", "Dependency"]) {
+    for (const name of ["Brand", "Compound", "Dependency", "Source"]) {
       expect(typeNamed(name)?.members).toEqual([]);
     }
   });

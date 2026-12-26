@@ -123,7 +123,8 @@ open page keeps the reference it loaded until the next load.
 
 ## The member table lists a wrapped library's props, never an element's
 
-**Status:** Accepted
+**Status:** Accepted; which unions have a table is superseded by
+[A union has a table when it can say which side takes a property](#a-union-has-a-table-when-it-can-say-which-side-takes-a-property)
 
 **Context.** Most `@codefast/ui` parts wrap a library, and their props are `ComponentProps<typeof X>`. Listing only what
 the package declares left such a page without the props a reader came for, such as the accordion's `type`. Listing every
@@ -163,3 +164,19 @@ subpath that passes it on. Without the option an export names its entry.
 
 **Consequences.** The path follows `package.json#exports`, so a component that gains or loses one changes its page with
 no edit. A page whose exports come from many paths, such as the hooks', leaves each path to its export.
+
+## A union has a table when it can say which side takes a property
+
+**Status:** Accepted
+
+**Context.** The props of `InputOTP` are a union: one side takes `render`, the other `children`, and each refuses the
+other's with `?: never`. No literal tells the sides apart, so the page had no table and none of `maxLength`, `value` or
+`onComplete` was listed.
+
+**Decision.** A property that some sides take and others refuse tells them apart, as a literal such as `type` does. A
+property only some sides take is listed with what selects those sides, a literal first and then a property they refuse:
+`render`, when `children` is `undefined`. A union has no table when nothing can be named for one of its properties.
+
+**Consequences.** `InputOTPProps` has a table. `BindingDefinition` in `@codefast/di` and `DrawerProps` have none: a
+binding refuses `to` for several reasons, and a drawer takes `fadeFromIndex` only with a `snapPoints` that both of its
+sides accept.
