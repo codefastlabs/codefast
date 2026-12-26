@@ -37,6 +37,9 @@ type JsxElement = Extract<RootContent, { type: "mdxJsxFlowElement" | "mdxJsxText
  */
 export function remarkDocsGuard(options: DocsGuardOptions) {
   return (tree: Root, file: VFile): void => {
+    // The page's title is its level 1 heading.
+    let level = 1;
+
     readFrontmatter(tree, file);
 
     visitParents(tree, (node, ancestors) => {
@@ -66,6 +69,8 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
             return file.fail("A page has no `#` heading; its title comes from frontmatter", content, "docs-guard:h1");
           }
 
+          level = nextLevel(level, content.depth, content, file);
+
           return;
         }
         case "code": {
@@ -91,7 +96,7 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
           );
         }
         case "mdxJsxFlowElement": {
-          checkElement(content, ancestors, file, options);
+          level = nextLevel(level, checkElement(content, ancestors, file, options), content, file);
 
           return;
         }
@@ -103,7 +108,29 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
   };
 }
 
-function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file: VFile, options: DocsGuardOptions) {
+/**
+ * The level the page is at after a heading of `depth`, or the same without one. A reader who goes from heading to
+ * heading misses a part whose heading skips a level, so a page that does fails.
+ */
+function nextLevel(level: number, depth: number | undefined, node: RootContent, file: VFile): number {
+  if (depth !== undefined && depth > level + 1) {
+    return file.fail(
+      `A level ${String(depth)} heading comes right under a level ${String(level)} one; put a level ${String(level + 1)} heading above it`,
+      node,
+      "docs-guard:heading-order",
+    );
+  }
+
+  return depth ?? level;
+}
+
+/** Checks a tag where it stands, and returns the level of the heading it draws. */
+function checkElement(
+  element: JsxElement,
+  ancestors: ReadonlyArray<Node>,
+  file: VFile,
+  options: DocsGuardOptions,
+): number | undefined {
   const name = element.name;
 
   if (!isTagName(name)) {
@@ -153,6 +180,8 @@ function checkElement(element: JsxElement, ancestors: ReadonlyArray<Node>, file:
   }
 
   checkChildren(element, name, file);
+
+  return definition.heading;
 }
 
 function checkChildren(element: JsxElement, name: TagName, file: VFile) {

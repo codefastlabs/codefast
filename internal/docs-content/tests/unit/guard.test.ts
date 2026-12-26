@@ -22,6 +22,9 @@ describe("remarkDocsGuard", () => {
       guard(
         [
           "## A heading",
+          "### A part of it",
+          "## The next one",
+          '<Section title="A section">\n\n### A part of the section\n\n</Section>',
           "Prose with `code`, a [link](/guides/first#intro), [the home page](/), a [fragment](#intro) and [a site](https://x.example).",
           "{/* a comment */}",
           '<ComponentPreview name="button-demo" />',
@@ -36,6 +39,14 @@ describe("remarkDocsGuard", () => {
   });
 
   it.each([
+    ["a heading that skips a level under the title", "### A step", "docs-guard:heading-order"],
+    ["a heading that skips a level later on", "## A part\n\n#### A detail", "docs-guard:heading-order"],
+    ["a step with no section above it", "<Steps>\n\n### Install it\n\n</Steps>", "docs-guard:heading-order"],
+    [
+      "a tag whose own heading skips a level",
+      '<Paths>\n<Path title="A" description="B">\n<PathPage href="/guides/first" />\n</Path>\n</Paths>',
+      "docs-guard:heading-order",
+    ],
     ["an import", 'import x from "y";', "docs-guard:esm"],
     ["an export", "export const a = 1;", "docs-guard:esm"],
     ["an expression", "{1 + 1}", "docs-guard:expression"],

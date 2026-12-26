@@ -70,3 +70,17 @@ compiles it in its own tests, which is the check `tsc` gives a `.ts` demo.
 
 **Consequences.** A stylesheet is shown, never loaded by the site, so it cannot change the page around it. A component,
 a module, a config and a stylesheet cannot share a name.
+
+## A page's headings skip no level
+
+**Status:** Accepted
+
+**Context.** A step of `Steps` is a level 3 heading. A guide that put its steps right after the opening paragraph went
+from the title to level 3, and a screen reader user who moves by level 2 found nothing on it. Nothing failed.
+
+**Decision.** The guard fails a page at the first heading that skips a level, with the title as level 1. A tag that
+draws a heading of its own names the level in the vocabulary, as `heading`, and the guard counts it like one the page
+wrote.
+
+**Consequences.** Steps, and anything else at level 3, come under a section heading. A new tag that draws a heading
+names its level; nothing compares that with its component.
