@@ -33,7 +33,7 @@
     "onEscapeKeyDown": "Called when Escape is pressed while it is open; `event.preventDefault()` keeps it open.",
     "onFocusOutside": "Called when the focus lands outside it; `event.preventDefault()` keeps it open.",
     "onInteractOutside": "Called when a press or the focus lands outside it; `event.preventDefault()` keeps it open.",
-    "onOpenChange": "Called with the new state when it opens or closes.",
+    "onOpenChange": "Called with the new state when a person opens or closes it, not when your app does.",
     "onPointerDownOutside": "Called when the mouse or a finger is pressed outside it; `event.preventDefault()` keeps it open.",
     "onSelect": "Called when the item is picked, by a press, Enter or Space; `event.preventDefault()` keeps the menu open.",
     "open": "Whether it is open, for an app that keeps the state itself.",

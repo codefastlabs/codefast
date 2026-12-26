@@ -83,7 +83,7 @@ interface DrawerProps extends Omit<ComponentProps<typeof DrawerPrimitive.Root>, 
    */
   onDrag?: (event: PointerEvent<HTMLDivElement>, percentageDragged: number) => void;
   /**
-   * Called with the new state when the drawer opens or closes, by a drag too.
+   * Called with the new state when a person opens or closes the drawer, by a drag too, not when your app does.
    */
   onOpenChange?: (open: boolean) => void;
   /**
