@@ -1,3 +1,4 @@
+import { Badge } from "@codefast/ui/badge";
 import { cn } from "@codefast/ui/lib/utils";
 import type { TocEntry } from "@internal/docs-content/manifest";
 import type { JSX, ReactNode } from "react";
@@ -6,43 +7,82 @@ import type { DocsBreadcrumbProps } from "#components/docs-breadcrumb";
 import { DocsBreadcrumb } from "#components/docs-breadcrumb";
 import { TableOfContentsPopover, TableOfContentsRail } from "#components/table-of-contents";
 import { useSite } from "#site-context";
+import { withInlineCode } from "#tags/feature";
+
+interface TitleBlockProps {
+  /** The exports the page covers, as badges under the lead. */
+  readonly concepts?: ReadonlyArray<string> | undefined;
+  /** The line above the title, such as the kind of a guide. */
+  readonly eyebrow?: string | undefined;
+  /** What the page is about, with `backtick` spans set as code. */
+  readonly lead: string;
+  readonly title: string;
+  /** Widens the article to 780px and tightens the title block, for a page of component previews. */
+  readonly wide?: boolean | undefined;
+}
+
+function TitleBlock({ concepts, eyebrow, lead, title, wide }: TitleBlockProps): JSX.Element {
+  return (
+    <header className={cn("flex flex-col", wide ? "gap-2.5" : "gap-3")}>
+      {eyebrow === undefined ? null : (
+        <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
+          {eyebrow}
+        </p>
+      )}
+      <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
+      <p className="text-lg text-pretty text-muted-foreground">{withInlineCode(lead)}</p>
+      {concepts === undefined ? null : (
+        <ul aria-label="Concepts" className="flex flex-wrap gap-1.5">
+          {concepts.map((concept) => (
+            <li key={concept}>
+              <Badge className="font-mono" variant="outline">
+                {concept}
+              </Badge>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+  );
+}
 
 /**
  * Props for {@link DocsFrame}.
  *
  * @since 0.0.1
  */
-export interface DocsFrameProps {
-  /** The article's body, under the breadcrumb. */
+export interface DocsFrameProps extends TitleBlockProps {
+  /** The page's body, under its title and lead. */
   readonly children: ReactNode;
-  readonly crumbs: DocsBreadcrumbProps["page"];
-  /** Where the breadcrumb's folders lead, in the order of `crumbs.section`. */
-  readonly crumbUrls?: DocsBreadcrumbProps["folderUrls"];
   /** Where "Edit on GitHub" goes: the file the page is made from. */
   readonly editUrl: string;
-  /** The search section the page is indexed under, when it has one. */
-  readonly section?: string | undefined;
+  /** Where the folders of `section` lead, in the same order. */
+  readonly folderUrls?: DocsBreadcrumbProps["folderUrls"];
+  /** The titles of the folders above the page, for its breadcrumb; the search lists the page under the first. */
+  readonly section: ReadonlyArray<string>;
   readonly toc: ReadonlyArray<TocEntry>;
-  /** Widens the article to 780px, for a page of component previews. */
-  readonly wide?: boolean | undefined;
 }
 
 /**
- * The frame of every docs page: the phone bar, the article under its breadcrumb, 720px wide or 780px when `wide`, and the
- * TOC rail.
+ * The frame of every docs page: the phone bar, the article under its breadcrumb and its title, 720px wide or 780px when
+ * `wide`, and the TOC rail. A page brings its texts and its body.
  *
  * @since 0.0.1
  */
 export function DocsFrame({
   children,
-  crumbs,
-  crumbUrls,
+  concepts,
   editUrl,
+  eyebrow,
+  folderUrls,
+  lead,
   section,
+  title,
   toc,
-  wide = false,
+  wide,
 }: DocsFrameProps): JSX.Element {
   const { config } = useSite();
+  const crumbs = { section, title };
 
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -51,7 +91,7 @@ export function DocsFrame({
         className="flex min-h-11 items-center justify-between gap-2 border-b border-border ps-4 pe-2 md:justify-end xl:hidden"
         data-pagefind-ignore=""
       >
-        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={crumbUrls} page={crumbs} withoutRoot />
+        <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={folderUrls} page={crumbs} withoutRoot />
         <TableOfContentsPopover editUrl={editUrl} toc={toc} />
       </div>
       <div className="flex min-w-0 flex-1">
@@ -61,11 +101,12 @@ export function DocsFrame({
           data-pagefind-meta={`site:${config.id}`}
         >
           {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
-          {section === undefined ? null : <span data-pagefind-meta={`section:${section}`} hidden />}
+          {section[0] === undefined ? null : <span data-pagefind-meta={`section:${section[0]}`} hidden />}
           <div className={cn("flex w-full min-w-0 flex-col gap-5", wide ? "max-w-[780px]" : "max-w-[720px]")}>
             <div className="max-md:hidden" data-pagefind-ignore="">
-              <DocsBreadcrumb folderUrls={crumbUrls} page={crumbs} />
+              <DocsBreadcrumb folderUrls={folderUrls} page={crumbs} />
             </div>
+            <TitleBlock concepts={concepts} eyebrow={eyebrow} lead={lead} title={title} wide={wide} />
             {children}
           </div>
         </article>

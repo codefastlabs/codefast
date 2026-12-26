@@ -40,18 +40,12 @@ export function PresetsIndexPage(): JSX.Element | null {
 
   return (
     <DocsFrame
-      crumbs={{ section: [], title: "Presets" }}
       editUrl={githubEditUrl(presetReference.source)}
-      section="Presets"
+      lead="Every preset the package exports. Each page shows how to use it, the options it sets, and every option a project gets from it."
+      section={[]}
+      title="Presets"
       toc={overlays.length === 0 ? [] : [{ depth: 2 as const, ...OVERLAYS }]}
     >
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">Presets</h1>
-        <p className="text-lg text-pretty text-muted-foreground">
-          Every preset the package exports. Each page shows how to use it, the options it sets, and every option a
-          project gets from it.
-        </p>
-      </header>
       <FilteredIndex
         caption="Captured from the preset JSON by docs-capture"
         emptyNoun="preset"

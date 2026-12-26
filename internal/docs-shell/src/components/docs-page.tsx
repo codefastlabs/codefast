@@ -1,22 +1,21 @@
-import { Badge } from "@codefast/ui/badge";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
 import { use } from "react";
+import { manifest } from "virtual:docs-content/pages";
 
 import { DocsFrame } from "#components/docs-frame";
-import { DocsPager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
-import { SourceLink } from "#components/reference-parts";
+import { Pager } from "#components/pager";
+import { SourceFileRow } from "#components/reference-parts";
 import { githubEditUrl } from "#github";
-import { pageEyebrow } from "#page-kind";
+import { pageEyebrow, pageLabel } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
-import { withInlineCode } from "#tags/feature";
 
 /**
- * A docs page in its {@link DocsFrame}: the header, the actions and the compiled MDX, then the pager; a section's index
- * has neither actions nor pager.
+ * A docs page in its {@link DocsFrame}: the actions and the compiled MDX, then the pager; a section's index has neither
+ * actions nor pager.
  *
  * @remarks
  * The route loader has already awaited the page chunk (see `loadDocsPage`), so `use()` reads it without suspending and
@@ -32,47 +31,28 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
   // A section's index lists its pages in `meta.json` order, so its edit opens that list, as the API overview's opens
   // `api.json`.
   const editUrl = githubEditUrl(isSectionIndex ? sourceFile.replace(/index\.mdx$/, "meta.json") : sourceFile);
-  const eyebrow = pageEyebrow(page.url, page.section);
 
   return (
-    <DocsFrame crumbs={page} editUrl={editUrl} section={page.section[0]} toc={module.toc}>
-      <header className="flex flex-col gap-3">
-        {eyebrow === undefined ? null : (
-          <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
-        <p className="text-lg text-pretty text-muted-foreground">{withInlineCode(page.lead ?? page.description)}</p>
-        {page.apis === undefined ? null : (
-          <ul aria-label="Concepts" className="flex flex-wrap gap-1.5">
-            {page.apis.map((api) => (
-              <li key={api}>
-                <Badge className="font-mono" variant="outline">
-                  {api}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        )}
-      </header>
+    <DocsFrame
+      concepts={page.apis}
+      editUrl={editUrl}
+      eyebrow={pageEyebrow(page.url, page.section)}
+      lead={page.lead ?? page.description}
+      section={page.section}
+      title={page.title}
+      toc={module.toc}
+    >
       {isSectionIndex ? null : (
-        <div
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5"
-          data-pagefind-ignore=""
-        >
+        <SourceFileRow source={sourceFile}>
           <PageActions slug={page.slug} />
-          <SourceLink source={sourceFile} />
-        </div>
+        </SourceFileRow>
       )}
       <div className="docs-prose">
         <PageContent page={page} />
       </div>
       {/* A section's index is where its pages start, not one of them, so it has no pager. */}
       {isSectionIndex ? null : (
-        <div data-pagefind-ignore="">
-          <DocsPager page={page} />
-        </div>
+        <Pager pages={manifest.pages.map((entry) => ({ label: pageLabel(entry), url: entry.url }))} url={page.url} />
       )}
     </DocsFrame>
   );

@@ -9,7 +9,7 @@ import { CodePre } from "#components/code/code-pre";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { CodeTabs } from "#components/code/code-tabs";
 import { DocsFrame } from "#components/docs-frame";
-import { Pager } from "#components/docs-pager";
+import { Pager } from "#components/pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
@@ -162,35 +162,24 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
  */
 export function CommandPage({ name }: { readonly name: string }): JSX.Element | null {
   const list = commandList();
-  const index = list.findIndex((candidate) => candidate.name === name);
-  const command = list[index];
+  const command = list.find((candidate) => candidate.name === name);
 
   if (command === undefined) {
     return null;
   }
 
   const group = commandGroupTitle(command.group);
-  const neighbour = (offset: number) => {
-    const entry = list[index + offset];
-
-    return entry === undefined ? undefined : { label: entry.name, url: entry.url };
-  };
   const usage = `codefast ${command.name} [options] [target]`;
 
   return (
     <DocsFrame
-      crumbs={{ section: ["Commands", group], title: command.name }}
       editUrl={githubEditUrl(command.source)}
-      section="Commands"
+      eyebrow={`${group} command`}
+      lead={command.description}
+      section={["Commands", group]}
+      title={command.name}
       toc={TOC}
     >
-      <header className="flex flex-col gap-3">
-        <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
-          {group} command
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{command.name}</h1>
-        <p className="text-lg text-pretty text-muted-foreground">{command.description}</p>
-      </header>
       <SourceFileRow source={command.source} />
       <SourceCaption>
         Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>: the description, usage, target
@@ -277,9 +266,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         )}
       </p>
 
-      <div data-pagefind-ignore="">
-        <Pager next={neighbour(1)} previous={neighbour(-1)} />
-      </div>
+      <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={command.url} />
     </DocsFrame>
   );
 }

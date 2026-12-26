@@ -35,17 +35,12 @@ export function CommandsIndexPage(): JSX.Element | null {
 
   return (
     <DocsFrame
-      crumbs={{ section: [], title: "Commands" }}
       editUrl={githubEditUrl(commandReference.source)}
-      section="Commands"
+      lead="Every command the CLI runs. Each page shows its usage, arguments, options and exit codes, and a captured run."
+      section={[]}
+      title="Commands"
       toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
     >
-      <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance">Commands</h1>
-        <p className="text-lg text-pretty text-muted-foreground">
-          Every command the CLI runs. Each page shows its usage, arguments, options and exit codes, and a captured run.
-        </p>
-      </header>
       <FilteredIndex
         caption={
           <>

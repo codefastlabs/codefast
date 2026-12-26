@@ -1,3 +1,4 @@
+import { cn } from "@codefast/ui/lib/utils";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
@@ -13,13 +14,27 @@ import { useSite } from "#site-context";
 export const REFERENCE_H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5rem)] text-xl font-semibold";
 
 /**
- * The line under a generated block, or under a generated page's header, that says what it comes from.
+ * Props for {@link SourceCaption}.
  *
  * @since 0.0.1
  */
-export function SourceCaption({ children }: { readonly children: ReactNode }): JSX.Element {
+export interface SourceCaptionProps {
+  readonly children: ReactNode;
+  readonly className?: string | undefined;
+}
+
+/**
+ * The line that says what a block or a page is generated from, kept out of the search. It sits 8px under what it names
+ * in a page's column, whose gap is 20px; `mt-0` takes that pull away where the gap is 8px already.
+ *
+ * @since 0.0.1
+ */
+export function SourceCaption({ children, className }: SourceCaptionProps): JSX.Element {
   return (
-    <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
+    <p
+      className={cn("-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground", className)}
+      data-pagefind-ignore=""
+    >
       <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
       <span>{children}</span>
     </p>
@@ -29,10 +44,8 @@ export function SourceCaption({ children }: { readonly children: ReactNode }): J
 /**
  * A file on GitHub by its path. The file's name stays on one line with its arrow, and breaks only when it is longer than
  * the row.
- *
- * @since 0.0.1
  */
-export function SourceLink({ source }: { readonly source: string }): JSX.Element {
+function SourceLink({ source }: { readonly source: string }): JSX.Element {
   const { config } = useSite();
   const slash = source.lastIndexOf("/") + 1;
 
@@ -51,14 +64,28 @@ export function SourceLink({ source }: { readonly source: string }): JSX.Element
 }
 
 /**
- * The row under a generated page's header: the file the page is generated from, linked on GitHub.
+ * Props for {@link SourceFileRow}.
  *
  * @since 0.0.1
  */
-export function SourceFileRow({ source }: { readonly source: string }): JSX.Element {
+export interface SourceFileRowProps {
+  /** What stands before the file, such as the page's actions. */
+  readonly children?: ReactNode;
+  /** The file's path in the repository; a page made from no single file has none. */
+  readonly source: string | undefined;
+}
+
+/**
+ * The row under a page's title: what the page offers, then the file it is written in or generated from, linked on
+ * GitHub.
+ *
+ * @since 0.0.1
+ */
+export function SourceFileRow({ children, source }: SourceFileRowProps): JSX.Element {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border pb-5" data-pagefind-ignore="">
-      <SourceLink source={source} />
+      {children}
+      {source === undefined ? null : <SourceLink source={source} />}
     </div>
   );
 }

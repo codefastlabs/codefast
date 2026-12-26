@@ -5,7 +5,7 @@ import { CodeBlock } from "#components/code/code-block";
 import { CodePre } from "#components/code/code-pre";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
-import { Pager } from "#components/docs-pager";
+import { Pager } from "#components/pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { githubEditUrl } from "#github";
@@ -249,19 +249,13 @@ function PresetBody({
 export function PresetPage({ name }: { readonly name: string }): JSX.Element | null {
   const { config } = useSite();
   const list = presetList();
-  const index = list.findIndex((candidate) => candidate.name === name);
-  const preset = list[index];
+  const preset = list.find((candidate) => candidate.name === name);
 
   if (preset === undefined) {
     return null;
   }
 
   const overlay = list.find((candidate) => candidate.overlays !== undefined);
-  const neighbour = (offset: number) => {
-    const entry = list[index + offset];
-
-    return entry === undefined ? undefined : { label: entry.name, url: entry.url };
-  };
   const isOverlay = preset.overlays !== undefined;
   const toc = isOverlay
     ? [LAYER_IT, OWN_OPTIONS]
@@ -274,23 +268,16 @@ export function PresetPage({ name }: { readonly name: string }): JSX.Element | n
 
   return (
     <DocsFrame
-      crumbs={{ section: isOverlay ? ["Presets", "Overlays"] : ["Presets"], title: preset.name }}
       editUrl={githubEditUrl(preset.source)}
-      section="Presets"
+      eyebrow={isOverlay ? "Overlay" : "Preset"}
+      lead={preset.description}
+      section={isOverlay ? ["Presets", "Overlays"] : ["Presets"]}
+      title={preset.name}
       toc={toc}
     >
-      <header className="flex flex-col gap-3">
-        <p className="text-xs font-medium text-muted-foreground" data-pagefind-ignore="">
-          {isOverlay ? "Overlay" : "Preset"}
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">{preset.name}</h1>
-        <p className="text-lg text-pretty text-muted-foreground">{preset.description}</p>
-      </header>
       <SourceFileRow source={preset.source} />
       <PresetBody overlay={overlay} packageName={`@codefast/${config.id}`} preset={preset} />
-      <div data-pagefind-ignore="">
-        <Pager next={neighbour(1)} previous={neighbour(-1)} />
-      </div>
+      <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={preset.url} />
     </DocsFrame>
   );
 }

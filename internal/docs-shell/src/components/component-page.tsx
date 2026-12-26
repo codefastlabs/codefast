@@ -11,9 +11,9 @@ import { galleryModel } from "#components/component-gallery";
 import { ComponentNav } from "#components/component-nav";
 import { DocsFrame } from "#components/docs-frame";
 import { DocsLayout } from "#components/docs-layout";
-import { Pager } from "#components/docs-pager";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
+import { Pager } from "#components/pager";
 import { SiteLink } from "#components/site-link";
 import { githubEditUrl } from "#github";
 import { INSTALL_ID } from "#home-context";
@@ -28,27 +28,14 @@ import { ApiPageContext } from "#tags/props";
 const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview" };
 
 /**
- * The component pages around `page`, in nav order: `meta.json` lists them as the API outline does.
- */
-function neighbours(page: ManifestPage): {
-  readonly next?: ManifestPage | undefined;
-  readonly previous?: ManifestPage | undefined;
-} {
-  const pages = manifest.pages.filter((candidate) => candidate.url.startsWith(`${COMPONENTS_PATH}/`));
-  const index = pages.findIndex((candidate) => candidate.url === page.url);
-
-  return index < 0 ? {} : { next: pages[index + 1], previous: pages[index - 1] };
-}
-
-/**
- * A component's page beside the components of its category: its header with the page actions, how many parts the module
- * exports, its import path and the way to the install command on the home page, then the compiled MDX, which opens with
- * the component's first demo, and the previous and next components.
+ * A component's page beside the components of its category: the page's actions, how many parts the module exports, its
+ * import path and the way to the install command on the home page, then the compiled MDX, which opens with the
+ * component's first demo, and the previous and next components.
  *
  * @remarks
  * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no
  * edit to the page. The route loader has already awaited the page, its demos and its API page (see
- * `loadComponentPage`).
+ * `loadComponentPageAt`).
  *
  * @since 0.0.1
  */
@@ -61,23 +48,19 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const importPath = `${apiIndex?.packageName ?? ""}/${slug}`;
   const { categories } = galleryModel(apiIndex?.categories ?? []);
   const current = categories.find((category) => category.name === reference.category);
-  const { next, previous } = neighbours(page);
   const toc = useMemo(() => [PREVIEW_ENTRY, ...module.toc], [module.toc]);
 
   return (
     <DocsLayout nav={<ComponentNav categories={categories} current={current} />}>
       <DocsFrame
-        crumbs={page}
-        crumbUrls={[COMPONENTS_PATH, current?.url]}
         editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
-        section={page.section[0]}
+        folderUrls={[COMPONENTS_PATH, current?.url]}
+        lead={page.lead ?? page.description}
+        section={page.section}
+        title={page.title}
         toc={toc}
         wide
       >
-        <header className="flex flex-col gap-2.5">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance">{page.title}</h1>
-          <p className="text-lg text-pretty text-muted-foreground">{page.description}</p>
-        </header>
         <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
           <PageActions slug={page.slug} />
           <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
@@ -97,12 +80,13 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
             </LeadDemoContext>
           </ApiPageContext>
         </div>
-        <div data-pagefind-ignore="">
-          <Pager
-            next={next === undefined ? undefined : { label: next.title, url: next.url }}
-            previous={previous === undefined ? undefined : { label: previous.title, url: previous.url }}
-          />
-        </div>
+        {/* `meta.json` lists the components as the API outline does, so the pager walks them in the nav's order. */}
+        <Pager
+          pages={manifest.pages
+            .filter((entry) => entry.url.startsWith(`${COMPONENTS_PATH}/`))
+            .map((entry) => ({ label: entry.title, url: entry.url }))}
+          url={page.url}
+        />
       </DocsFrame>
     </DocsLayout>
   );

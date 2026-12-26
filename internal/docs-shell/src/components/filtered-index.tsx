@@ -1,11 +1,11 @@
 import { Input } from "@codefast/ui/input";
 import { Label } from "@codefast/ui/label";
-import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
 import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { NoMatches } from "#components/no-matches";
+import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 
 /**
@@ -108,10 +108,7 @@ export function FilteredIndex({
 
   return (
     <div className="not-prose flex flex-col gap-5">
-      <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-        <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
-        <span>{caption}</span>
-      </p>
+      <SourceCaption>{caption}</SourceCaption>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-border pb-5">
         <div className="flex max-w-[420px] min-w-0 flex-[1_1_280px] flex-col gap-2">
           <Label htmlFor={inputId}>{label}</Label>
