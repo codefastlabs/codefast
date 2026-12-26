@@ -9,14 +9,15 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import type { CSSProperties, KeyboardEvent, MouseEvent } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, TouchEvent, WheelEvent } from "react";
 
 import { useMessageScrollerController } from "#hooks/use-message-scroller-controller";
-import { USER_SCROLL_KEYS } from "#lib/message-scroller/types";
+import { SCROLL_KEY_HEADINGS } from "#lib/message-scroller/types";
 import type {
   MessageScrollerButtonProps,
   MessageScrollerContentProps,
   MessageScrollerContextValue,
+  MessageScrollerHeading,
   MessageScrollerItemProps,
   MessageScrollerProps,
   MessageScrollerProviderProps,
@@ -126,6 +127,50 @@ function MessageScroller({ children, ref, ...props }: MessageScrollerProps) {
   );
 }
 
+// Tells the list which of its ends a gesture makes for, before the view moves.
+function useGestureHandlers(holdForGesture: (heading: MessageScrollerHeading) => void) {
+  const touchTopRef = useRef(0);
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      const heading = SCROLL_KEY_HEADINGS.get(event.key);
+
+      if (heading) {
+        holdForGesture(event.key === " " && event.shiftKey ? "start" : heading);
+      }
+    },
+    [holdForGesture],
+  );
+
+  const handleTouchStart = useCallback((event: TouchEvent<HTMLDivElement>) => {
+    touchTopRef.current = event.touches[0]?.clientY ?? 0;
+  }, []);
+
+  // The view goes the other way than the finger.
+  const handleTouchMove = useCallback(
+    (event: TouchEvent<HTMLDivElement>) => {
+      const touchTop = event.touches[0]?.clientY ?? 0;
+
+      if (touchTop !== touchTopRef.current) {
+        holdForGesture(touchTop > touchTopRef.current ? "start" : "end");
+        touchTopRef.current = touchTop;
+      }
+    },
+    [holdForGesture],
+  );
+
+  const handleWheel = useCallback(
+    (event: WheelEvent<HTMLDivElement>) => {
+      if (event.deltaY !== 0) {
+        holdForGesture(event.deltaY < 0 ? "start" : "end");
+      }
+    },
+    [holdForGesture],
+  );
+
+  return { handleKeyDown, handleTouchMove, handleTouchStart, handleWheel };
+}
+
 /**
  * @since 0.5.0-canary.3
  */
@@ -136,6 +181,7 @@ function MessageScrollerViewport({
   onPointerDown,
   onScroll,
   onTouchMove,
+  onTouchStart,
   onWheel,
   preserveScrollOnPrepend = true,
   ref,
@@ -144,15 +190,16 @@ function MessageScrollerViewport({
   ...props
 }: MessageScrollerViewportProps) {
   const {
+    holdForGesture,
     openingPosition,
     preserveScrollOnPrependRef,
     releaseLanding,
     scheduleResize,
     setViewportElement,
     syncAfterScroll,
-    userScrollIntent,
     viewportRef,
   } = useMessageScrollerContext();
+  const { handleKeyDown, handleTouchMove, handleTouchStart, handleWheel } = useGestureHandlers(holdForGesture);
 
   // Layout effect, not passive: the MutationObserver reads this ref in the same commit's microtask.
   useLayoutEffect(() => {
@@ -160,12 +207,6 @@ function MessageScrollerViewport({
   }, [preserveScrollOnPrependRef, preserveScrollOnPrepend]);
 
   const composedRef = useComposedRefs(ref, setViewportElement);
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (USER_SCROLL_KEYS.has(event.key)) {
-      userScrollIntent();
-    }
-  }
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -196,8 +237,9 @@ function MessageScrollerViewport({
       // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
       onPointerDown={composeEventHandlers(onPointerDown, releaseLanding)}
       onScroll={composeEventHandlers(onScroll, syncAfterScroll)}
-      onTouchMove={composeEventHandlers(onTouchMove, userScrollIntent)}
-      onWheel={composeEventHandlers(onWheel, userScrollIntent)}
+      onTouchMove={composeEventHandlers(onTouchMove, handleTouchMove)}
+      onTouchStart={composeEventHandlers(onTouchStart, handleTouchStart)}
+      onWheel={composeEventHandlers(onWheel, handleWheel)}
       {...props}
     >
       {children}

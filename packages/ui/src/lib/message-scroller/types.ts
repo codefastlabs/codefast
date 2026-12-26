@@ -57,18 +57,27 @@ const AUTOSCROLLING_CLEAR_DELAY = 180;
 const LANDING_FRAMES = 10;
 
 /**
- * Viewport keys that count as deliberate scroll intent and release follow-bottom.
- *
- * @since 0.5.0-canary.3
+ * Animation frames the list stands still after the last sign of a gesture. A browser takes some of them to start a
+ * smooth scroll.
  */
-const USER_SCROLL_KEYS = new Set([
-  "ArrowDown",
-  "ArrowUp",
-  "End",
-  "Home",
-  "PageDown",
-  "PageUp",
-  " ", // Space key.
+const GESTURE_FRAMES = 10;
+
+/**
+ * Which end of the list a gesture makes for.
+ */
+type MessageScrollerHeading = "start" | "end";
+
+/**
+ * Where each key that scrolls makes for. Space makes for the start with Shift.
+ */
+const SCROLL_KEY_HEADINGS: ReadonlyMap<string, MessageScrollerHeading> = new Map([
+  ["ArrowDown", "end"],
+  ["ArrowUp", "start"],
+  ["End", "end"],
+  ["Home", "start"],
+  ["PageDown", "end"],
+  ["PageUp", "start"],
+  [" ", "end"],
 ]);
 
 /**
@@ -372,6 +381,7 @@ type MessageScrollerRegisterMessage = (
 type MessageScrollerContextValue = {
   focusViewport: () => void;
   handleContentChange: () => void;
+  holdForGesture: (heading: MessageScrollerHeading) => void;
   observeVisibility: () => void;
   // How far below the top of the view the last turn of a list from the server goes, but for the content's own padding.
   openingPeek: number;
@@ -390,7 +400,6 @@ type MessageScrollerContextValue = {
   stateStore: MessageScrollerStore<MessageScrollerScrollable>;
   syncAfterScroll: () => void;
   unobserveVisibility: () => void;
-  userScrollIntent: () => void;
   viewportRef: RefObject<HTMLDivElement | null>;
   visibilityStore: MessageScrollerVisibilityStore;
 };
@@ -431,10 +440,11 @@ export {
   DEFAULT_SCROLL_PREVIOUS_ITEM_PEEK,
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
+  GESTURE_FRAMES,
   LANDING_FRAMES,
   PLACE_TOLERANCE,
+  SCROLL_KEY_HEADINGS,
   SCROLL_POSITION_EPSILON,
-  USER_SCROLL_KEYS,
 };
 
 export type {
@@ -444,6 +454,7 @@ export type {
   MessageScrollerContentProps,
   MessageScrollerContextValue,
   MessageScrollerDefaultScrollPosition,
+  MessageScrollerHeading,
   MessageScrollerItemProps,
   MessageScrollerLanding,
   MessageScrollerMode,

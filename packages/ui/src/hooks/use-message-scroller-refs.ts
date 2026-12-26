@@ -32,6 +32,8 @@ type MessageScrollerRefs = {
   streamingTurnRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   defaultScrollPositionAppliedRef: RefObject<boolean>;
+  gestureFrameRef: RefObject<number | null>;
+  gestureFramesLeftRef: RefObject<number>;
   itemsRef: RefObject<ReadonlyArray<HTMLElement>>;
   landingFrameRef: RefObject<number | null>;
   landingRef: RefObject<MessageScrollerLanding | null>;
@@ -86,13 +88,16 @@ function useMessageScrollerRefs({
   const autoscrollingRef = useRef(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const defaultScrollPositionAppliedRef = useRef(false);
+  const gestureFrameRef = useRef<number | null>(null);
+  // Above zero while the list stands still for a gesture that has not shown yet what it moves.
+  const gestureFramesLeftRef = useRef(0);
   const scrollEdgeThresholdRef = useLatest(scrollEdgeThreshold);
   // The rows as the last content change left them, so the next one can tell what came in above and what below.
   const itemsRef = useRef<ReadonlyArray<HTMLElement>>([]);
   const landingFrameRef = useRef<number | null>(null);
   const landingRef = useRef<MessageScrollerLanding | null>(null);
-  // The scrollTop seen by the previous state commit, so follow-release can tell
-  // a reader scrolling up from content growing past the live edge.
+  // Where the list last put the view, or saw it go further down since, so follow-release can tell a reader scrolling up
+  // from content growing past the live edge.
   const lastScrollTopRef = useRef(0);
   const modeRef = useRef<MessageScrollerMode>(autoScroll ? "following-bottom" : "free-scrolling");
   const messageElementsRef = useRef(new Map<string, HTMLElement>());
@@ -137,6 +142,8 @@ function useMessageScrollerRefs({
     streamingTurnRef,
     contentRef,
     defaultScrollPositionAppliedRef,
+    gestureFrameRef,
+    gestureFramesLeftRef,
     itemsRef,
     landingFrameRef,
     landingRef,
