@@ -1,4 +1,3 @@
-import { composeEventHandlers } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
 
 import type { ButtonProps } from "#components/button";
@@ -7,6 +6,7 @@ import type { InputProps } from "#components/input";
 import { Input } from "#components/input";
 import type { TextareaProps } from "#components/textarea";
 import { Textarea } from "#components/textarea";
+import { FocusControlOnPress } from "#lib/focus-control-on-press";
 import { cn } from "#lib/utils";
 import type { InputGroupAddonVariants, InputGroupButtonVariants } from "#variants/input-group";
 import { inputGroupAddonVariants, inputGroupButtonVariants, inputGroupVariants } from "#variants/input-group";
@@ -27,23 +27,6 @@ function InputGroup({ className, ...props }: InputGroupProps): JSX.Element {
 
 // ── Component: InputGroupAddon ───────────────────────────────────────────────────────────────────────────────────────
 
-/** Tells whether a press belongs to what it lands on, such as a link, rather than to the addon around it. */
-function isTaken(target: Element, addon: Element, control: Element | null | undefined): boolean {
-  // React also reports the presses in a popover or a menu opened from the addon, which lies outside it.
-  if (!addon.contains(target)) {
-    return true;
-  }
-
-  const taker = target.closest("a[href], button, input, label, select, summary, textarea, [tabindex]");
-
-  if (taker === null || !addon.contains(taker)) {
-    return false;
-  }
-
-  // The control's own label would blur it until the click ends, so the addon focuses the control at once.
-  return !(taker instanceof HTMLLabelElement) || (taker.control !== null && taker.control !== control);
-}
-
 /**
  * @since 0.3.16-canary.0
  */
@@ -59,34 +42,17 @@ interface InputGroupAddonProps extends ComponentProps<"div">, InputGroupAddonVar
 /**
  * @since 0.3.16-canary.0
  */
-function InputGroupAddon({
-  align = "inline-start",
-  className,
-  onPointerDown,
-  ...props
-}: InputGroupAddonProps): JSX.Element {
+function InputGroupAddon({ align = "inline-start", className, ...props }: InputGroupAddonProps): JSX.Element {
   return (
-    <div
-      className={inputGroupAddonVariants({ align, className })}
-      data-align={align}
-      data-slot="input-group-addon"
-      role="group"
-      onPointerDown={composeEventHandlers(onPointerDown, (event) => {
-        const addon = event.currentTarget;
-        const group = addon.parentElement;
-        const control =
-          group?.querySelector<HTMLElement>("[data-slot=input-group-control]") ??
-          group?.querySelector<HTMLElement>("input, textarea");
-
-        if (isTaken(event.target as Element, addon, control)) {
-          return;
-        }
-
-        event.preventDefault();
-        control?.focus();
-      })}
-      {...props}
-    />
+    <FocusControlOnPress>
+      <div
+        className={inputGroupAddonVariants({ align, className })}
+        data-align={align}
+        data-slot="input-group-addon"
+        role="group"
+        {...props}
+      />
+    </FocusControlOnPress>
   );
 }
 

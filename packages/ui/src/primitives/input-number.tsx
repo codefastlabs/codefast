@@ -1,4 +1,4 @@
-import { composeEventHandlers, Context, useComposedRefs } from "radix-ui/internal";
+import { composeEventHandlers, Context, Primitive, useComposedRefs } from "radix-ui/internal";
 import type {
   AriaAttributes,
   ComponentProps,
@@ -12,6 +12,7 @@ import type {
 } from "react";
 import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { useFormReset } from "#hooks/use-form-reset";
 import { useLatest } from "#hooks/use-latest";
 import type { NumberReader } from "#lib/number-reader";
 import { createNumberReader } from "#lib/number-reader";
@@ -206,7 +207,7 @@ const [InputNumberContextProvider, useInputNumberContext] =
  *
  * @since 0.3.16-canary.0
  */
-interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
+interface InputNumberProps extends Omit<ComponentProps<typeof InputPrimitive.Root>, "defaultValue" | "onChange"> {
   /**
    * The ids of the texts that describe the field, such as a hint and an error.
    */
@@ -442,11 +443,15 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   }, [changeValue, parseValue]);
 
   /**
-   * Goes back to the default value, whatever was typed
+   * Drops what was typed, and goes back to the default value unless an app holds the number, which is then its to reset
    */
   const handleReset = useCallback(() => {
-    changeValue(defaultValue === undefined ? undefined : parseValue(defaultValue));
-  }, [changeValue, defaultValue, parseValue]);
+    if (isControlled) {
+      writeValue(valueProperty);
+    } else {
+      changeValue(defaultValue === undefined ? undefined : parseValue(defaultValue));
+    }
+  }, [changeValue, defaultValue, isControlled, parseValue, valueProperty, writeValue]);
 
   /**
    * Changes the current value based on a provided operation
@@ -805,18 +810,7 @@ function InputNumberField({
     }
   }, [inputRef, lastChange, value, writeValue, writtenRef]);
 
-  /**
-   * Goes back to the default value when the form is reset.
-   */
-  useEffect(() => {
-    const form = inputRef.current?.form;
-
-    form?.addEventListener("reset", onReset);
-
-    return (): void => {
-      form?.removeEventListener("reset", onReset);
-    };
-  }, [inputRef, onReset]);
+  useFormReset(inputRef, onReset);
 
   const hasValue = value !== undefined && !Number.isNaN(value);
 
@@ -861,16 +855,31 @@ const NUMBER_STEPPER_BUTTON_NAME = "NumberStepperButton";
 const CLICK_DELAY_MS = 500;
 
 /**
+ * How long a button is held before it goes on by itself, in milliseconds.
+ */
+const HOLD_DELAY_MS = 200;
+
+/**
+ * The same for a finger, which can rest on the button before it scrolls the page.
+ */
+const FINGER_HOLD_DELAY_MS = 500;
+
+/**
+ * The time between two steps of a button that is held, in milliseconds.
+ */
+const REPEAT_DELAY_MS = 100;
+
+/**
  * The handlers of a step button.
  */
 interface UseStepPressResult {
   /**
    * Stops a button that is held from going on
    */
-  clearActionInterval: () => void;
+  endPress: () => void;
 
   /**
-   * Steps on a `click` that no pointer made
+   * Steps on a tap, and on a `click` that no pointer made
    */
   handleClick: MouseEventHandler<HTMLButtonElement>;
 
@@ -880,7 +889,7 @@ interface UseStepPressResult {
   handleKeyDown: KeyboardEventHandler<HTMLButtonElement>;
 
   /**
-   * Steps, and goes on while the pointer is down
+   * Steps, unless the press may be the start of a scroll, and goes on while the pointer is down
    */
   handlePointerDown: PointerEventHandler<HTMLButtonElement>;
 
@@ -893,18 +902,22 @@ interface UseStepPressResult {
 /**
  * Turns what someone does to a step button into steps.
  *
- * @param step - The step to make
- * @param isDisabled - Whether the button is off, which it can become while it is held
+ * @param step - Makes a step, and tells whether there was one to make
  * @returns The handlers for the button
  */
-function useStepPress(step: () => void, isDisabled: boolean): UseStepPressResult {
+function useStepPress(step: () => boolean): UseStepPressResult {
   /**
    * The latest step, since a button that is held makes one after the other.
    */
   const stepRef = useLatest(step);
 
   /**
-   * When a pointer was last released on the button.
+   * Whether the press that is going on still has its step to make, when it ends in a `click`.
+   */
+  const isTapRef = useRef(false);
+
+  /**
+   * When a press that has nothing left to do was last released on the button.
    */
   const releaseTimeRef = useRef(Number.NEGATIVE_INFINITY);
 
@@ -914,43 +927,18 @@ function useStepPress(step: () => void, isDisabled: boolean): UseStepPressResult
   const timeoutIdRef = useRef<ReturnType<typeof setTimeout>>(null);
 
   /**
-   * Clears any ongoing action intervals.
+   * Clears the next step of a button that is held.
    */
-  const clearActionInterval = useCallback(() => {
+  const endPress = useCallback(() => {
+    isTapRef.current = false;
+
     if (timeoutIdRef.current) {
       clearTimeout(timeoutIdRef.current);
       timeoutIdRef.current = null;
     }
   }, []);
 
-  /**
-   * Starts a repeated action at a regular interval.
-   * The action begins immediately and then continues with a delay.
-   */
-  const startActionInterval = useCallback(() => {
-    // Time between repeated actions (in milliseconds).
-    const interval = 100;
-
-    // Sets the next interval before the action, which can reach the bound and clear it.
-    const repeatAction = (): void => {
-      timeoutIdRef.current = setTimeout(repeatAction, interval);
-      stepRef.current();
-    };
-
-    // A second finger on the button would leave the interval of the first one without an end.
-    clearActionInterval();
-    timeoutIdRef.current = setTimeout(repeatAction, interval * 2);
-    stepRef.current();
-  }, [clearActionInterval, stepRef]);
-
-  // Stop repeating once the button hits its bound mid-hold (a disabled button never receives pointerup) and on unmount.
-  useEffect(() => {
-    if (isDisabled) {
-      clearActionInterval();
-    }
-
-    return clearActionInterval;
-  }, [isDisabled, clearActionInterval]);
+  useEffect(() => endPress, [endPress]);
 
   const handlePointerDown = useCallback<PointerEventHandler<HTMLButtonElement>>(
     (event) => {
@@ -959,22 +947,39 @@ function useStepPress(step: () => void, isDisabled: boolean): UseStepPressResult
         return;
       }
 
-      startActionInterval();
+      // Goes on until there is no step left to make, as at the bound or once the app turns the control off.
+      const goOn = (): void => {
+        isTapRef.current = false;
+
+        if (stepRef.current()) {
+          timeoutIdRef.current = setTimeout(goOn, REPEAT_DELAY_MS);
+        }
+      };
+
+      // A second finger on the button would leave the timeout of the first one without an end.
+      endPress();
+
+      if (event.pointerType === "touch" || event.pointerType === "pen") {
+        isTapRef.current = true;
+        timeoutIdRef.current = setTimeout(goOn, FINGER_HOLD_DELAY_MS);
+      } else if (stepRef.current()) {
+        timeoutIdRef.current = setTimeout(goOn, HOLD_DELAY_MS);
+      }
     },
-    [startActionInterval],
+    [endPress, stepRef],
   );
 
   const handlePointerUp = useCallback<PointerEventHandler<HTMLButtonElement>>(
     (event) => {
-      clearActionInterval();
-      releaseTimeRef.current = event.timeStamp;
+      releaseTimeRef.current = isTapRef.current ? Number.NEGATIVE_INFINITY : event.timeStamp;
+      endPress();
     },
-    [clearActionInterval],
+    [endPress],
   );
 
   const handleClick = useCallback<MouseEventHandler<HTMLButtonElement>>(
     (event) => {
-      // A press by a pointer has made its step already. A screen reader and voice control send the `click` alone.
+      // A press has made its step already, but for a tap. A screen reader and voice control send the `click` alone.
       const isEndOfPress = event.timeStamp - releaseTimeRef.current < CLICK_DELAY_MS;
 
       releaseTimeRef.current = Number.NEGATIVE_INFINITY;
@@ -997,13 +1002,20 @@ function useStepPress(step: () => void, isDisabled: boolean): UseStepPressResult
     [stepRef],
   );
 
-  return { clearActionInterval, handleClick, handleKeyDown, handlePointerDown, handlePointerUp };
+  return { endPress, handleClick, handleKeyDown, handlePointerDown, handlePointerUp };
 }
 
 /**
  * Props for the NumberStepperButton component.
  */
 interface NumberStepperButtonProps extends ComponentProps<"button"> {
+  /**
+   * Gives the behavior to the one child, such as a styled button, instead of rendering a `button`.
+   *
+   * @defaultValue false
+   */
+  asChild?: boolean;
+
   /**
    * The operation to perform when the button is pressed.
    * - `'increment'`: Increases the value.
@@ -1026,26 +1038,47 @@ function NumberStepperButton({
   ...props
 }: ScopedProps<NumberStepperButtonProps>): JSX.Element {
   // Destructures relevant context values for the button functionality.
-  const { decrementLabel, disabled, id, incrementLabel, inputRef, max, min, onDecrement, onIncrement, value } =
-    useInputNumberContext(NUMBER_STEPPER_BUTTON_NAME, __scopeInputNumber);
+  const {
+    decrementLabel,
+    disabled,
+    id,
+    incrementLabel,
+    inputRef,
+    max,
+    min,
+    onDecrement,
+    onIncrement,
+    readOnly,
+    value,
+    writtenRef,
+  } = useInputNumberContext(NUMBER_STEPPER_BUTTON_NAME, __scopeInputNumber);
 
-  const isDisabled = useMemo(() => {
-    if (disabled) {
-      return true;
+  // Only the button that would push past a bound is off — the opposite one must stay usable.
+  const isAtBound =
+    value !== undefined &&
+    (operation === "increment" ? max !== undefined && value >= max : min !== undefined && value <= min);
+
+  /**
+   * Makes a step, and tells whether there was one to make
+   */
+  const step = (): boolean => {
+    // A number that someone has just typed is not the value yet: the field still has the focus as a pointer comes down.
+    const isTyped = inputRef.current?.value !== writtenRef.current.text;
+
+    if (disabled || readOnly || (isAtBound && !isTyped)) {
+      return false;
     }
 
-    // Only the button that would push past a bound is disabled — the opposite one must stay usable.
     if (operation === "increment") {
-      return max !== undefined && value !== undefined && value >= max;
+      onIncrement();
+    } else {
+      onDecrement();
     }
 
-    return min !== undefined && value !== undefined && value <= min;
-  }, [operation, min, max, value, disabled]);
+    return true;
+  };
 
-  const { clearActionInterval, handleClick, handleKeyDown, handlePointerDown, handlePointerUp } = useStepPress(
-    operation === "increment" ? onIncrement : onDecrement,
-    isDisabled,
-  );
+  const { endPress, handleClick, handleKeyDown, handlePointerDown, handlePointerUp } = useStepPress(step);
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const composedRef = useComposedRefs(ref, buttonRef);
@@ -1078,19 +1111,21 @@ function NumberStepperButton({
   }, []);
 
   return (
-    <button
+    <Primitive.button
       ref={composedRef}
       aria-controls={id}
+      // The browser takes the focus off a button that turns `disabled`, as a step to the bound would do.
+      aria-disabled={disabled ? undefined : isAtBound || (readOnly ?? false)}
       aria-label={operation === "increment" ? incrementLabel : decrementLabel}
-      disabled={isDisabled}
+      disabled={disabled}
       type="button"
       onClick={composeEventHandlers(onClick, handleClick)}
       onContextMenu={composeEventHandlers(onContextMenu, handleContextMenu)}
       onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       onPointerDown={composeEventHandlers(onPointerDown, handlePointerDown)}
       // A caller cannot prevent these three, or a number would go on counting by itself.
-      onPointerCancel={composeEventHandlers(onPointerCancel, clearActionInterval, { checkForDefaultPrevented: false })}
-      onPointerLeave={composeEventHandlers(onPointerLeave, clearActionInterval, { checkForDefaultPrevented: false })}
+      onPointerCancel={composeEventHandlers(onPointerCancel, endPress, { checkForDefaultPrevented: false })}
+      onPointerLeave={composeEventHandlers(onPointerLeave, endPress, { checkForDefaultPrevented: false })}
       onPointerUp={composeEventHandlers(onPointerUp, handlePointerUp, { checkForDefaultPrevented: false })}
       {...props}
     />

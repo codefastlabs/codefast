@@ -4,6 +4,7 @@ import { useComposedRefs } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
 import { use, useEffect, useRef, useState } from "react";
 
+import { useFormReset } from "#hooks/use-form-reset";
 import { cn } from "#lib/utils";
 
 // ── Component: InputOtp ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -116,24 +117,14 @@ function InputOTP({
     lastCodeRef.current = code;
   }, [code, maxLength, onComplete]);
 
-  useEffect(() => {
-    const form = inputRef.current?.form;
+  useFormReset(inputRef, () => {
+    if (isControlled || ownCode === defaultCode) {
+      return;
+    }
 
-    const handleReset = (): void => {
-      if (isControlled || ownCode === defaultCode) {
-        return;
-      }
-
-      onChange?.(defaultCode);
-      setOwnCode(defaultCode);
-    };
-
-    form?.addEventListener("reset", handleReset);
-
-    return (): void => {
-      form?.removeEventListener("reset", handleReset);
-    };
-  }, [defaultCode, isControlled, onChange, ownCode]);
+    onChange?.(defaultCode);
+    setOwnCode(defaultCode);
+  });
 
   return (
     <OTPInput

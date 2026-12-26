@@ -1,10 +1,10 @@
 import { ChevronDownIcon, ChevronUpIcon, MinusIcon, PlusIcon } from "lucide-react";
 import type { ComponentProps, JSX, ReactNode } from "react";
 
+import { Button } from "#components/button";
 import { Spinner } from "#components/spinner";
 import { cn } from "#lib/utils";
 import * as InputNumberPrimitive from "#primitives/input-number";
-import { buttonVariants } from "#variants/button";
 
 // ── Component: InputNumber ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -118,28 +118,24 @@ function InputNumberStepper({ className, ...props }: InputNumberStepperProps): J
     >
       {/* Half the height of a field is too small to press, so an area in each button sticks out of the field. It is an
           element, because axe sees no pseudo-element and would report the button. */}
-      <InputNumberPrimitive.IncrementButton
-        className={buttonVariants({
-          className:
-            "relative h-full min-w-0 rounded-none rounded-t-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2",
-          variant: "ghost",
-        })}
-        data-slot="input-number-increment"
-      >
-        <ChevronUpIcon className="size-3.5" />
-        <span className="absolute -inset-x-px -bottom-px h-6" />
+      <InputNumberPrimitive.IncrementButton asChild data-slot="input-number-increment">
+        <Button
+          className="relative h-full min-w-0 touch-manipulation rounded-none rounded-t-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2 aria-disabled:opacity-50"
+          variant="ghost"
+        >
+          <ChevronUpIcon className="size-3.5" />
+          <span className="absolute -inset-x-px -bottom-px h-6" />
+        </Button>
       </InputNumberPrimitive.IncrementButton>
 
-      <InputNumberPrimitive.DecrementButton
-        className={buttonVariants({
-          className:
-            "relative h-full min-w-0 rounded-none rounded-b-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2",
-          variant: "ghost",
-        })}
-        data-slot="input-number-decrement"
-      >
-        <ChevronDownIcon className="size-3.5" />
-        <span className="absolute -inset-x-px -top-px h-6" />
+      <InputNumberPrimitive.DecrementButton asChild data-slot="input-number-decrement">
+        <Button
+          className="relative h-full min-w-0 touch-manipulation rounded-none rounded-b-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2 aria-disabled:opacity-50"
+          variant="ghost"
+        >
+          <ChevronDownIcon className="size-3.5" />
+          <span className="absolute -inset-x-px -top-px h-6" />
+        </Button>
       </InputNumberPrimitive.DecrementButton>
     </div>
   );
@@ -150,7 +146,7 @@ function InputNumberStepper({ className, ...props }: InputNumberStepperProps): J
 /**
  * @since 0.5.0-canary.6
  */
-type InputNumberIncrementProps = ComponentProps<typeof InputNumberPrimitive.IncrementButton>;
+type InputNumberIncrementProps = Omit<ComponentProps<typeof InputNumberPrimitive.IncrementButton>, "asChild">;
 
 /**
  * A standalone increment button for the split layout. Defaults to a plus icon;
@@ -160,18 +156,16 @@ type InputNumberIncrementProps = ComponentProps<typeof InputNumberPrimitive.Incr
  */
 function InputNumberIncrement({ children, className, ...props }: InputNumberIncrementProps): JSX.Element {
   return (
-    <InputNumberPrimitive.IncrementButton
-      className={buttonVariants({
-        className: cn(
-          "h-full w-8 shrink-0 rounded-none rounded-e-[inherit] border-s border-s-input text-muted-foreground group-has-aria-invalid/input-number:border-s-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:border-s-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
+    <InputNumberPrimitive.IncrementButton asChild data-slot="input-number-increment" {...props}>
+      <Button
+        className={cn(
+          "h-full w-8 shrink-0 touch-manipulation rounded-none rounded-e-[inherit] border-s border-s-input text-muted-foreground group-has-aria-invalid/input-number:border-s-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 aria-disabled:opacity-50 dark:group-has-aria-invalid/input-number:border-s-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
           className,
-        ),
-        variant: "ghost",
-      })}
-      data-slot="input-number-increment"
-      {...props}
-    >
-      {children ?? <PlusIcon />}
+        )}
+        variant="ghost"
+      >
+        {children ?? <PlusIcon />}
+      </Button>
     </InputNumberPrimitive.IncrementButton>
   );
 }
@@ -181,7 +175,7 @@ function InputNumberIncrement({ children, className, ...props }: InputNumberIncr
 /**
  * @since 0.5.0-canary.6
  */
-type InputNumberDecrementProps = ComponentProps<typeof InputNumberPrimitive.DecrementButton>;
+type InputNumberDecrementProps = Omit<ComponentProps<typeof InputNumberPrimitive.DecrementButton>, "asChild">;
 
 /**
  * A standalone decrement button for the split layout. Defaults to a minus icon;
@@ -191,18 +185,16 @@ type InputNumberDecrementProps = ComponentProps<typeof InputNumberPrimitive.Decr
  */
 function InputNumberDecrement({ children, className, ...props }: InputNumberDecrementProps): JSX.Element {
   return (
-    <InputNumberPrimitive.DecrementButton
-      className={buttonVariants({
-        className: cn(
-          "h-full w-8 shrink-0 rounded-none rounded-s-[inherit] border-e border-e-input text-muted-foreground group-has-aria-invalid/input-number:border-e-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:border-e-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
+    <InputNumberPrimitive.DecrementButton asChild data-slot="input-number-decrement" {...props}>
+      <Button
+        className={cn(
+          "h-full w-8 shrink-0 touch-manipulation rounded-none rounded-s-[inherit] border-e border-e-input text-muted-foreground group-has-aria-invalid/input-number:border-e-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 aria-disabled:opacity-50 dark:group-has-aria-invalid/input-number:border-e-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
           className,
-        ),
-        variant: "ghost",
-      })}
-      data-slot="input-number-decrement"
-      {...props}
-    >
-      {children ?? <MinusIcon />}
+        )}
+        variant="ghost"
+      >
+        {children ?? <MinusIcon />}
+      </Button>
     </InputNumberPrimitive.DecrementButton>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 
@@ -246,6 +246,24 @@ describe("input-group", () => {
       expect(onBlur).not.toHaveBeenCalled();
     });
 
+    test("moves the focus once a finger is lifted, since it may have come down to scroll", async () => {
+      const user = userEvent.setup();
+      render(
+        <InputGroup>
+          <InputGroupAddon>https://</InputGroupAddon>
+          <InputGroupInput aria-label="Address" />
+        </InputGroup>,
+      );
+
+      await user.pointer({ keys: "[TouchA>]", target: screen.getByText("https://") });
+
+      expect(document.body).toHaveFocus();
+
+      await user.pointer("[/TouchA]");
+
+      expect(screen.getByRole("textbox", { name: "Address" })).toHaveFocus();
+    });
+
     test("runs a handler of the caller's first, which can keep the focus where it is", async () => {
       const user = userEvent.setup();
       const onPointerDown = vi.fn();
@@ -273,6 +291,26 @@ describe("input-group", () => {
 
       expect(control).toHaveFocus();
       expect(onPointerDown).toHaveBeenCalledTimes(1);
+    });
+
+    test("keeps the focus where it is for a prevented press that sends a `mousedown` all the same", () => {
+      render(
+        <InputGroup>
+          <InputGroupAddon
+            onPointerDown={(event) => {
+              event.preventDefault();
+            }}
+          >
+            https://
+          </InputGroupAddon>
+          <InputGroupInput aria-label="Address" />
+        </InputGroup>,
+      );
+
+      fireEvent.pointerDown(screen.getByText("https://"), { pointerType: "touch" });
+      fireEvent.mouseDown(screen.getByText("https://"));
+
+      expect(document.body).toHaveFocus();
     });
 
     test("moves the focus to a CommandInput from its icon", async () => {

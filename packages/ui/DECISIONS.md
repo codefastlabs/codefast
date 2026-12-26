@@ -596,6 +596,36 @@ Recharts' `Tooltip`, which has `trigger="hover"` for as long as the keyboard was
 **Consequences.** The clicked point is back as soon as the mouse moves over the chart. An app that listens for
 `pointermove` on the document gets one that no pointer made, for the first key after a tap.
 
+## A finger acts with its tap, not as it comes down
+
+**Status:** Accepted
+
+**Context.** A finger sends `pointerdown` as it touches the screen, also when it goes on to scroll the page. A part that
+acts on this event acts on a scroll: a step button changes the number, and the text beside a field opens the on-screen
+keyboard. Safari on a phone sends the events of a mouse after a tap even when the app prevents its `pointerdown`.
+
+**Decision.** A press on what lies beside a field gives the field the focus on `mousedown`, which a finger sends only
+for a tap. A step button of `InputNumber` answers the mouse as it comes down, and a finger or a pen with the `click` of
+their tap. When they rest on the button, it starts to count after half a second. An app that prevents `onPointerDown` on
+an addon keeps the focus where it is on every device, because the part takes note of it.
+
+**Consequences.** The number changes as a finger is lifted, not as it comes down. A press that the app keeps for itself
+is prevented in `onPointerDown` or in `onMouseDown`.
+
+## A field waits for the app before it resets
+
+**Status:** Accepted
+
+**Context.** An app can prevent the reset of its form, and the browser then leaves its own fields as they are. React
+runs the app's `onReset` at the root of its tree. A field that listens on the form itself comes before that, and cannot
+know yet.
+
+**Decision.** `InputNumber` and `InputOTP` act once the event has passed the app, and do nothing when it is prevented. A
+value that the app holds is the app's to reset: `onChange` is not called, and the field only drops what someone was
+typing.
+
+**Consequences.** An app that holds the number sets it in the form's `onReset`, next to its other values.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

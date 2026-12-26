@@ -5,9 +5,12 @@ import type { ComponentProps, JSX } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS } from "#components/input-otp";
 import { Label } from "#components/label";
 
-function setup({ maxLength = 2, ...props }: Partial<Omit<ComponentProps<typeof InputOTP>, "render">> = {}): void {
+function setup(
+  { maxLength = 2, ...props }: Partial<Omit<ComponentProps<typeof InputOTP>, "render">> = {},
+  onReset?: ComponentProps<"form">["onReset"],
+): void {
   render(
-    <form>
+    <form onReset={onReset}>
       <Label htmlFor="code">Verification code</Label>
       <InputOTP id="code" maxLength={maxLength} {...props}>
         <InputOTPGroup>
@@ -155,6 +158,22 @@ describe("input-otp", () => {
 
       expect(code()).toBe(expected);
       expect(onChange.mock.calls).toEqual([[defaultValue ?? ""]]);
+    });
+
+    test("that the app prevents leaves the code and calls nothing", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ defaultValue: "12", maxLength: 3, onChange }, (event) => {
+        event.preventDefault();
+      });
+
+      await user.type(screen.getByRole("textbox"), "9");
+      onChange.mockClear();
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(code()).toBe("129");
+      expect(onChange).not.toHaveBeenCalled();
     });
 
     test("of a code nobody changed calls nothing", async () => {

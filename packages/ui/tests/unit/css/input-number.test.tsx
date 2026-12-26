@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
 import {
@@ -81,6 +82,36 @@ describe("an input number", () => {
 
       expect(radii).not.toContain("0px");
       expect(slots.map((slot, index) => styles[slot]?.[CORNERS[index] ?? "borderRadius"])).toStrictEqual(radii);
+    },
+  );
+
+  test.each([
+    ["a stepper", <InputNumberStepper key="stepper" />],
+    ["a button of its own", <InputNumberIncrement key="increment" />],
+  ] satisfies Array<[string, ReactNode]>)(
+    "fades the button of %s at its bound, which keeps the focus and answers the mouse with nothing",
+    async (_, part) => {
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber defaultValue={1} max={2}>
+          <InputNumberField aria-label="Seats" />
+          {part}
+        </InputNumber>,
+      );
+
+      const button = screen.getByRole("button", { name: "Increment" });
+
+      expect(getComputedStyle(button).opacity).not.toBe("0.5");
+      expect(button.className).toContain("hover:");
+
+      button.focus();
+      await user.keyboard("{Enter}");
+
+      expect(button).toHaveFocus();
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(getComputedStyle(button).opacity).toBe("0.5");
+      expect(button.className).not.toContain("hover:");
     },
   );
 });

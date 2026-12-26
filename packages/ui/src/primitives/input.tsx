@@ -1,6 +1,8 @@
-import { Context, useComposedRefs } from "radix-ui/internal";
-import type { ComponentProps, JSX, PointerEventHandler, PropsWithChildren, ReactNode, RefObject } from "react";
+import { composeEventHandlers, Context, useComposedRefs } from "radix-ui/internal";
+import type { ComponentProps, JSX, ReactNode, RefObject } from "react";
 import { useRef } from "react";
+
+import { usePressBeside } from "#hooks/use-press-beside";
 
 // ── Component: Input ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -47,34 +49,11 @@ interface InputContextValue {
 const [InputContextProvider, useInputContext] = createInputContext<InputContextValue>(INPUT_NAME);
 
 /**
- * Props for styling and appearance of the Input component
+ * Props for the Input component, whose other props go to the container
+ *
+ * @since 0.3.16-canary.0
  */
-interface InputVisualProps {
-  /**
-   * CSS class name for the input container
-   */
-  className?: string;
-
-  /**
-   * Element to display before the input
-   */
-  prefix?: ReactNode;
-
-  /**
-   * Custom spinner element for loading state
-   */
-  spinner?: ReactNode;
-
-  /**
-   * Element to display after the input
-   */
-  suffix?: ReactNode;
-}
-
-/**
- * Props for the behavior and state of the Input component
- */
-interface InputBehaviorProps {
+interface InputProps extends Omit<ComponentProps<"div">, "prefix"> {
   /**
    * Whether the input is disabled
    */
@@ -91,17 +70,36 @@ interface InputBehaviorProps {
   loading?: boolean;
 
   /**
+   * Element to display before the input
+   */
+  prefix?: ReactNode;
+
+  /**
    * Whether the input is in read-only mode
    */
   readOnly?: boolean;
+
+  /**
+   * Custom spinner element for loading state
+   */
+  spinner?: ReactNode;
+
+  /**
+   * Element to display after the input
+   */
+  suffix?: ReactNode;
 }
 
 /**
- * Combined props for the Input component
- *
- * @since 0.3.16-canary.0
+ * Opens the picker of a file input, as a press on its label does, and gives any other input the focus.
  */
-interface InputProps extends PropsWithChildren<InputBehaviorProps>, InputVisualProps {}
+function activateInput(input: HTMLInputElement): void {
+  if (input.type === "file") {
+    input.click();
+  } else {
+    input.focus();
+  }
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -113,6 +111,8 @@ function Input(inputProps: ScopedProps<InputProps>): JSX.Element {
     disabled,
     loaderPosition = "prefix",
     loading,
+    onMouseDown,
+    onPointerDown,
     prefix,
     readOnly,
     spinner,
@@ -125,54 +125,7 @@ function Input(inputProps: ScopedProps<InputProps>): JSX.Element {
    */
   const inputRef = useRef<HTMLInputElement>(null);
 
-  /**
-   * Handles pointer down events on the input container
-   * Focuses the input element when clicking on the container
-   *
-   * @param event - The pointer event object
-   */
-  const handlePointerDown: PointerEventHandler<HTMLDivElement> = (event) => {
-    const target = event.target as HTMLElement;
-
-    // Skip handling when clicking directly on input, links, buttons, or other interactive elements
-    // This prevents interference with native input/link/button behavior
-    if (target.tagName.toLowerCase() === "input" || target.closest("input, a, button")) {
-      event.stopPropagation();
-
-      return;
-    }
-
-    const inputElement = inputRef.current;
-
-    if (!inputElement) {
-      return;
-    }
-
-    // Key solution: If input already has focus, only prevent default behavior
-    // This prevents the focus from being lost when clicking on the container padding
-    // and eliminates the flickering effect
-    if (document.activeElement === inputElement) {
-      event.preventDefault();
-
-      return;
-    }
-
-    // Only attempt to focus the input if it's not already focused
-    requestAnimationFrame(() => {
-      // Special handling for file inputs - trigger the file selection dialog
-      if (inputElement.type === "file") {
-        inputElement.click();
-
-        return;
-      }
-
-      // Only focus the input if it doesn't already have focus
-      // This avoids unnecessary re-focusing which can cause UI flickers
-      if (document.activeElement !== inputElement) {
-        inputElement.focus();
-      }
-    });
-  };
+  const { handleMouseDown, handlePointerDown } = usePressBeside(() => inputRef.current, activateInput);
 
   return (
     <InputContextProvider disabled={disabled} inputRef={inputRef} readOnly={readOnly} scope={__scopeInput}>
@@ -180,7 +133,8 @@ function Input(inputProps: ScopedProps<InputProps>): JSX.Element {
         data-disabled={disabled}
         data-readonly={readOnly}
         role="presentation"
-        onPointerDown={handlePointerDown}
+        onMouseDown={composeEventHandlers(onMouseDown, handleMouseDown)}
+        onPointerDown={composeEventHandlers(onPointerDown, handlePointerDown, { checkForDefaultPrevented: false })}
         {...props}
       >
         {loading && loaderPosition === "prefix" ? spinner : prefix}
