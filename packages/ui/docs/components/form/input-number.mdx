@@ -1,6 +1,6 @@
 ---
 title: Input number
-description: A number input with step buttons, bounds and formatting.
+description: A number input with step buttons, bounds, and formats such as a currency, a percentage or a unit.
 ---
 
 <ComponentPreview name="input-number-demo" />
@@ -22,7 +22,8 @@ description: A number input with step buttons, bounds and formatting.
 
 </Anatomy>
 
-Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes them to the field.
+Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes them to the field. In a `Form`,
+`FormControl` goes around `InputNumber` for the same reason.
 
 ## Usage
 
@@ -30,15 +31,16 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
 
 ## Features
 
-- Controlled with `value` and `onChange`, which receives a number or `undefined`, or uncontrolled with `defaultValue`.
-- `min` and `max` clamp what is typed and stepped, and the button that would step past a bound is disabled.
-- `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, which keeps its decimals.
-- `formatOptions` and `locale` format the value with `Intl.NumberFormat` when the field loses focus or on Enter, as a
-  currency, a percentage or a plain number. Typed text is read back with that locale's separators.
+- `onChange` does not run while someone types. A live total, or a Save button that waits for a change, moves once they
+  press Enter or leave the field.
+- Enter and leaving the field clamp what was typed. A step that would pass a bound stops at it, and the button is
+  disabled once the value is there.
 - The field takes digits, one decimal separator, a leading minus sign, `%`, the parentheses of a negative amount, and
   the characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
 - Holding a step button repeats the step until you let go or the bound is reached.
-- A form reset puts the field back to `defaultValue`.
+- In a form `name` goes on `InputNumberField`, and the form gets the text that the field shows, such as `$1,249.50`. To
+  send the number, keep it from `onChange` and put it in an `<input type="hidden">`. A form reset goes back to
+  `defaultValue`, and `onChange` gets it.
 - `aria-invalid` draws the whole control in the destructive color.
 
 ## Examples
@@ -57,10 +59,26 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
 
 <ComponentPreview name="input-number-format" />
 
+### With a unit
+
+`style: "unit"` and a `unit` write the unit after the number. It stays there after a step, and comes back on Enter when
+only a number was typed.
+
+<ComponentPreview name="input-number-unit" />
+
+### Disabled and invalid
+
+`disabled` turns off the field and its buttons, and `data-disabled` on the `Field` grays its label. `aria-invalid` marks
+the number wrong, and `aria-describedby` points at the `FieldError` that says why.
+
+<ComponentPreview name="input-number-states" />
+
 ## API
 
-`InputNumber` holds the numeric props; `InputNumberField` takes the props of an `input` except the ones `InputNumber`
-owns.
+<Props pick="InputNumber: value, defaultValue, onChange, min, max, step, formatOptions, locale" />
+
+`InputNumberField` takes the props of an `input` except the ones `InputNumber` owns. Every part's props are on its API
+page, generated from the package's declarations.
 
 <PageLink href="/api/input-number" label="Input number in the API tab" />
 
@@ -75,10 +93,10 @@ owns.
 
 - The field has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as
   `aria-valuetext`.
+- Name it with a `Label` through `htmlFor`, or with `aria-label` on `InputNumberField`.
 - The step buttons are named `Increment` and `Decrement` unless you pass `incrementLabel` and `decrementLabel`, and they
   point at the field with `aria-controls` when it has an `id`.
 - The mouse wheel changes the value only while the field has focus.
-- Pass `locale`, as the demos do, so the server and the browser format the value the same way.
 
 ## Related
 

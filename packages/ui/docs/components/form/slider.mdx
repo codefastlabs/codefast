@@ -11,19 +11,25 @@ description: A range input with one thumb or more.
 
 ## Features
 
-- One thumb per entry in `value` or `defaultValue`: `[50]` draws one thumb, `[20, 80]` two with the range filled between
-  them.
-- `min` and `max` default to `0` and `100`; `step` sets the increment, and `minStepsBetweenThumbs` keeps thumbs apart.
-- `onValueChange` runs while a thumb moves, `onValueCommit` when a drag ends and on each key press that changes the
-  value.
 - `orientation="vertical"` stands the track upright, at least 160px tall.
-- With `disabled` the slider fades and ignores pointer and keys.
+- With `disabled` the slider fades and ignores pointer and keys; `aria-invalid` draws its thumbs in the destructive
+  color.
+- In a form it submits its number under `name`; with two thumbs or more, each submits its own under `name[]`. A form
+  reset goes back to `defaultValue`.
 
 ## Examples
 
+### A label and the value
+
+Put the label and the value over the track, and give `aria-labelledby` the label's `id`. The thumb is not an input, so a
+`Label` with `htmlFor` does not name it.
+
+<ComponentPreview name="slider-label" />
+
 ### Range
 
-Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
+Two values give two thumbs, and the track is filled between them. `minStepsBetweenThumbs={1}` keeps them one step apart,
+and `preserveThumbOrder` stops a thumb there, where it would jump past the other.
 
 <ComponentPreview name="slider-range" />
 
@@ -35,7 +41,10 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 ## API
 
-`Slider` passes the rest of its props to the Radix slider root.
+<Props pick="Slider: value, defaultValue, onValueChange, onValueCommit, min, max, step, preserveThumbOrder" />
+
+`Slider` passes the rest of its props to the Radix slider root. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/slider" label="Slider in the API tab" />
 
@@ -51,9 +60,9 @@ Two values give two thumbs. `minStepsBetweenThumbs` stops them from meeting.
 
 - Each thumb is a slider that announces its value, minimum, maximum and orientation.
 - Under `dir="rtl"` on a horizontal slider, Left increases and Right decreases.
-- With two thumbs, Radix names them Minimum and Maximum; with more, Value 1 of 3 and so on. Then the slider is a group,
-  and `aria-label` names the group.
-- A single thumb takes the `aria-label`, `aria-labelledby` and `aria-describedby` you pass to `Slider`. Always name it.
+- Name the slider with `aria-labelledby` and the `id` of its title on the screen, or with `aria-label` when it has none.
+- One thumb takes that name. With two or more the group takes it, and Radix names the thumbs: Minimum and Maximum for
+  two, Value 1 of 3 and so on for more.
 
 ## Related
 

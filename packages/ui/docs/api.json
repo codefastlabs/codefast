@@ -111,7 +111,7 @@
         {
           "slug": "input-number",
           "title": "Input number",
-          "description": "A number input with step buttons, bounds and formatting.",
+          "description": "A number input with step buttons, bounds, and formats such as a currency, a percentage or a unit.",
           "modules": ["components/input-number"]
         },
         {

@@ -27,22 +27,27 @@ description: A one-time code input split into slots.
 
 - Built on input-otp: one real `input` sits under the slots, so typing, deleting, selecting and pasting work as in a
   text field, and the slots show its characters.
-- A paste drops spaces and dashes, so `123-456` fills six slots. For a code that has them, pass a `pasteTransformer` of
-  your own, such as `(text) => text`.
+- For a code with a space or a dash in it, give `pasteTransformer` a function of your own, such as `(text) => text`,
+  since the default drops both.
 - A pasted code that fills every slot takes the place of the one that is there; a shorter one goes in at the active
   slot.
-- `pattern` limits the characters it accepts. `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` and
-  `REGEXP_ONLY_DIGITS_AND_CHARS` are exported for the common cases; without a `pattern` any character goes in.
-- Controlled with `value` and `onChange`, which receives the code as a string, or uncontrolled with `defaultValue`,
-  which a form reset goes back to.
-- `onComplete` fires each time the code changes and fills every slot, so also when a new code replaces a whole one.
+- `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` and `REGEXP_ONLY_DIGITS_AND_CHARS` are exported for `pattern`; without one
+  any character goes in.
 - `autoComplete` defaults to `one-time-code`, so phones offer a code received by text message, and `inputMode` defaults
   to `numeric`.
 - The active slot shows a focus ring, and a blinking caret while it is empty; a disabled input fades every slot.
 - `aria-invalid` on `InputOTP` draws every slot in the destructive color.
+- In a form it submits the code under `name`. A form reset goes back to `defaultValue`.
 - While the code is empty, each slot shows its character of `placeholder`, muted.
 
 ## Examples
+
+### A wrong code
+
+`aria-invalid` on `InputOTP` turns all the slots red. `aria-describedby` takes the `id` of both lines, so a screen
+reader says what to type and what was wrong with it.
+
+<ComponentPreview name="input-otp-wrong-code" />
 
 ### Letters and digits
 
@@ -59,7 +64,7 @@ phones.
 
 ## API
 
-<Props pick="InputOTP: maxLength, value, onChange, onComplete, pattern, pasteTransformer" />
+<Props pick="InputOTP: maxLength, value, onChange, onComplete, pattern, pasteTransformer; InputOTPSlot: index" />
 
 `InputOTP` passes the rest of its props to input-otp's `OTPInput`, and the other parts take the props of a `div`. Every
 part's props are on its API page, generated from the package's declarations.
@@ -68,9 +73,9 @@ part's props are on its API page, generated from the package's declarations.
 
 ## Accessibility
 
-- Name the input with a `Label` pointing at its `id`, or with `aria-label`, as the demos do.
+- Name it with a `Label` through `htmlFor`, or with `aria-label`.
 - Each `InputOTPGroup` has the `group` role and each `InputOTPSeparator` the `separator` role.
-- Tell the reader how many characters to expect, as the controlled demo does, and where the code was sent.
+- Say on the screen how many characters to expect and where the code was sent, as the wrong code demo does.
 
 ## Related
 
