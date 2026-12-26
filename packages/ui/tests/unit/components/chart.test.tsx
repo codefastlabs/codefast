@@ -1,8 +1,22 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps, ReactNode } from "react";
-import { Bar, BarChart, Pie, PieChart, XAxis } from "recharts";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
+import {
+  Bar,
+  BarChart,
+  Brush,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  Radar,
+  RadarChart,
+  RadialBar,
+  RadialBarChart,
+  XAxis,
+  YAxis,
+} from "recharts";
 
+import { Card } from "#components/card";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "#components/chart";
 
 const CONFIG = { desktop: { label: "Desktop" }, mobile: { label: "Mobile" } };
@@ -15,6 +29,18 @@ const MONTHS = [
 
 const JANUARY = "January, Desktop 186, Mobile 80";
 const FEBRUARY = "February, Desktop 305, Mobile 200";
+const MARCH = "March, Desktop 237, Mobile 120";
+
+/** Three axes start at zero, and so does the count that Recharts hands on where a chart has no axis. */
+const POINTS = [
+  { date: new Date(2026, 0, 1), desktop: 186, hour: 0, minute: 0, time: "00:00", year: 2021 },
+  { date: new Date(2026, 0, 2), desktop: 305, hour: 1, minute: 60, time: "01:00", year: 2022 },
+];
+
+const BROWSERS = [
+  { browser: "chrome", visitors: 275 },
+  { browser: "safari", visitors: 200 },
+];
 
 interface VisitorsProps extends Omit<ComponentProps<typeof ChartContainer>, "children" | "config"> {
   children?: ReactNode;
@@ -56,15 +82,26 @@ function listen(): Array<string> {
   return said;
 }
 
+async function waitForFrame(): Promise<void> {
+  await act(async () => {
+    await new Promise(requestAnimationFrame);
+  });
+}
+
 /** Moves the mouse over the chart, whose drawing is 320 wide, and waits for the frame Recharts answers in. */
 async function moveMouse(clientX: number): Promise<void> {
   const chart = screen.getByRole("application");
 
   fireEvent.pointerMove(chart, { clientX, clientY: 100 });
   fireEvent.mouseMove(chart, { clientX, clientY: 100 });
-  await act(async () => {
-    await new Promise(requestAnimationFrame);
-  });
+  await waitForFrame();
+}
+
+/** Goes back to the chart with the keyboard, from whatever comes after it. */
+async function tabBack(): Promise<void> {
+  await userEvent.tab({ shift: true });
+  expect(screen.getByRole("application")).toHaveFocus();
+  await waitForFrame();
 }
 
 /** Presses the mouse on an element. A browser does not show the focus this gives, but jsdom shows every focus. */
@@ -353,26 +390,371 @@ describe("a chart's live region", () => {
   });
 
   test("leaves the handlers of the chart's owner in place", async () => {
-    const onFocusCapture = vi.fn();
-    const onKeyDownCapture = vi.fn();
+    const onFocus = vi.fn();
+    const onKeyDown = vi.fn();
     const onPointerMoveCapture = vi.fn();
 
-    render(
-      <Visitors
-        onFocusCapture={onFocusCapture}
-        onKeyDownCapture={onKeyDownCapture}
-        onPointerMoveCapture={onPointerMoveCapture}
-      />,
-    );
+    render(<Visitors onFocus={onFocus} onKeyDown={onKeyDown} onPointerMoveCapture={onPointerMoveCapture} />);
 
     const said = listen();
 
     await userEvent.tab();
     await userEvent.keyboard("{ArrowRight}");
     await moveMouse(60);
-    expect(onFocusCapture).toHaveBeenCalledTimes(1);
-    expect(onKeyDownCapture).toHaveBeenCalledTimes(1);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onPointerMoveCapture).toHaveBeenCalledTimes(1);
     expect(said).toStrictEqual([JANUARY, FEBRUARY]);
+  });
+});
+
+describe("the heading of a chart's tooltip", () => {
+  const desktop = <Bar key="desktop" dataKey="desktop" isAnimationActive={false} />;
+  const tooltip = <ChartTooltip key="tooltip" content={<ChartTooltipContent />} />;
+
+  /** Goes to the chart with the keyboard, and reads what its live region says of the first point. */
+  async function readFirstPoint(chart: ReactElement, config: ComponentProps<typeof ChartContainer>["config"] = CONFIG) {
+    render(<ChartContainer config={config}>{chart}</ChartContainer>);
+    await userEvent.tab();
+
+    return screen.getByRole("status").textContent;
+  }
+
+  test.each([
+    [
+      "of years",
+      "2021",
+      <BarChart key="chart" data={POINTS}>
+        <XAxis dataKey="year" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "that starts at zero",
+      "0",
+      <BarChart key="chart" data={POINTS}>
+        <XAxis dataKey="hour" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "that works out its values",
+      "0",
+      <BarChart key="chart" data={POINTS}>
+        <XAxis dataKey={({ time }: (typeof POINTS)[number]) => Number.parseInt(time, 10)} />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "that is hidden",
+      "0",
+      <BarChart key="chart" data={POINTS}>
+        <XAxis hide dataKey="minute" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "beside bars that lie flat",
+      "0",
+      <BarChart key="chart" data={POINTS} layout="vertical">
+        <XAxis type="number" />
+        <YAxis dataKey={({ time }: (typeof POINTS)[number]) => Number.parseInt(time, 10)} type="category" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "around a radar",
+      "0",
+      <RadarChart key="chart" data={POINTS}>
+        <PolarAngleAxis dataKey="hour" />
+        {tooltip}
+        <Radar dataKey="desktop" isAnimationActive={false} />
+      </RadarChart>,
+    ],
+    [
+      "of dates",
+      new Date(2026, 0, 1).toLocaleString(),
+      <BarChart key="chart" data={POINTS}>
+        <XAxis dataKey="date" />
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+  ])("is the value on an axis %s", async (_, heading, chart) => {
+    expect(await readFirstPoint(chart)).toBe(`${heading}, Desktop 186`);
+  });
+
+  test.each([
+    [
+      "bars",
+      <BarChart key="chart" data={POINTS}>
+        {tooltip}
+        {desktop}
+      </BarChart>,
+    ],
+    [
+      "a radar",
+      <RadarChart key="chart" data={MONTHS}>
+        {tooltip}
+        <Radar dataKey="desktop" isAnimationActive={false} />
+      </RadarChart>,
+    ],
+    [
+      "a radial bar",
+      <RadialBarChart key="chart" data={POINTS}>
+        {tooltip}
+        <RadialBar dataKey="desktop" isAnimationActive={false} />
+      </RadialBarChart>,
+    ],
+    [
+      "a pie",
+      <PieChart key="chart">
+        {tooltip}
+        <Pie data={MONTHS} dataKey="desktop" isAnimationActive={false} />
+      </PieChart>,
+    ],
+  ])("is the name of the series, never the place in the data, in %s without an axis", async (_, chart) => {
+    expect(await readFirstPoint(chart)).toMatch(/^Desktop, /);
+  });
+
+  test("is the label of the entry that a number names in the config", async () => {
+    const chart = (
+      <BarChart data={POINTS}>
+        <XAxis dataKey="year" />
+        {tooltip}
+        {desktop}
+      </BarChart>
+    );
+
+    expect(await readFirstPoint(chart, { ...CONFIG, 2021: { label: "The first year" } })).toBe(
+      "The first year, Desktop 186",
+    );
+  });
+
+  test("is the label that labelKey names, also over an axis of numbers", async () => {
+    const chart = (
+      <BarChart data={POINTS}>
+        <XAxis dataKey="year" />
+        <ChartTooltip content={<ChartTooltipContent labelKey="mobile" />} />
+        {desktop}
+      </BarChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe("Mobile, Desktop 186");
+  });
+
+  test.each([
+    ["hour", 0],
+    ["date", new Date(2026, 0, 1)],
+  ])("is what labelFormatter makes of the %s, which it gets as it is in the data", async (dataKey, value) => {
+    const labelFormatter = vi.fn(() => "Midnight");
+    const chart = (
+      <BarChart data={POINTS}>
+        <XAxis dataKey={dataKey} />
+        <ChartTooltip content={<ChartTooltipContent labelFormatter={labelFormatter} />} />
+        {desktop}
+      </BarChart>
+    );
+
+    expect(await readFirstPoint(chart)).toBe("Midnight, Desktop 186");
+    expect(labelFormatter).toHaveBeenLastCalledWith(value, [expect.objectContaining({ dataKey: "desktop" })]);
+  });
+});
+
+describe("a chart's tooltip between the keyboard and the mouse", () => {
+  test("shows and says its point again when the keyboard comes back, and the next key goes on from there", async () => {
+    render(<Visitors />);
+
+    const said = listen();
+
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.tab();
+    expect(screen.queryByText("305")).not.toBeInTheDocument();
+
+    await tabBack();
+    expect(screen.getByText("305")).toBeInTheDocument();
+    expect(said).toStrictEqual([JANUARY, FEBRUARY, FEBRUARY]);
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(said).toStrictEqual([JANUARY, FEBRUARY, FEBRUARY, MARCH]);
+  });
+
+  test("comes back without a key that the app around the chart could take for the person's", async () => {
+    const onKeyDown = vi.fn();
+    const onChartKeyDown = vi.fn();
+
+    render(
+      <Card onKeyDown={onKeyDown}>
+        <Visitors onKeyDown={onChartKeyDown} />
+      </Card>,
+    );
+    await userEvent.tab();
+    await userEvent.tab();
+    onKeyDown.mockClear();
+    onChartKeyDown.mockClear();
+
+    await tabBack();
+    expect(screen.getByText("186")).toBeInTheDocument();
+    expect(onKeyDown).not.toHaveBeenCalled();
+    expect(onChartKeyDown).not.toHaveBeenCalled();
+  });
+
+  test("stays hidden when Enter hides it in the same frame as the focus or an arrow", async () => {
+    render(<Visitors />);
+
+    const chart = screen.getByRole("application");
+
+    act(() => {
+      chart.focus();
+    });
+    fireEvent.keyDown(chart, { key: "Enter" });
+    await waitForFrame();
+    expect(screen.queryByText("186")).not.toBeInTheDocument();
+
+    fireEvent.keyDown(chart, { key: "ArrowRight" });
+    expect(screen.getByText("305")).toBeInTheDocument();
+
+    fireEvent.keyDown(chart, { key: "Enter" });
+    await waitForFrame();
+    expect(screen.queryByText("305")).not.toBeInTheDocument();
+  });
+
+  test("stays hidden when the focus goes to the handle of a brush", async () => {
+    render(
+      <ChartContainer config={CONFIG}>
+        <BarChart data={MONTHS}>
+          <XAxis dataKey="month" />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <Bar dataKey="desktop" isAnimationActive={false} />
+          <Brush dataKey="month" />
+        </BarChart>
+      </ChartContainer>,
+    );
+    await userEvent.tab();
+    expect(screen.getByText("186")).toBeInTheDocument();
+
+    await userEvent.tab();
+    await waitForFrame();
+    expect(screen.getAllByRole("slider")[0]).toHaveFocus();
+    expect(screen.queryByText("186")).not.toBeInTheDocument();
+  });
+
+  test("follows the keys while the mouse rests on the chart, and the mouse as soon as it moves", async () => {
+    render(<Visitors />);
+    await userEvent.tab();
+    await moveMouse(300);
+    expect(screen.getByText("237")).toBeInTheDocument();
+
+    const said = listen();
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByText("305")).toBeInTheDocument();
+    expect(said).toStrictEqual([FEBRUARY]);
+
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(said).toStrictEqual([FEBRUARY, JANUARY]);
+
+    await moveMouse(301);
+    expect(screen.getByText("237")).toBeInTheDocument();
+    expect(said).toStrictEqual([FEBRUARY, JANUARY]);
+  });
+
+  test("goes to the keyboard's point also with a key that finds no further one", async () => {
+    render(<Visitors />);
+    await userEvent.tab();
+    await moveMouse(300);
+
+    const said = listen();
+
+    await userEvent.keyboard("{ArrowLeft}");
+    await waitForFrame();
+    expect(screen.getByText("186")).toBeInTheDocument();
+    expect(said).toStrictEqual([JANUARY]);
+  });
+
+  test("shows its first point also with a content of the owner's", async () => {
+    render(
+      <Visitors>
+        <ChartTooltip content={({ active, label }) => (active ? <b>{label}</b> : null)} />
+      </Visitors>,
+    );
+    await userEvent.tab();
+    await waitForFrame();
+    expect(screen.getByText("January", { selector: "b" })).toBeInTheDocument();
+  });
+
+  test("goes to the keyboard's point when the focus comes while the mouse rests on the chart", async () => {
+    render(<Visitors />);
+    await moveMouse(300);
+
+    const said = listen();
+
+    await userEvent.tab();
+    expect(said).toStrictEqual([JANUARY]);
+
+    await userEvent.tab();
+    await moveMouse(301);
+    await tabBack();
+    expect(said).toStrictEqual([JANUARY, JANUARY]);
+  });
+
+  test("goes from the slice under the mouse to the next one of the keyboard", async () => {
+    render(
+      <ChartContainer config={{ chrome: { label: "Chrome" }, safari: { label: "Safari" } }}>
+        <PieChart>
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <Pie data={BROWSERS} dataKey="visitors" isAnimationActive={false} nameKey="browser" rootTabIndex={-1} />
+        </PieChart>
+      </ChartContainer>,
+    );
+
+    const said = listen();
+    const slice = document.querySelector(".recharts-sector");
+
+    if (slice === null) {
+      throw new Error("The pie draws no slice.");
+    }
+
+    await press(slice);
+    await userEvent.keyboard("{ArrowRight}");
+    expect(said).toStrictEqual(["Safari 200"]);
+  });
+
+  test("tells the chart once that the mouse gave the tooltip away, and never when the mouse is elsewhere", async () => {
+    const onMouseLeave = vi.fn();
+
+    render(
+      <ChartContainer config={CONFIG}>
+        <BarChart data={MONTHS} onMouseLeave={onMouseLeave}>
+          <XAxis dataKey="month" />
+          <ChartTooltip content={<ChartTooltipContent />} />
+          <Bar dataKey="desktop" isAnimationActive={false} />
+        </BarChart>
+      </ChartContainer>,
+    );
+    await userEvent.tab();
+    await moveMouse(300);
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(onMouseLeave).toHaveBeenCalledTimes(1);
+
+    await moveMouse(300);
+    await userEvent.unhover(screen.getByRole("application"));
+    onMouseLeave.mockClear();
+    await userEvent.keyboard("{ArrowLeft}{Enter}");
+    expect(onMouseLeave).not.toHaveBeenCalled();
+  });
+
+  test("leaves a key of the browser alone while the mouse rests on the chart", async () => {
+    render(<Visitors />);
+    await userEvent.tab();
+    await moveMouse(300);
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}{Shift}");
+    expect(screen.getByText("237")).toBeInTheDocument();
   });
 });

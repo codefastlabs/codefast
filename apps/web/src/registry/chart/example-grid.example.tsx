@@ -25,7 +25,7 @@ const chartConfig = {
 export function ChartBarDemoGrid() {
   return (
     <ChartContainer config={chartConfig} className="min-h-50 w-full">
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer data={chartData} title="Visitors by month">
         <CartesianGrid vertical={false} />
         <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
         <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />

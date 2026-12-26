@@ -413,6 +413,28 @@ otherwise. A `role` from the app wins.
 passes `aria-labelledby`, as on any control. A field of several controls, such as a date in three inputs, is a group
 once it has a name, and a `FieldSet` is one through its legend.
 
+## The last to act on a chart has its tooltip
+
+**Status:** Accepted
+
+**Context.** Recharts shows the point under the mouse until the mouse leaves, so the arrow keys do nothing while it
+rests on the chart. When the focus comes back to a chart, no tooltip shows until a key is pressed. Both are reported
+upstream ([7905](https://github.com/recharts/recharts/issues/7905),
+[8257](https://github.com/recharts/recharts/issues/8257)) and in no release. The point is kept in Recharts' own store,
+which it can change in any release.
+
+**Decision.** `ChartContainer` sends Recharts the events it answers anyway, and never touches the store. When a key or
+the keyboard's focus reaches a chart on which the mouse rests, it sends a `mouseout`. When the tooltip is still hidden a
+frame after the focus or an arrow key, it sends `Enter`, which shows the point the keyboard is at. It does so only for
+`ChartTooltipContent`, which says whether it shows. What each key does stays with Recharts: in a chart that lies flat,
+`←` goes to the next point ([8201](https://github.com/recharts/recharts/issues/8201)), and a swap here would turn round
+with the release that puts it right.
+
+**Consequences.** The keys go on from the keyboard's own point, not from the one under the mouse, and the chart's
+`onMouseLeave` runs when they take the tooltip. The `Enter` stops at the container, so an app around the chart hears
+only the keys of the person, unless it listens in the capture phase. A tooltip with a `content` of the app's own works
+as in Recharts. Once Recharts does both itself, the events can go.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

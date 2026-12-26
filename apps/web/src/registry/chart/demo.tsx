@@ -96,6 +96,7 @@ export function ChartDemo() {
         <ChartContainer className="aspect-auto h-[250px] w-full" config={chartConfig}>
           <BarChart
             accessibilityLayer
+            aria-label={`Page views by day, ${chartConfig[activeChart].label}`}
             data={chartData}
             margin={{
               left: 12,
