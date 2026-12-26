@@ -274,6 +274,29 @@ too, in the browsers that draw one there. The region cannot stand in the tooltip
 so the browser would report a new region and not a change in one. An app that writes its own `content` for the tooltip
 adds a live region of its own.
 
+## A command list stays with its highlighted item, and the page stays still
+
+**Status:** Accepted
+
+**Context.** `cmdk` scrolls the highlighted item into view as the list mounts and after each letter, with the browser's
+`scrollIntoView`, which moves the page too. It looks for that item before React has drawn the new one. So an inline
+`Command` below the fold pulled the page to itself, a long list stayed where the last search had been, and a screen
+reader was told of one item while Enter ran another. Of several rows that an app takes away at once, it checks only the
+last, so nothing was highlighted and Enter did nothing. All of it is reported upstream
+([317](https://github.com/dip/cmdk/issues/317), [389](https://github.com/dip/cmdk/issues/389),
+[413](https://github.com/dip/cmdk/issues/413), [426](https://github.com/dip/cmdk/issues/426)) and in no release.
+
+**Decision.** `CommandList` watches its items. After each change it names the highlighted one to the input and to the
+list, and scrolls to it inside the `Command` only. While the list mounts and after a letter, its items and headings do
+not answer the `scrollIntoView` of `cmdk`. When the highlighted item is gone, `Command` highlights the first one, as
+`cmdk` means to, unless the app holds `value`. A copy of `cmdk` in this package would have been a second library to
+keep.
+
+**Consequences.** The arrow keys still scroll the page, since the person moves on purpose, and an item under the pointer
+stays under it. An app that calls `scrollIntoView` on an item still scrolls to it. `Command` and `CommandList` hold
+state, so a server file cannot import them. Once a release of `cmdk` passes the tests of the highlighted item without
+this code, the code goes.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
