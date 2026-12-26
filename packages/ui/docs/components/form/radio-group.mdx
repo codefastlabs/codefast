@@ -52,11 +52,13 @@ Both parts pass the rest of their props to the Radix radio group parts under the
 
 ## Accessibility
 
-| Key             | Action                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| `Tab`           | Moves focus to the checked item, or the first one when none is checked.                  |
-| `Space`         | Checks the focused item.                                                                 |
-| `↑` `↓` `←` `→` | Move focus to the next or previous item and check it, wrapping at the ends of the group. |
+| Key               | Action                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------- |
+| `Tab`             | Moves focus to the checked item, or the first one when none is checked.                  |
+| `Space`           | Checks the focused item.                                                                 |
+| `↑` `↓` `←` `→`   | Move focus to the next or previous item and check it, wrapping at the ends of the group. |
+| `Home` `Page Up`  | Move focus to the first item and check it.                                               |
+| `End` `Page Down` | Move focus to the last item and check it.                                                |
 
 - The root is a radiogroup and each item a radio that announces whether it is checked.
 - Enter does nothing on an item; Space checks it.

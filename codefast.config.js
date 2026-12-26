@@ -13,6 +13,8 @@ const config = {
         "./hooks/use-message-scroller-controller",
         "./hooks/use-message-scroller-refs",
         "./lib/message-scroller/*",
+        // Shared by the radio group and the radio cards.
+        "./hooks/use-radio-navigation",
         // Shared by the media query hook and the parts whose motion a script drives.
         "./lib/media-query",
         // The input number primitive's own.

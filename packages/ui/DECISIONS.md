@@ -195,6 +195,23 @@ context, since the attribute Vaul has for it is gone as soon as the drawer start
 scrolls and the footer are in view at every point, so nothing waits past the edge, where only a drag could reach it. The
 greatest height and width of `DrawerContent` hold for a drawer without snap points only.
 
+## A radio group checks the item every navigation key focuses
+
+**Status:** Accepted
+
+**Context.** Radix's `RadioGroup` checks the item an arrow key focuses, but its roving focus also moves on Home, End,
+PageUp and PageDown, and those leave the check where it was and hand the tab stop to an unchecked radio. A single
+`ToggleGroup`, which is a radio group too, checks the item that each of these keys lands on
+([decision](#a-single-togglegroup-checks-the-item-a-navigation-key-focuses)).
+
+**Decision.** `RadioGroup` and `RadioCards` check the item those four keys focus, through `useRadioNavigation`. It works
+as in `ToggleGroup`: the root counts the key until the focus has moved, and an unchecked item that takes the focus in
+that time is clicked. The arrows stay with Radix.
+
+**Consequences.** The focused item, the checked item and the tab stop are one item, whichever key moved the focus, and
+`onValueChange` runs once for it. A disabled item is skipped and never checked. The hook holds state, so in React Server
+Components both groups need a client component around them.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
