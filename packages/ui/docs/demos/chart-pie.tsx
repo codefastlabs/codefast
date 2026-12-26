@@ -25,7 +25,7 @@ export default function ChartPie() {
         <ChartTooltip content={<ChartTooltipContent nameKey="browser" />} />
         <ChartLegend content={<ChartLegendContent nameKey="browser" />} />
         <Pie data={chartData} dataKey="visitors" innerRadius="65%" paddingAngle={2} rootTabIndex={-1}>
-          <Label className="text-2xl font-semibold" fill="var(--foreground)" position="center" value={total} />
+          <Label className="fill-foreground text-2xl font-semibold" position="center" value={total} />
         </Pie>
       </PieChart>
     </ChartContainer>

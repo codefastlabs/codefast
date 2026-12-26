@@ -4,6 +4,7 @@ import { Children, isValidElement, useCallback, useEffect, useId, useMemo, useRe
 import type {
   ActiveLabel,
   DataKey,
+  RechartsTheme,
   TooltipContentProps,
   TooltipPayloadEntry,
   TooltipProps,
@@ -34,6 +35,43 @@ type TooltipNameType = NonNullable<TooltipPayloadEntry["name"]>;
 const THEMES = { dark: ".dark", light: "" } as const;
 
 const INITIAL_DIMENSION = { height: 200, width: 320 } as const;
+
+// A class colors the label, since Recharts would write a color inline. An `Area` takes this for a label of its own and
+// draws it, so it has no text.
+const DATA_LABEL = { style: { fill: "revert-layer" }, valueAccessor: () => undefined };
+
+/**
+ * The palette's colors for the parts of a chart that have none of their own. It holds no opacity, which a color of the
+ * app's would take too, and a part that needs another line than its kind sets `--chart-line`.
+ */
+const CHART_THEME: RechartsTheme = {
+  axis: { stroke: "var(--chart-line, var(--muted-foreground))" },
+  barBackground: { fill: "var(--muted)" },
+  brush: { fill: "var(--muted)", stroke: "var(--muted-foreground)" },
+  cursor: { fill: "var(--muted)", stroke: "var(--border)" },
+  errorBar: { stroke: "var(--foreground)", strokeWidth: 1.5 },
+  graphicalItems: ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"].map(
+    (color) => ({ fill: color, label: DATA_LABEL, stroke: color }),
+  ),
+  grid: { fill: "none", stroke: "var(--chart-line, var(--border))" },
+  pageBackground: "var(--background)",
+  reference: {
+    fill: "color-mix(in oklab, var(--muted-foreground) 40%, transparent)",
+    stroke: "var(--chart-line, var(--muted-foreground))",
+  },
+  tooltip: {
+    contentStyle: {
+      backgroundColor: "var(--popover)",
+      border: "1px solid var(--border)",
+      color: "var(--popover-foreground)",
+      margin: 0,
+      padding: 10,
+      whiteSpace: "nowrap",
+    },
+    itemStyle: { display: "block", paddingBlock: 4 },
+    labelStyle: { margin: 0 },
+  },
+};
 
 /** The parts of a chart that may read the heading of a tooltip from the data. */
 const AXES: ReadonlySet<unknown> = new Set([
@@ -139,6 +177,8 @@ function ChartContainer({
   onPointerMoveCapture,
   ...props
 }: ScopedProps<ChartContainerProps>): JSX.Element {
+  // An app that has a theme for its charts keeps it.
+  const theme = RechartsPrimitive.useRechartsTheme() ?? CHART_THEME;
   const uniqueId = useId();
   const chartId = `chart-${id ?? uniqueId.replace(/:/g, "")}`;
   const isMouseLastRef = useRef(false);
@@ -192,7 +232,7 @@ function ChartContainer({
       <div
         // Positioned, so that in a scrolling box the hidden live region cannot lengthen the page.
         className={cn(
-          "relative flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer:not(.recharts-brush-traveller:focus-visible)]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:-outline-offset-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-ring [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-solid [&_.recharts-wrapper:empty]:hidden",
+          "relative flex aspect-video justify-center fill-muted-foreground text-xs [&_.recharts-area-area:not([fill-opacity])]:[fill-opacity:0.6] [&_.recharts-brush-traveller_line[stroke='#fff']]:stroke-background [&_.recharts-cartesian-grid]:[--chart-line:color-mix(in_oklab,var(--border)_50%,transparent)] [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-label-list]:fill-foreground [&_.recharts-label-list_text[style*='revert-layer']:not([class*='fill-'])]:stroke-background [&_.recharts-label-list_text[style*='revert-layer']:not([class*='fill-'])]:stroke-3 [&_.recharts-label-list_text[style*='revert-layer']:not([class*='fill-'])]:[paint-order:stroke] [&_.recharts-label-list_text[style*='revert-layer']:not([class*='fill-'])]:[stroke-linejoin:round] [&_.recharts-layer:not(.recharts-brush-traveller:focus-visible)]:outline-hidden [&_.recharts-polar-angle-axis-line]:[--chart-line:transparent] [&_.recharts-polar-angle-axis-tick-line]:[--chart-line:transparent] [&_.recharts-reference-area-rect]:[--chart-line:transparent] [&_.recharts-reference-area-rect:not([fill-opacity])]:[fill-opacity:0.5] [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:-outline-offset-2 [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-ring [&_.recharts-surface:is(:focus-visible,:has(:focus-visible))]:outline-solid [&_.recharts-wrapper:empty]:hidden",
           className,
         )}
         data-chart={chartId}
@@ -245,9 +285,11 @@ function ChartContainer({
         }}
       >
         <ChartStyle config={config} id={chartId} />
-        <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
+        <RechartsPrimitive.RechartsThemeProvider value={theme}>
+          <RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
+            {children}
+          </RechartsPrimitive.ResponsiveContainer>
+        </RechartsPrimitive.RechartsThemeProvider>
         <div ref={statusRef} className="sr-only" data-slot="chart-status" role="status" />
       </div>
     </ChartContextProvider>
