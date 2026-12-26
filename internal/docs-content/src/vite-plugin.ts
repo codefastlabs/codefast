@@ -1,29 +1,21 @@
 import path from "node:path";
 
 import type { ApiPage } from "@internal/docs-api/model";
-import { listExamples } from "@internal/docs-capture/node-examples";
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
 import { codeToHtml } from "shiki";
-import type { PluggableList } from "unified";
 import type { Plugin, ViteDevServer } from "vite";
 
 import { SHIKI_THEMES } from "#code-theme";
 import { collectDocs, DEMOS_FOLDER } from "#collect";
-import type { DocsCollection } from "#collect";
-import { DEMO_SOURCE_LANGS, demoFile, remarkDemoSources } from "#demo-sources";
-import { EXAMPLE_SOURCE_LANG, remarkExampleSources } from "#example-sources";
-import { remarkFacts } from "#facts";
+import type { DocPage, DocsCollection } from "#collect";
+import { DEMO_SOURCE_LANGS, demoFile } from "#demo-sources";
+import { EXAMPLE_SOURCE_LANG } from "#example-sources";
 import type { DocsFacts } from "#facts";
-import { remarkDocsGuard } from "#guard";
-import { remarkHeadingIds } from "#headings";
-import { remarkKeyTables } from "#key-tables";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
-import { remarkPageExports } from "#page-exports";
-import { remarkRelated } from "#related";
+import { pagePlugins } from "#page-plugins";
+import { PAGE_SYNTAX } from "#parse-page";
 import { buildSearchRecords } from "#search";
 
 /**
@@ -75,6 +67,27 @@ export interface DocsContentOptions {
 }
 
 /**
+ * Every page as Markdown, by slug, with what the site gives its pages to name.
+ *
+ * @since 0.0.1
+ */
+export async function docsMarkdown(
+  pages: ReadonlyArray<DocPage>,
+  options: DocsContentOptions,
+): Promise<Record<string, string>> {
+  const { docsDir, examplesDir, facts, installPackages, reference } = options;
+  const apiPages = await options.apiPages?.();
+  const demosDir = path.join(docsDir, DEMOS_FOLDER);
+
+  return Object.fromEntries(
+    pages.map((page) => [
+      page.slug,
+      pageToMarkdown(page, { apiPages, demosDir, examplesDir, facts, installPackages, pages, reference }),
+    ]),
+  );
+}
+
+/**
  * Creates the Vite plugins that compile a package's `docs/` for one site.
  *
  * @remarks
@@ -88,7 +101,6 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
   const facts = options.facts ?? {};
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const examplesDir = options.examplesDir === undefined ? undefined : path.resolve(options.examplesDir);
-  const exampleNames = new Set(examplesDir === undefined ? [] : listExamples(examplesDir));
   // The guard reads these sets on every compile, so a rescan refills them in place.
   const demoNames = new Set<string>();
   const pageUrls = new Set<string>();
@@ -117,24 +129,13 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
 
   let collection: DocsCollection = rescan();
 
-  const examplePlugins: PluggableList =
-    examplesDir === undefined
-      ? []
-      : [
-          [
-            remarkExampleSources,
-            {
-              displayRoot: options.repoRoot,
-              examplesDir,
-              onDependency: (exampleDir: string, page: string) => {
-                const pagesOfExample = dependents.get(exampleDir) ?? new Set<string>();
+  // The pages that show each demo file or example folder, which an edit of it recompiles.
+  function onDependency(dependency: string, page: string) {
+    const pages = dependents.get(dependency) ?? new Set<string>();
 
-                pagesOfExample.add(page);
-                dependents.set(exampleDir, pagesOfExample);
-              },
-            },
-          ],
-        ];
+    pages.add(page);
+    dependents.set(dependency, pages);
+  }
 
   const mdxPlugin = mdx({
     include: [path.join(docsDir, "**/*.mdx")],
@@ -146,28 +147,16 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
       ],
     ],
     remarkPlugins: [
-      remarkFrontmatter,
-      remarkGfm,
-      [remarkFacts, { facts }],
-      [remarkDocsGuard, { demoNames, exampleNames, pageUrls }],
-      [
-        remarkDemoSources,
-        {
-          demosDir,
-          displayRoot: options.repoRoot,
-          onDependency: (demo: string, page: string) => {
-            const pagesOfDemo = dependents.get(demo) ?? new Set<string>();
-
-            pagesOfDemo.add(page);
-            dependents.set(demo, pagesOfDemo);
-          },
-        },
-      ],
-      ...examplePlugins,
-      [remarkRelated, { demoNames }],
-      remarkKeyTables,
-      remarkHeadingIds,
-      remarkPageExports,
+      ...PAGE_SYNTAX,
+      ...pagePlugins({
+        demoNames,
+        demosDir,
+        displayRoot: options.repoRoot,
+        examplesDir,
+        facts,
+        onDependency,
+        pageUrls,
+      }),
     ],
   });
 
@@ -203,23 +192,7 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
       }
 
       if (id === `\0${MARKDOWN_MODULE_ID}`) {
-        const apiPages = await options.apiPages?.();
-        const markdown = Object.fromEntries(
-          collection.pages.map((page) => [
-            page.slug,
-            pageToMarkdown(page, {
-              apiPages,
-              demosDir,
-              examplesDir,
-              facts,
-              installPackages: options.installPackages,
-              pages: collection.pages,
-              reference: options.reference,
-            }),
-          ]),
-        );
-
-        return `export const markdown = ${jsLiteral(markdown)};`;
+        return `export const markdown = ${jsLiteral(await docsMarkdown(collection.pages, options))};`;
       }
 
       return undefined;

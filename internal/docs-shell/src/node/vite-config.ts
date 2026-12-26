@@ -1,6 +1,5 @@
 import { SERVER_ONLY_SUBPATHS } from "@codefast/tracking/tooling/import-protection";
-import { docsApi } from "@internal/docs-api/vite-plugin";
-import { docsContent, highlightCode } from "@internal/docs-content/vite-plugin";
+import { docsContent } from "@internal/docs-content/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -8,17 +7,15 @@ import { nitro } from "nitro/vite";
 import type { UserConfig } from "vite";
 import { defaultClientConditions } from "vite";
 
-import { commandPaths, docsCommands } from "#node/commands";
+import { docsCommands } from "#node/commands";
 import { legacyRedirects } from "#node/legacy-redirects";
-import { packageMetadata, readPackagePeers } from "#node/package-metadata";
+import { packageMetadata } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
-import { docsPresets, presetPaths } from "#node/presets";
+import { docsPresets } from "#node/presets";
+import { siteContent } from "#node/site-content";
 import { docsSiteOutput } from "#node/site-output";
-import { apiPaths, componentPageProblems, galleryPaths, siteDocsDir, siteFacts, siteSources } from "#node/site-sources";
 import { SLASH_REDIRECT } from "#node/slash-redirect";
-import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
-import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -42,7 +39,7 @@ export interface DocsSiteConfigOptions {
  * prerendering every page, Nitro for Vercel, React, and the files written beside the prerendered pages.
  *
  * @remarks
- * - The site's pages come from the folder {@link siteDocsDir} gives, which no site can change.
+ * - The site's pages, and all they may name, come from {@link siteContent}, which no site can change.
  * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `examples/` may show them, and one
  *   with `docs/commands.json` gets a Commands tab with its captured runs, and one with `docs/presets.json` a Presets
  *   tab.
@@ -57,59 +54,19 @@ export interface DocsSiteConfigOptions {
  */
 export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   const isDev = options.command === "serve";
-  const docsDir = siteDocsDir(options.repoRoot, options.site);
-
-  if (options.gallery === true) {
-    const problems = componentPageProblems(docsDir);
-
-    if (problems.length > 0) {
-      throw new Error(`The component pages are out of step with the API outline:\n- ${problems.join("\n- ")}`);
-    }
-  }
-
-  const sources = siteSources(docsDir);
-  // The counts a page may name as `{{components}}` or `{{palettes}}`, filled in at compile.
-  const facts = siteFacts(docsDir);
+  const { api, docs } = siteContent({
+    fromSource: isDev,
+    gallery: options.gallery,
+    repoRoot: options.repoRoot,
+    site: options.site,
+  });
+  const { docsDir, facts } = docs;
   const prerender = docsPrerender({ docsDir, facts, gallery: options.gallery });
-  const peers = readPackagePeers(options.repoRoot, PACKAGE_IDS);
-  // The `.md` twins install a package as its `<InstallCommand>` does on the page.
-  const installs = (packageName: string, dev: boolean): Array<string> =>
-    installPackages(packageName, peers.get(packageName) ?? [], dev);
-
-  const presets = presetPaths(docsDir);
-  const reference = presets.length === 0 ? undefined : { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE };
-
-  const api = docsApi(
-    sources.apiOutline === undefined
-      ? undefined
-      : {
-          fromSource: isDev,
-          highlight: highlightCode,
-          outline: sources.apiOutline,
-          packageDir: sources.packageDir,
-          repoRoot: options.repoRoot,
-        },
-  );
 
   return {
     plugins: [
       tailwindcss(),
-      docsContent({
-        apiPages: api.api.pages,
-        docsDir,
-        examplesDir: sources.examplesDir,
-        facts,
-        // The API and gallery pages are built from the outline, so a page may link them like its own.
-        generatedPages: [
-          ...apiPaths(docsDir),
-          ...commandPaths(docsDir),
-          ...presets,
-          ...(options.gallery === true ? galleryPaths(docsDir) : []),
-        ],
-        installPackages: installs,
-        reference,
-        repoRoot: options.repoRoot,
-      }),
+      docsContent(docs),
       api,
       docsCommands({ docsDir }),
       docsPresets({ docsDir }),
@@ -134,12 +91,12 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
       }),
       viteReact(),
       docsSiteOutput({
-        apiPages: api.api.pages,
+        apiPages: docs.apiPages,
         docsDir,
         facts,
-        installPackages: installs,
+        installPackages: docs.installPackages,
         prerender,
-        reference,
+        reference: docs.reference,
         site: options.site,
       }),
     ],

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
 
-import { pageToMarkdown } from "#markdown";
+import { buildLlmsTxt, pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
@@ -90,6 +90,44 @@ function markdownOf(
 }
 
 describe("pageToMarkdown", () => {
+  it("opens with the page's title and description, and leaves its frontmatter out", () => {
+    expect(markdownOf("Body.")).toBe("# Home\n\nAbout Home.\n\nBody.\n");
+  });
+
+  it("shows the region a ComponentSource names, in the language of its file and without the markers", () => {
+    fixture = writeDocsFixture({
+      "demos/styles.css":
+        '@import "tailwindcss";\n/* #region tokens */\n:root {\n  --radius: 1rem;\n}\n/* #endregion */\n',
+      "index.mdx": page(
+        "Home",
+        '<ComponentSource name="styles" region="tokens" />\n\n<ComponentSource name="styles" />',
+      ),
+    });
+
+    const markdown = pageToMarkdown(
+      { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+      { demosDir: path.join(fixture.docsDir, "demos") },
+    );
+
+    expect(markdown).toContain("```css\n:root {\n  --radius: 1rem;\n}\n```");
+    expect(markdown).toContain('```css\n@import "tailwindcss";\n:root {');
+    expect(markdown).not.toContain("#region");
+  });
+
+  it("keeps what a container holds, and leaves out what only a site can draw", () => {
+    const body = [
+      "<Steps>\n\n### Install it\n\nOnce.\n\n</Steps>",
+      '<BuildingBlocks hooks="use-media-query">\n\nA closing note.\n\n</BuildingBlocks>',
+      '<ApiCategories examples="button, input" />',
+      "<Setup />",
+      '<Specimen name="button-demo" />',
+    ].join("\n\n");
+
+    expect(markdownOf(body)).toBe(
+      "# Home\n\nAbout Home.\n\n### Install it\n\nOnce.\n\nA closing note.\n\n[Components, by category](/components)\n",
+    );
+  });
+
   it("reads props written as expressions the way the guard does", () => {
     const markdown = markdownOf(
       [
@@ -187,6 +225,10 @@ describe("pageToMarkdown", () => {
     );
   });
 
+  it("names the page when a tag on it cannot be written", () => {
+    expect(() => markdownOf("<Callout>On the line of its tag.</Callout>")).toThrow(/docs\/index\.mdx: /);
+  });
+
   it("fails on props the page's reference lacks, and on a page with no reference", () => {
     const url = "/components/layout/accordion";
 
@@ -278,5 +320,30 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain('```ts\nimport "./composition/bootstrap";\n```');
     expect(markdown).not.toContain("bootstrap.ts");
     expect(markdown).not.toContain("booted");
+  });
+});
+
+describe("buildLlmsTxt", () => {
+  it("links the Markdown of every page, the home page's under its own name", () => {
+    const pages = [
+      { frontmatter: { description: "What it is.", title: "Home" }, slug: "" },
+      { frontmatter: { description: "How to start.", title: "First" }, slug: "guides/first" },
+    ];
+
+    expect(
+      buildLlmsTxt({ description: "UI components.", pages, siteUrl: "https://ui.example", title: "@codefast/ui" }),
+    ).toBe(
+      [
+        "# @codefast/ui",
+        "",
+        "> UI components.",
+        "",
+        "## Pages",
+        "",
+        "- [Home](https://ui.example/index.md): What it is.",
+        "- [First](https://ui.example/guides/first.md): How to start.",
+        "",
+      ].join("\n"),
+    );
   });
 });

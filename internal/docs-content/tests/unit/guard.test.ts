@@ -1,24 +1,19 @@
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
-import remarkMdx from "remark-mdx";
-import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { VFile } from "vfile";
 
 import { remarkDocsGuard } from "#guard";
+import { parseSource } from "#parse-page";
 
 const FRONTMATTER = "---\ntitle: A page\ndescription: What it is for.\n---\n\n";
 
 async function guard(body: string, frontmatter = FRONTMATTER): Promise<void> {
-  const processor = unified()
-    .use(remarkParse)
-    .use(remarkFrontmatter)
-    .use(remarkGfm)
-    .use(remarkMdx)
-    .use(remarkDocsGuard, { demoNames: new Set(["button-demo"]), pageUrls: new Set(["/", "/guides/first"]) });
+  const processor = unified().use(remarkDocsGuard, {
+    demoNames: new Set(["button-demo"]),
+    pageUrls: new Set(["/", "/guides/first"]),
+  });
   const file = new VFile({ path: "page.mdx", value: `${frontmatter}${body}` });
 
-  await processor.run(processor.parse(file), file);
+  await processor.run(parseSource(file), file);
 }
 
 describe("remarkDocsGuard", () => {
@@ -26,7 +21,8 @@ describe("remarkDocsGuard", () => {
     await expect(
       guard(
         [
-          "Prose with `code`, a [link](/guides/first#intro), a [fragment](#intro) and [a site](https://x.example).",
+          "## A heading",
+          "Prose with `code`, a [link](/guides/first#intro), [the home page](/), a [fragment](#intro) and [a site](https://x.example).",
           "{/* a comment */}",
           '<ComponentPreview name="button-demo" />',
           '<ComponentSource name={"button-demo"} />',

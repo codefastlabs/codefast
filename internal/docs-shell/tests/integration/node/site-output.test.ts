@@ -1,78 +1,94 @@
 // @vitest-environment node
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-import { docsApi } from "@internal/docs-api/vite-plugin";
+import type { ApiPage } from "@internal/docs-api/model";
 
 import { writeSiteOutput } from "#node/site-output";
-import { siteFacts } from "#node/site-sources";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const packageDir = path.join(repoRoot, "packages/ui");
-const docsDir = path.join(packageDir, "docs");
+const COMMENT = { examples: [], params: [], see: [], summary: [], throws: [] };
+const SYMBOL = { comment: COMMENT, declaredIn: "dist/box.d.ts", importPath: "@fixture/box", signature: "" };
 
-function writePage(outputDir: string, slug: string, body: string): void {
-  const file = path.join(outputDir, slug, "index.html");
+const BOX: ApiPage = {
+  category: "Layout",
+  description: "A box.",
+  slug: "box",
+  symbols: [
+    { ...SYMBOL, kinds: ["function"], members: [], name: "Box" },
+    {
+      ...SYMBOL,
+      kinds: ["interface"],
+      members: [
+        {
+          kind: "property",
+          name: "label",
+          optional: false,
+          readonly: false,
+          signature: "",
+          summary: [{ content: [{ kind: "text", text: "What the box says." }], kind: "paragraph" }],
+          type: "string",
+        },
+      ],
+      name: "BoxProps",
+    },
+  ],
+  title: "Box",
+};
 
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, `<!doctype html><html lang="en"><head><title>t</title></head><body>${body}</body></html>`);
-}
-
+// A fixture, not a package's docs: writing the files says nothing about the pages, which site-content.test.ts checks.
 describe("writeSiteOutput", () => {
-  let outputDir: string;
+  let root = "";
+
+  const write = (file: string, content: string) => {
+    mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    writeFileSync(path.join(root, file), content);
+  };
+  const read = (file: string) => readFileSync(path.join(root, "output", file), "utf8");
 
   beforeEach(() => {
-    outputDir = mkdtempSync(path.join(tmpdir(), "docs-shell-site-output-"));
+    root = mkdtempSync(path.join(tmpdir(), "docs-shell-site-output-"));
+    write("docs/meta.json", JSON.stringify({ pages: ["guides", "box"] }));
+    write("docs/index.mdx", '---\ntitle: "{{components}} components"\ndescription: The home page.\n---\n');
+    write("docs/box.mdx", '---\ntitle: Box\ndescription: A box.\n---\n\n<Props pick="Box: label" />\n');
+    write("docs/guides/meta.json", JSON.stringify({ pages: ["first"], title: "Guides" }));
+    write("docs/guides/first.mdx", "---\ntitle: First\ndescription: Where to start.\n---\n\nStart here.\n");
   });
 
   afterEach(() => {
-    rmSync(outputDir, { force: true, recursive: true });
+    rmSync(root, { force: true, recursive: true });
   });
 
   it(
     "writes the Markdown twins, llms.txt, the sitemap, robots.txt and the search index",
     { timeout: 30_000 },
     async () => {
-      writePage(outputDir, "", `<article data-pagefind-body><h1>@codefast/ui</h1><p>Components.</p></article>`);
-      writePage(
-        outputDir,
-        "guides/how-to/confirm-a-destructive-action",
-        `<article data-pagefind-body><h1>Confirm a destructive action</h1><p>Alert dialog.</p></article>`,
-      );
+      for (const [page, title] of Object.entries({ "": "Home", "guides/first/": "First" })) {
+        write(
+          `output/${page}index.html`,
+          `<!doctype html><html lang="en"><head><title>t</title></head><body><article data-pagefind-body><h1>${title}</h1></article></body></html>`,
+        );
+      }
 
-      const reference = docsApi({ fromSource: true, outline: path.join(docsDir, "api.json"), packageDir, repoRoot });
       const report = await writeSiteOutput({
-        apiPages: await reference.api.pages(),
-        docsDir,
-        facts: siteFacts(docsDir),
-        outputDir,
-        paths: ["/", "/guides/how-to/confirm-a-destructive-action"],
+        apiPages: [BOX],
+        docsDir: path.join(root, "docs"),
+        facts: { components: "68" },
+        outputDir: path.join(root, "output"),
+        paths: ["/", "/guides/first"],
         siteUrl: "https://ui.codefastlabs.com/",
       });
 
-      expect(report.searchRecords).toBe(2);
-      expect(readFileSync(path.join(outputDir, "index.md"), "utf8")).toMatch(/^# \d+ components on Radix/);
-      expect(readFileSync(path.join(outputDir, "guides/how-to/confirm-a-destructive-action.md"), "utf8")).toMatch(
-        /^# Confirm a destructive action\n/,
-      );
+      expect(report).toEqual({ markdownFiles: 3, searchRecords: 2 });
+      expect(read("index.md")).toBe("# 68 components\n\nThe home page.\n");
+      expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
       // A component page's twin has the props table its page draws.
-      expect(readFileSync(path.join(outputDir, "components/layout/accordion.md"), "utf8")).toMatch(
-        /\n\| `type` \(required\) +\| `"multiple" \\\| "single"` +\| — +\| Whether one section can be open/,
-      );
-      expect(readFileSync(path.join(outputDir, "llms.txt"), "utf8")).toContain(
-        "(https://ui.codefastlabs.com/guides/how-to/confirm-a-destructive-action.md)",
-      );
-
-      const sitemap = readFileSync(path.join(outputDir, "sitemap.xml"), "utf8");
-
-      expect(sitemap).toContain("<loc>https://ui.codefastlabs.com</loc>");
-      expect(sitemap).toContain("<loc>https://ui.codefastlabs.com/guides/how-to/confirm-a-destructive-action</loc>");
-      expect(readFileSync(path.join(outputDir, "robots.txt"), "utf8")).toContain(
-        "Sitemap: https://ui.codefastlabs.com/sitemap.xml",
-      );
-      expect(existsSync(path.join(outputDir, "pagefind/pagefind-entry.json"))).toBe(true);
+      expect(read("box.md")).toMatch(/\n\| `label` \(required\) \| `string` \| What the box says\. \|\n/);
+      expect(read("llms.txt")).toContain("(https://ui.codefastlabs.com/guides/first.md)");
+      expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com</loc>");
+      expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com/guides/first</loc>");
+      expect(read("robots.txt")).toContain("Sitemap: https://ui.codefastlabs.com/sitemap.xml");
+      expect(existsSync(path.join(root, "output/pagefind/pagefind-entry.json"))).toBe(true);
     },
   );
 });

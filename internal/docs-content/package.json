@@ -30,6 +30,11 @@
     }
   },
   "exports": {
+    "./check": {
+      "source": "./src/check.ts",
+      "types": "./dist/check.d.ts",
+      "import": "./dist/check.js"
+    },
     "./client": "./client.d.ts",
     "./code-theme": {
       "source": "./src/code-theme.ts",
@@ -95,6 +100,16 @@
       "source": "./src/page-exports.ts",
       "types": "./dist/page-exports.d.ts",
       "import": "./dist/page-exports.js"
+    },
+    "./page-plugins": {
+      "source": "./src/page-plugins.ts",
+      "types": "./dist/page-plugins.d.ts",
+      "import": "./dist/page-plugins.js"
+    },
+    "./parse-page": {
+      "source": "./src/parse-page.ts",
+      "types": "./dist/parse-page.d.ts",
+      "import": "./dist/parse-page.js"
     },
     "./paths": {
       "source": "./src/paths.ts",

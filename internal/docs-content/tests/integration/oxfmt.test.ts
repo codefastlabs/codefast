@@ -1,12 +1,9 @@
 import type { Nodes, Root } from "mdast";
 import { format } from "oxfmt";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
-import remarkMdx from "remark-mdx";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
 import { visit } from "unist-util-visit";
+import { VFile } from "vfile";
 
+import { parseSource } from "#parse-page";
 import { vocabulary } from "#vocabulary";
 import type { TagName } from "#vocabulary";
 
@@ -71,10 +68,6 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
 const PROSE =
   "A paragraph with `code`, **bold**, a [link](/guides/first) and enough words after them that the formatter wraps it onto a second line.";
 
-function parse(source: string): Root {
-  return unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(source);
-}
-
 /** The tree without what a formatter may change: positions, the parsed form of an attribute, and where a line wraps. */
 function shape(tree: Root): Root {
   visit(tree, (node: Nodes) => {
@@ -104,6 +97,6 @@ describe("oxfmt on the tag vocabulary", () => {
     expect(errors).toEqual([]);
     expect(source).toContain(`<${tag}`);
     expect(code).not.toBe(source);
-    expect(shape(parse(code))).toEqual(shape(parse(source)));
+    expect(shape(parseSource(new VFile(code)))).toEqual(shape(parseSource(new VFile(source))));
   });
 });
