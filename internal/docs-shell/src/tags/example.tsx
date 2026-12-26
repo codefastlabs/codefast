@@ -1,5 +1,5 @@
 import type { ExampleFile, InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
-import { CheckIcon, FileCodeIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
+import { CheckIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { Children, use, useState } from "react";
 
@@ -8,6 +8,7 @@ import { CodePre } from "#components/code/code-pre";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { CodeTabs } from "#components/code/code-tabs";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { SourceCaption } from "#components/reference-parts";
 import { githubBlobUrl } from "#github";
 import { HeroContext } from "#home-context";
 import { useSite } from "#site-context";
@@ -206,7 +207,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const regionName = region === undefined || selected !== 0 ? "" : `, region ${region}`;
   const number = /^(\d+)-/.exec(name)?.[1];
   const caption = (
-    <span>
+    <>
       From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${shownPath}`}</code>
       {region === undefined || selected !== 0 ? null : (
         <>
@@ -214,7 +215,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
           · region <code className={CAPTION_CODE_CLASS}>{region}</code>
         </>
       )}
-    </span>
+    </>
   );
 
   // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
@@ -233,10 +234,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
         {inHero ? (
           <p className="text-xs text-muted-foreground">{caption}</p>
         ) : (
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-            <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
-            {caption}
-          </p>
+          <SourceCaption className="mt-0">{caption}</SourceCaption>
         )}
       </div>
     );
@@ -283,16 +281,15 @@ export function Example({ children, files, name, output, path, quoted, readme, r
         value={panel}
         onValueChange={setPanel}
       />
-      <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
-        <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+      <SourceCaption>
         {panel === "code" ? (
           caption
         ) : (
-          <span>
+          <>
             Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · exit 0
-          </span>
+          </>
         )}
-      </p>
+      </SourceCaption>
       {readme === undefined ? null : (
         <a
           className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"

@@ -2,7 +2,7 @@ import { Button } from "@codefast/ui/button";
 import { Input } from "@codefast/ui/input";
 import { cn } from "@codefast/ui/lib/utils";
 import type { ApiPageSummary } from "@internal/docs-api/model";
-import { CheckIcon, ChevronDownIcon, FileCodeIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -20,6 +20,7 @@ import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 import { NoMatches } from "#components/no-matches";
 import { PageMain } from "#components/page-main";
+import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 import { demoModule } from "#page-loader";
 import { useSite } from "#site-context";
@@ -312,13 +313,10 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
               {current.name === ALL ? " components" : scope}, A to Z. Each component is its own import path with its own
               page.
             </p>
-            <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-              <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
-              <span>
-                From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}
-                {componentCount(apiIndex.categories)} components
-              </span>
-            </p>
+            <SourceCaption className="mt-0">
+              From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}
+              {componentCount(apiIndex.categories)} components
+            </SourceCaption>
           </div>
           <div className="flex w-full flex-col md:w-[min(100%,280px)]">
             <label className="sr-only" htmlFor={inputId}>

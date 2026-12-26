@@ -1,16 +1,11 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { act, cleanup, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { apiPageModule } from "#api-loader";
 import { ComponentPage } from "#components/component-page";
 import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
-
-vi.mock("#components/docs-frame", () => ({
-  DocsFrame: ({ children }: { readonly children: ReactNode }) => <article>{children}</article>,
-}));
 
 vi.mock("#components/page-actions", () => ({ PageActions: () => null }));
 vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
@@ -23,7 +18,7 @@ const { PAGES, summary } = vi.hoisted(() => {
     return {
       demos: [],
       description: `${title}.`,
-      lead: `${title}.`,
+      lead: `\`${title}\` it is.`,
       section: ["Components", category],
       slug,
       sourcePath: path,
@@ -153,13 +148,14 @@ describe("ComponentPage", () => {
     const main = within(screen.getByRole("main"));
 
     expect(main.getByRole("heading", { level: 1 }).textContent).toBe("Button");
+    expect(main.getByText("Button", { selector: "header code" })).toBeDefined();
     expect(main.getByText("1 part")).toBeDefined();
     expect(main.getByText("@codefast/ui/button")).toBeDefined();
     expect(main.getByText("The body")).toBeDefined();
-    expect(main.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      `/#${INSTALL_ID}`,
-      "/components/form/select",
-      "/components/overlay/dialog",
-    ]);
+    expect(
+      within(main.getByRole("navigation", { name: "Pager" }))
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/components/form/select", "/components/overlay/dialog"]);
   });
 });
