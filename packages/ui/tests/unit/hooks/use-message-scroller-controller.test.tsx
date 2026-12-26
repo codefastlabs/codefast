@@ -1072,6 +1072,20 @@ describe("useMessageScrollerController room below a turn", () => {
     }
   });
 
+  test("holds the turn to the pixel, not to a fraction of one, which a browser can round either way", async () => {
+    const { content, message, viewport } = await renderHeldTurn();
+
+    for (const [height, scrollTop] of [
+      [80.7, 336],
+      [81.4, 337.4],
+    ] as const) {
+      message("message-1").dataset.testHeight = String(height);
+      await triggerResize(content());
+
+      expect(viewport().scrollTop).toBeCloseTo(scrollTop);
+    }
+  });
+
   test("does not watch the list again once it is gone", async () => {
     const { content, message } = await renderHeldTurn();
     const list = content();
@@ -1686,17 +1700,26 @@ describe("useMessageScrollerController something a reader opens", () => {
     expect(viewport().scrollTop).toBe(end);
   });
 
-  test("does not end the following when it fits below the list", async () => {
-    const messages = [{ height: 20, id: "message-3" }];
-    const { grow, open, state, viewport, wait } = await renderFold(renderCutText(50), { messages });
+  test.each([{ scale: 1 }, { scale: 1.5 }])(
+    "does not end the following when it fits below the list, drawn at $scale times its size",
+    async ({ scale }) => {
+      HTMLElement.prototype.getBoundingClientRect = function getBoundingClientRect() {
+        const { height, top } = getTestRect(this);
 
-    open();
-    await wait(GESTURE_FRAMES);
-    grow("message-3", 120);
+        return createDomRect(top * scale, height * scale);
+      };
 
-    expect(viewport().scrollTop).toBe(120);
-    expect(state().following).toBe(true);
-  });
+      const messages = [{ height: 20, id: "message-3" }];
+      const { grow, open, state, viewport, wait } = await renderFold(renderCutText(50), { messages });
+
+      open();
+      await wait(GESTURE_FRAMES);
+      grow("message-3", 120);
+
+      expect(viewport().scrollTop).toBe(120);
+      expect(state().following).toBe(true);
+    },
+  );
 
   test("is followed as it grows once the reader is back at the end", async () => {
     const { open, setPanelHeight, state, viewport, wait } = await renderFold(renderCollapsible(200));

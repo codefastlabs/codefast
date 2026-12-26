@@ -29,16 +29,14 @@ interface ElementPlace {
  * Creates the function that reads the place of an element in the pixels `scrollTop` counts in. `getBoundingClientRect`
  * counts in those of the screen, which a `zoom` or a `transform` around the list makes larger or smaller.
  */
-function createRuler(viewport: HTMLElement): (element: HTMLElement) => ElementPlace {
-  const viewportRect = viewport.getBoundingClientRect();
-  // `offsetHeight` is a whole number, so what differs by less than a pixel is not scaled.
-  const isScaled = viewport.offsetHeight > 0 && Math.abs(viewportRect.height - viewport.offsetHeight) >= 1;
-  const scale = isScaled ? viewportRect.height / viewport.offsetHeight : 1;
+function createRuler(viewport: HTMLElement, list: HTMLElement | null): (element: HTMLElement) => ElementPlace {
+  const viewportTop = viewport.getBoundingClientRect().top;
+  const scale = getListScale(viewport, list);
 
   const readPainted = (element: HTMLElement): ElementPlace => {
     const rect = element.getBoundingClientRect();
     const height = rect.height / scale;
-    const top = (rect.top - viewportRect.top) / scale - viewport.clientTop;
+    const top = (rect.top - viewportTop) / scale - viewport.clientTop;
 
     return { bottom: top + height, height, top };
   };
@@ -124,7 +122,7 @@ function getMessageScrollerVisibilityState({
     return EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE;
   }
 
-  const measure = createRuler(viewport);
+  const measure = createRuler(viewport, content);
   // A row that only peeks above the reading line has been read past, so it does not count as visible.
   const lineTop = getReadingLineOffset({ scrollMargin, scrollPreviousItemPeek, spacer });
   const trackByLayout = typeof IntersectionObserver === "undefined";
@@ -328,7 +326,7 @@ function getElementScrollTop({
   spacer: HTMLElement | null;
   viewport: HTMLElement;
 }): number {
-  const { height: elementHeight, top } = createRuler(viewport)(element);
+  const { height: elementHeight, top } = createRuler(viewport, element.parentElement)(element);
   const elementTop = top + viewport.scrollTop;
   const contentPadding = getContentBlockPadding(spacer);
 
@@ -367,7 +365,7 @@ function getNearestScrollAlign({
   spacer: HTMLElement | null;
   viewport: HTMLElement;
 }): "start" | "end" | null {
-  const { bottom, top } = createRuler(viewport)(element);
+  const { bottom, top } = createRuler(viewport, element.parentElement)(element);
   const contentPadding = getContentBlockPadding(spacer);
 
   if (top < contentPadding.start) {
@@ -388,7 +386,7 @@ function getElementTop(element: HTMLElement, viewport: HTMLElement) {
  * @since 0.5.0-canary.3
  */
 function getElementViewportTop(element: HTMLElement, viewport: HTMLElement) {
-  return createRuler(viewport)(element).top;
+  return createRuler(viewport, element.parentElement)(element).top;
 }
 
 /**
@@ -423,7 +421,7 @@ function getContentBottom({
   viewport: HTMLElement;
 }) {
   const items = getMessageScrollerItems(content, spacer);
-  const measure = createRuler(viewport);
+  const measure = createRuler(viewport, content);
   const padding = getBlockPadding(content);
   const scrollTop = viewport.scrollTop;
   let contentBottom = padding.start + padding.end;
@@ -464,7 +462,7 @@ function getEndScrollTop({
   }
 
   const marginBottom = readCssPixel(window.getComputedStyle(content).marginBottom);
-  const listBottom = createRuler(viewport)(content).bottom + marginBottom + getBlockPadding(viewport).end;
+  const listBottom = createRuler(viewport, content)(content).bottom + marginBottom + getBlockPadding(viewport).end;
   const bottom = Math.max(listBottom + viewport.scrollTop, getContentBottom({ content, spacer, viewport }));
 
   return Math.min(maxScrollTop, Math.max(0, Math.ceil(bottom) - viewport.clientHeight));
@@ -517,6 +515,24 @@ function isScrollAnchor(item: HTMLElement) {
   return item.dataset.scrollAnchor === "true";
 }
 
+/**
+ * Reads how much larger than laid out the view is drawn. Its own height, known in whole pixels, leaves that off by a
+ * fraction, which is many pixels at the far end of a list, so the list is asked too, unless it has a `zoom` of its own.
+ */
+function getListScale(viewport: HTMLElement, list: HTMLElement | null): number {
+  const viewportScale = getScale(viewport);
+  const listScale = list ? getScale(list) : viewportScale;
+
+  return Math.abs(listScale / viewportScale - 1) * viewport.offsetHeight <= 1 ? listScale : viewportScale;
+}
+
+// How much larger the element is drawn than it is laid out. What differs by less than a pixel is not scaled.
+function getScale(element: HTMLElement): number {
+  const { height } = element.getBoundingClientRect();
+
+  return element.offsetHeight > 0 && Math.abs(height - element.offsetHeight) >= 1 ? height / element.offsetHeight : 1;
+}
+
 // The DOM that unit tests run in has no animations to ask for.
 function isAnimated(element: HTMLElement, options?: GetAnimationsOptions): boolean {
   return "getAnimations" in element && element.getAnimations(options).length > 0;
@@ -546,6 +562,7 @@ export {
   getFirstVisibleMessageItem,
   getFlexGap,
   getLastScrollAnchor,
+  getListScale,
   getMaxScrollTop,
   getMessageScrollerItems,
   getMessageScrollerScrollable,

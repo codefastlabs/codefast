@@ -186,6 +186,13 @@ function useMessageScrollerCommands({
       }
 
       const { element, keepPreviousPeek, scrollTop, spacerHeight, viewport } = placement;
+      const reachableScrollTop = Math.max(0, scrollTop);
+      // Safari scrolls by whole pixels of the screen. Under a `zoom`, a turn that is put back for each fraction of one
+      // would go to and fro with every word below it.
+      const isHeldThere =
+        keepPreviousPeek &&
+        streamingTurnRef.current === element &&
+        Math.abs(viewport.scrollTop - reachableScrollTop) <= PLACE_TOLERANCE;
 
       setTailSpacerHeight(spacerHeight);
       // Seed the prepend anchor with the jump target so a prepend that lands
@@ -200,9 +207,12 @@ function useMessageScrollerCommands({
       modeRef.current = keepPreviousPeek ? "anchored-to-message" : "settling-jump";
       streamingTurnRef.current = keepPreviousPeek ? element : null;
 
-      const reachableScrollTop = Math.max(0, scrollTop);
+      if (isHeldThere) {
+        commitScrollState();
+      } else {
+        scrollToPosition(reachableScrollTop, behavior);
+      }
 
-      scrollToPosition(reachableScrollTop, behavior);
       placeRef.current = {
         distance: Math.abs(viewport.scrollTop - reachableScrollTop),
         element,
@@ -213,7 +223,7 @@ function useMessageScrollerCommands({
 
       return true;
     },
-    [getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
+    [commitScrollState, getPlacement, moveToEnd, scheduleVisibilitySync, scrollToPosition, setTailSpacerHeight],
   );
 
   // Reports whether the view moves away from where a turn or a jump was placed, with nothing in the layout to explain

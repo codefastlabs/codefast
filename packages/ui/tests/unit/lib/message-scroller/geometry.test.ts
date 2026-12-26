@@ -379,6 +379,39 @@ describe("a list that is drawn larger or smaller", () => {
     expect(getElementTop(items[0] ?? viewport, viewport)).toBe(1000);
   });
 
+  // The view is 512.5px high, which the browser gives as 513.
+  function createLongList(scale: number) {
+    const fixture = createFixture({
+      items: [{ height: 60, messageId: "a", top: 39_000 }],
+      viewportHeight: 512.5,
+      scale,
+    });
+
+    setProperties(fixture.viewport, { offsetHeight: 513 });
+    setProperties(fixture.content, { offsetHeight: 40_000 });
+
+    return fixture;
+  }
+
+  it.each([{ scale: 0.9 }, { scale: 0.9995 }, { scale: 1.1 }])(
+    "has the last rows of a long list in their place, at $scale times its size",
+    ({ scale }) => {
+      const { content, items, viewport } = createLongList(scale);
+
+      setRect(content, { height: 40_000 * scale, top: 0 });
+
+      expect(getElementTop(items[0] ?? viewport, viewport)).toBeCloseTo(39_000);
+    },
+  );
+
+  it("does not take a zoom of the list alone for one of the view, which scrolls in its own pixels", () => {
+    const { content, items, viewport } = createLongList(1);
+
+    setRect(content, { height: 40_000 * 1.25, top: 0 });
+
+    expect(getElementTop(items[0] ?? viewport, viewport)).toBe(39_000);
+  });
+
   it("starts below the border of the view", () => {
     const { items, viewport } = createFixture({
       items: [{ height: 100, messageId: "a", top: 14 }],

@@ -14,6 +14,7 @@ import {
   getFirstVisibleMessageItem,
   getFlexGap,
   getLastScrollAnchor,
+  getListScale,
   getMaxScrollTop,
   getMessageScrollerItems,
   getMessageScrollerScrollable,
@@ -821,12 +822,14 @@ function useMessageScrollerController({
 
       const height = getClosedFoldHeight(control, content);
       const { scrollTop } = viewport;
+      const room = getTailSpacerHeight({ content, scrollTop, spacer: spacerRef.current, viewport });
 
       foldRef.current = {
         closedHeight: height,
         control,
         height,
-        room: getTailSpacerHeight({ content, scrollTop, spacer: spacerRef.current, viewport }),
+        // In the pixels of the screen, as the heights are.
+        room: room * getListScale(viewport, content),
         scrollTop,
       };
       releaseLanding();
