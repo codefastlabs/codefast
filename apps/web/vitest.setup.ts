@@ -1,6 +1,7 @@
 // Registers @testing-library/jest-dom matchers (toBeInTheDocument, etc.) on
 // Vitest's `expect` and augments its types for the whole test suite.
 import "@testing-library/jest-dom/vitest";
+import { afterAll } from "vitest";
 
 // jsdom in this setup does not provide localStorage — supply a minimal in-memory Storage.
 // Mirrors packages/tracking/vitest.setup.ts, which hits the same gap.
@@ -39,3 +40,10 @@ Object.defineProperty(window, "localStorage", {
 
 // jsdom only logs "Not implemented" for scrollTo, which the router calls on every load it renders.
 window.scrollTo = () => {};
+
+// Radix gives the focus back in a timer, which needs the page that Vitest takes down after the last test.
+afterAll(async () => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+});

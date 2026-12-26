@@ -5,3 +5,10 @@ globalThis.ResizeObserver ??= class {
   observe(): void {}
   unobserve(): void {}
 };
+
+// Radix gives the focus back in a timer, which needs the page that Vitest takes down after the last test.
+afterAll(async () => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+});
