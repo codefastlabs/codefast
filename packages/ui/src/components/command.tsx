@@ -24,7 +24,32 @@ const CommandHighlightContext = createContext<CommandHighlight | null>(null);
 /**
  * @since 0.3.16-canary.0
  */
-type CommandProps = ComponentProps<typeof CommandPrimitive>;
+interface CommandProps extends ComponentProps<typeof CommandPrimitive> {
+  /**
+   * Whether an item under the pointer stays without the highlight. A click still picks it.
+   *
+   * @defaultValue false
+   */
+  disablePointerSelection?: boolean;
+  /**
+   * Whether the arrow keys go from the last item to the first one, and back.
+   *
+   * @defaultValue false
+   */
+  loop?: boolean;
+  /**
+   * Whether it filters and sorts the items by what is typed. With `false`, your app renders only the items that match.
+   *
+   * @defaultValue true
+   */
+  shouldFilter?: boolean;
+  /**
+   * Whether `Ctrl` with `N` or `J`, and with `P` or `K`, moves the highlight as the arrow keys do.
+   *
+   * @defaultValue true
+   */
+  vimBindings?: boolean;
+}
 
 /**
  * @since 0.3.16-canary.0
@@ -250,7 +275,33 @@ function CommandSeparator({ className, ...props }: CommandSeparatorProps): JSX.E
 /**
  * @since 0.3.16-canary.0
  */
-type CommandItemProps = ComponentProps<typeof CommandPrimitive.Item>;
+interface CommandItemProps extends ComponentProps<typeof CommandPrimitive.Item> {
+  /**
+   * Whether it is out of use: grayed, and passed over by clicks and by the keyboard.
+   *
+   * @defaultValue false
+   */
+  disabled?: boolean;
+  /**
+   * Whether it stays in the list whatever is typed.
+   *
+   * @defaultValue false
+   */
+  forceMount?: boolean;
+  /**
+   * Other words that find the item, such as `settings` for Preferences.
+   */
+  keywords?: Array<string>;
+  /**
+   * Called with the `value` of the item when it is picked, by a click or Enter.
+   */
+  onSelect?: (value: string) => void;
+  /**
+   * What typing is matched with and `onSelect` is called with. When left out, it is the text of the item, so set one when
+   * that text changes or when two items read the same.
+   */
+  value?: string;
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -185,7 +185,17 @@ function DrawerTrigger({ ...props }: DrawerTriggerProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type DrawerContentProps = ComponentProps<typeof DrawerPrimitive.Content>;
+interface DrawerContentProps extends ComponentProps<typeof DrawerPrimitive.Content> {
+  /**
+   * Called as the drawer closes, before the focus goes back to what opened it. Prevent it to move the focus somewhere
+   * else.
+   */
+  onCloseAutoFocus?: ComponentProps<typeof DrawerPrimitive.Content>["onCloseAutoFocus"];
+  /**
+   * Called as the drawer opens, before the focus goes to its first control. Prevent it to move the focus somewhere else.
+   */
+  onOpenAutoFocus?: ComponentProps<typeof DrawerPrimitive.Content>["onOpenAutoFocus"];
+}
 
 /**
  * @since 0.3.16-canary.0

@@ -55,6 +55,11 @@ interface DialogContentProps extends ComponentProps<typeof DialogPrimitive.Conte
    */
   onCloseAutoFocus?: ComponentProps<typeof DialogPrimitive.Content>["onCloseAutoFocus"];
   /**
+   * Called when a click or the focus lands outside the dialog, before that closes it. Prevent it to keep the dialog
+   * open.
+   */
+  onInteractOutside?: ComponentProps<typeof DialogPrimitive.Content>["onInteractOutside"];
+  /**
    * Whether to draw the icon close button at the top end.
    *
    * @defaultValue true
