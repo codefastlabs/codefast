@@ -346,6 +346,23 @@ button in the footer did it too, and the name stood out of line with the text.
 that [it keeps through composition](#data-slot-names-the-component-that-styles-the-element), so a caller who renames the
 slot loses the class too.
 
+## A layer lies on top of the one it opens in
+
+**Status:** Accepted
+
+**Context.** Layers are drawn in the order they have in the page. Radix puts those that open together into the page from
+the inside out, so a dialog that asks for a confirmation as it opens covers it. Nobody sees the question, and it holds
+the focus and turns off presses on everything else, the dialog included.
+
+**Decision.** Every part that opens a layer renders its portal through `AfterMount`, one commit after the part itself. A
+part in another layer mounts with that layer, so its own goes into the page after it. React runs both commits before the
+browser draws.
+
+**Consequences.** Dialogs, popovers, menus, selects, tooltips and hover cards can be open in one another from the start,
+in an app's own Radix dialog too. `AfterMount` is a client module of its own, so the parts that hold no state stay
+usable from React Server Components. A closed layer costs one small render as it mounts. Once Radix keeps the order
+itself, `AfterMount` can go.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

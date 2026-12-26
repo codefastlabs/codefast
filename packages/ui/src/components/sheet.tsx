@@ -3,6 +3,7 @@ import * as SheetPrimitive from "radix-ui/dialog";
 import type { ComponentProps, JSX } from "react";
 
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { AfterMount } from "#lib/after-mount";
 import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
@@ -82,35 +83,37 @@ function SheetContent({
   ...props
 }: SheetContentProps): JSX.Element {
   return (
-    <SheetPrimitive.Portal data-slot="sheet-portal">
-      <SheetPrimitive.Overlay
-        className={
-          "fixed inset-0 z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-panel-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-panel-out data-closed:fade-out-0"
-        }
-        data-slot="sheet-overlay"
-      />
-      <SheetPrimitive.Content
-        className={sheetContentVariants({ className, side })}
-        data-side={side}
-        data-slot="sheet-content"
-        {...withFocusReturn(props)}
-      >
-        {children}
-        {showCloseButton ? (
-          <SheetPrimitive.Close
-            className={buttonVariants({
-              className: "absolute top-3 inset-e-3",
-              size: "icon-sm",
-              variant: "ghost",
-            })}
-            data-slot="sheet-close"
-          >
-            <XIcon />
-            <span className="sr-only">{closeLabel}</span>
-          </SheetPrimitive.Close>
-        ) : null}
-      </SheetPrimitive.Content>
-    </SheetPrimitive.Portal>
+    <AfterMount>
+      <SheetPrimitive.Portal data-slot="sheet-portal">
+        <SheetPrimitive.Overlay
+          className={
+            "fixed inset-0 z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-panel-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-panel-out data-closed:fade-out-0"
+          }
+          data-slot="sheet-overlay"
+        />
+        <SheetPrimitive.Content
+          className={sheetContentVariants({ className, side })}
+          data-side={side}
+          data-slot="sheet-content"
+          {...withFocusReturn(props)}
+        >
+          {children}
+          {showCloseButton ? (
+            <SheetPrimitive.Close
+              className={buttonVariants({
+                className: "absolute top-3 inset-e-3",
+                size: "icon-sm",
+                variant: "ghost",
+              })}
+              data-slot="sheet-close"
+            >
+              <XIcon />
+              <span className="sr-only">{closeLabel}</span>
+            </SheetPrimitive.Close>
+          ) : null}
+        </SheetPrimitive.Content>
+      </SheetPrimitive.Portal>
+    </AfterMount>
   );
 }
 

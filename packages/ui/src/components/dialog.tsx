@@ -4,6 +4,7 @@ import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { AfterMount } from "#lib/after-mount";
 import { withFocusReturn } from "#lib/focus-return";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
@@ -72,32 +73,34 @@ function DialogContent({
   ...props
 }: DialogContentProps): JSX.Element {
   return (
-    <DialogPrimitive.Portal data-slot="dialog-portal">
-      <DialogPrimitive.Overlay
-        className={
-          "fixed inset-0 isolate z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-overlay-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-overlay-out data-closed:fade-out-0"
-        }
-        data-slot="dialog-overlay"
-      />
-      <DialogPrimitive.Content
-        className={cn(
-          "fixed inset-s-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 ease-ui outline-none sm:max-w-sm rtl:translate-x-1/2 data-open:animate-in data-open:animation-duration-overlay-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-overlay-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className,
-        )}
-        data-slot="dialog-content"
-        {...withFocusReturn(props)}
-      >
-        {children}
-        {showCloseButton ? (
-          <DialogPrimitive.Close asChild>
-            <Button className="absolute inset-e-2 top-2" size="icon-sm" variant="ghost">
-              <XIcon />
-              <span className="sr-only">{closeLabel}</span>
-            </Button>
-          </DialogPrimitive.Close>
-        ) : null}
-      </DialogPrimitive.Content>
-    </DialogPrimitive.Portal>
+    <AfterMount>
+      <DialogPrimitive.Portal data-slot="dialog-portal">
+        <DialogPrimitive.Overlay
+          className={
+            "fixed inset-0 isolate z-50 bg-black/10 ease-gentle supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:animation-duration-overlay-in data-open:fade-in-0 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-overlay-out data-closed:fade-out-0"
+          }
+          data-slot="dialog-overlay"
+        />
+        <DialogPrimitive.Content
+          className={cn(
+            "fixed inset-s-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 ease-ui outline-none sm:max-w-sm rtl:translate-x-1/2 data-open:animate-in data-open:animation-duration-overlay-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-overlay-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            className,
+          )}
+          data-slot="dialog-content"
+          {...withFocusReturn(props)}
+        >
+          {children}
+          {showCloseButton ? (
+            <DialogPrimitive.Close asChild>
+              <Button className="absolute inset-e-2 top-2" size="icon-sm" variant="ghost">
+                <XIcon />
+                <span className="sr-only">{closeLabel}</span>
+              </Button>
+            </DialogPrimitive.Close>
+          ) : null}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </AfterMount>
   );
 }
 
