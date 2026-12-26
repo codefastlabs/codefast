@@ -148,7 +148,7 @@ function AvatarGroupCount({ className, ...props }: AvatarGroupCountProps): JSX.E
   return (
     <div
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:size-10 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:size-6 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:text-[0.625rem] [&>svg]:size-4 group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:[&>svg]:size-5 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 min-w-fit shrink-0 items-center justify-center rounded-full bg-muted px-1 text-sm text-muted-foreground ring-2 ring-background group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:size-10 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:size-6 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:px-0.75 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:text-[0.625rem] [&>svg]:size-4 group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:[&>svg]:size-5 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:[&>svg]:size-3",
         className,
       )}
       data-slot="avatar-group-count"

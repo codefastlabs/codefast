@@ -13,6 +13,7 @@ import {
   SidebarMenuSkeleton,
   SidebarSeparator,
 } from "#components/sidebar";
+import { Tabs, TabsList, TabsTrigger } from "#components/tabs";
 import { compilePreset } from "#tests/unit/support/stylesheet";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { sheetContentVariants } from "#variants/sheet";
@@ -131,6 +132,41 @@ describe("component classes, compiled", () => {
       "0px",
       "anchor(--message-scroller-turn top,0px)",
     ]);
+  });
+
+  test("a panel that fades in place has nothing else in its motion", () => {
+    const declared: Array<[name: string, properties: ReadonlyArray<string>]> = [];
+
+    root.walkAtRules("keyframes", (keyframes) => {
+      if (/^fade-(?:in|out)-place$/.test(keyframes.params)) {
+        const properties = new Set<string>();
+
+        keyframes.walkDecls(({ prop }) => void properties.add(prop));
+        declared.push([keyframes.params, [...properties]]);
+      }
+    });
+
+    expect(declared).toEqual([
+      ["fade-in-place", ["opacity"]],
+      ["fade-out-place", ["opacity"]],
+    ]);
+  });
+
+  test("a tab in a list that scrolls keeps its outline and its bar inside, where the list does not cut them off", () => {
+    render(
+      createElement(
+        Tabs,
+        null,
+        createElement(TabsList, { variant: "line" }, createElement(TabsTrigger, { value: "a" }, "General")),
+      ),
+    );
+
+    const { className } = screen.getByRole("tab", { name: "General" });
+    const [resting, scrolling] = declaredValues(root, className, "outline-offset");
+
+    expect(resting).toBe("2px");
+    expect(scrolling).toBe("calc(2px * -1)");
+    expect(declaredValues(root, className, "bottom").at(-1)).toBe("-1px");
   });
 
   test("a menubar trigger draws an outline while the keyboard is on it", () => {

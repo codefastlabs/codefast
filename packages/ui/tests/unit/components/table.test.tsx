@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 
 import { Table, TableBody, TableCell, TableRow } from "#components/table";
 import { stubLayout } from "#tests/unit/support/layout";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 describe("table", () => {
   test.each([
@@ -22,5 +23,17 @@ describe("table", () => {
     layout.report();
 
     expect(screen.getByRole("table").parentElement?.getAttribute("tabindex")).toBe(tabIndex);
+  });
+
+  test("stays behind the focus ring of its box, also with a header that stays", async () => {
+    await addStylesheet();
+    render(<Table />);
+
+    const table = screen.getByRole("table");
+    const { position, zIndex } = getComputedStyle(table);
+
+    // An outline is drawn after what is behind its box, and before what is over it.
+    expect({ position, zIndex }).toEqual({ position: "relative", zIndex: "-1" });
+    expect(getComputedStyle(table.parentElement!).isolation).toBe("isolate");
   });
 });

@@ -1,7 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 
 import { Calendar } from "#components/calendar";
+import type { CalendarProps } from "#components/calendar";
 import { DirectionProvider } from "#components/direction";
 import { addStylesheet } from "#tests/unit/support/stylesheet";
 
@@ -53,6 +55,61 @@ describe("calendar", () => {
     rerender(<Calendar defaultMonth={JANUARY} mode="single" />);
 
     expect(screen.getByRole("button", { name: /January 15th/ })).toBe(day);
+  });
+
+  test("without a date to show yet, opens at the current month", () => {
+    const { container } = render(
+      <Calendar defaultMonth={undefined} endMonth={undefined} mode="single" month={undefined} />,
+    );
+
+    expect(container.querySelector("[data-today]")).toBeInTheDocument();
+  });
+
+  describe("the days of the months beside", () => {
+    function countOutside(props: Pick<CalendarProps, "numberOfMonths" | "showOutsideDays">): number {
+      const { container, unmount } = render(<Calendar defaultMonth={JANUARY} mode="range" {...props} />);
+      const { length } = container.querySelectorAll('[data-outside="true"]:not([data-hidden="true"])');
+
+      unmount();
+
+      return length;
+    }
+
+    test("show around one month, and not between two, where a day would show twice", () => {
+      expect(countOutside({})).toBeGreaterThan(0);
+      expect(countOutside({ numberOfMonths: 2 })).toBe(0);
+    });
+
+    test("follow the app that says", () => {
+      expect(countOutside({ numberOfMonths: 2, showOutsideDays: true })).toBeGreaterThan(0);
+      expect(countOutside({ showOutsideDays: false })).toBe(0);
+    });
+  });
+
+  test("draws a day that nobody can press at the size of one that is a button", async () => {
+    await addStylesheet();
+
+    function cellOf(calendar: ReactElement): CSSStyleDeclaration {
+      const { container } = render(calendar);
+
+      return getComputedStyle(container.querySelector('[data-day="2026-01-15"]')!);
+    }
+
+    const { fontSize, minWidth } = cellOf(<Calendar defaultMonth={JANUARY} />);
+
+    expect({ fontSize, minWidth }).toEqual({ fontSize: "14px", minWidth: "28px" });
+    expect(getComputedStyle(screen.getByText("15"))).toMatchObject({ fontSize });
+  });
+
+  test("draws no answer to the pointer on the button of a month nobody can go to", async () => {
+    await addStylesheet();
+    render(<Calendar defaultMonth={JANUARY} mode="single" startMonth={JANUARY} />);
+
+    const [previous, next] = [/previous month/i, /next month/i].map((name) => screen.getByRole("button", { name }));
+
+    expect(previous).toHaveAttribute("aria-disabled", "true");
+    expect(getComputedStyle(previous!).pointerEvents).toBe("none");
+    expect(getComputedStyle(next!).pointerEvents).not.toBe("none");
   });
 
   describe("reading direction", () => {

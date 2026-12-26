@@ -18,7 +18,8 @@ description: A month grid for picking a date or a range, and the part a date pic
   `excludeDisabled` it starts again from the day that was clicked.
 - `locale` takes a language from `@daypicker/react/locale`, such as `es`. The `DateRange` type comes from
   `@daypicker/react`. Add that package to your app to import either.
-- Days outside the month show by default; `showOutsideDays={false}` hides them.
+- The first and the last week of a month show the days of the months beside it; `showOutsideDays={false}` hides them.
+  They are hidden from two months on, where a day would show twice.
 - It submits nothing with a form. Put the day in an `<input type="hidden">`, written from the date's own year, month and
   day: `toISOString` can give the day before.
 - `buttonVariant` picks the `Button` variant of the previous and next month buttons; it defaults to `ghost`.
@@ -47,8 +48,7 @@ forms it asks for and shows an error for the rest. Make a date from its parts, a
 
 `mode="range"` picks a first and a last day. With `resetOnSelect` the first click sets only the first day, and a click
 on a full range starts a new one. Without it the first click sets `from` and `to` to the same day, and a later click
-moves one end of the range. Two months stand side by side here, and `showOutsideDays={false}` keeps a day from showing
-in both.
+moves one end of the range. `numberOfMonths` puts two months side by side here.
 
 <ComponentPreview name="calendar-range" />
 

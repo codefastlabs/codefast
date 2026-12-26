@@ -1,6 +1,7 @@
 import * as TabsPrimitive from "radix-ui/tabs";
 import type { ComponentProps, JSX } from "react";
 
+import { TabsInView } from "#lib/tabs-in-view";
 import { cn } from "#lib/utils";
 import type { TabsListVariants } from "#variants/tabs";
 import { tabsListVariants } from "#variants/tabs";
@@ -48,7 +49,7 @@ interface TabsProps extends ComponentProps<typeof TabsPrimitive.Root> {
 function Tabs({ className, orientation = "horizontal", ...props }: TabsProps): JSX.Element {
   return (
     <TabsPrimitive.Root
-      className={cn("group/tabs flex gap-2 data-horizontal:flex-col", className)}
+      className={cn("group/tabs flex min-w-0 gap-2 data-horizontal:flex-col", className)}
       data-orientation={orientation}
       data-slot="tabs"
       orientation={orientation}
@@ -76,12 +77,14 @@ interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List>, TabsL
  */
 function TabsList({ className, variant = "default", ...props }: TabsListProps): JSX.Element {
   return (
-    <TabsPrimitive.List
-      className={tabsListVariants({ className, variant })}
-      data-slot="tabs-list"
-      data-variant={variant}
-      {...props}
-    />
+    <TabsInView>
+      <TabsPrimitive.List
+        className={tabsListVariants({ className, variant })}
+        data-slot="tabs-list"
+        data-variant={variant}
+        {...props}
+      />
+    </TabsInView>
   );
 }
 
@@ -108,6 +111,8 @@ function TabsTrigger({ className, ...props }: TabsTriggerProps): JSX.Element {
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
         "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-inset-e-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        // A list that scrolls cuts off what is past its edges, so the ring and the bar move inside.
+        "group-data-overflowing/tabs-list:after:-bottom-px group-data-overflowing/tabs-list:focus-visible:-outline-offset-2",
         className,
       )}
       data-slot="tabs-trigger"

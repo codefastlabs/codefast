@@ -112,6 +112,33 @@ describe("PopupArrow", () => {
     });
   });
 
+  describe("while the panel opens", () => {
+    /** Reads the motion a panel opens with, which Radix holds back until it has a place for the panel. */
+    function openingOf(panel: HTMLElement): string {
+      panel.style.removeProperty("animation");
+
+      return getComputedStyle(panel).animationName;
+    }
+
+    // A transform holds the arrow inside the panel's box, and a box that scrolls then cuts it off until the end.
+    test.each(Object.keys(POPUPS))("is whole from the first frame in a %s", (popup) => {
+      const { panel } = stylesOf(popup);
+
+      expect(openingOf(screen.getByTestId("panel"))).toBe(panel.overflowY === "visible" ? "enter" : "fade-in-place");
+    });
+
+    test("and is not in it, changes nothing", () => {
+      render(
+        <DropdownMenu open>
+          <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+          <DropdownMenuContent data-testid="panel" />
+        </DropdownMenu>,
+      );
+
+      expect(openingOf(screen.getByTestId("panel"))).toBe("enter");
+    });
+  });
+
   test.each(Object.keys(POPUPS))("draws no outline on a shape of your own in a %s", (popup) => {
     const { arrow } = stylesOf(popup, { asChild: true, children: <div /> });
 

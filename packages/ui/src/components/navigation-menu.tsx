@@ -2,6 +2,7 @@ import { ChevronDownIcon } from "lucide-react";
 import * as NavigationMenuPrimitive from "radix-ui/navigation-menu";
 import type { ComponentProps, JSX } from "react";
 
+import { PanelInPage } from "#lib/panel-in-page";
 import { cn } from "#lib/utils";
 import { navigationMenuTriggerVariants } from "#variants/navigation-menu";
 
@@ -137,14 +138,16 @@ type NavigationMenuContentProps = ComponentProps<typeof NavigationMenuPrimitive.
  */
 function NavigationMenuContent({ className, ...props }: NavigationMenuContentProps): JSX.Element {
   return (
-    <NavigationMenuPrimitive.Content
-      className={cn(
-        "inset-s-0 top-0 w-full p-1 ease-snappy not-in-data-[slot=navigation-menu-viewport]:absolute not-in-data-[slot=navigation-menu-viewport]:top-full not-in-data-[slot=navigation-menu-viewport]:mt-1.5 not-in-data-[slot=navigation-menu-viewport]:w-auto not-in-data-[slot=navigation-menu-viewport]:overflow-hidden not-in-data-[slot=navigation-menu-viewport]:rounded-lg not-in-data-[slot=navigation-menu-viewport]:bg-popover not-in-data-[slot=navigation-menu-viewport]:text-popover-foreground not-in-data-[slot=navigation-menu-viewport]:shadow not-in-data-[slot=navigation-menu-viewport]:ring-1 not-in-data-[slot=navigation-menu-viewport]:ring-foreground/10 not-in-data-[slot=navigation-menu-viewport]:animation-duration-300 data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:ease-exit data-[motion^=to-]:fade-out md:absolute md:w-auto not-in-data-[slot=navigation-menu-viewport]:data-open:animate-in not-in-data-[slot=navigation-menu-viewport]:data-open:fade-in-0 not-in-data-[slot=navigation-menu-viewport]:data-open:zoom-in-95 data-closed:ease-exit not-in-data-[slot=navigation-menu-viewport]:data-closed:animate-out not-in-data-[slot=navigation-menu-viewport]:data-closed:fade-out-0 not-in-data-[slot=navigation-menu-viewport]:data-closed:zoom-out-95",
-        className,
-      )}
-      data-slot="navigation-menu-content"
-      {...props}
-    />
+    <PanelInPage>
+      <NavigationMenuPrimitive.Content
+        className={cn(
+          "inset-s-0 top-0 w-full p-1 ease-snappy not-in-data-[slot=navigation-menu-viewport]:absolute not-in-data-[slot=navigation-menu-viewport]:top-full not-in-data-[slot=navigation-menu-viewport]:mt-1.5 not-in-data-[slot=navigation-menu-viewport]:w-auto not-in-data-[slot=navigation-menu-viewport]:overflow-hidden not-in-data-[slot=navigation-menu-viewport]:rounded-lg not-in-data-[slot=navigation-menu-viewport]:bg-popover not-in-data-[slot=navigation-menu-viewport]:text-popover-foreground not-in-data-[slot=navigation-menu-viewport]:shadow not-in-data-[slot=navigation-menu-viewport]:ring-1 not-in-data-[slot=navigation-menu-viewport]:ring-foreground/10 not-in-data-[slot=navigation-menu-viewport]:animation-duration-300 data-[motion=from-end]:slide-in-from-right-52 data-[motion=from-start]:slide-in-from-left-52 data-[motion=to-end]:slide-out-to-right-52 data-[motion=to-start]:slide-out-to-left-52 data-[motion^=from-]:animate-in data-[motion^=from-]:fade-in data-[motion^=to-]:animate-out data-[motion^=to-]:ease-exit data-[motion^=to-]:fade-out md:absolute md:w-auto not-in-data-[slot=navigation-menu-viewport]:data-open:animate-in not-in-data-[slot=navigation-menu-viewport]:data-open:fade-in-0 not-in-data-[slot=navigation-menu-viewport]:data-open:zoom-in-95 data-closed:ease-exit not-in-data-[slot=navigation-menu-viewport]:data-closed:animate-out not-in-data-[slot=navigation-menu-viewport]:data-closed:fade-out-0 not-in-data-[slot=navigation-menu-viewport]:data-closed:zoom-out-95",
+          className,
+        )}
+        data-slot="navigation-menu-content"
+        {...props}
+      />
+    </PanelInPage>
   );
 }
 
@@ -201,14 +204,16 @@ type NavigationMenuViewportProps = ComponentProps<typeof NavigationMenuPrimitive
 function NavigationMenuViewport({ className, ...props }: NavigationMenuViewportProps): JSX.Element {
   return (
     <div className="absolute inset-s-0 top-full isolate z-50 flex justify-center">
-      <NavigationMenuPrimitive.Viewport
-        className={cn(
-          "relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full origin-[top_center] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[width,height] duration-100 ease-snappy md:w-(--radix-navigation-menu-viewport-width) data-open:animate-in data-open:animation-duration-100 data-open:zoom-in-90 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-100 data-closed:zoom-out-90",
-          className,
-        )}
-        data-slot="navigation-menu-viewport"
-        {...props}
-      />
+      <PanelInPage>
+        <NavigationMenuPrimitive.Viewport
+          className={cn(
+            "relative mt-1.5 h-(--radix-navigation-menu-viewport-height) w-full origin-[top_center] overflow-hidden rounded-lg bg-popover text-popover-foreground shadow ring-1 ring-foreground/10 transition-[width,height] duration-100 ease-snappy md:w-(--radix-navigation-menu-viewport-width) data-open:animate-in data-open:animation-duration-100 data-open:zoom-in-90 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-100 data-closed:zoom-out-90",
+            className,
+          )}
+          data-slot="navigation-menu-viewport"
+          {...props}
+        />
+      </PanelInPage>
     </div>
   );
 }

@@ -54,10 +54,8 @@ back tab by tab. `resetScroll: false` keeps the page where it is; without it, th
 
 ### More tabs than fit
 
-The tabs stay on one line. When they do not fit, as on a phone, the whole page scrolls sideways. To scroll the list
-instead, put `max-w-full overflow-x-auto` on `TabsList`, with `justify-start` so that the first tabs stay within reach.
-`scrollIntoView` in `onFocus` brings a tab that is partly hidden into full view, and `scroll-px-8` leaves a piece of the
-next one beside it.
+The tabs stay on one line. When they do not fit, as on a phone, the list scrolls sideways. It brings the active tab into
+view, and any tab the keyboard reaches, with a piece of the next one beside it.
 
 <ComponentPreview name="tabs-scroll" />
 

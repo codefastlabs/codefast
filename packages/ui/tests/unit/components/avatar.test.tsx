@@ -58,6 +58,15 @@ describe("avatar", () => {
       expect(renderGroup(size)).toEqual(expected);
     });
 
+    test("lets a long count make its circle wider", () => {
+      renderGroup("default");
+
+      const { minWidth, paddingInlineEnd, paddingInlineStart } = getComputedStyle(screen.getByTestId("count"));
+
+      expect(minWidth).toBe("fit-content");
+      expect([paddingInlineStart, paddingInlineEnd]).toEqual(["4px", "4px"]);
+    });
+
     test("takes its size from the avatars, not from a small button beside them", () => {
       expect(renderGroup("default", <Button size="sm">Invite</Button>)).toEqual({
         circle: "32px",

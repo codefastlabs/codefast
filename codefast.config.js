@@ -24,6 +24,8 @@ const config = {
         // The input number primitive's own.
         "./lib/number-reader",
         "./lib/wheel-reader",
+        // The navigation menu's own.
+        "./lib/panel-in-page",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
         // The popover's own.
@@ -32,6 +34,8 @@ const config = {
         "./lib/popup-arrow",
         // Shared by the controls that give a form a hidden twin.
         "./lib/refused-focus",
+        // The tabs' own.
+        "./lib/tabs-in-view",
       ],
       exports: {
         "./css/*": "./src/css/*",
