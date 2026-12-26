@@ -12,6 +12,7 @@ import { apiPaths, componentPageProblems, galleryPaths, siteDocsDir, siteFacts, 
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
+import { LISTED_ITEMS } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -73,7 +74,7 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       apiPages: api.api.pages,
       docsDir,
       examplesDir,
-      // The counts a page may name as `{{components}}` or `{{palettes}}`, filled in at compile.
+      // What a page may name as `{{components}}` or `{{cookies}}`, filled in at compile.
       facts: siteFacts(docsDir),
       // These pages are built from data beside the authored ones, which may link them like their own.
       generatedPages: [
@@ -86,6 +87,8 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       installPackages: (packageName, dev) => installPackages(packageName, peers.get(packageName) ?? [], dev),
       reference: presets.length === 0 ? undefined : { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE },
       repoRoot,
+      // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
+      storedItems: LISTED_ITEMS,
     },
   };
 }

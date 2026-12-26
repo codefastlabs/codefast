@@ -1,3 +1,4 @@
+import { cn } from "@codefast/ui/lib/utils";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
 
@@ -6,7 +7,7 @@ import { PageMain } from "#components/page-main";
 import { useSite } from "#site-context";
 
 /**
- * Props for {@link HomePage} and {@link StandalonePage}.
+ * Props for {@link HomePage}.
  *
  * @since 0.0.1
  */
@@ -37,26 +38,40 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
 }
 
 /**
+ * Props for {@link StandalonePage}.
+ */
+export interface StandalonePageProps extends HomePageProps {
+  /** Whether the page is running text that opens with a tag drawn as an `aside`, which then stands beside the text. */
+  readonly aside?: boolean | undefined;
+}
+
+/**
  * A page of its own outside the docs frame, such as the hub's brand page: its title and description, then its
- * `Section`s stacked in a 1120px column.
+ * `Section`s stacked in a 1120px column, or with `aside` its text, with the aside at its inline end.
  *
  * @since 0.0.1
  */
-export function StandalonePage({ page }: HomePageProps): JSX.Element {
+export function StandalonePage({ aside = false, page }: StandalonePageProps): JSX.Element {
   const { config } = useSite();
+  const content = <PageContent layout="page" page={page} />;
 
   return (
     <PageMain>
       <article
-        className="mx-auto flex w-full max-w-[1120px] flex-col gap-16 px-6 pt-16 pb-24 max-md:px-4"
+        className={cn(
+          "mx-auto flex w-full max-w-[1120px] flex-col px-6 pt-16 pb-24 max-md:px-4",
+          aside ? "@container gap-6 max-md:gap-12" : "gap-16",
+        )}
         data-pagefind-body=""
         data-pagefind-meta={`site:${config.id}`}
       >
         <header className="flex flex-col gap-4">
           <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
-          <p className="max-w-[600px] text-lg text-pretty text-muted-foreground">{page.description}</p>
+          <p className={cn("text-lg text-pretty text-muted-foreground", aside ? "max-w-[640px]" : "max-w-[600px]")}>
+            {page.description}
+          </p>
         </header>
-        <PageContent layout="page" page={page} />
+        {aside ? <div className="docs-prose docs-prose-aside">{content}</div> : content}
       </article>
     </PageMain>
   );

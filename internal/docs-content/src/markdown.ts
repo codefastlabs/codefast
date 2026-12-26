@@ -26,7 +26,7 @@ import { literalProps } from "#literal-props";
 import { parsePage } from "#parse-page";
 import { componentSlug, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
-import type { TagName } from "#vocabulary";
+import type { StoredItem, TagName } from "#vocabulary";
 
 /**
  * Options for {@link pageToMarkdown}.
@@ -40,7 +40,7 @@ export interface PageToMarkdownOptions {
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
-  /** The `{{name}}` values the page's frontmatter and tag props may name: {@link DocsFacts}. */
+  /** The `{{name}}` values the page may name: {@link DocsFacts}. */
   readonly facts?: DocsFacts | undefined;
   /**
    * The packages an `<InstallCommand>` adds for its `package`, with the peers the site installs it with; the package
@@ -51,6 +51,8 @@ export interface PageToMarkdownOptions {
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
   /** The generated reference a `<Reference>` opens; the API reference without this. */
   readonly reference?: ReferenceLink | undefined;
+  /** What a `<StoredItems>` lists, in order. */
+  readonly storedItems?: ReadonlyArray<StoredItem> | undefined;
 }
 
 /**
@@ -236,6 +238,15 @@ const handlers = {
       return [heading(3, String(props.title)), paragraph([text(String(props.description))]), orderedList(steps)];
     }),
   ],
+  PrivacyChoices: (_element, { pageUrl }) => [
+    paragraph([
+      text("Allow or stop analytics with the switch on "),
+      link(pageUrl, [text("this page")]),
+      text(", or from "),
+      { children: [text("Privacy choices")], type: "strong" },
+      text(" in the footer of every site. Analytics helps decide which docs to improve first."),
+    ]),
+  ],
   Promo: (element, { props }) => [
     heading(2, String(props.title)),
     ...(element.children as Array<RootContent>),
@@ -291,6 +302,21 @@ const handlers = {
   Setup: () => [],
   Specimen: () => [],
   Steps: (element) => element.children,
+  StoredItems: (element, { storedItems }) => {
+    if (storedItems === undefined) {
+      throw new Error("<StoredItems> needs the items it lists");
+    }
+
+    const head = ["Name", "Where", "Lasts", "Purpose"].map((title) => [text(title)]);
+    const rows = storedItems.map(({ lasts, name, purpose, where }) => [
+      [inlineCodeOf(name)],
+      [text(where)],
+      [text(lasts)],
+      [text(purpose)],
+    ]);
+
+    return [{ children: [head, ...rows].map(tableRow), type: "table" }, ...element.children];
+  },
   ThemeToken: () => {
     throw new Error("<ThemeToken> is serialized by its <ThemeTokens>");
   },

@@ -13,6 +13,8 @@ import {
   componentDemo,
 } from "#component-catalog";
 import { PRESETS_FILE } from "#node/presets";
+import { CONSENT_MAX_AGE_DAYS } from "#preferences";
+import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -157,10 +159,30 @@ function readPresetEntries(docsDir: string): ReadonlyArray<{ readonly overlays?:
 }
 
 /**
+ * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
+ */
+function privacyFacts(): Record<string, string> {
+  const cookies = STORED_ITEMS.filter((item) => item.where === "Cookie").length;
+
+  return {
+    consentDays: String(CONSENT_MAX_AGE_DAYS),
+    cookies: countWord(cookies),
+    exampleItems: countWord(EXAMPLE_ITEMS.length),
+    optInRegions: OPT_IN_REGIONS,
+    storageKeys: countWord(STORED_ITEMS.length - cookies),
+  };
+}
+
+/**
  * The facts a site's pages may name as `{{name}}`: `components`, how many components its API outline holds;
  * `palettes`, how many themes its package ships in `src/css/themes/`; `examples`, how many numbered example folders
  * its package keeps in `examples/`; and, in words up to ten, `presetFiles`, how many files its preset reference holds,
  * and `presets`, how many of them are no build overlay; each only when the package has them.
+ *
+ * @remarks
+ * Every site also has what the privacy page states: `consentDays`, how long a choice holds, `optInRegions`, where the
+ * law asks for one first, and, in words up to ten, how many `cookies` and `storageKeys` the sites set and how many
+ * `exampleItems` their examples do.
  *
  * @since 0.0.1
  */
@@ -179,6 +201,7 @@ export function siteFacts(docsDir: string): Record<string, string> {
   const presets = readPresetEntries(docsDir);
 
   return {
+    ...privacyFacts(),
     ...(components === 0 ? {} : { components: String(components) }),
     ...(palettes === 0 ? {} : { palettes: String(palettes) }),
     ...(examples === 0 ? {} : { examples: String(examples) }),

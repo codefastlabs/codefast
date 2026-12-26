@@ -1,3 +1,5 @@
+import type { StoredItem } from "@internal/docs-content/vocabulary";
+
 import {
   APPEARANCE_MAX_AGE_DAYS,
   APPEARANCE_STORAGE,
@@ -13,23 +15,11 @@ import {
  *
  * @remarks
  * `@codefast/tracking` decides them by country code in a server-only module, so this restates that list, and a unit
- * test holds it, the page's Markdown and the code equal.
+ * test holds the two equal.
  *
  * @since 0.0.1
  */
 export const OPT_IN_REGIONS = "the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam";
-
-/**
- * One thing the sites keep in a visitor's browser, as the privacy page lists it.
- *
- * @since 0.0.1
- */
-export interface StoredItem {
-  readonly lasts: string;
-  readonly name: string;
-  readonly purpose: string;
-  readonly where: "Cookie" | "Local storage" | "Session storage";
-}
 
 function appearanceCookieName(): string {
   if (APPEARANCE_STORAGE.type !== "cookie") {
@@ -99,3 +89,8 @@ export const EXAMPLE_ITEMS: ReadonlyArray<StoredItem> = [
     where: "Local storage",
   },
 ];
+
+/**
+ * Every row of the privacy page's table and of its Markdown: what the sites store, then what their examples do.
+ */
+export const LISTED_ITEMS: ReadonlyArray<StoredItem> = [...STORED_ITEMS, ...EXAMPLE_ITEMS];

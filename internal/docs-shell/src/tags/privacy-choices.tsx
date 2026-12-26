@@ -1,10 +1,11 @@
 import { Switch } from "@codefast/ui/switch";
-import { SHARED_COOKIE_DOMAIN } from "@internal/docs-shell/preferences";
-import { useSiteConsent } from "@internal/docs-shell/use-site-consent";
 import type { JSX } from "react";
 
+import { SHARED_COOKIE_DOMAIN } from "#preferences";
+import { useSiteConsent } from "#use-site-consent";
+
 /**
- * The privacy page's "Your choices" card: one switch over the shared analytics consent, and what it is set to.
+ * The visitor's own choice: one switch over the analytics consent every site shares, and what it is set to.
  *
  * @remarks
  * The page is prerendered and the region default resolves only after hydration, so until it does the card shows an
@@ -20,7 +21,7 @@ export function PrivacyChoices(): JSX.Element {
   return (
     <aside
       aria-labelledby="choices-title"
-      className="flex min-w-0 flex-[1_1_300px] flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 md:order-1"
+      className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10"
     >
       <h2 className="text-base leading-snug font-medium" id="choices-title">
         Your choices

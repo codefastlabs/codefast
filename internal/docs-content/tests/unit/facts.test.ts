@@ -68,5 +68,23 @@ describe("applyFacts", () => {
 
   it("fails a page that names a fact neither the site nor the page holds", () => {
     expect(() => filled('<Paths intro="{{steps}} outside a path" />')).toThrow('No fact "steps"');
+    expect(() => filled("It keeps {{keys}} keys.")).toThrow('No fact "keys"');
+  });
+
+  it("fills a fact in the page's text, wherever a sentence stands", () => {
+    const facts = { cookies: "two", days: "180" };
+
+    expect(filled("{{Cookies}} cookies, for {{ days }} days.", facts)).toBe("Two cookies, for 180 days.\n");
+    expect(filled("## The {{cookies}} cookies", facts)).toBe("## The two cookies\n");
+    expect(filled("- **{{cookies}}** and [{{days}} days](/x)", facts)).toBe("* **two** and [180 days](/x)\n");
+    expect(filled("<Fit>\n  Inside a tag, {{days}} days.\n</Fit>", facts)).toContain("Inside a tag, 180 days.");
+  });
+
+  it("leaves every other expression, and code, as the author wrote it", () => {
+    const facts = { days: "180" };
+
+    expect(filled("{days} and {/* a note */}`{{days}}`", facts)).toBe("{days} and {/* a note */}`{{days}}`\n");
+    // Alone on its line it is no part of a sentence, so the guard rejects it as any expression.
+    expect(filled("{{days}}", facts)).toBe("{{days}}\n");
   });
 });

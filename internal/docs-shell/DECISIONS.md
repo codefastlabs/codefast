@@ -308,7 +308,8 @@ preset does not serve them.
 ## The ui home follows its board from package facts
 
 **Status:** Accepted; its Components tab placeholder is superseded by
-[Each component has a page and a demo](#each-component-has-a-page-and-a-demo)
+[Each component has a page and a demo](#each-component-has-a-page-and-a-demo), and where a page may name a fact is
+extended by [The privacy page is one Markdown file](#the-privacy-page-is-one-markdown-file)
 
 **Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
 after the install, what the components are built from and the component categories; the "UiComponentsIndex" board draws
@@ -1108,3 +1109,29 @@ since a board measures nothing; the site does not follow that attribute.
 **Consequences.** What stops Tab on a page depends on the width of the window. The prerendered HTML holds no stop:
 Chrome, Edge and Firefox stop at a box that scrolls by themselves, and Safari does once the page has hydrated. A demo
 cannot import the shell or ui, so the few boxes that demos draw are still stops at every width.
+
+## The privacy page is one Markdown file
+
+**Status:** Accepted
+
+**Context.** The hub's privacy page was written twice: as React in its route, and by hand in a file that only its
+Markdown came from. The two had drifted. That the sites measure no ads, and what a Global Privacy Control signal does,
+stood on the page alone.
+
+**Decision.** `apps/hub/docs/privacy.mdx` is the whole page, and its Markdown comes from it, as on every other page.
+
+- **The visitor's choice.** `PrivacyChoices` is the switch over analytics. A file cannot hold a switch, so its Markdown
+  says where to find it.
+- **What the sites store.** `StoredItems` lists every entry of `privacy-facts.ts`, as a table on the page and in the
+  Markdown, then the note the page adds to it.
+- **Facts in the text.** A page may name a fact in a sentence too, as in "`{{Cookies}}` cookies". `privacy-facts.ts`
+  gives every site the counts that the privacy page states.
+- **An aside beside the text.** `StandalonePage` takes `aside` for a page whose file opens with a tag drawn as an
+  `<aside>`. The tag comes first, so the Tab key meets it before the text at every width. The frame gives it its place:
+  beside the text where both fit, above it elsewhere.
+- **Two looks for `FeatureGrid`.** `rows` sets its features in one card and `panels` sets each on a quiet fill, as the
+  "HubPrivacy" board draws them.
+
+**Consequences.** A new cookie is one entry in `privacy-facts.ts`: the table, the counts in the text and the Markdown
+follow it. A site's Vite config reads that file and `preferences.ts` from source, so neither may import code from a
+published package. Every site downloads the two tags with the others, though only the hub draws them.

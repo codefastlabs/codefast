@@ -46,6 +46,7 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
     '<Paths>\n<Path title="A new app" description="Three pages.">\n<PathPage href="/guides/first" label="First" />\n</Path>\n</Paths>',
   Paths:
     '<Paths intro="Pick one.">\n<Path title="A new app" description="Three pages.">\n<PathPage href="/guides/first" />\n</Path>\n</Paths>',
+  PrivacyChoices: "<PrivacyChoices />",
   Promo:
     '<Promo eyebrow="Also" title="Dấu" href="https://dau.example" label="Open" lang="vi" sample="tieengs" result="tiếng">\n\nProse.\n\n</Promo>',
   Props: '<Props pick="Accordion: type, value; AccordionItem: disabled" />',
@@ -60,13 +61,15 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
   Setup: "<Setup />",
   Specimen: '<Specimen name="button-demo" />',
   Steps: '<Steps>\n\n### Install it\n\n<InstallCommand package="@codefast/ui" />\n\n### Use it\n\nText.\n\n</Steps>',
+  StoredItems:
+    "<StoredItems>\n\nGoogle Analytics adds `_ga`; see [What is measured](#what-is-measured).\n\n</StoredItems>",
   ThemeToken: '<ThemeTokens>\n<ThemeToken name="primary" role="Actions" />\n</ThemeTokens>',
   ThemeTokens: '<ThemeTokens>\n<ThemeToken name="primary" role="Actions" />\n</ThemeTokens>',
   TypeSpecimen: '<TypeSpecimen family="Inter">\n\nThe quick brown fox.\n\n</TypeSpecimen>',
 };
 
 const PROSE =
-  "A paragraph with `code`, **bold**, a [link](/guides/first) and enough words after them that the formatter wraps it onto a second line.";
+  "A paragraph with `code`, **bold**, a [link](/guides/first), {{facts}} and enough words after them that the formatter wraps it onto a second line.";
 
 /** The tree without what a formatter may change: positions, the parsed form of an attribute, and where a line wraps. */
 function shape(tree: Root): Root {

@@ -27,7 +27,7 @@ export interface PagePluginsOptions {
   readonly displayRoot: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
   readonly examplesDir?: string | undefined;
-  /** The `{{name}}` values a page's frontmatter and tag props may name: {@link DocsFacts}. */
+  /** The `{{name}}` values a page may name: {@link DocsFacts}. */
   readonly facts: DocsFacts;
   /** Called with each demo file or example folder a page reads, so a dev server can recompile the page. */
   readonly onDependency?: ((dependency: string, page: string) => void) | undefined;

@@ -53,7 +53,7 @@ export function remarkDocsGuard(options: DocsGuardOptions) {
           }
 
           return file.fail(
-            `Expression \`{${content.value}}\` is not allowed; only \`{/* comments */}\``,
+            `Expression \`{${content.value}}\` is not allowed; only \`{/* comments */}\`, and a \`{{fact}}\` in a sentence`,
             content,
             "docs-guard:expression",
           );
