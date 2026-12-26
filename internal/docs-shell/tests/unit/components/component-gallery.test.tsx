@@ -1,26 +1,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { ComponentGallery, galleryModel, matchesEntry } from "#components/component-gallery";
 import { renderInSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-    to,
-    "aria-current": current,
-  }: {
-    readonly "aria-current"?: "page" | undefined;
-    readonly children: ReactNode;
-    readonly className: string;
-    readonly to: string;
-  }) => (
-    <a aria-current={current} className={className} href={to}>
-      {children}
-    </a>
-  ),
-}));
 
 const { CATEGORIES, page } = vi.hoisted(() => {
   const page = (title: string, description = `${title}.`, exports: Array<string> = [title]) => ({

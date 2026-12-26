@@ -1,13 +1,8 @@
 import type { ApiBlock, ApiMember, ApiSymbol } from "@internal/docs-api/model";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, screen, within } from "@testing-library/react";
 
 import { ApiSymbolSection } from "#components/api/api-symbol";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-}));
+import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-api/index", () => ({
   apiIndex: {
@@ -54,11 +49,7 @@ const BASE: ApiSymbol = {
 };
 
 function renderSymbol(symbol: ApiSymbol): HTMLElement {
-  render(
-    <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <ApiSymbolSection anchor="container" symbol={symbol} />
-    </TestSite>,
-  );
+  renderInSite(<ApiSymbolSection anchor="container" symbol={symbol} />);
 
   return screen.getByRole("region", { name: symbol.name });
 }

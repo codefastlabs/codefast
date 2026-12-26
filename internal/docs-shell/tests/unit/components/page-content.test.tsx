@@ -1,6 +1,5 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { act, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
@@ -9,11 +8,6 @@ import { demoModule, pageModule } from "#page-loader";
 import { Demo } from "#tags/demo";
 import { Section } from "#tags/section";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", async (importActual) => ({
-  ...(await importActual<object>()),
-  Link: ({ children }: { readonly children: ReactNode }) => <span>{children}</span>,
-}));
 
 vi.mock("virtual:docs-content/pages", () => ({
   demos: { "tall-demo": () => Promise.resolve({ default: () => <p>The demo</p> }) },

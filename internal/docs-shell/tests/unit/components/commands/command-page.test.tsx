@@ -1,17 +1,10 @@
 import type { CommandCapture, CommandOption, CommandReference } from "@internal/docs-capture/model";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { CommandPage } from "#components/commands/command-page";
 import { CommandsIndexPage } from "#components/commands/commands-index-page";
 import { commandNavGroups } from "#components/docs-nav";
 import { renderInSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-  notFound: () => new Error("not found"),
-  useLocation: () => ({ pathname: "/commands" }),
-}));
 
 vi.mock("virtual:docs-shell/commands", () => {
   const shared: ReadonlyArray<CommandOption> = [

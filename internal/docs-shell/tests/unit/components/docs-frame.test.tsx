@@ -1,24 +1,17 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { cleanup, screen } from "@testing-library/react";
 
 import { DocsFrame } from "#components/docs-frame";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => <a href={to}>{children}</a>,
-}));
+import { renderInSite } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
 });
 
 function metaOf(section?: string): Array<string | null> {
-  const { container } = render(
-    <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <DocsFrame crumbs={{ section: [], title: "Page" }} editUrl="https://example.com" section={section} toc={[]}>
-        <p>Body</p>
-      </DocsFrame>
-    </TestSite>,
+  const { container } = renderInSite(
+    <DocsFrame crumbs={{ section: [], title: "Page" }} editUrl="https://example.com" section={section} toc={[]}>
+      <p>Body</p>
+    </DocsFrame>,
   );
 
   return [...container.querySelectorAll("[data-pagefind-meta]")].map((element) =>
@@ -36,17 +29,15 @@ describe("DocsFrame", () => {
   });
 
   it("links the breadcrumb folders that have a page, and leaves the others as text", () => {
-    render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-        <DocsFrame
-          crumbs={{ section: ["Components", "Form"], title: "Select" }}
-          crumbUrls={["/components", undefined]}
-          editUrl="https://example.com"
-          toc={[]}
-        >
-          <p>Body</p>
-        </DocsFrame>
-      </TestSite>,
+    renderInSite(
+      <DocsFrame
+        crumbs={{ section: ["Components", "Form"], title: "Select" }}
+        crumbUrls={["/components", undefined]}
+        editUrl="https://example.com"
+        toc={[]}
+      >
+        <p>Body</p>
+      </DocsFrame>,
     );
 
     // The phone bar and the article each draw the trail.

@@ -1,26 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { BuildingBlocks, orderPrimitives, pickNames } from "#tags/building-blocks";
 import { UI_SITE, renderInSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-    hash,
-    to,
-  }: {
-    readonly children: ReactNode;
-    readonly className: string;
-    readonly hash?: string;
-    readonly to: string;
-  }) => (
-    <a className={className} href={hash === undefined ? to : `${to}#${hash}`}>
-      {children}
-    </a>
-  ),
-}));
 
 afterEach(() => {
   cleanup();
@@ -46,12 +27,12 @@ describe("BuildingBlocks", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("/api#building-blocks");
 
     cleanup();
-    renderInSite(HeaderEnd === undefined ? null : <HeaderEnd />, { ...UI_SITE, tabs: [] });
+    renderInSite(HeaderEnd === undefined ? null : <HeaderEnd />, { config: { ...UI_SITE, tabs: [] } });
     expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("renders nothing for a package with no building blocks", () => {
-    renderInSite(<BuildingBlocks />, { ...UI_SITE, id: "theme" });
+    renderInSite(<BuildingBlocks />, { config: { ...UI_SITE, id: "theme" } });
 
     expect(screen.queryByRole("heading")).toBeNull();
   });

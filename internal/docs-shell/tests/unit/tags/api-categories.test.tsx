@@ -1,26 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { ApiCategories, pickExamples } from "#tags/api-categories";
 import { UI_SITE, renderInSite } from "#tests/unit/support/site";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    children,
-    className,
-    hash,
-    to,
-  }: {
-    readonly children: ReactNode;
-    readonly className: string;
-    readonly hash?: string;
-    readonly to: string;
-  }) => (
-    <a className={className} href={hash === undefined ? to : `${to}#${hash}`}>
-      {children}
-    </a>
-  ),
-}));
 
 vi.mock("virtual:docs-api/index", () => ({
   apiIndex: {
@@ -60,7 +41,7 @@ describe("ApiCategories", () => {
   });
 
   it("opens each category in the gallery and names the examples the page picks", () => {
-    renderInSite(<ApiCategories examples="Form: Input, Button" />, GALLERY_SITE);
+    renderInSite(<ApiCategories examples="Form: Input, Button" />, { config: GALLERY_SITE });
 
     const links = screen.getAllByRole("link");
 
@@ -72,14 +53,14 @@ describe("ApiCategories", () => {
   it("links every component from the section header", () => {
     const HeaderEnd = ApiCategories.headerEnd;
 
-    renderInSite(HeaderEnd === undefined ? null : <HeaderEnd />, GALLERY_SITE);
+    renderInSite(HeaderEnd === undefined ? null : <HeaderEnd />, { config: GALLERY_SITE });
 
     expect(screen.getByRole("link").getAttribute("href")).toBe("/components");
     expect(screen.getByRole("link").textContent).toBe("All 3 components");
   });
 
   it("renders nothing on a site without an API tab", () => {
-    renderInSite(<ApiCategories />, { ...UI_SITE, tabs: [] });
+    renderInSite(<ApiCategories />, { config: { ...UI_SITE, tabs: [] } });
 
     expect(screen.queryByRole("list")).toBeNull();
   });

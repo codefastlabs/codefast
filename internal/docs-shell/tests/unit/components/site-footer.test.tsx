@@ -5,15 +5,10 @@ import { allPackageFacts } from "#site-config";
 import type { SiteConfig } from "#site-config";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
-const location = vi.hoisted(() => ({ pathname: "/" }));
-
-vi.mock("@tanstack/react-router", () => ({ useLocation: () => location }));
-
 const HUB_SITE: SiteConfig = { ...UI_SITE, id: "hub" };
 
 function renderAt(pathname: string, config?: SiteConfig): void {
-  location.pathname = pathname;
-  renderInSite(<SiteFooter />, config);
+  renderInSite(<SiteFooter />, { at: pathname, config });
 }
 
 function currentLinks(): ReadonlyArray<ReadonlyArray<string | null>> {
