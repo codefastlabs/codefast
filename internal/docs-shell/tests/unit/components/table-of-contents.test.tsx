@@ -60,21 +60,6 @@ describe("TableOfContentsRail", () => {
 });
 
 describe("TableOfContentsPopover", () => {
-  beforeEach(() => {
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        disconnect(): void {}
-        observe(): void {}
-        unobserve(): void {}
-      },
-    );
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   async function openOutline(): Promise<HTMLElement> {
     render(
       <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>

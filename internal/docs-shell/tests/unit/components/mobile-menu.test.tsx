@@ -5,8 +5,6 @@ import { MobileMenu } from "#components/mobile-menu";
 import { APPEARANCE_STORAGE } from "#preferences";
 import { renderInSite } from "#tests/unit/support/site";
 
-vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
-
 afterEach(() => {
   cleanup();
 });

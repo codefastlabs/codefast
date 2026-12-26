@@ -8,7 +8,6 @@ import { pageModule } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("#components/page-actions", () => ({ PageActions: () => null }));
-vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
 
 const { PAGES, summary } = vi.hoisted(() => {
   const page = (title: string, category: string): ManifestPage => {

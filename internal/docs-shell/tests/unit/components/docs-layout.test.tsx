@@ -1,12 +1,15 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import type { NavNode } from "@internal/docs-content/manifest";
+import { cleanup, screen, within } from "@testing-library/react";
 
 import { DocsLayout } from "#components/docs-layout";
+import { renderInSite } from "#tests/unit/support/site";
 
-vi.mock("#components/docs-nav", () => ({
-  DocsNav: () => <nav aria-label="Docs">Pages</nav>,
-}));
+vi.mock("virtual:docs-content/pages", () => {
+  const guide: NavNode = { title: "First", type: "page", url: "/guides/first" };
+  const guides: NavNode = { children: [guide], name: "guides", title: "Guides", type: "folder", url: "/guides" };
 
-vi.mock("#use-current-in-view", () => ({ useCurrentInView: () => () => {} }));
+  return { demos: {}, manifest: { pages: [], tree: [guides] }, pages: {} };
+});
 
 afterEach(() => {
   cleanup();
@@ -14,10 +17,11 @@ afterEach(() => {
 
 describe("DocsLayout", () => {
   it("puts the page in the main landmark and the sidebar beside it", () => {
-    render(
+    renderInSite(
       <DocsLayout>
         <h1>Page</h1>
       </DocsLayout>,
+      { at: "/guides/first" },
     );
 
     const main = screen.getByRole("main");
@@ -29,7 +33,9 @@ describe("DocsLayout", () => {
   });
 
   it("shows the navigation it is given in place of the docs tree", () => {
-    render(<DocsLayout nav={<nav aria-label="Components">Parts</nav>}>Page</DocsLayout>);
+    renderInSite(<DocsLayout nav={<nav aria-label="Components">Parts</nav>}>Page</DocsLayout>, {
+      at: "/guides/first",
+    });
 
     expect(screen.getByRole("navigation", { name: "Components" }).closest("aside")).not.toBeNull();
     expect(screen.queryByRole("navigation", { name: "Docs" })).toBeNull();

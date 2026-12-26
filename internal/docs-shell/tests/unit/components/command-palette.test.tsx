@@ -23,14 +23,9 @@ vi.mock("virtual:docs-content/pages", () => ({
   pages: {},
 }));
 
-// cmdk scrolls the selected item into view and measures the list; jsdom has neither.
+// cmdk scrolls the selected item into view, which jsdom cannot.
 beforeAll(() => {
   Element.prototype.scrollIntoView = () => undefined;
-  globalThis.ResizeObserver ??= class {
-    disconnect(): void {}
-    observe(): void {}
-    unobserve(): void {}
-  };
 });
 
 afterEach(() => {

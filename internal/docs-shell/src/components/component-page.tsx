@@ -10,7 +10,6 @@ import { COMPONENTS_PATH, componentDemo, componentParts } from "#component-catal
 import { galleryModel } from "#components/component-gallery";
 import { ComponentNav } from "#components/component-nav";
 import { DocsFrame } from "#components/docs-frame";
-import { DocsLayout } from "#components/docs-layout";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
 import { Pager } from "#components/pager";
@@ -51,43 +50,42 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const toc = useMemo(() => [PREVIEW_ENTRY, ...module.toc], [module.toc]);
 
   return (
-    <DocsLayout nav={<ComponentNav categories={categories} current={current} />}>
-      <DocsFrame
-        editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
-        folderUrls={[COMPONENTS_PATH, current?.url]}
-        lead={page.lead ?? page.description}
-        section={page.section}
-        title={page.title}
-        toc={toc}
-        wide
-      >
-        <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
-          <PageActions slug={page.slug} />
-          <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
-            <span>
-              {parts} {parts === 1 ? "part" : "parts"}
-            </span>
-            <code className="font-mono wrap-anywhere">{importPath}</code>
-            <SiteLink className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
-              Install and set up
-            </SiteLink>
-          </div>
+    <DocsFrame
+      editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
+      folderUrls={[COMPONENTS_PATH, current?.url]}
+      lead={page.lead ?? page.description}
+      nav={<ComponentNav categories={categories} current={current} />}
+      section={page.section}
+      title={page.title}
+      toc={toc}
+      wide
+    >
+      <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
+        <PageActions slug={page.slug} />
+        <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
+          <span>
+            {parts} {parts === 1 ? "part" : "parts"}
+          </span>
+          <code className="font-mono wrap-anywhere">{importPath}</code>
+          <SiteLink className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
+            Install and set up
+          </SiteLink>
         </div>
-        <div className="docs-prose">
-          <ApiPageContext value={reference}>
-            <LeadDemoContext value={componentDemo(slug)}>
-              <PageContent page={page} />
-            </LeadDemoContext>
-          </ApiPageContext>
-        </div>
-        {/* `meta.json` lists the components as the API outline does, so the pager walks them in the nav's order. */}
-        <Pager
-          pages={manifest.pages
-            .filter((entry) => entry.url.startsWith(`${COMPONENTS_PATH}/`))
-            .map((entry) => ({ label: entry.title, url: entry.url }))}
-          url={page.url}
-        />
-      </DocsFrame>
-    </DocsLayout>
+      </div>
+      <div className="docs-prose">
+        <ApiPageContext value={reference}>
+          <LeadDemoContext value={componentDemo(slug)}>
+            <PageContent page={page} />
+          </LeadDemoContext>
+        </ApiPageContext>
+      </div>
+      {/* `meta.json` lists the components as the API outline does, so the pager walks them in the nav's order. */}
+      <Pager
+        pages={manifest.pages
+          .filter((entry) => entry.url.startsWith(`${COMPONENTS_PATH}/`))
+          .map((entry) => ({ label: entry.title, url: entry.url }))}
+        url={page.url}
+      />
+    </DocsFrame>
   );
 }

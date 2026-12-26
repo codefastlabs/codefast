@@ -1,4 +1,3 @@
-import { DocsLayout } from "@internal/docs-shell/components/docs-layout";
 import { PresetPage } from "@internal/docs-shell/components/presets/preset-page";
 import { pageHead } from "@internal/docs-shell/head";
 import type { PresetPageData } from "@internal/docs-shell/preset-loader";
@@ -10,11 +9,7 @@ import { siteConfig } from "#site";
 function Preset() {
   const { name } = Route.useLoaderData();
 
-  return (
-    <DocsLayout>
-      <PresetPage name={name} />
-    </DocsLayout>
-  );
+  return <PresetPage name={name} />;
 }
 
 export const Route = createFileRoute("/presets/$name")({
