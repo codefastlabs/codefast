@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "#components/message-scroller";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 // jsdom has no layout, so these cover rendering, slot wiring, and the
 // primitive context contract; the scroll math is covered by the geometry unit
@@ -61,6 +62,19 @@ describe("message-scroller", () => {
     );
 
     expect(screen.getByRole("button", { name: "Scroll to start" })).toHaveAttribute("data-direction", "start");
+  });
+
+  test("draws the focus ring of the list inside the frame, which cuts off what is outside it", async () => {
+    await addStylesheet();
+    renderScroller(<MessageScrollerItem>Hello</MessageScrollerItem>);
+    const viewport = screen.getByTestId("viewport");
+
+    act(() => viewport.focus());
+
+    const { outlineOffset, outlineStyle, outlineWidth } = getComputedStyle(viewport);
+
+    expect(getComputedStyle(screen.getByTestId("scroller")).overflow).toBe("hidden");
+    expect([outlineWidth, outlineStyle, outlineOffset]).toEqual(["2px", "solid", "-2px"]);
   });
 
   test("has no accessibility violations", async () => {

@@ -5,6 +5,7 @@ import {
   getElementScrollTop,
   getLastScrollAnchor,
   getMessageScrollerScrollable,
+  getMessageScrollerVisibilityState,
   getNewScrollAnchor,
   getUnanchoredScrollAnchor,
 } from "#lib/message-scroller/geometry";
@@ -426,5 +427,72 @@ describe("getMessageScrollerScrollable", () => {
       start: true,
       end: true,
     });
+  });
+});
+
+describe("getMessageScrollerVisibilityState", () => {
+  const scrollMargin = 6;
+  const scrollPreviousItemPeek = 64;
+
+  // The turn is read from the place a new one lands on, so the two are asked of the same row.
+  it.each([0, 12, 40])(
+    "names the turn that landed below the padding of the content, at %ipx",
+    (contentPaddingStart) => {
+      stubComputedStyle();
+      const landing = contentPaddingStart + scrollMargin + scrollPreviousItemPeek;
+      const { content, items, spacer, viewport } = createFixture({
+        viewportHeight: 300,
+        scrollTop: 200,
+        contentPaddingStart,
+        items: [
+          { messageId: "first", isScrollAnchor: true, top: landing - 100, height: 40 },
+          { messageId: "first-reply", top: landing - 52, height: 44 },
+          { messageId: "second", isScrollAnchor: true, top: landing, height: 40 },
+          { messageId: "third", isScrollAnchor: true, top: landing + 1, height: 40 },
+        ],
+      });
+
+      expect(
+        getElementScrollTop({
+          align: "start",
+          element: items[2]!,
+          scrollMargin: scrollMargin + scrollPreviousItemPeek,
+          spacer,
+          viewport,
+        }),
+      ).toBe(viewport.scrollTop);
+      expect(
+        getMessageScrollerVisibilityState({
+          content,
+          scrollMargin,
+          scrollPreviousItemPeek,
+          spacer,
+          viewport,
+          visibleMessageIds: new Set(),
+        }),
+      ).toEqual({ currentAnchorId: "second", visibleMessageIds: ["second", "third"] });
+    },
+  );
+
+  it("counts a turn that stopped short of the line by the fraction WebKit drops from a scroll position", () => {
+    stubComputedStyle();
+    const { content, spacer, viewport } = createFixture({
+      viewportHeight: 300,
+      items: [
+        { messageId: "first", isScrollAnchor: true, top: 0, height: 40 },
+        { messageId: "second", isScrollAnchor: true, top: scrollMargin + scrollPreviousItemPeek + 0.75, height: 40 },
+      ],
+    });
+
+    expect(
+      getMessageScrollerVisibilityState({
+        content,
+        scrollMargin,
+        scrollPreviousItemPeek,
+        spacer,
+        viewport,
+        visibleMessageIds: new Set(),
+      }).currentAnchorId,
+    ).toBe("second");
   });
 });

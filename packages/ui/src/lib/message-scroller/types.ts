@@ -34,6 +34,12 @@ const DEFAULT_SCROLL_MARGIN = 0;
 const SCROLL_POSITION_EPSILON = 0.5;
 
 /**
+ * How far below the reading line a turn can stop and still count as having reached it: under a pixel, since engines
+ * round a scroll position and WebKit drops its fraction.
+ */
+const READING_LINE_TOLERANCE = 1;
+
+/**
  * How long (ms) data-autoscrolling stays set during a programmatic smooth scroll
  * before clearing.
  *
@@ -349,6 +355,7 @@ type MessageScrollerRegisterMessage = (
  * @since 0.5.0-canary.3
  */
 type MessageScrollerContextValue = {
+  focusViewport: () => void;
   handleContentChange: () => void;
   observeVisibility: () => void;
   preserveScrollOnPrependRef: RefObject<boolean>;
@@ -406,6 +413,7 @@ export {
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
   LANDING_FRAMES,
+  READING_LINE_TOLERANCE,
   SCROLL_POSITION_EPSILON,
   USER_SCROLL_KEYS,
 };
