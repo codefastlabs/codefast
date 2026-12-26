@@ -32,7 +32,7 @@ function InputNumber({
   return (
     <InputNumberPrimitive.Root
       className={cn(
-        "group/input-number relative flex h-8 w-full min-w-0 items-center overflow-hidden rounded-lg bg-transparent text-base inset-ring inset-ring-control transition-[color,box-shadow] not-has-[input:disabled]:shadow-xs has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-aria-invalid:inset-ring-destructive has-[input:disabled]:bg-input/50 has-[input:disabled]:opacity-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid md:text-sm dark:bg-input/30 dark:has-aria-invalid:ring-destructive/40 dark:has-aria-invalid:inset-ring-destructive/50 dark:has-[input:disabled]:bg-input/80 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/input-number relative flex h-8 w-full min-w-0 items-center rounded-lg bg-transparent text-base inset-ring inset-ring-control transition-[color,box-shadow] not-has-[input:disabled]:shadow-xs has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/20 has-aria-invalid:inset-ring-destructive has-[input:disabled]:bg-input/50 has-[input:disabled]:opacity-50 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-solid md:text-sm dark:bg-input/30 dark:has-aria-invalid:ring-destructive/40 dark:has-aria-invalid:inset-ring-destructive/50 dark:has-[input:disabled]:bg-input/80 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-slot="input-number"
@@ -83,7 +83,7 @@ function InputNumberField({ className, ...props }: InputNumberFieldProps): JSX.E
       autoComplete="off"
       autoCorrect="off"
       className={cn(
-        "h-full min-w-0 flex-1 bg-transparent px-2.5 py-1 tabular-nums outline-hidden selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed",
+        "h-full min-w-0 flex-1 bg-transparent px-2.5 py-1 tabular-nums outline-hidden selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground first:rounded-s-[inherit] last:rounded-e-[inherit] disabled:pointer-events-none disabled:cursor-not-allowed",
         className,
       )}
       data-slot="input-number-field"
@@ -110,15 +110,17 @@ function InputNumberStepper({ className, ...props }: InputNumberStepperProps): J
   return (
     <div
       className={cn(
-        "grid h-full w-8 shrink-0 grid-rows-2 divide-y divide-input border-s border-s-input transition-colors group-has-aria-invalid/input-number:divide-destructive group-has-aria-invalid/input-number:border-s-destructive group-has-aria-invalid/input-number:*:[button]:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:*:[button]:focus-visible:bg-destructive/40",
+        "grid h-full w-8 shrink-0 grid-rows-2 border-s border-s-input transition-colors group-has-aria-invalid/input-number:border-s-destructive first:rounded-s-[inherit] last:rounded-e-[inherit] dark:group-has-aria-invalid/input-number:border-s-destructive/50 group-has-aria-invalid/input-number:*:[button]:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:*:[button]:focus-visible:bg-destructive/40",
         className,
       )}
       data-slot="input-number-stepper"
       {...props}
     >
+      {/* Half the height of a field is too small to press, so a layer of each button sticks out of the field. */}
       <InputNumberPrimitive.IncrementButton
         className={buttonVariants({
-          className: "h-full min-w-0 rounded-none px-0 text-muted-foreground focus-visible:-outline-offset-2",
+          className:
+            "relative h-full min-w-0 rounded-none rounded-t-[inherit] px-0 text-muted-foreground after:absolute after:-inset-x-px after:-bottom-px after:h-6 focus-visible:-outline-offset-2",
           variant: "ghost",
         })}
         data-slot="input-number-increment"
@@ -128,7 +130,8 @@ function InputNumberStepper({ className, ...props }: InputNumberStepperProps): J
 
       <InputNumberPrimitive.DecrementButton
         className={buttonVariants({
-          className: "h-full min-w-0 rounded-none px-0 text-muted-foreground focus-visible:-outline-offset-2",
+          className:
+            "relative h-full min-w-0 rounded-none rounded-b-[inherit] px-0 text-muted-foreground after:absolute after:-inset-x-px after:-top-px after:h-6 focus-visible:-outline-offset-2",
           variant: "ghost",
         })}
         data-slot="input-number-decrement"
@@ -157,7 +160,7 @@ function InputNumberIncrement({ children, className, ...props }: InputNumberIncr
     <InputNumberPrimitive.IncrementButton
       className={buttonVariants({
         className: cn(
-          "h-full w-8 shrink-0 rounded-none rounded-e-[calc(var(--radius-lg)-1px)] border-s border-s-input text-muted-foreground group-has-aria-invalid/input-number:border-s-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
+          "h-full w-8 shrink-0 rounded-none rounded-e-[inherit] border-s border-s-input text-muted-foreground group-has-aria-invalid/input-number:border-s-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:border-s-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
           className,
         ),
         variant: "ghost",
@@ -188,7 +191,7 @@ function InputNumberDecrement({ children, className, ...props }: InputNumberDecr
     <InputNumberPrimitive.DecrementButton
       className={buttonVariants({
         className: cn(
-          "h-full w-8 shrink-0 rounded-none rounded-s-[calc(var(--radius-lg)-1px)] border-e border-e-input text-muted-foreground group-has-aria-invalid/input-number:border-e-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
+          "h-full w-8 shrink-0 rounded-none rounded-s-[inherit] border-e border-e-input text-muted-foreground group-has-aria-invalid/input-number:border-e-destructive focus-visible:-outline-offset-2 group-has-aria-invalid/input-number:focus-visible:bg-destructive/20 dark:group-has-aria-invalid/input-number:border-e-destructive/50 dark:group-has-aria-invalid/input-number:focus-visible:bg-destructive/40",
           className,
         ),
         variant: "ghost",

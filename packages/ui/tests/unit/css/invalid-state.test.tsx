@@ -4,7 +4,13 @@ import type { AriaAttributes, ReactElement } from "react";
 import { Checkbox } from "#components/checkbox";
 import { CheckboxCards, CheckboxCardsItem } from "#components/checkbox-cards";
 import { CheckboxGroup, CheckboxGroupItem } from "#components/checkbox-group";
-import { InputNumber, InputNumberField, InputNumberStepper } from "#components/input-number";
+import {
+  InputNumber,
+  InputNumberDecrement,
+  InputNumberField,
+  InputNumberIncrement,
+  InputNumberStepper,
+} from "#components/input-number";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "#components/input-otp";
 import { Label } from "#components/label";
 import { Radio } from "#components/radio";
@@ -175,6 +181,28 @@ describe("an error", () => {
         { border, ring: undefined },
         { border, ring: undefined },
       ]);
+    });
+
+    test("on an InputNumber draws the lines beside its buttons as its border", () => {
+      const { container } = render(
+        <InputNumber aria-invalid>
+          <InputNumberDecrement />
+          <InputNumberField />
+          <InputNumberStepper />
+          <InputNumberIncrement />
+        </InputNumber>,
+      );
+      const [root, decrement, , stepper, , , increment] = [...container.querySelectorAll("[data-slot]")].map(
+        (element) => getComputedStyle(element),
+      );
+      const border = /([a-z]+\([^)]+\)) 0px 0px 0px 1px inset/.exec(root?.boxShadow ?? "")?.[1];
+
+      expect(border).toBeDefined();
+      expect([
+        decrement?.borderInlineEndColor,
+        stepper?.borderInlineStartColor,
+        increment?.borderInlineStartColor,
+      ]).toStrictEqual([border, border, border]);
     });
 
     test("on a checked Radio shows as it does on a checked RadioGroupItem", () => {
