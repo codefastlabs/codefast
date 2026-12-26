@@ -1,6 +1,7 @@
 import * as PopoverPrimitive from "radix-ui/popover";
 import type { ComponentProps, JSX } from "react";
 
+import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -67,6 +68,12 @@ interface PopoverContentProps extends ComponentProps<typeof PopoverPrimitive.Con
    */
   align?: ComponentProps<typeof PopoverPrimitive.Content>["align"];
   /**
+   * How far the arrow stays from the corners, in pixels.
+   *
+   * @defaultValue 7
+   */
+  arrowPadding?: ComponentProps<typeof PopoverPrimitive.Content>["arrowPadding"];
+  /**
    * How far it stays from the trigger, in pixels.
    *
    * @defaultValue 4
@@ -77,11 +84,18 @@ interface PopoverContentProps extends ComponentProps<typeof PopoverPrimitive.Con
 /**
  * @since 0.3.16-canary.0
  */
-function PopoverContent({ align = "center", className, sideOffset = 4, ...props }: PopoverContentProps): JSX.Element {
+function PopoverContent({
+  align = "center",
+  arrowPadding = POPUP_ARROW_PADDING,
+  className,
+  sideOffset = 4,
+  ...props
+}: PopoverContentProps): JSX.Element {
   return (
     <PopoverPrimitive.Portal data-slot="popover-portal">
       <PopoverPrimitive.Content
         align={align}
+        arrowPadding={arrowPadding}
         className={cn(
           "z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col gap-2.5 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden ease-snappy data-open:animate-in data-open:animation-duration-popup-in data-open:fade-in-0 data-open:zoom-in-95 data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-popup-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
           className,
@@ -104,8 +118,8 @@ type PopoverArrowProps = ComponentProps<typeof PopoverPrimitive.Arrow>;
 /**
  * @since 0.3.16-canary.0
  */
-function PopoverArrow({ className, ...props }: PopoverArrowProps): JSX.Element {
-  return <PopoverPrimitive.Arrow className={cn("fill-popover", className)} data-slot="popover-arrow" {...props} />;
+function PopoverArrow({ ...props }: PopoverArrowProps): JSX.Element {
+  return <PopupArrow data-slot="popover-arrow" primitive={PopoverPrimitive.Arrow} {...props} />;
 }
 
 // ── Component: PopoverHeader ─────────────────────────────────────────────────────────────────────────────────────────
@@ -127,13 +141,13 @@ function PopoverHeader({ className, ...props }: PopoverHeaderProps): JSX.Element
 /**
  * @since 0.3.16-canary.0
  */
-type PopoverTitleProps = ComponentProps<"div">;
+type PopoverTitleProps = ComponentProps<typeof PopoverPrimitive.Title>;
 
 /**
  * @since 0.3.16-canary.0
  */
 function PopoverTitle({ className, ...props }: PopoverTitleProps): JSX.Element {
-  return <div className={cn("font-medium", className)} data-slot="popover-title" {...props} />;
+  return <PopoverPrimitive.Title className={cn("font-medium", className)} data-slot="popover-title" {...props} />;
 }
 
 // ── Component: PopoverDescription ────────────────────────────────────────────────────────────────────────────────────
@@ -141,13 +155,19 @@ function PopoverTitle({ className, ...props }: PopoverTitleProps): JSX.Element {
 /**
  * @since 0.3.16-canary.0
  */
-type PopoverDescriptionProps = ComponentProps<"p">;
+type PopoverDescriptionProps = ComponentProps<typeof PopoverPrimitive.Description>;
 
 /**
  * @since 0.3.16-canary.0
  */
 function PopoverDescription({ className, ...props }: PopoverDescriptionProps): JSX.Element {
-  return <p className={cn("text-muted-foreground", className)} data-slot="popover-description" {...props} />;
+  return (
+    <PopoverPrimitive.Description
+      className={cn("text-muted-foreground", className)}
+      data-slot="popover-description"
+      {...props}
+    />
+  );
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

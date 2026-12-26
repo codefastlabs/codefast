@@ -138,7 +138,7 @@ export default function OverlayKinds() {
             <PopoverTrigger asChild>
               <Button variant="outline">Popover</Button>
             </PopoverTrigger>
-            <PopoverContent aria-label="Column name">
+            <PopoverContent>
               <PopoverHeader>
                 <PopoverTitle>Column name</PopoverTitle>
                 <PopoverDescription>A setting next to the thing it changes.</PopoverDescription>
