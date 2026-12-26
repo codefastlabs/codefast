@@ -1067,3 +1067,25 @@ the copy at the press and hands the browser the download as a promise.
 in `src/node/site-content.ts`; the files, the dev server and
 [the check before the merge](#every-page-is-checked-before-the-merge) all follow. A dev server writes the text when it
 is asked for, so an edit shows on the next request. `llms.txt`, the sitemap and the search index exist only in a build.
+
+## One set of components draws every code panel
+
+**Status:** Accepted
+
+**Context.** A code panel was a set of class names, put together by hand in each tag and page that shows code, and the
+copies had drifted apart. Most panels cut their focus ring off at the frame, the signatures had no name for a screen
+reader, some tabs were too low for a finger, and no panel announced a second copy.
+
+**Decision.** `src/components/code/` holds the parts.
+
+- **`CodePre`** is the one box that code scrolls in. Its name is a required prop, and its focus ring lies inside its own
+  edge, round where the frame is.
+- **`CopyButton`** owns the live region that says how a copy went and empties it afterwards, so that every copy is a
+  change to announce.
+- **`CodeBlock`, `CodeTabs` and `CodeSnippet`** are the panels: one view under a header, a tab for each of several
+  views, and code that something beside it already names, with no header.
+- **Generated HTML** holds highlighted lines alone. A `<pre>` in it would be a box of its own, with no name.
+
+**Consequences.** A tag or a page that shows code picks one of the three panels, names the code and writes no class for
+it. A change to how a panel looks or behaves edits one file. A box that scrolls something else, such as a table, takes
+its ring from `ScrollRegion`, inside its edge as well.
