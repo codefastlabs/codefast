@@ -899,7 +899,8 @@ release is made good.
 
 ## A dev server runs from source
 
-**Status:** Accepted
+**Status:** Accepted; the key a config-time module needs is superseded by
+[A package has one `#` key per top-level folder](../../packages/typescript-config/DECISIONS.md#a-package-has-one--key-per-top-level-folder)
 
 **Context.** A dev server that needs a build shows an edit to a docs plugin only after that build and a restart, and
 fails on a `dist/` older than the checkout. Pages already render from `src/`; the site's config, the plugins it loads

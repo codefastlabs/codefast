@@ -27,64 +27,15 @@
       "./tests/*/index.ts",
       "./tests/*/index.tsx"
     ],
-    "#node/*": {
-      "source": "./src/node/*.ts",
-      "types": "./dist/node/*.d.ts",
-      "default": "./dist/node/*.js"
-    },
-    "#command-paths": {
-      "source": "./src/command-paths.ts",
-      "types": "./dist/command-paths.d.ts",
-      "default": "./dist/command-paths.js"
-    },
-    "#component-catalog": {
-      "source": "./src/component-catalog.ts",
-      "types": "./dist/component-catalog.d.ts",
-      "default": "./dist/component-catalog.js"
-    },
-    "#demo-frame": {
-      "source": "./src/demo-frame.ts",
-      "types": "./dist/demo-frame.d.ts",
-      "default": "./dist/demo-frame.js"
-    },
-    "#package-facts": {
-      "source": "./src/package-facts.ts",
-      "types": "./dist/package-facts.d.ts",
-      "default": "./dist/package-facts.js"
-    },
-    "#package-ids": {
-      "source": "./src/package-ids.ts",
-      "types": "./dist/package-ids.d.ts",
-      "default": "./dist/package-ids.js"
-    },
-    "#preferences": {
-      "source": "./src/preferences.ts",
-      "types": "./dist/preferences.d.ts",
-      "default": "./dist/preferences.js"
-    },
-    "#preset-paths": {
-      "source": "./src/preset-paths.ts",
-      "types": "./dist/preset-paths.d.ts",
-      "default": "./dist/preset-paths.js"
-    },
-    "#privacy-facts": {
-      "source": "./src/privacy-facts.ts",
-      "types": "./dist/privacy-facts.d.ts",
-      "default": "./dist/privacy-facts.js"
-    },
-    "#site-origin": {
-      "source": "./src/site-origin.ts",
-      "types": "./dist/site-origin.d.ts",
-      "default": "./dist/site-origin.js"
-    },
     "#*": {
-      "source": [
-        "./src/*",
-        "./src/*.ts",
-        "./src/*.tsx",
-        "./src/*/index.ts",
-        "./src/*/index.tsx"
-      ],
+      "source": {
+        "types": [
+          "./src/*.ts",
+          "./src/*.tsx"
+        ],
+        "module": "./src/*",
+        "default": "./src/*.ts"
+      },
       "types": "./dist/*.d.ts",
       "default": "./dist/*.js"
     }
