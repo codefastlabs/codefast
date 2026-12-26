@@ -82,7 +82,13 @@ type AlertActionProps = ComponentProps<"div">;
  * @since 0.3.16-canary.0
  */
 function AlertAction({ className, ...props }: AlertActionProps): JSX.Element {
-  return <div className={cn("absolute inset-e-2 top-2", className)} data-slot="alert-action" {...props} />;
+  return (
+    <div
+      className={cn("-col-end-1 row-span-2 row-start-1 self-start", className)}
+      data-slot="alert-action"
+      {...props}
+    />
+  );
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────
