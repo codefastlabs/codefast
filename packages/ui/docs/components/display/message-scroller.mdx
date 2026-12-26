@@ -1,6 +1,6 @@
 ---
 title: Message scroller
-description: A scrolling message list that keeps the newest message in view.
+description: The scrolling list of a chat, which keeps the newest message in view.
 ---
 
 <ComponentPreview name="message-scroller-demo" />
@@ -14,11 +14,11 @@ Each part is its own export and its own `data-slot`, except the provider, which 
   write="Every part, with one MessageScrollerItem per message or marker as the direct children of MessageScrollerContent."
 >
 
-- `MessageScrollerProvider` · `autoScroll`, `defaultScrollPosition`
+- `MessageScrollerProvider` · `autoScroll`, `defaultScrollPosition`, `scrollPreviousItemPeek`
   - `MessageScroller`
     - `MessageScrollerViewport`
       - `MessageScrollerContent`
-        - `MessageScrollerItem` · `messageId`
+        - `MessageScrollerItem` · `messageId`, `isScrollAnchor`
     - `MessageScrollerButton` · `direction`
 
 </Anatomy>
@@ -37,14 +37,36 @@ Each part is its own export and its own `data-slot`, except the provider, which 
   end. Scrolling away by wheel, touch or keyboard stops it, and returning to the end starts it again.
 - Loading older messages at the top keeps the message the reader was on in place.
 - `isScrollAnchor` on an item marks the start of a turn: a new anchored item settles near the top of the view, with a
-  little of the previous message still showing above it.
+  little of the previous message still showing above it. Set it on the reader's own messages. With `autoScroll` alone,
+  someone who has scrolled up and sends a message does not see it.
+- `messageId` is how the list knows a message, so give every message one. `scrollToMessage` finds a message by it,
+  `useMessageScrollerVisibility` reports the ones in view by it, and the reader's place is kept by it when older
+  messages come in.
 - `MessageScrollerButton` appears only when there is more to scroll to in its `direction`, and scrolls there smoothly
   when pressed. It hides while the view is already following new messages.
 - For people who ask their system for less motion, the button and the commands jump, even with `behavior: "smooth"`.
 - `useMessageScroller` gives `scrollToEnd`, `scrollToStart` and `scrollToMessage`; `useMessageScrollerScrollable`
-  reports which edges can still be scrolled to; `useMessageScrollerVisibility` reports which messages are in view.
+  reports which edges can still be scrolled to; `useMessageScrollerVisibility` reports which messages are in view. They
+  work in any component inside `MessageScrollerProvider`, in the list or outside it.
 
 ## Examples
+
+### A whole chat
+
+Write a message. It comes near the top of the view, and the answer streams in below it. `isScrollAnchor` on the reader's
+own messages does the first, and `autoScroll` on the provider follows the answer. `streamReply` stands in for your
+server.
+
+<ComponentPreview name="message-scroller-chat" />
+
+| Part                                         | What it does in the chat                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| Message scroller                             | The list that scrolls: where it opens, what it follows, how to jump in it |
+| [Message](/components/display/message)       | One person's turn: the side, the avatar, the name, the status             |
+| [Bubble](/components/display/bubble)         | The text, on a color                                                      |
+| [Attachment](/components/display/attachment) | A file, in a message or waiting to be sent                                |
+| [Marker](/components/display/marker)         | A line between messages, such as the day                                  |
+| [Input group](/components/form/input-group)  | The field to write in, with its button                                    |
 
 ### Follow new messages
 
@@ -60,11 +82,28 @@ way back down.
 
 <ComponentPreview name="message-scroller-start" />
 
+### Older messages
+
+Press the button, and older messages come in above the ones you see, which stay where they are. The button goes away, so
+the focus moves to the list, where the arrow keys scroll. This list opens at its start only to show the button; leave
+`defaultScrollPosition` out for a chat that opens at its newest message.
+
+<ComponentPreview name="message-scroller-history" />
+
+### Jump to a message
+
+The button goes to the "3 unread" line, a marker with a `messageId` of its own. It calls `scrollToMessage`, which
+`useMessageScroller` gives to any component inside `MessageScrollerProvider`.
+
+<ComponentPreview name="message-scroller-jump" />
+
 ## API
 
-The parts take the props of a `div`, plus the options above, except `MessageScrollerProvider`, which renders no element
-and takes only its options; `MessageScrollerButton` renders a secondary, small icon `Button` unless you pass `render`.
-Every part's props and the hooks are on the API page.
+<Props pick="MessageScrollerProvider: autoScroll, defaultScrollPosition, scrollPreviousItemPeek; MessageScrollerItem: messageId, isScrollAnchor; MessageScrollerButton: direction" />
+
+`MessageScrollerProvider` renders no element, so it takes only its options. `MessageScrollerButton` renders a secondary,
+small icon `Button` unless you pass `render`. The other parts pass the rest of their props to a `div`. Every part's
+props and the hooks are on the API page, generated from the package's declarations.
 
 <PageLink href="/api/message-scroller" label="Message scroller in the API tab" />
 
@@ -81,6 +120,10 @@ Every part's props and the hooks are on the API page.
 <Related>
 
 - [Message](/components/display/message), for each message in the list.
+- [Bubble](/components/display/bubble), for the text of a message.
+- [Attachment](/components/display/attachment), for a file in a message.
+- [Marker](/components/display/marker), for a line between messages, such as the day.
+- [Input group](/components/form/input-group), for the field to write in.
 - [Scroll area](/components/layout/scroll-area), for scrolling content that is not a conversation.
 
 </Related>

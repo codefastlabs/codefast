@@ -1,6 +1,6 @@
 ---
 title: Message
-description: A message in a conversation, with its author and actions.
+description: One turn in a chat, with its author and actions.
 ---
 
 <ComponentPreview name="message-demo" />
@@ -24,6 +24,8 @@ Each part is its own export and its own `data-slot`.
 </Anatomy>
 
 The message itself is usually a [bubble](/components/display/bubble).
+[A whole chat](/components/display/message-scroller#a-whole-chat) shows messages in a list that scrolls, with a field to
+write in.
 
 ## Usage
 
@@ -37,7 +39,30 @@ The message itself is usually a [bubble](/components/display/bubble).
 - The header and footer indent to line up with a bubble's text, and drop the indent when the bubble is `ghost`.
 - Long words in the content break instead of overflowing.
 
+### Which part stacks what
+
+Three parts put things one under the other:
+
+| Part             | What goes in it                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `MessageGroup`   | Whole messages. In a message scroller you do not need it, because each message is an item of the list. |
+| `MessageContent` | All of one message: the name, one or more bubbles, a file and the footer.                              |
+| `BubbleGroup`    | Only bubbles, the ones that one person sends in a row, a little closer together.                       |
+
 ## Examples
+
+### Several bubbles
+
+One `MessageContent` stacks consecutive bubbles from the same sender under one header and one avatar.
+
+<ComponentPreview name="message-group" />
+
+### With a file
+
+The first message has a picture above its bubble, and the answer a PDF under it. Each is an
+[attachment](/components/display/attachment) in `MessageContent`, so it stands on the side of its message.
+
+<ComponentPreview name="message-file" />
 
 ### Actions in the footer
 
@@ -46,15 +71,18 @@ answer: it has no background and no padding, so the name, the text and the actio
 
 <ComponentPreview name="message-actions" />
 
-### Several bubbles
+### Not sent
 
-One `MessageContent` stacks consecutive bubbles from the same sender under one header and one avatar.
+When a message fails, the footer says so in words as well as in red, with a button that tries again.
 
-<ComponentPreview name="message-group" />
+<ComponentPreview name="message-failed" />
 
 ## API
 
-Every part takes the props of a `div`, and `Message` also `align`.
+<Props pick="Message: align" />
+
+Each part passes the rest of its props to the `div` it renders. Every part's props are on its API page, generated from
+the package's declarations.
 
 <PageLink href="/api/message" label="Message in the API tab" />
 
@@ -71,5 +99,6 @@ Every part takes the props of a `div`, and `Message` also `align`.
 - [Bubble](/components/display/bubble), for the message body itself.
 - [Message scroller](/components/display/message-scroller), for a scrolling conversation of messages.
 - [Attachment](/components/display/attachment), for files sent with a message.
+- [Marker](/components/display/marker), for a line between messages, such as the day.
 
 </Related>

@@ -1,6 +1,6 @@
 ---
 title: Attachment
-description: A file attached to a message or a form, with its name, size and state.
+description: A file in a chat message or a form, with its name, size and state.
 ---
 
 <ComponentPreview name="attachment-demo" />
@@ -15,7 +15,7 @@ Each part is its own export and its own `data-slot`.
 
 - `AttachmentGroup`
   - `Attachment` · `state`, `size`, `orientation`
-    - `AttachmentTrigger`
+    - `AttachmentTrigger` · `asChild`
     - `AttachmentMedia` · `variant`
     - `AttachmentContent`
       - `AttachmentTitle`
@@ -25,6 +25,9 @@ Each part is its own export and its own `data-slot`.
 
 </Anatomy>
 
+In a chat, a file goes in a [message](/components/display/message#with-a-file).
+[A whole chat](/components/display/message-scroller#a-whole-chat) shows it with the other parts.
+
 ## Usage
 
 <ComponentSource name="attachment-usage" region="usage" />
@@ -33,7 +36,8 @@ Each part is its own export and its own `data-slot`.
 
 - `state` follows an upload: `idle` draws a dashed border, `uploading` and `processing` shimmer the title, `error` tints
   the border, the media and the description, and `done`, the default, draws the card plain.
-- Three sizes, `default`, `sm` and `xs`, scale the media, the padding and the text together.
+- Three sizes: from `default` to `sm` to `xs`, the padding and the media of a row get smaller at each step. The title is
+  smaller at `sm` and `xs`, and the description is the same at all three.
 - `orientation="vertical"` turns the row into a tile with the media on top, as wide as the tile at every size, and the
   actions floated to the top corner.
 - `AttachmentMedia` holds an icon, or with `variant="image"` a cover image that fades while the file uploads or
@@ -52,11 +56,13 @@ is not announced.
 
 <ComponentPreview name="attachment-states" />
 
-### Sizes
+### Choose files
 
-`size` scales the whole card, from the default for a form to `xs` for a dense list.
+A person picks files, and each one becomes a card with its name and its size. The file field is hidden, and "Add files"
+opens it. The example sends nothing: your app sends the files, and sets the `state` of each as it goes. When a card is
+removed, the focus moves to the next one.
 
-<ComponentPreview name="attachment-sizes" />
+<ComponentPreview name="attachment-upload" />
 
 ### Group of tiles
 
@@ -65,10 +71,32 @@ a remove action above it.
 
 <ComponentPreview name="attachment-group" />
 
+### Images
+
+`variant="image"` on `AttachmentMedia` crops the picture to a square, and fades it while the file uploads, as on the
+second tile. The button that removes a tile is `secondary`: it has a background, so people see it on a dark picture.
+
+<ComponentPreview name="attachment-images" />
+
+### Open in a dialog
+
+Press the card, and a [dialog](/components/overlay/dialog) shows the picture. `DialogTrigger` goes around
+`AttachmentTrigger`, which covers the whole card. The download button lies above it, so it does not open the dialog.
+
+<ComponentPreview name="attachment-dialog" />
+
+### Sizes
+
+The default size suits a form, and `xs` a long list.
+
+<ComponentPreview name="attachment-sizes" />
+
 ## API
 
-`AttachmentAction` is a ghost, extra-small icon `Button` and takes its props; the other parts take the props of the
-element they render. Every part's props are on its API page.
+<Props pick="Attachment: state, size, orientation; AttachmentMedia: variant; AttachmentTrigger: asChild" />
+
+`AttachmentAction` is a ghost, extra-small icon `Button` and takes its props; the other parts pass the rest of theirs to
+the element they render. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/attachment" label="Attachment in the API tab" />
 
@@ -78,14 +106,15 @@ element they render. Every part's props are on its API page.
   each an `aria-label` that names the file, as the demos do.
 - `Tab` stops at `AttachmentGroup` while its row overflows and holds nothing else to focus, and the arrow keys then
   scroll it.
-- `state` only changes the styling. Put the state in `AttachmentDescription` as text, such as "Uploading · 64%", so it
-  is read out.
+- `state` only changes the styling. Put the state in `AttachmentDescription` as text, such as "Uploading 64%", so it is
+  read out.
 
 ## Related
 
 <Related>
 
-- [Message](/components/display/message), for the conversation an attachment is sent in.
+- [Message](/components/display/message), for the message a file is sent with.
+- [Input](/components/form/input), for the field that picks a file.
 - [Item](/components/display/item), for a general row with media, a title and actions.
 - [Progress](/components/feedback/progress), for a bar that shows how far an upload has got.
 

@@ -1,6 +1,6 @@
 ---
 title: Marker
-description: "An inline divider for a message feed: a date, an unread line or a section label."
+description: "A line between the messages of a chat: a date, an unread line or a status."
 ---
 
 <ComponentPreview name="marker-demo" />
@@ -13,13 +13,15 @@ Each part is its own export and its own `data-slot`.
   write="Marker and MarkerContent; MarkerIcon when the line has an icon."
 >
 
-- `Marker` · `variant`
+- `Marker` · `variant`, `asChild`
   - `MarkerIcon`
   - `MarkerContent`
 
 </Anatomy>
 
-A marker is a quiet line of muted text between the messages of a conversation: a status, an event or a date.
+A marker is a quiet line of muted text between the messages of a conversation: a status, an event or a date. In a
+message scroller it goes in a `MessageScrollerItem` of its own, as in
+[A whole chat](/components/display/message-scroller#a-whole-chat).
 
 ## Usage
 
@@ -51,8 +53,10 @@ A link inside `MarkerContent` is underlined, and with `asChild` the whole marker
 
 ## API
 
-`Marker` takes the props of a `div`, plus `variant` and `asChild`; `MarkerIcon` and `MarkerContent` take the props of a
-`span`.
+<Props pick="Marker: variant, asChild" />
+
+`Marker` passes the rest of its props to the `div` it renders, and `MarkerIcon` and `MarkerContent` theirs to a `span`.
+Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/marker" label="Marker in the API tab" />
 
@@ -67,6 +71,7 @@ A link inside `MarkerContent` is underlined, and with `asChild` the whole marker
 <Related>
 
 - [Message](/components/display/message), for the messages a marker sits between.
+- [Message scroller](/components/display/message-scroller), for the list that scrolls, with markers among its messages.
 - [Separator](/components/layout/separator), for a line between the parts of a page, plain or with a word on it.
 
 </Related>

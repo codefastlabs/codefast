@@ -207,7 +207,7 @@
         {
           "slug": "attachment",
           "title": "Attachment",
-          "description": "A file attached to a message or a form, with its name, size and state.",
+          "description": "A file in a chat message or a form, with its name, size and state.",
           "modules": ["components/attachment"]
         },
         {
@@ -261,19 +261,19 @@
         {
           "slug": "marker",
           "title": "Marker",
-          "description": "An inline divider for a message feed: a date, an unread line or a section label.",
+          "description": "A line between the messages of a chat: a date, an unread line or a status.",
           "modules": ["components/marker"]
         },
         {
           "slug": "message",
           "title": "Message",
-          "description": "A message in a conversation, with its author and actions.",
+          "description": "One turn in a chat, with its author and actions.",
           "modules": ["components/message"]
         },
         {
           "slug": "message-scroller",
           "title": "Message scroller",
-          "description": "A scrolling message list that keeps the newest message in view.",
+          "description": "The scrolling list of a chat, which keeps the newest message in view.",
           "modules": ["components/message-scroller", "lib/message-scroller/types"]
         },
         {
