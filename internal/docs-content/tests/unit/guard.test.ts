@@ -6,12 +6,13 @@ import { parseSource } from "#parse-page";
 
 const FRONTMATTER = "---\ntitle: A page\ndescription: What it is for.\n---\n\n";
 
-async function guard(body: string, frontmatter = FRONTMATTER): Promise<void> {
+async function guard(body: string, frontmatter = FRONTMATTER, page = "index.mdx"): Promise<void> {
   const processor = unified().use(remarkDocsGuard, {
     demoNames: new Set(["button-demo"]),
+    docsDir: "/docs",
     pageUrls: new Set(["/", "/guides/first"]),
   });
-  const file = new VFile({ path: "page.mdx", value: `${frontmatter}${body}` });
+  const file = new VFile({ path: `/docs/${page}`, value: `${frontmatter}${body}` });
 
   await processor.run(parseSource(file), file);
 }
@@ -102,6 +103,21 @@ describe("remarkDocsGuard", () => {
       (error: { place?: { start?: { line?: number } } }) => (error.place?.start?.line ?? 0) >= 6,
     );
   });
+
+  it.each(["index.mdx", "brand.mdx"])("takes a home tag on %s, right in the docs folder", async (page) => {
+    await expect(guard("<Setup />", FRONTMATTER, page)).resolves.toBeUndefined();
+  });
+
+  it.each(["guides/first.mdx", "guides/index.mdx", "components/form/select.mdx"])(
+    "rejects a home tag on %s with its line",
+    async (page) => {
+      await expect(guard("Some text.\n\n<Setup />", FRONTMATTER, page)).rejects.toMatchObject({
+        place: { start: { line: 8 } },
+        ruleId: "home",
+        source: "docs-guard",
+      });
+    },
+  );
 
   it.each([
     ['name={"button-demo"}', '<ComponentPreview name={"button-demo"} />'],

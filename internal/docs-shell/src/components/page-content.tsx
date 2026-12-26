@@ -1,11 +1,11 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
+import type { MDXComponents } from "mdx/types";
 import type { ComponentType, JSX } from "react";
 import { memo, use, useMemo } from "react";
 
 import type { SectionLayout } from "#home-context";
 import { PageLayoutContext } from "#home-context";
 import { pageModule } from "#page-loader";
-import { mdxComponents } from "#tags/mdx-components";
 
 /**
  * Props for {@link PageContent}.
@@ -13,6 +13,8 @@ import { mdxComponents } from "#tags/mdx-components";
  * @since 0.0.1
  */
 export interface PageContentProps {
+  /** What draws the page's tags and elements: `homeComponents` on a home or standalone page, else `docsComponents`. */
+  readonly components: MDXComponents;
   /** How a home or standalone page lays out its sections; unset on a docs page, which has none. */
   readonly layout?: SectionLayout | undefined;
   readonly page: ManifestPage;
@@ -29,13 +31,13 @@ export interface PageContentProps {
  * @since 0.0.1
  */
 export const PageContent: ComponentType<PageContentProps> = memo(
-  function PageContent({ layout, page }: PageContentProps): JSX.Element {
+  function PageContent({ components, layout, page }: PageContentProps): JSX.Element {
     const Content = use(pageModule(page.slug)).default;
     const value = useMemo(() => (layout === undefined ? undefined : { layout, page }), [layout, page]);
 
     return (
       <PageLayoutContext value={value}>
-        <Content components={mdxComponents} />
+        <Content components={components} />
       </PageLayoutContext>
     );
   },

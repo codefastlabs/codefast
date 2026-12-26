@@ -7,6 +7,7 @@ import { Children, use } from "react";
 
 import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
 import { demoModule } from "#page-loader";
+import { useSite } from "#site-context";
 
 type InjectedDemoProps = InjectedTagProps["Demo"];
 
@@ -59,6 +60,7 @@ function Run({ name, ...props }: RunProps): JSX.Element {
  * @since 0.0.1
  */
 export function Demo({ children, code, name, path, regions }: DemoProps): JSX.Element {
+  const { version } = useSite().config;
   // The compiler adds the whole file's fence first, then one per region in the order of `regions`.
   const [whole, ...fences] = Children.toArray(children);
   const label = path ?? name;
@@ -83,7 +85,7 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
     <div className="not-prose" data-demo={name} onChange={revealChecked}>
       {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
       <Hydrate split={false} when={visible()}>
-        <Run CodeBlock={DemoCodeBlock} name={name} path={path} regions={shown} source={source} />
+        <Run CodeBlock={DemoCodeBlock} name={name} path={path} regions={shown} source={source} version={version} />
       </Hydrate>
     </div>
   );

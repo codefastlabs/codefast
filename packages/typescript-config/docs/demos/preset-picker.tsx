@@ -1,7 +1,6 @@
 import type { ComponentType, JSX, ReactNode } from "react";
 import { useId, useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import diagnostics from "../captures/diagnostics.json" with { type: "json" };
 import reference from "../presets.json" with { type: "json" };
 
@@ -131,9 +130,11 @@ function NodeSwitch({
  */
 export default function PresetPicker({
   CodeBlock,
+  version,
 }: {
   /** The site's own code block, with its copy button. */
   readonly CodeBlock: ComponentType<{ readonly children: ReactNode; readonly code: string; readonly label: string }>;
+  readonly version: string;
 }): JSX.Element {
   const [preset, setPreset] = useState("library");
   const [node, setNode] = useState(false);
@@ -183,7 +184,7 @@ export default function PresetPicker({
       </div>
       <p className="text-xs text-muted-foreground">
         Captured by docs-capture: TypeScript {diagnostics.typescript} run on {diagnostics.file} under each preset of
-        @codefast/typescript-config {packageJson.version}, each message cut to its first sentence
+        @codefast/typescript-config {version}, each message cut to its first sentence
       </p>
     </div>
   );

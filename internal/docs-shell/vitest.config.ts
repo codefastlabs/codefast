@@ -19,7 +19,7 @@ export default defineConfig({
     {
       load: (id) =>
         id === "\0virtual:docs-content/pages"
-          ? "export const demos = {}; export const manifest = { pages: [], tree: [] }; export const pages = {};"
+          ? "export const demos = {}; export const manifest = { headings: {}, pages: [], tree: [] }; export const pages = {};"
           : undefined,
       name: "docs-content-stub",
       resolveId: (id) => (id === "virtual:docs-content/pages" ? `\0${id}` : undefined),

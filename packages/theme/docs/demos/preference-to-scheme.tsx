@@ -4,7 +4,6 @@ import { AppearanceContext } from "@codefast/theme/appearance-context";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import { ChoiceGroup } from "./choice-group";
 import { SamplePage } from "./sample-page";
 import { createSampleStore } from "./sample-store";
@@ -128,7 +127,7 @@ function Panel({
  * The preference in, the color scheme out: `useAppearance` read live over a sample store, with the OS setting and the
  * outcome of the save as controls.
  */
-export default function PreferenceToScheme(): JSX.Element {
+export default function PreferenceToScheme({ version }: { readonly version: string }): JSX.Element {
   const [save, setSave] = useState<Save>("succeeds");
   const [system, setSystem] = useState<ColorScheme>("dark");
   const [reverted, setReverted] = useState<Reverted>();
@@ -162,8 +161,8 @@ export default function PreferenceToScheme(): JSX.Element {
         />
       </AppearanceContext>
       <p className="text-xs text-muted-foreground">
-        Runs useAppearance from @codefast/theme {packageJson.version} in the browser, over a sample store that leaves
-        this page’s own appearance alone.
+        Runs useAppearance from @codefast/theme {version} in the browser, over a sample store that leaves this page’s
+        own appearance alone.
       </p>
     </div>
   );

@@ -1,6 +1,8 @@
-import { ComponentGallery, galleryCategory, loadGalleryDemos } from "@internal/docs-shell/components/component-gallery";
+import { ComponentGallery } from "@internal/docs-shell/components/component-gallery";
+import type { GalleryCategoryData } from "@internal/docs-shell/gallery-loader";
+import { loadGalleryCategory } from "@internal/docs-shell/gallery-loader";
 import { pageHead } from "@internal/docs-shell/head";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";
 
@@ -22,19 +24,6 @@ export const Route = createFileRoute("/components/$category/")({
         })
       : {},
   // The context is typed by hand: inferred, a loader that reads it loops back through `Route` and loses its data type.
-  loader: async ({
-    params,
-  }: {
-    readonly params: { readonly category: string };
-  }): Promise<{ id: string; name: string }> => {
-    const category = galleryCategory(params.category);
-
-    if (category === undefined) {
-      throw notFound();
-    }
-
-    await loadGalleryDemos(params.category);
-
-    return { id: params.category, name: category.name };
-  },
+  loader: ({ params }: { readonly params: { readonly category: string } }): Promise<GalleryCategoryData> =>
+    loadGalleryCategory(params.category),
 });

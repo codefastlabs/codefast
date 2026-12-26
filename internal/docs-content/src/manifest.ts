@@ -47,20 +47,6 @@ export interface NavFolder {
 export type NavNode = NavFolder | NavPage;
 
 /**
- * What the command palette lists for a page before the full-text index loads.
- *
- * @since 0.0.1
- */
-export interface SearchRecord {
-  readonly description: string;
-  readonly headings: ReadonlyArray<{ readonly id: string; readonly title: string }>;
-  /** Folder titles above the page, joined for display. */
-  readonly section: string;
-  readonly title: string;
-  readonly url: string;
-}
-
-/**
  * A compiled page module: the MDX component plus the data the compiler exports beside it.
  *
  * @since 0.0.1
@@ -87,8 +73,8 @@ export interface DemoCodeBlockProps {
 
 /**
  * What a `Demo` hands its component: the highlighted code of the file its `source` names, that file's path from the
- * repository root, each region the file marks, highlighted, by name, and the site's own code block, for code the demo
- * writes as it runs.
+ * repository root, each region the file marks, highlighted, by name, the site's own code block, for code the demo
+ * writes as it runs, and the version of the site's package. A `Specimen` hands its demo the version alone.
  *
  * @since 0.0.1
  */
@@ -97,6 +83,7 @@ export interface DemoComponentProps {
   readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
   readonly source?: ReactNode;
+  readonly version?: string | undefined;
 }
 
 /**
@@ -131,13 +118,21 @@ export interface ManifestPage {
 }
 
 /**
- * Everything a site knows about its docs at runtime: pages in nav order, search metadata and the nav tree.
+ * One heading of a page, which the command palette lists before the full-text index loads.
+ *
+ * @since 0.0.1
+ */
+export type PageHeading = Pick<TocEntry, "id" | "title">;
+
+/**
+ * Everything a site knows about its docs at runtime: pages in nav order, their headings and the nav tree.
  *
  * @since 0.0.1
  */
 export interface DocsManifest {
+  /** Each page's headings, by its slug. */
+  readonly headings: Readonly<Record<string, ReadonlyArray<PageHeading>>>;
   readonly pages: ReadonlyArray<ManifestPage>;
-  readonly search: ReadonlyArray<SearchRecord>;
   readonly tree: ReadonlyArray<NavNode>;
 }
 

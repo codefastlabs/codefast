@@ -1,9 +1,9 @@
 import { cn } from "@codefast/ui/lib/utils";
 import type { JSX } from "react";
 
-import type { GalleryCategory } from "#components/component-gallery";
 import { SIDEBAR_LINK_CLASS } from "#components/docs-nav";
 import { SiteLink } from "#components/site-link";
+import type { GalleryCategory } from "#gallery-loader";
 
 /**
  * A component page's navigation: the gallery's categories with their counts, the page's own one open into its

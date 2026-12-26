@@ -167,10 +167,10 @@ function Swatch({ checked, palette }: { readonly checked: boolean; readonly pale
   );
 }
 
-function Demo({ name }: { readonly name: string }): JSX.Element {
+function Demo({ name, version }: { readonly name: string; readonly version: string | undefined }): JSX.Element {
   const { default: Component } = use(demoModule(name));
 
-  return <Component />;
+  return <Component version={version} />;
 }
 
 /**
@@ -272,7 +272,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
       )}
       <div data-specimen={name} dir={direction}>
         <DirectionProvider dir={direction}>
-          <Demo name={name} />
+          <Demo name={name} version={config.version} />
         </DirectionProvider>
       </div>
       <p className="border-t border-border px-4 py-2 text-xs font-medium text-muted-foreground">

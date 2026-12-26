@@ -8,12 +8,14 @@ import { renderInSite } from "#tests/unit/support/site";
 vi.mock("virtual:docs-content/pages", () => ({
   demos: {},
   manifest: {
-    pages: [],
-    search: [
+    headings: { "guides/how-to/confirm-a-destructive-action": [{ id: "wrap-the-trigger", title: "Wrap the trigger" }] },
+    pages: [
       {
+        demos: [],
         description: "",
-        headings: [{ id: "wrap-the-trigger", title: "Wrap the trigger" }],
-        section: "Guides / How-to guides",
+        section: ["Guides", "How-to guides"],
+        slug: "guides/how-to/confirm-a-destructive-action",
+        sourcePath: "guides/how-to/confirm-a-destructive-action",
         title: "Confirm a destructive action",
         url: "/guides/how-to/confirm-a-destructive-action",
       },

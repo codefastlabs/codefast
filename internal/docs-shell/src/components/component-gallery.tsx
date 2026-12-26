@@ -1,143 +1,22 @@
 import { Button } from "@codefast/ui/button";
 import { Input } from "@codefast/ui/input";
 import { cn } from "@codefast/ui/lib/utils";
-import type { ApiPageSummary } from "@internal/docs-api/model";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
-import {
-  categoryId,
-  COMPONENTS_PATH,
-  componentCategories,
-  componentCount,
-  componentDemo,
-  componentPageUrl,
-} from "#component-catalog";
+import { COMPONENTS_PATH, componentCount, componentDemo, componentPageUrl } from "#component-catalog";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
 import { NoMatches } from "#components/no-matches";
 import { PageMain } from "#components/page-main";
 import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
-import { demoModule } from "#page-loader";
+import type { GalleryCategory, GalleryEntry } from "#gallery-loader";
+import { ALL_COMPONENTS, GALLERY_FIRST_CARDS, galleryModel, matchesEntry } from "#gallery-loader";
 import { useSite } from "#site-context";
-
-/**
- * How many cards a category shows before "Show all".
- *
- * @since 0.0.1
- */
-export const GALLERY_FIRST_CARDS = 6;
-
-/**
- * The name the gallery gives the list of every component.
- */
-const ALL = "All";
-
-/**
- * One gallery entry: a component page of the API outline and the category it sits in.
- *
- * @since 0.0.1
- */
-export interface GalleryEntry extends ApiPageSummary {
-  readonly category: string;
-}
-
-/**
- * One choice of the category rail: its name, its page under {@link COMPONENTS_PATH} and how many components it holds.
- *
- * @since 0.0.1
- */
-export interface GalleryCategory {
-  readonly count: number;
-  readonly name: string;
-  /** The category's component pages in outline order, which a component page's navigation lists; none for `All`. */
-  readonly pages: ReadonlyArray<{ readonly title: string; readonly url: string }>;
-  readonly url: string;
-}
-
-/**
- * The gallery's categories, `All` first, and its entries A to Z, from the API outline's component categories.
- *
- * @since 0.0.1
- */
-export function galleryModel(
-  categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiPageSummary>; readonly title: string }>,
-): { readonly categories: Array<GalleryCategory>; readonly entries: Array<GalleryEntry> } {
-  const components = componentCategories(categories);
-  const entries = components
-    .flatMap((category) => category.pages.map((page) => ({ ...page, category: category.title })))
-    .toSorted((a, b) => a.title.localeCompare(b.title, "en"));
-
-  return {
-    categories: [
-      { count: componentCount(categories), name: ALL, pages: [], url: COMPONENTS_PATH },
-      ...components.map((category) => ({
-        count: category.pages.length,
-        name: category.title,
-        pages: category.pages.map((page) => ({
-          title: page.title,
-          url: componentPageUrl(category.title, page.slug),
-        })),
-        url: `${COMPONENTS_PATH}/${categoryId(category.title)}`,
-      })),
-    ],
-    entries,
-  };
-}
-
-/**
- * The gallery category whose page is `/components/<id>`, or `undefined` for an id the outline has no category for.
- *
- * @since 0.0.1
- */
-export function galleryCategory(id: string): GalleryCategory | undefined {
-  return apiIndex === null
-    ? undefined
-    : galleryModel(apiIndex.categories).categories.find((category) => category.url === `${COMPONENTS_PATH}/${id}`);
-}
-
-/**
- * The entries a gallery page shows before "Show all": the first {@link GALLERY_FIRST_CARDS} of its category, A to Z.
- */
-function firstEntries(category: string | undefined): Array<GalleryEntry> {
-  if (apiIndex === null) {
-    return [];
-  }
-
-  const { categories, entries } = galleryModel(apiIndex.categories);
-  const current = categories.find((candidate) => candidate.url === `${COMPONENTS_PATH}/${category ?? ""}`);
-  const shown = current === undefined ? entries : entries.filter((entry) => entry.category === current.name);
-
-  return shown.slice(0, GALLERY_FIRST_CARDS);
-}
-
-/**
- * A gallery route's loader body: loads the demos of the cards the page shows first, so their thumbnails prerender with
- * no pending boundary; the rest load when "Show all" or a filter reveals them.
- *
- * @since 0.0.1
- */
-export async function loadGalleryDemos(category?: string): Promise<void> {
-  await Promise.all(firstEntries(category).map((entry) => demoModule(componentDemo(entry.slug))));
-}
-
-/**
- * Whether an entry matches the filter: its title, its description or one of its exports, case ignored.
- *
- * @since 0.0.1
- */
-export function matchesEntry(entry: GalleryEntry, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-
-  return (
-    needle === "" ||
-    [entry.title, entry.description, ...entry.exports].some((text) => text.toLowerCase().includes(needle))
-  );
-}
 
 function CategoryLink({
   category,
@@ -286,18 +165,19 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
   const { categories, entries } = galleryModel(apiIndex.categories);
   const current =
     categories.find((candidate) => candidate.url === `${COMPONENTS_PATH}/${category ?? ""}`) ??
-    categories.find((candidate) => candidate.name === ALL) ??
+    categories.find((candidate) => candidate.name === ALL_COMPONENTS) ??
     categories[0];
 
   if (current === undefined) {
     return null;
   }
 
-  const inCategory = current.name === ALL ? entries : entries.filter((entry) => entry.category === current.name);
+  const inCategory =
+    current.name === ALL_COMPONENTS ? entries : entries.filter((entry) => entry.category === current.name);
   const filtering = query.trim() !== "";
   const matches = inCategory.filter((entry) => matchesEntry(entry, query));
   const shown = filtering || showAll ? matches : matches.slice(0, GALLERY_FIRST_CARDS);
-  const scope = current.name === ALL ? "" : ` in ${current.name}`;
+  const scope = current.name === ALL_COMPONENTS ? "" : ` in ${current.name}`;
 
   return (
     <div className="flex w-full flex-1 flex-col md:flex-row md:items-stretch">
@@ -306,12 +186,12 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex max-w-[680px] flex-col gap-2">
             <h1 className="text-3xl font-semibold tracking-tight">
-              {current.name === ALL ? "Components" : current.name}
+              {current.name === ALL_COMPONENTS ? "Components" : current.name}
             </h1>
             <p className="text-base text-pretty text-muted-foreground">
               {current.count}
-              {current.name === ALL ? " components" : scope}, A to Z. Each component is its own import path with its own
-              page.
+              {current.name === ALL_COMPONENTS ? " components" : scope}, A to Z. Each component is its own import path
+              with its own page.
             </p>
             <SourceCaption className="mt-0">
               From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}

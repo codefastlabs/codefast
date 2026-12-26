@@ -6,7 +6,7 @@ import path from "node:path";
 import { unified } from "unified";
 import { VFile } from "vfile";
 
-import { collectDocs, DEMOS_FOLDER } from "#collect";
+import { collectDocs } from "#collect";
 import { pagePlugins } from "#page-plugins";
 import { parseSource } from "#parse-page";
 import { docsMarkdown } from "#vite-plugin";
@@ -26,13 +26,14 @@ import type { DocsContentOptions } from "#vite-plugin";
  * @since 0.0.1
  */
 export async function checkDocs(options: DocsContentOptions): Promise<Array<string>> {
-  const { docsDir, examplesDir, facts = {}, generatedPages = [], repoRoot } = options;
+  const { examplesDir, facts = {}, generatedPages = [], repoRoot } = options;
+  const docsDir = path.resolve(options.docsDir);
   const { demoNames, pages } = collectDocs({ docsDir, facts });
   const processor = unified().use(
     pagePlugins({
       demoNames,
-      demosDir: path.join(docsDir, DEMOS_FOLDER),
       displayRoot: repoRoot,
+      docsDir,
       examplesDir,
       facts,
       pageUrls: new Set([...pages.map((page) => page.url), ...generatedPages]),

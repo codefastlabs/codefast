@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { useId, useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import answers from "../captures/ask-why.json" with { type: "json" };
 import { ScrollRegion } from "./scroll-region";
 
@@ -231,9 +230,11 @@ function Verdict({ violation }: { readonly violation: { readonly message: string
 export default function AskContainer({
   path,
   regions,
+  version,
 }: {
   readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
+  readonly version: string;
 }): JSX.Element {
   const [asker, setAsker] = useState<Asker>("PaymentGateway");
   const [scope, setScope] = useState<Scope>("singleton");
@@ -272,7 +273,7 @@ export default function AskContainer({
       </div>
       {path === undefined ? null : (
         <p className="text-xs text-muted-foreground">
-          Captured from <code className={CAPTION_CODE}>{path}</code> · @codefast/di {packageJson.version}
+          Captured from <code className={CAPTION_CODE}>{path}</code> · @codefast/di {version}
         </p>
       )}
     </div>

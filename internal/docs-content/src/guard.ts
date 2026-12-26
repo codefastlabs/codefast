@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { Root, RootContent } from "mdast";
 import type { MdxJsxAttribute, MdxJsxExpressionAttribute } from "mdast-util-mdx";
 import type { Node } from "unist";
@@ -18,6 +20,11 @@ import type { TagName } from "#vocabulary";
 export interface DocsGuardOptions {
   /** The demo names a page may reference: the basenames of the files in `docs/demos/`. */
   readonly demoNames: ReadonlySet<string>;
+  /**
+   * Absolute path of the pages' folder. A page right in it is a home or a standalone page, which may hold the home tags;
+   * a page in a folder of it is a docs page.
+   */
+  readonly docsDir: string;
   /** The example names an `<Example>` may reference: the folders under the package's `examples/`. */
   readonly exampleNames?: ReadonlySet<string> | undefined;
   /** Every page URL on the site, which an internal link must match. */
@@ -138,6 +145,15 @@ function checkElement(
   }
 
   const definition = vocabulary[name];
+
+  if (definition.home === true && path.dirname(file.path) !== options.docsDir) {
+    return file.fail(
+      `<${name}> sits only on a home or a standalone page, right in the docs folder`,
+      element,
+      "docs-guard:home",
+    );
+  }
+
   const props: Record<string, unknown> = {};
 
   for (const attribute of element.attributes) {

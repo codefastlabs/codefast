@@ -30,15 +30,15 @@ export const PageLayoutContext: Context<PageLayoutValue | undefined> = createCon
 );
 
 /**
- * Reads the page a home tag sits on, failing a tag used outside a home or standalone page.
+ * Reads the page a home tag sits on. The guard of `docs-content` keeps the home tags off a docs page, which sets none.
  *
  * @since 0.0.1
  */
-export function usePageLayout(tag: string): PageLayoutValue {
+export function usePageLayout(): PageLayoutValue {
   const value = use(PageLayoutContext);
 
   if (value === undefined) {
-    throw new Error(`<${tag}> sits only on a home or standalone page`);
+    throw new Error("A home tag is drawn outside a home or standalone page");
   }
 
   return value;

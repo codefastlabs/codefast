@@ -12,7 +12,6 @@ import { Checkbox } from "@codefast/ui/checkbox";
 import { Field, FieldDescription, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
 import { Label } from "@codefast/ui/label";
-import packageJson from "@codefast/ui/package.json" with { type: "json" };
 import { Progress } from "@codefast/ui/progress";
 import { Switch } from "@codefast/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
@@ -43,7 +42,7 @@ function Cell({ children, path }: { readonly children: ReactNode; readonly path:
   );
 }
 
-export default function Specimen(): JSX.Element {
+export default function Specimen({ version }: { readonly version: string }): JSX.Element {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] overflow-hidden">
       <Cell path={BUTTON}>
@@ -78,7 +77,7 @@ export default function Specimen(): JSX.Element {
         <div className="flex flex-wrap gap-1.5">
           <Badge>Live</Badge>
           <Badge variant="secondary">Draft</Badge>
-          <Badge variant="outline">v{packageJson.version}</Badge>
+          <Badge variant="outline">v{version}</Badge>
         </div>
         <Breadcrumb>
           <BreadcrumbList>

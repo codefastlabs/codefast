@@ -1254,3 +1254,25 @@ package and states its own settings.
 routes. A renamed folder would take a tab away without a word, so a test names the tabs and records of every site. A
 site lists its package as a dependency although it imports nothing from it: the package is then built first, and a
 change to it deploys the site.
+
+## A page loads only what it shows
+
+**Status:** Accepted
+
+**Context.** Every page loaded code that only some pages show. The gallery's page was in the main script, because its
+routes took their loader from the page's own module and other pages read its data there. One map held a component for
+every tag, so a guide loaded all that draws a home. A demo that names its package's version imported the whole
+`package.json` for it.
+
+**Decision.** How a module is cut decides what a page loads.
+
+- **Pages.** A page's module exports components alone. The data its route loads, or that another page reads, is in a
+  loader module, such as `gallery-loader`.
+- **Tags.** `docsComponents` draws the tags any page may hold, and `homeComponents` adds
+  [the home tags](../docs-content/DECISIONS.md#home-tags-sit-only-on-a-home). Only the frames of a home and of a page
+  that stands alone import the second.
+- **Demos.** `Demo` and `Specimen` hand their component the version of the site's package.
+
+**Consequences.** A test fails a page's module that exports anything but components. A new tag goes in the map of its
+kind, and `tsc` fails while it is in neither. The bundler cuts the scripts along these modules, which only a build
+shows, so a change of the cut is measured on a home, a guide and a component page.
