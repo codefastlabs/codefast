@@ -5,7 +5,7 @@ author: "codefastlabs"
 
 inputs:
   node-version:
-    description: "Explicit Node.js version; overrides node-version-file when set (e.g. a CI matrix leg)"
+    description: "Explicit Node.js version; overrides node-version-file when set (e.g. the floor CI tests on)"
     default: ""
     required: false
 

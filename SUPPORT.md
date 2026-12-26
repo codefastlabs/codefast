@@ -28,8 +28,8 @@ mechanically rather than by convention:
   npm, which does not enforce `engines`, installs it on — `#/`-prefixed specifiers are rejected below Node 24.14.
 - **`codefast audit:engines`** (`pnpm cli:audit:engines`) holds every published package to that one floor and every
   dependency a package installs to the releases it promises.
-- **CI** develops on the newest line (`.node-version`), and a matrix leg runs every test category of each package on the
-  floor itself.
+- **CI** runs every check on the newest release (`.node-version`), and one job runs every test category of each package
+  on the floor itself.
 - **Deployed sites** under `apps/` pin `engines.node` to the `.node-version` line (`26.x`), which Vercel honors over the
   project setting, so a dashboard change cannot move the runtime; `codefast audit:engines` holds the pin to that line.
 

@@ -1,4 +1,4 @@
-/** The two `Map` upsert forms the container indexes on, owned here so the package's Node floor stays put. */
+/** The two `Map` upsert forms the container indexes on, owned here because the browser floor lacks the built-in ones. */
 
 /**
  * Returns the value stored under a key, inserting the given fallback first when the key is absent.
