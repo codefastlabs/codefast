@@ -1,15 +1,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { collectDocs, DEMOS_FOLDER } from "@internal/docs-content/collect";
-import { buildLlmsTxt, pageToMarkdown } from "@internal/docs-content/markdown";
-import type { PageToMarkdownOptions } from "@internal/docs-content/markdown";
+import { buildLlmsTxt } from "@internal/docs-content/markdown";
 import { markdownPath } from "@internal/docs-content/paths";
+import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
 import * as pagefind from "pagefind";
 import type { Plugin } from "vite";
 
 import type { DocsPrerender } from "#node/prerender";
-import { siteSources } from "#node/site-sources";
 import type { SiteId } from "#site-origin";
 import { resolveSiteOrigin } from "#site-origin";
 
@@ -19,16 +17,8 @@ import { resolveSiteOrigin } from "#site-origin";
  * @since 0.0.1
  */
 export interface SiteOutputOptions {
-  /** The pages of the package's API reference, for the `.md` twin of a page that shows `<Props>`. */
-  readonly apiPages?: PageToMarkdownOptions["apiPages"];
-  /** The site's authored docs folder. */
-  readonly docsDir: string;
-  /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
-  readonly facts?: Readonly<Record<string, string>> | undefined;
-  /** What the `.md` twin of an `<InstallCommand>` installs. */
-  readonly installPackages?: PageToMarkdownOptions["installPackages"];
-  /** The reference the `.md` twin of a `<Reference>` links. */
-  readonly reference?: PageToMarkdownOptions["reference"];
+  /** The site's pages and their Markdown, as `docsContent` hands them out. */
+  readonly content: DocsContentPlugin["api"];
   /** The folder the prerendered pages are in: the client environment's `build.outDir`. */
   readonly outputDir: string;
   /** Every URL path the site prerendered, for the sitemap. */
@@ -58,34 +48,20 @@ function escapeXml(value: string): string {
  * @since 0.0.1
  */
 export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteOutputReport> {
-  const { docsDir, outputDir } = options;
+  const { content, outputDir } = options;
   const siteUrl = options.siteUrl.replace(/\/$/, "");
-  const { pages } = collectDocs({ docsDir, facts: options.facts });
+  const pages = content.pages();
   const home = pages.find((page) => page.slug === "");
 
   if (!home) {
-    throw new Error(`${docsDir} has no index.mdx`);
+    throw new Error("docs-shell: the site's docs have no index.mdx");
   }
-
-  const demosDir = path.join(docsDir, DEMOS_FOLDER);
-  const { examplesDir } = siteSources(docsDir);
 
   for (const page of pages) {
     const file = path.join(outputDir, markdownPath(page.slug));
 
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      pageToMarkdown(page, {
-        apiPages: options.apiPages,
-        demosDir,
-        examplesDir,
-        facts: options.facts,
-        installPackages: options.installPackages,
-        pages,
-        reference: options.reference,
-      }),
-    );
+    writeFileSync(file, await content.markdown(page));
   }
 
   writeFileSync(
@@ -139,26 +115,20 @@ async function writeSearchIndex(outputDir: string): Promise<number> {
  * @since 0.0.1
  */
 export interface DocsSiteOutputOptions {
-  /** Reads the package's API reference, for the `.md` twin of a page that shows `<Props>`. */
-  readonly apiPages?: (() => Promise<NonNullable<PageToMarkdownOptions["apiPages"]>>) | undefined;
-  readonly docsDir: string;
-  /** The `{{name}}` values its pages may name: the `.md` twins and `llms.txt` show them filled. */
-  readonly facts?: Readonly<Record<string, string>> | undefined;
-  /** What the `.md` twin of an `<InstallCommand>` installs. */
-  readonly installPackages?: PageToMarkdownOptions["installPackages"];
-  /** The reference the `.md` twin of a `<Reference>` links. */
-  readonly reference?: PageToMarkdownOptions["reference"];
+  /** The site's pages and their Markdown, as `docsContent` hands them out. */
+  readonly content: DocsContentPlugin["api"];
   /** The plan Start prerendered from, whose pages must all have been written. */
   readonly prerender: DocsPrerender;
   readonly site: SiteId;
 }
 
 /**
- * The last step of a docs site build: once Start has prerendered, fails unless every planned page was written, then
- * writes {@link writeSiteOutput}'s files into the same folder.
+ * Serves what a docs site has beside its pages. A build, once Start has prerendered, fails unless every planned page was
+ * written, then writes {@link writeSiteOutput}'s files into the same folder. A dev server writes no file; it answers the
+ * address of a page's Markdown with the same text.
  *
  * @remarks
- * - It runs in `buildApp` after Start's own post-build hook, which is where prerendering happens: both are
+ * - The build runs in `buildApp` after Start's own post-build hook, which is where prerendering happens: both are
  *   `enforce: "post"` and `order: "post"`, and this plugin comes later in the list.
  * - The folder is the client environment's `build.outDir`, the one Start writes pages to and Nitro's preset chose, so it
  *   follows the preset instead of naming `.vercel/output/static`.
@@ -167,8 +137,9 @@ export interface DocsSiteOutputOptions {
  * @since 0.0.1
  */
 export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
+  const { content, prerender, site } = options;
+
   return {
-    apply: "build",
     buildApp: {
       async handler(builder) {
         const client = builder.environments["client"];
@@ -177,30 +148,42 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
           throw new Error('docs-shell: Vite has no "client" environment; is tanstackStart() loaded?');
         }
 
-        const unrendered = options.prerender.unrendered();
+        const unrendered = prerender.unrendered();
 
         if (unrendered.length > 0) {
           throw new Error(`docs-shell: these pages were not prerendered:\n  ${unrendered.join("\n  ")}`);
         }
 
         const outputDir = path.resolve(client.config.root, client.config.build.outDir);
-        const siteUrl = resolveSiteOrigin(options.site, builder.config.env);
-        const report = await writeSiteOutput({
-          apiPages: await options.apiPages?.(),
-          docsDir: options.docsDir,
-          facts: options.facts,
-          installPackages: options.installPackages,
-          outputDir,
-          paths: options.prerender.paths,
-          reference: options.reference,
-          siteUrl,
-        });
+        const siteUrl = resolveSiteOrigin(site, builder.config.env);
+        const report = await writeSiteOutput({ content, outputDir, paths: prerender.paths, siteUrl });
 
         builder.config.logger.info(
-          `docs-shell: ${String(options.prerender.paths.length)} pages prerendered, ${String(report.markdownFiles)} Markdown files, ${String(report.searchRecords)} pages indexed for ${siteUrl}`,
+          `docs-shell: ${String(prerender.paths.length)} pages prerendered, ${String(report.markdownFiles)} Markdown files, ${String(report.searchRecords)} pages indexed for ${siteUrl}`,
         );
       },
       order: "post",
+    },
+    configureServer: {
+      handler(server) {
+        server.middlewares.use((request, response, next) => {
+          const pathname = request.url?.split("?", 1)[0];
+          const page = content.pages().find(({ slug }) => markdownPath(slug) === pathname);
+
+          if (page === undefined) {
+            next();
+
+            return;
+          }
+
+          content.markdown(page).then((markdown) => {
+            response.setHeader("content-type", "text/markdown; charset=utf-8");
+            response.end(markdown);
+          }, next);
+        });
+      },
+      // Ahead of Nitro, which answers every address of the dev server.
+      order: "pre",
     },
     enforce: "post",
     name: "docs-shell:site-output",

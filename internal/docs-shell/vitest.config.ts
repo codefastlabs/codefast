@@ -15,14 +15,14 @@ export default defineConfig({
     react(),
     // The real package metadata, read from the repository's `packages/*/package.json`.
     packageMetadata({ ids: PACKAGE_IDS, repoRoot: path.resolve(import.meta.dirname, "../..") }),
-    // The docs-content plugin's modules exist only in a site build; tests get empty ones to `vi.mock` over.
+    // The docs-content plugin's module exists only in a site build; tests get an empty one to `vi.mock` over.
     {
       load: (id) =>
-        id.startsWith("\0virtual:docs-content/")
-          ? "export const demos = {}; export const manifest = { pages: [], tree: [] }; export const pages = {}; export const markdown = {};"
+        id === "\0virtual:docs-content/pages"
+          ? "export const demos = {}; export const manifest = { pages: [], tree: [] }; export const pages = {};"
           : undefined,
-      name: "docs-content-stubs",
-      resolveId: (id) => (id.startsWith("virtual:docs-content/") ? `\0${id}` : undefined),
+      name: "docs-content-stub",
+      resolveId: (id) => (id === "virtual:docs-content/pages" ? `\0${id}` : undefined),
     },
     // So are the docs-api plugin's; a site without an API outline serves these same empty ones.
     {

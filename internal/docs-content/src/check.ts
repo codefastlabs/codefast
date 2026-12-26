@@ -52,7 +52,9 @@ export async function checkDocs(options: DocsContentOptions): Promise<Array<stri
 
   if (problems.length === 0) {
     try {
-      await docsMarkdown(pages, options);
+      for (const page of pages) {
+        await docsMarkdown(page, pages, options);
+      }
     } catch (error) {
       problems.push(messageOf(error));
     }

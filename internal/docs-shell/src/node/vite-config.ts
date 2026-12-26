@@ -60,13 +60,14 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
     repoRoot: options.repoRoot,
     site: options.site,
   });
-  const { docsDir, facts } = docs;
-  const prerender = docsPrerender({ docsDir, facts, gallery: options.gallery });
+  const { docsDir } = docs;
+  const content = docsContent(docs);
+  const prerender = docsPrerender({ docsDir, gallery: options.gallery, pages: content.api.pages() });
 
   return {
     plugins: [
       tailwindcss(),
-      docsContent(docs),
+      content,
       api,
       docsCommands({ docsDir }),
       docsPresets({ docsDir }),
@@ -90,15 +91,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
         },
       }),
       viteReact(),
-      docsSiteOutput({
-        apiPages: docs.apiPages,
-        docsDir,
-        facts,
-        installPackages: docs.installPackages,
-        prerender,
-        reference: docs.reference,
-        site: options.site,
-      }),
+      docsSiteOutput({ content: content.api, prerender, site: options.site }),
     ],
     resolve: {
       conditions: isDev ? ["source", ...defaultClientConditions] : [...defaultClientConditions],

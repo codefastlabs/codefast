@@ -11,7 +11,6 @@ import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocPage, DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANGS, demoFile } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG } from "#example-sources";
-import type { DocsFacts } from "#facts";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import { pagePlugins } from "#page-plugins";
@@ -26,13 +25,6 @@ import { buildSearchRecords } from "#search";
 export const PAGES_MODULE_ID = "virtual:docs-content/pages";
 
 /**
- * The module that holds every page as Markdown; only server routes import it.
- *
- * @since 0.0.1
- */
-export const MARKDOWN_MODULE_ID = "virtual:docs-content/markdown";
-
-/**
  * Highlights a snippet to HTML with the themes and colors MDX code blocks use, for generated content such as API
  * signatures.
  *
@@ -43,52 +35,58 @@ export function highlightCode(code: string, lang: string): Promise<string> {
 }
 
 /**
- * Options for {@link docsContent}.
+ * Options for {@link docsContent}. All that a site gives its pages to name comes from {@link PageToMarkdownOptions}, so
+ * an option added there reaches a page's Markdown wherever the site serves it.
  *
  * @since 0.0.1
  */
-export interface DocsContentOptions {
-  /** Reads the package's API reference, for the Markdown twin of a component page that shows `<Props>`. */
+export interface DocsContentOptions extends Omit<PageToMarkdownOptions, "apiPages" | "demosDir" | "pages"> {
+  /** Reads the package's API reference, for the Markdown of a component page that shows `<Props>`. */
   readonly apiPages?: (() => Promise<ReadonlyArray<ApiPage>>) | undefined;
   /** Absolute path of the package's `docs/` folder. */
   readonly docsDir: string;
-  /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
-  readonly examplesDir?: string | undefined;
-  /** The `{{name}}` values a page's frontmatter and tag props may name: {@link DocsFacts}. */
-  readonly facts?: DocsFacts | undefined;
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
-  /** What the Markdown twin of an `<InstallCommand>` installs: {@link PageToMarkdownOptions.installPackages}. */
-  readonly installPackages?: PageToMarkdownOptions["installPackages"];
-  /** The reference the Markdown twin of a `<Reference>` links: {@link PageToMarkdownOptions.reference}. */
-  readonly reference?: PageToMarkdownOptions["reference"];
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
 
 /**
- * Every page as Markdown, by slug, with what the site gives its pages to name.
+ * The plugin {@link docsContent} creates; its `api` hands the pages to the other plugins of the site.
+ *
+ * @since 0.0.1
+ */
+export interface DocsContentPlugin extends Plugin {
+  readonly api: {
+    /** Writes a page as Markdown, from its file as it is now. */
+    readonly markdown: (page: DocPage) => Promise<string>;
+    /** Every page of the site; after an edit, a dev server has collected them again. */
+    readonly pages: () => ReadonlyArray<DocPage>;
+  };
+}
+
+/**
+ * Writes one of a site's `pages` as Markdown, with what the site gives its pages to name.
  *
  * @since 0.0.1
  */
 export async function docsMarkdown(
+  page: DocPage,
   pages: ReadonlyArray<DocPage>,
   options: DocsContentOptions,
-): Promise<Record<string, string>> {
-  const { docsDir, examplesDir, facts, installPackages, reference } = options;
-  const apiPages = await options.apiPages?.();
-  const demosDir = path.join(docsDir, DEMOS_FOLDER);
+): Promise<string> {
+  const { apiPages, docsDir, ...given } = options;
 
-  return Object.fromEntries(
-    pages.map((page) => [
-      page.slug,
-      pageToMarkdown(page, { apiPages, demosDir, examplesDir, facts, installPackages, pages, reference }),
-    ]),
-  );
+  return pageToMarkdown(page, {
+    ...given,
+    apiPages: await apiPages?.(),
+    demosDir: path.join(docsDir, DEMOS_FOLDER),
+    pages,
+  });
 }
 
 /**
- * Creates the Vite plugins that compile a package's `docs/` for one site.
+ * Creates the Vite plugin that compiles a package's `docs/` for one site.
  *
  * @remarks
  * Each page is its own chunk behind a dynamic import, the guard runs on every compile, and highlighting happens here so
@@ -96,7 +94,7 @@ export async function docsMarkdown(
  *
  * @since 0.0.1
  */
-export function docsContent(options: DocsContentOptions): Array<Plugin> {
+export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   const docsDir = path.resolve(options.docsDir);
   const facts = options.facts ?? {};
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
@@ -137,7 +135,8 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
     dependents.set(dependency, pages);
   }
 
-  const mdxPlugin = mdx({
+  // `@mdx-js/rollup` is typed against Rollup's hooks, which Vite's Rolldown types read as optional-property mismatches.
+  const compile = mdx({
     include: [path.join(docsDir, "**/*.mdx")],
     // Only the languages a page shows: without `langs`, Shiki loads every bundled grammar on each build.
     rehypePlugins: [
@@ -158,10 +157,15 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
         pageUrls,
       }),
     ],
-  });
+  }) as Plugin;
 
-  const manifestPlugin: Plugin = {
-    name: "docs-content:manifest",
+  return {
+    ...compile,
+    name: "docs-content",
+    api: {
+      markdown: (page) => docsMarkdown(page, collection.pages, options),
+      pages: () => collection.pages,
+    },
     configureServer(server) {
       server.watcher.add(docsDir);
       server.watcher.on("all", (event, file) => onFileEvent(server, event, file));
@@ -178,27 +182,12 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
         });
       }
     },
-    hotUpdate({ file }) {
-      // A twin holds what the reference says, which an edit of the package's source changes; nothing reloads for it.
-      const module = isInDocs(file) ? undefined : this.environment.moduleGraph.getModuleById(`\0${MARKDOWN_MODULE_ID}`);
-
-      if (module !== undefined) {
-        this.environment.moduleGraph.invalidateModule(module);
-      }
-    },
-    async load(id) {
-      if (id === `\0${PAGES_MODULE_ID}`) {
-        return pagesModule(collection, demosDir);
-      }
-
-      if (id === `\0${MARKDOWN_MODULE_ID}`) {
-        return `export const markdown = ${jsLiteral(await docsMarkdown(collection.pages, options))};`;
-      }
-
-      return undefined;
+    enforce: "pre",
+    load(id) {
+      return id === `\0${PAGES_MODULE_ID}` ? pagesModule(collection, demosDir) : undefined;
     },
     resolveId(id) {
-      return id === PAGES_MODULE_ID || id === MARKDOWN_MODULE_ID ? `\0${id}` : undefined;
+      return id === PAGES_MODULE_ID ? `\0${id}` : undefined;
     },
   };
 
@@ -243,21 +232,14 @@ export function docsContent(options: DocsContentOptions): Array<Plugin> {
       invalidate(server, new Set([...previous.pages, ...collection.pages].map((page) => page.file)));
     }
 
-    for (const id of [PAGES_MODULE_ID, MARKDOWN_MODULE_ID]) {
-      const module = server.moduleGraph.getModuleById(`\0${id}`);
+    const module = server.moduleGraph.getModuleById(`\0${PAGES_MODULE_ID}`);
 
-      if (module) {
-        server.moduleGraph.invalidateModule(module);
-      }
+    if (module) {
+      server.moduleGraph.invalidateModule(module);
     }
 
     server.ws.send({ type: "full-reload" });
   }
-
-  // `@mdx-js/rollup` is typed against Rollup's hooks, which Vite's Rolldown types read as optional-property mismatches.
-  const compilePlugin = { ...mdxPlugin, enforce: "pre" } as Plugin;
-
-  return [compilePlugin, manifestPlugin];
 }
 
 function pagesModule(collection: DocsCollection, demosDir: string): string {

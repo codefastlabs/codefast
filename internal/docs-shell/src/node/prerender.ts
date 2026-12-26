@@ -1,4 +1,4 @@
-import { collectDocs } from "@internal/docs-content/collect";
+import type { DocPage } from "@internal/docs-content/collect";
 
 import { DEMO_FRAME_PATH } from "#demo-frame";
 import { commandPaths } from "#node/commands";
@@ -11,12 +11,12 @@ import { apiPaths, galleryPaths } from "#node/site-sources";
  * @since 0.0.1
  */
 export interface DocsPrerenderOptions {
-  /** The site's authored docs folder. */
+  /** The site's docs folder, whose API outline and references have pages too. */
   readonly docsDir: string;
-  /** The `{{name}}` values its pages may name, so a page's title reads as it does on the page. */
-  readonly facts?: Readonly<Record<string, string>> | undefined;
   /** Whether the site serves a component gallery under `/components`, whose pages are prerendered too. */
   readonly gallery?: boolean | undefined;
+  /** The site's authored pages. */
+  readonly pages: ReadonlyArray<Pick<DocPage, "url">>;
 }
 
 /**
@@ -53,9 +53,9 @@ export interface DocsPrerender {
  * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
  *
  * @remarks
- * - Pages come from the docs folder, the API outline (its API pages, and the gallery's on a site with one) and the
- *   command and preset references, so the list is complete; crawling and Start's own path
- *   discovery are off, since crawling would follow links into other sites' paths.
+ * - The list holds the authored pages, those of the API outline (its API pages, and the gallery's on a site with one)
+ *   and those of the command and preset references, so it is complete; crawling and Start's own path discovery are
+ *   off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
  *   the page without any error. {@link DocsPrerender.unrendered} lets the build fail on the list itself instead.
@@ -64,9 +64,8 @@ export interface DocsPrerender {
  * @since 0.0.1
  */
 export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
-  const { pages } = collectDocs({ docsDir: options.docsDir, facts: options.facts });
   const paths = [
-    ...pages.map((page) => page.url),
+    ...options.pages.map((page) => page.url),
     ...apiPaths(options.docsDir),
     ...commandPaths(options.docsDir),
     ...presetPaths(options.docsDir),
