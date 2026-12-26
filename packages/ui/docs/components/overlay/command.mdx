@@ -42,7 +42,10 @@ An item with a `CommandShortcut` leaves the check out.
 - `CommandItem` runs `onSelect` on a click or on Enter. A `disabled` item is dimmed and skipped. It draws a check after
   its children, so it cannot take `asChild`; go to a page from `onSelect`.
 - `CommandShortcut` shows a key combination at the item's end. It is text only and binds no key.
-- `CommandList` scrolls past 18rem.
+- The first item is highlighted from the start and after each letter, so Enter runs the best match. `defaultValue` on
+  `Command` starts at another one. When your app takes the highlighted item away, the first one left takes over.
+- `CommandList` scrolls past 18rem and keeps the highlighted item in view. The page around it stays still as the list
+  mounts and as you type.
 - `CommandDialog` puts a `Command` in a modal dialog, with a title and description that only screen readers get. Closing
   it returns focus to the element that had it when the dialog opened.
 

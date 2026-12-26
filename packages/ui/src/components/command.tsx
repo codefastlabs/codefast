@@ -1,10 +1,23 @@
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { CheckIcon, SearchIcon } from "lucide-react";
-import type { ComponentProps, JSX } from "react";
+import { useComposedRefs } from "radix-ui/internal";
+import type { ComponentProps, JSX, RefObject } from "react";
+import { createContext, use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/dialog";
 import { InputGroup, InputGroupAddon } from "#components/input-group";
 import { cn } from "#lib/utils";
+
+// ── Context: CommandHighlight ────────────────────────────────────────────────────────────────────────────────────────
+
+interface CommandHighlight {
+  readonly defaultValue: string | undefined;
+  readonly highlight: (value: string) => void;
+}
+
+/** Moves the highlight of a `Command`, and is `null` in one whose `value` the app holds. */
+const CommandHighlightContext = createContext<CommandHighlight | null>(null);
 
 // ── Component: Command ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -16,16 +29,40 @@ type CommandProps = ComponentProps<typeof CommandPrimitive>;
 /**
  * @since 0.3.16-canary.0
  */
-function Command({ className, ...props }: CommandProps): JSX.Element {
+function Command({ className, defaultValue, value, ...props }: CommandProps): JSX.Element {
+  const [nextValue, setNextValue] = useState<string>();
+  const shownValue = value ?? nextValue;
+  const isControlled = value !== undefined;
+  const context = useMemo<CommandHighlight | null>(
+    () =>
+      isControlled
+        ? null
+        : {
+            defaultValue,
+            // `cmdk` keeps a `value` it is given for one render, and then moves the highlight itself again.
+            highlight: (next) => {
+              flushSync(() => {
+                setNextValue(next);
+              });
+              setNextValue(undefined);
+            },
+          },
+    [defaultValue, isControlled],
+  );
+
   return (
-    <CommandPrimitive
-      className={cn(
-        "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
-        className,
-      )}
-      data-slot="command"
-      {...props}
-    />
+    <CommandHighlightContext value={context}>
+      <CommandPrimitive
+        className={cn(
+          "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
+          className,
+        )}
+        data-slot="command"
+        {...props}
+        {...(defaultValue !== undefined && { defaultValue })}
+        {...(shownValue !== undefined && { value: shownValue })}
+      />
+    </CommandHighlightContext>
   );
 }
 
@@ -129,9 +166,15 @@ type CommandListProps = ComponentProps<typeof CommandPrimitive.List>;
 /**
  * @since 0.3.16-canary.0
  */
-function CommandList({ className, ...props }: CommandListProps): JSX.Element {
+function CommandList({ className, ref, ...props }: CommandListProps): JSX.Element {
+  const listRef = useRef<HTMLDivElement>(null);
+  const composedRef = useComposedRefs(ref, listRef);
+
+  useHighlightedItem(listRef);
+
   return (
     <CommandPrimitive.List
+      ref={composedRef}
       className={cn("max-h-72 scroll-py-1 scrollbar-none overflow-x-hidden overflow-y-auto outline-none", className)}
       data-slot="command-list"
       {...props}
@@ -269,6 +312,143 @@ function CommandShortcut({ className, ...props }: CommandShortcutProps): JSX.Ele
       {...props}
     />
   );
+}
+
+// ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Names the highlighted item to the input and keeps it in view, both of which `cmdk` does before React has drawn it
+ */
+function useHighlightedItem(listRef: RefObject<HTMLElement | null>): void {
+  const context = use(CommandHighlightContext);
+  const search = useCommandState((state) => state.search);
+  const value = useCommandState((state) => state.value);
+
+  // Of several items that go at once, `cmdk` looks only at the last to see whether the highlighted one is gone.
+  const highlightFirst = useEffectEvent((list: Element): void => {
+    const nextValue = list.querySelector('[cmdk-item]:not([aria-disabled="true"])')?.getAttribute("data-value");
+
+    if (context && nextValue && value !== (context.defaultValue ?? "")) {
+      context.highlight(nextValue);
+    }
+  });
+
+  // The effects of the list run before those of `cmdk`'s root, which scroll the page on mount and after each letter.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const root = list?.closest("[cmdk-root]");
+
+    if (!list || !root) {
+      return;
+    }
+
+    const release = holdScroll(list);
+    let isScrollDue = true;
+
+    const settle = (): void => {
+      const item = list.isConnected ? getHighlightedItem(list) : null;
+
+      setActiveDescendant(list, item);
+      setActiveDescendant(root.querySelector("[cmdk-input]"), item);
+
+      if (item === null) {
+        isScrollDue = true;
+        highlightFirst(list);
+      } else {
+        release();
+
+        if (isScrollDue) {
+          scrollInside(root, item);
+          isScrollDue = false;
+        }
+      }
+    };
+
+    // An item that the pointer highlights is under it, and must stay there.
+    const handleUse = (event: Event): void => {
+      release();
+      isScrollDue = event.type === "keydown";
+    };
+
+    const observer = new MutationObserver(settle);
+
+    observer.observe(root, {
+      attributeFilter: ["aria-activedescendant", "aria-selected"],
+      childList: true,
+      subtree: true,
+    });
+    root.addEventListener("keydown", handleUse, true);
+    root.addEventListener("pointermove", handleUse, true);
+    queueMicrotask(settle);
+
+    return () => {
+      release();
+      observer.disconnect();
+      root.removeEventListener("keydown", handleUse, true);
+      root.removeEventListener("pointermove", handleUse, true);
+      // The input may stay when the list goes.
+      queueMicrotask(settle);
+    };
+  }, [listRef, search]);
+}
+
+function getHighlightedItem(list: Element): HTMLElement | null {
+  return list.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
+}
+
+/**
+ * Lets no item and no heading scroll into view until the returned function is called
+ */
+function holdScroll(list: Element): () => void {
+  const held = [...list.querySelectorAll<HTMLElement>("[cmdk-item], [cmdk-group-heading]")];
+
+  for (const element of held) {
+    element.scrollIntoView = (options) => {
+      // `cmdk` asks for the highlighted item only, so with none it is the app that asks.
+      if (getHighlightedItem(list) === null) {
+        Reflect.deleteProperty(element, "scrollIntoView");
+        element.scrollIntoView(options);
+      }
+    };
+  }
+
+  return () => {
+    for (const element of held.splice(0)) {
+      Reflect.deleteProperty(element, "scrollIntoView");
+    }
+  };
+}
+
+/**
+ * Scrolls to the item, and to the heading above it, as `scrollIntoView` does, but nothing outside `root`
+ */
+function scrollInside(root: Element, item: HTMLElement): void {
+  const isFirst = item.parentElement?.firstElementChild === item;
+  const heading = isFirst ? item.closest("[cmdk-group]")?.querySelector("[cmdk-group-heading]") : null;
+
+  for (const target of [heading, item]) {
+    for (let box = target?.parentElement; target && box && box !== root; box = box.parentElement) {
+      const { scrollPaddingBottom, scrollPaddingTop } = getComputedStyle(box);
+      const { bottom, height, top } = box.getBoundingClientRect();
+      const area = target.getBoundingClientRect();
+      const above = area.top - top - (Number.parseFloat(scrollPaddingTop) || 0);
+      const below = area.bottom - bottom + (Number.parseFloat(scrollPaddingBottom) || 0);
+
+      // A popover that opens is drawn smaller than it is.
+      box.scrollTop += (above < 0 ? above : Math.max(below, 0)) / (height / box.offsetHeight || 1);
+    }
+  }
+}
+
+/**
+ * Says which item is highlighted, and writes nothing that is there already, since each write is observed
+ */
+function setActiveDescendant(element: Element | null, item: Element | null): void {
+  if (item === null) {
+    element?.removeAttribute("aria-activedescendant");
+  } else if (element?.getAttribute("aria-activedescendant") !== item.id) {
+    element?.setAttribute("aria-activedescendant", item.id);
+  }
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────
