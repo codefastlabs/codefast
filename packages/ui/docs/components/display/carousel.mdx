@@ -35,7 +35,8 @@ with `className`.
   its plugins, such as autoplay.
 - Each slide is full width by default. A `basis-*` class on `CarouselItem` shows several at once.
 - `orientation="vertical"` scrolls up and down, with the buttons above and below. Give `CarouselContent` a height.
-- The buttons disable themselves at each end of the slides, and stay enabled when `opts` sets `loop: true`.
+- At each end of the slides, the button for that way turns off and keeps the focus, so the arrow key back still works.
+  With `loop: true` in `opts`, both buttons stay on.
 - `setApi` hands you the Embla API, to read the current slide or scroll from your own controls.
 - For people who ask their system for less motion, the next slide appears without sliding in.
 - A `DirectionProvider` set to `rtl` mirrors the drag, the snap and the arrow keys; the slides, the buttons and their
@@ -65,21 +66,24 @@ attribute, so set both. The first slide then starts at the right and the buttons
 ## API
 
 `Carousel` also takes the props of a `div`; `CarouselPrevious` and `CarouselNext` are outline, small icon `Button`s and
-take its props. Every part's props are on its API page.
+take its props. An `onClick` on one of them runs first, then the carousel scrolls; `event.preventDefault()` in it stops
+the scrolling. Every part's props are on its API page.
 
 <PageLink href="/api/carousel" label="Carousel in the API tab" />
 
 ## Accessibility
 
-| Key | Action                                                                                     |
-| --- | ------------------------------------------------------------------------------------------ |
-| `→` | Anywhere inside the carousel, scrolls to the next slide; under `rtl`, to the previous one. |
-| `←` | Anywhere inside the carousel, scrolls to the previous slide; under `rtl`, to the next one. |
+| Key | Action                                                                                  |
+| --- | --------------------------------------------------------------------------------------- |
+| `→` | On one of the two buttons, scrolls to the next slide; under `rtl`, to the previous one. |
+| `←` | On one of the two buttons, scrolls to the previous slide; under `rtl`, to the next one. |
 
+- A key pressed on a slide stays with what is there, so a text field, a slider or a radio group works as it does
+  anywhere else.
 - `Carousel` is a `region` described as a "carousel", and each `CarouselItem` a `group` described as a "slide". Name the
   carousel with `aria-label`, and each slide with its position, as the demo does.
-- `CarouselPrevious` and `CarouselNext` are labeled "Previous slide" and "Next slide", and are disabled when there is
-  nothing to scroll to.
+- `CarouselPrevious` and `CarouselNext` are labeled "Previous slide" and "Next slide". With nothing to scroll to, a
+  button has `aria-disabled`: a screen reader says so, and a press does nothing.
 - With `orientation="vertical"`, the down and up arrow keys take the place of right and left, whatever the reading
   direction.
 
