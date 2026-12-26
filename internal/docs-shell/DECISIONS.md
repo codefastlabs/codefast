@@ -1090,3 +1090,21 @@ reader, some tabs were too low for a finger, and no panel announced a second cop
 it. A change to how a panel looks or behaves edits one file. A box that scrolls something else, such as a table, takes
 its ring from `ScrollRegion`, inside its edge as well. A demo cannot import the shell, so one that draws a code box of
 its own keeps these rules by hand.
+
+## A box that scrolls is a Tab stop only while it scrolls
+
+**Status:** Accepted
+
+**Context.** Every box of the shell that can scroll, a code panel or a table, was a Tab stop at every width. On a
+desktop most of them hold their content whole, so whoever goes through a page by keyboard stopped at box after box where
+the arrow keys do nothing. `@codefast/ui` settled the same question for
+[its own parts](../../packages/ui/DECISIONS.md#a-part-that-scrolls-is-a-tab-stop-while-it-holds-no-other).
+
+**Decision.** `ScrollRegion` takes its Tab stop from ui's `useScrollTabStop`: it is one while its content overflows and
+holds nothing else that Tab stops at, such as a link in a table, from which the arrow keys scroll too. A box that has
+the focus keeps its stop, since taking it away would drop the focus. The boards draw `tabindex="0"` on every such box,
+since a board measures nothing; the site does not follow that attribute.
+
+**Consequences.** What stops Tab on a page depends on the width of the window. The prerendered HTML holds no stop:
+Chrome, Edge and Firefox stop at a box that scrolls by themselves, and Safari does once the page has hydrated. A demo
+cannot import the shell or ui, so the few boxes that demos draw are still stops at every width.

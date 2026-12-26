@@ -17,7 +17,6 @@ describe("Pre", () => {
     const code = screen.getByRole("group", { name: "Code, scrollable" });
 
     expect(code.tagName).toBe("PRE");
-    expect(code.tabIndex).toBe(0);
     expect(screen.getByText("ts")).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
   });
