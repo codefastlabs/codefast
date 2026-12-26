@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -8,6 +8,7 @@ import {
   MessageScrollerItem,
   MessageScrollerProvider,
   MessageScrollerViewport,
+  useMessageScroller,
   useMessageScrollerVisibility,
 } from "#primitives/message-scroller";
 import type { MessageScrollerButtonProps } from "#primitives/message-scroller";
@@ -61,6 +62,16 @@ function renderScroller(buttonProps: MessageScrollerButtonProps = {}) {
 const getEndButton = () => screen.getByRole("button", { name: "Scroll to end" });
 
 describe("message scroller primitive", () => {
+  test("names the part that is missing, for a hook, a part and an item alike", () => {
+    const missing = /must be used within a MessageScrollerProvider/;
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(() => renderHook(() => useMessageScroller())).toThrow(missing);
+    expect(() => render(<MessageScroller />)).toThrow(missing);
+    expect(() => render(<MessageScrollerItem />)).toThrow(missing);
+  });
+
   describe("the scroll button", () => {
     test("gives its focus to the list it scrolls, before it hides", async () => {
       const user = userEvent.setup();

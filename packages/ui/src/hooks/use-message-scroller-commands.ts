@@ -39,7 +39,7 @@ function useMessageScrollerCommands({
     autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
-    itemCountRef,
+    itemsRef,
     landingFrameRef,
     landingRef,
     messageElementsRef,
@@ -434,7 +434,7 @@ function useMessageScrollerCommands({
       const element = messageElementsRef.current.get(messageId);
 
       if (!element) {
-        if (itemCountRef.current === 0) {
+        if (itemsRef.current.length === 0) {
           pendingScrollToMessageRef.current = {
             messageId,
             options,

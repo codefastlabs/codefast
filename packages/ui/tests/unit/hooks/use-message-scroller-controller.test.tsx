@@ -24,6 +24,7 @@ import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 const VIEWPORT_HEIGHT = 100;
 
 interface TestMessage {
+  hasMessageId?: boolean | undefined;
   height?: number | undefined;
   id: string;
   isScrollAnchor?: boolean | undefined;
@@ -290,7 +291,7 @@ function TestScroller({
                 data-testid="message"
                 data-test-height={message.height ?? 40}
                 isScrollAnchor={message.isScrollAnchor ?? false}
-                messageId={message.id}
+                {...(message.hasMessageId === false ? {} : { messageId: message.id })}
               >
                 {message.id}
               </MessageScrollerItem>
@@ -709,6 +710,42 @@ describe("useMessageScrollerController new turn in a list no taller than the vie
     await drawRow(rendered, "message-2", 20);
 
     expect(rendered.viewport().scrollTop).toBe(0);
+  });
+});
+
+describe("useMessageScrollerController older messages", () => {
+  const loadMore = { hasMessageId: false, height: 30, id: "load-more" };
+  const older = [
+    { height: 80, id: "older-1" },
+    { height: 80, id: "older-2", isScrollAnchor: true },
+  ];
+  // The reader's own messages are anchors, and none of them came in while the list was open.
+  const recent = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2", isScrollAnchor: true },
+    { height: 80, id: "message-3" },
+    { height: 80, id: "message-4", isScrollAnchor: true },
+  ];
+
+  // jsdom keeps no place of its own, as Chrome does once the list is scrolled.
+  test.each([
+    { above: [], from: 0, name: "at the top" },
+    { above: [], from: 50, name: "scrolled" },
+    { above: [loadMore], from: 0, name: "at the top, under a row that stays first" },
+    { above: [loadMore], from: 50, name: "scrolled, under a row that stays first" },
+  ])("keeps the message the reader is on in place: $name", async ({ above, from }) => {
+    const rendered = await renderScroller({ defaultScrollPosition: "start", messages: [...above, ...recent] });
+
+    if (from > 0) {
+      rendered.viewport().scrollTop = from;
+      fireEvent.scroll(rendered.viewport());
+    }
+
+    const place = rendered.message("message-1").getBoundingClientRect().top;
+
+    await rendered.rerender([...above, ...older, ...recent]);
+
+    expect(rendered.message("message-1").getBoundingClientRect().top).toBe(place);
   });
 });
 

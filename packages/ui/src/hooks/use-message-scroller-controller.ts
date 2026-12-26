@@ -78,8 +78,7 @@ function useMessageScrollerController({
     autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
-    firstItemRef,
-    itemCountRef,
+    itemsRef,
     landingFrameRef,
     landingRef,
     lastScrollTopRef,
@@ -343,7 +342,7 @@ function useMessageScrollerController({
   }, []);
 
   const applyDefaultScrollPosition = useCallback(() => {
-    if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemCountRef.current === 0) {
+    if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemsRef.current.length === 0) {
       return false;
     }
 
@@ -393,11 +392,10 @@ function useMessageScrollerController({
     }
 
     const items = getMessageScrollerItems(content, spacerRef.current);
-    const previousItemCount = itemCountRef.current;
-    const previousFirstItem = firstItemRef.current;
+    const previousItems = itemsRef.current;
+    const previousItemCount = previousItems.length;
 
-    itemCountRef.current = items.length;
-    firstItemRef.current = items[0] ?? null;
+    itemsRef.current = items;
 
     // Reconcile the scroll position with the new content. Every path re-captures
     // the prepend anchor afterward, so each branch just returns.
@@ -422,10 +420,12 @@ function useMessageScrollerController({
         return;
       }
 
-      const previousFirstItemIndex = previousFirstItem ? items.indexOf(previousFirstItem) : -1;
-      const didPrepend = preserveScrollOnPrependRef.current && previousFirstItemIndex > 0;
+      const hasNewRowsAbove = (row: HTMLElement | undefined) =>
+        row !== undefined && items.indexOf(row) > previousItems.indexOf(row);
+      // The first row alone does not tell: one that stays first, such as a button that loads more, has them below it.
+      const didPrepend = hasNewRowsAbove(previousItems[0]) || hasNewRowsAbove(prependRestoreRef.current?.element);
 
-      if (didPrepend) {
+      if (didPrepend && preserveScrollOnPrependRef.current) {
         // Prepended rows are not new appends. Restore the prior scroll position.
         // The restore is a no-op where native scroll anchoring already did it.
         restorePrependedAnchor();
@@ -494,25 +494,39 @@ function useMessageScrollerController({
 
     previousViewportHeightRef.current = viewportHeight;
 
-    if (correctLanding()) {
-      return;
-    }
+    const reconcileScrollPosition = () => {
+      if (correctLanding()) {
+        return;
+      }
 
-    if (modeRef.current === "following-bottom" && autoScrollRef.current) {
-      scrollToEnd({ behavior: "auto" });
-      return;
-    }
+      if (modeRef.current === "following-bottom" && autoScrollRef.current) {
+        scrollToEnd({ behavior: "auto" });
+        return;
+      }
 
-    // Hold the anchored turn in place as content below it resizes (a reply
-    // streaming in, or a transient marker collapsing) — otherwise the shrinking
-    // content lets the browser clamp scrollTop and the turn drops.
-    if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank })) {
-      return;
-    }
+      // Hold the anchored turn in place as content below it resizes (a reply
+      // streaming in, or a transient marker collapsing) — otherwise the shrinking
+      // content lets the browser clamp scrollTop and the turn drops.
+      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank })) {
+        return;
+      }
 
-    scheduleStateCommit();
-    scheduleVisibilitySync();
-  }, [correctLanding, reanchorToAnchoredMessage, scheduleStateCommit, scheduleVisibilitySync, scrollToEnd]);
+      scheduleStateCommit();
+      scheduleVisibilitySync();
+    };
+
+    reconcileScrollPosition();
+    // The first pass after the mount is the first to know where the rows are: a list that opens at its start sends no
+    // scroll event, and the rows mount before the view around them.
+    capturePrependAnchor();
+  }, [
+    capturePrependAnchor,
+    correctLanding,
+    reanchorToAnchoredMessage,
+    scheduleStateCommit,
+    scheduleVisibilitySync,
+    scrollToEnd,
+  ]);
 
   // Runs the resize pass synchronously only when no spacer write can occur;
   // otherwise it coalesces onto one shared frame, since resizing the observed
@@ -771,7 +785,7 @@ function useMessageScrollerController({
   }, [watchLanding]);
 
   useLayoutEffect(() => {
-    if (autoScroll && modeRef.current === "following-bottom" && itemCountRef.current > 0) {
+    if (autoScroll && modeRef.current === "following-bottom" && itemsRef.current.length > 0) {
       scrollToEnd({ behavior: "auto" });
       return;
     }

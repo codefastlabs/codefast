@@ -31,8 +31,7 @@ type MessageScrollerRefs = {
   streamingTurnRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   defaultScrollPositionAppliedRef: RefObject<boolean>;
-  firstItemRef: RefObject<HTMLElement | null>;
-  itemCountRef: RefObject<number>;
+  itemsRef: RefObject<ReadonlyArray<HTMLElement>>;
   landingFrameRef: RefObject<number | null>;
   landingRef: RefObject<MessageScrollerLanding | null>;
   lastScrollTopRef: RefObject<number>;
@@ -87,8 +86,8 @@ function useMessageScrollerRefs({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const defaultScrollPositionAppliedRef = useRef(false);
   const scrollEdgeThresholdRef = useLatest(scrollEdgeThreshold);
-  const itemCountRef = useRef(0);
-  const firstItemRef = useRef<HTMLElement | null>(null);
+  // The rows as the last content change left them, so the next one can tell what came in above and what below.
+  const itemsRef = useRef<ReadonlyArray<HTMLElement>>([]);
   const landingFrameRef = useRef<number | null>(null);
   const landingRef = useRef<MessageScrollerLanding | null>(null);
   // The scrollTop seen by the previous state commit, so follow-release can tell
@@ -137,8 +136,7 @@ function useMessageScrollerRefs({
     streamingTurnRef,
     contentRef,
     defaultScrollPositionAppliedRef,
-    firstItemRef,
-    itemCountRef,
+    itemsRef,
     landingFrameRef,
     landingRef,
     lastScrollTopRef,
