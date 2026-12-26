@@ -5,7 +5,7 @@ import { RadioCards, RadioCardsItem } from "@codefast/ui/radio-cards";
 export default function RadioCardsUsage() {
   return (
     // #region usage
-    <RadioCards aria-label="Shipping" defaultValue="standard">
+    <RadioCards aria-label="Shipping" className="grid gap-2" defaultValue="standard">
       <RadioCardsItem value="standard">Standard</RadioCardsItem>
       <RadioCardsItem value="express">Express</RadioCardsItem>
     </RadioCards>

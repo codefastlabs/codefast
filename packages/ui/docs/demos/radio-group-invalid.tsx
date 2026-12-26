@@ -11,13 +11,13 @@ export default function RadioGroupInvalid() {
 
   return (
     <div className="flex flex-col gap-3">
-      <RadioGroup aria-describedby={errorId} aria-label="Contact method" required>
+      <RadioGroup aria-describedby={errorId} aria-invalid aria-label="Contact method" required>
         {METHODS.map((label) => {
           const value = label.toLowerCase();
 
           return (
             <div key={value} className="flex items-center gap-2">
-              <RadioGroupItem aria-invalid id={`${id}-${value}`} value={value} />
+              <RadioGroupItem id={`${id}-${value}`} value={value} />
               <Label htmlFor={`${id}-${value}`}>{label}</Label>
             </div>
           );

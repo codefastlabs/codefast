@@ -9,7 +9,7 @@ description: Radio buttons that share one value.
 
 <Anatomy
   renders="The button and its dot."
-  write="Both parts, and a Label next to each item, its htmlFor set to the item's id."
+  write="Both parts, and a Label for each item."
 >
 
 - `RadioGroup`
@@ -23,30 +23,39 @@ description: Radio buttons that share one value.
 
 ## Features
 
-- One value for the whole group, controlled through `value` and `onValueChange` or uncontrolled through `defaultValue`.
-  With `name` it submits with a form.
 - Stacks its items in a column by default; `className="flex-row"` lays them out in a row.
-- `disabled` on the group turns off every item, on an item that one alone.
-- `aria-invalid` on an item turns it the destructive color.
+- `aria-invalid` on the group draws every item in the destructive color, on an item that one alone.
+- In a form it submits the checked item's `value` under the group's `name`. A form reset goes back to `defaultValue`.
 
 ## Examples
 
+### A question, and a line under each answer
+
+`aria-labelledby` on `RadioGroup` takes the `id` of the `FieldLegend`. Without it the legend names only the `FieldSet`,
+and the radio group has no name. `aria-describedby` on each item takes the `id` of the line under it.
+
+<ComponentPreview name="radio-group-question" />
+
 ### Horizontal
 
-`orientation="horizontal"` and a row layout, with one disabled item that the arrow keys skip.
+`className="flex-row"` lays the items out in a row. All four arrow keys move between them, as in a column, and skip the
+item that is `disabled`.
 
 <ComponentPreview name="radio-group-horizontal" />
 
 ### Invalid
 
-`aria-invalid` on each item draws them in the destructive color, and `aria-describedby` on the group points at the
-`FieldError` that says what is missing.
+`aria-invalid` on the group draws its items in the destructive color, and `aria-describedby` points at the `FieldError`
+that says what is missing.
 
 <ComponentPreview name="radio-group-invalid" />
 
 ## API
 
-Both parts pass the rest of their props to the Radix radio group parts under them.
+<Props pick="RadioGroup: value, defaultValue, onValueChange, name, disabled, required, orientation; RadioGroupItem: value" />
+
+Both parts pass the rest of their props to the Radix radio group parts under them. Every part's props are on its API
+page, generated from the package's declarations.
 
 <PageLink href="/api/radio-group" label="Radio group in the API tab" />
 
@@ -56,20 +65,22 @@ Both parts pass the rest of their props to the Radix radio group parts under the
 | ----------------- | ---------------------------------------------------------------------------------------- |
 | `Tab`             | Moves focus to the checked item, or the first one when none is checked.                  |
 | `Space`           | Checks the focused item.                                                                 |
+| `Enter`           | Does nothing. It does not send the form, as it does on a native radio.                   |
 | `↑` `↓` `←` `→`   | Move focus to the next or previous item and check it, wrapping at the ends of the group. |
 | `Home` `Page Up`  | Move focus to the first item and check it.                                               |
 | `End` `Page Down` | Move focus to the last item and check it.                                                |
 
+- `orientation="horizontal"` leaves only `←` and `→`, and `orientation="vertical"` only `↑` and `↓`.
 - The root is a radiogroup and each item a radio that announces whether it is checked.
-- Enter does nothing on an item; Space checks it.
-- Name the group with `aria-label` or `aria-labelledby`; each item takes its name from its `Label`.
+- Name the group with `aria-labelledby` and the `id` of its title on the screen, or with `aria-label` when it has none.
+- Name each item with a `Label`, around it or through `htmlFor`.
 
 ## Related
 
 <Related>
 
-- [Radio](/components/form/radio), a native radio input, when you group radios by `name` yourself.
-- [Radio cards](/components/form/radio-cards), for options that need a description.
+- [Radio](/components/form/radio), a native radio input, for a plain form or react-hook-form's `register`.
+- [Radio cards](/components/form/radio-cards), for options that need a description, a price or an icon.
 - [Select](/components/form/select), for a long list of options.
 
 </Related>

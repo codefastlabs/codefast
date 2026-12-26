@@ -8,7 +8,7 @@ export default function RadioGroupHorizontal() {
   const id = useId();
 
   return (
-    <RadioGroup aria-label="Size" className="flex-row gap-4" defaultValue="medium" orientation="horizontal">
+    <RadioGroup aria-label="Size" className="flex-row gap-4" defaultValue="medium">
       {SIZES.map((label) => {
         const value = label.toLowerCase();
 

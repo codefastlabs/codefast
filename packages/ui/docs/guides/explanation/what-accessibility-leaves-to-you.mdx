@@ -29,6 +29,10 @@ The rest of this page is what you add.
 question they are answering. [Form](/components/form/form) ties the label, the help text and the error to the field for
 you. [Field](/components/form/field) only lays them out, so there you pass the ids.
 
+**A group of choices**, such as a [Radio group](/components/form/radio-group), needs the question they answer. Give the
+group `aria-labelledby` with the `id` of the question on the screen. Without it a screen reader says "Monthly" and never
+"Billing period".
+
 **A dialog or a sheet** needs its title part, such as `DialogTitle`. If your design shows no title, keep it and add
 `className="sr-only"`.
 

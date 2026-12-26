@@ -148,7 +148,7 @@
         {
           "slug": "radio",
           "title": "Radio",
-          "description": "A single radio button.",
+          "description": "A native radio input, for a plain form or react-hook-form's register.",
           "modules": ["components/radio"]
         },
         {
