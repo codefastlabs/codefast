@@ -112,9 +112,8 @@ export class OpenAccount implements OpenAccountUseCase {
 ## Decorators need no extra tooling here
 
 These are standard decorators (`experimentalDecorators` is off). The examples run under `tsx`, which lowers them
-directly — there is nothing to configure. Other toolchains need the setup in the package
-[README's Toolchain section](../../README.md#toolchain); Vite and Vitest, for instance, need the Babel decorators
-plugin.
+directly — there is nothing to configure. The package [README's Toolchain section](../../README.md#toolchain) says what
+every other toolchain needs.
 
 ## Which `@codefast/di` feature plays which architectural role
 

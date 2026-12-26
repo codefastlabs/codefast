@@ -75,15 +75,13 @@
       "includeSubpathExports": true
     },
     "packages/di": {
-      "entry": ["docs/demos/*.{ts,tsx}", "examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"],
-      "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
+      "entry": ["docs/demos/*.{ts,tsx}", "examples/**/*.ts", "tests/e2e/fixtures/**/entry-*.ts"]
     },
     "packages/cli": {
       "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/di-testing": {
-      "entry": ["docs/demos/*.{ts,tsx}"],
-      "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
+      "entry": ["docs/demos/*.{ts,tsx}"]
     },
     "packages/theme": {
       "entry": ["docs/demos/*.{ts,tsx}"]

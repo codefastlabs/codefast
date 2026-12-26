@@ -227,8 +227,8 @@ parameters throws `MissingMetadataError`.
 ### `SymbolMetadataReader` — reading metadata
 
 The default reader reads the decorators' records from the class's `Symbol.metadata` object, keyed by the native
-`Symbol.metadata` when the runtime defines one and by `Symbol.for("Symbol.metadata")` otherwise — the key Babel and
-esbuild use when they lower decorators. TypeScript creates no metadata object at all on a runtime without the symbol,
+`Symbol.metadata` when the runtime defines one and by `Symbol.for("Symbol.metadata")` otherwise — the key Babel, esbuild
+and Oxc use when they lower decorators. TypeScript creates no metadata object at all on a runtime without the symbol,
 which is why such a runtime installs it first ([tsconfig setup](#tsconfig-setup)).
 
 `getConstructorMetadata(target)` only describes the constructor's dependencies; the `@inject accessor` fields come from
@@ -442,8 +442,8 @@ The registry is explicit rather than global
 > from `@types/node` (`types: ["node"]`) at the [minimum version](README.md#scope-and-requirements), which loads
 > TypeScript's `ESNext.Disposable` lib. Any other program adds `ESNext.Disposable` to its own `lib`. In a browser
 > program it goes beside `DOM`, and there it also asserts that the targeted browsers ship explicit resource management,
-> which Safari does not yet — so the `@codefast/typescript-config` presets leave it out, and a browser program on them
-> keeps `skipLibCheck` on and calls `disposeAsync()`. `target: "ESNext"`, as above, loads all of `ESNext` and needs
+> which Safari does only from 27.3 — so the `@codefast/typescript-config` presets leave it out, and a browser program on
+> them keeps `skipLibCheck` on and calls `disposeAsync()`. `target: "ESNext"`, as above, loads all of `ESNext` and needs
 > nothing more. Without the types, `container.d.ts` fails with TS2550 under `skipLibCheck: false`, and the program's own
 > `await using` fails with TS2318 even under `skipLibCheck: true`.
 >
@@ -463,4 +463,4 @@ The registry is explicit rather than global
 > `ESNext.Decorators` does not declare it at all, so the bare `Symbol.metadata ??= …` compiles only in a `.js` file.
 > `Symbol.for` is the key the default reader falls back to and the one esbuild emits, so every toolchain agrees on it.
 > Node also cannot parse decorator syntax itself: `target: "ESNext"` leaves decorators in the output, so the code must
-> go through a transpiler that lowers them (a lower `target`, esbuild, or Babel's `2023-11` decorators plugin).
+> go through a transpiler that lowers them (a lower `target`, Vite, esbuild, or Babel's `2023-11` decorators plugin).

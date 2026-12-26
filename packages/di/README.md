@@ -47,46 +47,19 @@ minor version when you need stability.
 No JavaScript engine runs decorators natively yet, so a decorated class always passes through a transform that lowers
 it. What that takes depends on the toolchain:
 
-| Toolchain                 | What it needs                                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| tsx                       | Nothing: it lowers standard decorators for the Node it runs on.                                             |
-| Bun 1.4.3 or later        | Nothing: its transpiler lowers standard decorators, and supplies their metadata without `Symbol.metadata`.  |
-| esbuild                   | A `target` below `esnext`, such as `es2024` or `node24`: at its default, `esnext`, decorators pass through. |
-| Vite, and Vitest on it    | The Babel decorators plugin: their Oxc transform lowers only `experimentalDecorators`.                      |
-| SWC 1.15.21 or later      | `jsc.parser.decorators: true` and `jsc.transform.decoratorVersion: "2023-11"`.                              |
-| `tsc`, then Node directly | A `target` below `ESNext`, and `Symbol.metadata` installed before any decorated class is defined.           |
+| Toolchain                             | What it needs                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| tsx                                   | Nothing: it lowers standard decorators for the Node it runs on.                                             |
+| Bun 1.4.3 or later                    | Nothing: its transpiler lowers standard decorators, and supplies their metadata without `Symbol.metadata`.  |
+| esbuild                               | A `target` below `esnext`, such as `es2024` or `node26`: at its default, `esnext`, decorators pass through. |
+| Rolldown 1.6 or later                 | A `transform.target` below `esnext`, such as `es2024`: without one, decorators pass through.                |
+| Vite 8.4.6 or later, and Vitest on it | Nothing, unless `build.target` is `esnext`: there, as in every older Vite 8, decorators pass through.       |
+| SWC 1.15.21 or later                  | `jsc.parser.decorators: true` and `jsc.transform.decoratorVersion: "2023-11"`.                              |
+| `tsc`, then Node directly             | A `target` below `ESNext`, and `Symbol.metadata` installed before any decorated class is defined.           |
 
-For Vite and Vitest, add `@babel/core`, `@babel/plugin-proposal-decorators` and `@rolldown/plugin-babel` as dev
-dependencies, then the decorators preset to the config — `vitest.config.ts` takes the same one:
-
-```ts
-// vite.config.ts
-import babel, { defineRolldownBabelPreset } from "@rolldown/plugin-babel";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [
-    babel({
-      presets: [
-        defineRolldownBabelPreset({
-          preset: () => ({ plugins: [["@babel/plugin-proposal-decorators", { version: "2023-11" }]] }),
-          // Every decorator holds an `@`, so Babel skips only files that cannot hold one.
-          rolldown: { filter: { code: "@" } },
-        }),
-      ],
-    }),
-  ],
-});
-```
-
-The filter is what keeps Babel off the files without decorators; the plugin applies it only when every preset carries
-one and `plugins` is left empty. Keep it the plain `"@"`: a narrower pattern can miss a legal position such as
-`export @injectable() class`, and a missed file ships its decorators raw. Beside other presets, list this one last,
-since Babel runs presets last to first.
-
-> **Warning.** Without the plugin the decorators pass through untouched, and nothing flags it at build time:
-> `vite build` succeeds, then the bundle throws `SyntaxError: Invalid or unexpected token` as it loads — the same error
-> Vitest reports for a test file that imports a decorated class.
+> **Warning.** A tool that leaves decorators as they are does not say so: the build succeeds, then the bundle throws
+> `SyntaxError: Invalid or unexpected token` as it loads. Vitest on an older Vite reports the same error for a test file
+> that imports a decorated class.
 
 `tsc` leaves decorators in its output at `target: "ESNext"`. At any lower target it lowers them, but on a runtime
 without `Symbol.metadata` it hands them no metadata object, which every decorator here reports as
@@ -108,7 +81,7 @@ none of this.
 The declarations use explicit resource management (`AsyncDisposable`, behind `await using`), which no numbered `lib`
 declares yet. `@types/node` loads those types, so a Node program needs nothing more
 ([support policy](../../SUPPORT.md#typescript)). Any other program adds `ESNext.Disposable` to `lib` once its runtime
-ships explicit resource management. A browser program that targets Safari, which has not shipped it, keeps
+ships explicit resource management. A browser program that targets a Safari before 27.3, the first to ship it, keeps
 `skipLibCheck` on and calls `disposeAsync()` instead of `await using`.
 
 ## Quick start

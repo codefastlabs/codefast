@@ -1,6 +1,6 @@
 ---
 title: Set up decorators in your build
-description: Lower standard decorators with the tool you build with, so a decorated class loads instead of throwing.
+description: See whether your build turns standard decorators into plain code, and what to set when it does not.
 apis:
   - injectable
 ---
@@ -12,20 +12,16 @@ Decorators are optional. To avoid this step, [wire without decorators](/guides/h
 
 ## Vite and Vitest
 
-Vite leaves standard decorators as they are, so Babel lowers them. Install the plugin and the transform:
+From version 8.4.6, Vite turns standard decorators into plain code, and so does Vitest on top of it. There is nothing to
+set. An older version leaves them as they are, so upgrade it.
 
-<InstallCommand package="@babel/core @babel/plugin-proposal-decorators @rolldown/plugin-babel" dev />
-
-Then add the preset to `vite.config.ts`. Vitest reads the same plugin from `vitest.config.ts`.
-
-<ComponentSource name="vite-decorators" title="vite.config.ts" />
-
-Keep the filter as the plain `"@"`. A narrower one can miss a file, and a missed file ships its decorators as they are.
+One setting turns this off: with `build.target` at `esnext`, `vite build` leaves decorators as they are. Keep the
+default, or name an edition such as `es2025`.
 
 ## Other tools
 
-`tsx` and recent versions of Bun need nothing. esbuild, SWC and `tsc` each need a setting, and `tsc` one more line at
-your entry point. The README's
+`tsx` and recent versions of Bun need nothing. esbuild, Rolldown, SWC and `tsc` each need a setting, and `tsc` one more
+line at your entry point. The README's
 [toolchain table](https://github.com/codefastlabs/codefast/blob/main/packages/di/README.md#toolchain) lists what to set
 for each, and the tools that cannot lower them yet.
 

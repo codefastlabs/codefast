@@ -38,10 +38,9 @@ A renamed specifier is a published rename, so the changeset lists it.
 
 ## Decorators in tests
 
-Vitest transforms with Oxc, which lowers only legacy decorators, so [`vitest.config.ts`](./vitest.config.ts) routes
-files through `@rolldown/plugin-babel` with `@babel/plugin-proposal-decorators` (`version: "2023-11"`). A transform that
-touches decorator metadata has to keep `inject()` a callable object; use `isInjectionDescriptor(value)` before walking a
-deps array.
+Vitest transforms with Vite's Oxc, which lowers standard decorators, so [`vitest.config.ts`](./vitest.config.ts) needs
+no plugin for them. A transform that touches decorator metadata has to keep `inject()` a callable object; use
+`isInjectionDescriptor(value)` before walking a deps array.
 
 ## Guard performance on a hot-path change
 
