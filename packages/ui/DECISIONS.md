@@ -667,6 +667,24 @@ marks the list's own scrolling.
 follows anything else that grows. A `zoom` belongs on the list or around it, since the room below a turn is wrong for
 one on the content alone. A list that is drawn into a second window waits while the window of its script is hidden.
 
+## The keys keep the highlight from a mouse at rest
+
+**Status:** Accepted
+
+**Context.** The mouse and the keys move one highlight in a menu, a `Select` and a `Command`. A key that scrolls a long
+list brings another entry under a mouse that rests on it, and the browser says so: each one tells the old entry that it
+was left, and Safari also sends the new one a move. Radix and `cmdk` take that for the mouse. So in Safari `End` stopped
+halfway and Enter ran the entry under the mouse, and in a `Menubar` every browser lost the highlight. It is reported for
+`cmdk` ([51](https://github.com/dip/cmdk/issues/51)).
+
+**Decision.** A mouse counts as at rest from the time a key is pressed in the list, or the list scrolls to its value as
+it opens. Until it goes to another place on the screen, is pressed, or its wheel turns, its events move no highlight.
+The content of a list prevents them on their way to an entry, since Radix leaves a prevented event alone. `cmdk` does
+not, so its items do not get such a move at all.
+
+**Consequences.** It holds for every entry, the buttons that scroll a `Select` among them, and an app's own handlers
+still run. An event without `screenX` and `screenY`, as a test sends it, always counts as a move.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
