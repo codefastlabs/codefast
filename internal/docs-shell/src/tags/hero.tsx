@@ -64,7 +64,7 @@ function isElementOf(child: unknown, types: ReadonlyArray<unknown>): child is Re
  * @since 0.0.1
  */
 export function Hero({ children }: { readonly children?: ReactNode }): JSX.Element {
-  const { page } = usePageLayout("Hero");
+  const { page } = usePageLayout();
   const items = Children.toArray(children);
   const code = items.find((child) => isElementOf(child, CODE_TAGS));
   const eyebrow = items.find((child) => isElementOf(child, [LatestRelease]));

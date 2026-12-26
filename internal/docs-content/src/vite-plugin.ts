@@ -6,6 +6,7 @@ import rehypeShiki from "@shikijs/rehype";
 import { codeToHtml } from "shiki";
 import type { Plugin, ViteDevServer } from "vite";
 
+import { buildManifest } from "#build-manifest";
 import { SHIKI_THEMES } from "#code-theme";
 import { collectDocs, DEMOS_FOLDER } from "#collect";
 import type { DocPage, DocsCollection } from "#collect";
@@ -15,7 +16,6 @@ import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import { pagePlugins } from "#page-plugins";
 import { PAGE_SYNTAX } from "#parse-page";
-import { buildSearchRecords } from "#search";
 
 /**
  * The module that lists a site's pages, demos and nav tree.
@@ -161,8 +161,8 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
       ...PAGE_SYNTAX,
       ...pagePlugins({
         demoNames,
-        demosDir,
         displayRoot: options.repoRoot,
+        docsDir,
         examplesDir,
         facts,
         onDependency,
@@ -262,26 +262,10 @@ function pagesModule(collection: DocsCollection, demosDir: string): string {
     .filter((name) => collection.demoNames.has(name))
     .toSorted()
     .map((name) => `${jsLiteral(name)}: () => import(${jsLiteral(demoFile(demosDir, name))})`);
-  const manifest = {
-    pages: collection.pages.map((page) => ({
-      apis: page.frontmatter.apis,
-      demos: page.demos,
-      description: page.frontmatter.description,
-      lead: page.frontmatter.lead,
-      section: page.section,
-      slug: page.slug,
-      sourcePath: page.sourcePath,
-      title: page.frontmatter.title,
-      url: page.url,
-    })),
-    search: buildSearchRecords(collection.pages),
-    tree: collection.tree,
-  };
-
   return [
     `export const pages = {${pageEntries.join(",")}};`,
     `export const demos = {${demoEntries.join(",")}};`,
-    `export const manifest = ${jsLiteral(manifest)};`,
+    `export const manifest = ${jsLiteral(buildManifest(collection))};`,
   ].join("\n");
 }
 

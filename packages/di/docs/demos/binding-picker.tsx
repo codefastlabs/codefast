@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 import { useId, useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import answers from "../captures/pick-binding.json" with { type: "json" };
 import { ScrollRegion } from "./scroll-region";
 
@@ -140,7 +139,7 @@ function Outcome({ answer, why }: { readonly answer: Answer; readonly why: strin
  * One token with four bindings: pick what a request states and see what the container makes of each binding, which one
  * answers and by which rule. Every answer is what the library gave when `docs-capture` ran `pick-binding.ts`.
  */
-export default function BindingPicker(): JSX.Element | null {
+export default function BindingPicker({ version }: { readonly version: string }): JSX.Element | null {
   const [picked, setPicked] = useState("name");
   const group = useId();
   const labelId = useId();
@@ -232,7 +231,7 @@ export default function BindingPicker(): JSX.Element | null {
       </div>
       <p className="m-0 text-xs text-muted-foreground">
         Captured from <code className={CAPTION_CODE}>packages/di/docs/demos/pick-binding.ts</code> · @codefast/di{" "}
-        {packageJson.version}
+        {version}
       </p>
     </div>
   );

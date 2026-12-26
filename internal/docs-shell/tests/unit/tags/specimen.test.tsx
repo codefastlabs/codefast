@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
+import type { DemoComponentProps } from "@internal/docs-content/manifest";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { JSX } from "react";
 import { Suspense } from "react";
@@ -8,9 +9,9 @@ import { Suspense } from "react";
 import { paletteGridStyle, Specimen } from "#tags/specimen";
 import { renderInSite } from "#tests/unit/support/site";
 
-function SpecimenDemo(): JSX.Element {
+function SpecimenDemo({ version }: DemoComponentProps): JSX.Element {
   return (
-    <button className="bg-primary" type="button">
+    <button className="bg-primary" title={version} type="button">
       Save
     </button>
   );
@@ -66,6 +67,12 @@ describe("Specimen", () => {
 
     expect(document.body.style.getPropertyValue("--specimen-primary")).toBe("");
     expect(document.body.className).not.toContain("--specimen-primary");
+  });
+
+  it("hands the demo the version of the site's package", async () => {
+    await renderSpecimen();
+
+    expect(screen.getByRole("button", { name: "Save" }).title).toBe("1.2.3");
   });
 
   it("switches the demo's reading direction", async () => {

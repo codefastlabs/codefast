@@ -37,29 +37,14 @@ const propsPick: z.ZodString = z
   );
 
 /**
- * The props each tag accepts as a page writes them.
+ * The props of the tags any page may hold, as a page writes them.
  *
  * @remarks
- * The guard checks the props and compiles them unchanged, so a default is the component's own.
- *
- * Home tags lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`,
- * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand
- * tags (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A
- * page may only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each
- * `ApiCategories` card names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's
- * palettes and a reading-direction switch; a `Demo` runs one in place, with no frame of its own, beside the source of
- * the demo file its `source` names. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
- *
- * The privacy tags take no copy either: `PrivacyChoices` is the visitor's own switch over analytics on every site, and
- * `StoredItems` lists what the sites keep in a browser, then the note it holds.
- *
- * A `FeatureGrid` of `rows` is one card with a row a feature, and one of `panels` sets each on a quiet fill.
+ * A `FeatureGrid` of `rows` is one card with a row a feature, and one of `panels` sets each on a quiet fill. A `Demo`
+ * runs one in place, with no frame of its own, beside the source of the demo file its `source` names.
  *
  * A `ComponentPreview` with a `frame` runs its demo in a page of its own, of that height, so an overlay can be open from
  * the start without locking the page or taking its focus.
- *
- * A `Fit` holds level-3 headings, each with a list under it: when a package suits a project, and when another serves it
- * better.
  *
  * A `Chain` holds what needs what, in order, and its `caption` says what the arrows mean; `tone` marks the one
  * `ChainLink` at fault or picked, and its note says why.
@@ -73,12 +58,8 @@ const propsPick: z.ZodString = z
  *
  * @since 0.0.1
  */
-export interface TagPropsMap {
-  Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
+export interface DocsTagPropsMap {
   Anatomy: { renders?: string | undefined; write: string };
-  ApiCategories: { examples?: string | undefined };
-  Baseline: Record<string, never>;
-  BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
   Chain: { caption: string };
   ChainLink: { name: string; note: string; tone?: "fault" | "picked" | undefined };
@@ -88,10 +69,7 @@ export interface TagPropsMap {
     name: string;
   };
   ComponentSource: { name: string; region?: string | undefined; title?: string | undefined };
-  ConsentFigure: Record<string, never>;
   Demo: { name: string; source?: string | undefined };
-  Download: { file: string; label: string; note: string };
-  Downloads: Record<string, never>;
   Example: { name: string; region?: string | undefined };
   Feature: {
     description: string;
@@ -101,15 +79,48 @@ export interface TagPropsMap {
     title: string;
   };
   FeatureGrid: { variant?: "cards" | "list" | "pairs" | "panels" | "rows" | undefined };
+  InstallCommand: { dev?: boolean | undefined; package: string };
+  PageLink: { href: string; label: string };
+  Props: { pick: string };
+  Related: Record<string, never>;
+  SectionIndex: Record<string, never>;
+  Steps: Record<string, never>;
+}
+
+/**
+ * The props of the home tags, which only a home or a standalone page holds, as a page writes them.
+ *
+ * @remarks
+ * They lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`, `ReleaseList`,
+ * `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand tags
+ * (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A page may
+ * only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each `ApiCategories` card
+ * names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's palettes and a
+ * reading-direction switch. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
+ *
+ * The privacy tags take no copy either: `PrivacyChoices` is the visitor's own switch over analytics on every site, and
+ * `StoredItems` lists what the sites keep in a browser, then the note it holds.
+ *
+ * A `Fit` holds level-3 headings, each with a list under it: when a package suits a project, and when another serves it
+ * better.
+ *
+ * @since 0.0.1
+ */
+export interface HomeTagPropsMap {
+  Action: { href: string; label: string; variant?: "outline" | "primary" | undefined };
+  ApiCategories: { examples?: string | undefined };
+  Baseline: Record<string, never>;
+  BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
+  ConsentFigure: Record<string, never>;
+  Download: { file: string; label: string; note: string };
+  Downloads: Record<string, never>;
   Fit: Record<string, never>;
   Hero: Record<string, never>;
-  InstallCommand: { dev?: boolean | undefined; package: string };
   LatestRelease: Record<string, never>;
   MarkColors: Record<string, never>;
   MarkSpecimen: { variant?: "lockup" | "mark" | undefined };
   PackageGrid: Record<string, never>;
   PackageMap: Record<string, never>;
-  PageLink: { href: string; label: string };
   Path: { description: string; title: string };
   PathPage: { href: string; label?: string | undefined };
   Paths: { intro?: string | undefined };
@@ -123,21 +134,41 @@ export interface TagPropsMap {
     sample?: string | undefined;
     title: string;
   };
-  Props: { pick: string };
   Reference: { description: string };
-  Related: Record<string, never>;
   ReleaseList: Record<string, never>;
   Requirements: Record<string, never>;
   Section: { href?: string | undefined; label?: string | undefined; title: string };
-  SectionIndex: Record<string, never>;
   Setup: Record<string, never>;
   Specimen: { name: string };
-  Steps: Record<string, never>;
   StoredItems: Record<string, never>;
   ThemeToken: { name: string; role: string };
   ThemeTokens: Record<string, never>;
   TypeSpecimen: { family: string };
 }
+
+/**
+ * The props each tag accepts as a page writes them.
+ *
+ * @remarks
+ * The guard checks the props and compiles them unchanged, so a default is the component's own.
+ *
+ * @since 0.0.1
+ */
+export interface TagPropsMap extends DocsTagPropsMap, HomeTagPropsMap {}
+
+/**
+ * The name of a tag any page may hold.
+ *
+ * @since 0.0.1
+ */
+export type DocsTagName = keyof DocsTagPropsMap;
+
+/**
+ * The name of a tag only a home or a standalone page holds.
+ *
+ * @since 0.0.1
+ */
+export type HomeTagName = keyof HomeTagPropsMap;
 
 /**
  * The name of a tag in the vocabulary.
@@ -173,6 +204,8 @@ export interface TagDefinition<Props> {
   readonly children: TagChildren;
   /** The level of the heading the tag draws, from which the page's own headings go on. */
   readonly heading?: 2 | 3 | undefined;
+  /** Set on a tag only a home or a standalone page holds. */
+  readonly home?: true | undefined;
   readonly parent?: TagName | undefined;
   /** Validates the authored props; its input type is the tag's props. */
   readonly props: z.ZodType<unknown, Props>;
@@ -180,7 +213,12 @@ export interface TagDefinition<Props> {
 
 const PACKAGE_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
 
-type Vocabulary = { readonly [Name in TagName]: TagDefinition<TagPropsMap[Name]> };
+/** The mark each tag's type asks for, so the guard and the types agree on which tags only a home holds. */
+type HomeMark<Name extends TagName> = Name extends HomeTagName
+  ? { readonly home: true }
+  : { readonly home?: undefined };
+
+type Vocabulary = { readonly [Name in TagName]: HomeMark<Name> & TagDefinition<TagPropsMap[Name]> };
 
 /** `true` only for the same type, prop for prop: an optional prop that one side lacks makes the two differ. */
 type Same<Left, Right> =
@@ -208,6 +246,7 @@ function sameAsTypes<Tags extends Vocabulary>(
 export const vocabulary: Vocabulary = sameAsTypes({
   Action: {
     children: "none",
+    home: true,
     props: z.strictObject({
       href: z.string().regex(/^(?:\/(?!\/)|#|https:\/\/)/, "a path on this site, a #fragment or an https URL"),
       label: z.string().min(1),
@@ -218,11 +257,12 @@ export const vocabulary: Vocabulary = sameAsTypes({
     children: "markdown",
     props: z.strictObject({ renders: z.string().min(1).optional(), write: z.string().min(1) }),
   },
-  ApiCategories: { children: "none", props: z.strictObject({ examples: z.string().min(1).optional() }) },
-  Baseline: { children: "none", props: z.strictObject({}) },
+  ApiCategories: { children: "none", home: true, props: z.strictObject({ examples: z.string().min(1).optional() }) },
+  Baseline: { children: "none", home: true, props: z.strictObject({}) },
   BuildingBlocks: {
     children: "markdown",
     heading: 3,
+    home: true,
     props: z.strictObject({ hooks: z.string().min(1).optional(), primitives: z.string().min(1).optional() }),
   },
   Callout: {
@@ -258,13 +298,14 @@ export const vocabulary: Vocabulary = sameAsTypes({
       title: z.string().min(1).optional(),
     }),
   },
-  ConsentFigure: { children: "none", props: z.strictObject({}) },
+  ConsentFigure: { children: "none", home: true, props: z.strictObject({}) },
   Demo: {
     children: "none",
     props: z.strictObject({ name: demoName, source: demoName.optional() }),
   },
   Download: {
     children: "none",
+    home: true,
     parent: "Downloads",
     props: z.strictObject({
       file: z.string().regex(/^\/(?!\/)[\w./-]+\.\w+$/, "a file the site serves, such as /brand/mark.svg"),
@@ -272,7 +313,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       note: z.string().min(1),
     }),
   },
-  Downloads: { children: ["Download"], props: z.strictObject({}) },
+  Downloads: { children: ["Download"], home: true, props: z.strictObject({}) },
   Example: {
     children: "none",
     props: z.strictObject({
@@ -295,8 +336,8 @@ export const vocabulary: Vocabulary = sameAsTypes({
     children: ["Feature"],
     props: z.strictObject({ variant: z.enum(["cards", "list", "pairs", "panels", "rows"]).optional() }),
   },
-  Fit: { children: "markdown", props: z.strictObject({}) },
-  Hero: { children: "markdown", props: z.strictObject({}) },
+  Fit: { children: "markdown", home: true, props: z.strictObject({}) },
+  Hero: { children: "markdown", home: true, props: z.strictObject({}) },
   InstallCommand: {
     children: "none",
     props: z.strictObject({
@@ -309,28 +350,35 @@ export const vocabulary: Vocabulary = sameAsTypes({
         ),
     }),
   },
-  LatestRelease: { children: "none", props: z.strictObject({}) },
-  MarkColors: { children: "none", props: z.strictObject({}) },
-  MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }) },
-  PackageGrid: { children: "none", heading: 3, props: z.strictObject({}) },
-  PackageMap: { children: "none", props: z.strictObject({}) },
+  LatestRelease: { children: "none", home: true, props: z.strictObject({}) },
+  MarkColors: { children: "none", home: true, props: z.strictObject({}) },
+  MarkSpecimen: {
+    children: "none",
+    home: true,
+    props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }),
+  },
+  PackageGrid: { children: "none", heading: 3, home: true, props: z.strictObject({}) },
+  PackageMap: { children: "none", home: true, props: z.strictObject({}) },
   PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }) },
   Path: {
     children: ["PathPage"],
     heading: 3,
+    home: true,
     parent: "Paths",
     props: z.strictObject({ description: z.string().min(1), title: z.string().min(1) }),
   },
   PathPage: {
     children: "none",
+    home: true,
     parent: "Path",
     props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
   },
-  Paths: { children: ["Path"], props: z.strictObject({ intro: z.string().min(1).optional() }) },
-  PrivacyChoices: { children: "none", heading: 2, props: z.strictObject({}) },
+  Paths: { children: ["Path"], home: true, props: z.strictObject({ intro: z.string().min(1).optional() }) },
+  PrivacyChoices: { children: "none", heading: 2, home: true, props: z.strictObject({}) },
   Promo: {
     children: "markdown",
     heading: 2,
+    home: true,
     props: z.strictObject({
       eyebrow: z.string().min(1),
       href: z.url({ protocol: /^https$/ }),
@@ -345,13 +393,14 @@ export const vocabulary: Vocabulary = sameAsTypes({
     }),
   },
   Props: { children: "none", props: z.strictObject({ pick: propsPick }) },
-  Reference: { children: "none", props: z.strictObject({ description: z.string().min(1) }) },
+  Reference: { children: "none", home: true, props: z.strictObject({ description: z.string().min(1) }) },
   Related: { children: "markdown", props: z.strictObject({}) },
-  ReleaseList: { children: "none", props: z.strictObject({}) },
-  Requirements: { children: "none", props: z.strictObject({}) },
+  ReleaseList: { children: "none", home: true, props: z.strictObject({}) },
+  Requirements: { children: "none", home: true, props: z.strictObject({}) },
   Section: {
     children: "markdown",
     heading: 2,
+    home: true,
     props: z.strictObject({
       href: sitePath.optional(),
       label: z.string().min(1).optional(),
@@ -363,23 +412,24 @@ export const vocabulary: Vocabulary = sameAsTypes({
     heading: 2,
     props: z.strictObject({}),
   },
-  Setup: { children: "none", props: z.strictObject({}) },
-  Specimen: { children: "none", heading: 2, props: z.strictObject({ name: demoName }) },
+  Setup: { children: "none", home: true, props: z.strictObject({}) },
+  Specimen: { children: "none", heading: 2, home: true, props: z.strictObject({ name: demoName }) },
   Steps: {
     children: "markdown",
     props: z.strictObject({}),
   },
-  StoredItems: { children: "markdown", props: z.strictObject({}) },
+  StoredItems: { children: "markdown", home: true, props: z.strictObject({}) },
   ThemeToken: {
     children: "none",
+    home: true,
     parent: "ThemeTokens",
     props: z.strictObject({
       name: z.string().regex(/^[a-z]+(?:-[a-z]+)*$/, "a theme token without its leading --, such as primary"),
       role: z.string().min(1),
     }),
   },
-  ThemeTokens: { children: ["ThemeToken"], props: z.strictObject({}) },
-  TypeSpecimen: { children: "markdown", props: z.strictObject({ family: z.string().min(1) }) },
+  ThemeTokens: { children: ["ThemeToken"], home: true, props: z.strictObject({}) },
+  TypeSpecimen: { children: "markdown", home: true, props: z.strictObject({ family: z.string().min(1) }) },
 });
 
 /**

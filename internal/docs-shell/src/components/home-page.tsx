@@ -5,6 +5,7 @@ import type { JSX } from "react";
 import { PageContent } from "#components/page-content";
 import { PageMain } from "#components/page-main";
 import { useSite } from "#site-context";
+import { homeComponents } from "#tags/home-components";
 
 /**
  * Props for {@link HomePage}.
@@ -31,7 +32,7 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
         data-pagefind-body=""
         data-pagefind-meta={`site:${config.id}`}
       >
-        <PageContent layout="home" page={page} />
+        <PageContent components={homeComponents} layout="home" page={page} />
       </article>
     </PageMain>
   );
@@ -53,7 +54,7 @@ export interface StandalonePageProps extends HomePageProps {
  */
 export function StandalonePage({ aside = false, page }: StandalonePageProps): JSX.Element {
   const { config } = useSite();
-  const content = <PageContent layout="page" page={page} />;
+  const content = <PageContent components={homeComponents} layout="page" page={page} />;
 
   return (
     <PageMain>

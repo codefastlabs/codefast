@@ -161,7 +161,7 @@ function SplitSection({
  * @since 0.0.1
  */
 export function Section({ children, href, label, title }: SectionProps): JSX.Element {
-  const { layout } = usePageLayout("Section");
+  const { layout } = usePageLayout();
   const id = sectionId(title);
   const items = Children.toArray(children);
   const first = items[0];

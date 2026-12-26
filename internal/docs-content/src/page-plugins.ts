@@ -1,8 +1,11 @@
 /** What every page goes through between its parse and its HTML, in a site's build and in a check without one. */
 
+import path from "node:path";
+
 import { listExamples } from "@internal/docs-capture/node-examples";
 import type { PluggableList } from "unified";
 
+import { DEMOS_FOLDER } from "#collect";
 import { remarkDemoSources } from "#demo-sources";
 import { remarkExampleSources } from "#example-sources";
 import { remarkFacts } from "#facts";
@@ -21,10 +24,10 @@ import { remarkRelated } from "#related";
 export interface PagePluginsOptions {
   /** The demo names a page may reference. */
   readonly demoNames: ReadonlySet<string>;
-  /** Absolute path of the folder that holds the demos. */
-  readonly demosDir: string;
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly displayRoot: string;
+  /** Absolute path of the package's `docs/` folder. */
+  readonly docsDir: string;
   /** Absolute path of the package's `examples/`, for sites whose pages show `<Example>`. */
   readonly examplesDir?: string | undefined;
   /** The `{{name}}` values a page may name: {@link DocsFacts}. */
@@ -42,15 +45,15 @@ export interface PagePluginsOptions {
  * @since 0.0.1
  */
 export function pagePlugins(options: PagePluginsOptions): PluggableList {
-  const { demoNames, demosDir, displayRoot, examplesDir, facts, onDependency, pageUrls } = options;
+  const { demoNames, displayRoot, docsDir, examplesDir, facts, onDependency, pageUrls } = options;
   const exampleNames = new Set(examplesDir === undefined ? [] : listExamples(examplesDir));
   const exampleSources: PluggableList =
     examplesDir === undefined ? [] : [[remarkExampleSources, { displayRoot, examplesDir, onDependency }]];
 
   return [
     [remarkFacts, { facts }],
-    [remarkDocsGuard, { demoNames, exampleNames, pageUrls }],
-    [remarkDemoSources, { demosDir, displayRoot, onDependency }],
+    [remarkDocsGuard, { demoNames, docsDir, exampleNames, pageUrls }],
+    [remarkDemoSources, { demosDir: path.join(docsDir, DEMOS_FOLDER), displayRoot, onDependency }],
     ...exampleSources,
     [remarkRelated, { demoNames }],
     remarkKeyTables,

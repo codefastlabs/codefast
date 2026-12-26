@@ -7,18 +7,19 @@ import { manifest } from "virtual:docs-content/pages";
 
 import { apiPageModule } from "#api-loader";
 import { COMPONENTS_PATH, componentDemo, componentParts } from "#component-catalog";
-import { galleryModel } from "#components/component-gallery";
 import { ComponentNav } from "#components/component-nav";
 import { DocsFrame } from "#components/docs-frame";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
 import { Pager } from "#components/pager";
 import { SiteLink } from "#components/site-link";
+import { galleryModel } from "#gallery-loader";
 import { githubEditUrl } from "#github";
 import { INSTALL_ID } from "#home-context";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
+import { docsComponents } from "#tags/docs-components";
 import { ApiPageContext } from "#tags/props";
 
 /**
@@ -75,7 +76,7 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
       <div className="docs-prose">
         <ApiPageContext value={reference}>
           <LeadDemoContext value={componentDemo(slug)}>
-            <PageContent page={page} />
+            <PageContent components={docsComponents} page={page} />
           </LeadDemoContext>
         </ApiPageContext>
       </div>

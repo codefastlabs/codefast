@@ -1,11 +1,13 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { act, screen } from "@testing-library/react";
+import type { JSX } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { PageContent } from "#components/page-content";
 import { demoModule, pageModule } from "#page-loader";
 import { Demo } from "#tags/demo";
+import { homeComponents } from "#tags/home-components";
 import { Section } from "#tags/section";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
@@ -50,8 +52,15 @@ afterEach(() => {
 describe("PageContent", () => {
   it("keeps a waiting demo's server HTML when the route hands the same page over again", async () => {
     await Promise.all([pageModule("index"), demoModule("tall-demo")]);
+    const consent = createTestRuntime(createMemoryConsentStorage());
+    const pageInSite = (page: ManifestPage): JSX.Element => (
+      <TestSite consent={consent}>
+        <PageContent components={homeComponents} layout="home" page={page} />
+      </TestSite>
+    );
+
     vi.stubGlobal("window", undefined);
-    const html = renderToString(<PageContent layout="home" page={PAGE} />);
+    const html = renderToString(pageInSite(PAGE));
     vi.unstubAllGlobals();
     vi.stubGlobal("IntersectionObserver", IdleIntersectionObserver);
 
@@ -60,13 +69,13 @@ describe("PageContent", () => {
     container.innerHTML = html;
     document.body.append(container);
 
-    const root = await act(async () => hydrateRoot(container, <PageContent layout="home" page={PAGE} />));
+    const root = await act(async () => hydrateRoot(container, pageInSite(PAGE)));
 
     const demo = screen.getByText("The demo");
 
     // What the loader does on a `#fragment` navigation: the same page, as a new object.
     await act(async () => {
-      root.render(<PageContent layout="home" page={{ ...PAGE }} />);
+      root.render(pageInSite({ ...PAGE }));
     });
 
     expect(screen.getByText("The demo")).toBe(demo);
@@ -76,7 +85,7 @@ describe("PageContent", () => {
     await Promise.all([pageModule("index"), demoModule("tall-demo")]);
     const consent = createTestRuntime(createMemoryConsentStorage());
     // The page is one element, as the router's outlet is: only the site around it renders again.
-    const page = <PageContent layout="home" page={PAGE} />;
+    const page = <PageContent components={homeComponents} layout="home" page={PAGE} />;
 
     vi.stubGlobal("window", undefined);
     const html = renderToString(<TestSite consent={consent}>{page}</TestSite>);

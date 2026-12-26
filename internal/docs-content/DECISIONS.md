@@ -84,3 +84,31 @@ wrote.
 
 **Consequences.** Steps, and anything else at level 3, come under a section heading. A new tag that draws a heading
 names its level; nothing compares that with its component.
+
+## Home tags sit only on a home
+
+**Status:** Accepted
+
+**Context.** Most tags lay out a home or a page that stands alone, such as the hub's brand page: a hero, a grid of
+packages, a table of releases. Only a comment in the vocabulary said so. A guide that used one passed the guard, and
+some then failed as they were drawn, with no line to look at.
+
+**Decision.** A home tag is marked `home` in the vocabulary, and its props are in `HomeTagPropsMap`, so `tsc` fails on
+one without the other. A page right in `docs/` is a home or a page that stands alone, and a page in a folder is a docs
+page. The guard fails a home tag on a docs page, with its line.
+
+**Consequences.** A site can draw its docs pages from the other tags alone and leave the home tags out of their scripts.
+A tag that a guide comes to need moves to `DocsTagPropsMap`, and every docs page then loads it.
+
+## The manifest lists a page once
+
+**Status:** Accepted
+
+**Context.** The rows of ⌘K were a second list of the pages: each held its page's title, address and section again, and
+a description that nothing read. The section was joined into one line there and split again to be shown. All of it was
+in the script of every page.
+
+**Decision.** The manifest holds one list of pages. What belongs to a page but not to that list, such as the headings ⌘K
+offers, is kept by the page's slug.
+
+**Consequences.** A part that shows pages reads `manifest.pages`, and looks up the rest by the slug.

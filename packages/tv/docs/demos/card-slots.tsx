@@ -1,5 +1,4 @@
 import type { VariantProps } from "@codefast/tv";
-import packageJson from "@codefast/tv/package.json" with { type: "json" };
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 
@@ -15,7 +14,13 @@ const OVERRIDE = "pt-2";
 /**
  * The card's slot functions, called live: each prop's effect on every part, and a caller's class winning in one.
  */
-export default function CardSlots({ source }: { readonly source?: ReactNode }): JSX.Element {
+export default function CardSlots({
+  source,
+  version,
+}: {
+  readonly source?: ReactNode;
+  readonly version: string;
+}): JSX.Element {
   const [size, setSize] = useState<Size>("sm");
   const [elevated, setElevated] = useState(true);
   const [override, setOverride] = useState(false);
@@ -67,7 +72,7 @@ export default function CardSlots({ source }: { readonly source?: ReactNode }): 
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Runs @codefast/tv {packageJson.version} in the browser; each string is what that call returns.
+        Runs @codefast/tv {version} in the browser; each string is what that call returns.
       </p>
     </div>
   );

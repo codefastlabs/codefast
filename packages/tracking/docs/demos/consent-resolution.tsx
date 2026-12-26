@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { useId, useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import type { GateResult, Receipt, Saved, Visitor } from "./visitor-gate";
 import { sendCopyCode } from "./visitor-gate";
 
@@ -159,7 +158,7 @@ function Note({ children }: { readonly children: ReactNode }): JSX.Element {
 /**
  * One event from visitors in different places: the consent each resolves to, and which destinations receive it.
  */
-export default function ConsentResolution(): JSX.Element {
+export default function ConsentResolution({ version }: { readonly version: string }): JSX.Element {
   const [visitor, setVisitor] = useState<Visitor>("Germany");
   const [saved, setSaved] = useState<Saved>("None yet");
   const [signal, setSignal] = useState(false);
@@ -245,8 +244,7 @@ export default function ConsentResolution(): JSX.Element {
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Runs @codefast/tracking {packageJson.version} in the browser, with each delivery replaced by a note, so nothing
-        is sent.
+        Runs @codefast/tracking {version} in the browser, with each delivery replaced by a note, so nothing is sent.
       </p>
     </div>
   );

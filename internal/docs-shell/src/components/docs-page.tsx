@@ -12,6 +12,7 @@ import { githubEditUrl } from "#github";
 import { pageEyebrow, pageLabel } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
+import { docsComponents } from "#tags/docs-components";
 
 /**
  * A docs page in its {@link DocsFrame}: the actions and the compiled MDX, then the pager; a section's index has neither
@@ -48,7 +49,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
         </SourceFileRow>
       )}
       <div className="docs-prose">
-        <PageContent page={page} />
+        <PageContent components={docsComponents} page={page} />
       </div>
       {/* A section's index is where its pages start, not one of them, so it has no pager. */}
       {isSectionIndex ? null : (

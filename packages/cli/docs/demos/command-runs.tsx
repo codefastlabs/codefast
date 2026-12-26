@@ -1,7 +1,6 @@
 import type { JSX, ReactNode } from "react";
 import { useId, useState } from "react";
 
-import packageJson from "../../package.json" with { type: "json" };
 import assertions from "../captures/audit-assertions.json" with { type: "json" };
 import links from "../captures/audit-links.json" with { type: "json" };
 import unknown from "../captures/audit-lnks.json" with { type: "json" };
@@ -77,7 +76,7 @@ function Line({ line }: { readonly line: string }): ReactNode {
 /**
  * One report, whatever you run: pick a command and read what it printed over the sample project, with its exit code.
  */
-export default function CommandRuns(): JSX.Element {
+export default function CommandRuns({ version }: { readonly version: string }): JSX.Element {
   const [picked, setPicked] = useState(0);
   const name = useId();
   const run = RUNS[picked] ?? RUNS[0]!;
@@ -144,8 +143,8 @@ export default function CommandRuns(): JSX.Element {
         <p className="m-0 text-sm text-muted-foreground">{run.explain}</p>
       </div>
       <p className="text-xs text-muted-foreground">
-        Captured from a one-package sample project by docs-capture · @codefast/cli {packageJson.version} · elapsed time
-        fixed for the capture
+        Captured from a one-package sample project by docs-capture · @codefast/cli {version} · elapsed time fixed for
+        the capture
       </p>
     </div>
   );

@@ -122,6 +122,11 @@
       "types": "./dist/consent.d.ts",
       "import": "./dist/consent.js"
     },
+    "./gallery-loader": {
+      "source": "./src/gallery-loader.ts",
+      "types": "./dist/gallery-loader.d.ts",
+      "import": "./dist/gallery-loader.js"
+    },
     "./head": {
       "source": "./src/head.ts",
       "types": "./dist/head.d.ts",

@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 
-import { galleryModel } from "#components/component-gallery";
 import { ComponentNav } from "#components/component-nav";
+import { galleryModel } from "#gallery-loader";
 import { atPath } from "#tests/unit/support/router";
 
 const page = (title: string) => ({

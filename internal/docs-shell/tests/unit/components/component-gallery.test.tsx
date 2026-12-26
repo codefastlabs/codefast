@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 
-import { ComponentGallery, galleryModel, matchesEntry } from "#components/component-gallery";
+import { ComponentGallery } from "#components/component-gallery";
 import { renderInSite } from "#tests/unit/support/site";
 
-const { CATEGORIES, page } = vi.hoisted(() => {
+const { CATEGORIES } = vi.hoisted(() => {
   const page = (title: string, description = `${title}.`, exports: Array<string> = [title]) => ({
     description,
     exports,
@@ -21,7 +21,7 @@ const { CATEGORIES, page } = vi.hoisted(() => {
     { pages: [page("Hooks")], title: "Building blocks" },
   ];
 
-  return { CATEGORIES, page };
+  return { CATEGORIES };
 });
 
 vi.mock("virtual:docs-content/pages", () => ({
@@ -55,36 +55,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-});
-
-describe("galleryModel", () => {
-  it("puts All first, then each component category with its count and pages, and the entries A to Z", () => {
-    const model = galleryModel(CATEGORIES);
-
-    expect(model.categories.map(({ count, name, url }) => ({ count, name, url }))).toEqual([
-      { count: 8, name: "All", url: "/components" },
-      { count: 7, name: "Form", url: "/components/form" },
-      { count: 1, name: "Overlay", url: "/components/overlay" },
-    ]);
-    // In outline order, as the pager walks them, not A to Z.
-    expect(model.categories[1]?.pages.slice(0, 2)).toEqual([
-      { title: "Select", url: "/components/form/select" },
-      { title: "Button", url: "/components/form/button" },
-    ]);
-    expect(model.entries.map((entry) => entry.title).slice(0, 3)).toEqual(["Button", "Checkbox", "Dialog"]);
-  });
-});
-
-describe("matchesEntry", () => {
-  const dialog = { ...page("Dialog", "A modal window.", ["Dialog", "DialogContent"]), category: "Overlay" };
-
-  it("matches the name, the description or an export, case ignored", () => {
-    expect(matchesEntry(dialog, "dia")).toBe(true);
-    expect(matchesEntry(dialog, "MODAL")).toBe(true);
-    expect(matchesEntry(dialog, "dialogcontent")).toBe(true);
-    expect(matchesEntry(dialog, "  ")).toBe(true);
-    expect(matchesEntry(dialog, "slider")).toBe(false);
-  });
 });
 
 describe("ComponentGallery", () => {

@@ -83,14 +83,14 @@ export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray
     });
   }
 
-  const pages = manifest.search.filter((page) => matches(page.title));
+  const pages = manifest.pages.filter((page) => matches(page.title));
 
   groups.push({
     kind: "page",
     rows: pages.map((page) => ({
       title: page.title,
       url: page.url,
-      where: pageWhere(page.url, page.section === "" ? [] : page.section.split(" / ")),
+      where: pageWhere(page.url, page.section),
     })),
     title: "Pages",
   });
@@ -98,8 +98,8 @@ export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray
   if (needle !== "") {
     groups.push({
       kind: "section",
-      rows: manifest.search.flatMap((page) =>
-        page.headings
+      rows: manifest.pages.flatMap((page) =>
+        (manifest.headings[page.slug] ?? [])
           .filter((heading) => matches(heading.title))
           .map((heading) => ({ title: heading.title, url: `${page.url}#${heading.id}`, where: page.title })),
       ),

@@ -1,9 +1,10 @@
 import type { DemoComponentProps } from "@internal/docs-content/manifest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { JSX } from "react";
 
 import { demoModule } from "#page-loader";
 import { Demo } from "#tags/demo";
+import { renderInSite } from "#tests/unit/support/site";
 
 function ConfigDemo({ CodeBlock }: DemoComponentProps): JSX.Element | null {
   return CodeBlock === undefined ? null : (
@@ -11,6 +12,10 @@ function ConfigDemo({ CodeBlock }: DemoComponentProps): JSX.Element | null {
       {"{}"}
     </CodeBlock>
   );
+}
+
+function VersionDemo({ version }: DemoComponentProps): JSX.Element {
+  return <p>Runs {version}</p>;
 }
 
 function ChoiceDemo(): JSX.Element {
@@ -32,6 +37,7 @@ vi.mock("virtual:docs-content/pages", () => ({
   demos: {
     "choice-demo": () => Promise.resolve({ default: ChoiceDemo }),
     "config-demo": () => Promise.resolve({ default: ConfigDemo }),
+    "version-demo": () => Promise.resolve({ default: VersionDemo }),
   },
   manifest: { pages: [], tree: [] },
   pages: {},
@@ -66,10 +72,17 @@ afterEach(() => {
 describe("Demo", () => {
   it("hands its component the site's code block, with a copy button and the file's name on the region", async () => {
     await demoModule("config-demo");
-    const { container } = await act(async () => render(<Demo name="config-demo" />));
+    const { container } = await act(async () => renderInSite(<Demo name="config-demo" />));
 
     expect(screen.getByRole("button", { name: "Copy code" })).toBeTruthy();
     expect(container.querySelector("pre")?.getAttribute("aria-label")).toBe("tsconfig.json, scrollable code");
+  });
+
+  it("hands its component the version of the site's package", async () => {
+    await demoModule("version-demo");
+    await act(async () => renderInSite(<Demo name="version-demo" />));
+
+    expect(screen.getByText("Runs 1.2.3")).toBeTruthy();
   });
 
   it("scrolls the label of a radio just checked into view, and leaves a checkbox where it is", async () => {
@@ -80,7 +93,7 @@ describe("Demo", () => {
     };
 
     await demoModule("choice-demo");
-    await act(async () => render(<Demo name="choice-demo" />));
+    await act(async () => renderInSite(<Demo name="choice-demo" />));
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("radio"));
 
