@@ -1,5 +1,5 @@
+import type { CommandCapture, CommandEntry } from "@internal/docs-capture/model";
 import { notFound } from "@tanstack/react-router";
-import type { CommandCapture, CommandEntry } from "virtual:docs-shell/commands";
 import { captures, commandReference } from "virtual:docs-shell/commands";
 
 import { COMMANDS_PATH, commandSlug, commandUrl } from "#command-paths";

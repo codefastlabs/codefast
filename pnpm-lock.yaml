@@ -565,9 +565,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -614,9 +611,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -663,9 +657,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -709,9 +700,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -758,9 +746,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -804,9 +789,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -853,9 +835,6 @@ importers:
       '@codefast/tv':
         specifier: workspace:*
         version: link:../../packages/tv
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -899,9 +878,6 @@ importers:
       '@codefast/tracking':
         specifier: workspace:*
         version: link:../../packages/tracking
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -951,9 +927,6 @@ importers:
       '@codefast/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@internal/docs-content':
-        specifier: workspace:*
-        version: link:../../internal/docs-content
       '@internal/docs-shell':
         specifier: workspace:*
         version: link:../../internal/docs-shell
@@ -1417,6 +1390,9 @@ importers:
       '@internal/docs-api':
         specifier: workspace:*
         version: link:../docs-api
+      '@internal/docs-capture':
+        specifier: workspace:*
+        version: link:../docs-capture
       '@internal/docs-content':
         specifier: workspace:*
         version: link:../docs-content

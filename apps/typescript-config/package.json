@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@codefast/tracking": "workspace:*",
-    "@internal/docs-content": "workspace:*",
     "@internal/docs-shell": "workspace:*",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",

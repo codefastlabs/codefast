@@ -32,10 +32,20 @@
     }
   },
   "exports": {
+    "./model": {
+      "source": "./src/model.ts",
+      "types": "./dist/model.d.ts",
+      "import": "./dist/model.js"
+    },
     "./node-examples": {
       "source": "./src/node-examples.ts",
       "types": "./dist/node-examples.d.ts",
       "import": "./dist/node-examples.js"
+    },
+    "./reference-files": {
+      "source": "./src/reference-files.ts",
+      "types": "./dist/reference-files.d.ts",
+      "import": "./dist/reference-files.js"
     },
     "./package.json": "./package.json"
   },
@@ -48,6 +58,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run tests/integration",
+    "test:type": "vitest run tests/types",
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest"
   },

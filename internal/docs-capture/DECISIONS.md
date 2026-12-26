@@ -124,3 +124,20 @@ from the capture.
 
 **Consequences.** A change to `explain()`, `validate()` or an error message that alters an answer fails the check until
 it is captured again. The words around an answer are the demo's own, and are reread when a capture changes.
+
+## A site reads captured data through this package
+
+**Status:** Accepted
+
+**Context.** The shell declared the shapes of the command and preset references by hand, read the files with readers of
+its own and cast what it parsed. The names of the files stood in both packages. Nothing compared the two sides, so a
+field that one side renamed would have reached a page as `undefined`.
+
+**Decision.** `src/model.ts` holds the shapes of what a site reads. It imports nothing, so a site type-checks it without
+the cli's source or Node's types. `src/reference-files.ts` holds the names of the files and the readers, and the
+generators write by the same names. Where the model repeats a type of another package, as a command repeats the cli's, a
+test in `tests/types/` compares the two both ways.
+
+**Consequences.** A field renamed in the cli, in a generator or in the model fails a type check. A reader also returns
+the files it read, which a dev server watches. A site rebuilds after a change to the cli, as before, since
+`docs-content` depended on this package already.

@@ -1,3 +1,4 @@
+import type { PresetReference } from "@internal/docs-capture/model";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -14,8 +15,9 @@ vi.mock("@tanstack/react-router", () => ({
   useLocation: () => ({ pathname: "/presets" }),
 }));
 
-vi.mock("virtual:docs-shell/presets", () => ({
-  presetReference: {
+vi.mock("virtual:docs-shell/presets", () => {
+  // Typed by the package that writes the data, so a field it renames fails here and not on a page.
+  const presetReference: PresetReference = {
     presets: [
       {
         description: "Base",
@@ -51,8 +53,10 @@ vi.mock("virtual:docs-shell/presets", () => ({
       },
     ],
     source: "pkg/package.json",
-  },
-}));
+  };
+
+  return { presetReference };
+});
 
 const SITE: SiteConfig = {
   contentPath: "packages/typescript-config/docs",

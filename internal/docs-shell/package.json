@@ -192,6 +192,7 @@
     "@codefast/ui": "workspace:*",
     "@fontsource-variable/inter": "catalog:",
     "@internal/docs-api": "workspace:*",
+    "@internal/docs-capture": "workspace:*",
     "@internal/docs-content": "workspace:*",
     "@tailwindcss/vite": "catalog:",
     "@vercel/analytics": "catalog:",

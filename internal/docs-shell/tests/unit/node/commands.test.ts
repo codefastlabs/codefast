@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { commandNames, commandPaths } from "#node/commands";
+import { commandPaths } from "#node/commands";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -29,6 +29,6 @@ describe("commandPaths", () => {
   });
 
   it("reads the cli's committed reference", () => {
-    expect(commandNames(path.join(repoRoot, "packages/cli/docs"))).toContain("audit:links");
+    expect(commandPaths(path.join(repoRoot, "packages/cli/docs"))).toContain("/commands/audit-links");
   });
 });
