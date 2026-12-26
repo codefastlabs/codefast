@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 
 import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "#components/bubble";
+import { Message, MessageContent } from "#components/message";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 describe("bubble", () => {
   describe("Bubble component", () => {
@@ -68,6 +70,40 @@ describe("bubble", () => {
     test("exposes its data-slot", () => {
       render(<BubbleGroup data-testid="group" />);
       expect(screen.getByTestId("group")).toHaveAttribute("data-slot", "bubble-group");
+    });
+
+    describe("in a message at the end", () => {
+      beforeAll(addStylesheet);
+
+      test("is as wide as the column, which the share a bubble may take is counted from", () => {
+        render(
+          <Message align="end">
+            <MessageContent>
+              <BubbleGroup data-testid="group">
+                <Bubble>
+                  <BubbleContent>Thanks, I will be there.</BubbleContent>
+                </Bubble>
+              </BubbleGroup>
+            </MessageContent>
+          </Message>,
+        );
+
+        expect(getComputedStyle(screen.getByTestId("group")).width).toBe("100%");
+      });
+
+      test("keeps what is not a bubble at the end too", () => {
+        render(
+          <Message align="end">
+            <MessageContent>
+              <BubbleGroup data-testid="group">
+                <img alt="The seating plan" src="/plan.png" />
+              </BubbleGroup>
+            </MessageContent>
+          </Message>,
+        );
+
+        expect(getComputedStyle(screen.getByTestId("group")).alignItems).toBe("flex-end");
+      });
     });
   });
 

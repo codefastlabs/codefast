@@ -331,6 +331,21 @@ and for a carousel on a slide.
 link or a button on a slide, so the focus never leaves the view together with its slide. Controls of the caller's own,
 such as dots, scroll through `setApi`.
 
+## A class that asks about another part names its slot
+
+**Status:** Accepted
+
+**Context.** Many parts write `data-variant` and `data-size`, so the attribute alone does not say whose it is. A message
+dropped the indent of its name when anything in it was `ghost`. That was meant for a `ghost` bubble, but a `ghost`
+button in the footer did it too, and the name stood out of line with the text.
+
+**Decision.** A `has-` or `group-has-` class that asks for the variant or the size of another part asks for its
+`data-slot` as well: `has-[[data-slot=avatar][data-size=sm]]`, not `has-data-[size=sm]`.
+
+**Consequences.** The other things a caller puts inside do not change the layout. The class finds the part by the slot
+that [it keeps through composition](#data-slot-names-the-component-that-styles-the-element), so a caller who renames the
+slot loses the class too.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

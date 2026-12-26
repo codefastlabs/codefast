@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback } from "@codefast/ui/avatar";
+import { Avatar, AvatarBadge, AvatarFallback } from "@codefast/ui/avatar";
 import { Bubble, BubbleContent } from "@codefast/ui/bubble";
 import { Message, MessageAvatar, MessageContent, MessageFooter, MessageHeader } from "@codefast/ui/message";
 
@@ -9,6 +9,9 @@ export default function MessageDemo() {
         <MessageAvatar>
           <Avatar>
             <AvatarFallback>AL</AvatarFallback>
+            <AvatarBadge className="bg-success">
+              <span className="sr-only">Online</span>
+            </AvatarBadge>
           </Avatar>
         </MessageAvatar>
         <MessageContent>
