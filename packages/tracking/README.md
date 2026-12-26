@@ -30,7 +30,7 @@ region ([charter](./DECISIONS.md#charter)).
 pnpm add @codefast/tracking
 ```
 
-`@codefast/tracking` requires Node.js 26.13 or later on the server, a browser within the
+`@codefast/tracking` requires Node.js 26 or later on the server, a browser within the
 [support policy](../../SUPPORT.md#browsers), and a TypeScript release
 [that policy supports](../../SUPPORT.md#typescript) for its types. Its one runtime dependency is
 `@standard-schema/spec`. Every peer is optional, needed only by the surface that uses it: `react` and `react-dom` (19 or

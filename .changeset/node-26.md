@@ -9,7 +9,6 @@
 "@codefast/ui": minor
 ---
 
-**Breaking:** the package needs Node.js 26.13 or later, the first LTS release of Node 26. It is not tested on
-Node.js 24.
+**Breaking:** the package needs Node.js 26 or later. It is not tested on Node.js 24.
 
 An app in the browser meets this only where it builds, tests or renders on a server.
