@@ -1,15 +1,39 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { ReactNode } from "react";
 import { useId } from "react";
+import type { Mock } from "vitest";
 
+import type { InputNumberProps } from "#primitives/input-number";
 import {
   InputNumber,
   InputNumberDecrementButton,
   InputNumberField,
   InputNumberIncrementButton,
 } from "#primitives/input-number";
+
+/**
+ * Renders a field between its two buttons, in English unless the props name another locale.
+ */
+function renderInputNumber(props: InputNumberProps): {
+  field: HTMLInputElement;
+  handleChange: Mock<(value?: number) => void>;
+  user: UserEvent;
+} {
+  const handleChange = vi.fn<(value?: number) => void>();
+
+  render(
+    <InputNumber locale="en-US" onChange={handleChange} {...props}>
+      <InputNumberDecrementButton>-</InputNumberDecrementButton>
+      <InputNumberField />
+      <InputNumberIncrementButton>+</InputNumberIncrementButton>
+    </InputNumber>,
+  );
+
+  return { field: screen.getByRole<HTMLInputElement>("spinbutton"), handleChange, user: userEvent.setup() };
+}
 
 describe("input-number", () => {
   describe("InputNumber", () => {
@@ -493,45 +517,6 @@ describe("input-number", () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    test("right-clicking on increment/decrement buttons should affect the value like left clicking", async () => {
-      const handleChange = vi.fn();
-      const user = userEvent.setup();
-
-      render(
-        <InputNumber data-testid="input-number" defaultValue={10} onChange={handleChange}>
-          <InputNumberDecrementButton data-testid="decrement-btn">-</InputNumberDecrementButton>
-          <InputNumberField data-testid="input-item" />
-          <InputNumberIncrementButton data-testid="increment-btn">+</InputNumberIncrementButton>
-        </InputNumber>,
-      );
-
-      const input = screen.getByTestId("input-item");
-      const incrementButton = screen.getByTestId("increment-btn");
-      const decrementButton = screen.getByTestId("decrement-btn");
-
-      expect(input).toHaveValue("10");
-
-      await user.pointer({
-        keys: "[MouseRight]",
-        target: incrementButton,
-      });
-
-      expect(input).toHaveValue("11");
-      expect(handleChange).toHaveBeenCalledWith(11);
-
-      await user.pointer({
-        keys: "[MouseRight]",
-        target: decrementButton,
-      });
-
-      expect(input).toHaveValue("10");
-      expect(handleChange).toHaveBeenCalledWith(10);
-
-      await user.click(incrementButton);
-      expect(input).toHaveValue("11");
-      expect(handleChange).toHaveBeenCalledWith(11);
-    });
-
     describe("InputNumber - Continuous Increment/Decrement", () => {
       beforeEach(() => {
         vi.useFakeTimers();
@@ -859,6 +844,231 @@ describe("input-number", () => {
       await user.click(resetButton);
 
       expect(input).toHaveValue("5");
+    });
+  });
+
+  describe("an amount nobody changed", () => {
+    const PERCENT = { style: "percent" } as const;
+    const USD = { currency: "USD", style: "currency" } as const;
+
+    test("takes a decimal separator typed after a thousands separator", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249.5, formatOptions: USD });
+
+      await user.click(field);
+      await user.keyboard("{End}{Backspace}{Backspace}{Backspace}.75");
+      await user.tab();
+
+      expect(field).toHaveValue("$1,249.75");
+      expect(handleChange.mock.calls).toEqual([[1249.75]]);
+    });
+
+    test("takes a decimal separator typed over a selection that holds the old one", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249.5, formatOptions: USD });
+
+      await user.click(field);
+      field.setSelectionRange("$1,249".length, "$1,249.50".length);
+      await user.keyboard(".75");
+      await user.tab();
+
+      expect(field).toHaveValue("$1,249.75");
+      expect(handleChange.mock.calls).toEqual([[1249.75]]);
+    });
+
+    test.each([
+      ["a number the text rounds", { defaultValue: 0.125, formatOptions: PERCENT }, "13%"],
+      ["a minus sign that is not a hyphen", { defaultValue: -5, locale: "sv-SE" }, "\u22125"],
+      ["digits of another script", { defaultValue: 12, locale: "ar-EG" }, "\u0661\u0662"],
+    ] satisfies Array<[string, InputNumberProps, string]>)(
+      "stays as it is when someone passes through the field: %s",
+      async (_, props, text) => {
+        const { field, handleChange, user } = renderInputNumber(props);
+
+        await user.click(field);
+        await user.tab();
+
+        expect(field).toHaveValue(text);
+        expect(field).toHaveAttribute("aria-valuenow", String(props.defaultValue));
+        expect(handleChange).not.toHaveBeenCalled();
+      },
+    );
+
+    test("stays as it is in a field that has the focus from the start", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber defaultValue={0.125} formatOptions={PERCENT} locale="en-US" onChange={handleChange}>
+          <InputNumberField
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- the focus it has from the start is what this tests
+            autoFocus
+          />
+        </InputNumber>,
+      );
+      await user.tab();
+
+      expect(screen.getByRole("spinbutton")).not.toHaveFocus();
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("takes the text that was there when someone types it again", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 0.125, formatOptions: PERCENT });
+
+      await user.clear(field);
+      await user.type(field, "13%");
+      await user.tab();
+
+      expect(field).toHaveValue("13%");
+      expect(handleChange.mock.calls).toEqual([[0.13]]);
+    });
+
+    test("takes a text that was set without an input event", () => {
+      const { field, handleChange } = renderInputNumber({ defaultValue: 1 });
+
+      fireEvent.change(field, { target: { value: "15" } });
+      fireEvent.blur(field);
+
+      expect(handleChange.mock.calls).toEqual([[15]]);
+    });
+
+    test("drops what was typed when the form is reset", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      render(
+        <form aria-label="Order">
+          <InputNumber defaultValue={0.125} formatOptions={PERCENT} locale="en-US" onChange={handleChange}>
+            <InputNumberField />
+          </InputNumber>
+        </form>,
+      );
+
+      const field = screen.getByRole("spinbutton");
+
+      await user.type(field, "{Backspace}4");
+      act(() => screen.getByRole<HTMLFormElement>("form").reset());
+      await user.tab();
+
+      expect(field).toHaveValue("13%");
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("shows a value set from outside, but not over what someone is typing", async () => {
+      const user = userEvent.setup();
+      const getInputNumber = (value: number): ReactNode => (
+        <InputNumber locale="en-US" value={value}>
+          <InputNumberField />
+        </InputNumber>
+      );
+      const { rerender } = render(getInputNumber(1));
+      const field = screen.getByRole("spinbutton");
+
+      await user.click(field);
+      rerender(getInputNumber(20));
+
+      expect(field).toHaveValue("20");
+
+      await user.keyboard("{End}5");
+      rerender(getInputNumber(30));
+
+      expect(field).toHaveValue("205");
+
+      act(() => field.blur());
+      // As a browser fills in a field that nobody is in.
+      fireEvent.change(field, { target: { value: "7" } });
+      rerender(getInputNumber(40));
+
+      expect(field).toHaveValue("40");
+    });
+
+    test("keeps its decimals through a step", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 9.99, formatOptions: USD });
+
+      await user.click(field);
+      await user.keyboard("{ArrowUp}");
+
+      expect(field).toHaveValue("$10.99");
+      expect(handleChange.mock.calls).toEqual([[10.99]]);
+    });
+
+    test.each([
+      ["from the number, not from the text that rounds it", 0.125, 0.05, "{ArrowUp}", 0.175],
+      ["without floating-point drift", 0.1, 0.2, "{ArrowUp}", 0.3],
+      ["without the drift of a sum that the value came from", 0.1 + 0.2, 0.3, "{ArrowUp}", 0.6],
+      ["down to a small remainder", 100.1, 100, "{ArrowDown}", 0.1],
+      ["by a number that JavaScript writes with an exponent", 0.000_000_1, 0.000_000_2, "{ArrowUp}", 0.000_000_3],
+      ["from a number too small to write out", 1e-101, 1, "{ArrowUp}", 1],
+    ])("steps %s", async (_, defaultValue, step, key, value) => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue, formatOptions: PERCENT, step });
+
+      await user.click(field);
+      await user.keyboard(key);
+
+      expect(handleChange.mock.calls).toEqual([[value]]);
+    });
+
+    test("steps from what was typed", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1 });
+
+      await user.clear(field);
+      await user.type(field, "41.5");
+      await user.keyboard("{ArrowUp}");
+
+      expect(field).toHaveValue("42.5");
+      expect(handleChange.mock.calls).toEqual([[42.5]]);
+    });
+
+    test("jumps to a bound that has more decimals than the step", async () => {
+      const { field, user } = renderInputNumber({ defaultValue: 5, max: 9.75, min: 0.25 });
+
+      await user.click(field);
+      await user.keyboard("{PageUp}");
+      expect(field).toHaveValue("9.75");
+
+      await user.keyboard("{PageDown}");
+      expect(field).toHaveValue("0.25");
+    });
+
+    test.each([
+      ["the right button", { button: 2 }],
+      ["the middle button", { button: 1 }],
+      ["the main button with Control held, the secondary click of macOS", { button: 0, ctrlKey: true }],
+    ])("does not step when someone presses a step button with %s", (_, press) => {
+      const { field, handleChange } = renderInputNumber({ defaultValue: 1 });
+
+      fireEvent.pointerDown(screen.getByRole("button", { name: "+" }), press);
+
+      expect(field).toHaveValue("1");
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      ["a sideways one", { deltaX: 60, deltaY: 0 }],
+      ["a sideways one that is not quite level", { deltaX: 60, deltaY: 4 }],
+      ["a pinch, which arrives with Control held", { ctrlKey: true, deltaY: 60 }],
+    ])("leaves a wheel move that is not vertical to the browser: %s", async (_, move) => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 2 });
+
+      await user.click(field);
+
+      const isLeftToBrowser = fireEvent.wheel(field, move);
+
+      expect(field).toHaveValue("2");
+      expect(handleChange).not.toHaveBeenCalled();
+      expect(isLeftToBrowser).toBe(true);
+    });
+
+    test("runs the field's own onInput", async () => {
+      const handleInput = vi.fn();
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber>
+          <InputNumberField onInput={handleInput} />
+        </InputNumber>,
+      );
+      await user.type(screen.getByRole("spinbutton"), "42");
+
+      expect(handleInput).toHaveBeenCalledTimes(2);
     });
   });
 

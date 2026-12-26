@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
+import type { InputNumberProps } from "#components/input-number";
 import { InputNumber, InputNumberField, InputNumberStepper } from "#components/input-number";
 
 describe("input-number", () => {
@@ -25,5 +26,33 @@ describe("input-number", () => {
 
     expect(screen.getByRole("button", { name: "Tăng" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Giảm" })).toBeInTheDocument();
+  });
+
+  test.each([
+    ["the prefix", { prefix: "$" }, "$"],
+    ["the suffix", { suffix: "kg" }, "kg"],
+    ["the spinner", { loading: true, spinner: "Loading" }, "Loading"],
+  ] satisfies Array<[string, InputNumberProps, string]>)("keeps %s off the border", (_, props, text) => {
+    render(
+      <InputNumber {...props}>
+        <InputNumberField aria-label="Weight" />
+      </InputNumber>,
+    );
+
+    expect(screen.getByText(text)).toHaveClass("first:ps-2.5", "last:pe-2.5");
+  });
+
+  test.each([
+    ["a prefix", { prefix: false }],
+    ["a suffix", { suffix: "" }],
+    ["a spinner", { loading: true, spinner: false }],
+  ] satisfies Array<[string, InputNumberProps]>)("adds no element for %s that renders nothing", (_, props) => {
+    const { container } = render(
+      <InputNumber {...props}>
+        <InputNumberField aria-label="Weight" />
+      </InputNumber>,
+    );
+
+    expect(container.querySelector('[data-slot="input-number-affix"]')).not.toBeInTheDocument();
   });
 });

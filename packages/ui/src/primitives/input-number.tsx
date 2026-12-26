@@ -3,7 +3,7 @@ import { Context } from "radix-ui/internal";
 import { useControllableState } from "radix-ui/internal";
 import type {
   ComponentProps,
-  FocusEventHandler,
+  InputEventHandler,
   JSX,
   KeyboardEvent,
   KeyboardEventHandler,
@@ -13,6 +13,8 @@ import type {
 } from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
+import type { NumberReader } from "#lib/number-reader";
+import { createNumberReader } from "#lib/number-reader";
 import * as InputPrimitive from "#primitives/input";
 import { createInputScope } from "#primitives/input";
 
@@ -43,6 +45,21 @@ const createInputNumberScope: Context.CreateScope = createScope;
 const useInputScope = createInputScope();
 
 /**
+ * What the component last wrote into the field: a text, and the number behind it, which the text may round.
+ */
+interface WrittenNumber {
+  /**
+   * The text, or `undefined` once someone has typed
+   */
+  text: string | undefined;
+
+  /**
+   * The exact number behind the text
+   */
+  value: number | undefined;
+}
+
+/**
  * Context value for the InputNumber component.
  */
 interface InputNumberContextValue {
@@ -62,9 +79,19 @@ interface InputNumberContextValue {
   inputRef: RefObject<HTMLInputElement | null>;
 
   /**
+   * Reader of the text that the format writes
+   */
+  numberReader: NumberReader;
+
+  /**
    * Handler for when the value changes
    */
   onChange: (value?: number) => void;
+
+  /**
+   * Handler to take what someone typed as the value
+   */
+  onCommit: () => void;
 
   /**
    * Handler to decrement the value
@@ -90,6 +117,16 @@ interface InputNumberContextValue {
    * Function to parse a value into a number
    */
   parseValue: (value: number | ReadonlyArray<string> | string | undefined) => number;
+
+  /**
+   * Function to write a value into the field
+   */
+  writeValue: (value?: number) => void;
+
+  /**
+   * Reference to what was last written into the field
+   */
+  writtenRef: RefObject<WrittenNumber>;
 
   /**
    * Accessible label for the decrement button
@@ -249,9 +286,9 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   });
 
   /**
-   * Separators used for number formatting based on locale
+   * What was last written into the field, so that a number nobody typed is never read back from its rounded text
    */
-  const { decimalSeparator, thousandSeparator } = useMemo(() => getNumberFormatSeparators(locale), [locale]);
+  const writtenRef = useRef<WrittenNumber>({ text: undefined, value: undefined });
 
   // Stable reference so an inline `formatOptions` literal doesn't churn the format callbacks every render.
   const formatOptionsKey = JSON.stringify(formatOptions);
@@ -259,6 +296,12 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     () => JSON.parse(formatOptionsKey) as Intl.NumberFormatOptions,
     [formatOptionsKey],
   );
+
+  /**
+   * Format that writes the text in the field, and the reader that turns such a text into a number again
+   */
+  const numberFormat = useMemo(() => new Intl.NumberFormat(locale, stableFormatOptions), [locale, stableFormatOptions]);
+  const numberReader = useMemo(() => createNumberReader(numberFormat), [numberFormat]);
 
   /**
    * Formats a number value into a string representation
@@ -271,9 +314,9 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
         return "";
       }
 
-      return new Intl.NumberFormat(locale, stableFormatOptions).format(inputValue);
+      return numberFormat.format(inputValue);
     },
-    [stableFormatOptions, locale],
+    [numberFormat],
   );
 
   /**
@@ -287,27 +330,47 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
         return clamp(inputValue, min, max);
       }
 
-      if (typeof inputValue !== "string") {
-        return Number.NaN;
-      }
-
-      const cleanedValue = inputValue.trim().replaceAll(/[^\d.,\-()]/g, "");
-
-      if (cleanedValue === "") {
-        return Number.NaN;
-      }
-
-      const normalizedValue = normalizeInputValue(cleanedValue, thousandSeparator, decimalSeparator);
-      let parsedValue = Number.parseFloat(normalizedValue);
-
-      if (stableFormatOptions.style === "percent") {
-        parsedValue /= 100;
-      }
-
-      return Number.isNaN(parsedValue) ? 0 : clamp(parsedValue, min, max);
+      return typeof inputValue === "string" ? clamp(numberReader.read(inputValue), min, max) : Number.NaN;
     },
-    [decimalSeparator, stableFormatOptions.style, max, min, thousandSeparator],
+    [max, min, numberReader],
   );
+
+  /**
+   * Writes a value into the field and remembers it
+   * @param nextValue - The value to write
+   */
+  const writeValue = useCallback(
+    (nextValue?: number): void => {
+      const inputElement = inputRef.current;
+
+      if (!inputElement) {
+        return;
+      }
+
+      const text = formatValue(nextValue);
+
+      inputElement.value = text;
+      writtenRef.current = { text, value: nextValue };
+    },
+    [formatValue],
+  );
+
+  /**
+   * Takes what someone typed as the value, and does nothing if nobody typed
+   */
+  const handleCommit = useCallback(() => {
+    const inputElement = inputRef.current;
+
+    if (!inputElement || inputElement.value === writtenRef.current.text) {
+      return;
+    }
+
+    const typedValue = parseValue(inputElement.value);
+    const newValue = Number.isNaN(typedValue) ? undefined : typedValue;
+
+    writeValue(newValue);
+    setValue(newValue);
+  }, [parseValue, setValue, writeValue]);
 
   /**
    * Changes the current value based on a provided operation
@@ -321,42 +384,43 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
         return;
       }
 
-      const parsedValue = parseValue(inputElement.value);
+      const { text, value: writtenValue } = writtenRef.current;
+      const parsedValue = parseValue(inputElement.value === text ? writtenValue : inputElement.value);
       const currentValue = Number.isNaN(parsedValue) ? 0 : parsedValue;
-      const newValue = clamp(roundToStep(operation(currentValue), step), min, max);
+      const newValue = clamp(operation(currentValue), min, max);
 
-      inputElement.value = formatValue(newValue);
+      writeValue(newValue);
       setValue(newValue);
     },
-    [props.disabled, formatValue, max, min, parseValue, props.readOnly, setValue, step],
+    [props.disabled, max, min, parseValue, props.readOnly, setValue, writeValue],
   );
 
   /**
    * Increments the current value by the step amount
    */
   const handleIncrement = useCallback(() => {
-    changeNumberValue((number) => number + step);
+    changeNumberValue((number) => addStep(number, step));
   }, [changeNumberValue, step]);
 
   /**
    * Decrements the current value by the step amount
    */
   const handleDecrement = useCallback(() => {
-    changeNumberValue((number) => number - step);
+    changeNumberValue((number) => addStep(number, -step));
   }, [changeNumberValue, step]);
 
   /**
    * Sets the value to the maximum allowed
    */
   const handleIncrementToMax = useCallback(() => {
-    changeNumberValue((number) => max ?? number + step);
+    changeNumberValue((number) => max ?? addStep(number, step));
   }, [changeNumberValue, max, step]);
 
   /**
    * Sets the value to the minimum allowed
    */
   const handleDecrementToMin = useCallback(() => {
-    changeNumberValue((number) => min ?? number - step);
+    changeNumberValue((number) => min ?? addStep(number, -step));
   }, [changeNumberValue, min, step]);
 
   return (
@@ -371,11 +435,15 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       inputRef={inputRef}
       max={max}
       min={min}
+      numberReader={numberReader}
       parseValue={parseValue}
       readOnly={props.readOnly}
       scope={__scopeInputNumber}
       value={value}
+      writeValue={writeValue}
+      writtenRef={writtenRef}
       onChange={setValue}
+      onCommit={handleCommit}
       onDecrement={handleDecrement}
       onDecrementToMin={handleDecrementToMin}
       onIncrement={handleIncrement}
@@ -409,6 +477,7 @@ type InputNumberFieldProps = Omit<
 function InputNumberField({
   __scopeInputNumber,
   onBlur,
+  onInput,
   onKeyDown,
   ...props
 }: ScopedProps<InputNumberFieldProps>): JSX.Element {
@@ -422,7 +491,9 @@ function InputNumberField({
     inputRef,
     max,
     min,
+    numberReader,
     onChange,
+    onCommit,
     onDecrement,
     onDecrementToMin,
     onIncrement,
@@ -431,26 +502,19 @@ function InputNumberField({
     readOnly,
     step,
     value,
+    writeValue,
+    writtenRef,
   } = useInputNumberContext(NUMBER_INPUT_FIELD_NAME, __scopeInputNumber);
 
   /**
-   * Handles the blur event to format the value of the input.
-   *
-   * @param event - The blur event triggered when the input loses focus.
+   * Notes that someone typed, which the text alone does not show when they typed what was there.
    */
-  const handleBlur = useCallback<FocusEventHandler<HTMLInputElement>>(
+  const handleInput = useCallback<InputEventHandler<HTMLInputElement>>(
     (event) => {
-      const parsedValue = parseValue(event.target.value);
-      const numericValue = Number.isNaN(parsedValue) ? undefined : parsedValue;
-      const formattedValue = formatValue(numericValue);
-
-      if (formattedValue !== event.target.value) {
-        event.target.value = formattedValue;
-      }
-
-      onChange(numericValue);
+      onInput?.(event);
+      writtenRef.current = { text: undefined, value: undefined };
     },
-    [formatValue, onChange, parseValue],
+    [onInput, writtenRef],
   );
 
   /**
@@ -525,59 +589,26 @@ function InputNumberField({
 
         case "Home":
 
-        case "End":
-
-        // The accounting style writes a negative amount in parentheses.
-        case "(":
-
-        case ")":
-
-        case "%": {
-          return;
-        }
-
-        case ".":
-
-        case ",": {
-          // Allow at most one decimal separator unless the current one is inside the selection being replaced.
-          const inputElement = inputRef.current;
-
-          if (
-            inputElement &&
-            inputElement.selectionStart === inputElement.selectionEnd &&
-            /[.,]/.test(inputElement.value)
-          ) {
-            event.preventDefault();
-          }
-
-          return;
-        }
-
-        case "-": {
-          // Allow a single leading sign only.
-          const inputElement = inputRef.current;
-
-          if (
-            inputElement &&
-            (inputElement.selectionStart !== 0 ||
-              (inputElement.value.includes("-") && inputElement.selectionStart === inputElement.selectionEnd))
-          ) {
-            event.preventDefault();
-          }
-
+        case "End": {
           return;
         }
 
         default: {
-          if (isNumberKey(event.key) || isShortcutKey(event) || isFunctionKey(event.key)) {
+          if (isShortcutKey(event) || isFunctionKey(event.key)) {
             return;
           }
 
-          event.preventDefault();
+          const { selectionEnd, selectionStart, value: text } = event.currentTarget;
+          const before = text.slice(0, selectionStart ?? text.length);
+          const after = text.slice(selectionEnd ?? text.length);
+
+          if (!numberReader.canType(event.key, before, after)) {
+            event.preventDefault();
+          }
         }
       }
     },
-    [inputRef],
+    [numberReader],
   );
 
   /**
@@ -587,23 +618,11 @@ function InputNumberField({
    */
   const handleKeyDownEnter = useCallback<KeyboardEventHandler<HTMLInputElement>>(
     (event) => {
-      const inputElement = inputRef.current;
-
-      if (event.key !== "Enter" || !inputElement) {
-        return;
+      if (event.key === "Enter") {
+        onCommit();
       }
-
-      const parsedValue = parseValue(inputElement.value);
-      const numericValue = Number.isNaN(parsedValue) ? undefined : parsedValue;
-      const formattedValue = formatValue(numericValue);
-
-      if (formattedValue !== inputElement.value) {
-        inputElement.value = formattedValue;
-      }
-
-      onChange(numericValue);
     },
-    [formatValue, inputRef, onChange, parseValue],
+    [onCommit],
   );
 
   /**
@@ -611,7 +630,7 @@ function InputNumberField({
    *
    * The handler chain executes in the following order:
    * 1. User-provided onKeyDown handler (if any)
-   * 2. handleKeyDownPrevent - Prevents non-numeric input
+   * 2. handleKeyDownPrevent - Prevents input that no formatted number holds
    * 3. handleKeyDown - Handles arrow keys and page up/down for value adjustments
    * 4. handleKeyDownEnter - Handles Enter key press to format and update the value
    *
@@ -635,6 +654,11 @@ function InputNumberField({
         return;
       }
 
+      // A sideways swipe scrolls, and a pinch, which arrives as a wheel move with Control held, zooms.
+      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+
       event.preventDefault();
 
       // Match native number inputs: scroll up increases, scroll down decreases.
@@ -655,15 +679,22 @@ function InputNumberField({
   }, [onIncrement, onDecrement, inputRef, disabled, readOnly]);
 
   /**
-   * Updates the input field's value when it changes in the context.
+   * Updates the input field's value when it changes in the context, unless someone is typing.
    */
   useEffect(() => {
     const inputElement = inputRef.current;
 
-    if (inputElement && inputElement !== document.activeElement) {
-      inputElement.value = formatValue(value);
+    if (!inputElement) {
+      return;
     }
-  }, [formatValue, inputRef, value]);
+
+    // Until something is written, the text nobody typed is the one React rendered.
+    const isUntouched = [writtenRef.current.text, inputElement.defaultValue].includes(inputElement.value);
+
+    if (isUntouched || inputElement !== document.activeElement) {
+      writeValue(value);
+    }
+  }, [inputRef, value, writeValue, writtenRef]);
 
   /**
    * Adds a listener to handle form reset events by clearing the input value.
@@ -676,6 +707,8 @@ function InputNumberField({
     }
 
     const handleReset = (): void => {
+      // Drops what was typed, as the browser is about to.
+      writeValue(value);
       onChange(defaultValue === undefined ? undefined : parseValue(defaultValue));
     };
 
@@ -686,7 +719,7 @@ function InputNumberField({
     return (): void => {
       form?.removeEventListener("reset", handleReset);
     };
-  }, [defaultValue, inputRef, onChange, parseValue]);
+  }, [defaultValue, inputRef, onChange, parseValue, value, writeValue]);
 
   const hasValue = value !== undefined && !Number.isNaN(value);
 
@@ -706,7 +739,8 @@ function InputNumberField({
       readOnly={readOnly}
       role="spinbutton"
       step={step}
-      onBlur={composeEventHandlers(onBlur, handleBlur)}
+      onBlur={composeEventHandlers(onBlur, onCommit)}
+      onInput={handleInput}
       onKeyDown={combinedKeyDownHandler}
       {...inputScope}
       {...props}
@@ -803,11 +837,19 @@ function NumberStepperButton({
    * Handles pointer down events and triggers the appropriate action
    * (`increment` or `decrement`).
    */
-  const handlePointerDown = useCallback<PointerEventHandler<HTMLButtonElement>>(() => {
-    const action = operation === "increment" ? onIncrement : onDecrement;
+  const handlePointerDown = useCallback<PointerEventHandler<HTMLButtonElement>>(
+    (event) => {
+      // On macOS a click with Control held asks for the context menu, as the secondary button does.
+      if (event.button !== 0 || event.ctrlKey) {
+        return;
+      }
 
-    startActionInterval(action);
-  }, [onDecrement, onIncrement, operation, startActionInterval]);
+      const action = operation === "increment" ? onIncrement : onDecrement;
+
+      startActionInterval(action);
+    },
+    [onDecrement, onIncrement, operation, startActionInterval],
+  );
 
   /**
    * Prevents the context menu from displaying when the button is right-clicked.
@@ -899,65 +941,6 @@ function chain<T extends Array<unknown>>(...callbacks: Array<(...args: T) => voi
 }
 
 /**
- * Interface for number formatting separators
- */
-interface NumberFormatSeparators {
-  /**
-   * The character used to separate decimal part (e.g., "." or ",")
-   */
-  decimalSeparator: string;
-  /**
-   * The character used to separate thousands (e.g., "," or ".")
-   */
-  thousandSeparator: string;
-}
-
-/**
- * Extracts decimal and a thousand separators from a given locale's number format
- *
- * @param locale - The locale string to use for number formatting (e.g., 'en-US', 'de-DE')
- * @returns Object containing decimal and a thousand separators
- */
-function getNumberFormatSeparators(locale?: string): NumberFormatSeparators {
-  const numberFormat = new Intl.NumberFormat(locale);
-  const parts = numberFormat.formatToParts(12_345.6);
-  let thousandSeparator = "";
-  let decimalSeparator = "";
-
-  for (const part of parts) {
-    if (part.type === "group") {
-      thousandSeparator = part.value;
-    }
-
-    if (part.type === "decimal") {
-      decimalSeparator = part.value;
-    }
-
-    // Stop early if you've found enough.
-    if (thousandSeparator && decimalSeparator) {
-      break;
-    }
-  }
-
-  return { decimalSeparator, thousandSeparator };
-}
-
-/**
- * Normalizes an input value by removing formatting characters
- *
- * @param value - The input string to normalize
- * @param thousandSeparator - The thousand-separator character to remove
- * @param decimalSeparator - The decimal separator to convert to standard dot notation
- * @returns Normalized string value ready for numeric conversion
- */
-function normalizeInputValue(value: string, thousandSeparator: string, decimalSeparator: string): string {
-  return value
-    .replaceAll(new RegExp(`\\${thousandSeparator}`, "g"), "")
-    .replace(new RegExp(`\\${decimalSeparator}`), ".")
-    .replaceAll(/[()]/g, "-");
-}
-
-/**
  * Checks if a key press is a shortcut or a modifier rather than a character to type
  *
  * @remarks Shift alone types a character, as in `A` or `$`, so it only counts with a named key such as `Insert`.
@@ -980,16 +963,6 @@ function isFunctionKey(key: string): boolean {
 }
 
 /**
- * Checks if a key represents a number (0-9)
- *
- * @param key - The key name to check
- * @returns True if the key represents a number
- */
-function isNumberKey(key: string): boolean {
-  return /^\d$/.test(key);
-}
-
-/**
  * Clamps a numeric value between a minimum and maximum
  *
  * @param value - The value to clamp
@@ -1002,21 +975,30 @@ function clamp(value: number, min = Number.NEGATIVE_INFINITY, max = Number.POSIT
 }
 
 /**
- * Rounds a value to the decimal precision implied by the step, avoiding floating-point drift
- * (e.g. `0.1 + 0.2`) when stepping with fractional increments.
+ * Adds a step to a value, with the decimals of both and without floating-point drift (e.g. `0.1 + 0.2`)
  *
- * @param value - The value to round
- * @param step - The step whose fractional digit count sets the precision
- * @returns The value rounded to the step's precision
+ * @param value - The value to step from
+ * @param step - The step to add, negative to step down
+ * @returns The stepped value
  */
-function roundToStep(value: number, step: number): number {
-  if (!Number.isFinite(step) || step <= 0) {
-    return value;
-  }
+function addStep(value: number, step: number): number {
+  const fractionDigits = Math.max(countFractionDigits(value), countFractionDigits(step));
 
-  const fractionDigits = String(step).split(".")[1]?.length ?? 0;
+  // `toFixed` takes no more digits than this.
+  return Number((value + step).toFixed(Math.min(fractionDigits, 100)));
+}
 
-  return Number(value.toFixed(fractionDigits));
+/**
+ * Counts the decimals of a number, which JavaScript writes with an exponent when it is very small
+ *
+ * @param value - The number to look at
+ * @returns The number of digits after the decimal point
+ */
+function countFractionDigits(value: number): number {
+  // A double is only sure of this many digits: more of them are the drift of a sum someone else made.
+  const [digits = "", exponent = "0"] = String(Number(value.toPrecision(15))).split("e");
+
+  return Math.max(0, (digits.split(".")[1]?.length ?? 0) - Number(exponent));
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

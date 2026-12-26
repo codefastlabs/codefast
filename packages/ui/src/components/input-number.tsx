@@ -1,5 +1,5 @@
 import { ChevronDownIcon, ChevronUpIcon, MinusIcon, PlusIcon } from "lucide-react";
-import type { ComponentProps, JSX } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 
 import { Spinner } from "#components/spinner";
 import { cn } from "#lib/utils";
@@ -24,7 +24,9 @@ function InputNumber({
   className,
   decrementLabel = "Decrement",
   incrementLabel = "Increment",
+  prefix,
   spinner,
+  suffix,
   ...props
 }: InputNumberProps): JSX.Element {
   return (
@@ -36,9 +38,29 @@ function InputNumber({
       data-slot="input-number"
       decrementLabel={decrementLabel}
       incrementLabel={incrementLabel}
-      spinner={spinner ?? <Spinner />}
+      prefix={<InputNumberAffix>{prefix}</InputNumberAffix>}
+      spinner={<InputNumberAffix>{spinner ?? <Spinner />}</InputNumberAffix>}
+      suffix={<InputNumberAffix>{suffix}</InputNumberAffix>}
       {...props}
     />
+  );
+}
+
+// ── Component: InputNumberAffix ──────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The prefix, the suffix or the spinner, kept as far from the border as the field keeps its number.
+ */
+function InputNumberAffix({ children, ...props }: ComponentProps<"div">): ReactNode {
+  // Without anything to show, it would leave its padding behind.
+  if (!children) {
+    return children;
+  }
+
+  return (
+    <div className="flex shrink-0 items-center first:ps-2.5 last:pe-2.5" data-slot="input-number-affix" {...props}>
+      {children}
+    </div>
   );
 }
 

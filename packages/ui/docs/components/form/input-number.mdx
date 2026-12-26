@@ -32,11 +32,11 @@ Put the `id` on `InputNumber`; it passes it to the field.
 
 - Controlled with `value` and `onChange`, which receives a number or `undefined`, or uncontrolled with `defaultValue`.
 - `min` and `max` clamp what is typed and stepped, and the button that would step past a bound is disabled.
-- `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, rounded to the step's decimals.
+- `step` sets how far the buttons, the arrow keys and the mouse wheel move the value, which keeps its decimals.
 - `formatOptions` and `locale` format the value with `Intl.NumberFormat` when the field loses focus or on Enter, as a
   currency, a percentage or a plain number. Typed text is read back with that locale's separators.
-- Letters cannot be typed, nor any symbol but one decimal separator, a leading minus sign, `%` and the parentheses of a
-  negative amount.
+- The field takes digits, one decimal separator, a leading minus sign, `%`, the parentheses of a negative amount, and
+  the characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
 - Holding a step button repeats the step until you let go or the bound is reached.
 - A form reset puts the field back to `defaultValue`.
 - `aria-invalid` on the field draws the whole control in the destructive color.
