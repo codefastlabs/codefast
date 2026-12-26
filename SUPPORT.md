@@ -2,32 +2,31 @@
 
 ## Node.js
 
-Every published `@codefast/*` package declares the same Node.js floor in `engines.node`: **Node.js 24.15**. The packages
+Every published `@codefast/*` package declares the same Node.js floor in `engines.node`: **Node.js 26.13**. The packages
 are built to work together, and an app that installs several of them runs on the highest floor any of them declares, so
-a lower floor on one package would promise nothing a consumer could use. 24.15 is the first Node 24 release every tool
-the packages build and test with runs on — jsdom, which the component tests render in, sets it — and a floor counts only
-once CI has run the full test suite on that very release.
+a lower floor on one package would promise nothing a consumer could use. 26.13 is the first LTS release of Node 26, and
+a floor counts only once CI has run the full test suite on that very release.
 
 | Line    | Role            | Status               |
 | ------- | --------------- | -------------------- |
-| Node 22 | Maintenance LTS | Not supported        |
-| Node 24 | Maintenance LTS | Supported from 24.15 |
-| Node 26 | Active LTS      | Supported            |
+| Node 24 | Maintenance LTS | Not supported        |
+| Node 26 | Active LTS      | Supported from 26.13 |
 
-The floor moves for every package at once, by a `minor` of each, when code or a dependency needs a newer release or when
-its line reaches [end-of-life](https://github.com/nodejs/release#release-schedule), and only ever to a release CI runs
-the tests on. It is enforced mechanically rather than by convention:
+The floor is the newest [LTS line](https://github.com/nodejs/release#release-schedule) that the host of the sites,
+Vercel, runs. It moves for every package at once, by a `minor` of each, to the first LTS release of that line, or within
+the line when code or a dependency needs a newer release, and only ever to a release CI runs the tests on. It is
+enforced mechanically rather than by convention:
 
 - **`@types/node`** is pinned in the default catalog to the newest line that declares nothing the floor lacks —
-  `@types/node` publishes no 24.15 line, so it takes 24.13 — and an override holds every transitive `@types/node` to the
+  `@types/node` publishes no 26.13 line, so it takes 26.6 — and an override holds every transitive `@types/node` to the
   same line. A Node API newer than the floor is then a type error. Its tilde range takes patch releases only, so the pin
   moves only when the floor does.
-- **`lib` and `target`** are `ES2025` in the presets, the newest edition that both Node 24 and the
+- **`lib` and `target`** are `ES2025` in the presets, the newest edition that both Node 26 and the
   [browser floor](#browsers) ship.
 - **Node types reach only code that runs on Node.** A package that runs on Node sets `types: ["node"]` in its build
   config. Every other build loads no ambient types, so a Node global in browser or universal code fails the build.
-- **Internal subpath imports** use a bare `#` prefix (`#core/token`), which Node's ESM resolver accepts on every
-  supported release — `#/`-prefixed specifiers are rejected below Node 24.14.
+- **Internal subpath imports** use a bare `#` prefix (`#core/token`), so a package also resolves on an older Node that
+  npm, which does not enforce `engines`, installs it on — `#/`-prefixed specifiers are rejected below Node 24.14.
 - **`codefast audit:engines`** (`pnpm cli:audit:engines`) holds every published package to that one floor and every
   dependency a package installs to the releases it promises.
 - **CI** develops on the newest line (`.node-version`), and a matrix leg runs every test category of each package on the

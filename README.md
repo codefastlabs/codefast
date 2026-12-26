@@ -91,7 +91,7 @@ container.bind(CheckoutService).toSelf();
 container.resolve(CheckoutService).complete("ORD-1001");
 ```
 
-`@codefast/di` requires Node.js 24.15 or later and TypeScript 7 or later with standard decorators — no
+`@codefast/di` requires Node.js 26.13 or later and TypeScript 7 or later with standard decorators — no
 `reflect-metadata`, no `experimentalDecorators`. Its README, specification, and architecture notes live at
 [codefastlabs.com/docs/di](https://codefastlabs.com/docs/di); the component library at
 [codefastlabs.com/ui](https://codefastlabs.com/ui); every other package at `https://codefastlabs.com/docs/<pkg>`.
@@ -129,7 +129,7 @@ A new package starts in `internal/` and moves to `packages/` when it is publishe
 
 ### Prerequisites
 
-- **Node.js** ≥ 24.15 ([why](SUPPORT.md#nodejs))
+- **Node.js** ≥ 26.13 ([why](SUPPORT.md#nodejs))
 - **pnpm** 12 (pinned via `packageManager`)
 
 ### Setup
