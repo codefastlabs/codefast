@@ -9,14 +9,9 @@ const SERVICES = [
 
 export default function CheckboxCardsColumns() {
   return (
-    <CheckboxCards
-      aria-label="Services"
-      className="grid gap-2 sm:grid-cols-3"
-      defaultValue={["hosting", "database"]}
-      orientation="horizontal"
-    >
+    <CheckboxCards aria-label="Services" className="grid gap-2 sm:grid-cols-3" defaultValue={["hosting", "database"]}>
       {SERVICES.map((service) => (
-        <CheckboxCardsItem key={service.value} aria-label={service.label} value={service.value}>
+        <CheckboxCardsItem key={service.value} value={service.value}>
           <div className="grid gap-1">
             <span className="flex items-center gap-1.5">
               <service.icon aria-hidden className="size-4 text-muted-foreground" />

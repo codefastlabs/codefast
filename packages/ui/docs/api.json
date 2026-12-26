@@ -63,7 +63,7 @@
         {
           "slug": "calendar",
           "title": "Calendar",
-          "description": "A month grid for picking a day or a range, on react-day-picker.",
+          "description": "A month grid for picking a date or a range, and the part a date picker opens.",
           "modules": ["components/calendar"]
         },
         {
@@ -111,7 +111,7 @@
         {
           "slug": "input-number",
           "title": "Input number",
-          "description": "A number input with step buttons, bounds and formatting.",
+          "description": "A number input with step buttons, bounds, and formats such as a currency, a percentage or a unit.",
           "modules": ["components/input-number"]
         },
         {
@@ -148,7 +148,7 @@
         {
           "slug": "radio",
           "title": "Radio",
-          "description": "A single radio button.",
+          "description": "A native radio input, for a plain form or react-hook-form's register.",
           "modules": ["components/radio"]
         },
         {
@@ -166,7 +166,7 @@
         {
           "slug": "select",
           "title": "Select",
-          "description": "A listbox that picks one value from a popup.",
+          "description": "A dropdown that picks one value from a list.",
           "modules": ["components/select"]
         },
         {

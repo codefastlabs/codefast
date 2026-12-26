@@ -1,6 +1,6 @@
 ---
 title: Radio
-description: A single radio button.
+description: A native radio input, for a plain form or react-hook-form's register.
 ---
 
 <ComponentPreview name="radio-demo" />
@@ -12,13 +12,21 @@ description: A single radio button.
 ## Features
 
 - A native `input type="radio"`, drawn with the same ring and dot as `RadioGroupItem`. Radios that share a `name` form
-  one group, and the checked one submits its `value` with a form.
-- `onValueChange` runs with the radio's `value` when it becomes checked, after any `onChange` you pass.
-- Works checked or unchecked by itself (`defaultChecked`) or controlled (`checked`).
+  one group.
+- `register` from react-hook-form works on it as it is, and Enter on it sends the form. On `RadioGroup` neither does.
+- Each radio takes its own `checked` or `defaultChecked`, and its own `onValueChange`.
+- In a form the checked radio submits its `value`, `on` without one. A form reset goes back to `defaultChecked`.
 - With `disabled` it fades and stops taking input; with `aria-invalid` it turns the destructive color.
 - Carries the `peer` class, so a `Label` placed after it follows its disabled and invalid state.
 
 ## Examples
+
+### In a form
+
+`register` goes on each radio, and a `fieldset` with a `legend` names the set. Enter on a radio sends the form, as the
+button does.
+
+<ComponentPreview name="radio-form" />
 
 ### Controlled
 
@@ -28,21 +36,25 @@ Hold the value in state, set `checked` on each radio and update it from `onValue
 
 ## API
 
-`Radio` takes every `input` prop except `type`, plus `onValueChange`.
+<Props pick="Radio: onValueChange" />
+
+`Radio` passes the rest of its props to its `input`; the one it does not take is `type`. Every prop is on its API page,
+generated from the package's declarations.
 
 <PageLink href="/api/radio" label="Radio in the API tab" />
 
 ## Accessibility
 
-Keyboard and announcements are the browser's own for radio buttons: Tab reaches the group, the arrow keys move to and
-check the next or previous radio with the same `name`. Wrap the radios in a `fieldset` with a `legend`, as the first
-demo does, so the group has a name.
+- Keyboard and announcements are the browser's own: Tab reaches the group, the arrow keys move to the next or previous
+  radio with the same `name` and check it, Space checks the focused one, and Enter sends the form.
+- Name each radio with a `Label`, around it or through `htmlFor`.
+- Wrap the radios in a `fieldset` with a `legend`, as the first demo does, so the group has a name.
 
 ## Related
 
 <Related>
 
-- [Radio group](/components/form/radio-group), the Radix radio group, for one value held by the group.
-- [Radio cards](/components/form/radio-cards), for options that need a description.
+- [Radio group](/components/form/radio-group), for most choices: one value and one `onValueChange` for the whole set.
+- [Radio cards](/components/form/radio-cards), for options that need a description, a price or an icon.
 
 </Related>

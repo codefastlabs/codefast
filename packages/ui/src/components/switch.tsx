@@ -15,6 +15,8 @@ interface SwitchProps extends ComponentProps<typeof SwitchPrimitives.Root> {
   checked?: ComponentProps<typeof SwitchPrimitives.Root>["checked"];
   /**
    * Whether the switch starts on, when `checked` does not decide it.
+   *
+   * @defaultValue false
    */
   defaultChecked?: ComponentProps<typeof SwitchPrimitives.Root>["defaultChecked"];
   /**

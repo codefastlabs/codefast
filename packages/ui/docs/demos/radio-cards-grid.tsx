@@ -8,12 +8,7 @@ const PLANS = [
 
 export default function RadioCardsGrid() {
   return (
-    <RadioCards
-      aria-label="Plan"
-      className="grid max-w-xl gap-2 sm:grid-cols-3"
-      defaultValue="pro"
-      orientation="horizontal"
-    >
+    <RadioCards aria-label="Plan" className="grid max-w-xl gap-2 sm:grid-cols-3" defaultValue="pro">
       {PLANS.map((plan) => (
         <RadioCardsItem key={plan.value} disabled={plan.value === "enterprise"} value={plan.value}>
           <div className="flex flex-col gap-1">

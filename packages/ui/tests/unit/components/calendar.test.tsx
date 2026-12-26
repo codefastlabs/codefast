@@ -46,6 +46,15 @@ describe("calendar", () => {
     expect(screen.queryByRole("option", { name: "Mai" })).not.toBeInTheDocument();
   });
 
+  test("keeps each day's button when it renders again, so a click that began before is not lost", () => {
+    const { rerender } = render(<Calendar defaultMonth={JANUARY} mode="single" />);
+    const day = screen.getByRole("button", { name: /January 15th/ });
+
+    rerender(<Calendar defaultMonth={JANUARY} mode="single" />);
+
+    expect(screen.getByRole("button", { name: /January 15th/ })).toBe(day);
+  });
+
   describe("reading direction", () => {
     async function pressLeftFromThe14th(): Promise<string | null> {
       const user = userEvent.setup();

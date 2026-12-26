@@ -1,5 +1,5 @@
 import type { Chevron, DayButton, Locale, Root, WeekNumber } from "@daypicker/react";
-import { DayPicker, getDefaultClassNames } from "@daypicker/react";
+import { DayPicker, getDefaultClassNames, useDayPicker } from "@daypicker/react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { ComponentProps, JSX } from "react";
 import { useEffect, useRef } from "react";
@@ -168,7 +168,7 @@ function Calendar({
       }}
       components={{
         Chevron: CalendarChevron,
-        DayButton: (dayButtonProps) => <CalendarDayButton locale={locale} {...dayButtonProps} />,
+        DayButton: CalendarDay,
         Root: CalendarRoot,
         WeekNumber: CalendarWeekNumber,
         ...components,
@@ -225,6 +225,18 @@ function CalendarWeekNumber({ children, ...props }: ComponentProps<typeof WeekNu
       <div className="flex size-(--cell-size) items-center justify-center text-center">{children}</div>
     </td>
   );
+}
+
+// ── Component: CalendarDay (internal) ────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Gives a day's button the calendar's language, as a component of its own: a new one on each render of `Calendar` would
+ * make every button again, and lose a click that began on the old one.
+ */
+function CalendarDay(props: ComponentProps<typeof DayButton>): JSX.Element {
+  const { dayPickerProps } = useDayPicker();
+
+  return <CalendarDayButton locale={dayPickerProps.locale} {...props} />;
 }
 
 // ── Component: CalendarDayButton ─────────────────────────────────────────────────────────────────────────────────────

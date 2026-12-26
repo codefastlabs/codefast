@@ -1,6 +1,6 @@
 ---
 title: Calendar
-description: A month grid for picking a day or a range, on react-day-picker.
+description: A month grid for picking a date or a range, and the part a date picker opens.
 ---
 
 <ComponentPreview name="calendar-demo" />
@@ -11,34 +11,70 @@ description: A month grid for picking a day or a range, on react-day-picker.
 
 ## Features
 
-- Every `DayPicker` prop passes through: `mode` (`single`, `multiple` or `range`), `selected` and `onSelect`, `disabled`
-  days, `numberOfMonths`, `locale`, `today` and the rest.
+- `selected` and `onSelect` follow `mode`: a `Date` with `single`, an array of dates with `multiple`, and `{ from, to }`
+  with `range`.
+- With `single`, a click on the picked day clears it, and `onSelect` gets `undefined`. `required` keeps the day.
+- A range draws its first and last day filled and the days between on a muted band. It runs over disabled days; with
+  `excludeDisabled` it starts again from the day that was clicked.
+- `locale` takes a language from `@daypicker/react/locale`, such as `es`. The `DateRange` type comes from
+  `@daypicker/react`. Add that package to your app to import either.
 - Days outside the month show by default; `showOutsideDays={false}` hides them.
-- `captionLayout="dropdown"` swaps the month title for month and year selects, `dropdown-months` or `dropdown-years` for
-  one of them. Set `startMonth` and `endMonth` to bound the years.
+- It submits nothing with a form. Put the day in an `<input type="hidden">`, written from the date's own year, month and
+  day: `toISOString` can give the day before.
 - `buttonVariant` picks the `Button` variant of the previous and next month buttons; it defaults to `ghost`.
-- A range draws its first and last day filled and the days between on a muted band.
 - Under `dir="rtl"` the month buttons' chevrons mirror.
-- `CalendarDayButton` is exported, so a custom `DayButton` in `components` can start from the styled one.
 
 ## Examples
 
+### Date picker
+
+Put `Calendar` in a `Popover` and close it when a day is picked; the focus goes back to the button. `autoFocus` starts
+the keyboard on the picked day, and `required` keeps that day when it is clicked again. The button takes its name from
+the label and from its own text, so a screen reader says the date too. `Intl.DateTimeFormat` writes the date: give it
+the reader's language, the same one as `locale` on `Calendar`.
+
+<ComponentPreview frame="lg" name="calendar-date-picker" />
+
+### Type a date or pick it
+
+The field reads its text on Enter and when it loses the focus, and the calendar opens on that day. It takes the two
+forms it asks for and shows an error for the rest. Make a date from its parts, as in `new Date(2025, 5, 1)`:
+`new Date("2025-06-01")` is midnight UTC, when it is still May 31 in New York.
+
+<ComponentPreview name="calendar-typed-date" />
+
 ### Range
 
-`mode="range"` selects a start and an end day. Here two months show side by side, and the days before today are
-disabled.
+`mode="range"` picks a first and a last day. With `resetOnSelect` the first click sets only the first day, and a click
+on a full range starts a new one. Without it the first click sets `from` and `to` to the same day, and a later click
+moves one end of the range. Two months stand side by side here, and `showOutsideDays={false}` keeps a day from showing
+in both.
 
 <ComponentPreview name="calendar-range" />
 
 ### Month and year dropdowns
 
-`captionLayout="dropdown"` jumps across years without paging month by month, which suits a date of birth.
+`captionLayout="dropdown"` jumps across years without paging month by month, which suits a date of birth. `startMonth`
+and `endMonth` set the years to choose from. Without them the years run from 100 years ago to this one. Set `endMonth`
+for a date to come.
 
 <ComponentPreview name="calendar-dropdown" />
 
+### A price under each day
+
+`components` takes a `DayButton` of your own. Start it from `CalendarDayButton`, which keeps the look and the keys of a
+day; what follows `children` stands under the number. Write it outside your component, so React keeps the same buttons
+from one render to the next. Add the price to `aria-label` too, since a screen reader says that and not the text. With
+`w-full` on `Calendar` the days grow with its width.
+
+<ComponentPreview name="calendar-day-prices" />
+
 ## API
 
-`Calendar` takes every prop of react-day-picker's `DayPicker`, plus `buttonVariant`.
+<Props pick="Calendar: mode, disabled, defaultMonth, numberOfMonths, captionLayout, startMonth, endMonth, locale" />
+
+`Calendar` passes the rest of its props to `DayPicker` from `@daypicker/react`, and `CalendarDayButton` to the `Button`
+it renders. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/calendar" label="Calendar in the API tab" />
 
@@ -49,7 +85,9 @@ disabled.
 | `←` `→`                                    | Moves to the previous or next day.                   |
 | `↑` `↓`                                    | Moves to the same day in the previous or next week.  |
 | `Page Up` `Page Down`                      | Moves to the same day in the previous or next month. |
+| `Shift` + `←`, `Shift` + `→`               | Moves to the same day in the previous or next month. |
 | `Shift` + `Page Up`, `Shift` + `Page Down` | Moves to the same day in the previous or next year.  |
+| `Shift` + `↑`, `Shift` + `↓`               | Moves to the same day in the previous or next year.  |
 | `Home` `End`                               | Moves to the first or last day of the week.          |
 | `Space` `Enter`                            | Selects the focused day.                             |
 
@@ -64,6 +102,6 @@ disabled.
 <Related>
 
 - [Popover](/components/overlay/popover), to open the calendar from a button as a date picker.
-- [Input](/components/form/input), for a date typed in a known format.
+- [Input](/components/form/input), with `type="date"`, for the browser's own date field.
 
 </Related>

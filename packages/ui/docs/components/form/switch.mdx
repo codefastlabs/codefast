@@ -11,12 +11,10 @@ description: An on and off toggle.
 
 ## Features
 
-- Two sizes, `default` and `sm`.
-- Controlled through `checked` and `onCheckedChange`, or uncontrolled through `defaultChecked`. With `name` it submits
-  `value`, `on` by default, with a form when checked.
 - The thumb slides to the inline end when checked, so it mirrors under `dir="rtl"`.
 - With `disabled` it fades and stops responding; with `aria-invalid` it takes a destructive border and ring.
 - Carries the `peer` class, so a `Label` placed after it follows its disabled and invalid state.
+- In a form it submits its `value` while it is on, `on` without one. A form reset goes back to `defaultChecked`.
 
 ## Examples
 
@@ -29,13 +27,17 @@ description: An on and off toggle.
 ### With a description
 
 In a horizontal `Field`, `FieldContent` holds the label and description, and `aria-describedby` on the switch reads the
-description out after its name.
+description out after its name. To make a whole card work the switch, see the
+[choice card](/components/form/field#choice-card) on the Field page.
 
 <ComponentPreview name="switch-field" />
 
 ## API
 
-`Switch` passes the rest of its props to the Radix switch root.
+<Props pick="Switch: checked, defaultChecked, onCheckedChange, size" />
+
+`Switch` passes the rest of its props to the Radix switch root. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/switch" label="Switch in the API tab" />
 
@@ -46,7 +48,7 @@ description out after its name.
 | `Space` `Enter` | Turns the switch on or off. |
 
 - The switch is a button with the switch role that announces whether it is on.
-- Name it with a `Label` through `htmlFor`, or with `aria-label`.
+- Name it with a `Label`, around it or through `htmlFor`, or with `aria-label`.
 
 ## Related
 

@@ -18,13 +18,7 @@ export default function CheckboxGroupRequired() {
     <FieldSet>
       <FieldLegend variant="label">Delivery days</FieldLegend>
       <FieldDescription>At least one day stays selected.</FieldDescription>
-      <CheckboxGroup
-        className="flex flex-wrap gap-4"
-        orientation="horizontal"
-        required
-        value={days}
-        onValueChange={setDays}
-      >
+      <CheckboxGroup className="flex flex-wrap gap-4" required value={days} onValueChange={setDays}>
         {DAYS.map((day) => (
           <Field key={day.value} className="w-auto" orientation="horizontal">
             <CheckboxGroupItem id={`${id}-${day.value}`} value={day.value} />
