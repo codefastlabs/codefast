@@ -673,6 +673,45 @@ describe("useMessageScrollerController follow mode", () => {
   });
 });
 
+describe("useMessageScrollerController new turn in a list no taller than the view", () => {
+  // The browser sizes a new row by an estimate and swaps it for the real height as it draws the row. The content keeps
+  // the view's height through that, so no ResizeObserver reports, and a scroll past the shorter end is cut back.
+  async function drawRow(rendered: Awaited<ReturnType<typeof renderScroller>>, id: string, height: number) {
+    const report = (skipped: boolean) =>
+      rendered
+        .message(id)
+        .dispatchEvent(Object.assign(new Event("contentvisibilityautostatechange", { bubbles: true }), { skipped }));
+
+    await act(async () => {
+      // A row the browser has measured but not drawn is reported as skipped first.
+      report(true);
+      rendered.message(id).dataset.testHeight = String(height);
+      rendered.viewport().scrollTop = Math.min(
+        rendered.viewport().scrollTop,
+        Math.max(0, getContentHeight(rendered.content()) - VIEWPORT_HEIGHT),
+      );
+      report(false);
+      await flushAnimationFrames();
+    });
+  }
+
+  test("holds the turn at the reading line once it is drawn, and lets the reader leave it", async () => {
+    const firstTurn = { id: "message-1", height: 80, isScrollAnchor: true };
+    const rendered = await renderScroller({ messages: [firstTurn] });
+
+    await rendered.rerender([firstTurn, { id: "message-2", height: 160, isScrollAnchor: true }]);
+    await drawRow(rendered, "message-2", 20);
+
+    expect(rendered.message("message-2").getBoundingClientRect().top).toBe(64);
+
+    // A drag of the scrollbar sends no wheel, touch or key; the row is drawn again as it comes back into view.
+    rendered.viewport().scrollTop = 0;
+    await drawRow(rendered, "message-2", 20);
+
+    expect(rendered.viewport().scrollTop).toBe(0);
+  });
+});
+
 describe("useMessageScrollerController default scroll position", () => {
   test("re-applies the initial jump when defaultScrollPosition changes", async () => {
     const messages = [

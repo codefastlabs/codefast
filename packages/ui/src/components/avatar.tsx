@@ -122,8 +122,10 @@ type AvatarGroupProps = ComponentProps<"div">;
 function AvatarGroup({ className, ...props }: AvatarGroupProps): JSX.Element {
   return (
     <div
+      // Letters have less room in a small avatar, so the next one covers less of it. The size goes through a variable,
+      // which leaves a caller's own `-space-x-*` in charge at every size.
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+        "group/avatar-group flex -space-x-(--avatar-overlap) [--avatar-overlap:--spacing(1)] has-[[data-slot=avatar][data-size=lg]]:[--avatar-overlap:--spacing(2)] has-[[data-slot=avatar][data-size=sm]]:[--avatar-overlap:--spacing(0.5)] *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
         className,
       )}
       data-slot="avatar-group"
@@ -146,7 +148,7 @@ function AvatarGroupCount({ className, ...props }: AvatarGroupCountProps): JSX.E
   return (
     <div
       className={cn(
-        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-data-[size=lg]/avatar-group:size-10 group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=lg]/avatar-group:[&>svg]:size-5 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+        "relative flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm text-muted-foreground ring-2 ring-background group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:size-10 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:size-6 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:text-[0.625rem] [&>svg]:size-4 group-has-[[data-slot=avatar][data-size=lg]]/avatar-group:[&>svg]:size-5 group-has-[[data-slot=avatar][data-size=sm]]/avatar-group:[&>svg]:size-3",
         className,
       )}
       data-slot="avatar-group-count"

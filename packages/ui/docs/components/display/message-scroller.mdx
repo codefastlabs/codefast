@@ -73,8 +73,8 @@ Every part's props and the hooks are on the API page.
 - `MessageScrollerViewport` is a focusable `region` named "Messages" by default; pass an `aria-label` that names the
   conversation. Once focused, the arrow keys, Page Up, Page Down, Home, End and Space scroll it.
 - `MessageScrollerContent` has `role="log"` and `aria-relevant="additions"`, so screen readers announce new messages.
-- `MessageScrollerButton` is labeled "Scroll to end" or "Scroll to start", and while there is nothing to scroll to it is
-  inert and out of the tab order.
+- `MessageScrollerButton` is labeled "Scroll to end" or "Scroll to start". Pressing it moves the focus to the list,
+  where the same keys go on scrolling. While there is nothing to scroll to, it is inert and out of the tab order.
 
 ## Related
 

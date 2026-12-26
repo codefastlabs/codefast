@@ -51,6 +51,37 @@ describe("attachment", () => {
     });
   });
 
+  describe("AttachmentMedia component", () => {
+    beforeAll(addStylesheet);
+
+    function renderMedia(orientation: "horizontal" | "vertical", size: "default" | "sm" | "xs") {
+      render(
+        <Attachment orientation={orientation} size={size}>
+          <AttachmentMedia data-testid="media">
+            <svg data-testid="icon" />
+          </AttachmentMedia>
+        </Attachment>,
+      );
+
+      return {
+        icon: getComputedStyle(screen.getByTestId("icon")).width,
+        media: getComputedStyle(screen.getByTestId("media")).width,
+      };
+    }
+
+    test.each(["default", "sm", "xs"] as const)("fills a tile from side to side at size %s", (size) => {
+      expect(renderMedia("vertical", size)).toEqual({ icon: "24px", media: "100%" });
+    });
+
+    test.each([
+      ["default", "40px", "16px"],
+      ["sm", "32px", "16px"],
+      ["xs", "28px", "14px"],
+    ] as const)("follows the size of a row at size %s", (size, media, icon) => {
+      expect(renderMedia("horizontal", size)).toEqual({ icon, media });
+    });
+  });
+
   describe("AttachmentTrigger component", () => {
     test("defaults to a button type", () => {
       render(<AttachmentTrigger aria-label="Open" />);

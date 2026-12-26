@@ -1,7 +1,7 @@
 import type { UseEmblaCarouselType } from "embla-carousel-react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { Context } from "radix-ui/internal";
+import { composeEventHandlers, Context } from "radix-ui/internal";
 import type { ComponentProps, JSX, KeyboardEvent } from "react";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
@@ -57,6 +57,7 @@ type CarouselContextValue = BaseCarouselProps & {
   canScrollNext: boolean;
   canScrollPrev: boolean;
   carouselRef: ReturnType<typeof useEmblaCarousel>[0];
+  handleKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   scrollNext: () => void;
   scrollPrev: () => void;
 };
@@ -77,20 +78,22 @@ function Carousel({
   __scopeCarousel,
   children,
   className,
+  onKeyDown,
   opts,
   orientation,
   plugins,
   setApi,
   ...props
 }: ScopedProps<CarouselProps>): JSX.Element {
-  const direction = useDirection();
+  const inheritedDirection = useDirection();
+  // Embla's drag physics and the arrow keys mirror together under RTL; explicit opts.direction wins.
+  const direction = opts?.direction ?? inheritedDirection;
 
   const resolvedOrientation = orientation ?? (opts?.axis === "y" ? "vertical" : "horizontal");
   const [carouselRef, api] = useEmblaCarousel(
     {
-      // Mirror Embla's drag/snap physics under RTL; explicit opts.direction wins.
-      direction,
       ...opts,
+      direction,
       axis: resolvedOrientation === "vertical" ? "y" : "x",
       // Embla animates in JavaScript, out of reach of the stylesheet's reduced motion rule; no duration means a jump.
       breakpoints: { [REDUCED_MOTION_QUERY]: { duration: 0 }, ...opts?.breakpoints },
@@ -135,8 +138,10 @@ function Carousel({
     api?.scrollNext();
   }, [api]);
 
+  // Bound to the buttons, and to the carousel for a key pressed on itself: a key from anything else inside belongs to
+  // that part, be it a field on a slide or one in a popover a slide opened.
   const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
+    (event: KeyboardEvent<HTMLElement>) => {
       const isVertical = resolvedOrientation === "vertical";
       // Horizontal arrow keys follow reading direction: in RTL the left key advances.
       const [startKey, endKey] = direction === "rtl" ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
@@ -168,18 +173,24 @@ function Carousel({
       canScrollNext={canScrollNext}
       canScrollPrev={canScrollPrevious}
       carouselRef={carouselRef}
+      handleKeyDown={handleKeyDown}
       opts={opts}
       orientation={resolvedOrientation}
       scope={__scopeCarousel}
       scrollNext={scrollNext}
       scrollPrev={scrollPrevious}
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- for a carousel given a tabIndex */}
       <div
         aria-roledescription="carousel"
         className={cn("relative", className)}
         data-slot="carousel"
         role="region"
-        onKeyDownCapture={handleKeyDown}
+        onKeyDown={composeEventHandlers(onKeyDown, (event) => {
+          if (event.target === event.currentTarget) {
+            handleKeyDown(event);
+          }
+        })}
         {...props}
       >
         {children}
@@ -280,6 +291,10 @@ const CAROUSEL_PREVIOUS_NAME = "CarouselPrevious";
  */
 interface CarouselPreviousProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
   /**
+   * Called before the carousel scrolls; `event.preventDefault()` in it keeps the slide where it is.
+   */
+  onClick?: ComponentProps<typeof Button>["onClick"];
+  /**
    * The size of the button, as on `Button`.
    *
    * @defaultValue `"icon-sm"`
@@ -299,27 +314,34 @@ interface CarouselPreviousProps extends Omit<ComponentProps<typeof Button>, "asC
 function CarouselPrevious({
   __scopeCarousel,
   className,
+  onClick,
+  onKeyDown,
   size = "icon-sm",
   variant = "outline",
   ...props
 }: ScopedProps<CarouselPreviousProps>): JSX.Element {
-  const { canScrollPrev, orientation, scrollPrev } = useCarouselContext(CAROUSEL_PREVIOUS_NAME, __scopeCarousel);
+  const { canScrollPrev, handleKeyDown, orientation, scrollPrev } = useCarouselContext(
+    CAROUSEL_PREVIOUS_NAME,
+    __scopeCarousel,
+  );
 
   return (
     <Button
+      // The browser takes the focus off a button that turns `disabled`, and the arrow keys with it.
+      aria-disabled={!canScrollPrev}
       aria-label="Previous slide"
       className={cn(
-        "absolute touch-manipulation rounded-full",
+        "absolute touch-manipulation rounded-full aria-disabled:opacity-50",
         orientation === "horizontal"
-          ? "-inset-s-12 top-1/2 -translate-y-1/2 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)]"
-          : "inset-s-1/2 -top-12 -translate-x-1/2 rotate-90 rtl:translate-x-1/2",
+          ? "-inset-s-12 top-1/2 -translate-y-1/2 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)] aria-disabled:active:not-aria-[haspopup]:-translate-y-1/2"
+          : "inset-s-1/2 -top-12 -translate-x-1/2 rotate-90 aria-disabled:active:not-aria-[haspopup]:translate-y-0 rtl:translate-x-1/2",
         className,
       )}
       data-slot="carousel-previous"
-      disabled={!canScrollPrev}
       size={size}
       variant={variant}
-      onClick={scrollPrev}
+      onClick={canScrollPrev ? composeEventHandlers(onClick, scrollPrev) : undefined}
+      onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       {...props}
     >
       <ChevronLeftIcon className="rtl:rotate-180" />
@@ -336,6 +358,10 @@ const CAROUSEL_NEXT_NAME = "CarouselNext";
  * @since 0.3.16-canary.0
  */
 interface CarouselNextProps extends Omit<ComponentProps<typeof Button>, "asChild" | "children"> {
+  /**
+   * Called before the carousel scrolls; `event.preventDefault()` in it keeps the slide where it is.
+   */
+  onClick?: ComponentProps<typeof Button>["onClick"];
   /**
    * The size of the button, as on `Button`.
    *
@@ -356,27 +382,34 @@ interface CarouselNextProps extends Omit<ComponentProps<typeof Button>, "asChild
 function CarouselNext({
   __scopeCarousel,
   className,
+  onClick,
+  onKeyDown,
   size = "icon-sm",
   variant = "outline",
   ...props
 }: ScopedProps<CarouselNextProps>): JSX.Element {
-  const { canScrollNext, orientation, scrollNext } = useCarouselContext(CAROUSEL_NEXT_NAME, __scopeCarousel);
+  const { canScrollNext, handleKeyDown, orientation, scrollNext } = useCarouselContext(
+    CAROUSEL_NEXT_NAME,
+    __scopeCarousel,
+  );
 
   return (
     <Button
+      // The browser takes the focus off a button that turns `disabled`, and the arrow keys with it.
+      aria-disabled={!canScrollNext}
       aria-label="Next slide"
       className={cn(
-        "absolute touch-manipulation rounded-full",
+        "absolute touch-manipulation rounded-full aria-disabled:opacity-50",
         orientation === "horizontal"
-          ? "-inset-e-12 top-1/2 -translate-y-1/2 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)]"
-          : "inset-s-1/2 -bottom-12 -translate-x-1/2 rotate-90 rtl:translate-x-1/2",
+          ? "-inset-e-12 top-1/2 -translate-y-1/2 active:not-aria-[haspopup]:translate-y-[calc(-50%+1px)] aria-disabled:active:not-aria-[haspopup]:-translate-y-1/2"
+          : "inset-s-1/2 -bottom-12 -translate-x-1/2 rotate-90 aria-disabled:active:not-aria-[haspopup]:translate-y-0 rtl:translate-x-1/2",
         className,
       )}
       data-slot="carousel-next"
-      disabled={!canScrollNext}
       size={size}
       variant={variant}
-      onClick={scrollNext}
+      onClick={canScrollNext ? composeEventHandlers(onClick, scrollNext) : undefined}
+      onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       {...props}
     >
       <ChevronRightIcon className="rtl:rotate-180" />

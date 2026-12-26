@@ -16,6 +16,7 @@ import {
   getMessageScrollerScrollable,
   getMessageScrollerVisibilityState,
   getNewScrollAnchor,
+  getReadingLineOffset,
   getUnanchoredScrollAnchor,
   hasMultipleNewScrollAnchors,
 } from "#lib/message-scroller/geometry";
@@ -362,6 +363,28 @@ function useMessageScrollerController({
     return true;
   }, [defaultScrollPosition, land, resolveLastAnchorTarget, scrollToEnd, scrollToStart]);
 
+  const anchorTurn = useCallback(
+    (anchor: HTMLElement) => {
+      scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true });
+      handledScrollAnchorsRef.current.add(anchor);
+
+      // The turn was placed by an estimate of its height, and may slip when the browser draws it. A content no taller
+      // than the view keeps its own height then, so no resize reports it.
+      const placeDrawnTurn = (event: Event) => {
+        // The browser often reports the row as skipped first, before it draws it.
+        if ((event as ContentVisibilityAutoStateChangeEvent).skipped) {
+          return;
+        }
+
+        anchor.removeEventListener("contentvisibilityautostatechange", placeDrawnTurn);
+        reanchorToAnchoredMessage();
+      };
+
+      anchor.addEventListener("contentvisibilityautostatechange", placeDrawnTurn);
+    },
+    [reanchorToAnchoredMessage, scrollToElement],
+  );
+
   const handleContentChange = useCallback(() => {
     const content = contentRef.current;
 
@@ -426,8 +449,7 @@ function useMessageScrollerController({
             return;
           }
 
-          scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true });
-          handledScrollAnchorsRef.current.add(anchor);
+          anchorTurn(anchor);
           return;
         }
       }
@@ -436,8 +458,7 @@ function useMessageScrollerController({
         const anchor = getUnanchoredScrollAnchor(items, handledScrollAnchorsRef.current);
 
         if (anchor) {
-          scrollToElement(anchor, { align: "start" }, { keepPreviousPeek: true });
-          handledScrollAnchorsRef.current.add(anchor);
+          anchorTurn(anchor);
           return;
         }
       }
@@ -455,13 +476,13 @@ function useMessageScrollerController({
     reconcileScrollPosition();
     capturePrependAnchor();
   }, [
+    anchorTurn,
     applyDefaultScrollPosition,
     capturePrependAnchor,
     commitScrollState,
     flushPendingScrollToMessage,
     restorePrependedAnchor,
     scheduleVisibilitySync,
-    scrollToElement,
     scrollToEnd,
   ]);
 
@@ -530,6 +551,12 @@ function useMessageScrollerController({
     }
 
     if (!visibilityObserverRef.current) {
+      const readingLineOffset = getReadingLineOffset({
+        scrollMargin: scrollMarginRef.current,
+        scrollPreviousItemPeek: scrollPreviousItemPeekRef.current,
+        spacer: spacerRef.current,
+      });
+
       visibilityObserverRef.current = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -550,11 +577,9 @@ function useMessageScrollerController({
         },
         {
           root: viewport,
-          // Shrink the root's top edge to the anchoring line so a previous turn
-          // peeking in the scrollMargin + peek band is not reported as visible,
-          // keeping visibleMessageIds consistent with currentAnchorId. Captured
-          // at observe time; a prop change rebuilds the observer on resubscribe.
-          rootMargin: `${-(scrollMarginRef.current + scrollPreviousItemPeekRef.current)}px 0px 0px 0px`,
+          // The view starts at the reading line, so visibleMessageIds agrees with currentAnchorId. Read once: a change
+          // of the padding or of a prop reaches the observer when the next subscriber builds a new one.
+          rootMargin: `${-readingLineOffset}px 0px 0px 0px`,
           threshold: [0, 0.01, 0.5, 1],
         },
       );
@@ -626,6 +651,10 @@ function useMessageScrollerController({
     [stateStore, writeStateAttributes],
   );
 
+  const focusViewport = useCallback(() => {
+    viewportRef.current?.focus({ preventScroll: true });
+  }, []);
+
   const setRootElement = useElementRef(rootRef, mirrorStateAttributes);
   const setViewportElement = useElementRef(viewportRef, mirrorStateAttributes);
 
@@ -646,6 +675,7 @@ function useMessageScrollerController({
 
   const context = useMemo<MessageScrollerContextValue>(
     () => ({
+      focusViewport,
       handleContentChange,
       observeVisibility,
       preserveScrollOnPrependRef,
@@ -666,6 +696,7 @@ function useMessageScrollerController({
       visibilityStore,
     }),
     [
+      focusViewport,
       handleContentChange,
       observeVisibility,
       releaseLanding,

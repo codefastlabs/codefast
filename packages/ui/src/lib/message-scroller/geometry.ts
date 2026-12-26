@@ -1,7 +1,7 @@
 import {
   EMPTY_MESSAGE_SCROLLER_SCROLLABLE,
   EMPTY_MESSAGE_SCROLLER_VISIBILITY_STATE,
-  SCROLL_POSITION_EPSILON,
+  READING_LINE_TOLERANCE,
 } from "#lib/message-scroller/types";
 import type {
   MessageScrollerScrollAlign,
@@ -36,6 +36,22 @@ function getMessageScrollerScrollable({
 }
 
 /**
+ * How far below the top of the view the reading line is: the line a new turn lands on, under the padding of the content
+ * and with the end of the previous turn peeking above.
+ */
+function getReadingLineOffset({
+  scrollMargin,
+  scrollPreviousItemPeek,
+  spacer,
+}: {
+  scrollMargin: number;
+  scrollPreviousItemPeek: number;
+  spacer: HTMLElement | null;
+}): number {
+  return getContentBlockPadding(spacer).start + scrollMargin + scrollPreviousItemPeek;
+}
+
+/**
  * @since 0.5.0-canary.3
  */
 function getMessageScrollerVisibilityState({
@@ -58,11 +74,8 @@ function getMessageScrollerVisibilityState({
   }
 
   const viewportRect = viewport.getBoundingClientRect();
-  // The reading line sits scrollPreviousItemPeek below scrollMargin: anchored
-  // turns land there with the previous turn peeking above. A row only peeking in
-  // that band has not been read down to yet, so it counts as neither visible nor
-  // current.
-  const lineTop = viewportRect.top + scrollMargin + scrollPreviousItemPeek;
+  // A row that only peeks above the reading line has been read past, so it does not count as visible.
+  const lineTop = viewportRect.top + getReadingLineOffset({ scrollMargin, scrollPreviousItemPeek, spacer });
   const trackByLayout = typeof IntersectionObserver === "undefined";
 
   const visible: Array<string> = [];
@@ -94,7 +107,7 @@ function getMessageScrollerVisibilityState({
     // scrolled to (placed at the line) wins over newer turns lower down, the
     // previous turn peeking above the line has been passed, and it stays current
     // even after its header scrolls above the viewport.
-    if (isAnchor && rect && rect.top <= lineTop + SCROLL_POSITION_EPSILON) {
+    if (isAnchor && rect && rect.top < lineTop + READING_LINE_TOLERANCE) {
       currentAnchorId = messageId;
     }
   }
@@ -412,6 +425,7 @@ export {
   getMessageScrollerVisibilityState,
   getNearestScrollAlign,
   getNewScrollAnchor,
+  getReadingLineOffset,
   getTailSpacerHeight,
   getUnanchoredScrollAnchor,
   hasMultipleNewScrollAnchors,

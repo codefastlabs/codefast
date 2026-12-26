@@ -297,6 +297,55 @@ stays under it. An app that calls `scrollIntoView` on an item still scrolls to i
 state, so a server file cannot import them. Once a release of `cmdk` passes the tests of the highlighted item without
 this code, the code goes.
 
+## A button that turns itself off keeps the focus or hands it on
+
+**Status:** Accepted
+
+**Context.** The browser takes the focus off an element that becomes `disabled` or `inert` and gives it to nothing. The
+keys then stop working in the middle of a task. A carousel's button does this to itself at the last slide, and the
+message scroller's at the end of the list.
+
+**Decision.** A button that stays on the screen says it is off with `aria-disabled` and ignores a press, as
+`CarouselPrevious` and `CarouselNext` do. Its pointer events stay on: without them, one press too many goes to whatever
+lies beneath, and takes the focus along. A button that hides gives its focus to the part it acts on, as
+`MessageScrollerButton` gives it to the list. It does so on the press, and only while it has the focus, so an `onClick`
+of the caller's can send it elsewhere.
+
+**Consequences.** A carousel's button is a stop of the `Tab` key at the last slide too, and its look there is styled
+with `aria-disabled:`, since `disabled:` never matches. The browser decides about the ring on the list, so a press by
+mouse draws none. The list draws it inside its own edge, where the frame around it does not cut it off.
+
+## A carousel takes the arrow keys on its own parts only
+
+**Status:** Accepted
+
+**Context.** The arrow keys scroll a carousel, but they also move the caret in a text field, a slider, a radio group and
+many other parts that can be on a slide. A list of such parts is never complete. Leaving out the keys that were handled
+already is not enough, since the browser's own fields do not say that they handle one.
+
+**Decision.** The keys work on `CarouselPrevious`, on `CarouselNext` and on the `Carousel` element itself. Pressed on
+anything else inside, a key belongs to that part. This holds without a list, and also for a popover that a slide opens
+and for a carousel on a slide.
+
+**Consequences.** What is on a slide works as it does anywhere else. The arrow keys do not scroll the carousel from a
+link or a button on a slide, so the focus never leaves the view together with its slide. Controls of the caller's own,
+such as dots, scroll through `setApi`.
+
+## A class that asks about another part names its slot
+
+**Status:** Accepted
+
+**Context.** Many parts write `data-variant` and `data-size`, so the attribute alone does not say whose it is. A message
+dropped the indent of its name when anything in it was `ghost`. That was meant for a `ghost` bubble, but a `ghost`
+button in the footer did it too, and the name stood out of line with the text.
+
+**Decision.** A `has-` or `group-has-` class that asks for the variant or the size of another part asks for its
+`data-slot` as well: `has-[[data-slot=avatar][data-size=sm]]`, not `has-data-[size=sm]`.
+
+**Consequences.** The other things a caller puts inside do not change the layout. The class finds the part by the slot
+that [it keeps through composition](#data-slot-names-the-component-that-styles-the-element), so a caller who renames the
+slot loses the class too.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

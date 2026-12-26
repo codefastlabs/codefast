@@ -18,7 +18,17 @@ type BubbleGroupProps = ComponentProps<"div">;
  * @since 0.5.0-canary.3
  */
 function BubbleGroup({ className, ...props }: BubbleGroupProps): JSX.Element {
-  return <div className={cn("flex min-w-0 flex-col gap-2", className)} data-slot="bubble-group" {...props} />;
+  return (
+    <div
+      // A bubble takes a share of this box. A message at the end shrinks its parts, so the box asks for the whole column.
+      className={cn(
+        "flex min-w-0 flex-col gap-2 group-data-[align=end]/message:w-full group-data-[align=end]/message:items-end",
+        className,
+      )}
+      data-slot="bubble-group"
+      {...props}
+    />
+  );
 }
 
 // ── Component: Bubble ────────────────────────────────────────────────────────────────────────────────────────────────

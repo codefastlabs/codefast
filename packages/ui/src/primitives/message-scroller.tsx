@@ -349,7 +349,7 @@ function MessageScrollerButton({
   type = "button",
   ...props
 }: MessageScrollerButtonProps) {
-  const { scrollToEnd, scrollToStart, stateStore } = useMessageScrollerContext();
+  const { focusViewport, scrollToEnd, scrollToStart, stateStore } = useMessageScrollerContext();
   const subscribe = useCallback((listener: () => void) => stateStore.subscribe(listener), [stateStore]);
   const getSnapshot = useCallback(() => {
     const state = stateStore.getSnapshot();
@@ -373,7 +373,10 @@ function MessageScrollerButton({
       onClick?.(event);
 
       if (!event.defaultPrevented) {
-        event.currentTarget.blur();
+        // At that end the button hides, and a focus on it would be lost; one the caller has moved stays where it is.
+        if (event.currentTarget.matches(":focus")) {
+          focusViewport();
+        }
 
         if (direction === "start") {
           scrollToStart({ behavior });
@@ -382,7 +385,7 @@ function MessageScrollerButton({
         }
       }
     },
-    [behavior, direction, isActive, onClick, scrollToEnd, scrollToStart],
+    [behavior, direction, focusViewport, isActive, onClick, scrollToEnd, scrollToStart],
   );
 
   return useRender({

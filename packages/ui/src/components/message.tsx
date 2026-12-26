@@ -66,8 +66,9 @@ type MessageAvatarProps = ComponentProps<"div">;
 function MessageAvatar({ className, ...props }: MessageAvatarProps): JSX.Element {
   return (
     <div
+      // An `Avatar` is round by itself, and its badge stands out of the circle; a bare picture needs the cut.
       className={cn(
-        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full bg-muted group-has-data-[slot=message-footer]/message:-translate-y-8",
+        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end rounded-full bg-muted not-has-data-[slot=avatar]:overflow-hidden group-has-data-[slot=message-footer]/message:-translate-y-8",
         className,
       )}
       data-slot="message-avatar"
@@ -117,7 +118,7 @@ function MessageHeader({ className, ...props }: MessageHeaderProps): JSX.Element
   return (
     <div
       className={cn(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0",
+        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-[[data-slot=bubble][data-variant=ghost]]/message:px-0",
         className,
       )}
       data-slot="message-header"
@@ -142,7 +143,7 @@ function MessageFooter({ className, ...props }: MessageFooterProps): JSX.Element
   return (
     <div
       className={cn(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end",
+        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-[[data-slot=bubble][data-variant=ghost]]/message:px-0 group-data-[align=end]/message:justify-end",
         className,
       )}
       data-slot="message-footer"
