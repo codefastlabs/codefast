@@ -73,9 +73,6 @@ keep the menu open, so both can be set in one go. A pick of the position closes 
 
 `DropdownMenuSub` nests a menu; its trigger opens it on hover, on Enter or with the arrow key toward it.
 
-This one is open from the start, to show it. In your own menu leave `open` out: a menu that opens together with its
-submenu does not take the arrow keys.
-
 <ComponentPreview frame="md" name="dropdown-menu-submenu" />
 
 ## API
@@ -102,7 +99,7 @@ page, generated from the package's declarations.
 
 - The trigger announces that it opens a menu and whether it is expanded.
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
-- `DropdownMenuShortcut` is text only; bind the keys yourself.
+- `DropdownMenuShortcut` is text only; [bind the keys yourself](/components/navigation/menubar#a-shortcut-that-works).
 
 ## Related
 
