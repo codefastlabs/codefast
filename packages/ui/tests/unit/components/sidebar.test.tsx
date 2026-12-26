@@ -424,8 +424,10 @@ describe("sidebar", () => {
 
       await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
       expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
-      act(() => inbox.focus());
+      // A focus that a script moves after a press opens no tooltip; one that a key moves does.
+      await user.tab({ shift: true });
 
+      expect(inbox).toHaveFocus();
       expect(screen.getByRole("tooltip")).toHaveTextContent("Go to Inbox");
     });
 

@@ -132,6 +132,9 @@ function Toaster({ className, icons, style, toastOptions, ...props }: ToasterPro
 
 // ── Component: ToastFocusPass ────────────────────────────────────────────────────────────────────────────────────────
 
+/** What Radix has in the page while a layer is open. A popover that is not modal mounts no guard. */
+const OPEN_LAYER_SELECTOR = "[data-radix-focus-guard], [data-radix-popper-content-wrapper]";
+
 interface ToastFocusPassProps {
   regionRef: RefObject<HTMLElement | null>;
 }
@@ -165,7 +168,7 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
     const handleFocus = (event: FocusEvent): void => {
       const next = event.type === "focusout" ? event.relatedTarget : event.target;
 
-      if (region.contains(next as Node | null) && document.querySelector("[data-radix-focus-guard]")) {
+      if (region.contains(next as Node | null) && document.querySelector(OPEN_LAYER_SELECTOR)) {
         // At once: the trap gets this very event next.
         flushSync(() => {
           setIsTrapPaused(true);
