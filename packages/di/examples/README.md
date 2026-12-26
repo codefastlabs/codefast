@@ -35,9 +35,9 @@ run prints the same output ([decision](../DECISIONS.md#examples-are-deterministi
 }
 ```
 
-`target` and `lib` stay at `ES2025`, the edition Node 24 ships, so a newer builtin is a type error, and TypeScript still
-lowers the decorators, which no runtime parses yet. `types: ["node"]` loads the Node globals the examples use, along
-with the `ESNext.Disposable` lib that `@codefast/di`'s declarations need.
+`target` and `lib` stay at `ES2025`, the edition Node 26 and the browser floor ship, so a newer builtin is a type error,
+and TypeScript still lowers the decorators, which no runtime parses yet. `types: ["node"]` loads the Node globals the
+examples use, along with the `ESNext.Disposable` lib that `@codefast/di`'s declarations need.
 
 ## Examples
 

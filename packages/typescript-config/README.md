@@ -13,7 +13,7 @@ files that hold one strict baseline to the runtimes the code ships to ([why](./D
   [the options](#notable-compiler-options) are below.
 - **Bundler-first.** An ESNext `module` with `moduleResolution: "bundler"`, so `exports` and `imports` maps resolve the
   way Vite, esbuild, and friends resolve them.
-- **`lib` and `target` match the runtime floors**: both are `ES2025`, the newest edition that Node 24 and the browser
+- **`lib` and `target` match the runtime floors**: both are `ES2025`, the newest edition that Node 26 and the browser
   floor both ship ([support policy](../../SUPPORT.md)). A builtin newer than that, such as `Map.prototype.getOrInsert`,
   is a type error here rather than a runtime crash on the floor.
 - **Ambient types follow the runtime.** No preset loads `@types/node` or lists `ESNext.Disposable`; a program that runs

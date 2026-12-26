@@ -18,10 +18,11 @@ in [What `resolver.ts` holds](./ARCHITECTURE.md#what-resolverts-holds).
 ## The runtime floor is a compile error
 
 `tsconfig.json` pins `lib` to `ES2025` plus `ESNext.Decorators` and `ESNext.Disposable`, so a builtin newer than the
-[Node floor](../../SUPPORT.md#nodejs) fails to compile here even on an engine that ships it. The only disposal symbol
-the package calls at runtime is `Symbol.asyncDispose`. The package keeps its own `Map` upsert helpers
-([`core/map-upsert.ts`](./src/core/map-upsert.ts)) because `Map.prototype.getOrInsert` is newer than the floor. Reaching
-for anything newer means proving the floor ships it and widening `lib` deliberately.
+[Node floor](../../SUPPORT.md#nodejs) or the [browser floor](../../SUPPORT.md#browsers) fails to compile here even on an
+engine that ships it. The only disposal symbol the package calls at runtime is `Symbol.asyncDispose`. The package keeps
+its own `Map` upsert helpers ([`core/map-upsert.ts`](./src/core/map-upsert.ts)) because `Map.prototype.getOrInsert` is
+newer than the browser floor, though Node ships it. Reaching for anything newer means proving both floors ship it and
+widening `lib` deliberately.
 
 ## Regenerate exports after moving a module
 

@@ -11,7 +11,7 @@ versions, so feedback on a name or a shape is worth raising whenever you hit it.
 
 ## Setup
 
-Node ≥ 24.15 ([why](SUPPORT.md#nodejs)) and pnpm 12, pinned via `packageManager`.
+Node ≥ 26 ([why](SUPPORT.md#nodejs)) and pnpm 12, pinned via `packageManager`.
 
 ```bash
 git clone https://github.com/codefastlabs/codefast.git

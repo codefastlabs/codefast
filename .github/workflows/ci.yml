@@ -24,75 +24,40 @@ jobs:
       id-token: write
     secrets: inherit
 
-  # `codefast audit:engines` lists every package's Node floor, and this job turns that list into a Node Matrix leg per
-  # distinct floor, so each floor is a contract CI proves. The audit holds the published packages to one shared floor
-  # but lets a private package under internal/ declare its own, so the plan can still yield more than one leg. The
-  # audit's rules gate in `verify`; here a violation only stops the plan.
-  node-floors:
-    name: Plan Node Floors
+  # `verify` runs on the current release of the line (.node-version). This job runs every test category on the floor
+  # itself, so the lowest release `engines.node` admits is a contract CI proves. `audit:engines` holds the published
+  # packages to one floor, so any of them names it. Publish-surface correctness is a static check in `verify`
+  # (audit:publish), not a runtime step.
+  node-floor:
+    name: Tests on the Node Floor
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    outputs:
-      floors: ${{ steps.plan.outputs.floors }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Configure Build Environment
-        uses: ./.github/actions/setup-environment
-        with:
-          enable-remote-cache: false
-
-      - name: Build CLI
-        run: npx turbo build --filter=@codefast/cli
-
-      # Same scope as the legs below: the libraries under packages/ and internal/, grouped by floor.
-      - name: Group Packages by Floor
-        id: plan
+      # A range in any other form fails here: setup-node would take the newest release that fits it, not the lowest.
+      - name: Read the Node Floor
+        id: floor
         run: |
-          set -o pipefail
-          floors=$(node ./packages/cli/dist/bin.js audit:engines --json | jq -c '
-            [.result.floors[] | select(.directory | test("^(packages|internal)/"))]
-            | group_by(.floor)
-            | map({node: .[0].floor, filters: (map("--filter=" + .packageName) | join(" "))})')
-          echo "floors=$floors" >> "$GITHUB_OUTPUT"
-
-  # Run each floor's packages, every test category, on that floor itself; the current line (.node-version) is covered
-  # by `verify`. Publish-surface correctness is a static check in `verify` (audit:publish), not a per-Node runtime step.
-  node-matrix:
-    name: Node Matrix (${{ matrix.node }})
-    needs: node-floors
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.node-floors.outputs.floors) }}
-    env:
-      FLOOR_FILTERS: ${{ matrix.filters }}
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+          floor=$(jq -er '.engines.node | capture("^>=(?<version>[0-9]+\\.[0-9]+\\.[0-9]+)$").version' packages/di/package.json)
+          echo "version=$floor" >> "$GITHUB_OUTPUT"
 
       - name: Configure Build Environment
         uses: ./.github/actions/setup-environment
         with:
-          node-version: ${{ matrix.node }}
-          # Turbo leaves the runtime out of the task hash, so a shared cache could replay another Node line's results.
+          node-version: ${{ steps.floor.outputs.version }}
+          # Turbo leaves the runtime out of the task hash, so a shared cache could replay another release's results.
           enable-remote-cache: false
 
-      # The filters are word-split on purpose: one `--filter` per package on this floor.
       - name: Build Workspace Packages
-        run: npx turbo build $FLOOR_FILTERS
+        run: npx turbo build --filter="./packages/**" --filter="./internal/**"
 
       # Unit tests run the source through Vite's transform, so the integration and end-to-end categories — which load
       # the built packages on this very runtime — are what show a builtin or syntax the floor lacks.
       # Two packages at a time, for the reason given at `test:coverage` in reusable-verify-packages.yml.
       - name: Run Tests
-        run: npx turbo run test --concurrency=2 $FLOOR_FILTERS
+        run: npx turbo run test --concurrency=2 --filter="./packages/**" --filter="./internal/**"
