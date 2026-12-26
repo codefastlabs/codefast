@@ -34,19 +34,37 @@ portal, over an overlay that dims the page.
 ## Features
 
 - Drag the panel toward its edge to close it, or press Escape or click the overlay.
-- `direction` on `Drawer` picks the edge: `bottom` by default, or `top`, `left` or `right`. Top and bottom drawers stop
-  at 80% of the screen height; side drawers take three quarters of the width, up to 24rem from the `sm` breakpoint.
-- `left` and `right` follow the reading direction: under a `DirectionProvider` set to `rtl`, a `right` drawer opens from
-  the left edge.
+- Top and bottom drawers stop at 80% of the screen height. Side drawers take three quarters of the width, up to 24rem
+  from the `sm` breakpoint.
 - `DrawerBody` scrolls on its own between the header and the footer. Anything that can grow long goes in it, since the
   rest of a drawer does not scroll.
+- A form goes inside `DrawerContent`, around the header, the body and the footer. Give it `className="contents"`, so
+  that `DrawerBody` still scrolls and the footer stays in view.
 - `snapPoints` on `Drawer` are the places where a drag stops: `[0.5, 1]` for half of the screen and all of it, or a size
   such as `"320px"`. The header, `DrawerBody` and the footer share the part that shows.
-- `DrawerClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
+- `DrawerClose` is a button already and takes no `Button` inside it, unlike `DialogClose`.
 - `shouldScaleBackground` is on: a page element marked with the `data-vaul-drawer-wrapper` attribute scales back while
   the drawer is open.
 
 ## Examples
+
+### A dialog on a wide screen, a drawer on a phone
+
+Below 640px the task opens in a drawer, and from there up in a [Dialog](/components/overlay/dialog). The frame shows the
+one that fits its width: make the window narrower, and one turns into the other.
+
+The app keeps what is typed, so a phone turned on its side loses nothing, and neither does a drag that closes the drawer
+by mistake. `useMediaQuery` answers `false` while the server renders, so ask it for the wide screen, and a phone gets
+its drawer from the start.
+
+<ComponentPreview frame="lg" name="drawer-or-dialog" />
+
+### Long content
+
+Put the text in `DrawerBody`: it scrolls, and the title and the button stay in view. A drag closes the drawer once the
+text is back at its top.
+
+<ComponentPreview frame="lg" name="drawer-long-content" />
 
 ### Directions
 
@@ -55,6 +73,8 @@ The same drawer from each of the four edges.
 <ComponentPreview frame="md" name="drawer-directions" />
 
 ## API
+
+<Props pick="Drawer: direction, open, onOpenChange, dismissible; DrawerContent: onOpenAutoFocus; DrawerClose: variant, size" />
 
 Each part passes the rest of its props to the Vaul part under it. Every part's props are on its API page, generated from
 the package's declarations.
@@ -75,8 +95,8 @@ keyboard down, prevent `onOpenAutoFocus` on `DrawerContent` and focus the conten
 
 <Related>
 
-- [Sheet](/components/overlay/sheet), a side panel with no dragging.
-- [Dialog](/components/overlay/dialog), a modal centered on the screen.
+- [Dialog](/components/overlay/dialog), for the same task on a wide screen.
+- [Sheet](/components/overlay/sheet), for a longer task beside the page.
 
 </Related>
 

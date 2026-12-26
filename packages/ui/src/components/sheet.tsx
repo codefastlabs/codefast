@@ -58,6 +58,11 @@ interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content
    */
   onCloseAutoFocus?: ComponentProps<typeof SheetPrimitive.Content>["onCloseAutoFocus"];
   /**
+   * Called when a click or the focus lands outside the sheet, before that closes it. Prevent it to keep the sheet
+   * open.
+   */
+  onInteractOutside?: ComponentProps<typeof SheetPrimitive.Content>["onInteractOutside"];
+  /**
    * Whether to draw the icon close button at the top end.
    *
    * @defaultValue true

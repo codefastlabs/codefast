@@ -33,17 +33,30 @@ portal, over an overlay that dims the page.
 
 ## Features
 
-- `side` picks the edge: `right` by default, or `left`, `top` or `bottom`. Side sheets take three quarters of the width,
-  up to 24rem from the `sm` breakpoint, and the full height; top and bottom sheets take the height of their content, up
-  to 80% of the screen.
-- `left` and `right` follow the reading direction: under right to left, a `right` sheet sits on the left edge.
-- `SheetContent` draws an icon close button at its top end; `showCloseButton={false}` removes it, and `closeLabel` names
-  it for screen readers, "Close" by default.
-- `SheetClose` is styled as a `Button`, through `variant` and `size`, so it needs no `Button` inside it.
+- `SheetClose` is a button already and takes no `Button` inside it, unlike `DialogClose`.
+- Side sheets take three quarters of the width, up to 24rem from the `sm` breakpoint, and the full height. A class such
+  as `sm:max-w-2xl` on `SheetContent` makes them wider.
+- Top and bottom sheets take the height of their content, up to 80% of the screen.
 - A sheet with more content than room scrolls; `SheetBody` scrolls on its own between the header and the footer, which
   stay in view.
 
+### With a form
+
+- The form goes inside `SheetContent`, around the header, the body and the footer, with `className="contents"`. Around
+  the `Sheet` it does nothing, because the content renders in a portal.
+- Save is a plain submit button, and your app sets `open` to `false` after the save. A `SheetClose` would close the
+  sheet even when a field is wrong and nothing was saved.
+- What was typed is gone once the sheet closes, and a click outside closes it too. `event.preventDefault()` in
+  `onInteractOutside` stops that click; Escape still closes the sheet.
+
 ## Examples
+
+### A long form
+
+There are more fields than fit, so `SheetBody` scrolls, and the title and Save stay in view. That is what
+`className="contents"` on the form is for: without it, the fields push Save off the screen.
+
+<ComponentPreview frame="lg" name="sheet-long-form" />
 
 ### Sides
 
@@ -52,6 +65,8 @@ The same sheet from each of the four edges.
 <ComponentPreview frame="md" name="sheet-sides" />
 
 ## API
+
+<Props pick="Sheet: open, onOpenChange; SheetContent: side, showCloseButton, closeLabel, onInteractOutside, onCloseAutoFocus; SheetClose: variant, size" />
 
 Each part passes the rest of its props to the Radix dialog primitive under it. Every part's props are on its API page,
 generated from the package's declarations.
@@ -68,6 +83,7 @@ generated from the package's declarations.
 | `Esc`           | Closes the sheet and returns focus to what opened it.                                |
 
 - The content has the `dialog` role, named by `SheetTitle` and described by `SheetDescription`.
+- As it opens, the focus goes to the first control that is not a link, or to the sheet itself when there is none.
 - While it is open, the rest of the page is hidden from assistive technology and does not scroll.
 - When it closes, the focus goes back to where it was, or to the button of the menu or popover it was opened from. Once
   that is gone, such as a row deleted from the sheet,
@@ -77,10 +93,12 @@ generated from the package's declarations.
 
 <Related>
 
-- [Drawer](/components/overlay/drawer), a panel the user can drag closed.
-- [Dialog](/components/overlay/dialog), the same modal centered on the screen.
+- [Dialog](/components/overlay/dialog), for a short task, such as a new name or an invite.
+- [Drawer](/components/overlay/drawer), for a few choices, mostly on a phone.
 - [Sidebar](/components/layout/sidebar), for an application's navigation, shown as a sheet on phones.
 
 </Related>
 
 <PageLink href="/guides/explanation/choose-an-overlay" label="Guide: Choose an overlay" />
+
+<PageLink href="/guides/how-to/build-a-form-that-validates" label="Guide: Build a form that validates" />

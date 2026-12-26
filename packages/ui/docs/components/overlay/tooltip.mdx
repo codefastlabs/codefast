@@ -19,7 +19,6 @@ portal, next to the trigger.
   - `Tooltip`
     - `TooltipTrigger`
     - `TooltipContent`
-      - `TooltipArrow`
 
 </Anatomy>
 
@@ -31,9 +30,9 @@ A tooltip outside a provider throws.
 
 ## Features
 
-- `TooltipProvider` opens tooltips at once: its `delayDuration` is 0 here, not the 700ms of the Radix default.
-- Opens on hover and on keyboard focus, and closes on Escape, on blur or when the pointer leaves.
-- `side`, `align` and `sideOffset` on `TooltipContent` place it; it flips to the other side when it runs out of room.
+- It opens on hover and on keyboard focus, at once, where Radix itself waits 700ms.
+- It closes on Escape, on blur, when the pointer leaves, when the page scrolls and on a press of the trigger. After a
+  press it stays closed until the pointer or the focus comes back.
 - A `Kbd` inside the content is restyled to read on the tooltip's inverted background.
 
 ## Examples
@@ -50,7 +49,19 @@ An icon button names its action with `aria-label`, and the tooltip shows the sam
 
 <ComponentPreview frame="sm" name="tooltip-kbd" />
 
+### On a button that is off
+
+The tooltip says why the button does nothing yet. Write a message, and the button turns on and the tooltip is gone.
+
+The button takes `aria-disabled`, not `disabled`: the pointer and the keyboard skip a `disabled` button, so its tooltip
+never opens. `aria-disabled` only tells a screen reader that the button is off, so the app dims it.
+`event.preventDefault()` in `onClick` stops the send, and keeps the tooltip open when the press comes from the keyboard.
+
+<ComponentPreview frame="sm" name="tooltip-disabled-button" />
+
 ## API
+
+<Props pick="TooltipProvider: delayDuration; TooltipContent: side, align, sideOffset" />
 
 Each part passes the rest of its props to the Radix tooltip primitive under it. Every part's props are on its API page,
 generated from the package's declarations.
@@ -61,14 +72,14 @@ generated from the package's declarations.
 
 - The content has the `tooltip` role, and while it is open the trigger is described by it through `aria-describedby`.
 - A tooltip only adds a description. Name an icon-only trigger with `aria-label` as well, as the shortcut example does.
-- Touch devices have no hover, so keep anything the tooltip says available another way.
+- Touch opens no tooltip. Whatever everyone needs to know, such as why a button is off, has to be in the page too.
 
 ## Related
 
 <Related>
 
-- [Hover card](/components/overlay/hover-card), for a richer preview of a link.
-- [Popover](/components/overlay/popover), for content that opens on a click and holds controls.
+- [Hover card](/components/overlay/hover-card), for a preview of the page a link opens.
+- [Popover](/components/overlay/popover), for settings or a small form, opened by a press.
 
 </Related>
 

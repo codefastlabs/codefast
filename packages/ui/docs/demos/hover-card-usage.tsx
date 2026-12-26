@@ -12,7 +12,7 @@ export default function HoverCardUsage() {
           <a href="#maya">@maya</a>
         </Button>
       </HoverCardTrigger>
-      <HoverCardContent>Maya Patel designs the billing and onboarding flows.</HoverCardContent>
+      <HoverCardContent>Maya Patel designs the billing pages.</HoverCardContent>
     </HoverCard>
     // #endregion
   );

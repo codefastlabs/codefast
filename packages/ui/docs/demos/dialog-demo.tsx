@@ -9,42 +9,53 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@codefast/ui/dialog";
-import { Field, FieldGroup, FieldLabel } from "@codefast/ui/field";
+import { Field, FieldLabel } from "@codefast/ui/field";
 import { Input } from "@codefast/ui/input";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 export default function DialogDemo() {
   const id = useId();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("Website relaunch");
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="outline">Edit profile</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit profile</DialogTitle>
-          <DialogDescription>Change your name and username, then save.</DialogDescription>
-        </DialogHeader>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
-            <Input defaultValue="Maya Patel" id={`${id}-name`} />
-          </Field>
-          <Field>
-            <FieldLabel htmlFor={`${id}-username`}>Username</FieldLabel>
-            <Input defaultValue="maya" id={`${id}-username`} />
-          </Field>
-        </FieldGroup>
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button>Save changes</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <div className="flex flex-col items-center gap-3 text-sm">
+      <p className="font-medium">{name}</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline">Rename project</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <form
+            className="contents"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const newName = new FormData(event.currentTarget).get("name");
+
+              if (typeof newName === "string") {
+                setName(newName);
+              }
+
+              setOpen(false);
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Rename project</DialogTitle>
+              <DialogDescription>Everyone in the project sees the new name.</DialogDescription>
+            </DialogHeader>
+            <Field>
+              <FieldLabel htmlFor={id}>Project name</FieldLabel>
+              <Input defaultValue={name} id={id} name="name" required />
+            </Field>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 ---
 title: Command
-description: A searchable list of commands, alone or in a dialog.
+description: A list to search by typing, as a command palette in a dialog or a combobox in a popover.
 ---
 
 <ComponentPreview name="command-demo" />
@@ -39,8 +39,8 @@ An item with a `CommandShortcut` leaves the check out.
 
 - Typing in `CommandInput` filters and sorts the items by how well each one matches, and hides a group left with no
   match. `CommandEmpty` shows when nothing matches.
-- `CommandItem` runs `onSelect` on a click or on Enter. A `disabled` item is dimmed and skipped. It draws a check after
-  its children, so it cannot take `asChild`; go to a page from `onSelect`.
+- `CommandItem` draws a check after its children, which shows with `data-checked`. So it cannot take `asChild`; go to a
+  page from `onSelect`.
 - `CommandShortcut` shows a key combination at the item's end. It is text only and binds no key.
 - The first item is highlighted from the start and after each letter, so Enter runs the best match. `defaultValue` on
   `Command` starts at another one. When your app takes the highlighted item away, the first one left takes over.
@@ -58,7 +58,38 @@ dialog when selected.
 
 <ComponentPreview frame="lg" name="command-dialog" />
 
+### Open it with a key
+
+Press `⌘` + `J`, or `Ctrl` + `J` where there is no `⌘`. The button does the same, for people on a phone.
+
+The listener is on the `document`, and `event.preventDefault()` keeps the browser from using the key itself. `Ctrl` +
+`J` also moves the highlight in a `Command`, so `vimBindings={false}` turns that off.
+
+<ComponentPreview name="command-open-with-key" />
+
+### Combobox
+
+To pick from a long list, put a `Command` in a [Popover](/components/overlay/popover), and show the choice on the button
+that opens it. A few letters find a time zone, and a pick closes the list.
+
+`defaultValue` opens the list at the current choice, and `data-checked` draws its check. `keywords` holds the name with
+spaces, so that “new york” finds `America/New_York`.
+
+<ComponentPreview frame="lg" name="command-combobox" />
+
+### Results from a server
+
+`shouldFilter={false}` turns the filter off, since the server does the search. Your app holds what is typed, through
+`value` and `onValueChange` on `CommandInput`.
+
+`CommandLoading` takes the place of the rows until the answer is there, so Enter never picks from an older one.
+`CommandEmpty` asks for a name before a search, and after one it says that nobody was found.
+
+<ComponentPreview name="command-server-search" />
+
 ## API
+
+<Props pick="Command: label, shouldFilter, vimBindings; CommandItem: onSelect, value, keywords, disabled; CommandDialog: open, onOpenChange" />
 
 Each part passes the rest of its props to the `cmdk` part under it, and `CommandDialog` to `Dialog`. Every part's props
 are on its API page, generated from the package's declarations.
@@ -75,6 +106,8 @@ are on its API page, generated from the package's declarations.
 | `Home` `End`               | Moves to the first or last item.    |
 | `Enter`                    | Selects the highlighted item.       |
 
+- `vimBindings={false}` on `Command` turns the four `Ctrl` keys off. Do so when your app uses one of them, as this site
+  does with `Ctrl` + `K` for its search. Otherwise one press does both.
 - The input is a combobox that controls the list, a listbox; each item is an option, and the highlighted one is the
   input's active descendant, so focus stays in the input while you move.
 - Give `Command` a `label`. It names the input for screen readers without showing on screen.
@@ -83,9 +116,12 @@ are on its API page, generated from the package's declarations.
 
 <Related>
 
+- [Select](/components/form/select), to pick a value from a short list with no search.
 - [Dropdown menu](/components/overlay/dropdown-menu), for a short list of actions with no search.
-- [Dialog](/components/overlay/dialog), the modal that `CommandDialog` is built on.
+- [Dialog](/components/overlay/dialog), for a short task, such as a new name or an invite.
 
 </Related>
+
+<PageLink href="/guides/explanation/choose-an-overlay" label="Guide: Choose an overlay" />
 
 <PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />

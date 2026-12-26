@@ -40,14 +40,24 @@ portal at the pointer, and a submenu in its own.
 ## Features
 
 - Opens at the pointer on a right-click, and after a 700ms press with touch or a pen.
-- `variant="destructive"` draws an item in the destructive color.
+- Any pick closes the menu, a checkbox or a radio item too. `event.preventDefault()` in the item's `onSelect` keeps the
+  menu open.
 - `ContextMenuCheckboxItem` and `ContextMenuRadioItem` show a check at the item's end when they are on.
-- `ContextMenuSubTrigger` shows a chevron that points to where the submenu opens, flipped under right to left.
+- `ContextMenuSubTrigger` shows a chevron that points to where the submenu opens, flipped under right to left. It takes
+  `disabled`, as an item does.
 - `inset` on an item, label or sub trigger indents it to line up with items that have an icon.
-- `disabled` on an item or a sub trigger fades it and leaves it out of the arrow-key order.
 - `ContextMenuArrow` draws an arrow in the menu's color, and the menu's outline goes around it.
 
 ## Examples
+
+### On a row, with a button
+
+A right-click on a folder and its `…` button offer the same actions. The keyboard and a screen reader reach the button,
+and it shows everyone that there are actions.
+
+One list, `ACTIONS`, fills both menus, so they always offer the same.
+
+<ComponentPreview name="context-menu-row-actions" />
 
 ### Checkboxes, radios and a submenu
 
@@ -57,12 +67,18 @@ Checkbox items each toggle their own value; radio items in a `ContextMenuRadioGr
 
 ## API
 
+<Props pick="ContextMenuItem: onSelect, variant, disabled; ContextMenuCheckboxItem: checked, onCheckedChange; ContextMenuRadioGroup: value, onValueChange; ContextMenuTrigger: disabled" />
+
 Each part passes the rest of its props to the Radix context menu primitive under it. Every part's props are on its API
 page, generated from the package's declarations.
 
 <PageLink href="/api/context-menu" label="Context menu in the API tab" />
 
 ## Accessibility
+
+The keyboard cannot open this menu: `ContextMenuTrigger` takes no focus, and `Tab` passes it by. So everything in the
+menu has to be somewhere else too, such as behind a [button](#on-a-row-with-a-button). Once the menu is open, these keys
+work:
 
 | Key             | Action                                                                  |
 | --------------- | ----------------------------------------------------------------------- |
@@ -75,14 +91,19 @@ page, generated from the package's declarations.
 | Typing          | Moves to the next item whose text starts with what was typed.           |
 
 - The content has the `menu` role, and the items `menuitem`, `menuitemcheckbox` or `menuitemradio`.
+- `ContextMenuShortcut` is text only; [bind the keys yourself](/components/navigation/menubar#a-shortcut-that-works).
+- With `asChild` around something that takes the focus, such as a link, the Menu key of a keyboard opens the menu there.
+  Many keyboards have no such key.
 
 ## Related
 
 <Related>
 
-- [Dropdown menu](/components/overlay/dropdown-menu), the same menu opened from a button.
+- [Dropdown menu](/components/overlay/dropdown-menu), for actions behind a button that everyone sees.
 - [Popover](/components/overlay/popover), for content that is not a list of actions.
 
 </Related>
+
+<PageLink href="/guides/explanation/choose-an-overlay" label="Guide: Choose an overlay" />
 
 <PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />

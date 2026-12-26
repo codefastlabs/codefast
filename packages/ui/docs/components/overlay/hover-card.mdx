@@ -28,15 +28,14 @@ portal, next to the trigger.
 
 ## Features
 
-- Opens 700ms after the pointer rests on the trigger and closes 300ms after it leaves; `openDelay` and `closeDelay` on
-  `HoverCard` change both.
-- Keyboard focus on the trigger opens it too. A tap follows the link. If the link leads to a place on the same page, the
-  focus it gets can still open the card.
-- The content is 16rem wide, 4px from the trigger and centered on it, and moves to the other side when it runs out of
-  room.
+- Keyboard focus on the trigger opens it too, and Escape closes it.
+- A tap follows the link. If the link leads to a place on the same page, the focus it gets can still open the card.
+- The content is 16rem wide. Set another width with `className`.
 - `HoverCardArrow` draws an arrow in the content's color, and the content's outline goes around it.
 
 ## API
+
+<Props pick="HoverCard: openDelay, closeDelay; HoverCardContent: side, align, sideOffset" />
 
 Each part passes the rest of its props to the Radix hover card primitive under it. Every part's props are on its API
 page, generated from the package's declarations.
@@ -47,14 +46,15 @@ page, generated from the package's declarations.
 
 - The trigger is a link, and nothing on it points to the card: the card is a preview for sighted users. Keep everything
   it shows reachable from the page the link opens.
-- The card stays open while the pointer is over it, so its own links can be clicked.
+- The card stays open while the pointer is over it, so the mouse can reach a link in it. The keyboard cannot: `Tab`
+  passes the card by. Put links and buttons in a [Popover](/components/overlay/popover) instead.
 
 ## Related
 
 <Related>
 
-- [Tooltip](/components/overlay/tooltip), for a short text label on hover or focus.
-- [Popover](/components/overlay/popover), for content that opens on a click and holds controls.
+- [Tooltip](/components/overlay/tooltip), for what an icon button does.
+- [Popover](/components/overlay/popover), for settings or a small form, opened by a press.
 
 </Related>
 

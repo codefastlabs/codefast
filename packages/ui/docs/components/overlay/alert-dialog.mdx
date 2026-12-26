@@ -36,14 +36,25 @@ portal, over an overlay that dims the page.
 ## Features
 
 - A click outside the dialog does not close it. It closes on `AlertDialogCancel`, `AlertDialogAction` or Escape.
-- `AlertDialogCancel` and `AlertDialogAction` render as a `Button` and take its `size` and `variant`; the cancel button
-  defaults to `outline`, the action to `default`.
-- Two sizes. `default` places the header to the start from the `sm` breakpoint up; `sm` keeps it centered and splits the
-  footer into two equal columns.
+- `AlertDialogAction` closes the dialog at once, before the work it starts is done. `event.preventDefault()` in its
+  `onClick` keeps the dialog open.
+- `AlertDialogCancel` and `AlertDialogAction` are buttons already and take no `Button` inside them.
 - The content stops 2rem short of the screen height and scrolls; inside it, `AlertDialogBody` scrolls on its own between
   a fixed header and footer.
 
 ## Examples
+
+### Stay open while the action runs
+
+Press Delete project: the button says that it is at work, and the dialog closes when the work is done.
+
+`event.preventDefault()` in `onClick` keeps the dialog open, and the app sets `open` to `false` at the end. Until then
+it ignores `onOpenChange`, so Escape and Cancel do nothing. If the work can fail, keep the dialog open and say so in it.
+
+Both buttons take `aria-disabled` meanwhile, not `disabled`: a button that becomes `disabled` loses the keyboard's
+focus.
+
+<ComponentPreview frame="md" name="alert-dialog-busy" />
 
 ### Small, with an icon
 
@@ -53,6 +64,8 @@ square above the title.
 <ComponentPreview frame="md" name="alert-dialog-small" />
 
 ## API
+
+<Props pick="AlertDialog: open, onOpenChange; AlertDialogContent: size, onCloseAutoFocus; AlertDialogAction: variant; AlertDialogCancel: variant" />
 
 Each part passes the rest of its props to the Radix alert dialog primitive under it. Every part's props are on its API
 page, generated from the package's declarations.
@@ -79,8 +92,9 @@ page, generated from the package's declarations.
 
 <Related>
 
-- [Dialog](/components/overlay/dialog), for a modal that holds a form or other content rather than a yes or no.
-- [Popover](/components/overlay/popover), for a small non-modal panel next to its trigger.
+- [Sonner](/components/feedback/sonner), for what can be undone: do it at once, and offer Undo in a toast.
+- [Dialog](/components/overlay/dialog), for a short task, such as a new name or an invite.
+- [Alert](/components/feedback/alert), for a message in the page that asks nothing.
 
 </Related>
 
