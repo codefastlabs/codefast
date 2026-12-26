@@ -153,6 +153,10 @@ section("5. MissingMetadataError");
 // Class with constructor deps but no @injectable — container cannot auto-resolve
 class UnmarkedService {
   constructor(private readonly logger: Logger) {}
+
+  run(): void {
+    this.logger.log("running");
+  }
 }
 
 const UnmarkedServiceToken = token<UnmarkedService>("error-handling:UnmarkedService");
@@ -197,6 +201,10 @@ class ScopedService {
 @injectable([inject(ScopedServiceToken)])
 class SingletonConsumer {
   constructor(private readonly scoped: ScopedService) {}
+
+  scopedId(): string {
+    return this.scoped.id;
+  }
 }
 
 const scopeViolationContainer = Container.create();

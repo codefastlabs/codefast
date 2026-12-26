@@ -2,48 +2,47 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["package.json", "codefast.config.js", ".claude/skills/*/*.js", ".github/scripts/*.mjs"],
-      "ignoreBinaries": ["read"]
+      "entry": ["package.json", "codefast.config.js", ".claude/skills/*/*.js", ".github/scripts/*.mjs"]
     },
     "apps/cli": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/cli"],
       "vite": false
     },
     "apps/di": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/di"],
       "vite": false
     },
     "apps/di-testing": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/di-testing"],
       "vite": false
     },
     "apps/hub": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "vite": false
     },
     "apps/theme": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/theme"],
       "vite": false
     },
     "apps/tracking": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "vite": false
     },
     "apps/tv": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/tv"],
       "vite": false
     },
     "apps/typescript-config": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "vite": false
     },
     "apps/ui": {
-      "entry": ["src/routes/**/*.{ts,tsx}", "vite.config.ts"],
+      "entry": ["src/routes/**/*.{ts,tsx}"],
       "ignoreDependencies": ["@codefast/ui"],
       "vite": false
     },

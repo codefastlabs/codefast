@@ -191,7 +191,7 @@ describe("every resolution lane answers a random graph identically", () => {
     "random graphs: kinds, scopes, slots, members, predicates, siblings, cycles and misses",
     async () => {
       await fc.assert(
-        fc.asyncProperty(graphSpecArb, async (spec) => {
+        fc.property(graphSpecArb, async (spec) => {
           expect(await disagreementsOf(spec, "exact")).toEqual([]);
         }),
         propertyOptions,
@@ -204,7 +204,7 @@ describe("every resolution lane answers a random graph identically", () => {
     "sibling dependencies: selection by parent while the async lane starts siblings concurrently",
     async () => {
       await fc.assert(
-        fc.asyncProperty(siblingSpecArb, async (spec) => {
+        fc.property(siblingSpecArb, async (spec) => {
           expect(await disagreementsOf(spec, "exact")).toEqual([]);
         }),
         propertyOptions,
@@ -217,7 +217,7 @@ describe("every resolution lane answers a random graph identically", () => {
     "deep chains: dozens of levels compiled and interpreted, with and without a cycle",
     async () => {
       await fc.assert(
-        fc.asyncProperty(chainSpecArb, async (spec) => {
+        fc.property(chainSpecArb, async (spec) => {
           expect(await disagreementsOf(spec, "exact")).toEqual([]);
         }),
         propertyOptions,

@@ -101,7 +101,7 @@ class PostgresConnectionPool implements DatabasePool {
   #totalQueriesExecuted = 0;
 
   constructor(
-    private readonly connectionString: string,
+    connectionString: string,
     private readonly maxConnections: number,
   ) {
     console.log(`    [Pool] initialised (max ${maxConnections} connections) → ${connectionString}`);
@@ -248,7 +248,6 @@ class PlanRateLimiter implements RateLimiter {
   inject(TenantDatabaseToken),
   inject(TenantCacheToken),
   inject(TenantLoggerToken),
-  inject(FeatureFlagsToken),
   inject(RateLimiterToken),
   inject(TenantContextToken),
   inject(IdSourceToken),
@@ -258,7 +257,6 @@ class TenantUserManager implements UserService {
     private readonly database: TenantDatabase,
     private readonly cache: TenantCache,
     private readonly logger: TenantLogger,
-    private readonly features: FeatureFlags,
     private readonly rateLimiter: RateLimiter,
     private readonly tenant: TenantContext,
     private readonly ids: IdSource,

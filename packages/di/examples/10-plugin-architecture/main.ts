@@ -139,9 +139,13 @@ class SegmentAnalyticsProvider implements AnalyticsProvider {
   readonly #eventQueue: Array<{ event: string; properties?: Record<string, unknown> }> = [];
 
   constructor(
-    private readonly apiKey: string,
+    apiKey: string,
     private readonly logger: AppLogger,
-  ) {}
+  ) {
+    if (apiKey === "") {
+      throw new Error("Segment needs an API key");
+    }
+  }
 
   track(event: string, properties?: Record<string, unknown>): void {
     this.#eventQueue.push(properties !== undefined ? { event, properties } : { event });
@@ -187,9 +191,13 @@ class SlackNotificationProvider implements NotificationProvider {
   readonly name = "slack";
 
   constructor(
-    private readonly webhookUrl: string,
+    webhookUrl: string,
     private readonly logger: AppLogger,
-  ) {}
+  ) {
+    if (!URL.canParse(webhookUrl)) {
+      throw new Error("Slack needs the address of a webhook");
+    }
+  }
 
   async send(channel: string, message: string): Promise<void> {
     await simulateLatency(25);

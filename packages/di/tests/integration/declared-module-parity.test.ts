@@ -356,24 +356,24 @@ function compareForms(
 describe("a declared module against the fluent setup it stands for", () => {
   it(
     "loads, answers and unloads identically for any list",
-    () => {
-      expect(() => {
+    async () => {
+      await expect(
         fc.assert(
           fc.property(run, (input) => {
             const { declared, fluent } = compareForms(input, (module) => module);
             expect(declared).toStrictEqual(fluent);
           }),
           { numRuns: NUM_RUNS },
-        );
-      }).not.toThrow();
+        ),
+      ).resolves.toBeUndefined();
     },
     PROPERTY_TIMEOUT_MS,
   );
 
   it(
     "does the same when a fluent module imports it",
-    () => {
-      expect(() => {
+    async () => {
+      await expect(
         fc.assert(
           fc.property(run, (input) => {
             const { declared, fluent } = compareForms(input, (module, name) =>
@@ -385,8 +385,8 @@ describe("a declared module against the fluent setup it stands for", () => {
             expect(declared).toStrictEqual(fluent);
           }),
           { numRuns: Math.ceil(NUM_RUNS / 3) },
-        );
-      }).not.toThrow();
+        ),
+      ).resolves.toBeUndefined();
     },
     PROPERTY_TIMEOUT_MS,
   );

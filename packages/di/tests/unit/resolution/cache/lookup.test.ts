@@ -102,7 +102,7 @@ describe("named lookup across the container chain", () => {
 describe("the chain version moves on every mutation anywhere in the chain", () => {
   // The memo stamps are sums of registry versions read against a process-wide epoch; a mutation in
   // any registry of the chain must change the sum a descendant reads, or its memo answers stale.
-  it("rises for a child's cache when either the parent or the child mutates", () => {
+  it("rises for a child's cache when either the parent or the child mutates", async () => {
     const parentRegistry = new BindingRegistry();
     const childRegistry = new BindingRegistry();
     const parentCache = new BindingLookupCache<string>(parentRegistry, "parent", undefined);
@@ -110,7 +110,7 @@ describe("the chain version moves on every mutation anywhere in the chain", () =
     const tokens = [token<string>("chain-mono-a"), token<string>("chain-mono-b")];
     let previous = childCache.chainVersion();
 
-    expect(() => {
+    await expect(
       fc.assert(
         fc.property(fc.array(fc.tuple(fc.boolean(), fc.nat(2), fc.nat(1)), { maxLength: 40 }), (steps) => {
           for (const [onParent, operation, pick] of steps) {
@@ -135,7 +135,7 @@ describe("the chain version moves on every mutation anywhere in the chain", () =
           }
         }),
         { numRuns: 200 },
-      );
-    }).not.toThrow();
+      ),
+    ).resolves.toBeUndefined();
   });
 });
