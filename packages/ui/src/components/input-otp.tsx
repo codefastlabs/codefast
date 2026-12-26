@@ -1,7 +1,8 @@
 import { OTPInput, OTPInputContext } from "input-otp";
 import { MinusIcon } from "lucide-react";
+import { useComposedRefs } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
-import { use } from "react";
+import { use, useEffect, useRef, useState } from "react";
 
 import { cn } from "#lib/utils";
 
@@ -15,6 +16,11 @@ import { cn } from "#lib/utils";
  */
 type InputOTPProps = ComponentProps<typeof OTPInput> & {
   /**
+   * The code at first, when `value` does not decide it. A form reset goes back to it.
+   */
+  defaultValue?: ComponentProps<typeof OTPInput>["defaultValue"];
+
+  /**
    * How many characters the code has. Draw one `InputOTPSlot` for each.
    */
   maxLength: ComponentProps<typeof OTPInput>["maxLength"];
@@ -25,7 +31,7 @@ type InputOTPProps = ComponentProps<typeof OTPInput> & {
   onChange?: ComponentProps<typeof OTPInput>["onChange"];
 
   /**
-   * Called with the code each time its last slot is filled.
+   * Called with the code each time its last slot, empty until then, is filled.
    */
   onComplete?: ComponentProps<typeof OTPInput>["onComplete"];
 
@@ -59,17 +65,73 @@ function dropSpacesAndDashes(pasted: string): string {
 function InputOTP({
   className,
   containerClassName,
+  defaultValue,
+  onChange,
   pasteTransformer = dropSpacesAndDashes,
+  ref,
+  value,
   ...props
 }: InputOTPProps): JSX.Element {
+  // input-otp hands a `defaultValue` on to an input that it gives a `value` too, which React logs as an error.
+  const defaultCode = String(defaultValue ?? "");
+  const [ownCode, setOwnCode] = useState(defaultCode);
+  const isControlled = value !== undefined;
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const composedRef = useComposedRefs(ref, inputRef);
+
+  const handleChange = (code: string): void => {
+    onChange?.(code);
+    setOwnCode(code);
+  };
+
+  /**
+   * Transforms pasted text, and lets a whole code replace the one that is there: input-otp pastes over the selection,
+   * in a full code its last slot alone, and reads that after this call.
+   */
+  const handlePastedText = (pasted: string): string => {
+    const input = inputRef.current;
+    const text = pasteTransformer(pasted);
+    const code = text.slice(0, props.maxLength);
+    const isWhole = code.length === props.maxLength && (!props.pattern || new RegExp(props.pattern).test(code));
+
+    if (isWhole) {
+      input?.setSelectionRange(0, input.value.length);
+    }
+
+    return text;
+  };
+
+  useEffect(() => {
+    const form = inputRef.current?.form;
+
+    const handleReset = (): void => {
+      if (isControlled || ownCode === defaultCode) {
+        return;
+      }
+
+      onChange?.(defaultCode);
+      setOwnCode(defaultCode);
+    };
+
+    form?.addEventListener("reset", handleReset);
+
+    return (): void => {
+      form?.removeEventListener("reset", handleReset);
+    };
+  }, [defaultCode, isControlled, onChange, ownCode]);
+
   return (
     <OTPInput
+      ref={composedRef}
       className={cn("disabled:cursor-not-allowed", className)}
       containerClassName={cn("group/input-otp flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
       data-slot="input-otp"
       // With a transformer, input-otp pastes into a read-only code too.
-      {...(props.readOnly ? {} : { pasteTransformer })}
+      {...(props.readOnly ? {} : { pasteTransformer: handlePastedText })}
       spellCheck={false}
+      value={value ?? ownCode}
+      onChange={handleChange}
       {...props}
     />
   );

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 
@@ -7,7 +7,7 @@ import { Label } from "#components/label";
 
 function setup({ maxLength = 2, ...props }: Partial<Omit<ComponentProps<typeof InputOTP>, "render">> = {}): void {
   render(
-    <>
+    <form>
       <Label htmlFor="code">Verification code</Label>
       <InputOTP id="code" maxLength={maxLength} {...props}>
         <InputOTPGroup>
@@ -16,8 +16,21 @@ function setup({ maxLength = 2, ...props }: Partial<Omit<ComponentProps<typeof I
           ))}
         </InputOTPGroup>
       </InputOTP>
-    </>,
+      <button type="reset">Reset</button>
+    </form>,
   );
+}
+
+/** Focuses the code as a browser does; Tab of user-event then selects all of it, over the slot input-otp picks. */
+function focusCode(): void {
+  act(() => {
+    screen.getByRole("textbox").focus();
+  });
+}
+
+/** The slots the next key or paste goes to, counting from 0. */
+function activeSlots(): ReadonlyArray<number> {
+  return screen.getAllByTestId(/^slot-/).flatMap((slot, index) => (slot.dataset["active"] === "true" ? [index] : []));
 }
 
 /** What the slots show, an empty one as `_`. */
@@ -66,6 +79,77 @@ describe("input-otp", () => {
     expect(screen.getByTestId("slot-1")).toBeEmptyDOMElement();
   });
 
+  describe("a code it starts with", () => {
+    test("fills the slots, and React finds no fault in the input", () => {
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      setup({ defaultValue: "12", maxLength: 3 });
+
+      expect(code()).toBe("12_");
+      expect(screen.getByRole("textbox")).toHaveValue("12");
+      expect(error.mock.calls).toEqual([]);
+
+      error.mockRestore();
+    });
+
+    test("can be typed over, and `onChange` gets each code", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ defaultValue: "1", maxLength: 3, onChange });
+
+      await user.type(screen.getByRole("textbox"), "23");
+
+      expect(code()).toBe("123");
+      expect(onChange.mock.calls).toEqual([["12"], ["123"]]);
+    });
+  });
+
+  describe("a form reset", () => {
+    test.each([
+      ["the code it started with", "12", "12_"],
+      ["no code", undefined, "___"],
+    ])("goes back to %s", async (_, defaultValue, expected) => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ defaultValue, maxLength: 3, onChange });
+
+      await user.clear(screen.getByRole("textbox"));
+      await user.type(screen.getByRole("textbox"), "987");
+      onChange.mockClear();
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(code()).toBe(expected);
+      expect(onChange.mock.calls).toEqual([[defaultValue ?? ""]]);
+    });
+
+    test("of a code nobody changed calls nothing", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ defaultValue: "12", onChange });
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(code()).toBe("12");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    test("leaves a code that the app keeps to the app", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ onChange, value: "98" });
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(code()).toBe("98");
+      expect(screen.getByRole("textbox")).toHaveValue("98");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("pasting", () => {
     test.each([
       ["a dash", "123-456"],
@@ -87,6 +171,71 @@ describe("input-otp", () => {
       expect(code()).toBe("123456");
       expect(onComplete).toHaveBeenCalledTimes(1);
       expect(onComplete).toHaveBeenCalledWith("123456");
+    });
+
+    test.each([
+      ["a full one", "123456"],
+      ["one that is half typed", "123"],
+    ])("a whole code takes the place of %s", async (_, defaultValue) => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+
+      setup({ defaultValue, maxLength: 6, onChange, pattern: REGEXP_ONLY_DIGITS });
+
+      focusCode();
+      await user.paste("654-321");
+
+      expect(code()).toBe("654321");
+      expect(onChange.mock.calls).toEqual([["654321"]]);
+      expect(activeSlots()).toEqual([5]);
+    });
+
+    test.each([
+      ["over the last slot of a full one", "123456", "98", "123459"],
+      ["at the end of one that is half typed", "123", "98", "12398_"],
+    ])("a part of a code goes in %s", async (_, defaultValue, pasted, expected) => {
+      const user = userEvent.setup();
+
+      setup({ defaultValue, maxLength: 6, pattern: REGEXP_ONLY_DIGITS });
+
+      focusCode();
+      await user.paste(pasted);
+
+      expect(code()).toBe(expected);
+    });
+
+    test("a whole code that breaks the pattern changes nothing, nor what is selected", async () => {
+      const user = userEvent.setup();
+
+      setup({ defaultValue: "123456", maxLength: 6, pattern: REGEXP_ONLY_DIGITS });
+
+      focusCode();
+      await user.paste("65432a");
+
+      expect(code()).toBe("123456");
+      expect(activeSlots()).toEqual([5]);
+    });
+
+    test("a transformer of the app's own runs once, and its `onPaste` once the code is in", async () => {
+      const user = userEvent.setup();
+      const pasteTransformer = vi.fn((pasted: string) => pasted.replace("G-", ""));
+      const seen: Array<string> = [];
+
+      setup({
+        defaultValue: "123456",
+        maxLength: 6,
+        onPaste: (event) => {
+          seen.push(event.currentTarget.value);
+        },
+        pasteTransformer,
+      });
+
+      focusCode();
+      await user.paste("G-654321");
+
+      expect(code()).toBe("654321");
+      expect(pasteTransformer.mock.calls).toEqual([["G-654321"]]);
+      expect(seen).toEqual(["654321"]);
     });
 
     test("a transformer of the app's own wins over the default", async () => {
