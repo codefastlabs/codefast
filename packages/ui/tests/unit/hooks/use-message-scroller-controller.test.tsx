@@ -1996,6 +1996,7 @@ describe("useMessageScrollerController a list that is not on the page", () => {
     fireEvent.wheel(viewport(), { deltaY: -40 });
     viewport().scrollTop = 50;
     fireEvent.scroll(viewport());
+    await act(() => flushAnimationFrames(2 * GESTURE_FRAMES));
     await hide();
     await show();
 
