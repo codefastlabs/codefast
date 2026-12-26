@@ -23,6 +23,7 @@ const config = {
         "./lib/media-query",
         // The input number primitive's own.
         "./lib/number-reader",
+        "./lib/wheel-reader",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
         // The popover's own.

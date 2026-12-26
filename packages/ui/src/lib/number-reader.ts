@@ -13,6 +13,12 @@ const COMMON_MEANINGS: ReadonlyArray<[string, string]> = [
 ];
 
 /**
+ * Separators that touch no digit, which are left over from a word such as `kr.` that someone has cut into. In a text
+ * without a digit only a single one is, since a second one is a mistake.
+ */
+const LEFT_OVER_SEPARATORS = /(?<![\d.?])(?:[.?]|(?<=\d.*)[.?]+|[.?]+(?=.*\d))(?![\d.?])/g;
+
+/**
  * The parts of a number whose symbols are the same whatever the number.
  */
 const NUMERIC_PARTS = new Set<Intl.NumberFormatPartTypes>([
@@ -213,8 +219,7 @@ function createNumberReader(format: Intl.NumberFormat): NumberReader {
 
         return meanings.get(symbol) ?? " ";
       })
-      // A lone separator that touches no digit is left over from a word such as `kr.` that someone has cut into.
-      .replaceAll(/(?<![\d.?])[.?](?![\d.?])/g, "")
+      .replaceAll(LEFT_OVER_SEPARATORS, "")
       .replaceAll(" ", "");
 
     return { notation: isMinusLast ? notation.replace(/^(.*\d.*)-$/, "-$1") : notation, power };

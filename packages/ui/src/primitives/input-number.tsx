@@ -1,6 +1,4 @@
-import { composeEventHandlers } from "radix-ui/internal";
-import { Context } from "radix-ui/internal";
-import { useControllableState } from "radix-ui/internal";
+import { composeEventHandlers, Context, useComposedRefs } from "radix-ui/internal";
 import type {
   AriaAttributes,
   ComponentProps,
@@ -12,10 +10,13 @@ import type {
   PointerEventHandler,
   RefObject,
 } from "react";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
+import { useLatest } from "#hooks/use-latest";
 import type { NumberReader } from "#lib/number-reader";
 import { createNumberReader } from "#lib/number-reader";
+import type { WheelReader } from "#lib/wheel-reader";
+import { createWheelReader } from "#lib/wheel-reader";
 import * as InputPrimitive from "#primitives/input";
 import { createInputScope } from "#primitives/input";
 
@@ -55,7 +56,17 @@ interface WrittenNumber {
   text: string | undefined;
 
   /**
-   * The exact number behind the text
+   * The exact number behind the text, which stays while someone types another one
+   */
+  value: number | undefined;
+}
+
+/**
+ * A change that someone asked for.
+ */
+interface NumberChange {
+  /**
+   * The number to change to, or `undefined` for none
    */
   value: number | undefined;
 }
@@ -75,19 +86,24 @@ interface InputNumberContextValue {
   formatValue: (value?: number) => string;
 
   /**
+   * Unique identifier for the input
+   */
+  id: string;
+
+  /**
    * Reference to the input element
    */
   inputRef: RefObject<HTMLInputElement | null>;
 
   /**
+   * The last change, a new object each time, which the app may have refused
+   */
+  lastChange: NumberChange;
+
+  /**
    * Reader of the text that the format writes
    */
   numberReader: NumberReader;
-
-  /**
-   * Handler for when the value changes
-   */
-  onChange: (value?: number) => void;
 
   /**
    * Handler to take what someone typed as the value
@@ -115,9 +131,9 @@ interface InputNumberContextValue {
   onIncrementToMax: () => void;
 
   /**
-   * Function to parse a value into a number
+   * Handler to go back to the default value
    */
-  parseValue: (value: number | ReadonlyArray<string> | string | undefined) => number;
+  onReset: () => void;
 
   /**
    * Function to write a value into the field
@@ -135,11 +151,6 @@ interface InputNumberContextValue {
   decrementLabel?: string | undefined;
 
   /**
-   * Initial value used when the input is uncontrolled
-   */
-  defaultValue?: number | undefined;
-
-  /**
    * Ids of the elements that describe the input
    */
   describedBy?: string | undefined;
@@ -148,11 +159,6 @@ interface InputNumberContextValue {
    * Whether the input is disabled
    */
   disabled?: boolean | undefined;
-
-  /**
-   * Unique identifier for the input
-   */
-  id?: string | undefined;
 
   /**
    * Accessible label for the increment button
@@ -271,9 +277,10 @@ interface InputNumberProps extends ComponentProps<typeof InputPrimitive.Root> {
   step?: number;
 
   /**
-   * The number, for an app that keeps it itself.
+   * The number, for an app that keeps it itself, or `undefined` for an empty field. The field goes back to this number
+   * when `onChange` does not take a new one.
    */
-  value?: number;
+  value?: number | undefined;
 }
 
 /**
@@ -287,7 +294,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     decrementLabel,
     defaultValue,
     formatOptions = { minimumFractionDigits: 0, style: "decimal" },
-    id,
+    id: idProperty,
     incrementLabel,
     locale,
     max,
@@ -309,18 +316,31 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   const inputRef = useRef<HTMLInputElement>(null);
 
   /**
-   * Controlled or uncontrolled value state
+   * Id of the input element, which the step buttons and a label around the control need
    */
-  const [value, setValue] = useControllableState<number | undefined>({
-    defaultProp: defaultValue,
-    prop: valueProperty,
-    ...(onChange === undefined ? {} : { onChange }),
-  });
+  const ownId = useId();
+  const id = idProperty ?? ownId;
+
+  /**
+   * Whether an app holds the value. It does from its first number on, since `undefined` is then an empty field.
+   */
+  const [isControlled, setIsControlled] = useState(valueProperty !== undefined);
+
+  if (valueProperty !== undefined && !isControlled) {
+    setIsControlled(true);
+  }
+
+  /**
+   * The last change, which is the value unless an app holds it. It is a new object each time, so that the field renders,
+   * and shows the app's number again, also when the app refuses the change.
+   */
+  const [lastChange, setLastChange] = useState<NumberChange>({ value: defaultValue });
+  const value = isControlled ? valueProperty : lastChange.value;
 
   /**
    * What was last written into the field, so that a number nobody typed is never read back from its rounded text
    */
-  const writtenRef = useRef<WrittenNumber>({ text: undefined, value: undefined });
+  const writtenRef = useRef<WrittenNumber>({ text: undefined, value });
 
   // Stable reference so an inline `formatOptions` literal doesn't churn the format callbacks every render.
   const formatOptionsKey = JSON.stringify(formatOptions);
@@ -388,6 +408,25 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   );
 
   /**
+   * Writes a new value into the field and asks the app to take it
+   * @param nextValue - The value to change to
+   */
+  const changeValue = useCallback(
+    (nextValue?: number): void => {
+      // Not `value`: several steps can come before React renders the first.
+      const isNew = nextValue !== writtenRef.current.value;
+
+      writeValue(nextValue);
+      setLastChange({ value: nextValue });
+
+      if (isNew) {
+        onChange?.(nextValue);
+      }
+    },
+    [onChange, writeValue],
+  );
+
+  /**
    * Takes what someone typed as the value, and does nothing if nobody typed
    */
   const handleCommit = useCallback(() => {
@@ -398,11 +437,16 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     }
 
     const typedValue = parseValue(inputElement.value);
-    const newValue = Number.isNaN(typedValue) ? undefined : typedValue;
 
-    writeValue(newValue);
-    setValue(newValue);
-  }, [parseValue, setValue, writeValue]);
+    changeValue(Number.isNaN(typedValue) ? undefined : typedValue);
+  }, [changeValue, parseValue]);
+
+  /**
+   * Goes back to the default value, whatever was typed
+   */
+  const handleReset = useCallback(() => {
+    changeValue(defaultValue === undefined ? undefined : parseValue(defaultValue));
+  }, [changeValue, defaultValue, parseValue]);
 
   /**
    * Changes the current value based on a provided operation
@@ -419,12 +463,10 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       const { text, value: writtenValue } = writtenRef.current;
       const parsedValue = parseValue(inputElement.value === text ? writtenValue : inputElement.value);
       const currentValue = Number.isNaN(parsedValue) ? 0 : parsedValue;
-      const newValue = clamp(operation(currentValue), min, max);
 
-      writeValue(newValue);
-      setValue(newValue);
+      changeValue(clamp(operation(currentValue), min, max));
     },
-    [props.disabled, max, min, parseValue, props.readOnly, setValue, writeValue],
+    [changeValue, props.disabled, max, min, parseValue, props.readOnly],
   );
 
   /**
@@ -458,7 +500,6 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   return (
     <InputNumberContextProvider
       decrementLabel={decrementLabel}
-      defaultValue={defaultValue}
       describedBy={describedBy}
       disabled={props.disabled}
       formatOptions={stableFormatOptions}
@@ -467,21 +508,21 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       incrementLabel={incrementLabel}
       inputRef={inputRef}
       invalid={invalid}
+      lastChange={lastChange}
       max={max}
       min={min}
       numberReader={numberReader}
-      parseValue={parseValue}
       readOnly={props.readOnly}
       scope={__scopeInputNumber}
       value={value}
       writeValue={writeValue}
       writtenRef={writtenRef}
-      onChange={setValue}
       onCommit={handleCommit}
       onDecrement={handleDecrement}
       onDecrementToMin={handleDecrementToMin}
       onIncrement={handleIncrement}
       onIncrementToMax={handleIncrementToMax}
+      onReset={handleReset}
     >
       <InputPrimitive.Root {...inputScope} {...props} />
     </InputNumberContextProvider>
@@ -513,28 +554,28 @@ function InputNumberField({
   onBlur,
   onInput,
   onKeyDown,
+  ref,
   ...props
 }: ScopedProps<InputNumberFieldProps>): JSX.Element {
   // Retrieve input number context and input scope
   const inputScope = useInputScope(__scopeInputNumber);
   const {
-    defaultValue,
     describedBy,
     disabled,
     formatValue,
     id,
     inputRef,
     invalid,
+    lastChange,
     max,
     min,
     numberReader,
-    onChange,
     onCommit,
     onDecrement,
     onDecrementToMin,
     onIncrement,
     onIncrementToMax,
-    parseValue,
+    onReset,
     readOnly,
     step,
     value,
@@ -542,15 +583,22 @@ function InputNumberField({
     writtenRef,
   } = useInputNumberContext(NUMBER_INPUT_FIELD_NAME, __scopeInputNumber);
 
+  const composedRef = useComposedRefs(ref, inputRef);
+
   /**
    * Notes that someone typed, which the text alone does not show when they typed what was there.
    */
   const handleInput = useCallback<InputEventHandler<HTMLInputElement>>(
     (event) => {
       onInput?.(event);
-      writtenRef.current = { text: undefined, value: undefined };
+      writtenRef.current = { ...writtenRef.current, text: undefined };
+
+      // Nobody leaves a field that a browser fills in, so its text counts at once.
+      if (!isFocused(event.currentTarget)) {
+        onCommit();
+      }
     },
-    [onInput, writtenRef],
+    [onCommit, onInput, writtenRef],
   );
 
   /**
@@ -680,44 +728,67 @@ function InputNumberField({
   );
 
   /**
-   * Adds a listener to handle wheel events for incrementing or decrementing the value.
+   * Steps by the turns of the wheel over the focused field.
    */
+  const handleWheel = useEffectEvent((event: WheelEvent, readWheel: WheelReader): void => {
+    // Firefox counts in lines only for a page that asks for the unit before the distance.
+    const { deltaMode, deltaX, deltaY, timeStamp } = event;
+
+    if (disabled || readOnly || !isFocused(inputRef.current)) {
+      return;
+    }
+
+    // A sideways swipe scrolls, a pinch, which arrives as a wheel move with Control held, zooms, and a move that cannot
+    // be canceled is part of a scroll that has begun.
+    if (event.ctrlKey || !event.cancelable || Math.abs(deltaY) <= Math.abs(deltaX)) {
+      return;
+    }
+
+    // Also while the moves add up to a step, or the page would scroll along.
+    event.preventDefault();
+
+    const step = readWheel({ deltaMode, deltaY, timeStamp });
+
+    if (step > 0) {
+      onIncrement();
+    } else if (step < 0) {
+      onDecrement();
+    }
+  });
+
   useEffect(() => {
-    const handleWheel = (event: WheelEvent): void => {
-      const inputElement = inputRef.current;
-
-      if (!inputElement || disabled || readOnly || document.activeElement !== inputElement) {
-        return;
-      }
-
-      // A sideways swipe scrolls, and a pinch, which arrives as a wheel move with Control held, zooms.
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
-        return;
-      }
-
-      event.preventDefault();
-
-      // Match native number inputs: scroll up increases, scroll down decreases.
-      if (event.deltaY < 0) {
-        onIncrement();
-      } else {
-        onDecrement();
-      }
+    const inputElement = inputRef.current;
+    const readWheel = createWheelReader();
+    const listener = (event: WheelEvent): void => {
+      handleWheel(event, readWheel);
     };
 
-    const inputElement = inputRef.current;
-
-    inputElement?.addEventListener("wheel", handleWheel);
+    inputElement?.addEventListener("wheel", listener);
 
     return (): void => {
-      inputElement?.removeEventListener("wheel", handleWheel);
+      inputElement?.removeEventListener("wheel", listener);
     };
-  }, [onIncrement, onDecrement, inputRef, disabled, readOnly]);
+  }, [inputRef]);
 
   /**
-   * Updates the input field's value when it changes in the context, unless someone is typing.
+   * Takes a text that came into the field before React did, unless someone is still typing it.
    */
-  useEffect(() => {
+  const takeEarlyText = useEffectEvent((): void => {
+    const inputElement = inputRef.current;
+
+    if (inputElement && inputElement.value !== inputElement.defaultValue && !isFocused(inputElement)) {
+      onCommit();
+    }
+  });
+
+  useLayoutEffect(() => {
+    takeEarlyText();
+  }, []);
+
+  /**
+   * Shows the value when it changes, and after each change someone asked for, unless they are typing.
+   */
+  useLayoutEffect(() => {
     const inputElement = inputRef.current;
 
     if (!inputElement) {
@@ -727,41 +798,31 @@ function InputNumberField({
     // Until something is written, the text nobody typed is the one React rendered.
     const isUntouched = [writtenRef.current.text, inputElement.defaultValue].includes(inputElement.value);
 
-    if (isUntouched || inputElement !== document.activeElement) {
+    if (isUntouched || !isFocused(inputElement)) {
       writeValue(value);
+    } else {
+      writtenRef.current = { text: undefined, value };
     }
-  }, [inputRef, value, writeValue, writtenRef]);
+  }, [inputRef, lastChange, value, writeValue, writtenRef]);
 
   /**
-   * Adds a listener to handle form reset events by clearing the input value.
+   * Goes back to the default value when the form is reset.
    */
   useEffect(() => {
-    const inputElement = inputRef.current;
+    const form = inputRef.current?.form;
 
-    if (!inputElement) {
-      return;
-    }
-
-    const handleReset = (): void => {
-      // Drops what was typed, as the browser is about to.
-      writeValue(value);
-      onChange(defaultValue === undefined ? undefined : parseValue(defaultValue));
-    };
-
-    const form = inputElement.form;
-
-    form?.addEventListener("reset", handleReset);
+    form?.addEventListener("reset", onReset);
 
     return (): void => {
-      form?.removeEventListener("reset", handleReset);
+      form?.removeEventListener("reset", onReset);
     };
-  }, [defaultValue, inputRef, onChange, parseValue, value, writeValue]);
+  }, [inputRef, onReset]);
 
   const hasValue = value !== undefined && !Number.isNaN(value);
 
   return (
     <InputPrimitive.Field
-      ref={inputRef}
+      ref={composedRef}
       aria-describedby={describedBy}
       aria-invalid={invalid}
       aria-valuemax={max}
@@ -794,6 +855,152 @@ function InputNumberField({
 const NUMBER_STEPPER_BUTTON_NAME = "NumberStepperButton";
 
 /**
+ * How long after a press by a pointer its `click` can come, in milliseconds. A browser that waits for a second tap holds
+ * it back.
+ */
+const CLICK_DELAY_MS = 500;
+
+/**
+ * The handlers of a step button.
+ */
+interface UseStepPressResult {
+  /**
+   * Stops a button that is held from going on
+   */
+  clearActionInterval: () => void;
+
+  /**
+   * Steps on a `click` that no pointer made
+   */
+  handleClick: MouseEventHandler<HTMLButtonElement>;
+
+  /**
+   * Steps on Enter and Space
+   */
+  handleKeyDown: KeyboardEventHandler<HTMLButtonElement>;
+
+  /**
+   * Steps, and goes on while the pointer is down
+   */
+  handlePointerDown: PointerEventHandler<HTMLButtonElement>;
+
+  /**
+   * Ends the press, for the `click` that follows
+   */
+  handlePointerUp: PointerEventHandler<HTMLButtonElement>;
+}
+
+/**
+ * Turns what someone does to a step button into steps.
+ *
+ * @param step - The step to make
+ * @param isDisabled - Whether the button is off, which it can become while it is held
+ * @returns The handlers for the button
+ */
+function useStepPress(step: () => void, isDisabled: boolean): UseStepPressResult {
+  /**
+   * The latest step, since a button that is held makes one after the other.
+   */
+  const stepRef = useLatest(step);
+
+  /**
+   * When a pointer was last released on the button.
+   */
+  const releaseTimeRef = useRef(Number.NEGATIVE_INFINITY);
+
+  /**
+   * Ref to store a timeout ID for managing repeated button actions.
+   */
+  const timeoutIdRef = useRef<ReturnType<typeof setTimeout>>(null);
+
+  /**
+   * Clears any ongoing action intervals.
+   */
+  const clearActionInterval = useCallback(() => {
+    if (timeoutIdRef.current) {
+      clearTimeout(timeoutIdRef.current);
+      timeoutIdRef.current = null;
+    }
+  }, []);
+
+  /**
+   * Starts a repeated action at a regular interval.
+   * The action begins immediately and then continues with a delay.
+   */
+  const startActionInterval = useCallback(() => {
+    // Time between repeated actions (in milliseconds).
+    const interval = 100;
+
+    // Sets the next interval before the action, which can reach the bound and clear it.
+    const repeatAction = (): void => {
+      timeoutIdRef.current = setTimeout(repeatAction, interval);
+      stepRef.current();
+    };
+
+    // A second finger on the button would leave the interval of the first one without an end.
+    clearActionInterval();
+    timeoutIdRef.current = setTimeout(repeatAction, interval * 2);
+    stepRef.current();
+  }, [clearActionInterval, stepRef]);
+
+  // Stop repeating once the button hits its bound mid-hold (a disabled button never receives pointerup) and on unmount.
+  useEffect(() => {
+    if (isDisabled) {
+      clearActionInterval();
+    }
+
+    return clearActionInterval;
+  }, [isDisabled, clearActionInterval]);
+
+  const handlePointerDown = useCallback<PointerEventHandler<HTMLButtonElement>>(
+    (event) => {
+      // On macOS a click with Control held asks for the context menu, as the secondary button does.
+      if (event.button !== 0 || event.ctrlKey) {
+        return;
+      }
+
+      startActionInterval();
+    },
+    [startActionInterval],
+  );
+
+  const handlePointerUp = useCallback<PointerEventHandler<HTMLButtonElement>>(
+    (event) => {
+      clearActionInterval();
+      releaseTimeRef.current = event.timeStamp;
+    },
+    [clearActionInterval],
+  );
+
+  const handleClick = useCallback<MouseEventHandler<HTMLButtonElement>>(
+    (event) => {
+      // A press by a pointer has made its step already. A screen reader and voice control send the `click` alone.
+      const isEndOfPress = event.timeStamp - releaseTimeRef.current < CLICK_DELAY_MS;
+
+      releaseTimeRef.current = Number.NEGATIVE_INFINITY;
+
+      if (!isEndOfPress) {
+        stepRef.current();
+      }
+    },
+    [stepRef],
+  );
+
+  const handleKeyDown = useCallback<KeyboardEventHandler<HTMLButtonElement>>(
+    (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        // The key would send a `click` too.
+        event.preventDefault();
+        stepRef.current();
+      }
+    },
+    [stepRef],
+  );
+
+  return { clearActionInterval, handleClick, handleKeyDown, handlePointerDown, handlePointerUp };
+}
+
+/**
  * Props for the NumberStepperButton component.
  */
 interface NumberStepperButtonProps extends ComponentProps<"button"> {
@@ -807,11 +1014,19 @@ interface NumberStepperButtonProps extends ComponentProps<"button"> {
 
 function NumberStepperButton({
   __scopeInputNumber,
+  onClick,
+  onContextMenu,
+  onKeyDown,
+  onPointerCancel,
+  onPointerDown,
+  onPointerLeave,
+  onPointerUp,
   operation,
+  ref,
   ...props
 }: ScopedProps<NumberStepperButtonProps>): JSX.Element {
   // Destructures relevant context values for the button functionality.
-  const { decrementLabel, disabled, id, incrementLabel, max, min, onDecrement, onIncrement, value } =
+  const { decrementLabel, disabled, id, incrementLabel, inputRef, max, min, onDecrement, onIncrement, value } =
     useInputNumberContext(NUMBER_STEPPER_BUTTON_NAME, __scopeInputNumber);
 
   const isDisabled = useMemo(() => {
@@ -827,67 +1042,31 @@ function NumberStepperButton({
     return min !== undefined && value !== undefined && value <= min;
   }, [operation, min, max, value, disabled]);
 
-  /**
-   * Ref to store a timeout ID for managing repeated button actions.
-   */
-  const timeoutIdRef = useRef<ReturnType<typeof setTimeout>>(null);
-
-  /**
-   * Starts a repeated action at a regular interval.
-   * The action begins immediately and then continues with a delay.
-   *
-   * @param callback - The callback function to execute repeatedly.
-   */
-  const startActionInterval = useCallback((callback: () => void) => {
-    // Time between repeated actions (in milliseconds).
-    const interval = 100;
-
-    // Function to perform the action and set the next interval.
-    const repeatAction = (): void => {
-      callback();
-      timeoutIdRef.current = setTimeout(repeatAction, interval);
-    };
-
-    callback();
-    timeoutIdRef.current = setTimeout(repeatAction, interval * 2);
-  }, []);
-
-  /**
-   * Clears any ongoing action intervals.
-   */
-  const clearActionInterval = useCallback(() => {
-    if (timeoutIdRef.current) {
-      clearTimeout(timeoutIdRef.current);
-      timeoutIdRef.current = null;
-    }
-  }, []);
-
-  // Stop repeating once the button hits its bound mid-hold (a disabled button never receives pointerup) and on unmount.
-  useEffect(() => {
-    if (isDisabled) {
-      clearActionInterval();
-    }
-
-    return clearActionInterval;
-  }, [isDisabled, clearActionInterval]);
-
-  /**
-   * Handles pointer down events and triggers the appropriate action
-   * (`increment` or `decrement`).
-   */
-  const handlePointerDown = useCallback<PointerEventHandler<HTMLButtonElement>>(
-    (event) => {
-      // On macOS a click with Control held asks for the context menu, as the secondary button does.
-      if (event.button !== 0 || event.ctrlKey) {
-        return;
-      }
-
-      const action = operation === "increment" ? onIncrement : onDecrement;
-
-      startActionInterval(action);
-    },
-    [onDecrement, onIncrement, operation, startActionInterval],
+  const { clearActionInterval, handleClick, handleKeyDown, handlePointerDown, handlePointerUp } = useStepPress(
+    operation === "increment" ? onIncrement : onDecrement,
+    isDisabled,
   );
+
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const composedRef = useComposedRefs(ref, buttonRef);
+
+  // A label belongs to the first button or field in it. Around the whole control that can be this button: a press on the
+  // text of the label would step, and the field would have no name.
+  useEffect(() => {
+    const label = inputRef.current?.closest("label");
+
+    if (!label || label.control !== buttonRef.current || label.hasAttribute("for")) {
+      return;
+    }
+
+    label.htmlFor = id;
+
+    return (): void => {
+      if (label.htmlFor === id) {
+        label.removeAttribute("for");
+      }
+    };
+  }, [id, inputRef]);
 
   /**
    * Prevents the context menu from displaying when the button is right-clicked.
@@ -898,37 +1077,21 @@ function NumberStepperButton({
     event.preventDefault();
   }, []);
 
-  /**
-   * Handles keyboard events to support activation of the button using
-   * keyboard navigation (Enter or Space).
-   *
-   * @param event - The keyboard event with the triggered key.
-   */
-  const handleKeyDown = useCallback<KeyboardEventHandler<HTMLButtonElement>>(
-    (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-
-        const action = operation === "increment" ? onIncrement : onDecrement;
-
-        action();
-      }
-    },
-    [onDecrement, onIncrement, operation],
-  );
-
   return (
     <button
+      ref={composedRef}
       aria-controls={id}
       aria-label={operation === "increment" ? incrementLabel : decrementLabel}
       disabled={isDisabled}
       type="button"
-      onContextMenu={handleContextMenu}
-      onKeyDown={handleKeyDown}
-      onPointerCancel={clearActionInterval}
-      onPointerDown={handlePointerDown}
-      onPointerLeave={clearActionInterval}
-      onPointerUp={clearActionInterval}
+      onClick={composeEventHandlers(onClick, handleClick)}
+      onContextMenu={composeEventHandlers(onContextMenu, handleContextMenu)}
+      onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
+      onPointerDown={composeEventHandlers(onPointerDown, handlePointerDown)}
+      // A caller cannot prevent these three, or a number would go on counting by itself.
+      onPointerCancel={composeEventHandlers(onPointerCancel, clearActionInterval, { checkForDefaultPrevented: false })}
+      onPointerLeave={composeEventHandlers(onPointerLeave, clearActionInterval, { checkForDefaultPrevented: false })}
+      onPointerUp={composeEventHandlers(onPointerUp, handlePointerUp, { checkForDefaultPrevented: false })}
       {...props}
     />
   );
@@ -976,6 +1139,21 @@ function chain<T extends Array<unknown>>(...callbacks: Array<(...args: T) => voi
       callback(...args);
     }
   };
+}
+
+/**
+ * Checks if an element has the focus
+ *
+ * @remarks Asks the shadow root it may be in, since the document only names the host. `:focus` does not match while the
+ * window is in the background.
+ *
+ * @param element - The element to check
+ * @returns True if the element has the focus
+ */
+function isFocused(element: Element | null): boolean {
+  const root = element?.getRootNode() as Document | ShadowRoot | undefined;
+
+  return root !== undefined && root.activeElement === element;
 }
 
 /**

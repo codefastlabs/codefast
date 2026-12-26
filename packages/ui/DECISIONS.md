@@ -435,6 +435,22 @@ with the release that puts it right.
 only the keys of the person, unless it listens in the capture phase. A tooltip with a `content` of the app's own works
 as in Recharts. Once Recharts does both itself, the events can go.
 
+## An input number shows the number its app holds
+
+**Status:** Accepted
+
+**Context.** An app that keeps the number itself can refuse one, change it to another, or take it later. `InputNumber`
+showed what was typed, while a screen reader named the app's number. The next step went on from the typed one: an app
+that keeps 5 was asked for 10 after someone typed 9. After the field was emptied, the last number was still announced.
+
+**Decision.** With `value`, the field shows and announces the app's number once a change is made: after a step, on Enter
+and on leaving the field. The next step goes on from that number. A text that someone is still typing stays, and a step
+goes on from the text. `undefined` means an empty field once the app has given a number.
+
+**Consequences.** An app that takes a number later shows the old one until then. One that waits for a server sets
+`value` at once, and sets it back if the server refuses. `undefined` from the start is a field without `value`, as in
+React, so an app that starts empty and refuses the first number still sees it in the field.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
