@@ -1,13 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { createValueStore } from "#value-store";
 
-let isOpen = false;
-const listeners = new Set<() => void>();
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener();
-  }
-}
+const isOpen = createValueStore(false);
 
 /**
  * Opens or closes the privacy choices banner from any shell part (footer, menu sheet).
@@ -15,8 +8,7 @@ function emit(): void {
  * @since 0.0.1
  */
 export function setPrivacyChoicesOpen(open: boolean): void {
-  isOpen = open;
-  emit();
+  isOpen.set(open);
 }
 
 /**
@@ -25,15 +17,5 @@ export function setPrivacyChoicesOpen(open: boolean): void {
  * @since 0.0.1
  */
 export function usePrivacyChoicesOpen(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    () => isOpen,
-    () => false,
-  );
+  return isOpen.useValue();
 }

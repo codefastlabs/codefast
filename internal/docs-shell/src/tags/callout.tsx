@@ -26,7 +26,6 @@ export function Callout({ children, title, type = "note" }: CalloutProps): JSX.E
   return (
     <Alert
       className={cn(
-        "not-prose",
         type === "tip" && "border-success/30 text-success *:data-[slot=alert-description]:text-foreground",
         type === "warning" && "border-warning/40 text-warning *:data-[slot=alert-description]:text-foreground",
       )}

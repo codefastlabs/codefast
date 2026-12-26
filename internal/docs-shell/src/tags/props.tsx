@@ -44,7 +44,7 @@ export function Props({ pick }: PropsProps): JSX.Element {
   const defaults = hasDefaults(parts.flatMap((part) => part.props));
 
   return (
-    <div className="not-prose" data-slot="props">
+    <div data-slot="props">
       <StackedTable label={`${page.title} props`}>
         <caption className="sr-only">The props of {page.title} most pages set, by part</caption>
         <thead>

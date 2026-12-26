@@ -23,7 +23,7 @@ export function Related({ pages }: RelatedProps): JSX.Element {
   const id = useId();
 
   return (
-    <ul className="not-prose grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
       {pages.map((page, index) => (
         <li className={DEMO_CARD_CLASS} key={page.href}>
           <DemoThumbnail className="h-24 p-3" demo={page.demo} />

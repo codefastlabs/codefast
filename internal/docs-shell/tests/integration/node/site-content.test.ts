@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { checkDocs } from "@internal/docs-content/check";
 import { collectDocs } from "@internal/docs-content/collect";
-import { countWord } from "@internal/docs-content/facts";
+import { countWord } from "@internal/docs-content/count-word";
 import { docsMarkdown } from "@internal/docs-content/vite-plugin";
 
 import { siteContent } from "#node/site-content";

@@ -1,11 +1,12 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import { visit } from "unist-util-visit";
-import * as z from "zod";
 
 import type { DocsFacts } from "#facts";
+import type { FolderMeta } from "#folder-meta";
+import { readFolderMeta } from "#folder-meta";
 import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
 import { stringProp } from "#literal-props";
@@ -33,29 +34,6 @@ export const CAPTURES_FOLDER = "captures";
  * of, never a declaration file.
  */
 const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.(?:tsx?|jsonc|css)$/;
-
-/**
- * A folder's `meta.json`.
- *
- * @since 0.0.1
- */
-export interface FolderMeta {
-  /** One line on what the folder holds, shown under its heading on the section's index page. */
-  description?: string | undefined;
-  pages: Array<string>;
-  title?: string | undefined;
-}
-
-/**
- * The `meta.json` beside each folder's pages: its title and the order of its pages and subfolders.
- *
- * @since 0.0.1
- */
-export const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
-  description: z.string().min(1).optional(),
-  pages: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a page or folder name in kebab-case")).min(1),
-  title: z.string().min(1).optional(),
-});
 
 /**
  * One authored page under `docs/`.
@@ -134,7 +112,7 @@ function readFolder(
   pages: Array<DocPage>,
   facts: DocsFacts,
 ): Array<NavNode> {
-  const meta = readFolderMeta(docsDir, folder);
+  const meta = requireFolderMeta(docsDir, folder);
   const entries = readdirSync(folder, { withFileTypes: true });
   const pageNames = new Set(
     entries.filter((entry) => entry.isFile() && entry.name.endsWith(".mdx")).map((entry) => entry.name.slice(0, -4)),
@@ -176,7 +154,7 @@ function readFolder(
       nodes.push({ title: page.frontmatter.title, type: "page", url: page.url });
     } else if (folderNames.has(name)) {
       const child = path.join(folder, name);
-      const childMeta = readFolderMeta(docsDir, child);
+      const childMeta = requireFolderMeta(docsDir, child);
 
       if (childMeta.title === undefined) {
         throw new Error(`${path.relative(docsDir, path.join(child, "meta.json"))}: a folder's meta.json has a "title"`);
@@ -209,21 +187,16 @@ function readFolder(
   return nodes;
 }
 
-function readFolderMeta(docsDir: string, folder: string): FolderMeta {
-  const file = path.join(folder, "meta.json");
-  const relative = path.relative(docsDir, file);
+function requireFolderMeta(docsDir: string, folder: string): FolderMeta {
+  const meta = readFolderMeta(folder, docsDir);
 
-  if (!existsSync(file)) {
-    throw new Error(`${relative}: every folder under docs/ has a meta.json`);
+  if (meta === undefined) {
+    throw new Error(
+      `${path.relative(docsDir, path.join(folder, "meta.json"))}: every folder under docs/ has a meta.json`,
+    );
   }
 
-  const result = folderMetaSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
-
-  if (!result.success) {
-    throw new Error(`${relative}:\n${z.prettifyError(result.error)}`);
-  }
-
-  return result.data;
+  return meta;
 }
 
 /**

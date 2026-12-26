@@ -1,10 +1,10 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
-import { ArrowRightIcon } from "lucide-react";
 import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
 import { API_PATH, apiCategoryId } from "#api-loader";
 import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
+import { ArrowLink } from "#components/arrow-link";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
 import { listOf } from "#package-facts";
@@ -104,7 +104,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="not-prose grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
         {categories.map((category) => {
           const named = picks.get(category.title) ?? category.pages.slice(0, NAMED_PAGES).map((page) => page.title);
 
@@ -147,13 +147,9 @@ function AllComponentsLink(): JSX.Element | null {
   }
 
   return (
-    <SiteLink
-      className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
-      to={target.url}
-    >
+    <ArrowLink className="text-sm" to={target.url}>
       All {componentCount(apiIndex.categories)} components
-      <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-    </SiteLink>
+    </ArrowLink>
   );
 }
 

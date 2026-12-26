@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import {
-  countWord,
   BROWSER_FLOOR,
   camelName,
   floorOf,
@@ -60,15 +59,6 @@ describe("nodeFloor and peerFloor", () => {
 
   it("have no floor when no package declares one", () => {
     expect(peerFloor([{ peers: [] }], "typescript")).toBeUndefined();
-  });
-});
-
-describe("countWord", () => {
-  it("spells counts to ten and writes larger ones in digits", () => {
-    expect(countWord(0)).toBe("zero");
-    expect(countWord(4)).toBe("four");
-    expect(countWord(10)).toBe("ten");
-    expect(countWord(68)).toBe("68");
   });
 });
 

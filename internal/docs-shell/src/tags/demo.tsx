@@ -1,12 +1,10 @@
-import type { DemoCodeBlockProps, DemoComponentProps } from "@internal/docs-content/manifest";
+import type { DemoCodeBlockProps } from "@internal/docs-content/manifest";
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
-import { Hydrate } from "@tanstack/react-start";
-import { visible } from "@tanstack/react-start/hydration";
 import type { ChangeEvent, JSX, ReactNode } from "react";
-import { Children, use } from "react";
+import { Children } from "react";
 
 import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
-import { demoModule } from "#page-loader";
+import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { useSite } from "#site-context";
 
 type InjectedDemoProps = InjectedTagProps["Demo"];
@@ -18,10 +16,6 @@ type InjectedDemoProps = InjectedTagProps["Demo"];
  */
 export interface DemoProps extends TagProps<"Demo">, InjectedDemoProps {
   readonly children?: ReactNode;
-}
-
-interface RunProps extends DemoComponentProps {
-  readonly name: string;
 }
 
 /** Code a demo writes as it runs, in the block the page's own code sits in. */
@@ -40,12 +34,6 @@ function revealChecked({ target }: ChangeEvent<HTMLElement>): void {
   if (target instanceof HTMLInputElement && target.type === "radio") {
     target.closest("label")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
-}
-
-function Run({ name, ...props }: RunProps): JSX.Element {
-  const { default: Component } = use(demoModule(name));
-
-  return <Component {...props} />;
 }
 
 /**
@@ -82,11 +70,17 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
         );
 
   return (
-    <div className="not-prose" data-demo={name} onChange={revealChecked}>
-      {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
-      <Hydrate split={false} when={visible()}>
-        <Run CodeBlock={DemoCodeBlock} name={name} path={path} regions={shown} source={source} version={version} />
-      </Hydrate>
+    <div data-demo={name} onChange={revealChecked}>
+      <HydrateOnView>
+        <RunningDemo
+          CodeBlock={DemoCodeBlock}
+          name={name}
+          path={path}
+          regions={shown}
+          source={source}
+          version={version}
+        />
+      </HydrateOnView>
     </div>
   );
 }

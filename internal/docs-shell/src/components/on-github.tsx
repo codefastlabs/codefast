@@ -2,6 +2,7 @@ import { cn } from "@codefast/ui/lib/utils";
 import { ArrowUpRightIcon, FileTextIcon } from "lucide-react";
 import type { JSX } from "react";
 
+import { ExternalLinkNote } from "#components/external-link-label";
 import { githubBlobUrl, githubTreeUrl } from "#github";
 import { useSite } from "#site-context";
 
@@ -69,7 +70,7 @@ export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.El
               <FileTextIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="flex-1 font-mono text-xs">{/[^/]+\/?$/.exec(path)?.[0]}</span>
               <ArrowUpRightIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="sr-only">(opens another site)</span>
+              <ExternalLinkNote />
             </a>
           </li>
         ))}

@@ -26,6 +26,11 @@
   },
   "exports": {
     "./client": "./client.d.ts",
+    "./js-literal": {
+      "source": "./src/js-literal.ts",
+      "types": "./dist/js-literal.d.ts",
+      "import": "./dist/js-literal.js"
+    },
     "./model": {
       "source": "./src/model.ts",
       "types": "./dist/model.d.ts",

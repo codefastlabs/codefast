@@ -107,7 +107,7 @@ export function FilteredIndex({
   const hasChips = groups.some((group) => group.items.some((item) => item.chips.length > 0));
 
   return (
-    <div className="not-prose flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <SourceCaption>{caption}</SourceCaption>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-border pb-5">
         <div className="flex max-w-[420px] min-w-0 flex-[1_1_280px] flex-col gap-2">

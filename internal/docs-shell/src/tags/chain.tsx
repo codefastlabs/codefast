@@ -26,7 +26,7 @@ export function Chain({ caption, children }: ChainProps): JSX.Element {
   const isUpright = Children.toArray(children).length > MOST_IN_A_ROW;
 
   return (
-    <figure className="not-prose m-0 flex flex-col gap-3">
+    <figure className="m-0 flex flex-col gap-3">
       <ol
         className={cn("group/chain m-0 flex list-none flex-col gap-7 p-0", !isUpright && "md:flex-row md:gap-8")}
         data-upright={isUpright ? "" : undefined}

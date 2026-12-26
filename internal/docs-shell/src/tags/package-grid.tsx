@@ -1,50 +1,26 @@
 import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useSyncExternalStore } from "react";
 
 import { CopyButton } from "#components/code/copy-button";
+import { EXTERNAL_LINK_NOTE } from "#components/external-link-label";
 import type { PackageFacts, PackageGroup } from "#site-config";
 import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
 import type { SectionParts } from "#tags/section";
+import { createValueStore } from "#value-store";
 
 type Filter = PackageGroup | "All";
 
 const FILTERS: ReadonlyArray<Filter> = ["All", ...PACKAGE_GROUPS];
 
 // The filter sits in the section's header and the cards below it, so both read one store; a page has one grid.
-let current: Filter = "All";
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function setFilter(next: Filter): void {
-  current = next;
-
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-function useFilter(): Filter {
-  return useSyncExternalStore(
-    subscribe,
-    () => current,
-    () => "All",
-  );
-}
+const shownGroup = createValueStore<Filter>("All");
 
 /**
  * The package grid's filter: one toggle per group, a sideways strip on a phone.
  */
 function PackageFilter(): JSX.Element {
-  const filter = useFilter();
+  const filter = shownGroup.useValue();
 
   return (
     <div className="segment-strip max-md:flex-[1_1_100%]">
@@ -57,7 +33,7 @@ function PackageFilter(): JSX.Element {
           const next = FILTERS.find((candidate) => candidate === value);
 
           if (next !== undefined) {
-            setFilter(next);
+            shownGroup.set(next);
           }
         }}
       >
@@ -99,7 +75,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
           >
             <span className="font-medium text-muted-foreground">@codefast/</span>
             {facts.id}
-            {entry.live ? null : <span className="sr-only"> (opens another site)</span>}
+            {entry.live ? null : <span className="sr-only">{` ${EXTERNAL_LINK_NOTE}`}</span>}
           </a>
         </h3>
         <p className="text-sm text-muted-foreground">{facts.description}</p>
@@ -130,7 +106,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
  * `package.json` description and install command, filtered by group from the section's header.
  */
 function PackageGridBody(): JSX.Element {
-  const filter = useFilter();
+  const filter = shownGroup.useValue();
   const packages = allPackageFacts().filter((facts) => filter === "All" || facts.group === filter);
 
   return (

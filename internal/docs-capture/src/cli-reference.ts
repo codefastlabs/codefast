@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describeCommands } from "@codefast/cli";
 
 import type { CapturedFile, CaptureTarget } from "#capture";
+import { jsonText } from "#json-text";
 import type { CommandCapture, CommandReference } from "#model";
 import { CAPTURE_RUNS_FILE, CAPTURES_DIR, COMMANDS_FILE } from "#reference-files";
 
@@ -52,10 +53,6 @@ export function commandSourcePath(name: string): string {
 // The module `runCli` builds its program from and `describeCommands()` reads.
 const REGISTRY_SOURCE = "src/commands.ts";
 
-function json(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`;
-}
-
 /**
  * Options for {@link cliCommands} and {@link cliCaptures}.
  *
@@ -98,7 +95,7 @@ export function cliCommands(options: CliReferenceOptions): CaptureTarget {
 
       const reference: CommandReference = { source, commands };
 
-      return [{ content: json(reference), path: file }];
+      return [{ content: jsonText(reference), path: file }];
     },
   };
 }
@@ -166,7 +163,7 @@ export function cliCaptures(options: CliReferenceOptions): CaptureTarget {
       const captures = await runCaptures(runs);
 
       return captures.map((capture): CapturedFile => ({
-        content: json(capture),
+        content: jsonText(capture),
         path: path.posix.join(capturesDir, captureFileName(capture.args)),
       }));
     },

@@ -33,7 +33,7 @@ function Note({ children, term }: { readonly children: string; readonly term: st
 export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element {
   return (
     <div
-      className="not-prose @container overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10"
+      className="@container overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10"
       data-slot="anatomy"
     >
       {/* Two halves, or two rows when the tree needs more than one. The card cuts the border the notes do not share. */}

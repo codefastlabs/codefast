@@ -5,6 +5,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 
 import { extractPackage } from "#extract";
+import { jsLiteral } from "#js-literal";
 import type { ApiPage } from "#model";
 import { readOutline } from "#outline";
 import { buildReference } from "#reference";
@@ -183,19 +184,4 @@ function isInside(directory: string, file: string): boolean {
   const relative = path.relative(directory, file);
 
   return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
-}
-
-const UNSAFE_IN_SCRIPT: Readonly<Record<string, string>> = {
-  "<": "\\u003C",
-  ">": "\\u003E",
-  "\u2028": "\\u2028",
-  "\u2029": "\\u2029",
-};
-
-/**
- * A value as a JavaScript literal for generated module code, with `<`, `>` and the line separators escaped, so no
- * comment or signature text can close a surrounding tag or break the statement.
- */
-function jsLiteral(value: unknown): string {
-  return JSON.stringify(value).replaceAll(/[<>\u2028\u2029]/g, (character) => UNSAFE_IN_SCRIPT[character] ?? character);
 }

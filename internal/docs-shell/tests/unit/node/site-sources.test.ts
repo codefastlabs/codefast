@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { countWord } from "@internal/docs-content/facts";
+import { countWord } from "@internal/docs-content/count-word";
 
 import { componentPageProblems, galleryPaths, generatedPaths, siteDocsDir, siteFacts } from "#node/site-sources";
 import { PACKAGE_IDS } from "#package-ids";

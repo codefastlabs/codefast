@@ -1,16 +1,7 @@
 import type { DemoModule, ManifestPage, PageModule } from "@internal/docs-content/manifest";
 import { demos, manifest, pages } from "virtual:docs-content/pages";
 
-/**
- * A promise that also carries React's `status`/`value` fields, so `use()` reads it synchronously once it has settled.
- *
- * @remarks
- * React sets the same fields itself on a promise it has seen; setting them on load means a page that a loader already
- * awaited never suspends on first render, during prerender or hydration.
- *
- * @since 0.0.1
- */
-export type TrackedPromise<Value> = Promise<Value>;
+import { moduleCache } from "#module-cache";
 
 /**
  * What a page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
@@ -19,27 +10,6 @@ export type TrackedPromise<Value> = Promise<Value>;
  */
 export interface DocsPageData {
   readonly page: ManifestPage;
-}
-
-const pageModules = new Map<string, TrackedPromise<PageModule>>();
-const demoModules = new Map<string, TrackedPromise<DemoModule>>();
-
-/**
- * Marks a promise so React's `use()` reads it synchronously once it has settled.
- *
- * @since 0.0.1
- */
-export function track<Value>(promise: Promise<Value>): TrackedPromise<Value> {
-  const fields: { status: "fulfilled" | "pending"; value?: Value } = Object.assign(promise, {
-    status: "pending" as const,
-  });
-
-  void promise.then((value) => {
-    fields.status = "fulfilled";
-    fields.value = value;
-  });
-
-  return promise;
 }
 
 /**
@@ -58,44 +28,14 @@ export function findPage(url: string): ManifestPage | undefined {
  *
  * @since 0.0.1
  */
-export function pageModule(slug: string): TrackedPromise<PageModule> {
-  let module = pageModules.get(slug);
-
-  if (!module) {
-    const load = pages[slug];
-
-    if (!load) {
-      throw new Error(`No docs page "${slug}"`);
-    }
-
-    module = track(load());
-    pageModules.set(slug, module);
-  }
-
-  return module;
-}
+export const pageModule: (slug: string) => Promise<PageModule> = moduleCache(pages, "docs page");
 
 /**
  * Starts loading a demo's chunk, once.
  *
  * @since 0.0.1
  */
-export function demoModule(name: string): TrackedPromise<DemoModule> {
-  let module = demoModules.get(name);
-
-  if (!module) {
-    const load = demos[name];
-
-    if (!load) {
-      throw new Error(`No demo "${name}"`);
-    }
-
-    module = track(load());
-    demoModules.set(name, module);
-  }
-
-  return module;
-}
+export const demoModule: (name: string) => Promise<DemoModule> = moduleCache(demos, "demo");
 
 /**
  * Loads a page and every demo it names, for a route loader.

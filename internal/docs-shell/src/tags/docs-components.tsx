@@ -79,7 +79,7 @@ function Table(props: TableProps): JSX.Element {
     <ScrollRegion
       as="section"
       aria-label={props["data-keys"] === undefined ? "Table, scrolls sideways" : "Keyboard, scrolls sideways"}
-      className="not-prose overflow-x-auto rounded-xl border border-border"
+      className="overflow-x-auto rounded-xl border border-border"
     >
       <table
         className="w-full text-sm [&_td]:min-w-35 [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_td_code]:whitespace-nowrap [&_td:has(>kbd)]:whitespace-nowrap [&_th]:min-w-35 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap"
