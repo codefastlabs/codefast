@@ -40,7 +40,8 @@ keeps its own preferences. The hub's privacy page lists both cookies and the sto
 
 ## Each site re-issues the cookies from its own server
 
-**Status:** Accepted
+**Status:** Accepted; when the shell calls the route is superseded by
+[The cookies are set again when the page is hidden](#the-cookies-are-set-again-when-the-page-is-hidden)
 
 **Context.** Safari caps cookies written by script at seven days without interaction, which would cut both lifetimes
 short.
@@ -1135,3 +1136,28 @@ stood on the page alone.
 **Consequences.** A new cookie is one entry in `privacy-facts.ts`: the table, the counts in the text and the Markdown
 follow it. A site's Vite config reads that file and `preferences.ts` from source, so neither may import code from a
 published package. Every site downloads the two tags with the others, though only the hub draws them.
+
+## The cookies are set again when the page is hidden
+
+**Status:** Accepted; supersedes when the shell calls the route in
+[Each site re-issues the cookies from its own server](#each-site-re-issues-the-cookies-from-its-own-server)
+
+**Context.** The shell asked the server right after every change. An answer carries the preferences as they were when
+its request left, and the browser stores them whenever it arrives. After two choices within one round trip, the first
+answer put the first choice back, the page took that for a change and asked again, and the two chased each other: the
+page flashed between light and dark, and a visitor who had just refused analytics could end up measured.
+
+**Decision.** The shell asks only while nobody can choose: once a session, and when a preference has changed since the
+last answer.
+
+- **A hidden page** may be shown again, so its request is dropped when the visitor comes back, and the next time the
+  page is hidden asks again.
+- **A page that ends** sends a `keepalive` request, which outlives it. A hidden page does not use one, because Chrome
+  runs it to its end even after the page has dropped it.
+
+Letting the newest choice win was the other way. The consent record holds the time of its choice, but the appearance
+does not, so that would settle only one of the two.
+
+**Consequences.** Until the page is hidden, a choice stands in the cookie that the script wrote, well within what Safari
+allows. A choice made on a second Codefast page while a request of the first still runs can be undone, but only once: no
+page asks while it is shown, so nothing chases it.

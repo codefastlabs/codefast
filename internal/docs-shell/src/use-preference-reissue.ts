@@ -1,5 +1,4 @@
-import { useAppearance } from "@codefast/theme";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import {
   APPEARANCE_STORAGE,
@@ -7,77 +6,96 @@ import {
   PREFERENCE_REISSUE_SESSION_KEY,
   PREFERENCES_ROUTE,
 } from "#preferences";
-import { useSite } from "#site-context";
 
 const PREFERENCE_COOKIES: ReadonlyArray<string> = [
   CONSENT_STORAGE_OPTIONS.cookieName,
   ...(APPEARANCE_STORAGE.type === "cookie" ? [APPEARANCE_STORAGE.name] : []),
 ];
 
-function hasPreferenceCookie(): boolean {
-  return document.cookie.split(";").some((pair) => PREFERENCE_COOKIES.includes(pair.split("=")[0]?.trim() ?? ""));
+/** The preference cookies as they are now, in one string to compare; empty when there are none. */
+function readPreferenceCookies(): string {
+  return document.cookie
+    .split("; ")
+    .filter((pair) => PREFERENCE_COOKIES.includes(pair.split("=")[0] ?? ""))
+    .toSorted()
+    .join("; ");
 }
 
-function reissue(): void {
-  void fetch(PREFERENCES_ROUTE, { cache: "no-store", credentials: "same-origin", method: "POST" }).catch(() => {
-    // Best effort: the script-written cookie still holds the preference until Safari's cap.
-  });
+function hasAskedThisSession(): boolean {
+  try {
+    return sessionStorage.getItem(PREFERENCE_REISSUE_SESSION_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+function rememberAsking(): void {
+  try {
+    sessionStorage.setItem(PREFERENCE_REISSUE_SESSION_KEY, "1");
+  } catch {
+    // Without sessionStorage every page of the session asks: it is one small request.
+  }
 }
 
 /**
- * Asks this site's server to re-set the preference cookies: once a session while there are any, and after each change.
+ * Asks this site's server to set the preference cookies again when the page is hidden or ends: once a session while
+ * there are any, and whenever one has changed since the last answer.
  *
  * @remarks
  * A cookie set by a same-origin response escapes Safari's seven-day cap on script-written cookies, so the preferences
  * last as long as their stated lifetimes.
  *
+ * The answer carries the preferences as they were when the request left, so one that lands after a newer choice puts
+ * the older one back. A request therefore runs only while nobody can choose. A hidden page may be shown again, so its
+ * request is dropped when the visitor comes back. A page that ends sends one that outlives it, which nothing can drop:
+ * Chrome runs a `keepalive` request to its end even after `abort()`.
+ *
  * @since 0.0.1
  */
 export function usePreferenceReissue(): void {
-  const { consent } = useSite();
-  const { appearance } = useAppearance();
-
   useEffect(() => {
-    // A first visit has nothing to re-set; the first decision or appearance change re-issues on its own.
-    if (!hasPreferenceCookie()) {
-      return;
-    }
+    let reissued = hasAskedThisSession() ? readPreferenceCookies() : "";
+    let request: AbortController | undefined;
 
-    try {
-      if (sessionStorage.getItem(PREFERENCE_REISSUE_SESSION_KEY) !== null) {
+    function ask(init: RequestInit): void {
+      const cookies = readPreferenceCookies();
+
+      if (cookies === "" || cookies === reissued) {
         return;
       }
 
-      sessionStorage.setItem(PREFERENCE_REISSUE_SESSION_KEY, "1");
-    } catch {
-      // Without sessionStorage, re-issue on every load: it is one small request.
+      rememberAsking();
+      fetch(PREFERENCES_ROUTE, { cache: "no-store", credentials: "same-origin", method: "POST", ...init }).then(
+        () => {
+          reissued = cookies;
+        },
+        () => {
+          // Dropped, or offline: `reissued` stays as it was, so the next time the page is hidden asks again.
+        },
+      );
     }
 
-    reissue();
-  }, []);
+    function handleVisibilityChange(): void {
+      request?.abort();
 
-  useEffect(() => {
-    // The re-issue response sets the consent cookie again, which the storage reports as a change: re-issue only when the
-    // record itself changed, or the two would answer each other forever.
-    let last = JSON.stringify(consent.storage.load() ?? null);
-
-    return consent.storage.subscribe(() => {
-      const next = JSON.stringify(consent.storage.load() ?? null);
-
-      if (next !== last) {
-        last = next;
-        reissue();
+      if (document.visibilityState === "hidden") {
+        request = new AbortController();
+        ask({ signal: request.signal });
       }
-    });
-  }, [consent]);
-
-  // The appearance at mount is what was already stored; only a later change is the visitor's.
-  const mountedAppearance = useRef(appearance);
-
-  useEffect(() => {
-    if (appearance !== mountedAppearance.current) {
-      mountedAppearance.current = appearance;
-      reissue();
     }
-  }, [appearance]);
+
+    function handlePageHide(): void {
+      ask({ keepalive: true });
+      // The page does not live to hear the answer, and its own `visibilitychange` follows at once.
+      reissued = readPreferenceCookies();
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    globalThis.addEventListener("pagehide", handlePageHide);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      globalThis.removeEventListener("pagehide", handlePageHide);
+    };
+  }, []);
 }
