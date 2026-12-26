@@ -219,7 +219,8 @@ function MessageScrollerViewport({
 
     const observer = new ResizeObserver(handleResize);
 
-    observer.observe(viewport);
+    // The box that `offsetHeight` measures, which the pass goes by.
+    observer.observe(viewport, { box: "border-box" });
 
     return () => observer.disconnect();
   }, [handleResize, viewportRef]);

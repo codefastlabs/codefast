@@ -153,7 +153,7 @@ function useMessageScrollerController({
     const scrollTop = getRestingScrollTop(viewportRef.current);
     // Content growing past the live edge also reads as "not at the end", but
     // only a reader moves scrollTop up — releasing on growth would drop follow
-    // before the frame-coalesced resize handler has caught it up.
+    // before the resize pass has caught it up.
     const scrolledUp = scrollTop < lastScrollTopRef.current - SCROLL_POSITION_EPSILON;
 
     if (!autoScrollRef.current) {
@@ -202,7 +202,7 @@ function useMessageScrollerController({
     const viewport = viewportRef.current;
 
     // A view with a new size gets its resize pass before the next paint, which settles where it stands in it.
-    if (!isLaidOut(viewport) || (viewSizeRef.current && !hasSize(viewport, viewSizeRef.current))) {
+    if (!isLaidOut(viewport) || isResized(viewport, viewSizeRef.current)) {
       return;
     }
 
@@ -404,14 +404,19 @@ function useMessageScrollerController({
       return false;
     }
 
-    const hasMoved = Math.abs(viewport.scrollTop - fold.scrollTop) > SCROLL_POSITION_EPSILON;
-    const height = hasMoved ? null : getOpenFoldHeight(fold.control, content);
+    if (Math.abs(viewport.scrollTop - fold.scrollTop) > SCROLL_POSITION_EPSILON) {
+      foldRef.current = null;
 
-    foldRef.current = height === null ? null : { ...fold, height };
+      return false;
+    }
+
+    const height = getOpenFoldHeight(fold.control, content);
 
     if (height === null || height === fold.height) {
       return false;
     }
+
+    foldRef.current = { ...fold, height };
 
     const turn = streamingTurnRef.current;
     const isAboveTurn = turn !== null && isBefore(fold.control, turn);
@@ -581,17 +586,16 @@ function useMessageScrollerController({
 
     const spacerHeight = spacerHeightRef.current;
     const previousSize = viewSizeRef.current;
-    const size = { height: viewport.offsetHeight, width: viewport.offsetWidth };
     // A smaller view consumes tail spacer without any reply growth, so the
     // anchor hold must survive it instead of handing off to the live edge.
     const viewportShrank =
-      previousSize !== null && (size.height < previousSize.height || size.width < previousSize.width);
+      previousSize !== null &&
+      (viewport.offsetHeight < previousSize.height || viewport.offsetWidth < previousSize.width);
     const { end, start } = stateStore.getSnapshot();
     // With both ends in view, the reader is at the one the list opens at.
-    const hasLostEnd =
-      previousSize !== null && !hasSize(viewport, previousSize) && !end && (start || defaultScrollPosition !== "start");
+    const wasAtEnd = !end && (start || defaultScrollPosition !== "start");
 
-    viewSizeRef.current = size;
+    viewSizeRef.current = { height: viewport.offsetHeight, width: viewport.offsetWidth };
 
     if (hasMissedContentRef.current) {
       handleContentChange();
@@ -625,9 +629,15 @@ function useMessageScrollerController({
         return;
       }
 
-      // A reader at the end stays there when the view gets lower, or so narrow that the rows get higher. One who is on
-      // the way somewhere else does not.
-      if (hasLostEnd && gestureFramesLeftRef.current === 0 && isEndBelow(viewport)) {
+      // A reader at the end stays there when the view gets lower, or so narrow that the rows get higher. One who has
+      // gone to a message, or is on the way somewhere, does not.
+      if (
+        viewportShrank &&
+        wasAtEnd &&
+        modeRef.current === "free-scrolling" &&
+        gestureFramesLeftRef.current === 0 &&
+        isEndBelow(viewport)
+      ) {
         moveToEnd("auto");
         return;
       }
@@ -819,10 +829,11 @@ function useMessageScrollerController({
         room: getTailSpacerHeight({ content, scrollTop, spacer: spacerRef.current, viewport }),
         scrollTop,
       };
+      releaseLanding();
       gestureFramesLeftRef.current = GESTURE_FRAMES;
       watchGesture();
     },
-    [watchGesture],
+    [releaseLanding, watchGesture],
   );
 
   const mirrorStateAttributes = useCallback(
@@ -997,8 +1008,12 @@ function isBefore(element: Element, other: Element): boolean {
   return (element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
-function hasSize(viewport: HTMLElement, { height, width }: ViewSize): boolean {
-  return viewport.offsetHeight === height && viewport.offsetWidth === width;
+// By more than a pixel: a size in whole pixels can also change by one when the view only moves.
+function isResized(viewport: HTMLElement, size: ViewSize | null): boolean {
+  return (
+    size !== null &&
+    (Math.abs(viewport.offsetHeight - size.height) > 1 || Math.abs(viewport.offsetWidth - size.width) > 1)
+  );
 }
 
 // Whether the list keeps the view at a row, so that a way down leads away from there too.

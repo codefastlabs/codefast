@@ -185,8 +185,9 @@ function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | nul
 }
 
 /**
- * Reports whether a content change brings the first messages of the list. A row without an id, such as "Loading…", only
- * stands in for them. A turn that comes alone, or below a row that stays, has just been sent, and opens nothing.
+ * Reports whether a content change brings the messages that the list opens with. A row without an id, such as
+ * "Loading…", only stands in for them. One message or one turn below a row that stays has just come in, and so has a
+ * turn that comes alone.
  */
 function hasFirstMessages({
   items,
@@ -207,9 +208,10 @@ function hasFirstMessages({
     return false;
   }
 
-  const isAlone = messages.length === 1 || items.some((item) => previousItems.includes(item));
+  const isOneMessage = messages.length === 1;
+  const isOneTurn = newTurns.length === 1;
 
-  return newTurns.length !== 1 || !isAlone;
+  return items.some((item) => previousItems.includes(item)) ? !isOneMessage && !isOneTurn : !isOneMessage || !isOneTurn;
 }
 
 /**
