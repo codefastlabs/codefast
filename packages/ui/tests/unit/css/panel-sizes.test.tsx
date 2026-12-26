@@ -70,7 +70,13 @@ describe("the size of a panel", () => {
   test.each(["bottom", "top"] as const)("leaves a fifth of the window beside a drawer from the %s", (direction) => {
     render(drawer({ direction, open: true }));
 
-    expect(Number.parseFloat(panelStyle().maxHeight) / window.innerHeight).toBeCloseTo(0.8);
+    // The second is the room above the on-screen keyboard: here, all of the window.
+    const [share, room] = panelStyle()
+      .maxHeight.replace(/^min\((.*)\)$/, "$1")
+      .split(", ");
+
+    expect(Number.parseFloat(share ?? "") / window.innerHeight).toBeCloseTo(0.8);
+    expect(room).toBe("100% + 0px");
   });
 
   test.each(["bottom", "top"] as const)("leaves a fifth of the window beside a sheet from the %s", (side) => {
@@ -102,14 +108,14 @@ describe("the size of a panel", () => {
 
   // Vaul moves the drawer off the screen by the rest of the window, so only one as large as the window shows the share.
   test.each([
-    ["bottom", window.innerHeight],
-    ["left", window.innerWidth],
-    ["right", window.innerWidth],
-    ["top", window.innerHeight],
-  ] as const)("is that of the window for a drawer from the %s with snap points", (direction, room) => {
+    ["bottom", window.innerHeight, "100%"],
+    ["left", window.innerWidth, "none"],
+    ["right", window.innerWidth, "none"],
+    ["top", window.innerHeight, "calc(100% + 0px)"],
+  ] as const)("is that of the window for a drawer from the %s with snap points", (direction, room, most) => {
     const snapPoints = [0.25, 1];
     const { rerender } = render(drawer({ direction, open: true, snapPoints }));
-    const wholeWindow = ["100%", "none", CLEAR, `${room * 0.75}px`];
+    const wholeWindow = ["100%", most, CLEAR, `${room * 0.75}px`];
 
     expect(AT_A_SNAP_POINT[direction](panelStyle())).toStrictEqual(wholeWindow);
 

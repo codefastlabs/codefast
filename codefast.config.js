@@ -24,7 +24,10 @@ const config = {
         // The input number primitive's own.
         "./lib/number-reader",
         "./lib/wheel-reader",
+        // Shared by the parts that a trigger or a label names.
+        "./lib/own-ids",
         // The navigation menu's own.
+        "./lib/focus-on-press",
         "./lib/panel-in-page",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",

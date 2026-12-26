@@ -299,8 +299,14 @@ describe("the focus after a dialog closes", () => {
       expect(button("File")).toHaveFocus();
     });
 
+    interface KeptMenuPageProps {
+      readonly label?: string;
+      readonly modal?: boolean;
+      readonly triggerId?: string;
+    }
+
     /** Draws a menu that stays open under the dialog until the dialog closes it. */
-    function KeptMenuPage({ label, modal = false }: { label?: string; modal?: boolean }): JSX.Element {
+    function KeptMenuPage({ label, modal = false, triggerId }: KeptMenuPageProps): JSX.Element {
       const [isMenuOpen, setIsMenuOpen] = useState(false);
 
       return (
@@ -324,7 +330,7 @@ describe("the focus after a dialog closes", () => {
                 setIsMenuOpen((wasOpen) => wasOpen || isOpen);
               }}
             >
-              <DropdownMenuTrigger>File</DropdownMenuTrigger>
+              <DropdownMenuTrigger {...(triggerId === undefined ? {} : { id: triggerId })}>File</DropdownMenuTrigger>
               <DropdownMenuContent {...(label === undefined ? {} : { "aria-labelledby": "label" })}>
                 <DropdownMenuLabel id="label">{label}</DropdownMenuLabel>
                 <DropdownMenuItem onSelect={openOverlay}>Rename</DropdownMenuItem>
@@ -335,8 +341,11 @@ describe("the focus after a dialog closes", () => {
       );
     }
 
-    test("goes to the button that names the menu, though it never had it", async () => {
-      render(<KeptMenuPage />);
+    test.each([
+      ["", {}],
+      [" and has an id of its own", { triggerId: "file" }],
+    ])("goes to the button that names the menu%s, though it never had it", async (_, props) => {
+      render(<KeptMenuPage {...props} />);
       await userEvent.click(button("File"));
       await userEvent.click(screen.getByRole("menuitem"));
       await userEvent.click(button("Close the menu"));

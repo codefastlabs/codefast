@@ -113,6 +113,20 @@ describe("component classes, compiled", () => {
     }
   });
 
+  // A build for the browsers that Tailwind names turns `:dir()` into a list of languages, so a page in English that is
+  // right to left would get the other side.
+  test("a class for one reading direction goes by the `dir` attribute around it too", () => {
+    const selectors: Array<string> = [];
+
+    root.walkRules(/:dir\(/, ({ selector }) => {
+      if (!/\[dir="(?:ltr|rtl)"\] \*/.test(selector)) {
+        selectors.push(selector);
+      }
+    });
+
+    expect(selectors).toEqual([]);
+  });
+
   test("a list from the server opens at a mark at its end, or above its last turn", () => {
     render(createElement(MessageScrollerProvider, null, createElement(MessageScrollerContent)));
 

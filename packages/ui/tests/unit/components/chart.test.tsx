@@ -100,6 +100,17 @@ async function moveMouse(clientX: number): Promise<void> {
   await waitForFrame();
 }
 
+/** Clicks the chart, or taps it, which moves no pointer, and waits for the frame Recharts answers in. */
+async function clickChart(clientX: number, pointerType: "mouse" | "touch"): Promise<void> {
+  const chart = screen.getByRole("application");
+  const pointer = { bubbles: true, clientX, clientY: 100, pointerType };
+
+  fireEvent(chart, new PointerEvent("pointerdown", pointer));
+  fireEvent.mouseMove(chart, pointer);
+  fireEvent(chart, new PointerEvent("click", pointer));
+  await waitForFrame();
+}
+
 /** Goes back to the chart with the keyboard, from whatever comes after it. */
 async function tabBack(): Promise<void> {
   await userEvent.tab({ shift: true });
@@ -772,6 +783,40 @@ describe("a chart's tooltip between the keyboard and the mouse", () => {
     await moveMouse(301);
     expect(screen.getByText("237")).toBeInTheDocument();
     expect(said).toStrictEqual([FEBRUARY, JANUARY]);
+  });
+
+  test("follows the keys after a tap, which Recharts keeps until a pointer acts outside the chart", async () => {
+    render(<Visitors />);
+    await userEvent.tab();
+    await clickChart(300, "touch");
+    expect(screen.getByText("237")).toBeInTheDocument();
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByText("305")).toBeInTheDocument();
+
+    await clickChart(300, "touch");
+    expect(screen.getByText("237")).toBeInTheDocument();
+  });
+
+  test("follows the keys after a click that it waits for, and goes back to the clicked point with the mouse", async () => {
+    render(
+      <Visitors>
+        <ChartTooltip content={<ChartTooltipContent />} trigger="click" />
+      </Visitors>,
+    );
+    await userEvent.tab();
+    await clickChart(300, "mouse");
+    expect(screen.getByText("237")).toBeInTheDocument();
+
+    const said = listen();
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByText("305")).toBeInTheDocument();
+    expect(said).toStrictEqual([FEBRUARY]);
+
+    await moveMouse(20);
+    expect(screen.getByText("237")).toBeInTheDocument();
+    expect(said).toStrictEqual([FEBRUARY]);
   });
 
   test("goes to the keyboard's point also with a key that finds no further one", async () => {

@@ -3,6 +3,7 @@ import * as SelectPrimitive from "radix-ui/select";
 import type { ComponentProps, JSX } from "react";
 
 import { AfterMount } from "#lib/after-mount";
+import { NamesGroup } from "#lib/own-ids";
 import { RefusedFocus } from "#lib/refused-focus";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
@@ -259,11 +260,13 @@ type SelectLabelProps = ComponentProps<typeof SelectPrimitive.Label>;
  */
 function SelectLabel({ className, ...props }: SelectLabelProps): JSX.Element {
   return (
-    <SelectPrimitive.Label
-      className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
-      data-slot="select-label"
-      {...props}
-    />
+    <NamesGroup>
+      <SelectPrimitive.Label
+        className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
+        data-slot="select-label"
+        {...props}
+      />
+    </NamesGroup>
   );
 }
 

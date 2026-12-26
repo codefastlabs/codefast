@@ -3,9 +3,9 @@ import {
   DIRECTION_RESOLVED_VARIANT,
   PHYSICAL_SIDE_VARIANT,
   RTL_MAPPINGS,
+  RTL_SLIDE_MAPPINGS,
   RTL_SWAP_MAPPINGS,
   RTL_TRANSLATE_X_MAPPINGS,
-  SLIDE_PREFIXES,
 } from "#audit/tailwind-rtl/domain/mappings";
 import type { RtlClassToken } from "#audit/tailwind-rtl/domain/tokenize";
 import { collectTokens } from "#audit/tailwind-rtl/domain/tokenize";
@@ -78,15 +78,19 @@ export function auditFileContent(content: string): Array<Detection> {
       continue;
     }
 
-    if (SLIDE_PREFIXES.some((prefix) => value.startsWith(prefix))) {
+    const slideMapping = RTL_SLIDE_MAPPINGS.find(([physical]) => value.startsWith(physical));
+    if (slideMapping) {
       if (variant && DIRECTION_RESOLVED_VARIANT.test(variant)) {
         continue;
       }
-      violations.push({
-        line,
-        raw,
-        reason: "check: physical slide outside a side/motion context",
-      });
+      const expected = value.replace(slideMapping[0], slideMapping[1]);
+      if (!hasRtlCompanion(tokens, expected)) {
+        violations.push({
+          line,
+          raw,
+          reason: `add rtl:${expected} (or rtl:…:${expected}), or a side/motion variant`,
+        });
+      }
       continue;
     }
 

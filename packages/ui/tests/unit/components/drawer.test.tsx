@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { DirectionProvider } from "#components/direction";
@@ -18,6 +18,24 @@ function renderDrawer(dir: "ltr" | "rtl", direction?: "bottom" | "left" | "right
   );
 
   return screen.getByRole("dialog");
+}
+
+/**
+ * Stands in for the part of the window that a person sees, which jsdom does not have, and gives a function that changes
+ * it as the on-screen keyboard or a zoom does.
+ */
+function stubViewport(height: number): (height: number, scale?: number) => void {
+  const viewport = Object.assign(new EventTarget(), { height, scale: 1 });
+
+  vi.stubGlobal("visualViewport", viewport);
+  Object.assign(Element.prototype, { getAnimations: () => [], scrollIntoView: () => {} });
+
+  return (nextHeight, scale = 1) => {
+    Object.assign(viewport, { height: nextHeight, scale });
+    act(() => {
+      viewport.dispatchEvent(new Event("resize"));
+    });
+  };
 }
 
 describe("drawer", () => {
@@ -128,5 +146,83 @@ describe("drawer", () => {
       "data-vaul-snap-points-overlay",
       isDimmed,
     );
+  });
+});
+
+describe("a drawer and the on-screen keyboard", () => {
+  const KEYBOARD_HEIGHT = 300;
+  const keyboardHeightOf = (drawer: HTMLElement): string => drawer.style.getPropertyValue("--keyboard-height");
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test("makes room for it as it comes up, and takes the room back", () => {
+    const resize = stubViewport(window.innerHeight);
+    const drawer = renderDrawer("ltr");
+
+    resize(window.innerHeight - KEYBOARD_HEIGHT);
+    expect(keyboardHeightOf(drawer)).toBe(`${KEYBOARD_HEIGHT}px`);
+
+    resize(window.innerHeight);
+    expect(keyboardHeightOf(drawer)).toBe("0px");
+  });
+
+  test("makes room for one that is up already", () => {
+    stubViewport(window.innerHeight - KEYBOARD_HEIGHT);
+
+    expect(keyboardHeightOf(renderDrawer("ltr"))).toBe(`${KEYBOARD_HEIGHT}px`);
+  });
+
+  test("does not take a scrollbar of the page for one", () => {
+    stubViewport(window.innerHeight - 17);
+
+    expect(keyboardHeightOf(renderDrawer("ltr"))).toBe("");
+  });
+
+  test("does not take a zoom for one", () => {
+    const resize = stubViewport(window.innerHeight);
+    const drawer = renderDrawer("ltr");
+
+    resize(window.innerHeight / 2, 2);
+    expect(keyboardHeightOf(drawer)).toBe("");
+
+    resize((window.innerHeight - KEYBOARD_HEIGHT) / 2, 2);
+    expect(keyboardHeightOf(drawer)).toBe(`${KEYBOARD_HEIGHT}px`);
+  });
+
+  test("shows the field with the focus in the room that is left", () => {
+    const scrollIntoView = vi.fn<(this: Element) => void>();
+    const resize = stubViewport(window.innerHeight);
+
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(scrollIntoView);
+    render(
+      <Drawer open>
+        <DrawerContent>
+          <DrawerTitle>Filters</DrawerTitle>
+          <DrawerDescription>Narrow the list.</DrawerDescription>
+          <input aria-label="Name" />
+        </DrawerContent>
+      </Drawer>,
+    );
+    screen.getByRole("textbox").focus();
+    scrollIntoView.mockClear();
+    resize(window.innerHeight - KEYBOARD_HEIGHT);
+
+    expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole("textbox")]);
+  });
+
+  test("leaves it to the browser with repositionInputs off", () => {
+    stubViewport(window.innerHeight - KEYBOARD_HEIGHT);
+    render(
+      <Drawer open repositionInputs={false}>
+        <DrawerContent>
+          <DrawerTitle>Filters</DrawerTitle>
+          <DrawerDescription>Narrow the list.</DrawerDescription>
+        </DrawerContent>
+      </Drawer>,
+    );
+
+    expect(keyboardHeightOf(screen.getByRole("dialog"))).toBe("");
   });
 });

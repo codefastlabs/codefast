@@ -1,4 +1,4 @@
-import { composeEventHandlers } from "radix-ui/internal";
+import { composeEventHandlers, useComposedRefs } from "radix-ui/internal";
 import type { ComponentProps, JSX, PointerEvent } from "react";
 import { createContext, use, useMemo } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
@@ -17,11 +17,17 @@ const MIRRORED_DIRECTIONS = { bottom: "bottom", left: "right", right: "left", to
 
 interface DrawerLayout {
   hasSnapPoints: boolean;
+  /** Whether the drawer makes room for the on-screen keyboard. */
+  isAboveKeyboard: boolean;
   /** Whether the drawer opens from the left or the right, and so has a width of its own. */
   isFromSide: boolean;
 }
 
-const DrawerLayoutContext = createContext<DrawerLayout>({ hasSnapPoints: false, isFromSide: false });
+const DrawerLayoutContext = createContext<DrawerLayout>({
+  hasSnapPoints: false,
+  isAboveKeyboard: true,
+  isFromSide: false,
+});
 
 // ── Component: Drawer ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -106,8 +112,7 @@ interface DrawerProps extends Omit<ComponentProps<typeof DrawerPrimitive.Root>, 
    */
   preventScrollRestoration?: boolean;
   /**
-   * Whether the drawer moves above the on-screen keyboard while a field in it has the focus. With `false` the browser
-   * brings the field into view.
+   * Whether the drawer stands above the on-screen keyboard, with a shorter body. With `false` this is left to the browser.
    *
    * @defaultValue true
    */
@@ -138,8 +143,8 @@ interface DrawerProps extends Omit<ComponentProps<typeof DrawerPrimitive.Root>, 
  * A modal panel that slides in from an edge and can be dragged away.
  *
  * @remarks
- * Focus moves into the drawer as it opens, as a modal dialog's does. Where the first control is a field whose on-screen
- * keyboard would cover the drawer, prevent `onOpenAutoFocus` on `DrawerContent` and focus the content itself.
+ * Focus moves into the drawer as it opens, as a modal dialog's does, and the on-screen keyboard comes up when the first
+ * control is a field. To keep it down, prevent `onOpenAutoFocus` on `DrawerContent` and focus the content itself.
  *
  * @since 0.3.16-canary.0
  */
@@ -147,6 +152,7 @@ function Drawer({
   autoFocus = true,
   direction = "bottom",
   fadeFromIndex,
+  repositionInputs = true,
   shouldScaleBackground = true,
   snapPoints,
   ...props
@@ -156,7 +162,10 @@ function Drawer({
   const snapping = snapPoints ? { fadeFromIndex: fadeFromIndex ?? snapPoints.length - 1, snapPoints } : {};
   const hasSnapPoints = snapPoints !== undefined && snapPoints.length > 0;
   const isFromSide = direction === "left" || direction === "right";
-  const layout = useMemo(() => ({ hasSnapPoints, isFromSide }), [hasSnapPoints, isFromSide]);
+  const layout = useMemo(
+    () => ({ hasSnapPoints, isAboveKeyboard: repositionInputs, isFromSide }),
+    [hasSnapPoints, isFromSide, repositionInputs],
+  );
 
   return (
     <DrawerLayoutContext value={layout}>
@@ -166,6 +175,7 @@ function Drawer({
         data-slot="drawer"
         // Vaul slides and drags along physical sides, so a side drawer follows the reading direction only when mirrored.
         direction={isRtl ? MIRRORED_DIRECTIONS[direction] : direction}
+        repositionInputs={repositionInputs}
         shouldScaleBackground={shouldScaleBackground}
         {...snapping}
         {...props}
@@ -205,11 +215,65 @@ interface DrawerContentProps extends ComponentProps<typeof DrawerPrimitive.Conte
   onOpenAutoFocus?: ComponentProps<typeof DrawerPrimitive.Content>["onOpenAutoFocus"];
 }
 
+/** The least that counts as an on-screen keyboard, in pixels: a scrollbar of the page makes the view smaller too. */
+const MIN_KEYBOARD_HEIGHT = 40;
+
+/**
+ * Writes how much of the window the on-screen keyboard covers to `--keyboard-height`, from which the drawer takes its
+ * place and its size.
+ *
+ * @remarks
+ * Vaul sets both too, but measures them while the drawer is still on its way in, and only as the keyboard comes up.
+ */
+function trackKeyboard(drawer: HTMLElement | null): (() => void) | undefined {
+  const viewport = window.visualViewport;
+
+  // jsdom, where an app tests its drawers, has none.
+  if (!drawer || !viewport) {
+    return undefined;
+  }
+
+  let lastHeight = 0;
+
+  const makeRoom = (): void => {
+    // Zooming in makes the viewport smaller too, and `innerHeight` with it on iOS.
+    const windowHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    const coveredHeight = Math.round(windowHeight - viewport.height * viewport.scale);
+    const height = coveredHeight < MIN_KEYBOARD_HEIGHT ? 0 : coveredHeight;
+
+    if (height === lastHeight) {
+      return;
+    }
+
+    lastHeight = height;
+    drawer.style.setProperty("--keyboard-height", `${height}px`);
+
+    // At once, since the browser is about to look for the field with the focus.
+    for (const animation of drawer.getAnimations()) {
+      if (animation instanceof CSSTransition && animation.transitionProperty === "translate") {
+        animation.finish();
+      }
+    }
+
+    if (drawer.contains(document.activeElement)) {
+      document.activeElement?.scrollIntoView({ block: "nearest" });
+    }
+  };
+
+  makeRoom();
+  viewport.addEventListener("resize", makeRoom);
+
+  return () => {
+    viewport.removeEventListener("resize", makeRoom);
+  };
+}
+
 /**
  * @since 0.3.16-canary.0
  */
-function DrawerContent({ children, className, ...props }: DrawerContentProps): JSX.Element {
-  const { hasSnapPoints, isFromSide } = use(DrawerLayoutContext);
+function DrawerContent({ children, className, ref, ...props }: DrawerContentProps): JSX.Element {
+  const { hasSnapPoints, isAboveKeyboard, isFromSide } = use(DrawerLayoutContext);
+  const contentRef = useComposedRefs(ref, isAboveKeyboard ? trackKeyboard : null);
 
   return (
     <AfterMount>
@@ -221,14 +285,15 @@ function DrawerContent({ children, className, ...props }: DrawerContentProps): J
           data-slot="drawer-overlay"
         />
         <DrawerPrimitive.Content
+          ref={contentRef}
           className={cn(
-            "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b",
+            "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-[var(--keyboard-height,0px)] data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:top-0 data-[vaul-drawer-direction=left]:bottom-[var(--keyboard-height,0px)] data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:top-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:bottom-[var(--keyboard-height,0px)] data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b",
             // A variant of the direction would win over a size from the app, whatever the order.
-            isFromSide ? "w-3/4 sm:max-w-sm" : "max-h-[80vh]",
+            isFromSide ? "w-3/4 sm:max-w-sm" : "max-h-[min(80vh,100%-var(--keyboard-height,0px))]",
             // Vaul slides a drawer with snap points off the screen by a share of the window, so the drawer is as large as the
             // window, and a clear border over the hidden share keeps its parts in the one that shows.
             hasSnapPoints &&
-              "data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:border-b-(length:--snap-point-height) data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-none data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent",
+              "data-[vaul-drawer-direction=bottom]:top-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-full data-[vaul-drawer-direction=bottom]:min-h-full data-[vaul-drawer-direction=bottom]:-translate-y-[min(var(--snap-point-height),var(--keyboard-height,0px))] data-[vaul-drawer-direction=bottom]:border-b-[max(var(--snap-point-height),var(--keyboard-height,0px))] data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=bottom]:[transition-property:transform,translate]! data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-[calc(100%-max(0px,var(--keyboard-height,0px)+var(--snap-point-height)))] data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent",
             className,
           )}
           data-slot="drawer-content"

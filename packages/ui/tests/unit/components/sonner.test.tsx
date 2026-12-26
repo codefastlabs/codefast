@@ -4,6 +4,7 @@ import type { RenderResult } from "@testing-library/react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CSSProperties, ReactNode } from "react";
+import { useState } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "#components/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
@@ -190,6 +191,23 @@ describe("toaster", () => {
 
     expect(() => render(<Toaster />)).toThrow("useAppearance must be used within an AppearanceProvider");
   });
+
+  test("holds the stack open after a right click only while the mouse is there", async () => {
+    const { container } = renderWithToaster(null);
+
+    await showToast("Saved");
+
+    const item = screen.getByRole("listitem");
+
+    fireEvent.mouseMove(item);
+    // The menu of a Mac takes the end of the press.
+    fireEvent.pointerDown(item, { button: 2 });
+    fireEvent.contextMenu(item);
+    expect(item).toHaveAttribute("data-expanded", "true");
+
+    fireEvent.mouseLeave(toasterOf(container));
+    expect(item).toHaveAttribute("data-expanded", "false");
+  });
 });
 
 describe("a toast over what is open", () => {
@@ -300,6 +318,28 @@ describe("a toast over what is open", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  test("sees the focus into the dialog, and not to the page behind it, when nothing had it", async () => {
+    const { container } = renderWithToaster(
+      <>
+        <input aria-label="Behind" />
+        <RenameDialog open>
+          <input aria-label="Name" />
+        </RenameDialog>
+      </>,
+    );
+
+    await showToast("Saved");
+    act(() => {
+      (document.activeElement as HTMLElement).blur();
+    });
+    await user.keyboard("{Alt>}[KeyT]{/Alt}");
+    expect(toasterOf(container)).toHaveFocus();
+
+    await user.tab({ shift: true });
+    await settle();
+    expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+  });
+
   test("gives the focus to nothing when nothing had it", async () => {
     const { container } = renderWithToaster(<RenameDialog open />);
 
@@ -379,6 +419,66 @@ describe("the focus in the toasts", () => {
     await settle();
     expect(screen.getByRole("textbox")).toHaveFocus();
     expect(screen.getByRole("listitem")).toHaveAttribute("data-expanded", "false");
+  });
+
+  test("collapses the stack as Tab takes it on", async () => {
+    renderWithToaster(<input aria-label="Name" />);
+    await showToast("Saved");
+    await user.click(screen.getByRole("textbox"));
+    await user.keyboard("{Alt>}[KeyT]{/Alt}");
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Undo Saved" })).toHaveFocus();
+    expect(screen.getByRole("listitem")).toHaveAttribute("data-expanded", "true");
+
+    await user.tab();
+    await settle();
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(screen.getByRole("listitem")).toHaveAttribute("data-expanded", "false");
+  });
+
+  test("opens the stack as Tab brings it in, so that no toast goes from under it", async () => {
+    renderWithToaster(<input aria-label="Name" />);
+    await showToast("Saved");
+    await user.click(screen.getByRole("textbox"));
+    expect(screen.getByRole("listitem")).toHaveAttribute("data-expanded", "false");
+
+    await user.tab();
+    expect(screen.getByRole("listitem")).toHaveFocus();
+    expect(screen.getByRole("listitem")).toHaveAttribute("data-expanded", "true");
+  });
+
+  test("goes into the dialog that an action opens, and back to the page after it", async () => {
+    let openDialog = (): void => {};
+
+    function Page() {
+      const [open, setOpen] = useState(false);
+
+      openDialog = () => {
+        setOpen(true);
+      };
+
+      return (
+        <>
+          <input aria-label="Name" />
+          <RenameDialog open={open} onOpenChange={setOpen} />
+        </>
+      );
+    }
+
+    renderWithToaster(<Page />);
+    await user.click(screen.getByRole("textbox"));
+    await user.click(
+      await showToast("Deleted", () => {
+        openDialog();
+      }),
+    );
+    await settle();
+    expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+
+    await user.keyboard("{Escape}");
+    await settle();
+    expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
   test("goes back when its toast goes and others stay", async () => {

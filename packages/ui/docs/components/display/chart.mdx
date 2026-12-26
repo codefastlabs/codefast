@@ -24,7 +24,8 @@ content.
 
 </Anatomy>
 
-`ChartTooltip` and `ChartLegend` are Recharts' own `Tooltip` and `Legend`; the `*Content` parts draw what they show.
+`ChartTooltip` takes the props of Recharts' `Tooltip`, and `ChartLegend` is its `Legend`; the `*Content` parts draw what
+they show.
 
 ## Install
 
@@ -123,8 +124,9 @@ Recharts passes them. Every part's props are on its API page, generated from the
   description.
 - A screen reader says what the tooltip shows at each data point the keys reach. This needs `ChartTooltipContent`: with
   a `content` of your own, or without a `ChartTooltip`, it says only the name.
-- The tooltip follows the last to act, the keys or the mouse. With a `content` of your own it stays with a mouse that
-  rests on the chart, and when the focus comes back it waits for a key.
+- The tooltip follows the last to act: the keys, the mouse or a finger, also with `trigger="click"`. With a `content` of
+  your own it stays with a mouse that rests on the chart and with the point that a finger tapped, and when the focus
+  comes back it waits for a key.
 - The keys come from Recharts' `accessibilityLayer`, which is on by default. It makes the chart focusable with
   `role="application"`.
 - In a pie, the arrow keys go from slice to slice. Set `rootTabIndex={-1}` on `Pie`, which is otherwise a second stop
