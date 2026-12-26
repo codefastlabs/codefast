@@ -1,9 +1,30 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { JSX, ReactNode } from "react";
+import type { JSX, ReactElement, ReactNode } from "react";
+import { Profiler, Suspense } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { useForm } from "react-hook-form";
 
+import { Checkbox } from "#components/checkbox";
+import { CheckboxCards } from "#components/checkbox-cards";
+import { CheckboxGroup } from "#components/checkbox-group";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "#components/form";
+import { Input } from "#components/input";
+import { InputGroup, InputGroupInput, InputGroupTextarea } from "#components/input-group";
+import { InputNumber, InputNumberField } from "#components/input-number";
+import { InputOTP } from "#components/input-otp";
+import { InputPassword } from "#components/input-password";
+import { InputSearch } from "#components/input-search";
+import { NativeSelect } from "#components/native-select";
+import { Radio } from "#components/radio";
+import { RadioCards } from "#components/radio-cards";
+import { RadioGroup } from "#components/radio-group";
+import { Slider } from "#components/slider";
+import { Switch } from "#components/switch";
+import { Textarea } from "#components/textarea";
+import { ToggleGroup } from "#components/toggle-group";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 interface Values {
   email: string;
@@ -37,6 +58,83 @@ function EmailForm({ children }: { readonly children?: ReactNode }): JSX.Element
       </form>
     </Form>
   );
+}
+
+interface OneFieldFormProps {
+  readonly children: ReactNode;
+  readonly label?: ReactElement;
+}
+
+/** A field with a label, if one is given, and whatever holds its `FormControl`. */
+function OneFieldForm({ children, label }: OneFieldFormProps): JSX.Element {
+  const form = useForm();
+
+  return (
+    <Form {...form}>
+      <FormField
+        control={form.control}
+        name="field"
+        render={() => (
+          <FormItem>
+            {label}
+            {children}
+          </FormItem>
+        )}
+      />
+    </Form>
+  );
+}
+
+/** Draws a control, with `wrap` around the element that `FormControl` goes on. */
+type DrawControl = (wrap: (element: ReactElement) => ReactElement) => ReactElement;
+
+const CONTROLS = {
+  Checkbox: (wrap) => wrap(<Checkbox />),
+  CheckboxCards: (wrap) => wrap(<CheckboxCards />),
+  CheckboxGroup: (wrap) => wrap(<CheckboxGroup />),
+  Input: (wrap) => wrap(<Input />),
+  InputGroupInput: (wrap) => <InputGroup>{wrap(<InputGroupInput />)}</InputGroup>,
+  InputGroupTextarea: (wrap) => <InputGroup>{wrap(<InputGroupTextarea />)}</InputGroup>,
+  InputNumber: (wrap) =>
+    wrap(
+      <InputNumber>
+        <InputNumberField />
+      </InputNumber>,
+    ),
+  InputNumberField: (wrap) => <InputNumber>{wrap(<InputNumberField />)}</InputNumber>,
+  InputOTP: (wrap) => wrap(<InputOTP maxLength={1}>{null}</InputOTP>),
+  InputPassword: (wrap) => wrap(<InputPassword />),
+  InputSearch: (wrap) => wrap(<InputSearch />),
+  NativeSelect: (wrap) => wrap(<NativeSelect />),
+  Radio: (wrap) => wrap(<Radio />),
+  RadioCards: (wrap) => wrap(<RadioCards />),
+  RadioGroup: (wrap) => wrap(<RadioGroup />),
+  Slider: (wrap) => wrap(<Slider />),
+  Switch: (wrap) => wrap(<Switch />),
+  Textarea: (wrap) => wrap(<Textarea />),
+  ToggleGroup: (wrap) => wrap(<ToggleGroup type="multiple" />),
+} satisfies Readonly<Record<string, DrawControl>>;
+
+function inFormControl(element: ReactElement): ReactElement {
+  return <FormControl>{element}</FormControl>;
+}
+
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+}
+
+/** Lists the slots in a tree, in order, but for the one of the item around the control. */
+function slotsIn(ui: ReactElement): ReadonlyArray<string | undefined> {
+  const { container, unmount } = render(ui);
+  const slots = [...container.querySelectorAll<HTMLElement>("[data-slot]")]
+    .map(({ dataset }) => dataset["slot"])
+    .filter((slot) => slot !== "form-item");
+
+  unmount();
+
+  return slots;
 }
 
 describe("form", () => {
@@ -99,10 +197,195 @@ describe("form", () => {
     });
   });
 
+  test.each([
+    [
+      "a native control",
+      <>
+        <FormLabel>Name</FormLabel>
+        {inFormControl(<Input />)}
+      </>,
+    ],
+    [
+      "a group",
+      <>
+        <FormLabel>Name</FormLabel>
+        {inFormControl(<RadioGroup />)}
+      </>,
+    ],
+    [
+      "a group before its label",
+      <>
+        {inFormControl(<RadioGroup />)}
+        <FormLabel>Name</FormLabel>
+      </>,
+    ],
+  ])("comes to rest around %s when it hydrates in a Suspense boundary", async (_, parts) => {
+    const onRender = vi.fn();
+    const container = document.createElement("div");
+    const page = (
+      <Suspense>
+        <Profiler id="form" onRender={onRender}>
+          <OneFieldForm>
+            {parts}
+            <FormDescription>We never share it.</FormDescription>
+          </OneFieldForm>
+        </Profiler>
+      </Suspense>
+    );
+
+    document.body.append(container);
+    container.innerHTML = renderToString(page);
+    // `act` would wait for ever on a form that never stops rendering.
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false);
+
+    const root = hydrateRoot(container, page);
+
+    onTestFinished(() => {
+      root.unmount();
+      container.remove();
+      vi.unstubAllGlobals();
+    });
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Name")).toHaveAccessibleDescription("We never share it.");
+    });
+    await wait(100);
+    onRender.mockClear();
+    await wait(100);
+
+    expect(onRender).not.toHaveBeenCalled();
+  });
+
   test("a description outside an item names itself in the error", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect(() => render(<FormDescription>Alone</FormDescription>)).toThrow(/`FormDescription` must be used within/);
     error.mockRestore();
+  });
+
+  describe("around a control", () => {
+    beforeEach(() => {
+      // The controls read both on mount, and jsdom has neither.
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          disconnect(): void {}
+          observe(): void {}
+          unobserve(): void {}
+        },
+      );
+      document.elementFromPoint = (): null => null;
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    test.each(Object.entries(CONTROLS))("%s keeps its data-slot", (_, draw) => {
+      const alone = slotsIn(draw((element) => element));
+
+      expect(alone).not.toHaveLength(0);
+      expect(slotsIn(<OneFieldForm>{draw(inFormControl)}</OneFieldForm>)).toStrictEqual(alone);
+    });
+
+    test.each([
+      ["InputGroupInput", "input-group"],
+      ["InputGroupTextarea", "input-group"],
+      ["InputPassword", "input-password"],
+      ["InputSearch", "input-search"],
+    ] as const)("%s shows its focus ring", async (name, group) => {
+      await addStylesheet();
+
+      const user = userEvent.setup();
+      const { container } = render(<OneFieldForm>{CONTROLS[name](inFormControl)}</OneFieldForm>);
+
+      await user.tab();
+
+      const { outlineStyle, outlineWidth } = getComputedStyle(
+        container.querySelector(`[data-slot="${group}"]`) ?? container,
+      );
+
+      expect({ outlineStyle, outlineWidth }).toStrictEqual({ outlineStyle: "solid", outlineWidth: "2px" });
+    });
+
+    test.each([
+      ["CheckboxCards", "group", () => <CheckboxCards />],
+      ["CheckboxGroup", "group", () => <CheckboxGroup />],
+      ["RadioCards", "radiogroup", () => <RadioCards />],
+      ["RadioGroup", "radiogroup", () => <RadioGroup />],
+      ["a single ToggleGroup", "radiogroup", () => <ToggleGroup type="single" />],
+      ["a multiple ToggleGroup", "toolbar", () => <ToggleGroup type="multiple" />],
+      ["a Slider with one thumb", "slider", () => <Slider />],
+      ["a Slider with two thumbs", "group", () => <Slider defaultValue={[20, 80]} />],
+    ] as const)("names %s by the label", (_, role, draw) => {
+      render(<OneFieldForm label={<FormLabel>Plan</FormLabel>}>{inFormControl(draw())}</OneFieldForm>);
+
+      expect(screen.getByRole(role, { name: "Plan" })).toBeInTheDocument();
+    });
+
+    test("names a group by a label with an id of its own", () => {
+      render(
+        <OneFieldForm label={<FormLabel id="plan">Plan</FormLabel>}>{inFormControl(<RadioGroup />)}</OneFieldForm>,
+      );
+
+      expect(screen.getByRole("radiogroup", { name: "Plan" })).toBeInTheDocument();
+    });
+
+    test("points a group at the label only while there is one", () => {
+      const group = inFormControl(<RadioGroup />);
+      const { rerender } = render(<OneFieldForm>{group}</OneFieldForm>);
+
+      expect(screen.getByRole("radiogroup")).not.toHaveAttribute("aria-labelledby");
+
+      rerender(<OneFieldForm label={<FormLabel>Plan</FormLabel>}>{group}</OneFieldForm>);
+
+      expect(screen.getByRole("radiogroup", { name: "Plan" })).toBeInTheDocument();
+
+      rerender(<OneFieldForm>{group}</OneFieldForm>);
+
+      expect(screen.getByRole("radiogroup")).not.toHaveAttribute("aria-labelledby");
+    });
+
+    test("names a group that takes the place of a native control, and leaves the next native one alone", () => {
+      const label = <FormLabel>Plan</FormLabel>;
+      const { rerender } = render(<OneFieldForm label={label}>{inFormControl(<NativeSelect />)}</OneFieldForm>);
+
+      rerender(<OneFieldForm label={label}>{inFormControl(<RadioGroup />)}</OneFieldForm>);
+
+      expect(screen.getByRole("radiogroup", { name: "Plan" })).toBeInTheDocument();
+
+      rerender(<OneFieldForm label={label}>{inFormControl(<NativeSelect />)}</OneFieldForm>);
+
+      expect(screen.getByRole("combobox", { name: "Plan" })).not.toHaveAttribute("aria-labelledby");
+    });
+
+    test.each([
+      ["aria-label", () => <RadioGroup aria-label="Billing" />],
+      ["aria-labelledby", () => <RadioGroup aria-labelledby="billing" />],
+    ] as const)("leaves a group the name its own %s gives it", (_, draw) => {
+      render(
+        <>
+          <p id="billing">Billing</p>
+          <OneFieldForm label={<FormLabel>Plan</FormLabel>}>{inFormControl(draw())}</OneFieldForm>
+        </>,
+      );
+
+      expect(screen.getByRole("radiogroup", { name: "Billing" })).toBeInTheDocument();
+    });
+
+    test.each([
+      ["Checkbox", "checkbox", () => <Checkbox />],
+      ["Input", "textbox", () => <Input />],
+      ["InputNumber", "spinbutton", () => CONTROLS.InputNumber((element) => element)],
+      ["InputSearch", "searchbox", () => <InputSearch />],
+      ["NativeSelect", "combobox", () => <NativeSelect />],
+    ] as const)("leaves %s, a native control, the name `htmlFor` gives it", (_, role, draw) => {
+      const { container } = render(
+        <OneFieldForm label={<FormLabel>Plan</FormLabel>}>{inFormControl(draw())}</OneFieldForm>,
+      );
+
+      expect(screen.getByRole(role, { name: "Plan" })).toBeInTheDocument();
+      expect(container.querySelector("[aria-labelledby]")).not.toBeInTheDocument();
+    });
   });
 });

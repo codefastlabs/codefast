@@ -1,8 +1,4 @@
-import { join } from "node:path";
-
-import tailwindcss from "@tailwindcss/postcss";
 import { render, screen } from "@testing-library/react";
-import postcss from "postcss";
 import type { Root } from "postcss";
 import { createElement } from "react";
 
@@ -16,19 +12,10 @@ import {
   SidebarMenuSkeleton,
   SidebarSeparator,
 } from "#components/sidebar";
+import { compilePreset } from "#tests/unit/support/stylesheet";
 import { scrollAreaScrollbarVariants } from "#variants/scroll-area";
 import { sheetContentVariants } from "#variants/sheet";
 import { sidebarMenuButtonVariants } from "#variants/sidebar";
-
-const cssDirectory = join(import.meta.dirname, "../../../src/css");
-
-/** Compiles the preset, which scans the package's own source, as an app's Tailwind would. */
-async function compilePreset(): Promise<Root> {
-  const entry = '@import "tailwindcss" source(none);\n@import "./preset.css";';
-  const { root } = await postcss([tailwindcss()]).process(entry, { from: join(cssDirectory, "app.css") });
-
-  return root;
-}
 
 /**
  * Reads the class a utility's selector styles, without its escapes or the conditions a variant adds. `group` and `peer`
