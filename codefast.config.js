@@ -27,6 +27,8 @@ const config = {
         "./lib/percentage",
         // Shared by the parts that draw a popup's arrow.
         "./lib/popup-arrow",
+        // Shared by the controls that give a form a hidden twin.
+        "./lib/refused-focus",
       ],
       exports: {
         "./css/*": "./src/css/*",
