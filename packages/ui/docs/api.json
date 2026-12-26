@@ -63,7 +63,7 @@
         {
           "slug": "calendar",
           "title": "Calendar",
-          "description": "A month grid for picking a day or a range, on react-day-picker.",
+          "description": "A month grid for picking a date or a range, and the part a date picker opens.",
           "modules": ["components/calendar"]
         },
         {
