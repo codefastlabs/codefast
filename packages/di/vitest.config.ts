@@ -1,4 +1,3 @@
-import babel, { defineRolldownBabelPreset } from "@rolldown/plugin-babel";
 import { defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
@@ -13,17 +12,6 @@ import { defineConfig } from "vitest/config";
  *   tests/types/**        — static type-inference tests (vitest expectTypeOf)
  */
 export default defineConfig({
-  plugins: [
-    babel({
-      // Filtered to files that can hold a decorator, so Babel leaves every other module to Oxc.
-      presets: [
-        defineRolldownBabelPreset({
-          preset: () => ({ plugins: [["@babel/plugin-proposal-decorators", { version: "2023-11" }]] }),
-          rolldown: { filter: { code: "@" } },
-        }),
-      ],
-    }),
-  ],
   // Resolve internal `#` subpath imports to `src` (not the built `dist`): the
   // package's imports map gates dev/test on the `source` condition.
   // Vitest 4 resolves test modules through the SSR pipeline; gate `#` on the

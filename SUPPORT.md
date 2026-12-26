@@ -49,8 +49,8 @@ is what every current major browser ships, not what the oldest browser in use sh
 
 - **The DOM presets' `lib`** is `DOM`, `DOM.Iterable` and `ES2025`, so an ECMAScript builtin past the floor is a type
   error.
-- **Explicit resource management stays out.** Safari has not shipped it: MDN lists `DisposableStack` in Safari only as a
-  preview. `ESNext.Disposable` joins the DOM presets once every browser on the floor ships it.
+- **Explicit resource management stays out.** Safari ships it only from 27.3, above the floor. `ESNext.Disposable` joins
+  the DOM presets once every browser on the floor ships it.
 - **DOM APIs are not filtered by version.** TypeScript's `DOM` lib declares every specified API, so code that uses one
   newer than the floor detects it before use.
 
