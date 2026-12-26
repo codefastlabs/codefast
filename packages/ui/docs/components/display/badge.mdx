@@ -12,14 +12,28 @@ description: A short label for a status or a count.
 ## Features
 
 - Six variants: `default`, `secondary`, `outline`, `destructive`, `ghost` and `link`.
-- An icon with `data-icon="inline-start"` or `data-icon="inline-end"` tightens the padding on its side; icons are sized
-  to 12 pixels.
+- An icon with `data-icon="inline-start"` or `data-icon="inline-end"` tightens the padding on its side. Icons and a
+  `Spinner` are 12 pixels large.
 - `asChild` renders the badge as its child, such as a link. As a link, the `default`, `secondary`, `outline` and
   `destructive` variants gain a hover color.
 - The label stays on one line and the badge never shrinks below its content.
 - `aria-invalid` draws a destructive border.
 
 ## Examples
+
+### Status colors
+
+The palette has a color for what went well and one for what waits: `text-success` and `text-warning`, on a light tint of
+the same color. The third badge is the `destructive` variant, for what failed.
+
+<ComponentPreview name="badge-status" />
+
+### A count
+
+Put a count next to the word for what it counts. A button with only an icon has no such word, so give it one as visually
+hidden text: a screen reader reads "99+ unread messages" here.
+
+<ComponentPreview name="badge-count" />
 
 ### With an icon
 
@@ -35,7 +49,10 @@ With `asChild`, the badge styles the `a` you pass it, and shows a focus outline 
 
 ## API
 
-`Badge` takes the props of a `span`, plus `variant` and `asChild`.
+<Props pick="Badge: variant, asChild" />
+
+`Badge` passes the rest of its props to the `span` it renders. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/badge" label="Badge in the API tab" />
 

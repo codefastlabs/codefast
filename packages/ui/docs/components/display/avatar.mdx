@@ -17,7 +17,7 @@ Each part is its own export and its own `data-slot`.
 - `AvatarGroup`
   - `Avatar` · `size`
     - `AvatarImage` · `src`, `alt`
-    - `AvatarFallback`
+    - `AvatarFallback` · `delayMs`
     - `AvatarBadge`
   - `AvatarGroupCount`
 
@@ -33,7 +33,8 @@ Each part is its own export and its own `data-slot`.
   instead, usually initials.
 - `delayMs` on `AvatarFallback` holds the fallback back for that long, so a fast image does not flash the initials
   first.
-- Three sizes, `sm`, `default` and `lg`. The fallback text, the badge and the group count follow the avatar's size.
+- Three sizes, `sm`, `default` and `lg`. The badge and the circle of the group count grow with the avatar. The initials
+  and the text of the count are smaller at `sm` alone.
 - `AvatarBadge` sits on the bottom end corner with a ring in the background color. At `sm` it is a plain dot and hides
   any icon in it.
 - `AvatarGroup` overlaps its avatars, rings each one to separate them, and follows the reading direction.
@@ -48,10 +49,17 @@ Each part is its own export and its own `data-slot`.
 
 ### Badge
 
-`AvatarBadge` takes an icon from the `default` size up. Its color carries no meaning for a screen reader, so put the
-status in visually hidden text inside it.
+`AvatarBadge` takes an icon from the `default` size up. A screen reader does not see the badge, so say what it means in
+visually hidden text inside it.
 
 <ComponentPreview name="avatar-badge" />
+
+### Status colors
+
+The badge has the main color until you give it another. The palette has one for each status here: `bg-success` for
+online, `bg-warning` for away and `bg-muted-foreground` for offline.
+
+<ComponentPreview name="avatar-status" />
 
 ### Group sizes
 
@@ -59,10 +67,20 @@ status in visually hidden text inside it.
 
 <ComponentPreview name="avatar-group-sizes" />
 
+### An account menu
+
+A press on the avatar opens a [dropdown menu](/components/overlay/dropdown-menu). The avatar sits in a round `Button`,
+which is the menu's trigger. The `aria-label` names the button, so the picture has an empty `alt`.
+
+<ComponentPreview name="avatar-menu" />
+
 ## API
 
+<Props pick="Avatar: size; AvatarFallback: delayMs" />
+
 `Avatar`, `AvatarImage` and `AvatarFallback` pass the rest of their props to the Radix Avatar parts under them; the
-others take the props of the element they render. Every part's props are on its API page.
+others take the props of the element they render. Every part's props are on its API page, generated from the package's
+declarations.
 
 <PageLink href="/api/avatar" label="Avatar in the API tab" />
 

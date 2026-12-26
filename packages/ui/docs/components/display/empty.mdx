@@ -37,6 +37,13 @@ Each part is its own export and its own `data-slot`.
 
 ## Examples
 
+### Nothing found
+
+Say which words had no match and what to try, and let people clear the search with one press. The button goes away with
+the empty state, so the focus moves to the field. A line for screen readers says how many projects match.
+
+<ComponentPreview name="empty-search" />
+
 ### Outline
 
 `border` draws the dashed outline, as for an area that takes dropped files.
@@ -51,7 +58,10 @@ The `default` media variant holds an avatar group, and `flex-row` on `EmptyConte
 
 ## API
 
-Every part takes the props of the element it renders, and `EmptyMedia` also `variant`.
+<Props pick="EmptyMedia: variant" />
+
+Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
+the package's declarations.
 
 <PageLink href="/api/empty" label="Empty in the API tab" />
 

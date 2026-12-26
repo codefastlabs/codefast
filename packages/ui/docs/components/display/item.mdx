@@ -14,7 +14,7 @@ Each part is its own export and its own `data-slot`.
 >
 
 - `ItemGroup`
-  - `Item` · `variant`, `size`
+  - `Item` · `variant`, `size`, `asChild`
     - `ItemHeader`
     - `ItemMedia` · `variant`
     - `ItemContent`
@@ -35,7 +35,8 @@ Each part is its own export and its own `data-slot`.
 - Three variants: `default` with no border, `outline` and `muted`.
 - Three sizes, `default`, `sm` and `xs`, each with less padding and smaller gaps than the one before. `xs` shrinks the
   description text too.
-- `asChild` renders the item as its child, such as a link, which then highlights on hover and shows a focus outline.
+- `asChild` renders the item as its child, such as a link or a button, with an outline when the keyboard reaches it. A
+  link also gets a background under the pointer; a button does not.
 - `ItemMedia` with `variant="icon"` sizes an icon, and with `variant="image"` crops an image to a square that follows
   the item's size. When there is a description, the media aligns with the title rather than the center.
 - The title stays on one line and the description is cut to two, each ending with an ellipsis. An icon or a `Badge` in
@@ -57,17 +58,34 @@ one.
 
 <ComponentPreview name="item-group" />
 
+### A list of links
+
+Each row is one link to its page. With `asChild`, `Item` gives its look to the `a`. A link has a role of its own, so the
+`role="listitem"` goes on a `div` around it.
+
+<ComponentPreview name="item-links" />
+
+### A picture on top
+
+`ItemHeader` takes the whole width above the rest, here for a picture, and `ItemFooter` the whole width below it, here
+for a price and a button. `grid` on `ItemGroup` puts the items side by side.
+
+<ComponentPreview name="item-header" />
+
 ## API
 
-Every part takes the props of the element it renders; `Item` and `ItemMedia` also take the options above, and
-`ItemSeparator` the props of `Separator`.
+<Props pick="Item: variant, size, asChild; ItemMedia: variant" />
+
+Each part passes the rest of its props to the element it renders, and `ItemSeparator` to the `Separator` it renders.
+Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/item" label="Item in the API tab" />
 
 ## Accessibility
 
-- `ItemGroup` has `role="list"`, but `Item` sets no role. Give each item in a group `role="listitem"`, as the group demo
-  does.
+- `ItemGroup` has `role="list"`, but `Item` sets no role. Give each item in a group `role="listitem"`, as the list of
+  people does. For an item that is a link, put a `<div role="listitem">` around it: the role on the link itself would
+  take the place of its own, and a screen reader would find no link.
 - With `asChild` and a link, the whole row is one link, and its text is the link's name. Do not put other buttons or
   links inside it.
 
@@ -78,5 +96,6 @@ Every part takes the props of the element it renders; `Item` and `ItemMedia` als
 - [Card](/components/layout/card), for a block of content with its own header and footer.
 - [Attachment](/components/display/attachment), for a row that stands for a file.
 - [Table](/components/display/table), for rows that line up in columns.
+- [Field](/components/form/field), for a setting with a switch or a checkbox.
 
 </Related>

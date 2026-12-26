@@ -1,4 +1,13 @@
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@codefast/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@codefast/ui/table";
 
 const ITEMS = [
   { name: "Design review", hours: 6, total: "$720.00" },
@@ -10,6 +19,7 @@ export default function TableFooterDemo() {
   return (
     <div className="w-96">
       <Table>
+        <TableCaption className="sr-only">Hours and cost of the project</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead>Task</TableHead>
