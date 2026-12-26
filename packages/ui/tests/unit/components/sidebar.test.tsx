@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 
 import {
@@ -518,6 +518,40 @@ describe("sidebar", () => {
       expect(container.querySelector('[data-slot="sidebar-rail"]')).toHaveClass(
         "group-data-[collapsible=offcanvas]:visible",
       );
+    });
+  });
+
+  describe.each([
+    ["SidebarTrigger", SidebarTrigger],
+    ["SidebarRail", SidebarRail],
+  ])("an onClick of the app's on %s", (_, ToggleButton) => {
+    async function clickWith(onClick: MouseEventHandler<HTMLButtonElement>): Promise<string | null> {
+      const user = userEvent.setup();
+      render(
+        <SidebarProvider>
+          <ToggleButton onClick={onClick} />
+          <SidebarState />
+        </SidebarProvider>,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+
+      return sidebarState();
+    }
+
+    test("runs beside the toggling", async () => {
+      const onClick = vi.fn();
+
+      expect(await clickWith(onClick)).toBe("collapsed");
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+
+    test("stops the toggling with preventDefault", async () => {
+      expect(
+        await clickWith((event) => {
+          event.preventDefault();
+        }),
+      ).toBe("expanded");
     });
   });
 

@@ -1,5 +1,6 @@
 import { fileScan, findingsIn } from "#audit/domain/findings";
 import type { AuditContext, AuditScan } from "#audit/domain/types";
+import { findContestedProps, judgeContestedProp } from "#audit/props/domain/contested-prop";
 import { findPropsIntersections, judgePropsIntersection } from "#audit/props/domain/props-intersection";
 import type { PropsTypeProbe } from "#audit/props/type-probe";
 import { createPropsTypeProbe } from "#audit/props/type-probe";
@@ -11,7 +12,8 @@ import { err, ok } from "#core/result";
 import { walkTsxFiles } from "#core/workspace/typescript-walk";
 
 /**
- * Scans the target for component props aliases joined with `&` that an interface could express.
+ * Scans the target for props types joined with `&` that an interface could express, and for handlers and refs that a
+ * component and its caller cannot both keep.
  *
  * @remarks The type server starts only once a file holds a candidate, so a tree without one never spawns it.
  *
@@ -26,8 +28,10 @@ export async function runPropsAudit(
     const files = walkTsxFiles(target.path, fs);
     const findings: Array<Finding> = [];
     for (const filePath of files) {
-      const intersections = findPropsIntersections(filePath, fs.readFileSync(filePath, "utf8"));
-      if (intersections.length === 0) {
+      const sourceText = fs.readFileSync(filePath, "utf8");
+      const intersections = findPropsIntersections(filePath, sourceText);
+      const contestedProps = findContestedProps(filePath, sourceText);
+      if (intersections.length === 0 && contestedProps.length === 0) {
         continue;
       }
       if (probe === undefined) {
@@ -37,10 +41,11 @@ export async function runPropsAudit(
         }
         probe = created.value;
       }
-      const classify = probe.forFile(filePath);
-      const detections = intersections
-        .map((intersection) => judgePropsIntersection(intersection, classify(intersection.parts)))
-        .filter((detection) => detection !== undefined);
+      const types = probe.forFile(filePath);
+      const detections = [
+        ...intersections.map((intersection) => judgePropsIntersection(intersection, types.kindsOf(intersection.parts))),
+        ...contestedProps.map((prop) => judgeContestedProp(prop, types.canHold(prop.spread, prop.name))),
+      ].filter((detection) => detection !== undefined);
       findings.push(...findingsIn(relativePosixPath(workspace.rootDir, filePath), detections));
     }
     return ok(fileScan(findings, files.length));

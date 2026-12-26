@@ -61,7 +61,7 @@ installed version.
 | `audit:imports`          | Import forms the config's import rules ban                                 | no                           |
 | `audit:assertions`       | Double type assertions through `unknown` / `any`, tests included           | no                           |
 | `audit:di-display-names` | `@codefast/di` names breaking the `namespace:Name` convention              | no                           |
-| `audit:props`            | Props types joined with `&` that an interface could express                | no                           |
+| `audit:props`            | Props types an interface could express; a handler or `ref` a spread loses  | no                           |
 | `audit:publish`          | What would break a consumer's install of a published package               | no                           |
 | `audit:engines`          | Node floors (`engines.node`) that do not hold                              | no                           |
 | `audit:layers`           | Value imports that point up a package's configured layers                  | no                           |
@@ -218,15 +218,27 @@ alike, since a doc sample is what a reader copies, and skips `tests/`, `benchmar
 
 ### `audit:props`
 
+Two faults in a component's props that only their types can tell.
+
 Every `*Props` type alias joined with `&` that an interface could express — at the alias's top level or passed to the
 type it wraps — and every module-level component in a `.tsx` file whose first parameter is annotated inline with one. An
 interface checks its members against every base where it is declared; `&` intersects them silently and a narrowed prop
 fails only at a call site.
 
-The audit asks the native TypeScript type server what each part resolves to, and keeps the `&` when one is a union, a
-type parameter or a mapped type over one, or no object at all. A part that does not resolve is reported — on a workspace
-whose packages consume each other's `dist/`, build first. It needs `typescript` resolvable from the target and a
-`tsconfig.json` that includes each file.
+Every handler (`on…`) or `ref` that a component sets on an element beside a spread of its own props, when a caller can
+pass one too: the later of the two replaces the other, and nothing says so. Take it out of the props and compose the
+two, or leave it out of the props type with `Omit`.
+
+```tsx
+function Rail({ className, ...props }: ComponentProps<"button">) {
+  return <button className={cn("rail", className)} onClick={toggle} {...props} />; // a caller's onClick replaces toggle
+}
+```
+
+The audit asks the native TypeScript type server what each part of an `&` resolves to, and keeps the `&` when one is a
+union, a type parameter or a mapped type over one, or no object at all; and whether the spread can hold the handler. A
+type that does not resolve is reported — on a workspace whose packages consume each other's `dist/`, build first. It
+needs `typescript` resolvable from the target and a `tsconfig.json` that includes each file.
 
 ### `audit:publish`
 

@@ -1,3 +1,4 @@
+import { composeEventHandlers, useComposedRefs } from "radix-ui/internal";
 import {
   createContext,
   useCallback,
@@ -8,7 +9,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import type { KeyboardEvent, MouseEvent, PointerEvent, TouchEvent, UIEvent, WheelEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 
 import { useMessageScrollerController } from "#hooks/use-message-scroller-controller";
 import { USER_SCROLL_KEYS } from "#lib/message-scroller/types";
@@ -22,7 +23,7 @@ import type {
   MessageScrollerRegisterMessage,
   MessageScrollerViewportProps,
 } from "#lib/message-scroller/types";
-import { composeRefs, mergeProps, useRender } from "#lib/use-render";
+import { mergeProps, useRender } from "#lib/use-render";
 
 const MessageScrollerContext = createContext<MessageScrollerContextValue | null>(null);
 const MessageScrollerItemContext = createContext<MessageScrollerRegisterMessage | null>(null);
@@ -114,11 +115,12 @@ function MessageScrollerProvider({
 /**
  * @since 0.5.0-canary.3
  */
-function MessageScroller({ children, ...props }: MessageScrollerProps) {
+function MessageScroller({ children, ref, ...props }: MessageScrollerProps) {
   const { setRootElement } = useMessageScrollerContext();
+  const composedRef = useComposedRefs(ref, setRootElement);
 
   return (
-    <div ref={setRootElement} {...props}>
+    <div ref={composedRef} {...props}>
       {children}
     </div>
   );
@@ -156,41 +158,12 @@ function MessageScrollerViewport({
     preserveScrollOnPrependRef.current = preserveScrollOnPrepend;
   }, [preserveScrollOnPrependRef, preserveScrollOnPrepend]);
 
-  const setViewportRef = useCallback(
-    (element: HTMLDivElement | null) => {
-      setViewportElement(element);
-      composeRefs(ref)?.(element);
-    },
-    [ref, setViewportElement],
-  );
-
-  function handleScroll(event: UIEvent<HTMLDivElement>) {
-    syncAfterScroll();
-    onScroll?.(event);
-  }
-
-  function handleWheel(event: WheelEvent<HTMLDivElement>) {
-    userScrollIntent();
-    onWheel?.(event);
-  }
-
-  function handleTouchMove(event: TouchEvent<HTMLDivElement>) {
-    userScrollIntent();
-    onTouchMove?.(event);
-  }
-
-  // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    releaseLanding();
-    onPointerDown?.(event);
-  }
+  const composedRef = useComposedRefs(ref, setViewportElement);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (USER_SCROLL_KEYS.has(event.key)) {
       userScrollIntent();
     }
-
-    onKeyDown?.(event);
   }
 
   useEffect(() => {
@@ -213,15 +186,16 @@ function MessageScrollerViewport({
     // The viewport defaults to role="region"; the scroll/key handlers back that landmark.
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- role default is dynamic
     <div
-      ref={setViewportRef}
+      ref={composedRef}
       role={role ?? "region"}
       aria-label={ariaLabel ?? "Messages"}
       tabIndex={tabIndex ?? 0}
-      onKeyDown={handleKeyDown}
-      onPointerDown={handlePointerDown}
-      onScroll={handleScroll}
-      onTouchMove={handleTouchMove}
-      onWheel={handleWheel}
+      onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
+      // The only event a press on the scrollbar sends. A click is no wish to scroll, so follow mode stays on.
+      onPointerDown={composeEventHandlers(onPointerDown, releaseLanding)}
+      onScroll={composeEventHandlers(onScroll, syncAfterScroll)}
+      onTouchMove={composeEventHandlers(onTouchMove, userScrollIntent)}
+      onWheel={composeEventHandlers(onWheel, userScrollIntent)}
       {...props}
     >
       {children}
@@ -241,16 +215,8 @@ function MessageScrollerContent({
   ...props
 }: MessageScrollerContentProps) {
   const { handleContentChange, scheduleResize, setContentElement, setSpacerElement } = useMessageScrollerContext();
-  const contentRef = useRef<HTMLDivElement | null>(null);
-
-  const setContentRef = useCallback(
-    (element: HTMLDivElement | null) => {
-      contentRef.current = element;
-      setContentElement(element);
-      composeRefs(ref)?.(element);
-    },
-    [ref, setContentElement],
-  );
+  const contentRef = useRef<HTMLDivElement>(null);
+  const composedRef = useComposedRefs(ref, contentRef, setContentElement);
 
   useLayoutEffect(() => {
     const content = contentRef.current;
@@ -291,7 +257,7 @@ function MessageScrollerContent({
   }, [scheduleResize]);
 
   return (
-    <div ref={setContentRef} role={role ?? "log"} aria-relevant={ariaRelevant ?? "additions"} {...props}>
+    <div ref={composedRef} role={role ?? "log"} aria-relevant={ariaRelevant ?? "additions"} {...props}>
       {children}
       <div
         ref={setSpacerElement}
@@ -311,7 +277,7 @@ function MessageScrollerItem({ messageId, ref, isScrollAnchor = false, ...props 
   const registerMessage = useMessageScrollerItemContext();
   const elementRef = useRef<HTMLDivElement | null>(null);
 
-  const setItemRef = useCallback(
+  const setItemElement = useCallback(
     (element: HTMLDivElement | null) => {
       const previousElement = elementRef.current;
 
@@ -320,15 +286,14 @@ function MessageScrollerItem({ messageId, ref, isScrollAnchor = false, ...props 
       if (messageId) {
         registerMessage(messageId, element, previousElement);
       }
-
-      composeRefs(ref)?.(element);
     },
-    [messageId, ref, registerMessage],
+    [messageId, registerMessage],
   );
+  const composedRef = useComposedRefs(ref, setItemElement);
 
   return (
     <div
-      ref={setItemRef}
+      ref={composedRef}
       data-message-id={messageId}
       data-scroll-anchor={isScrollAnchor ? "true" : "false"}
       {...props}

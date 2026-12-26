@@ -22,7 +22,8 @@ Rules for the codefastlabs.com app; the repo-wide ones are in the root `CLAUDE.m
 - Props types take the three forms in [packages/ui/CLAUDE.md](../../packages/ui/CLAUDE.md#props-types) →
   `pnpm cli:audit:props`; never an inline prop type.
 - Extend `ComponentProps<"element">` for the host element, spread `{...props}` last, merge classes with
-  `cn(base, className)`, and `Omit` any attribute the wrapper hard-sets.
+  `cn(base, className)`, and `Omit` any attribute the wrapper hard-sets; a handler or a `ref` it sets and a caller can
+  pass too → `pnpm cli:audit:props`.
 - Classes stay inline in `className`, never in a string constant; a repeated set becomes a component.
 - `data-slot` names the component that styles the element, set before `{...props}`; a behaviour-only part stamps it
   through `behaviorSlot` ([packages/ui/CLAUDE.md](../../packages/ui/CLAUDE.md)).

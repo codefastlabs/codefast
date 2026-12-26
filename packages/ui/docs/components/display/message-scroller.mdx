@@ -105,8 +105,10 @@ The button goes to the "3 unread" line, a marker with a `messageId` of its own. 
 <Props pick="MessageScrollerProvider: autoScroll, defaultScrollPosition, scrollPreviousItemPeek; MessageScrollerItem: messageId, isScrollAnchor; MessageScrollerButton: direction" />
 
 `MessageScrollerProvider` renders no element, so it takes only its options. `MessageScrollerButton` renders a secondary,
-small icon `Button` unless you pass `render`. The other parts pass the rest of their props to a `div`. Every part's
-props and the hooks are on the API page, generated from the package's declarations.
+small icon `Button` unless you pass `render`. The other parts pass the rest of their props to a `div`. A handler on
+`MessageScrollerViewport`, such as `onKeyDown`, runs before the list's own; for a key that your app uses itself,
+`event.preventDefault()` in it keeps the view following new messages. Every part's props and the hooks are on the API
+page, generated from the package's declarations.
 
 <PageLink href="/api/message-scroller" label="Message scroller in the API tab" />
 

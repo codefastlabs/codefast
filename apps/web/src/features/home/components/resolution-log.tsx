@@ -9,7 +9,7 @@ export interface LogEntry {
   readonly text: string;
 }
 
-interface ResolutionLogProps extends Omit<ComponentProps<"div">, "children"> {
+interface ResolutionLogProps extends Omit<ComponentProps<"div">, "children" | "ref"> {
   readonly entries: ReadonlyArray<LogEntry>;
 }
 

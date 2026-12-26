@@ -451,6 +451,25 @@ goes on from the text. `undefined` means an empty field once the app has given a
 `value` at once, and sets it back if the server refuses. `undefined` from the start is a field without `value`, as in
 React, so an app that starts empty and refuses the first number still sees it in the field.
 
+## The caller's handler runs first, and can stop the part's own
+
+**Status:** Accepted
+
+**Context.** Many parts need an event or a `ref` for their own work: an addon puts the focus in the field, a rail
+toggles the sidebar, a list writes its state on its frame. When a part sets its handler and then spreads the caller's
+props, an app that listens to the same event takes the part's work away. The types allow it and nothing fails, so the
+part only seems broken.
+
+**Decision.** A part takes the handler or the `ref` out of its props and composes the two, with `composeEventHandlers`
+or `useComposedRefs` from `radix-ui/internal`, as Radix does in its own parts. The caller's handler runs first, and
+`event.preventDefault()` in it stops the part's own. A handler that a caller must not have is left out of the props type
+with `Omit`. `ToggleGroup` and `RadioGroup` go on after a key that was prevented, since Radix itself prevents the keys
+that they have to count. A step button of `InputNumber` always stops when it is let go, or it would count by itself.
+
+**Consequences.** `pnpm cli:audit:props` fails on a handler or a `ref` that a spread can replace. It does not see a part
+that calls the caller's handler by hand and goes on without a look at `defaultPrevented`. A `ref` that returns a cleanup
+function gets it called, and is not called with `null`.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

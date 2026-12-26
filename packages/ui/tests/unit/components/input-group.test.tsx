@@ -213,6 +213,35 @@ describe("input-group", () => {
       expect(onBlur).not.toHaveBeenCalled();
     });
 
+    test("runs a handler of the caller's first, which can keep the focus where it is", async () => {
+      const user = userEvent.setup();
+      const onPointerDown = vi.fn();
+      render(
+        <InputGroup>
+          <InputGroupAddon onPointerDown={onPointerDown}>https://</InputGroupAddon>
+          <InputGroupInput aria-label="Address" />
+          <InputGroupAddon
+            align="inline-end"
+            onPointerDown={(event) => {
+              event.preventDefault();
+            }}
+          >
+            .com
+          </InputGroupAddon>
+        </InputGroup>,
+      );
+      const control = screen.getByRole("textbox", { name: "Address" });
+
+      await user.click(screen.getByText(".com"));
+
+      expect(control).not.toHaveFocus();
+
+      await user.click(screen.getByText("https://"));
+
+      expect(control).toHaveFocus();
+      expect(onPointerDown).toHaveBeenCalledTimes(1);
+    });
+
     test("moves the focus to a CommandInput from its icon", async () => {
       const user = userEvent.setup();
       const { container } = render(

@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
+import { createRef } from "react";
 
 import { Input, InputField } from "#primitives/input";
 
@@ -74,6 +75,23 @@ describe("input", () => {
       });
 
       expect(input).toHaveFocus();
+    });
+
+    test("focuses the field from its container when the field has a ref of the caller's too", async () => {
+      const user = userEvent.setup();
+      const field = createRef<HTMLInputElement>();
+
+      render(
+        <Input>
+          <InputField ref={field} />
+        </Input>,
+      );
+
+      await user.click(screen.getByRole("presentation"));
+
+      await waitFor(() => {
+        expect(field.current).toHaveFocus();
+      });
     });
 
     test("should not stop propagation when clicking directly on input", async () => {

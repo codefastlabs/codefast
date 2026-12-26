@@ -1,16 +1,24 @@
-/** Type probe that resolves what each part of a props intersection is. */
+/** Type probe that resolves what each part of a props intersection is, and which props a spread can hold. */
 
-import type { Node, SourceFile, TypeNode } from "typescript/ast";
+import type { Expression, Node, SourceFile, TypeNode } from "typescript/ast";
 import type { Checker, Type } from "typescript/sync";
 
+import type { PropsSpread } from "#audit/props/domain/contested-prop";
 import type { ConstituentKind, IntersectionPart } from "#audit/props/domain/props-intersection";
 import type { AppError } from "#core/errors";
 import type { Result } from "#core/result";
 import { ok } from "#core/result";
 import { loadTypeServer, loadTypeServerSyntax } from "#core/type-server";
 
-/** Resolves the kind of each intersection part in one file, in the order given. */
-type ConstituentClassifier = (parts: ReadonlyArray<IntersectionPart>) => Array<ConstituentKind>;
+/**
+ * What the type checker says of one file; nothing resolves when no project types the file.
+ */
+interface PropsTypes {
+  /** Returns the kind of each intersection part, in the order given. */
+  kindsOf(parts: ReadonlyArray<IntersectionPart>): Array<ConstituentKind>;
+  /** Returns whether a spread can hold a prop, or `undefined` when its type did not resolve. */
+  canHold(spread: PropsSpread, name: string): boolean | undefined;
+}
 
 /**
  * A whole-run type probe backing `audit:props`, bound to one type server.
@@ -18,8 +26,7 @@ type ConstituentClassifier = (parts: ReadonlyArray<IntersectionPart>) => Array<C
  * @since 0.15.0
  */
 export interface PropsTypeProbe {
-  /** Returns the file's classifier, which reports every part unresolved when no project types the file. */
-  forFile(filePath: string): ConstituentClassifier;
+  forFile(filePath: string): PropsTypes;
   dispose(): void;
 }
 
@@ -63,6 +70,16 @@ function kindOfType(type: Type, mappedFlag: number): ConstituentKind {
   return type.isObjectType() ? "object" : "other";
 }
 
+/** True when a prop can be passed: a member of a union that has it is enough, and one typed `never` is there to forbid it. */
+function canHoldProp(checker: Checker, type: Type, name: string, emptyFlags: number): boolean {
+  if (type.isUnionType()) {
+    return (type.getTypes() ?? []).some((part) => canHoldProp(checker, part, name, emptyFlags));
+  }
+  const property = checker.getPropertyOfType(type, name);
+  const propertyType = property === undefined ? undefined : checker.getTypeOfSymbol(property);
+  return propertyType !== undefined && (propertyType.flags & emptyFlags) === 0;
+}
+
 // ── Probe lifecycle ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -83,30 +100,43 @@ export async function createPropsTypeProbe(): Promise<Result<PropsTypeProbe, App
   const syntax = loadedSyntax.value;
   const api = new sync.API();
   const mappedFlag = sync.ObjectFlags.Mapped;
+  const emptyFlags = sync.TypeFlags.Never | sync.TypeFlags.Undefined;
 
-  /** Indexes every intersection part in a file by its span, the key oxc reports it under. */
-  function indexParts(sourceFile: SourceFile): Map<string, TypeNode> {
+  /** Indexes every intersection part and every spread in a file by its span, the key oxc reports it under. */
+  function indexNodes(sourceFile: SourceFile): { parts: Map<string, TypeNode>; spreads: Map<string, Expression> } {
     const parts = new Map<string, TypeNode>();
+    const spreads = new Map<string, Expression>();
+    const spanOf = (node: Node): string => `${node.getStart(sourceFile)}:${node.end}`;
     const visit = (node: Node): void => {
       if (syntax.isIntersectionTypeNode(node)) {
         for (const part of node.types) {
-          parts.set(`${part.getStart(sourceFile)}:${part.end}`, part);
+          parts.set(spanOf(part), part);
         }
+      }
+      if (syntax.isJsxSpreadAttribute(node)) {
+        spreads.set(spanOf(node.expression), node.expression);
       }
       node.forEachChild(visit);
     };
     sourceFile.forEachChild(visit);
-    return parts;
+    return { parts, spreads };
   }
 
-  function classifierFor(checker: Checker, sourceFile: SourceFile): ConstituentClassifier {
-    const partsBySpan = indexParts(sourceFile);
-    return (parts) =>
-      parts.map(({ start, end }) => {
-        const node = partsBySpan.get(`${start}:${end}`);
-        const type = node === undefined ? undefined : checker.getTypeFromTypeNode(node);
-        return type === undefined ? "unresolved" : kindOfType(type, mappedFlag);
-      });
+  function typesOf(checker: Checker, sourceFile: SourceFile): PropsTypes {
+    const nodes = indexNodes(sourceFile);
+    return {
+      kindsOf: (parts) =>
+        parts.map(({ start, end }) => {
+          const node = nodes.parts.get(`${start}:${end}`);
+          const type = node === undefined ? undefined : checker.getTypeFromTypeNode(node);
+          return type === undefined ? "unresolved" : kindOfType(type, mappedFlag);
+        }),
+      canHold({ start, end }, name) {
+        const node = nodes.spreads.get(`${start}:${end}`);
+        const type = node === undefined ? undefined : checker.getTypeAtLocation(node);
+        return type === undefined || type.isErrorType() ? undefined : canHoldProp(checker, type, name, emptyFlags);
+      },
+    };
   }
 
   return ok({
@@ -114,9 +144,9 @@ export async function createPropsTypeProbe(): Promise<Result<PropsTypeProbe, App
       const project = api.createSnapshot({ openFiles: [filePath] }).getDefaultProjectForFile(filePath);
       const sourceFile = project?.program.getSourceFile(filePath);
       if (project === undefined || sourceFile === undefined) {
-        return (parts) => parts.map(() => "unresolved");
+        return { kindsOf: (parts) => parts.map(() => "unresolved"), canHold: () => undefined };
       }
-      return classifierFor(project.checker, sourceFile);
+      return typesOf(project.checker, sourceFile);
     },
     dispose() {
       api.close();

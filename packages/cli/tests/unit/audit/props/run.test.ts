@@ -10,7 +10,10 @@ import { createAuditContext } from "#tests/unit/support/audit-context";
 /** A probe that resolves every part by its text, standing in for the type server. */
 function fakeProbe(kindsByText: Record<string, ConstituentKind>, dispose: () => void = () => {}): PropsTypeProbe {
   return {
-    forFile: () => (parts) => parts.map(({ text }) => kindsByText[text] ?? "object"),
+    forFile: () => ({
+      canHold: (_, name) => name !== "onNarrowed",
+      kindsOf: (parts) => parts.map(({ text }) => kindsByText[text] ?? "object"),
+    }),
     dispose,
   };
 }
@@ -48,6 +51,25 @@ describe("runPropsAudit", () => {
 
     expect(result.ok && result.value.findings).toMatchObject([
       { file: "packages/a/src/a.tsx", line: 1, text: "Base & { b: string }" },
+    ]);
+  });
+
+  it("reports a handler that a caller's replaces, and passes one that no caller can give", async () => {
+    const { context } = await createAuditContext({
+      "packages/a/src/a.tsx": [
+        "function Box(props: BoxProps) {",
+        "  return <div onClick={own} {...props} />;",
+        "}",
+        "function Narrowed(props: NarrowedProps) {",
+        "  return <div onNarrowed={own} {...props} />;",
+        "}",
+      ].join("\n"),
+    });
+
+    const result = await runPropsAudit(context, async () => ok(fakeProbe({})));
+
+    expect(result.ok && result.value.findings).toMatchObject([
+      { file: "packages/a/src/a.tsx", line: 2, text: "onClick={own}" },
     ]);
   });
 

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { useMermaidDiagrams } from "#features/package-docs/lib/use-mermaid-diagrams";
 import { track } from "#features/tracking/lib/tracking";
 
-interface MarkdownBodyProps extends Omit<ComponentProps<"article">, "children" | "dangerouslySetInnerHTML"> {
+interface MarkdownBodyProps extends Omit<ComponentProps<"article">, "children" | "dangerouslySetInnerHTML" | "ref"> {
   /** Rendered document HTML from the server — repo-authored markdown, never user input. */
   readonly html: string;
   /** Identifies the document in `copy_code` events, e.g. `di/spec`; never the copied text. */

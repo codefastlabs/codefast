@@ -1,6 +1,7 @@
 // A poor man's version of Base UI's useRender (https://base-ui.com/react/utils/use-render):
 // renders a default tag, a render function, or a cloned render element, merging
 // props/refs/handlers. Backs the message-scroller primitives' `render` prop.
+import { composeRefs as composeGivenRefs } from "radix-ui/internal";
 import type {
   Attributes,
   ComponentPropsWithRef,
@@ -69,19 +70,7 @@ function composeEventHandlers(theirs: EventHandler, ours: EventHandler) {
 function composeRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T> | undefined {
   const validRefs = refs.filter(Boolean);
 
-  if (validRefs.length === 0) {
-    return undefined;
-  }
-
-  return (value) => {
-    for (const ref of validRefs) {
-      if (typeof ref === "function") {
-        ref(value);
-      } else if (ref) {
-        ref.current = value;
-      }
-    }
-  };
+  return validRefs.length === 0 ? undefined : composeGivenRefs(...validRefs);
 }
 
 /**

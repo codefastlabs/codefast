@@ -36,7 +36,8 @@ const copyButtonVariants = tv({
 
 type CopyButtonVariants = VariantProps<typeof copyButtonVariants>;
 
-interface CopyButtonProps extends Omit<ComponentProps<typeof Button>, "children" | "value">, CopyButtonVariants {
+interface CopyButtonProps
+  extends Omit<ComponentProps<typeof Button>, "children" | "onClick" | "value">, CopyButtonVariants {
   /** Raw text written to the clipboard. */
   readonly value: string;
   /** Idle text shown next to the icon. */
@@ -82,10 +83,9 @@ export function CopyButton({
       // While idle, defer to a caller-supplied descriptive label; the copied
       // state always announces itself.
       aria-label={isCopied ? copiedLabel : (ariaLabel ?? idleLabel)}
-      // `onClick` sits after `{...props}` so callers can't override the copy handler.
-      {...props}
-      onClick={() => void copyToClipboard(value)}
       className={cn(copyButtonVariants(tone === undefined ? undefined : { tone }), className)}
+      onClick={() => void copyToClipboard(value)}
+      {...props}
     >
       {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
       {isCopied ? copiedLabel : idleLabel}
