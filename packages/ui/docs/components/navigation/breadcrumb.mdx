@@ -32,16 +32,26 @@ Each part is its own export and its own `data-slot`.
 
 - `BreadcrumbSeparator` draws a chevron by default, turned around under `dir="rtl"`; pass children to draw something
   else.
-- `BreadcrumbLink` renders an `a`, or with `asChild` your router's link component.
-- The list wraps onto a second line when it runs out of room, and long names break rather than overflow.
+- When it runs out of room, as on a phone, the list wraps onto a second line, and long names break rather than overflow.
+- `BreadcrumbLink` renders an `a`. With TanStack Router, put a `Link` inside `BreadcrumbLink asChild`. The router marks
+  a link to a page above the current one as the current page too; `activeOptions={{ exact: true }}` on the `Link` stops
+  that.
 
 ## Examples
 
-### Custom separator
+### With a router
 
-Children of `BreadcrumbSeparator` replace the chevron, here with a slash.
+The links lead to pages of this site. Only the last step is the current page.
 
-<ComponentPreview name="breadcrumb-separator" />
+<ComponentPreview name="breadcrumb-router" />
+
+### A name too long for its line
+
+To keep the steps on one line, cut the last name. `flex-nowrap whitespace-nowrap` on the list keeps them on that line,
+and `min-w-0` on the last `BreadcrumbItem` with `truncate` on `BreadcrumbPage` ends the name in three dots. `title`
+shows the whole name on hover, and a screen reader reads all of it.
+
+<ComponentPreview name="breadcrumb-long-name" />
 
 ### Collapsed steps
 
@@ -49,9 +59,24 @@ Children of `BreadcrumbSeparator` replace the chevron, here with a slash.
 
 <ComponentPreview frame="sm" name="breadcrumb-collapsed" />
 
+### A step with a menu
+
+A step can open a menu of the pages beside it, here the other projects. A chevron after the name says so.
+
+<ComponentPreview frame="sm" name="breadcrumb-step-menu" />
+
+### Custom separator
+
+Children of `BreadcrumbSeparator` replace the chevron, here with a slash.
+
+<ComponentPreview name="breadcrumb-separator" />
+
 ## API
 
-Each part takes the props of the element it renders, and `BreadcrumbLink` also `asChild`.
+<Props pick="BreadcrumbLink: asChild" />
+
+Each part passes the rest of its props to the element it renders. Every part's props are on its API page, generated from
+the package's declarations.
 
 <PageLink href="/api/breadcrumb" label="Breadcrumb in the API tab" />
 
@@ -71,3 +96,5 @@ Each part takes the props of the element it renders, and `BreadcrumbLink` also `
 - [Pagination](/components/navigation/pagination), for moving between pages of one list.
 
 </Related>
+
+<PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />
