@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { readOutline } from "@internal/docs-api/outline";
+import { readPresetReference } from "@internal/docs-capture/reference-files";
 import { countWord } from "@internal/docs-content/facts";
 
 import {
@@ -12,7 +13,6 @@ import {
   componentCount,
   componentDemo,
 } from "#component-catalog";
-import { PRESETS_FILE } from "#node/presets";
 import { CONSENT_MAX_AGE_DAYS } from "#preferences";
 import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
@@ -149,15 +149,6 @@ export function componentPageProblems(docsDir: string): Array<string> {
   return problems;
 }
 
-function readPresetEntries(docsDir: string): ReadonlyArray<{ readonly overlays?: string }> {
-  const file = path.join(docsDir, PRESETS_FILE);
-
-  return existsSync(file)
-    ? (JSON.parse(readFileSync(file, "utf8")) as { readonly presets: ReadonlyArray<{ readonly overlays?: string }> })
-        .presets
-    : [];
-}
-
 /**
  * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
  */
@@ -198,7 +189,7 @@ export function siteFacts(docsDir: string): Record<string, string> {
           (entry) => entry.isDirectory() && /^\d+-/.test(entry.name),
         ).length;
 
-  const presets = readPresetEntries(docsDir);
+  const presets = readPresetReference(docsDir)?.data.presets ?? [];
 
   return {
     ...privacyFacts(),

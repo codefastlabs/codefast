@@ -1,5 +1,5 @@
+import type { PresetEntry } from "@internal/docs-capture/model";
 import type { JSX } from "react";
-import type { PresetEntry } from "virtual:docs-shell/presets";
 
 import { CodeBlock } from "#components/code/code-block";
 import { CodePre } from "#components/code/code-pre";

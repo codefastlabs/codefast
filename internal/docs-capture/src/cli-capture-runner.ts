@@ -4,7 +4,8 @@ import path from "node:path";
 
 import { runCli } from "@codefast/cli";
 
-import type { CaptureRuns, CommandCapture } from "#cli-reference";
+import type { CaptureRuns } from "#cli-reference";
+import type { CommandCapture } from "#model";
 
 // Runs each cli capture in this process, one after another, catching what each prints on either stream in order.
 const [inputFile, resultFile] = process.argv.slice(2);

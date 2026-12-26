@@ -21,7 +21,6 @@
     "@codefast/theme": "workspace:*",
     "@codefast/tracking": "workspace:*",
     "@codefast/ui": "workspace:*",
-    "@internal/docs-content": "workspace:*",
     "@internal/docs-shell": "workspace:*",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",

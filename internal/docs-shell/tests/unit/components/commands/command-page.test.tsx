@@ -1,3 +1,4 @@
+import type { CommandCapture, CommandOption, CommandReference } from "@internal/docs-capture/model";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -13,12 +14,13 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("virtual:docs-shell/commands", () => {
-  const shared = [
+  const shared: ReadonlyArray<CommandOption> = [
     { flags: "--json", help: "Print one JSON document" },
     { flags: "-v, --verbose", help: "Print the stack trace" },
   ];
 
-  return {
+  // Typed by the package that writes the data, so a field it renames fails here and not on a page.
+  const mocked: { readonly captures: Record<string, CommandCapture>; readonly commandReference: CommandReference } = {
     captures: {
       "audit-links": {
         args: ["audit:links"],
@@ -54,6 +56,8 @@ vi.mock("virtual:docs-shell/commands", () => {
       source: "packages/cli/src/commands.ts",
     },
   };
+
+  return mocked;
 });
 
 afterEach(() => {

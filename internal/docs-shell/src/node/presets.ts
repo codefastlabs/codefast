@@ -1,6 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
-import path from "node:path";
-
+import { readPresetReference } from "@internal/docs-capture/reference-files";
 import type { Plugin } from "vite";
 
 import { PRESETS_PATH, presetUrl } from "#preset-paths";
@@ -11,31 +9,16 @@ const PRESETS_MODULE_ID = "virtual:docs-shell/presets";
 const RESOLVED_ID = `\0${PRESETS_MODULE_ID}`;
 
 /**
- * The file name of a package's preset reference, beside its pages in `docs/`; `docs-capture` writes it.
- *
- * @since 0.0.1
- */
-export const PRESETS_FILE = "presets.json";
-
-interface PresetName {
-  readonly name: string;
-}
-
-/**
  * The URL paths of a site's presets index and preset pages, in reference order; empty without a reference.
  *
  * @since 0.0.1
  */
 export function presetPaths(docsDir: string): Array<string> {
-  const file = path.join(docsDir, PRESETS_FILE);
+  const reference = readPresetReference(docsDir);
 
-  if (!existsSync(file)) {
-    return [];
-  }
-
-  const { presets } = JSON.parse(readFileSync(file, "utf8")) as { readonly presets: ReadonlyArray<PresetName> };
-
-  return [PRESETS_PATH, ...presets.map((preset) => presetUrl(preset.name))];
+  return reference === undefined
+    ? []
+    : [PRESETS_PATH, ...reference.data.presets.map((preset) => presetUrl(preset.name))];
 }
 
 /**
@@ -44,21 +27,19 @@ export function presetPaths(docsDir: string): Array<string> {
  * @since 0.0.1
  */
 export function docsPresets(options: { readonly docsDir: string }): Plugin {
-  const file = path.join(options.docsDir, PRESETS_FILE);
-
   return {
     load(id) {
       if (id !== RESOLVED_ID) {
         return undefined;
       }
 
-      if (!existsSync(file)) {
-        return "export const presetReference = null;";
+      const reference = readPresetReference(options.docsDir);
+
+      for (const file of reference?.files ?? []) {
+        this.addWatchFile(file);
       }
 
-      this.addWatchFile(file);
-
-      return `export const presetReference = ${readFileSync(file, "utf8")};`;
+      return `export const presetReference = ${JSON.stringify(reference?.data ?? null)};`;
     },
     name: "docs-shell-presets",
     resolveId(id) {

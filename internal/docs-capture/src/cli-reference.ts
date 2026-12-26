@@ -5,16 +5,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describeCommands } from "@codefast/cli";
-import type { CommandDescription } from "@codefast/cli";
 
 import type { CapturedFile, CaptureTarget } from "#capture";
-
-/** The command reference a cli site renders, as `docs-capture` writes it beside the site's pages. */
-interface CommandReference {
-  /** The file the CLI registers its commands in, from the repository root. */
-  readonly source: string;
-  readonly commands: ReadonlyArray<CommandDescription & { readonly source: string }>;
-}
+import type { CommandCapture, CommandReference } from "#model";
+import { CAPTURE_RUNS_FILE, CAPTURES_DIR, COMMANDS_FILE } from "#reference-files";
 
 /**
  * The sample project the cli captures run over, and the command lines they run.
@@ -29,20 +23,6 @@ export interface CaptureRuns {
   /** Each run's arguments after `codefast`. */
   readonly runs: ReadonlyArray<ReadonlyArray<string>>;
 }
-
-/**
- * One captured run, as committed: the command line, its exit code and everything it printed, in order.
- *
- * @since 0.0.1
- */
-export interface CommandCapture {
-  readonly args: ReadonlyArray<string>;
-  readonly exitCode: number;
-  readonly output: string;
-}
-
-/** The file in a cli capture folder that lists the sample project and the runs. */
-const CAPTURE_RUNS_FILE = "runs.json";
 
 /**
  * The file name a run's capture is written to: its arguments, lower-cased, with every other character run a hyphen.
@@ -95,7 +75,7 @@ export interface CliReferenceOptions {
  * @since 0.0.1
  */
 export function cliCommands(options: CliReferenceOptions): CaptureTarget {
-  const file = path.posix.join(options.packageDir, "docs", "commands.json");
+  const file = path.posix.join(options.packageDir, "docs", COMMANDS_FILE);
 
   return {
     existing: ({ repoRoot }) => (existsSync(path.join(repoRoot, file)) ? [file] : []),
@@ -168,7 +148,7 @@ async function runCaptures(runs: CaptureRuns): Promise<ReadonlyArray<CommandCapt
  * @since 0.0.1
  */
 export function cliCaptures(options: CliReferenceOptions): CaptureTarget {
-  const capturesDir = path.posix.join(options.packageDir, "docs", "captures");
+  const capturesDir = path.posix.join(options.packageDir, "docs", CAPTURES_DIR);
 
   return {
     existing: ({ repoRoot }) => {

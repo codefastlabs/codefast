@@ -1,5 +1,5 @@
+import type { PresetEntry } from "@internal/docs-capture/model";
 import { notFound } from "@tanstack/react-router";
-import type { PresetEntry } from "virtual:docs-shell/presets";
 import { presetReference } from "virtual:docs-shell/presets";
 
 import { PRESETS_PATH, presetUrl } from "#preset-paths";

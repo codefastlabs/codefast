@@ -1,7 +1,7 @@
 import { cn } from "@codefast/ui/lib/utils";
+import type { CommandCapture } from "@internal/docs-capture/model";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
-import type { CommandCapture } from "virtual:docs-shell/commands";
 
 import { commandCaptures, commandGroupTitle, commandList } from "#command-loader";
 import { CodeBlock } from "#components/code/code-block";

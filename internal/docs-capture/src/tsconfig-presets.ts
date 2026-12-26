@@ -5,50 +5,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 
 import type { CaptureTarget } from "#capture";
-
-/** One compiler option a preset file sets, with its value as the JSON holds it. */
-interface PresetOption {
-  readonly name: string;
-  readonly value: unknown;
-}
-
-/** One compiler option a project gets from a preset, with the file that decides it. */
-interface ResolvedPresetOption extends PresetOption {
-  /** The preset file the value comes from, such as `base.json`. */
-  readonly setIn: string;
-}
-
-/** One preset of a typescript-config package, read from its JSON. */
-interface Preset {
-  /** The file's name without its extension, such as `library`. */
-  readonly name: string;
-  /** The file's name, as `exports` lists it. */
-  readonly file: string;
-  /** The file, from the repository root. */
-  readonly source: string;
-  /** What the file says it is, in its `display`. */
-  readonly description: string;
-  /** The preset file it extends. */
-  readonly extends?: string;
-  /** For a build overlay, the preset file it goes over. */
-  readonly overlays?: string;
-  /** The options the file sets itself, in its own order. */
-  readonly own: ReadonlyArray<PresetOption>;
-  /** Every option a project gets, by name; an overlay's are those of the preset it goes over with its own on top. */
-  readonly resolved: ReadonlyArray<ResolvedPresetOption>;
-}
-
-/**
- * The preset reference a typescript-config site renders, as `docs-capture` writes it beside the site's pages.
- *
- * @since 0.0.1
- */
-export interface PresetReference {
-  /** The manifest that exports the presets, from the repository root. */
-  readonly source: string;
-  /** Every preset in the order `exports` lists them, the overlays last. */
-  readonly presets: ReadonlyArray<Preset>;
-}
+import type { PresetEntry, PresetReference, ResolvedPresetOption } from "#model";
+import { CAPTURES_DIR, PRESETS_FILE } from "#reference-files";
 
 interface PresetJson {
   readonly compilerOptions?: Readonly<Record<string, unknown>>;
@@ -114,7 +72,7 @@ export function readPresets(repoRoot: string, packageDir: string): PresetReferen
       return [file, readJson<PresetJson>(path.join(repoRoot, packageDir, file))] as const;
     }),
   );
-  const presets = [...files].map(([file, preset]): Preset => {
+  const presets = [...files].map(([file, preset]): PresetEntry => {
     const name = path.basename(file, ".json");
     const overlaid = name.endsWith(OVERLAY_SUFFIX) ? `${name.slice(0, -OVERLAY_SUFFIX.length)}.json` : undefined;
 
@@ -154,7 +112,7 @@ export function readPresets(repoRoot: string, packageDir: string): PresetReferen
  * @since 0.0.1
  */
 export function tsconfigPresets(options: TsconfigPresetsOptions): CaptureTarget {
-  const file = path.posix.join(options.packageDir, "docs", "presets.json");
+  const file = path.posix.join(options.packageDir, "docs", PRESETS_FILE);
 
   return {
     existing: ({ repoRoot }) => (existsSync(path.join(repoRoot, file)) ? [file] : []),
@@ -297,7 +255,7 @@ async function mapInPool<Item, Result>(
  * @since 0.0.1
  */
 export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTarget {
-  const capturesDir = path.posix.join(options.packageDir, "docs", "captures");
+  const capturesDir = path.posix.join(options.packageDir, "docs", CAPTURES_DIR);
   const file = path.posix.join(capturesDir, "diagnostics.json");
 
   return {
