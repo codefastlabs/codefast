@@ -15,7 +15,6 @@
   <a href="https://github.com/codefastlabs/codefast/actions/workflows/release.yml"><img src="https://github.com/codefastlabs/codefast/actions/workflows/release.yml/badge.svg?branch=main" alt="Release"></a>
   <a href="https://codecov.io/gh/codefastlabs/codefast"><img src="https://img.shields.io/codecov/c/github/codefastlabs/codefast" alt="Test Coverage"></a>
   <a href="https://www.npmjs.com/package/@codefast/di"><img src="https://img.shields.io/npm/v/@codefast/di" alt="NPM Version"></a>
-  <a href="https://bundlephobia.com/package/@codefast/di"><img src="https://img.shields.io/bundlephobia/minzip/@codefast/di" alt="Bundle Size"></a>
   <a href="https://www.npmjs.com/package/@codefast/di"><img src="https://img.shields.io/npm/dm/@codefast/di" alt="NPM Downloads"></a>
   <a href="https://github.com/codefastlabs/codefast/blob/main/LICENSE"><img src="https://img.shields.io/github/license/codefastlabs/codefast" alt="License"></a>
 </p>
