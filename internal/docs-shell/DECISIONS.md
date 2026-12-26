@@ -1177,8 +1177,8 @@ deployed the sites it reached at once, so a few changes to the shell used up the
 room that opened by chance, and nobody could tell when a change would be live.
 
 **Decision.** A merged change goes live at the next of the hours that `.github/scripts/next-deploy-hour.mjs` lists, from
-morning to night in Vietnam. A site deploys at most once at each hour, so the hours times the sites stay under the
-limit, with room for runs by hand and for the account's other projects.
+morning to night in Vietnam. A site deploys at most once at each hour, and the hours are few enough that every site at
+every hour stays under the limit, with room for runs by hand and for the account's other projects.
 
 - **Only a site that is behind makes a run wait.** `.github/workflows/deploy-affected.yml` first compares the live sites
   with `main`, and ends there when none is behind. On a day without merges no runner waits and nothing deploys.
