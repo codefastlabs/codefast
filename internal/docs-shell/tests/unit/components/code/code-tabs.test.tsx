@@ -57,15 +57,26 @@ describe("CodeTabs", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy output" }));
     });
+
+    expect(screen.getByRole("button", { name: "Copied" })).toBeDefined();
+
     fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
 
     expect(screen.getByRole("group", { name: "main.ts, scrollable code" })).toBeDefined();
 
+    // The view just opened was not copied, so its button does not say that it was.
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /^Cop/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
     });
 
     expect(writeText.mock.calls).toEqual([["the output"], ["the whole file"]]);
+  });
+
+  it("leaves the code box as the one place in a panel that stops Tab for scrolling", () => {
+    const panel = screen.getByRole("tabpanel");
+
+    expect(panel.hasAttribute("tabindex")).toBe(false);
+    expect(panel.querySelectorAll("[tabindex='0']")).toHaveLength(1);
   });
 
   it("gives every tab the tap area of a phone control", () => {

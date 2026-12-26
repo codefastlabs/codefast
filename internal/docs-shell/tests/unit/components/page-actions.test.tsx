@@ -72,7 +72,7 @@ describe("PageActions", () => {
     fetchMock.mockResolvedValue(new Response("<!doctype html>", { status: 404 }));
     fireEvent.click(screen.getByRole("button", { name: "Copy page" }));
 
-    expect(await screen.findByRole("button", { name: "Copy failed" })).toBeDefined();
+    expect((await screen.findByRole("button", { name: "Copy failed" })).querySelector(".lucide-x")).not.toBeNull();
     expect(screen.getByText("Copying the page failed")).toBeDefined();
     expect(copied).toBeUndefined();
   });

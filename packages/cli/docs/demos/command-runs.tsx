@@ -123,7 +123,7 @@ export default function CommandRuns(): JSX.Element {
           <ScrollRegion
             aria-label="Command output"
             as="pre"
-            className="p-4 font-mono text-sm leading-6 wrap-anywhere whitespace-pre-wrap"
+            className="rounded-b-[calc(var(--radius-xl)-1px)] p-4 font-mono text-sm leading-6 wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
             role="log"
           >
             <code>

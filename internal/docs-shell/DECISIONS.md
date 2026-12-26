@@ -1079,7 +1079,7 @@ reader, some tabs were too low for a finger, and no panel announced a second cop
 **Decision.** `src/components/code/` holds the parts.
 
 - **`CodePre`** is the one box that code scrolls in. Its name is a required prop, and its focus ring lies inside its own
-  edge, round where the frame is.
+  edge, round where the frame is. It is the one Tab stop for its code: the tab panel around it is none.
 - **`CopyButton`** owns the live region that says how a copy went and empties it afterwards, so that every copy is a
   change to announce.
 - **`CodeBlock`, `CodeTabs` and `CodeSnippet`** are the panels: one view under a header, a tab for each of several
@@ -1088,4 +1088,5 @@ reader, some tabs were too low for a finger, and no panel announced a second cop
 
 **Consequences.** A tag or a page that shows code picks one of the three panels, names the code and writes no class for
 it. A change to how a panel looks or behaves edits one file. A box that scrolls something else, such as a table, takes
-its ring from `ScrollRegion`, inside its edge as well.
+its ring from `ScrollRegion`, inside its edge as well. A demo cannot import the shell, so one that draws a code box of
+its own keeps these rules by hand.

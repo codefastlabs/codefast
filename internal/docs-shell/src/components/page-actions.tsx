@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
 import { markdownPath } from "@internal/docs-content/paths";
-import { CheckIcon, ChevronDownIcon, CopyIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CopyIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { useCopy } from "#components/code/use-copy";
@@ -72,7 +72,13 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
             copy(() => copyMarkdown(markdownHref));
           }}
         >
-          {state === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+          {state === "copied" ? (
+            <CheckIcon aria-hidden />
+          ) : state === "failed" ? (
+            <XIcon aria-hidden />
+          ) : (
+            <CopyIcon aria-hidden />
+          )}
           {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy page"}
         </Button>
         <DropdownMenu>

@@ -40,6 +40,10 @@ export interface CodeTabsProps<Value extends string> {
  * A code panel with a tab for each of its views, such as an example's code and output, and one copy button, which copies
  * the view that shows.
  *
+ * @remarks
+ * The tab row fills its header, so that the bar under the tab that shows lies on the header's line, and the code starts
+ * right below it.
+ *
  * @since 0.0.1
  */
 export function CodeTabs<Value extends string>({
@@ -54,6 +58,7 @@ export function CodeTabs<Value extends string>({
   return (
     <figure className={CODE_FRAME_CLASS} data-slot={slot}>
       <Tabs
+        className="gap-0"
         value={value}
         onValueChange={(next) => {
           const picked = tabs.find((tab) => tab.value === next);
@@ -64,17 +69,19 @@ export function CodeTabs<Value extends string>({
         }}
       >
         <div className={cn(CODE_HEAD_CLASS, "ps-1")}>
-          <TabsList aria-label={label} variant="line">
+          <TabsList aria-label={label} className="p-0" variant="line">
             {tabs.map((tab) => (
-              <TabsTrigger key={tab.value} className="hit-area" value={tab.value}>
+              <TabsTrigger key={tab.value} className="hit-area h-full" value={tab.value}>
                 {tab.label}
               </TabsTrigger>
             ))}
           </TabsList>
-          {shown === undefined ? null : <CopyButton label={shown.copyLabel} text={shown.text} />}
+          {/* A button of its own for each view: "Copied" says nothing about a view that was not copied. */}
+          {shown === undefined ? null : <CopyButton key={shown.value} label={shown.copyLabel} text={shown.text} />}
         </div>
         {tabs.map((tab) => (
-          <TabsContent key={tab.value} value={tab.value}>
+          // The code box inside is the Tab stop. The panel would be another, with a ring that the frame cuts off.
+          <TabsContent key={tab.value} tabIndex={undefined} value={tab.value}>
             {tab.content}
           </TabsContent>
         ))}

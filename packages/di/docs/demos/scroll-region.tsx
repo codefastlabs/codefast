@@ -11,5 +11,6 @@ export interface ScrollRegionProps extends Omit<HTMLAttributes<HTMLElement>, "ta
  * An element whose content can overflow and scroll, reachable by keyboard so a reader without a pointer can scroll it.
  */
 export function ScrollRegion({ as: Element, ...props }: ScrollRegionProps): JSX.Element {
-  return <Element {...props} tabIndex={0} />;
+  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- code stays a `<pre>`, which takes a name only with a role
+  return <Element role="group" {...props} tabIndex={0} />;
 }
