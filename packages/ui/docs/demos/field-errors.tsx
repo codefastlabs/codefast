@@ -9,7 +9,7 @@ export default function FieldErrors() {
   const errorId = `${id}-error`;
 
   return (
-    <Field className="w-72">
+    <Field className="w-72" data-invalid>
       <FieldLabel htmlFor={id}>New password</FieldLabel>
       <InputPassword aria-describedby={errorId} aria-invalid defaultValue="sunrise" id={id} />
       <FieldError errors={[...ERRORS]} id={errorId} />

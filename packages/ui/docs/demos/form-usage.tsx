@@ -15,8 +15,8 @@ export default function FormUsage() {
     <Form {...form}>
       <form
         onSubmit={(event) => {
-          void form.handleSubmit(() => {
-            form.reset();
+          void form.handleSubmit((values) => {
+            console.log(values); // { username: "ada" }
           })(event);
         }}
       >

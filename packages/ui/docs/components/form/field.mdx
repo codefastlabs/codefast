@@ -9,7 +9,7 @@ description: A label, control, description and error laid out as one form field.
 
 <Anatomy
   renders="The line of FieldSeparator, and a list when FieldError gets several errors."
-  write="Field, FieldLabel and the control for every field; FieldDescription and FieldError when there is help or an error to show; FieldSet, FieldLegend and FieldGroup once a form has sections; FieldContent to stack a label and its description beside a checkbox or switch."
+  write="Field, FieldLabel and the control for every field; FieldDescription and FieldError when there is help or an error to show; FieldSet, FieldLegend and FieldGroup once a form has sections; FieldContent to stack a label and its description beside the control."
 >
 
 - `FieldSet`
@@ -33,18 +33,30 @@ description: A label, control, description and error laid out as one form field.
 
 ## Features
 
-- `orientation="vertical"`, the default, stacks the label over the control; `horizontal` puts them side by side;
-  `responsive` stacks them until the enclosing `FieldGroup` is wide enough, then sets them side by side.
-- `FieldGroup` spaces the fields and is the container that `responsive` measures.
-- `FieldLegend` has two sizes: `variant="legend"`, the default, for a section heading, and `variant="label"` for a
-  legend that reads like a field label.
+- `horizontal` suits a checkbox or a switch. An `Input` in it takes the width and squeezes the label and its help into a
+  narrow column, so give an input `responsive`.
+- `FieldGroup` spaces the fields, and is the container that `responsive` measures. Outside a `FieldGroup`, a
+  `responsive` field always stacks.
 - `FieldSeparator` draws a line between fields, with optional text in its middle.
-- `FieldError` renders its children, or the messages of an `errors` array, such as react-hook-form's field errors. It
-  drops repeated messages, lists two or more, and renders nothing when there are none.
+- `FieldError` takes react-hook-form's field errors as they are, and renders nothing when it has no message.
 - A `FieldLabel` that wraps a `Field` turns it into a bordered card, tinted while the control inside is checked.
-- `data-disabled` on a `Field` grays its label and title.
+- `data-disabled` on a `Field` grays its label and title. `data-invalid` turns its label, and what is typed in it, the
+  destructive color.
+
+### Label, Field or Form
+
+- [Label](/components/form/label) is only a name.
+- `Field` lays out a name, help and an error. You pass the ids that tie them to the control.
+- [Form](/components/form/form) lays out the same parts and ties them for you. It needs react-hook-form.
 
 ## Examples
+
+### Beside the input on wide screens
+
+In a settings page each label stands at the start of the row and its input at the end. With `orientation="responsive"`
+the two stack where there is no room for that, as on a phone.
+
+<ComponentPreview name="field-responsive" />
 
 ### Fieldset
 
@@ -66,7 +78,10 @@ Given an `errors` array, `FieldError` lists each message once.
 
 ## API
 
-Every part takes the props of the element it renders; `FieldLabel` takes the props of `Label`.
+<Props pick="Field: orientation; FieldError: errors; FieldLegend: variant" />
+
+Each part passes the rest of its props to the element it renders, and `FieldLabel` to `Label`. Every part's props are on
+its API page, generated from the package's declarations.
 
 <PageLink href="/api/field" label="Field in the API tab" />
 

@@ -1,6 +1,7 @@
 import { Button } from "@codefast/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@codefast/ui/form";
 import { Input } from "@codefast/ui/input";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 interface ProfileValues {
@@ -8,6 +9,7 @@ interface ProfileValues {
 }
 
 export default function FormDemo() {
+  const [savedName, setSavedName] = useState<string>();
   const form = useForm<ProfileValues>({ defaultValues: { username: "" } });
 
   return (
@@ -16,8 +18,9 @@ export default function FormDemo() {
         className="grid w-72 gap-4"
         noValidate
         onSubmit={(event) => {
-          void form.handleSubmit(() => {
-            form.reset();
+          setSavedName(undefined);
+          void form.handleSubmit(({ username }) => {
+            setSavedName(username);
           })(event);
         }}
       >
@@ -36,9 +39,12 @@ export default function FormDemo() {
           )}
           rules={{ minLength: { message: "Use at least 2 characters.", value: 2 }, required: "Enter a username." }}
         />
-        <Button className="justify-self-start" type="submit">
-          Save
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit">Save</Button>
+          <output className="text-sm text-muted-foreground">
+            {savedName === undefined ? null : `Saved as ${savedName}.`}
+          </output>
+        </div>
       </form>
     </Form>
   );

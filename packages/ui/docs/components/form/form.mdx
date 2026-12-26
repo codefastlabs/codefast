@@ -31,31 +31,51 @@ description: Form fields bound to react-hook-form, with their errors wired to AR
 
 <ComponentSource name="form-usage" region="usage" />
 
+`handleSubmit` calls your function with the values, and only when every rule passes.
+
 ## Features
 
 - `FormItem` gives its parts one generated id, so the label, control, description and message find each other without
   ids of your own. An `id` you give the label, the description or the message takes the place of the generated one.
 - `FormControl` passes the control an `id`, `aria-invalid` while the field has an error, and an `aria-describedby` that
   names the description and the message, whichever are shown. The control keeps its own `data-slot` and focus ring.
+- `FormControl` goes around the element that a person uses: the `SelectTrigger` of a `Select`, or the `InputGroupInput`
+  of an `InputGroup`. Around the whole `InputGroup`, the input has no name and its border does not turn red.
 - `FormLabel` names the control, also one that is a group, such as `RadioGroup`, `CheckboxGroup` or `Slider`. It turns
   the destructive color while the field has an error.
 - `FormMessage` shows the field's error message, or its own children when there is no error, and renders nothing when it
   has neither.
-- Validation is react-hook-form's: `rules` on `FormField`, or a schema resolver passed to `useForm`.
+
+### Label, Field or Form
+
+- [Label](/components/form/label) is only a name.
+- [Field](/components/form/field) lays out a name, help and an error. You pass the ids that tie them to the control.
+- `Form` lays out the same parts and ties them for you. It needs react-hook-form.
 
 ## Examples
 
 ### Checkbox
 
 A Radix checkbox takes `checked` and `onCheckedChange` rather than `value` and `onChange`, so the field's props are
-passed by hand. `FormControl` still gives it the id, the invalid state and the description.
+passed by hand. `FormControl` still gives it the id, the invalid state and the description. With the field's `ref` on
+it, a form sent with the box empty moves the focus there.
 
 <ComponentPreview name="form-checkbox" />
 
+### Select and radio group
+
+Both take `onValueChange` rather than `onChange`. The select's trigger gets the field's `ref` and `onBlur`. In the radio
+group the `ref` goes to the first item, and each item has a `Label` of its own.
+
+<ComponentPreview name="form-choices" />
+
 ## API
 
+<Props pick="FormField: name, control, rules, render" />
+
 `Form` takes the object `useForm` returns, `FormField` the props of react-hook-form's `Controller`, and the other parts
-the props of the element they render.
+pass the rest of their props to the element they render. Every part's props are on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/form" label="Form in the API tab" />
 
@@ -75,7 +95,7 @@ the props of the element they render.
 
 <Related>
 
-- [Field](/components/form/field), the same layout without react-hook-form, for forms that manage their own state.
+- [Field](/components/form/field), for what a `FormItem` does not have: a label beside the control, fieldsets and cards.
 - [Input](/components/form/input), the text control most fields hold.
 
 </Related>
