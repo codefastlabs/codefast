@@ -171,6 +171,8 @@ export type TagChildren = "markdown" | "none" | ReadonlyArray<TagName>;
  */
 export interface TagDefinition<Props> {
   readonly children: TagChildren;
+  /** The level of the heading the tag draws, from which the page's own headings go on. */
+  readonly heading?: 2 | 3 | undefined;
   readonly parent?: TagName | undefined;
   /** Validates the authored props; its input type is the tag's props. */
   readonly props: z.ZodType<unknown, Props>;
@@ -220,6 +222,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
   Baseline: { children: "none", props: z.strictObject({}) },
   BuildingBlocks: {
     children: "markdown",
+    heading: 3,
     props: z.strictObject({ hooks: z.string().min(1).optional(), primitives: z.string().min(1).optional() }),
   },
   Callout: {
@@ -309,11 +312,12 @@ export const vocabulary: Vocabulary = sameAsTypes({
   LatestRelease: { children: "none", props: z.strictObject({}) },
   MarkColors: { children: "none", props: z.strictObject({}) },
   MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }) },
-  PackageGrid: { children: "none", props: z.strictObject({}) },
+  PackageGrid: { children: "none", heading: 3, props: z.strictObject({}) },
   PackageMap: { children: "none", props: z.strictObject({}) },
   PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }) },
   Path: {
     children: ["PathPage"],
+    heading: 3,
     parent: "Paths",
     props: z.strictObject({ description: z.string().min(1), title: z.string().min(1) }),
   },
@@ -323,9 +327,10 @@ export const vocabulary: Vocabulary = sameAsTypes({
     props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
   },
   Paths: { children: ["Path"], props: z.strictObject({ intro: z.string().min(1).optional() }) },
-  PrivacyChoices: { children: "none", props: z.strictObject({}) },
+  PrivacyChoices: { children: "none", heading: 2, props: z.strictObject({}) },
   Promo: {
     children: "markdown",
+    heading: 2,
     props: z.strictObject({
       eyebrow: z.string().min(1),
       href: z.url({ protocol: /^https$/ }),
@@ -346,6 +351,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
   Requirements: { children: "none", props: z.strictObject({}) },
   Section: {
     children: "markdown",
+    heading: 2,
     props: z.strictObject({
       href: sitePath.optional(),
       label: z.string().min(1).optional(),
@@ -354,10 +360,11 @@ export const vocabulary: Vocabulary = sameAsTypes({
   },
   SectionIndex: {
     children: "none",
+    heading: 2,
     props: z.strictObject({}),
   },
   Setup: { children: "none", props: z.strictObject({}) },
-  Specimen: { children: "none", props: z.strictObject({ name: demoName }) },
+  Specimen: { children: "none", heading: 2, props: z.strictObject({ name: demoName }) },
   Steps: {
     children: "markdown",
     props: z.strictObject({}),
