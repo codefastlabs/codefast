@@ -54,6 +54,18 @@ describe("slider", () => {
     ]);
   });
 
+  test("tells a screen reader of an error on the element that has a role: a lone thumb, or the group", () => {
+    render(
+      <>
+        <Slider aria-invalid aria-label="Volume" />
+        <Slider aria-invalid aria-label="Price" defaultValue={[20, 80]} />
+      </>,
+    );
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toBeInvalid();
+    expect(screen.getByRole("group", { name: "Price" })).toBeInvalid();
+  });
+
   test("draws one thumb, at the minimum, when given no value", () => {
     render(<Slider aria-label="Volume" min={10} />);
 

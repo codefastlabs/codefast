@@ -1,9 +1,43 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { createRef } from "react";
+import type { ComponentProps, JSX } from "react";
+import { createRef, useState } from "react";
 
 import { CheckboxGroup, CheckboxGroupIndicator, CheckboxGroupItem } from "#primitives/checkbox-group";
+
+interface DaysFormProps extends ComponentProps<typeof CheckboxGroup> {
+  readonly onSend?: (days: Array<unknown>) => void;
+}
+
+/** A form with one group in it, which reports what the browser would send. */
+function DaysForm({ onSend, ...props }: DaysFormProps): JSX.Element {
+  return (
+    <form
+      aria-label="Delivery"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSend?.(new FormData(event.currentTarget).getAll("days"));
+      }}
+    >
+      <CheckboxGroup name="days" {...props}>
+        {props.children ?? (
+          <>
+            <CheckboxGroupItem value="monday">Monday</CheckboxGroupItem>
+            <CheckboxGroupItem value="tuesday">Tuesday</CheckboxGroupItem>
+            <CheckboxGroupItem value="wednesday">Wednesday</CheckboxGroupItem>
+          </>
+        )}
+      </CheckboxGroup>
+      <button type="submit">Send</button>
+      <button type="reset">Reset</button>
+    </form>
+  );
+}
+
+function checkedNames(): Array<string | null> {
+  return screen.getAllByRole("checkbox", { checked: true }).map((item) => item.textContent);
+}
 
 describe("checkbox-group", () => {
   describe("CheckboxGroup component", () => {
@@ -223,6 +257,203 @@ describe("checkbox-group", () => {
         await user.click(screen.getByRole("checkbox", { name: /item1/i }));
         expect(onValueChange).toHaveBeenCalledWith(["item2"]);
       });
+
+      test("asks for an item only while none is checked", async () => {
+        const user = userEvent.setup();
+
+        render(
+          <CheckboxGroup required>
+            <CheckboxGroupItem value="item1">item1</CheckboxGroupItem>
+            <CheckboxGroupItem value="item2">item2</CheckboxGroupItem>
+          </CheckboxGroup>,
+        );
+
+        for (const item of screen.getAllByRole("checkbox")) {
+          expect(item).toBeRequired();
+        }
+
+        await user.click(screen.getByRole("checkbox", { name: "item2" }));
+
+        for (const item of screen.getAllByRole("checkbox")) {
+          expect(item).not.toBeRequired();
+        }
+      });
+
+      test("keeps an item's own `required`", () => {
+        render(
+          <CheckboxGroup defaultValue={["item1"]}>
+            <CheckboxGroupItem value="item1">item1</CheckboxGroupItem>
+            <CheckboxGroupItem required value="item2">
+              item2
+            </CheckboxGroupItem>
+          </CheckboxGroup>,
+        );
+
+        expect(screen.getByRole("checkbox", { name: "item1" })).not.toBeRequired();
+        expect(screen.getByRole("checkbox", { name: "item2" })).toBeRequired();
+      });
+    });
+
+    describe("In a form", () => {
+      beforeEach(() => {
+        // An item in a form measures its box, and jsdom cannot.
+        vi.stubGlobal(
+          "ResizeObserver",
+          class {
+            disconnect(): void {}
+            observe(): void {}
+            unobserve(): void {}
+          },
+        );
+      });
+
+      afterEach(() => {
+        vi.unstubAllGlobals();
+      });
+
+      test("a required group holds the form back until one item is checked", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+
+        render(<DaysForm required onSend={onSend} />);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("checkbox", { name: "Tuesday" }));
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith(["tuesday"]);
+      });
+
+      test("a required group with a default value sends the form as it stands", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+
+        render(<DaysForm required defaultValue={["monday", "wednesday"]} onSend={onSend} />);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith(["monday", "wednesday"]);
+      });
+
+      test("a reset that leaves nothing checked holds the form back again", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+
+        render(<DaysForm required onSend={onSend} />);
+
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(screen.queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("checkbox", { name: "Wednesday" }));
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith(["wednesday"]);
+      });
+
+      test("a reset puts back the default value, and reports it once", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+        const onValueChange = vi.fn();
+
+        render(<DaysForm required defaultValue={["monday"]} onSend={onSend} onValueChange={onValueChange} />);
+
+        await user.click(screen.getByRole("checkbox", { name: "Tuesday" }));
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        onValueChange.mockClear();
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+
+        expect(checkedNames()).toStrictEqual(["Monday"]);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(["monday"]);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith(["monday"]);
+      });
+
+      test("a reset reports an emptied group as an empty array, and an untouched one not at all", async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+
+        render(<DaysForm onValueChange={onValueChange} />);
+
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(onValueChange).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        onValueChange.mockClear();
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith([]);
+      });
+
+      test("a reset puts a controlled group back to the value it started with", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+        const onValueChange = vi.fn();
+
+        function ControlledDaysForm(): JSX.Element {
+          const [days, setDays] = useState<Array<string>>(["monday", "tuesday"]);
+
+          return (
+            <DaysForm
+              required
+              value={days}
+              onSend={onSend}
+              onValueChange={(nextDays) => {
+                onValueChange(nextDays);
+                setDays(nextDays);
+              }}
+            />
+          );
+        }
+
+        render(<ControlledDaysForm />);
+
+        await user.click(screen.getByRole("checkbox", { name: "Wednesday" }));
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        await user.click(screen.getByRole("checkbox", { name: "Tuesday" }));
+        expect(checkedNames()).toStrictEqual(["Wednesday"]);
+        onValueChange.mockClear();
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+
+        expect(checkedNames()).toStrictEqual(["Monday", "Tuesday"]);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(["monday", "tuesday"]);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith(["monday", "tuesday"]);
+      });
+
+      test("a reset sends what the boxes show, also for an item that came later", async () => {
+        const user = userEvent.setup();
+        const onSend = vi.fn();
+        const items = (key: string): JSX.Element => (
+          <CheckboxGroupItem key={key} value="monday">
+            Monday
+          </CheckboxGroupItem>
+        );
+        const { rerender } = render(<DaysForm onSend={onSend}>{items("first")}</DaysForm>);
+
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        rerender(<DaysForm onSend={onSend}>{items("second")}</DaysForm>);
+        expect(checkedNames()).toStrictEqual(["Monday"]);
+        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+
+        expect(screen.queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
+
+        await user.click(screen.getByRole("button", { name: "Send" }));
+        expect(onSend).toHaveBeenCalledTimes(1);
+        expect(onSend).toHaveBeenCalledWith([]);
+      });
     });
   });
 
@@ -297,6 +528,31 @@ describe("checkbox-group", () => {
 
         await user.click(screen.getByRole("checkbox"));
         expect(onValueChange).toHaveBeenCalledWith(["item1"]);
+      });
+
+      test("calls its own onClick first, which can stop the change", async () => {
+        const user = userEvent.setup();
+        const onClick = vi.fn<(event: { preventDefault: () => void }) => void>();
+        const onValueChange = vi.fn();
+
+        render(
+          <CheckboxGroup onValueChange={onValueChange}>
+            <CheckboxGroupItem value="item1" onClick={onClick} />
+          </CheckboxGroup>,
+        );
+
+        await user.click(screen.getByRole("checkbox"));
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledWith(["item1"]);
+
+        onClick.mockImplementation((event) => {
+          event.preventDefault();
+        });
+        await user.click(screen.getByRole("checkbox"));
+        expect(onClick).toHaveBeenCalledTimes(2);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("checkbox")).toBeChecked();
       });
     });
   });

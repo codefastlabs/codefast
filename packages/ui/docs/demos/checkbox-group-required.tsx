@@ -12,7 +12,7 @@ const DAYS = [
 
 export default function CheckboxGroupRequired() {
   const id = useId();
-  const [days, setDays] = useState<Array<string> | undefined>(["monday", "wednesday"]);
+  const [days, setDays] = useState(["monday", "wednesday"]);
 
   return (
     <FieldSet>

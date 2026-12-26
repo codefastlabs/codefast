@@ -48,6 +48,17 @@ interface DisclosureMultipleProps extends DisclosureBaseProps {
 
 export declare function Disclosure(props: DisclosureMultipleProps | DisclosureSingleProps): ReactNode;
 
+interface SlotsBaseProps {
+  length: number;
+  onComplete?(value: string): void;
+}
+
+/** Draws its content itself, or takes it as children, never both. */
+type SlotsProps = SlotsBaseProps &
+  ({ children: ReactNode; render?: never } | { children?: never; render: (length: number) => ReactNode });
+
+export declare function Slots(props: SlotsProps): ReactNode;
+
 /** A library's component with more props than a page lists. */
 export interface GridProps {
   column01?: number;

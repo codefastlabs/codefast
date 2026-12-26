@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import type { Disclosure, Grid } from "../library/index.js";
+import type { Disclosure, Grid, Slots } from "../library/index.js";
 
 type VariantProps<Variants> = { [Name in keyof Variants]?: keyof Variants[Name] | undefined };
 
@@ -14,6 +14,12 @@ interface PanelVariants {
 
 /** Wraps a library's component and adds nothing. */
 export type DisclosureProps = ComponentProps<typeof Disclosure>;
+
+/** Wraps a library's component whose props are a union, and says what one of them does. */
+export type SlotsProps = ComponentProps<typeof Slots> & {
+  /** How many slots there are. */
+  length: ComponentProps<typeof Slots>["length"];
+};
 
 /** Wraps an element, and adds variants and a prop. */
 export interface PanelProps extends ComponentProps<"div">, VariantProps<PanelVariants> {
@@ -58,6 +64,9 @@ export interface ClassError {
 }
 
 export type Dependency = ClassError | { optional: boolean };
+
+/** Where a value is read from. Leaving `url` out does not say that `file` is needed: the third side has neither. */
+export type Source = { file: string; url?: never } | { file?: never; url: string } | { file?: never; url?: never };
 
 export { Grid } from "../library/index.js";
 

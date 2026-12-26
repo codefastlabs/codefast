@@ -27,6 +27,8 @@ description: A one-time code input split into slots.
 
 - Built on input-otp: one real `input` sits under the slots, so typing, deleting, selecting and pasting work as in a
   text field, and the slots show its characters.
+- A paste drops spaces and dashes, so `123-456` fills six slots. For a code that has them, pass a `pasteTransformer` of
+  your own, such as `(text) => text`.
 - `pattern` limits the characters it accepts. `REGEXP_ONLY_DIGITS`, `REGEXP_ONLY_CHARS` and
   `REGEXP_ONLY_DIGITS_AND_CHARS` are exported for the common cases; without a `pattern` any character goes in.
 - Controlled with `value` and `onChange`, which receives the code as a string, or uncontrolled with `defaultValue`.
@@ -34,6 +36,7 @@ description: A one-time code input split into slots.
 - `autoComplete` defaults to `one-time-code`, so phones offer a code received by text message, and `inputMode` defaults
   to `numeric`.
 - The active slot shows a focus ring, and a blinking caret while it is empty; a disabled input fades every slot.
+- `aria-invalid` on `InputOTP` draws every slot in the destructive color.
 - While the code is empty, each slot shows its character of `placeholder`, muted.
 
 ## Examples
@@ -53,7 +56,10 @@ phones.
 
 ## API
 
-`InputOTP` passes its props to input-otp's `OTPInput`, and the other parts take the props of a `div`.
+<Props pick="InputOTP: maxLength, value, onChange, onComplete, pattern, pasteTransformer" />
+
+`InputOTP` passes the rest of its props to input-otp's `OTPInput`, and the other parts take the props of a `div`. Every
+part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/input-otp" label="Input otp in the API tab" />
 

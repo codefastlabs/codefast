@@ -15,8 +15,14 @@ type RadioCardsProps = ComponentProps<typeof RadioGroupPrimitive.Root>;
 /**
  * @since 0.3.16-canary.0
  */
-function RadioCards(props: RadioCardsProps): JSX.Element {
-  return <RadioGroupPrimitive.Root {...behaviorSlot("radio-cards", props.asChild)} {...props} />;
+function RadioCards({ className, ...props }: RadioCardsProps): JSX.Element {
+  return (
+    <RadioGroupPrimitive.Root
+      className={cn("group/radio-cards", className)}
+      {...behaviorSlot("radio-cards", props.asChild)}
+      {...props}
+    />
+  );
 }
 
 // ── Component: RadioCardsItem ────────────────────────────────────────────────────────────────────────────────────────
@@ -42,7 +48,7 @@ function RadioCardsItem({ children, className, radioClassName, ...props }: Radio
     >
       <RadioGroupPrimitive.Item
         className={cn(
-          "peer relative mt-0.5 flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+          "peer relative mt-0.5 flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none group-aria-invalid/radio-cards:border-destructive group-aria-invalid/radio-cards:ring-3 group-aria-invalid/radio-cards:ring-destructive/20 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 group-aria-invalid/radio-cards:aria-checked:border-primary aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-cards:border-destructive/50 dark:group-aria-invalid/radio-cards:ring-destructive/40 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
           radioClassName,
         )}
         data-slot="radio-card-item"
