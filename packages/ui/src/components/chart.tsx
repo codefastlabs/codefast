@@ -296,7 +296,7 @@ function ChartTooltipContent<TValue extends TooltipValueType, TName extends Tool
 
           return (
             <div
-              key={key}
+              key={index}
               className={cn(
                 "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
                 indicator === "dot" && "items-center",
@@ -423,7 +423,7 @@ function ChartLegendContent({
                 }}
               />
             )}
-            {itemConfig?.label}
+            {itemConfig?.label ?? item.value}
           </div>
         );
       })}
