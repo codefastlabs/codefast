@@ -420,12 +420,11 @@ function useMessageScrollerController({
         return;
       }
 
-      const hasNewRowsAbove = (row: HTMLElement | undefined) =>
-        row !== undefined && items.indexOf(row) > previousItems.indexOf(row);
-      // The first row alone does not tell: one that stays first, such as a button that loads more, has them below it.
-      const didPrepend = hasNewRowsAbove(previousItems[0]) || hasNewRowsAbove(prependRestoreRef.current?.element);
+      const previousFirstItem = previousItems[0];
+      const previousFirstItemIndex = previousFirstItem ? items.indexOf(previousFirstItem) : -1;
+      const didPrepend = preserveScrollOnPrependRef.current && previousFirstItemIndex > 0;
 
-      if (didPrepend && preserveScrollOnPrependRef.current) {
+      if (didPrepend) {
         // Prepended rows are not new appends. Restore the prior scroll position.
         // The restore is a no-op where native scroll anchoring already did it.
         restorePrependedAnchor();
@@ -433,7 +432,10 @@ function useMessageScrollerController({
       }
 
       if (items.length > previousItemCount) {
-        const anchor = getNewScrollAnchor(items, previousItemCount);
+        // A new turn is below the last row the list had. A count of the rows would also take older messages for one,
+        // which come in higher up, as under a button that stays first.
+        const firstNewIndex = items.findLastIndex((item) => previousItems.includes(item)) + 1;
+        const anchor = getNewScrollAnchor(items, firstNewIndex);
 
         if (anchor) {
           // While the reader is following the live end, a batch of several
@@ -443,7 +445,7 @@ function useMessageScrollerController({
           if (
             autoScrollRef.current &&
             modeRef.current === "following-bottom" &&
-            hasMultipleNewScrollAnchors(items, previousItemCount)
+            hasMultipleNewScrollAnchors(items, firstNewIndex)
           ) {
             scrollToEnd({ behavior: "auto" });
             return;
@@ -464,13 +466,23 @@ function useMessageScrollerController({
       }
 
       // Appends with no new anchor (and content-only updates) fall through here:
-      // keep following the end if we still are, otherwise just recommit state.
+      // keep following the end if we still are, otherwise keep the reader's place.
       if (modeRef.current === "following-bottom" && autoScrollRef.current) {
         scrollToEnd({ behavior: "auto" });
-      } else {
-        commitScrollState();
-        scheduleVisibilitySync();
+        return;
       }
+
+      // Older messages come in above the reader's row, but below the first one when that one stays, as a button does.
+      const readerIndex = items.findIndex((item) => item === prependRestoreRef.current?.element);
+      const didChangeAbove = items.slice(0, readerIndex + 1).some((item, index) => item !== previousItems[index]);
+
+      // A jump that has not settled holds a target of its own.
+      if (didChangeAbove && preserveScrollOnPrependRef.current && landingRef.current === null) {
+        restorePrependedAnchor();
+      }
+
+      commitScrollState();
+      scheduleVisibilitySync();
     };
 
     reconcileScrollPosition();

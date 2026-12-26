@@ -11,7 +11,6 @@ export default function ItemLinks() {
   return (
     <ItemGroup className="w-80 gap-2">
       {HIKES.map(({ href, text, title }) => (
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ItemGroup is a div with role="list", where an li is not valid HTML
         <div key={href} role="listitem">
           <Item asChild variant="outline">
             <a href={href}>

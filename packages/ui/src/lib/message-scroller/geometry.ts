@@ -134,8 +134,8 @@ function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | nul
 /**
  * @since 0.5.0-canary.3
  */
-function getNewScrollAnchor(items: Array<HTMLElement>, previousItemCount: number) {
-  for (let index = previousItemCount; index < items.length; index++) {
+function getNewScrollAnchor(items: Array<HTMLElement>, firstNewIndex: number) {
+  for (let index = firstNewIndex; index < items.length; index++) {
     const item = items[index];
 
     if (item?.dataset.scrollAnchor === "true") {
@@ -162,10 +162,10 @@ function getUnanchoredScrollAnchor(items: Array<HTMLElement>, handledAnchors: { 
 /**
  * @since 0.5.0-canary.3
  */
-function hasMultipleNewScrollAnchors(items: Array<HTMLElement>, previousItemCount: number) {
+function hasMultipleNewScrollAnchors(items: Array<HTMLElement>, firstNewIndex: number) {
   let count = 0;
 
-  for (let index = previousItemCount; index < items.length; index++) {
+  for (let index = firstNewIndex; index < items.length; index++) {
     const item = items[index];
 
     if (item?.dataset.scrollAnchor !== "true") {

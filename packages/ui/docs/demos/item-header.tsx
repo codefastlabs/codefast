@@ -11,7 +11,6 @@ export default function ItemHeaderDemo() {
   return (
     <ItemGroup className="grid w-144 sm:grid-cols-3">
       {HIKES.map(({ name, price, text }) => (
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ItemGroup is a div with role="list", where an li is not valid HTML
         <Item key={name} role="listitem" variant="outline">
           <ItemHeader>
             <img alt="" className="h-24 w-full rounded-sm object-cover" src="/mountains.svg" />
