@@ -13,9 +13,7 @@ Decorators are optional. To avoid this step, [wire without decorators](/guides/h
 ## Vite and Vitest
 
 From version 8.4.6, Vite turns standard decorators into plain code, and so does Vitest on top of it. There is nothing to
-set. If you have an older Vite, upgrade it:
-
-<InstallCommand package="vite@latest" dev />
+set. An older version leaves them as they are, so upgrade it.
 
 One setting turns this off: with `build.target` at `esnext`, `vite build` leaves decorators as they are. Keep the
 default, or name an edition such as `es2025`.
