@@ -19,8 +19,8 @@ import { packagesInTarget } from "#core/workspace/workspace";
 import { unshippedPublishTargets } from "#publish/domain/transform";
 
 /**
- * Reports what would break a consumer's install: a `#/`-prefixed import Node's ESM resolver rejects on
- * the floor, an `exports`/`imports` target the slimmed publish manifest does not ship, and a shipped
+ * Reports what would break a consumer's install: a `#/`-prefixed import Node's ESM resolver rejects before
+ * 24.14, an `exports`/`imports` target the slimmed publish manifest does not ship, and a shipped
  * stylesheet whose `@source` paths reach none of the files that do ship.
  *
  * @since 0.12.0

@@ -1,4 +1,4 @@
-/** Detects `#/`-prefixed internal import specifiers, which Node's ESM resolver rejects on the floor. */
+/** Detects `#/`-prefixed internal import specifiers, which Node's ESM resolver rejects before 24.14. */
 
 import type { Detection } from "#audit/domain/types";
 
