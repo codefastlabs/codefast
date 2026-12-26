@@ -27,12 +27,13 @@ const regionName: z.ZodString = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "
 const sitePath: z.ZodString = z.string().regex(/^\/(?!\/)/, "a path on this site: one leading `/`, never `//`");
 
 /**
- * The props a page picks of each part, such as `Accordion: type, collapsible; AccordionItem: value`.
+ * The props a page picks of each part, such as `Accordion: type, collapsible; AccordionItem: value`. A part can declare
+ * an `aria-label` of its own, so a prop's name may hold a hyphen.
  */
 const propsPick: z.ZodString = z
   .string()
   .regex(
-    /^\w+:\s*\w+(?:,\s*\w+)*(?:;\s*\w+:\s*\w+(?:,\s*\w+)*)*$/,
+    /^\w+:\s*[\w-]+(?:,\s*[\w-]+)*(?:;\s*\w+:\s*[\w-]+(?:,\s*[\w-]+)*)*$/,
     "parts with their props, such as `Accordion: type, value; AccordionItem: disabled`",
   );
 
