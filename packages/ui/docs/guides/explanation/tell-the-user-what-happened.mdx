@@ -14,6 +14,7 @@ stays, and whether it may interrupt.
 | Something else    | [Alert](/components/feedback/alert)             | Interrupts itself to read it.                   |
 | Changes an answer | [An error at the field](/components/form/field) | Does the same, and reads it again at the field. |
 | Starts something  | [Empty](/components/display/empty)              | Says nothing until the person gets there.       |
+| Waits             | [Progress](/components/feedback/progress)       | Does not say when it starts or ends.            |
 
 ## It worked: a toast
 
@@ -53,6 +54,20 @@ in an `<output>` that is already on the page, as the count under [the data table
 does.
 
 While the list is still loading, show a [Skeleton](/components/feedback/skeleton) instead.
+
+## It is still going on: a bar, a skeleton or a spinner
+
+Three parts say that work goes on. Which one fits depends on what you know:
+
+- **How far it has come:** a [Progress](/components/feedback/progress) bar, or a
+  [ring](/components/feedback/progress-circle) where a bar has no room.
+- **What it will look like:** a [Skeleton](/components/feedback/skeleton) in the shape of the content, so nothing jumps
+  when it arrives.
+- **Neither of these:** a [Spinner](/components/feedback/spinner) beside a few words, such as "Saving…".
+
+A screen reader does not say when any of the three starts or ends. So put the words in an `<output>` that is already on
+the page: "Loading the invoices…" first, and "3 invoices" at the end.
+[A table that loads](/components/feedback/skeleton#a-table-that-loads) does that.
 
 ## Next
 

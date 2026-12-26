@@ -28,7 +28,6 @@ text takes the full width.
 
 ## Features
 
-- Two variants: `default`, in the card colors, and `destructive`, which turns the text and icon the destructive color.
 - `AlertAction` takes a column of its own at the top inline-end corner, as wide as its content, and the text ends before
   it. On a narrow screen, `className="max-sm:-col-end-2 max-sm:row-start-3"` puts a wide action under the text.
 - Links inside the title or description are underlined, and paragraphs in the description are spaced apart.
@@ -42,15 +41,32 @@ text takes the full width.
 
 <ComponentPreview name="alert-destructive" />
 
+### Success and warning
+
+There is no variant for these two. `text-success` or `text-warning` colors the title and the icon, and the description
+keeps its quiet color. Both messages can wait, so they have `role="status"`.
+
+<ComponentPreview name="alert-colors" />
+
 ### With an action
 
-`AlertAction` holds a button at the top inline-end corner.
+`AlertAction` holds a button at the top inline-end corner. A new version does not have to interrupt anyone, so this
+alert has `role="status"` too.
 
 <ComponentPreview name="alert-action" />
 
+### One that people can close
+
+A small button in `AlertAction` takes the alert away. That button is then gone, so the example gives the keyboard's
+focus to the next one. Without that, [the focus is lost](/guides/explanation/what-accessibility-leaves-to-you).
+
+<ComponentPreview name="alert-dismissible" />
+
 ## API
 
-Each part takes every `div` prop.
+<Props pick="Alert: variant" />
+
+Each part takes every `div` prop. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/alert" label="Alert in the API tab" />
 

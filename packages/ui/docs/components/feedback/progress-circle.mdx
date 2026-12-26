@@ -11,20 +11,23 @@ description: A ring that shows how far a task has come.
 
 ## Features
 
-- Five sizes, from `sm` at 32px to `2xl` at 128px, `md` at 48px by default; `sizeInPixels` sets any other size.
-- Three stroke weights through `thickness`, `thin`, `regular` and `thick`, each in proportion to the size down to a
-  minimum of 2, 3 and 4 pixels; `strokeWidth` sets an exact width.
-- Two variants, `default` and `destructive`, which color the ring and its track.
-- `showValue` prints how far `value` is between `min` and `max` as a percentage in the center, or the text `formatValue`
-  returns. `renderLabel` prints anything else.
+- `sizeInPixels` sets a size that `size` does not have, and `strokeWidth` an exact width for the ring. `thickness` is in
+  proportion to the size.
+- `showValue` prints the percentage in the center, or the text `formatValue` returns. A screen reader reads the same.
+  `renderLabel` is for a center that is more than text, and a screen reader still reads the percentage.
 - The ring eases to a new `value` over `animationDuration` milliseconds, `1000` by default. With `animated`, on by
   default, the printed percentage counts along with it; with `animated={false}` both jump, as they always do for people
   who ask their system for less motion.
-- `thresholds` recolors the ring and track by value: each entry has a `value`, a `color` and a `background`, and the
-  lowest entry whose `value` is at or above the current value applies, or the highest when none is.
 - `classNames` styles each part: `root`, `svg`, `track`, `indicator` and `label`.
 
 ## Examples
+
+### Color by value
+
+Green up to 60, amber up to 85, red above. Each entry of `thresholds` holds a `color` for the ring and a `background`
+for its track, up to and including its `value`. The text under each ring is its name.
+
+<ComponentPreview name="progress-circle-thresholds" />
 
 ### Sizes
 
@@ -32,16 +35,18 @@ The five size presets with the value shown.
 
 <ComponentPreview name="progress-circle-sizes" />
 
-### Thickness, variant and a custom label
+### Thickness, variant and a unit
 
-`thin` and `thick` strokes, then a `destructive` ring whose `renderLabel` prints gigabytes against a `max` of 50.
+`thin` and `thick` strokes, then a `destructive` ring that counts to a `max` of 50. Its `formatValue` writes gigabytes,
+on the screen and for a screen reader.
 
 <ComponentPreview name="progress-circle-variants" />
 
 ## API
 
-`ProgressCircle` takes the variant props, the label and animation props, and `min`, `max`, `value`, `startAngle`,
-`thresholds` and `formatValue`.
+<Props pick="ProgressCircle: value, max, showValue, formatValue, size, variant, thresholds, aria-label" />
+
+Every prop is on its API page, generated from the package's declarations.
 
 <PageLink href="/api/progress-circle" label="Progress circle in the API tab" />
 
@@ -61,3 +66,5 @@ The five size presets with the value shown.
 - [Spinner](/components/feedback/spinner), when there is no measure of how far the work has come.
 
 </Related>
+
+<PageLink href="/guides/explanation/tell-the-user-what-happened" label="Guide: Tell the user what happened" />
