@@ -52,7 +52,9 @@ export function pickProps(page: Pick<ApiPage, "slug" | "symbols">, pick: string)
         const line = member.summary.find((block) => block.kind === "paragraph")?.content;
 
         if (line === undefined) {
-          throw new Error(`Props pick: "${type.name}.${name}" has no description; write one where it is declared`);
+          throw new Error(
+            `Props pick: "${type.name}.${name}" has no description; write one on the part's own props, or in the outline's "libraryProps"`,
+          );
         }
 
         const { condition, defaultValue, optional, type: propType } = member;

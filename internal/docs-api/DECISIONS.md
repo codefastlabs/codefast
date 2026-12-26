@@ -124,7 +124,9 @@ open page keeps the reference it loaded until the next load.
 ## The member table lists a wrapped library's props, never an element's
 
 **Status:** Accepted; which unions have a table is superseded by
-[A union has a table when it can say which side takes a property](#a-union-has-a-table-when-it-can-say-which-side-takes-a-property)
+[A union has a table when it can say which side takes a property](#a-union-has-a-table-when-it-can-say-which-side-takes-a-property),
+and what an undescribed prop shows by
+[A prop its library leaves undescribed takes a line from the outline](#a-prop-its-library-leaves-undescribed-takes-a-line-from-the-outline)
 
 **Context.** Most `@codefast/ui` parts wrap a library, and their props are `ComponentProps<typeof X>`. Listing only what
 the package declares left such a page without the props a reader came for, such as the accordion's `type`. Listing every
@@ -180,3 +182,21 @@ property only some sides take is listed with what selects those sides, a literal
 **Consequences.** `InputOTPProps` has a table. `BindingDefinition` in `@codefast/di` and `DrawerProps` have none: a
 binding refuses `to` for several reasons, and a drawer takes `fadeFromIndex` only with a `snapPoints` that both of its
 sides accept.
+
+## A prop its library leaves undescribed takes a line from the outline
+
+**Status:** Accepted
+
+**Context.** Radix UI writes no comment on most of the props its parts share, so `open`, `side`, `disabled` and
+`asChild` stood in the tables of `@codefast/ui` without a word, each on many parts. Declaring such a prop again on every
+part to describe it would repeat one sentence many times over.
+
+**Decision.** `libraryProps` in `api.json` holds one line for each of these props, written as the comment the library
+left out, `@defaultValue` included, and the table shows it wherever a library declares the prop and says nothing. A
+comment always wins: the library's own, or that of a part which declares the prop again because it means something else
+there or has another default. The package's own props never take a line, since they are described where they are
+declared. A line that no prop needs fails the build.
+
+**Consequences.** An editor still shows nothing for these props, whose type is the library's. When a library starts to
+describe one on every part, the build asks for its line to go. Nothing finds a part where a line is wrong: whoever wraps
+a part reads its props once.

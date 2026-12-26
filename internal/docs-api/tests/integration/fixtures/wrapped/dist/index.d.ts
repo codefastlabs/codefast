@@ -36,6 +36,12 @@ interface PanelSides {
   side: "left" | "right";
 }
 
+/** Says what a prop of another part does here. */
+export interface PanelTitleProps {
+  /** The size of the text. */
+  size?: PanelProps["size"];
+}
+
 /** Styles its element without extending it. */
 export type BadgeProps = Omit<PanelProps, "side" | "size"> & {
   "aria-label"?: string | undefined;

@@ -35,6 +35,11 @@ export interface ApiOutline {
   readonly categories: ReadonlyArray<{ readonly pages: ReadonlyArray<ApiOutlinePage>; readonly title: string }>;
   /** `package.json#exports` keys the reference reads; defaults to the root entry. */
   readonly entries?: ReadonlyArray<string> | undefined;
+  /**
+   * A line for each prop that libraries leave without a comment and that means the same on every part, such as
+   * `asChild`. It is written as a comment is, in Markdown and with an `@defaultValue` at its end.
+   */
+  readonly libraryProps?: Readonly<Record<string, string>> | undefined;
   /** Whether an export is imported from the subpath of its own module, as `@codefast/ui/button` is, not from an entry. */
   readonly subpaths?: boolean | undefined;
 }
@@ -57,6 +62,7 @@ export const apiOutlineSchema: z.ZodType<ApiOutline> = z.strictObject({
   $schema: z.string().optional(),
   categories: z.array(z.strictObject({ pages: z.array(outlinePage).min(1), title: z.string().min(1) })).min(1),
   entries: z.array(z.string().min(1)).optional(),
+  libraryProps: z.record(z.string().min(1), z.string().min(1)).optional(),
   subpaths: z.boolean().optional(),
 });
 

@@ -5,6 +5,8 @@ import { buildReference } from "#reference";
 
 const packageDir = path.join(import.meta.dirname, "fixtures/shapes");
 const extracted = extractPackage({ packageDir, repoRoot: packageDir });
+const wrappedDir = path.join(import.meta.dirname, "fixtures/wrapped");
+const wrapped = extractPackage({ packageDir: wrappedDir, repoRoot: wrappedDir });
 
 function symbolNamed(name: string) {
   const symbol = extracted.symbols.find((candidate) => candidate.name === name);
@@ -120,8 +122,7 @@ describe("extractPackage", () => {
 });
 
 describe("extractPackage on types that wrap a library or an element", () => {
-  const wrappedDir = path.join(import.meta.dirname, "fixtures/wrapped");
-  const { symbols } = extractPackage({ packageDir: wrappedDir, repoRoot: wrappedDir });
+  const { symbols } = wrapped;
   const typeNamed = (name: string) => symbols.find((symbol) => symbol.name === name);
   const typesOf = (name: string) =>
     Object.fromEntries(typeNamed(name)?.members.map((member) => [member.name, member.type]) ?? []);
@@ -181,6 +182,7 @@ describe("extractPackage on types that wrap a library or an element", () => {
 
   it("shows the values of a variant in the order they are written, and of a type read from another property", () => {
     expect(typesOf("PanelProps")).toMatchObject({ side: '"left" | "right"', size: '"sm" | "md" | "lg"' });
+    expect(typesOf("PanelTitleProps")).toEqual({ size: '"sm" | "md" | "lg"' });
   });
 
   it("reads @defaultValue", () => {
@@ -332,5 +334,60 @@ describe("buildReference", () => {
     ).rejects.toThrow(
       /"nope" is on page "a" but @fixture\/shapes does not export it[\s\S]*"area" is placed on both "a" and "b"[\s\S]*"Named" \(declared in dist\/shape.d.ts\) is on no page/,
     );
+  });
+
+  describe("with a line for the props a library says nothing about", () => {
+    const describing = (libraryProps: Readonly<Record<string, string>>) =>
+      buildReference(
+        {
+          categories: [
+            { pages: [{ description: "All.", modules: ["index"], slug: "all", title: "All" }], title: "Core" },
+          ],
+          libraryProps,
+        },
+        // The outline places an export by module, and `Grid` is one the library declares.
+        { ...wrapped, symbols: wrapped.symbols.filter(({ module }) => module === "index") },
+      );
+
+    it("shows the line where the library has none, and leaves the words of others alone", async () => {
+      const { pages } = await describing({
+        onOpenChange: "Called with the new `open` state.",
+        type: 'How many open. @defaultValue `"single"`',
+      });
+      const members = pages[0]?.symbols.find(({ name }) => name === "DisclosureProps")?.members;
+      const memberNamed = (name: string) => members?.find((member) => member.name === name);
+
+      expect(memberNamed("onOpenChange")).toMatchObject({
+        defaultValue: undefined,
+        summary: [
+          {
+            content: [
+              { kind: "text", text: "Called with the new " },
+              { kind: "code", text: "open" },
+              { kind: "text", text: " state." },
+            ],
+            kind: "paragraph",
+          },
+        ],
+      });
+      expect(memberNamed("type")).toMatchObject({
+        defaultValue: '"single"',
+        summary: [{ content: [{ kind: "text", text: "How many open." }], kind: "paragraph" }],
+      });
+      expect(memberNamed("onSelect")?.summary).toEqual([
+        { content: [{ kind: "text", text: "Called with the native event, not React's." }], kind: "paragraph" },
+      ]);
+      expect(memberNamed("separator")?.summary).toEqual([]);
+    });
+
+    it.each([
+      ["a prop its library describes", "onSelect"],
+      ["a prop of the package's own", "side"],
+      ["a prop nothing has", "nope"],
+    ])("fails on a line for %s", async (_name, prop) => {
+      await expect(describing({ [prop]: "A line." })).rejects.toThrow(
+        `"libraryProps" has a line for "${prop}", and no library leaves a prop of that name without one`,
+      );
+    });
   });
 });
