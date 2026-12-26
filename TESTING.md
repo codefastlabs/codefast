@@ -60,8 +60,10 @@ change to that file breaks it, and fails later on a pull request that did not ca
 
 ## CI
 
-The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds, type-checks and runs `test:coverage` for
-`packages/*` and `internal/*` only; `apps/*` tests run through the root scripts and `pnpm verify`, not in CI.
+The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds `packages/*` and `internal/*`, runs their
+`test:coverage`, and type-checks every workspace. The tests of `apps/*` run through the root scripts and `pnpm verify`,
+not in CI. No site is built before the merge either: a test of `internal/docs-shell`
+[checks every page](internal/docs-shell/DECISIONS.md#every-page-is-checked-before-the-merge) instead.
 
 ## Adding a test
 

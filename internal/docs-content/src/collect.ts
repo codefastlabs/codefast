@@ -1,24 +1,16 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { Root } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
-import remarkFrontmatter from "remark-frontmatter";
-import remarkGfm from "remark-gfm";
-import remarkMdx from "remark-mdx";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
 import { visit } from "unist-util-visit";
-import { VFile } from "vfile";
 import * as z from "zod";
 
-import { applyFacts } from "#facts";
 import type { DocsFacts } from "#facts";
-import { readFrontmatter } from "#frontmatter";
 import type { Frontmatter } from "#frontmatter";
 import { collectHeadings } from "#headings";
 import { stringProp } from "#literal-props";
 import type { NavNode, TocEntry } from "#manifest";
+import { parsePage } from "#parse-page";
 import { relatedPages } from "#related";
 import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
 
@@ -245,11 +237,7 @@ export function readPage(
   section: ReadonlyArray<string>,
   facts: DocsFacts = {},
 ): DocPage {
-  const vfile = new VFile({ path: file, value: readFileSync(file, "utf8") });
-  const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(vfile);
-
-  applyFacts(tree, vfile, facts);
-  const frontmatter = readFrontmatter(tree, vfile);
+  const { frontmatter, tree } = parsePage(file, facts);
   const sourcePath = path.relative(docsDir, file).split(path.sep).join("/").slice(0, -".mdx".length);
   const slug = sourcePath === "index" ? "" : sourcePath.replace(/\/index$/, "");
 

@@ -1,13 +1,14 @@
 import { collectDocs } from "#collect";
+import type { DocsFacts } from "#facts";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
 
 let fixture: DocsFixture | undefined;
 
-function collect(files: Readonly<Record<string, string>>): ReturnType<typeof collectDocs> {
+function collect(files: Readonly<Record<string, string>>, facts?: DocsFacts): ReturnType<typeof collectDocs> {
   fixture = writeDocsFixture(files);
 
-  return collectDocs({ docsDir: fixture.docsDir });
+  return collectDocs({ docsDir: fixture.docsDir, facts });
 }
 
 afterEach(() => {
@@ -28,6 +29,53 @@ describe("collectDocs", () => {
 
     expect(collection.pages.map((entry) => entry.url)).toEqual(["/", "/guides/second", "/guides/first"]);
     expect([...collection.demoNames]).toEqual(["button-demo"]);
+  });
+
+  it("builds the nav tree from each folder's meta.json, and gives a page the titles of the folders above it", () => {
+    const { pages, tree } = collect({
+      "components/form/meta.json": meta(["select"], "Form"),
+      "components/form/select.mdx": page("Select"),
+      "components/meta.json": meta(["form"], "Components"),
+      "guides/first.mdx": page("First"),
+      "guides/index.mdx": page("Guides"),
+      "guides/meta.json": JSON.stringify({ description: "Where to start.", pages: ["first"], title: "Guides" }),
+      "index.mdx": page("Home"),
+      "meta.json": meta(["guides", "components"]),
+    });
+
+    expect(tree).toEqual([
+      {
+        children: [{ title: "First", type: "page", url: "/guides/first" }],
+        description: "Where to start.",
+        name: "guides",
+        title: "Guides",
+        type: "folder",
+        url: "/guides",
+      },
+      {
+        children: [
+          {
+            children: [{ title: "Select", type: "page", url: "/components/form/select" }],
+            name: "form",
+            title: "Form",
+            type: "folder",
+          },
+        ],
+        name: "components",
+        title: "Components",
+        type: "folder",
+      },
+    ]);
+    expect(pages.find((entry) => entry.url === "/components/form/select")?.section).toEqual(["Components", "Form"]);
+  });
+
+  it("fills the facts that a page's title and description name", () => {
+    const files = { "index.mdx": page("The {{components}} components"), "meta.json": meta(["a"]), "a.mdx": page("A") };
+
+    expect(collect(files, { components: "68" }).pages[0]?.frontmatter).toEqual({
+      description: "About The 68 components.",
+      title: "The 68 components",
+    });
   });
 
   it("keeps the code spans of a description in the lead, and the description itself plain", () => {

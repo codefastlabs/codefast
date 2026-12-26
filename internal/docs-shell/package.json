@@ -406,6 +406,11 @@
       "types": "./dist/node/presets.d.ts",
       "import": "./dist/node/presets.js"
     },
+    "./node/site-content": {
+      "source": "./src/node/site-content.ts",
+      "types": "./dist/node/site-content.d.ts",
+      "import": "./dist/node/site-content.js"
+    },
     "./node/site-output": {
       "source": "./src/node/site-output.ts",
       "types": "./dist/node/site-output.d.ts",

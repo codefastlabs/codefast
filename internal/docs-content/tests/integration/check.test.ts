@@ -1,0 +1,98 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+
+import { checkDocs } from "#check";
+import type { DocsFixture } from "#tests/support/docs-fixture";
+import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import type { DocsContentOptions } from "#vite-plugin";
+
+let fixture: DocsFixture | undefined;
+
+afterEach(() => {
+  fixture?.remove();
+  fixture = undefined;
+});
+
+/** What is wrong with the pages of a docs folder that holds `files`, each page named by its path in the folder. */
+async function check(
+  files: Readonly<Record<string, string>>,
+  options: Partial<DocsContentOptions> = {},
+): Promise<Array<string>> {
+  fixture = writeDocsFixture(files);
+
+  const { docsDir, root } = fixture;
+  const examples = path.join(root, "examples");
+  const problems = await checkDocs({
+    docsDir,
+    examplesDir: existsSync(examples) ? examples : undefined,
+    repoRoot: root,
+    ...options,
+  });
+
+  return problems.map((problem) => problem.replaceAll(`${docsDir}${path.sep}`, ""));
+}
+
+const EXAMPLE = { "../examples/01-one/main.ts": "export {};\n", "../examples/01-one/output.txt": "one\n" };
+
+describe("checkDocs", () => {
+  it("finds nothing wrong with pages that name only what is there", async () => {
+    const problems = await check(
+      {
+        ...EXAMPLE,
+        "demos/button-demo.tsx": BUTTON_DEMO,
+        "index.mdx": page("{{components}} components", '<ComponentPreview name="button-demo" />\n\n[Box](/api/box)'),
+        "meta.json": meta(["one"]),
+        "one.mdx": page("One", '<Example name="01-one" />\n\n[Home](/)'),
+      },
+      { facts: { components: "68" }, generatedPages: ["/api/box"] },
+    );
+
+    expect(problems).toEqual([]);
+  });
+
+  it("names every wrong page at once, and what is wrong with it", async () => {
+    const problems = await check({
+      ...EXAMPLE,
+      "demo.mdx": page("Demo", '<ComponentPreview name="nope-demo" />'),
+      "demos/button-demo.tsx": BUTTON_DEMO,
+      "example.mdx": page("Example", '<Example name="02-two" />'),
+      "line.mdx": page("Line", "<Callout>On the line of its tag.</Callout>"),
+      "link.mdx": page("Link", "[Nowhere](/nowhere)"),
+      "meta.json": meta(["demo", "example", "line", "link", "region", "right", "tag"]),
+      "region.mdx": page("Region", '<ComponentSource name="button-demo" region="nope" />'),
+      "right.mdx": page("Right"),
+      "tag.mdx": page("Tag", "<Unknown />"),
+    });
+
+    expect(problems).toEqual([
+      'demo.mdx:6:1-6:38: <ComponentPreview name="nope-demo"> matches no demo file',
+      'example.mdx:6:1-6:26: <Example name="02-two"> matches no example folder',
+      "line.mdx:6:1-6:43: <Callout> sits on its own block line, not inside a paragraph",
+      "link.mdx:6:1-6:20: A link to `/nowhere` matches no page on this site",
+      'region.mdx: Demo file "button-demo" has no region "nope" (// #region nope … // #endregion)',
+      "tag.mdx:6:1-6:12: Unknown tag <Unknown>; docs pages use only the tag vocabulary",
+    ]);
+  });
+
+  it("names a page whose props the API reference lacks", async () => {
+    const problems = await check(
+      {
+        "components/box.mdx": page("Box", '<Props pick="Box: label" />'),
+        "components/meta.json": meta(["box"], "Components"),
+        "meta.json": meta(["components"]),
+      },
+      { apiPages: () => Promise.resolve([]) },
+    );
+
+    expect(problems).toEqual(['components/box.mdx: <Props> on /components/box needs an API page "box"']);
+  });
+
+  it("gives the reason why the API reference cannot be read", async () => {
+    const problems = await check(
+      { "a.mdx": page("A"), "meta.json": meta(["a"]) },
+      { apiPages: () => Promise.reject(new Error('"Box" is on no page')) },
+    );
+
+    expect(problems).toEqual(['"Box" is on no page']);
+  });
+});

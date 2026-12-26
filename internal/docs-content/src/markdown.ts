@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import type { ApiInline, ApiPage } from "@internal/docs-api/model";
 import { hasDefaults, pickProps } from "@internal/docs-api/props";
 import type { PickedPart, PickedProp } from "@internal/docs-api/props";
@@ -16,21 +14,16 @@ import type {
   TableRow,
 } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
-import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
-import remarkMdx from "remark-mdx";
-import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
-import { VFile } from "vfile";
 
 import type { DocPage } from "#collect";
 import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
-import { applyFacts } from "#facts";
 import type { DocsFacts } from "#facts";
-import { readFrontmatter } from "#frontmatter";
 import { literalProps } from "#literal-props";
+import { parsePage } from "#parse-page";
 import { componentSlug, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
 import type { TagName } from "#vocabulary";
@@ -322,26 +315,28 @@ const handlers = {
  * @remarks
  * Works on the mdast, never on the raw text, so a tag shown inside a code fence stays as written.
  *
+ * @throws Error naming the page when a tag on it cannot be written, such as a `<Props>` that picks a prop the reference
+ *   lacks.
+ *
  * @since 0.0.1
  */
 export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
-  const file = new VFile({ path: page.file, value: readFileSync(page.file, "utf8") });
-  const tree: Root = unified().use(remarkParse).use(remarkFrontmatter).use(remarkGfm).use(remarkMdx).parse(file);
+  const { frontmatter, tree } = parsePage(page.file, options.facts);
 
-  applyFacts(tree, file, options.facts ?? {});
+  try {
+    const document: Root = {
+      children: [
+        { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
+        { children: inlineCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
+        ...transform(tree.children, { ...options, pageFile: page.file, pageUrl: page.url }),
+      ],
+      type: "root",
+    };
 
-  const frontmatter = readFrontmatter(tree, file);
-  const body = transform(tree.children, { ...options, pageFile: page.file, pageUrl: page.url });
-  const document: Root = {
-    children: [
-      { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
-      { children: inlineCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
-      ...body,
-    ],
-    type: "root",
-  };
-
-  return unified().use(remarkGfm).use(remarkStringify, { bullet: "-", fences: true, rule: "-" }).stringify(document);
+    return unified().use(remarkGfm).use(remarkStringify, { bullet: "-", fences: true, rule: "-" }).stringify(document);
+  } catch (error) {
+    throw new Error(`${page.file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
 }
 
 function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerContext, "props">): Array<RootContent> {

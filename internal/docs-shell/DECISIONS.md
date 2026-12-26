@@ -1027,3 +1027,23 @@ cli by path, and `codefast.config.js` takes its type from there too.
 **Consequences.** An edit to a page deploys one site, and the plan's daily limit goes to the changes that need it. A
 site whose build starts to read another file has to name it, or an edit to that file waits for the next change that does
 reach the site.
+
+## Every page is checked before the merge
+
+**Status:** Accepted
+
+**Context.** A site is built for the first time in its deploy, after the merge. The guard that stops an unknown tag, a
+dead link or a missing demo runs in that build, so a wrong page of eight sites could reach `main` and stop a deploy.
+Only the pages of `@codefast/ui` met the guard in a test, which repeated the site's facts, addresses and list of guides
+by hand. Nothing in CI checked the types of the sites.
+
+**Decision.** `src/node/site-content.ts` finds what a site's pages are compiled with, and the site's Vite config and a
+test of the shell both take it from there. For each site the test hands it to `checkDocs` of `@internal/docs-content`,
+which runs every page through the plugins of its compile and then writes it as Markdown, with the props it picks from
+the API reference. The reference is read from `src/`, so the test needs no build. CI type-checks every workspace.
+
+**Consequences.** A wrong tag, link, demo, region or pick, or an export that `docs/api.json` leaves out, fails the pull
+request that brings it, and the test names every wrong page. A new page edits no test. The check takes seconds, because
+it draws nothing: a demo that throws while its page renders is met in the site's build, before the merge only when the
+author runs it. Building the sites in CI would catch that as well, at the price of nine site builds for each change to
+the shell.
