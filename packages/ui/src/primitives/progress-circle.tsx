@@ -101,7 +101,7 @@ interface ProgressCircleContextValue {
   value: null | number | undefined;
 
   /**
-   * Text representation of the current value for accessibility
+   * Text representation of the current value for accessibility, empty for indeterminate state
    */
   valueText: string;
 }
@@ -245,7 +245,7 @@ function ProgressCircleProvider({
   const clampedValue = isIndeterminate ? undefined : clamp(validMin, validMax, value);
   const percentage = clampedValue === undefined ? 0 : getPercentage(clampedValue, validMin, validMax);
   const valueText =
-    clampedValue !== undefined && formatValue ? formatValue(clampedValue) : `${Math.round(percentage).toString()}%`;
+    clampedValue === undefined ? "" : (formatValue?.(clampedValue) ?? `${Math.round(percentage).toString()}%`);
 
   // Sort thresholds by value
   const sortedThresholds = useMemo(

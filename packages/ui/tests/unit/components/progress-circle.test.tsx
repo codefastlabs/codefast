@@ -36,6 +36,33 @@ describe("progress-circle", () => {
     expect(screen.getByText("20 of 50")).toBeInTheDocument();
   });
 
+  test.each([
+    ["the percentage", {}],
+    ["the text formatValue returns", { formatValue: (value: number): string => `${value.toString()} GB` }],
+  ])("prints nothing instead of %s while the progress is unknown", (_, props) => {
+    const { container, rerender } = render(<ProgressCircle showValue animated={false} value={null} {...props} />);
+
+    expect(container.textContent).toBe("");
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
+    expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuetext");
+
+    rerender(<ProgressCircle showValue animated={false} value={0} {...props} />);
+
+    expect(container.textContent).toMatch(/^0/);
+  });
+
+  test("prints 0% without a value", () => {
+    render(<ProgressCircle showValue animated={false} />);
+
+    expect(screen.getByText("0%")).toBeInTheDocument();
+  });
+
+  test("still draws renderLabel while the progress is unknown", () => {
+    render(<ProgressCircle animated={false} renderLabel={() => <button type="button">Stop</button>} value={null} />);
+
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+  });
+
   test("takes the progressbar's name from aria-label or aria-labelledby, and is named Progress otherwise", () => {
     render(
       <>

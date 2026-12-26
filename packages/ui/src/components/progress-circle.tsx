@@ -75,13 +75,13 @@ interface ProgressCircleProps
 
   /**
    * Custom function to render content in the center of the circle
-   * @param value - Current value of the component
+   * @param value - Current value of the component, `0` while it is `null`
    * @returns React element to display in the center of the circle
    */
   renderLabel?: ({ value }: { value: number }) => JSX.Element;
 
   /**
-   * Whether the center shows the value, as a percentage or as `formatValue` writes it.
+   * Whether the center shows the value, as a percentage or as `formatValue` writes it. A `null` value shows nothing.
    *
    * @defaultValue false
    */
@@ -159,7 +159,7 @@ function ProgressCircle({
 
   const slots = progressCircleVariants({ size, thickness, variant });
 
-  const shouldShowLabel = showValue || Boolean(renderLabel);
+  const shouldShowLabel = (showValue && value !== null) || Boolean(renderLabel);
 
   const labelContent = useCallback(() => {
     if (renderLabel) {
