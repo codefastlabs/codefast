@@ -1,14 +1,12 @@
 import { cn } from "@codefast/ui/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
-import { Hydrate } from "@tanstack/react-start";
-import { visible } from "@tanstack/react-start/hydration";
 import type { Context, JSX, ReactNode } from "react";
 import { createContext, use } from "react";
 
 import { CodeBlockHeaderContext } from "#components/code/code-block";
+import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { demoFrameUrl } from "#demo-frame";
-import { demoModule } from "#page-loader";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.
@@ -34,12 +32,6 @@ type InjectedComponentPreviewProps = InjectedTagProps["ComponentPreview"];
  */
 export interface ComponentPreviewProps extends TagProps<"ComponentPreview">, InjectedComponentPreviewProps {
   readonly children?: ReactNode;
-}
-
-function Demo({ name }: { readonly name: string }): JSX.Element {
-  const { default: Component } = use(demoModule(name));
-
-  return <Component />;
 }
 
 const FRAME_HEIGHT = { lg: "h-112", md: "h-80", sm: "h-44" } as const;
@@ -70,7 +62,7 @@ export function ComponentPreview({
 }: ComponentPreviewProps): JSX.Element {
   const lead = use(LeadDemoContext) === name;
   const tabs = (
-    <Tabs className="not-prose gap-0" defaultValue="preview">
+    <Tabs className="gap-0" defaultValue="preview">
       <TabsList
         aria-label={heading === undefined ? "Demo views" : `${heading} demo views`}
         className="mb-2"
@@ -97,11 +89,10 @@ export function ComponentPreview({
         data-demo={name}
         value="preview"
       >
-        {/* `split={false}`: the route loader already loaded the demo's chunk, so there is nothing left to split off. */}
         {frame === undefined ? (
-          <Hydrate split={false} when={visible()}>
-            <Demo name={name} />
-          </Hydrate>
+          <HydrateOnView>
+            <RunningDemo name={name} />
+          </HydrateOnView>
         ) : (
           <iframe
             className={cn("block w-full", FRAME_HEIGHT[frame])}

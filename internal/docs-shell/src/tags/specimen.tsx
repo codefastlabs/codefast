@@ -1,12 +1,14 @@
 import { DirectionProvider } from "@codefast/ui/direction";
 import { cn } from "@codefast/ui/lib/utils";
+import { countWord } from "@internal/docs-content/count-word";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { CSSProperties, JSX } from "react";
 import { use, useEffect, useId, useState } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
 import { componentCount } from "#component-catalog";
-import { countWord, defaultPalette } from "#package-facts";
+import { RunningDemo } from "#components/running-demo";
+import { defaultPalette } from "#package-facts";
 import type { Palette } from "#package-ids";
 import { demoModule } from "#page-loader";
 import { pickPalette, usePickedPalette } from "#palette-store";
@@ -167,12 +169,6 @@ function Swatch({ checked, palette }: { readonly checked: boolean; readonly pale
   );
 }
 
-function Demo({ name, version }: { readonly name: string; readonly version: string | undefined }): JSX.Element {
-  const { default: Component } = use(demoModule(name));
-
-  return <Component version={version} />;
-}
-
 /**
  * The specimen's heading: how many of the package's components the demo shows, when the demo lists them in `shows`.
  */
@@ -218,7 +214,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
   return (
     <section
       aria-labelledby={headingId}
-      className="not-prose flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
+      className="flex flex-col overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <h2 className="text-sm font-medium" id={headingId}>
@@ -272,7 +268,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
       )}
       <div data-specimen={name} dir={direction}>
         <DirectionProvider dir={direction}>
-          <Demo name={name} version={config.version} />
+          <RunningDemo name={name} version={config.version} />
         </DirectionProvider>
       </div>
       <p className="border-t border-border px-4 py-2 text-xs font-medium text-muted-foreground">

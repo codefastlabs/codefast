@@ -1,8 +1,6 @@
 import type { MDXContent } from "mdx/types";
 import type { ComponentType, ReactNode } from "react";
 
-import type { Frontmatter } from "#frontmatter";
-
 /**
  * One entry of a page's table of contents.
  *
@@ -53,7 +51,6 @@ export type NavNode = NavFolder | NavPage;
  */
 export interface PageModule {
   readonly default: MDXContent;
-  readonly frontmatter: Frontmatter;
   readonly toc: ReadonlyArray<TocEntry>;
 }
 

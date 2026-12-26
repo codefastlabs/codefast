@@ -41,10 +41,10 @@
       "types": "./dist/collect.d.ts",
       "import": "./dist/collect.js"
     },
-    "./facts": {
-      "source": "./src/facts.ts",
-      "types": "./dist/facts.d.ts",
-      "import": "./dist/facts.js"
+    "./count-word": {
+      "source": "./src/count-word.ts",
+      "types": "./dist/count-word.d.ts",
+      "import": "./dist/count-word.js"
     },
     "./manifest": {
       "source": "./src/manifest.ts",

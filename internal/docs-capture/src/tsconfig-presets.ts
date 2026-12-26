@@ -5,8 +5,10 @@ import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 
 import type { CaptureTarget } from "#capture";
+import { jsonText } from "#json-text";
 import type { PresetEntry, PresetReference, ResolvedPresetOption } from "#model";
 import { CAPTURES_DIR, PRESETS_FILE } from "#reference-files";
+import { mapInPool } from "#worker-pool";
 
 interface PresetJson {
   readonly compilerOptions?: Readonly<Record<string, unknown>>;
@@ -26,10 +28,6 @@ export interface TsconfigPresetsOptions {
 
 // By the package's naming: `library-build.json` is the build overlay of `library.json`.
 const OVERLAY_SUFFIX = "-build";
-
-function json(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`;
-}
 
 function readJson<Value>(file: string): Value {
   return JSON.parse(readFileSync(file, "utf8")) as Value;
@@ -118,7 +116,7 @@ export function tsconfigPresets(options: TsconfigPresetsOptions): CaptureTarget 
     existing: ({ repoRoot }) => (existsSync(path.join(repoRoot, file)) ? [file] : []),
     name: "tsconfig-presets",
     produce: ({ repoRoot }) =>
-      Promise.resolve([{ content: json(readPresets(repoRoot, options.packageDir)), path: file }]),
+      Promise.resolve([{ content: jsonText(readPresets(repoRoot, options.packageDir)), path: file }]),
   };
 }
 
@@ -225,25 +223,6 @@ async function runTsc(cwd: string): Promise<ReadonlyArray<TscDiagnostic>> {
   });
 }
 
-async function mapInPool<Item, Result>(
-  items: ReadonlyArray<Item>,
-  size: number,
-  run: (item: Item, index: number) => Promise<Result>,
-): Promise<ReadonlyArray<Result>> {
-  const results: Array<Result> = [];
-  const queue = items.entries();
-
-  await Promise.all(
-    Array.from({ length: size }, async () => {
-      for (const [index, item] of queue) {
-        results[index] = await run(item, index);
-      }
-    }),
-  );
-
-  return results;
-}
-
 /**
  * A capture target that type-checks each line of `docs/captures/sample.json` against each preset, with and without
  * Node's types, and writes what `tsc` reports to `docs/captures/diagnostics.json`.
@@ -280,7 +259,7 @@ export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTar
         }
 
         // `runCapture` runs a target twice at once, so each run takes half of the machine.
-        const poolSize = Math.max(1, Math.floor(availableParallelism() / 2));
+        const poolSize = Math.floor(availableParallelism() / 2);
         const diagnostics = await mapInPool(programs, poolSize, ({ line, node, preset }, index) => {
           const project = path.join(scratch, String(index));
           const source = path.join(project, sample.file);
@@ -289,7 +268,7 @@ export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTar
           writeFileSync(source, `${line.setup ?? ""}\n${line.code}\n`);
           writeFileSync(
             path.join(project, "tsconfig.json"),
-            json({
+            jsonText({
               extends: path.join(repoRoot, preset.source),
               ...(node ? { compilerOptions: { types: ["node"] } } : {}),
               include: [sample.file],
@@ -309,7 +288,7 @@ export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTar
           })),
         };
 
-        return [{ content: json(captured), path: file }];
+        return [{ content: jsonText(captured), path: file }];
       } finally {
         rmSync(scratch, { force: true, recursive: true });
       }

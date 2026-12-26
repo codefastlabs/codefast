@@ -2,6 +2,7 @@ import { Badge } from "@codefast/ui/badge";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
+import { EXTERNAL_LINK_NOTE } from "#components/external-link-label";
 import { githubBlobUrl } from "#github";
 import { formatDay, latestRelease, listOf, newestFirst } from "#package-facts";
 import { allPackageFacts } from "#site-config";
@@ -24,11 +25,7 @@ export function LatestRelease(): JSX.Element | null {
   }
 
   return (
-    <Badge
-      asChild
-      className="relative self-start text-muted-foreground before:absolute before:-inset-x-1 before:-inset-y-3.5"
-      variant="outline"
-    >
+    <Badge asChild className="hit-area self-start overflow-visible text-muted-foreground" variant="outline">
       <a href={`#${RELEASES_ID}`}>Latest release · {formatDay(latest.day)}</a>
     </Badge>
   );
@@ -72,7 +69,7 @@ function ReleaseListBody(): JSX.Element {
                 </span>
                 {facts.release.breaking ? <Badge variant="destructive">Breaking</Badge> : null}
               </span>
-              <span className="sr-only">changelog on GitHub (opens another site)</span>
+              <span className="sr-only">{`changelog on GitHub ${EXTERNAL_LINK_NOTE}`}</span>
             </a>
           </li>
         ))}

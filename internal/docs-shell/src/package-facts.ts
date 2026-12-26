@@ -75,17 +75,6 @@ export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, 
   );
 }
 
-const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
-
-/**
- * A count as prose writes it: a word up to ten (`four`), digits above (`67`).
- *
- * @since 0.0.1
- */
-export function countWord(count: number): string {
-  return COUNT_WORDS[count] ?? String(count);
-}
-
 /**
  * Joins names the way a sentence lists them: `a`, `a and b`, `a, b and c`.
  *

@@ -3,8 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { apiIndex, apiPages } from "virtual:docs-api/index";
 
 import { categoryId } from "#component-catalog";
-import { track } from "#page-loader";
-import type { TrackedPromise } from "#page-loader";
+import { moduleCache } from "#module-cache";
 
 /**
  * The URL path of the API overview; each API page sits under it at its outline slug.
@@ -33,29 +32,12 @@ export interface ApiPageData {
   readonly title: string;
 }
 
-const pageModules = new Map<string, TrackedPromise<{ default: ApiPage }>>();
-
 /**
  * Starts loading an API page's chunk, once.
  *
  * @since 0.0.1
  */
-export function apiPageModule(slug: string): TrackedPromise<{ default: ApiPage }> {
-  let module = pageModules.get(slug);
-
-  if (!module) {
-    const load = apiPages[slug];
-
-    if (!load) {
-      throw new Error(`No API page "${slug}"`);
-    }
-
-    module = track(load());
-    pageModules.set(slug, module);
-  }
-
-  return module;
-}
+export const apiPageModule: (slug: string) => Promise<{ default: ApiPage }> = moduleCache(apiPages, "API page");
 
 /**
  * An API page route's loader body: the page's chunk, loaded before render, or the 404.

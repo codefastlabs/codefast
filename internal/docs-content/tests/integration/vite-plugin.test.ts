@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { build, createServer } from "vite";
@@ -156,6 +156,56 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
       expect(await markdown("components/box")).toContain("After the edit.");
       expect(await markdown("guide")).toBe("# Guide\n\nAbout Guide.\n\nBody.\n");
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("compiles a page again when any file of its example is edited, added or removed, in a subfolder too", async () => {
+    fixture = writeDocsFixture({
+      "index.mdx": page("Home", '<Example name="01-shop" />'),
+      "meta.json": meta(["other"]),
+      "other.mdx": page("Other"),
+    });
+
+    const { docsDir, root } = fixture;
+    const examplesDir = path.join(root, "examples");
+    const write = (file: string, text: string) => {
+      mkdirSync(path.dirname(path.join(examplesDir, file)), { recursive: true });
+      writeFileSync(path.join(examplesDir, file), text);
+    };
+
+    write("01-shop/main.ts", 'import "./domain/money";\n');
+    write("01-shop/output.txt", "paid\n");
+    write("01-shop/domain/money.ts", "export const price = 1;\n");
+
+    const server = await createServer({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [docsContent({ docsDir, examplesDir, repoRoot: root })],
+      root,
+      server: { middlewareMode: true, ws: false },
+    });
+    const compiled = async () => {
+      const result = await server.transformRequest(path.join(docsDir, "index.mdx"), { ssr: true });
+
+      return result?.code;
+    };
+
+    try {
+      expect(await compiled()).toContain("price = 1;");
+
+      write("01-shop/domain/money.ts", "export const price = 2;\n");
+      server.watcher.emit("all", "change", path.join(examplesDir, "01-shop/domain/money.ts"));
+      expect(await compiled()).toContain("price = 2;");
+
+      write("01-shop/domain/tax.ts", "export const rate = 3;\n");
+      server.watcher.emit("all", "add", path.join(examplesDir, "01-shop/domain/tax.ts"));
+      expect(await compiled()).toContain("rate = 3;");
+
+      rmSync(path.join(examplesDir, "01-shop/domain/tax.ts"));
+      server.watcher.emit("all", "unlink", path.join(examplesDir, "01-shop/domain/tax.ts"));
+      expect(await compiled()).not.toContain("rate = 3;");
     } finally {
       await server.close();
     }

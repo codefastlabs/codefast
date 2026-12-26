@@ -116,7 +116,10 @@ body {
     line-height: 1.75rem;
   }
 
-  /* A demo shows the component as an app does, so what follows stops at its edge. */
+  /*
+   * A demo shows the component as an app does, so what follows stops at its edge, and only there: the tables, the notes
+   * and the steps of a page take the look of their links and code from it.
+   */
   .docs-prose :where(:not([data-demo] *)) {
     &:is(h3) {
       margin-top: 0.75rem;

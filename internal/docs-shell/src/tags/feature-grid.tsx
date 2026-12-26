@@ -25,13 +25,13 @@ export type FeatureGridVariant = NonNullable<TagProps<"FeatureGrid">["variant"]>
  */
 export const FeatureGridVariantContext: Context<FeatureGridVariant> = createContext<FeatureGridVariant>("cards");
 
-const COLUMNS_CLASS = "not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4";
+const COLUMNS_CLASS = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4";
 
 const GRID_CLASS: Readonly<Record<Exclude<FeatureGridVariant, "list">, string>> = {
   cards: COLUMNS_CLASS,
-  pairs: "not-prose grid gap-4 md:grid-cols-2",
+  pairs: "grid gap-4 md:grid-cols-2",
   panels: COLUMNS_CLASS,
-  rows: "not-prose rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10",
+  rows: "rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10",
 };
 
 /**
@@ -46,7 +46,7 @@ export function FeatureGrid({ children, variant = "cards" }: FeatureGridProps): 
   return (
     <FeatureGridVariantContext value={variant}>
       {variant === "list" ? (
-        <dl className="not-prose grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-6">{children}</dl>
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-6">{children}</dl>
       ) : (
         <ul className={GRID_CLASS[variant]}>{children}</ul>
       )}

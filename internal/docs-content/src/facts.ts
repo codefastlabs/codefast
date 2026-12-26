@@ -3,6 +3,8 @@ import type { Node } from "unist";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
+import { countWord } from "#count-word";
+
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in
  * its frontmatter, its text or a tag's string prop, so the page states a count without keeping it by hand.
@@ -18,17 +20,6 @@ const FACT = /\{\{\s*([A-Za-z][\w]*)\s*\}\}/g;
 
 /** A fact in a page's text, where MDX has already taken one pair of its braces for an expression. */
 const TEXT_FACT = /^\{\s*[A-Za-z]\w*\s*\}$/;
-
-const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as const;
-
-/**
- * A count as prose writes it: in words up to ten, in digits above.
- *
- * @since 0.0.1
- */
-export function countWord(count: number): string {
-  return NUMBER_WORDS[count] ?? String(count);
-}
 
 function factOf(facts: DocsFacts, name: string): string | undefined {
   if (Object.hasOwn(facts, name)) {

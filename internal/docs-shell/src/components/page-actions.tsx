@@ -12,6 +12,7 @@ import { CheckIcon, ChevronDownIcon, CopyIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { useCopy } from "#components/code/use-copy";
+import { ExternalLinkNote } from "#components/external-link-label";
 import { siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -93,13 +94,13 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
             <DropdownMenuItem asChild>
               <a href={assistants.chatgpt}>
                 Open in ChatGPT
-                <span className="sr-only">(opens another site)</span>
+                <ExternalLinkNote />
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={assistants.claude}>
                 Open in Claude
-                <span className="sr-only">(opens another site)</span>
+                <ExternalLinkNote />
               </a>
             </DropdownMenuItem>
             <DropdownMenuSeparator />

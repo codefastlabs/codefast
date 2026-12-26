@@ -1,17 +1,8 @@
 import type { JSX, RefObject } from "react";
-import {
-  Suspense,
-  use,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { RunningDemo } from "#components/running-demo";
 import { demoFrameName } from "#demo-frame";
-import { demoModule } from "#page-loader";
 
 /**
  * How long a demo's overlays have to open and place themselves before the frame lets the demo move the focus.
@@ -214,7 +205,6 @@ interface FramedDemoProps {
 }
 
 function FramedDemo({ name, onSettle }: FramedDemoProps): JSX.Element {
-  const { default: Component } = use(demoModule(name));
   const settle = useEffectEvent(onSettle);
 
   useEffect(() => {
@@ -227,7 +217,7 @@ function FramedDemo({ name, onSettle }: FramedDemoProps): JSX.Element {
     };
   }, []);
 
-  return <Component />;
+  return <RunningDemo name={name} />;
 }
 
 function subscribeToNothing(): () => void {

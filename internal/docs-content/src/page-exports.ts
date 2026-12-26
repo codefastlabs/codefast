@@ -3,20 +3,18 @@ import { valueToEstree } from "estree-util-value-to-estree";
 import type { Root } from "mdast";
 import type { VFile } from "vfile";
 
-import { readFrontmatter } from "#frontmatter";
-
 /**
- * Exports a page's frontmatter and TOC from its compiled module, so a route loader reads them with the page chunk.
+ * Exports a page's TOC from its compiled module, so a route loader reads it with the page chunk.
  *
  * @remarks
- * Runs last: the guard has already rejected authored `export`, so these are the only exports a page has.
+ * Runs last: the guard has already rejected authored `export`, so this is the only export a page has beside itself.
  *
  * @since 0.0.1
  */
 export function remarkPageExports() {
   return (tree: Root, file: VFile): void => {
     const program: Program = {
-      body: [exportConst("frontmatter", readFrontmatter(tree, file)), exportConst("toc", file.data.toc ?? [])],
+      body: [exportConst("toc", file.data.toc ?? [])],
       sourceType: "module",
       type: "Program",
     };

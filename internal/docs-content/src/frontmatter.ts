@@ -15,8 +15,6 @@ export interface Frontmatter {
   description: string;
   /** The description as written, set only when `backtick` spans in it name code: what the page header shows. */
   lead?: string | undefined;
-  /** Outside references the page header lists, such as the upstream primitive's docs. */
-  links?: Array<{ href: string; label: string }> | undefined;
   title: string;
 }
 
@@ -24,14 +22,6 @@ export interface Frontmatter {
 const frontmatterSchema: z.ZodType<Omit<Frontmatter, "lead">> = z.strictObject({
   apis: z.array(z.string().min(1)).min(1).optional(),
   description: z.string().min(1),
-  links: z
-    .array(
-      z.strictObject({
-        href: z.url({ protocol: /^https$/ }),
-        label: z.string().min(1),
-      }),
-    )
-    .optional(),
   title: z.string().min(1),
 });
 

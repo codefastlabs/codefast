@@ -221,7 +221,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
   if (inHero || quoted === true) {
     return (
-      <div className="not-prose flex flex-col gap-2">
+      <div className="flex flex-col gap-2">
         <CodeBlockHeaderContext
           value={{
             code: file?.code,
@@ -241,7 +241,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   }
 
   return (
-    <div className="not-prose flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <CodeBlock code={run} copyLabel="Copy command" label="shell">
         <CodePre aria-label="Run command, scrollable">
           <code>{run}</code>

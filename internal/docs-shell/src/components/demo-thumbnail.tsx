@@ -1,10 +1,8 @@
 import { cn } from "@codefast/ui/lib/utils";
-import { Hydrate } from "@tanstack/react-start";
-import { visible } from "@tanstack/react-start/hydration";
 import type { JSX } from "react";
-import { Suspense, use, useLayoutEffect, useRef } from "react";
+import { Suspense, useLayoutEffect, useRef } from "react";
 
-import { demoModule } from "#page-loader";
+import { HydrateOnView, RunningDemo } from "#components/running-demo";
 
 /**
  * The most a thumbnail scales its demo: a little under its size, so a demo that fits keeps some room around it.
@@ -28,7 +26,6 @@ export function thumbnailScale(
 }
 
 function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
-  const { default: Demo } = use(demoModule(demo));
   const ref = useRef<HTMLDivElement>(null);
 
   // The demo lays out in a 352px column, as on a narrow page, then scales down until the whole of it fits the thumbnail;
@@ -71,7 +68,7 @@ function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
       className="pointer-events-none flex w-88 shrink-0 origin-center scale-(--thumbnail-scale) justify-center select-none [--thumbnail-scale:0.9]"
       ref={ref}
     >
-      <Demo />
+      <RunningDemo name={demo} />
     </div>
   );
 }
@@ -116,10 +113,9 @@ export function DemoThumbnail({ className, demo }: DemoThumbnailProps): JSX.Elem
       inert
     >
       <Suspense fallback={null}>
-        {/* `split={false}`: the loader or the card's reveal already started the demo's chunk. */}
-        <Hydrate split={false} when={visible()}>
+        <HydrateOnView>
           <ScaledDemo demo={demo} />
-        </Hydrate>
+        </HydrateOnView>
       </Suspense>
     </div>
   );

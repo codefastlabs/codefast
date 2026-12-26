@@ -4,6 +4,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 
 import type { CapturedFile, CaptureTarget } from "#capture";
+import { mapInPool } from "#worker-pool";
 
 /**
  * The file an example runs from, inside its folder.
@@ -72,7 +73,7 @@ export function nodeExamples(options: NodeExamplesOptions): CaptureTarget {
       const examplesDir = path.join(repoRoot, options.examplesDir);
       const names = listExamples(examplesDir);
 
-      return mapWithLimit(names, availableParallelism(), async (name): Promise<CapturedFile> => {
+      return mapInPool(names, availableParallelism(), async (name): Promise<CapturedFile> => {
         const content = await runExample(path.join(repoRoot, options.packageDir), path.join(examplesDir, name));
 
         return { content, path: path.posix.join(options.examplesDir, name, EXAMPLE_OUTPUT) };
@@ -162,28 +163,6 @@ async function runProgram(packageDir: string, file: string, name: string): Promi
 
     rmSync(scratch, { force: true, recursive: true });
   }
-}
-
-async function mapWithLimit<Item, Result>(
-  items: ReadonlyArray<Item>,
-  limit: number,
-  run: (item: Item) => Promise<Result>,
-): Promise<Array<Result>> {
-  const results: Array<Result> = [];
-  let next = 0;
-
-  async function worker(): Promise<void> {
-    while (next < items.length) {
-      const index = next;
-
-      next += 1;
-      results[index] = await run(items[index]!);
-    }
-  }
-
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
-
-  return results;
 }
 
 /**

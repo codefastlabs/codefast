@@ -27,7 +27,7 @@ export function ComponentSource({ children, code, path, region, title }: Compone
   }
 
   return (
-    <div className="not-prose flex min-w-0 flex-col gap-2" data-slot="component-source">
+    <div className="flex min-w-0 flex-col gap-2" data-slot="component-source">
       <CodeBlockHeaderContext
         value={{
           code,

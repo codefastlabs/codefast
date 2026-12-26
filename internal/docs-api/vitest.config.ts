@@ -2,7 +2,7 @@ import { defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 /**
- * docs-capture: Node CLI that runs examples and generators; tests live under `tests/{unit,integration,e2e,types}`.
+ * docs-api: reads a package's public API from its declarations at build time; tests live under `tests/{unit,integration,e2e,types}`.
  */
 export default defineConfig({
   // Tests resolve through the SSR pipeline; gate `#` on `source`

@@ -4,7 +4,7 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { VFile } from "vfile";
 
-import { applyFacts, countWord, fillFacts } from "#facts";
+import { applyFacts, fillFacts } from "#facts";
 import type { DocsFacts } from "#facts";
 
 describe("fillFacts", () => {
@@ -26,12 +26,6 @@ describe("fillFacts", () => {
 describe("capitalized facts", () => {
   it("capitalizes a fact named with a capital first letter", () => {
     expect(fillFacts("{{Paths}} ways in", { paths: "three" })).toEqual({ text: "Three ways in" });
-  });
-});
-
-describe("countWord", () => {
-  it("writes counts up to ten in words and larger ones in digits", () => {
-    expect([countWord(3), countWord(10), countWord(22)]).toEqual(["three", "ten", "22"]);
   });
 });
 

@@ -5,7 +5,7 @@ import type { JSX } from "react";
 
 import { AppearanceMenu } from "#components/appearance-menu";
 import { BrandMark } from "#components/brand-mark";
-import { ExternalLinkLabel } from "#components/external-link-label";
+import { EXTERNAL_LINK_NOTE, ExternalLinkLabel } from "#components/external-link-label";
 import { GithubIcon } from "#components/github-icon";
 import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
@@ -31,12 +31,8 @@ function VersionBadge({ version }: { readonly version: string }): JSX.Element {
       {label}
     </Badge>
   ) : (
-    <Badge
-      asChild
-      className="relative font-mono before:absolute before:-inset-x-1 before:-inset-y-3.5"
-      variant="outline"
-    >
-      <a aria-label={`${label} changelog on GitHub (opens another site)`} href={changelogUrl}>
+    <Badge asChild className="hit-area overflow-visible font-mono" variant="outline">
+      <a aria-label={`${label} changelog on GitHub ${EXTERNAL_LINK_NOTE}`} href={changelogUrl}>
         {label}
         <ArrowUpRightIcon aria-hidden data-icon="inline-end" />
       </a>

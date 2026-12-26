@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { jsLiteral } from "@internal/docs-api/js-literal";
 import type { ApiPage } from "@internal/docs-api/model";
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
@@ -184,11 +185,13 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
 
       if (examplesDir !== undefined) {
         server.watcher.add(examplesDir);
-        server.watcher.on("change", (file) => {
-          const exampleDir = path.dirname(file);
+        // A page shows every file of an example, at any depth, so one edited, added or removed changes the page.
+        server.watcher.on("all", (_event, file) => {
+          const [name = ""] = path.relative(examplesDir, file).split(path.sep);
+          const pages = dependents.get(path.join(examplesDir, name));
 
-          if (path.dirname(exampleDir) === examplesDir && dependents.has(exampleDir)) {
-            invalidate(server, dependents.get(exampleDir) ?? []);
+          if (pages !== undefined) {
+            invalidate(server, pages);
             server.ws.send({ type: "full-reload" });
           }
         });
@@ -267,19 +270,4 @@ function pagesModule(collection: DocsCollection, demosDir: string): string {
     `export const demos = {${demoEntries.join(",")}};`,
     `export const manifest = ${jsLiteral(buildManifest(collection))};`,
   ].join("\n");
-}
-
-const UNSAFE_IN_SCRIPT: Readonly<Record<string, string>> = {
-  "<": "\\u003C",
-  ">": "\\u003E",
-  "\u2028": "\\u2028",
-  "\u2029": "\\u2029",
-};
-
-/**
- * A value as a JavaScript literal for generated module code, with `<`, `>` and the line separators escaped, so no file
- * name or page text can close a surrounding tag or break the statement.
- */
-function jsLiteral(value: unknown): string {
-  return JSON.stringify(value).replaceAll(/[<>\u2028\u2029]/g, (character) => UNSAFE_IN_SCRIPT[character] ?? character);
 }

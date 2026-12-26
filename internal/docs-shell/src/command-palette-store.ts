@@ -1,13 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { createValueStore } from "#value-store";
 
-let isOpen = false;
-const listeners = new Set<() => void>();
-
-function emit(): void {
-  for (const listener of listeners) {
-    listener();
-  }
-}
+const isOpen = createValueStore(false);
 
 /**
  * Opens or closes the command palette from any shell part (header button, 404 page, keyboard shortcut).
@@ -15,8 +8,7 @@ function emit(): void {
  * @since 0.0.1
  */
 export function setCommandPaletteOpen(open: boolean): void {
-  isOpen = open;
-  emit();
+  isOpen.set(open);
 }
 
 /**
@@ -25,7 +17,7 @@ export function setCommandPaletteOpen(open: boolean): void {
  * @since 0.0.1
  */
 export function toggleCommandPalette(): void {
-  setCommandPaletteOpen(!isOpen);
+  isOpen.set(!isOpen.get());
 }
 
 /**
@@ -34,15 +26,5 @@ export function toggleCommandPalette(): void {
  * @since 0.0.1
  */
 export function useCommandPaletteOpen(): boolean {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    () => isOpen,
-    () => false,
-  );
+  return isOpen.useValue();
 }

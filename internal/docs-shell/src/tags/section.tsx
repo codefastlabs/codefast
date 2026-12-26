@@ -1,11 +1,10 @@
 import { cn } from "@codefast/ui/lib/utils";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import { slug } from "github-slugger";
-import { ArrowRightIcon } from "lucide-react";
 import type { ComponentType, JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
-import { SiteLink } from "#components/site-link";
+import { ArrowLink } from "#components/arrow-link";
 import { usePageLayout } from "#home-context";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
@@ -93,18 +92,6 @@ const TEXT_CLASS = cn(
 const CLOSING_CLASS =
   "[&>p]:text-sm [&>p_a]:hit-area [&>p_a]:font-medium [&>p_a]:text-primary [&>p_a:hover]:underline [&>p_a:hover]:underline-offset-4";
 
-function MoreLink({ href, label }: { readonly href: string; readonly label: string }): JSX.Element {
-  return (
-    <SiteLink
-      className="hit-area inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline hover:underline-offset-4"
-      to={href}
-    >
-      {label}
-      <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-    </SiteLink>
-  );
-}
-
 /**
  * A section that holds one piece of code or one figure: a card with the title, the text before it and the "more" link on
  * one side and the piece on the other, stacked on a narrow screen, and what follows it under the card.
@@ -136,7 +123,9 @@ function SplitSection({
           {before.length === 0 ? null : <div className={TEXT_CLASS}>{before}</div>}
           {href === undefined || label === undefined ? null : (
             <div>
-              <MoreLink href={href} label={label} />
+              <ArrowLink className="text-sm" to={href}>
+                {label}
+              </ArrowLink>
             </div>
           )}
         </div>
@@ -215,7 +204,11 @@ export function Section({ children, href, label, title }: SectionProps): JSX.Ele
           )}
         </div>
         {HeaderEnd === undefined ? null : <HeaderEnd />}
-        {href === undefined || label === undefined ? null : <MoreLink href={href} label={label} />}
+        {href === undefined || label === undefined ? null : (
+          <ArrowLink className="text-sm" to={href}>
+            {label}
+          </ArrowLink>
+        )}
       </div>
       {codes ? (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] items-start gap-4">{rest}</div>

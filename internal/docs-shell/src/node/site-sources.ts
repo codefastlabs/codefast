@@ -4,7 +4,7 @@ import path from "node:path";
 import type { ApiOutline } from "@internal/docs-api/outline";
 import { readOutline } from "@internal/docs-api/outline";
 import { readPresetReference } from "@internal/docs-capture/reference-files";
-import { countWord } from "@internal/docs-content/facts";
+import { countWord } from "@internal/docs-content/count-word";
 
 import {
   categoryId,

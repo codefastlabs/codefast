@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import GithubSlugger from "github-slugger";
@@ -9,8 +8,8 @@ import type {} from "mdast-util-to-hast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
-import * as z from "zod";
 
+import { readFolderMeta } from "#folder-meta";
 import type { TocEntry } from "#manifest";
 
 /**
@@ -65,8 +64,6 @@ function isSectionIndex(element: MdxJsxFlowElement): boolean {
   return element.name === "SectionIndex";
 }
 
-const folderMetaSchema = z.object({ pages: z.array(z.string()), title: z.string().optional() });
-
 /**
  * The groups a `<SectionIndex />` on `file` draws, as TOC entries: one per subfolder of the page's folder, titled from
  * its `meta.json` and anchored at the folder name, in `meta.json` order.
@@ -80,19 +77,13 @@ function sectionIndexToc(file: string): Array<TocEntry> {
   }
 
   const folder = path.dirname(file);
-  const meta = readMeta(folder);
+  const meta = readFolderMeta(folder);
 
   return (meta?.pages ?? []).flatMap((name): Array<TocEntry> => {
-    const title = readMeta(path.join(folder, name))?.title;
+    const title = readFolderMeta(path.join(folder, name))?.title;
 
     return title === undefined ? [] : [{ depth: 2, id: name, title }];
   });
-}
-
-function readMeta(folder: string): z.infer<typeof folderMetaSchema> | undefined {
-  const file = path.join(folder, "meta.json");
-
-  return existsSync(file) ? folderMetaSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : undefined;
 }
 
 declare module "vfile" {
