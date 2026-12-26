@@ -21,7 +21,7 @@ const chartConfig = {
 export default function ChartTheme() {
   return (
     <ChartContainer className="h-44 w-80" config={chartConfig}>
-      <LineChart accessibilityLayer aria-label="Sign-ups by month" data={chartData} margin={{ left: 12, right: 12 }}>
+      <LineChart aria-label="Sign-ups by month" data={chartData} margin={{ left: 12, right: 12 }}>
         <CartesianGrid vertical={false} />
         <XAxis
           axisLine={false}

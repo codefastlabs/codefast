@@ -237,7 +237,7 @@
         {
           "slug": "chart",
           "title": "Chart",
-          "description": "Recharts charts themed by the palette, with tooltip and legend parts.",
+          "description": "Bar, line, area and pie charts from Recharts, in the colors of the palette, with a tooltip and a legend.",
           "modules": ["components/chart"]
         },
         {
