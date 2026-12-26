@@ -65,10 +65,13 @@ generated from the package's declarations.
 | `Space` `Enter` | On the trigger, opens the sheet.                                                     |
 | `Tab`           | Moves focus between the sheet's controls; focus stays inside it.                     |
 | `↑` `↓`         | Scroll `SheetBody`. `Tab` stops at it while it overflows and holds nothing to focus. |
-| `Esc`           | Closes the sheet and returns focus to the trigger.                                   |
+| `Esc`           | Closes the sheet and returns focus to what opened it.                                |
 
 - The content has the `dialog` role, named by `SheetTitle` and described by `SheetDescription`.
 - While it is open, the rest of the page is hidden from assistive technology and does not scroll.
+- When it closes, the focus goes back to where it was, or to the button of the menu or popover it was opened from. Once
+  that is gone, such as a row deleted from the sheet,
+  [you move the focus](/guides/explanation/what-accessibility-leaves-to-you#look-after-the-focus).
 
 ## Related
 

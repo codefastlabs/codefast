@@ -64,8 +64,9 @@ the package's declarations.
 ## Accessibility
 
 Vaul builds the drawer on the Radix dialog primitive, so it is a modal dialog: named by `DrawerTitle`, described by
-`DrawerDescription`, and Escape closes it. Focus moves into the drawer as it opens and is kept there. `Tab` stops at
-`DrawerBody` too while it overflows and holds nothing to focus, so the arrow keys can scroll it.
+`DrawerDescription`, and Escape closes it. Focus moves into the drawer as it opens, is kept there, and goes back to what
+opened it. `Tab` stops at `DrawerBody` too while it overflows and holds nothing to focus, so the arrow keys can scroll
+it.
 
 A field that is the first control takes the focus, and its on-screen keyboard comes up with the drawer. To keep the
 keyboard down, prevent `onOpenAutoFocus` on `DrawerContent` and focus the content itself.

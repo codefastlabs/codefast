@@ -12,7 +12,7 @@ cannot know that it is there to rename a project. That half is yours, and leavin
 - **Roles, states and keys.** A component's page tells what to expect, under Accessibility.
 - **A visible focus.** Every control shows where the keyboard is.
 - **Text that scrolls**, by the arrow keys too: a long dialog, a wide table, a scroll area.
-- **The way back.** An overlay gives the focus back to the button that opened it.
+- **The way back.** An overlay gives the focus back to what opened it.
 - **Colors you can read.** The palettes in the package are tested for contrast, in light and in dark.
 - **Less motion** for people who ask their system for it.
 
@@ -64,15 +64,18 @@ always there.
 
 <ComponentSource name="focus-after-removing" region="remove" />
 
-The same happens when an overlay closes and has no button to go back to:
+An overlay finds its way back from a button, a field, a menu or a popover, however you opened it. Three cases leave the
+focus on nothing:
 
 - An alert dialog that deletes the row it was opened from.
-- A dialog that a menu item opened, because the menu is gone by then.
-- A dialog that you opened by setting `open` yourself.
+- A dialog whose button is disabled by the time it closes, such as "Invite" once the last seat is taken.
+- A dialog that was open when the page loaded.
 
-For these, `DialogContent`, `SheetContent` and `AlertDialogContent` have `onCloseAutoFocus`. Call
-`event.preventDefault()` in it and focus the element you want: the menu's button, or the heading of the list with
-`tabIndex={-1}`.
+For these, `DialogContent`, `SheetContent`, `AlertDialogContent` and `DrawerContent` have `onCloseAutoFocus`. Call
+`event.preventDefault()` in it and focus the element you want, such as the heading of the list with `tabIndex={-1}`.
+
+Where the button stands next to the dialog, use the trigger part, such as `DialogTrigger`. Safari does not focus a
+button that is clicked, and only the trigger part gets the focus back there.
 
 ## Say what changed
 
