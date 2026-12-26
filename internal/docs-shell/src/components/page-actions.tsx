@@ -17,15 +17,23 @@ import { useSite } from "#site-context";
 
 type CopyStatus = "copied" | "failed" | "idle";
 
-async function pageMarkdown(slug: string): Promise<string> {
-  const { markdown } = await import("virtual:docs-content/markdown");
-  const text = markdown[slug];
+/** Downloads a page's Markdown, as the plain text a clipboard takes. */
+async function downloadMarkdown(href: string): Promise<Blob> {
+  const response = await fetch(href);
 
-  if (text === undefined) {
-    throw new Error(`No Markdown for "${slug}"`);
+  if (!response.ok) {
+    throw new Error(`${href} answered ${String(response.status)}`);
   }
 
-  return text;
+  return new Blob([await response.text()], { type: "text/plain" });
+}
+
+/**
+ * Copies a page's Markdown. A browser refuses a copy that starts too long after the press, so the copy starts first and
+ * waits for the download itself.
+ */
+async function copyMarkdown(href: string): Promise<void> {
+  await navigator.clipboard.write([new ClipboardItem({ "text/plain": downloadMarkdown(href) })]);
 }
 
 /**
@@ -77,16 +85,14 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
           size="sm"
           variant="outline"
           onClick={() => {
-            pageMarkdown(slug)
-              .then((text) => navigator.clipboard.writeText(text))
-              .then(
-                () => {
-                  setStatus("copied");
-                },
-                () => {
-                  setStatus("failed");
-                },
-              );
+            copyMarkdown(markdownHref).then(
+              () => {
+                setStatus("copied");
+              },
+              () => {
+                setStatus("failed");
+              },
+            );
           }}
         >
           {status === "copied" ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
