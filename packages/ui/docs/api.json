@@ -296,7 +296,7 @@
         {
           "slug": "command",
           "title": "Command",
-          "description": "A searchable list of commands, alone or in a dialog.",
+          "description": "A list to search by typing, as a command palette in a dialog or a combobox in a popover.",
           "modules": ["components/command"]
         },
         {
