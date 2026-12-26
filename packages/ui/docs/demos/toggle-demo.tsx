@@ -6,7 +6,7 @@ import { BookmarkIcon } from "lucide-react";
 export default function ToggleDemo() {
   return (
     // #region usage
-    <Toggle aria-label="Bookmark" variant="outline">
+    <Toggle variant="outline">
       <BookmarkIcon />
       Bookmark
     </Toggle>

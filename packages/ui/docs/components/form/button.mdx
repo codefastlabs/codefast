@@ -12,15 +12,12 @@ description:
 
 ## Features
 
-- Six variants: `default`, `secondary`, `outline`, `ghost`, `destructive` and `link`.
-- Four sizes for a label, `xs`, `sm`, `default` and `lg`, and four square ones for an icon alone, `icon-xs`, `icon-sm`,
-  `icon` and `icon-lg`.
 - `type` defaults to `button`, so a button inside a form submits it only when you pass `type="submit"`.
-- `asChild` renders the child element, such as a link, with the button's classes and props.
-- An icon marked `data-icon="inline-start"` or `data-icon="inline-end"` gets tighter padding on its side. Icons without
-  a size class are sized to match the button.
+- An icon or a `Spinner` marked `data-icon="inline-start"` or `data-icon="inline-end"` gets tighter padding on its side.
+  Icons without a size class are sized to match the button.
 - `data-variant` and `data-size` reflect the props passed, so surrounding styles can target them.
-- `aria-invalid` draws the button in the destructive color.
+- `aria-invalid` gives the button a destructive border and ring. The fill and the text stay as they are, so an action
+  that removes something takes `variant="destructive"`.
 
 ## Examples
 
@@ -37,16 +34,30 @@ The label sizes run from 24px to 36px tall; each icon size is a square of the sa
 
 <ComponentPreview name="button-sizes" />
 
+### Disabled and busy
+
+`disabled` fades the button and turns it off. A button that is busy stays enabled, because one that becomes `disabled`
+loses the keyboard's focus. `aria-disabled` tells a screen reader that a press does nothing, and your app ignores the
+press. The text says what is happening, since a screen reader does not read the [Spinner](/components/feedback/spinner).
+
+<ComponentPreview name="button-busy" />
+
 ### As a link
 
 With `asChild` the button styles its child instead of rendering a `button`, so a link keeps its `href` and its
 semantics. `type` is not set on the child.
 
+A link cannot be disabled: with `disabled` it looks and works as before. Render a `<Button disabled>`
+[until there is somewhere to go](/guides/how-to/use-your-routers-links#turn-a-link-off).
+
 <ComponentPreview name="button-as-child" />
 
 ## API
 
-`Button` takes every prop of a `button` element, plus `variant`, `size` and `asChild`.
+<Props pick="Button: variant, size, asChild" />
+
+`Button` passes the rest of its props to the `button` it renders. Every prop is on its API page, generated from the
+package's declarations.
 
 <PageLink href="/api/button" label="Button in the API tab" />
 
@@ -62,6 +73,7 @@ semantics. `type` is not set on the child.
 
 - [Button group](/components/form/button-group), to join related buttons into one control.
 - [Toggle](/components/form/toggle), for a button that stays pressed or unpressed.
+- [Spinner](/components/feedback/spinner), for a button that is busy.
 
 </Related>
 

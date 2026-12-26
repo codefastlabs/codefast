@@ -16,23 +16,14 @@ description: Toggle buttons with one or several pressed at once.
 
 </Anatomy>
 
-`variant` and `size` set on the group apply to every item; set on an item, they apply to that item only when the group
-sets none.
-
 ## Usage
 
 <ComponentSource name="toggle-group-usage" region="usage" />
 
 ## Features
 
-- `type="multiple"` lets any number of items be pressed, with an array value; `type="single"` presses one at a time,
-  with a string value, and clicking the pressed item releases it.
-- `spacing` sets the gap between items, `2` by default. With `spacing={0}` the items join into one bar with shared
-  borders and rounded outer corners.
-- `orientation="vertical"` stacks the items. Setting `orientation` also keeps the arrow keys to that axis; without it,
-  all four move focus.
-- The same variants and sizes as `Toggle`.
-- `aria-invalid` on the group draws every item in the destructive color.
+- The group sends no value with a form, even with a `name`.
+- `aria-invalid` on the group gives every item a destructive ring, and an `outline` item a destructive border too.
 
 ## Examples
 
@@ -41,6 +32,13 @@ sets none.
 `type="single"` allows one alignment pressed at a time. Moving focus with the arrow keys presses the item it lands on.
 
 <ComponentPreview name="toggle-group-single" />
+
+### One always pressed
+
+In a `single` group a press on the pressed item releases it, and `onValueChange` gets an empty string. A view switcher
+always shows one view, so this one ignores the empty string.
+
+<ComponentPreview name="toggle-group-view" />
 
 ### Joined and vertical
 
@@ -51,7 +49,10 @@ sets none.
 
 ## API
 
-Both parts pass the rest of their props to the Radix toggle group parts under them.
+<Props pick="ToggleGroup: type, value, defaultValue, onValueChange, variant, size, spacing, orientation; ToggleGroupItem: value" />
+
+Both parts pass the rest of their props to the Radix toggle group parts under them. Every part's props are on its API
+page, generated from the package's declarations.
 
 <PageLink href="/api/toggle-group" label="Toggle group in the API tab" />
 
@@ -73,7 +74,8 @@ Both parts pass the rest of their props to the Radix toggle group parts under th
 <Related>
 
 - [Toggle](/components/form/toggle), for one standalone toggle.
-- [Radio group](/components/form/radio-group), for a choice of one inside a form.
+- [Button group](/components/form/button-group), for joined buttons that each run an action.
+- [Radio group](/components/form/radio-group), for a choice of one inside a form, which sends the value.
 - [Tabs](/components/navigation/tabs), when the items switch between panels of content.
 
 </Related>

@@ -99,7 +99,9 @@ export default function InviteForm() {
           </Alert>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit">{isSubmitting ? "Sending…" : "Send invite"}</Button>
+          <Button aria-disabled={isSubmitting} type="submit">
+            {isSubmitting ? "Sending…" : "Send invite"}
+          </Button>
           <output className="text-sm text-muted-foreground">
             {invited === undefined ? null : `Invited ${invited}.`}
           </output>

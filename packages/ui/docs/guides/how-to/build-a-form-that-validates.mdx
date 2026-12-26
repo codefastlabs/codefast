@@ -40,7 +40,9 @@ There are three kinds of errors, and each has its place:
   `setError("root", …)` holds it until the form is sent again.
 
 Two more things to keep: `noValidate` turns off the browser's own error bubbles, and the button is not disabled while
-the form is sent. A disabled button loses the keyboard's focus, so the form ignores a second press instead.
+the form is sent. A disabled button loses the keyboard's focus, so the form ignores a second press instead, and
+`aria-disabled` tells a screen reader so. [Disabled and busy](/components/form/button#disabled-and-busy) on Button's
+page shows such a button with a spinner.
 
 ## Check again on the server
 
