@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { act, createRef, useEffect, useLayoutEffect, useState } from "react";
-import type { ReactElement, ReactNode, RefObject } from "react";
+import type { ComponentProps, ReactElement, ReactNode, RefObject } from "react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "#components/collapsible";
 import {
@@ -1590,12 +1590,12 @@ describe("useMessageScrollerController something a reader opens", () => {
     );
   }
 
-  const renderCollapsible = (height: number): ReactElement => (
+  const renderCollapsible = (height: number, content: ComponentProps<"div"> = {}): ReactElement => (
     <Collapsible>
       <CollapsibleTrigger>
         <span>Output</span>
       </CollapsibleTrigger>
-      <CollapsibleContent data-test-height={height} data-testid="panel" />
+      <CollapsibleContent data-test-height={height} data-testid="panel" {...content} />
     </Collapsible>
   );
   const renderDetails = (height: number): ReactElement => (
@@ -1655,11 +1655,12 @@ describe("useMessageScrollerController something a reader opens", () => {
   }
 
   test.each([
-    ["a Collapsible", renderCollapsible],
-    ["a details element", renderDetails],
-    ["a text that is cut", renderCutText],
-  ] as const)("stays where the reader opens it, for %s", async (_, renderPart) => {
-    const { button, open, state, viewport, wait } = await renderFold(renderPart(200));
+    ["a Collapsible", renderCollapsible(200)],
+    ["a Collapsible whose content has an id", renderCollapsible(200, { id: "output" })],
+    ["a details element", renderDetails(200)],
+    ["a text that is cut", renderCutText(200)],
+  ])("stays where the reader opens it, for %s", async (_, fold) => {
+    const { button, open, state, viewport, wait } = await renderFold(fold);
     const { scrollTop } = viewport();
 
     expect(state().following).toBe(true);

@@ -41,6 +41,8 @@ const config = {
         "./lib/open-on-tap",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
+        // The collapsible's own.
+        "./lib/collapsible-parts",
         // The popover's own.
         "./lib/popover-parts",
         // Shared by the parts that draw a popup's arrow.
