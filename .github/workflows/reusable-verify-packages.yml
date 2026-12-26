@@ -1,6 +1,6 @@
 # Step order: type-aware oxlint needs built `dist` typings for workspace `package.json` exports.
-# Sequence — lockfile dedupe check, build packages, generated exports check, then repo-wide lint + format check and
-# per-package check-types, source audits, benchmark checks, then tests with coverage.
+# Sequence — lockfile dedupe check, build packages, generated exports check, then repo-wide lint, format check, knip and
+# type check, source audits, benchmark checks, then tests with coverage.
 
 name: Reusable Verify Packages
 
@@ -49,17 +49,15 @@ jobs:
       - name: Verify Generated Package Exports
         run: pnpm cli:exports:generate --check
 
-      # `lint` and `format:check` are root-workspace tasks in turbo.jsonc (`//#lint`, `//#format:check`),
-      # so a `--filter="./packages/**"` drops both without failing — this step once ran neither, and
-      # a file committed unformatted stayed green. Both root scripts already scan the whole repo, and
-      # calling them directly cannot silently resolve to zero tasks. Only `check-types` is per-package.
-      # `knip` is repo-wide as well: it maps each package's `dist` back to `src`, so it needs the build above.
+      # Every line is a root script over the whole repo, never a filtered `turbo run`: a filter drops the root tasks
+      # (`//#lint`, `//#format:check`) without failing, and leaves the sites' types to be checked by nothing before
+      # their deploy. `knip` maps each package's `dist` back to `src`, so it needs the build above.
       - name: Validate Code Quality and Type Safety
         run: |
           pnpm lint
           pnpm format:check
           pnpm knip
-          npx turbo run check-types --filter="./packages/**" --filter="./internal/**"
+          pnpm check-types
 
       # Every source audit in one run, so a PR sees each failing audit at once rather than only the first. They hold
       # what oxlint and tsc cannot see: doc zones and prose, doc cross-references, comment and TSDoc form, `@since`
