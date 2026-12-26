@@ -116,27 +116,30 @@ function InputNumberStepper({ className, ...props }: InputNumberStepperProps): J
       data-slot="input-number-stepper"
       {...props}
     >
-      {/* Half the height of a field is too small to press, so a layer of each button sticks out of the field. */}
+      {/* Half the height of a field is too small to press, so an area in each button sticks out of the field. It is an
+          element, because axe sees no pseudo-element and would report the button. */}
       <InputNumberPrimitive.IncrementButton
         className={buttonVariants({
           className:
-            "relative h-full min-w-0 rounded-none rounded-t-[inherit] px-0 text-muted-foreground after:absolute after:-inset-x-px after:-bottom-px after:h-6 focus-visible:-outline-offset-2",
+            "relative h-full min-w-0 rounded-none rounded-t-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2",
           variant: "ghost",
         })}
         data-slot="input-number-increment"
       >
         <ChevronUpIcon className="size-3.5" />
+        <span className="absolute -inset-x-px -bottom-px h-6" />
       </InputNumberPrimitive.IncrementButton>
 
       <InputNumberPrimitive.DecrementButton
         className={buttonVariants({
           className:
-            "relative h-full min-w-0 rounded-none rounded-b-[inherit] px-0 text-muted-foreground after:absolute after:-inset-x-px after:-top-px after:h-6 focus-visible:-outline-offset-2",
+            "relative h-full min-w-0 rounded-none rounded-b-[inherit] px-0 text-muted-foreground focus-visible:-outline-offset-2",
           variant: "ghost",
         })}
         data-slot="input-number-decrement"
       >
         <ChevronDownIcon className="size-3.5" />
+        <span className="absolute -inset-x-px -top-px h-6" />
       </InputNumberPrimitive.DecrementButton>
     </div>
   );

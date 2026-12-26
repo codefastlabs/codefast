@@ -48,7 +48,7 @@ describe("an input number", () => {
         <InputNumberStepper />
       </>,
     );
-    const area = getComputedStyle(screen.getByRole("button", { name }), "::after");
+    const area = getComputedStyle(screen.getByRole("button", { name }).querySelector("span")!);
 
     expect([area.position, area.height, area[innerEdge]]).toStrictEqual(["absolute", "24px", "-1px"]);
     // Both areas stick out of the field, which would cut them off.
