@@ -37,14 +37,18 @@ Each part is its own export and its own `data-slot`, except the provider, which 
 - With `autoScroll`, the view follows new messages, and text streaming into the last one, while the reader is at the
   end. Scrolling away stops it, and returning to the end starts it again. A gesture that does not move the view, such as
   a space typed in a field of a message, leaves it on.
+- What a reader opens in a message, such as the output of a tool, stays where they opened it. When it reaches out of
+  view, the list follows again once they are back at the end. The control is a `<summary>`, or has `aria-expanded` and
+  `aria-controls`, as the triggers of `Collapsible` and `Accordion` do.
+- A reader at the end stays there when the list gets narrower or lower, as when a panel opens beside it.
 - Loading older messages at the top keeps the message the reader was on in place.
 - `isScrollAnchor` on an item marks the start of a turn: a new anchored item settles near the top of the view, with a
   little of the previous message still showing above it. Set it on the reader's own messages. With `autoScroll` alone,
   someone who has scrolled up and sends a message does not see it.
 - `messageId` is how the list knows a message, so give every message one. `scrollToMessage` finds a message by it,
   `useMessageScrollerVisibility` reports the ones in view by it, and the reader's place is kept by it when older
-  messages come in. Leave it out of a row that is no message, such as "Ada is typing", so a message that comes in above
-  that row still counts as new.
+  messages come in. Leave it out of a row that is no message, such as "Ada is typing" or "Loading…", so a message that
+  comes in above that row or in its place still counts as new.
 - To show another chat in the same place, give `MessageScrollerProvider` the chat's id as its `key`. The other chat then
   opens at its own newest message.
 - `MessageScrollerButton` appears only when there is more to scroll to in its `direction`, and scrolls there smoothly
