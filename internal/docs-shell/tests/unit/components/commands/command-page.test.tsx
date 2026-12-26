@@ -86,6 +86,23 @@ describe("CommandPage", () => {
     expect(report.textContent).toContain("3: #setup → anchor not found");
   });
 
+  it("shows the JSON document indented under its own tab, and says so in the caption", () => {
+    renderInSite(<CommandPage name="audit:links" />);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "--json" }));
+
+    const lines = screen.getByRole("group", { name: "JSON output, scrollable" }).querySelectorAll("code > span");
+
+    expect([...lines].map((line) => line.textContent)).toEqual([
+      "$ codefast audit:links --json",
+      "{",
+      '  "ok": false,',
+      '  "command": "audit:links"',
+      "}",
+    ]);
+    expect(screen.getByText(/^Captured by docs-capture/).textContent).toMatch(/with --json .* indented here · exit 1$/);
+    expect(screen.queryByRole("group", { name: "Captured report, scrollable" })).toBeNull();
+  });
+
   it("drops the config sentence for a command that reads no config section", () => {
     renderInSite(<CommandPage name="publish:prepare" />);
 
