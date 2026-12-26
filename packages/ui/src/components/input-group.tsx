@@ -26,6 +26,23 @@ function InputGroup({ className, ...props }: InputGroupProps): JSX.Element {
 
 // ── Component: InputGroupAddon ───────────────────────────────────────────────────────────────────────────────────────
 
+/** Tells whether a press belongs to what it lands on, such as a link, rather than to the addon around it. */
+function isTaken(target: Element, addon: Element, control: Element | null | undefined): boolean {
+  // React also reports the presses in a popover or a menu opened from the addon, which lies outside it.
+  if (!addon.contains(target)) {
+    return true;
+  }
+
+  const taker = target.closest("a[href], button, input, label, select, summary, textarea, [tabindex]");
+
+  if (taker === null || !addon.contains(taker)) {
+    return false;
+  }
+
+  // The control's own label would blur it until the click ends, so the addon focuses the control at once.
+  return !(taker instanceof HTMLLabelElement) || (taker.control !== null && taker.control !== control);
+}
+
 /**
  * @since 0.3.16-canary.0
  */
@@ -49,17 +66,18 @@ function InputGroupAddon({ align = "inline-start", className, ...props }: InputG
       data-slot="input-group-addon"
       role="group"
       onPointerDown={(event) => {
-        if ((event.target as HTMLElement).closest("button")) {
+        const addon = event.currentTarget;
+        const group = addon.parentElement;
+        const control =
+          group?.querySelector<HTMLElement>("[data-slot=input-group-control]") ??
+          group?.querySelector<HTMLElement>("input, textarea");
+
+        if (isTaken(event.target as Element, addon, control)) {
           return;
         }
 
         event.preventDefault();
-
-        const control = event.currentTarget.parentElement?.querySelector("input, textarea");
-
-        if (control instanceof HTMLElement) {
-          control.focus();
-        }
+        control?.focus();
       }}
       {...props}
     />

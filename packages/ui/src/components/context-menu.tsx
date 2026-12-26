@@ -2,6 +2,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as ContextMenuPrimitive from "radix-ui/context-menu";
 import type { ComponentProps, JSX } from "react";
 
+import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -118,7 +119,7 @@ function ContextMenuSubTrigger({ children, className, inset, ...props }: Context
   return (
     <ContextMenuPrimitive.SubTrigger
       className={cn(
-        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-inset={inset}
@@ -169,6 +170,12 @@ interface ContextMenuContentProps extends ComponentProps<typeof ContextMenuPrimi
    */
   align?: ComponentProps<typeof ContextMenuPrimitive.Content>["align"];
   /**
+   * How far the arrow stays from the corners, in pixels.
+   *
+   * @defaultValue 10
+   */
+  arrowPadding?: ComponentProps<typeof ContextMenuPrimitive.Content>["arrowPadding"];
+  /**
    * The side of the pointer the menu opens on; without room there, it takes the opposite one.
    *
    * @defaultValue `"right"`
@@ -185,10 +192,16 @@ interface ContextMenuContentProps extends ComponentProps<typeof ContextMenuPrimi
 /**
  * @since 0.3.16-canary.0
  */
-function ContextMenuContent({ className, ...props }: ContextMenuContentProps): JSX.Element {
+function ContextMenuContent({
+  // Radix turns the arrow of a menu beside the pointer after measuring it, so it lands nearer to the corner.
+  arrowPadding = POPUP_ARROW_PADDING + 3,
+  className,
+  ...props
+}: ContextMenuContentProps): JSX.Element {
   return (
     <ContextMenuPrimitive.Portal data-slot="context-menu-portal">
       <ContextMenuPrimitive.Content
+        arrowPadding={arrowPadding}
         className={cn(
           "z-50 max-h-(--radix-context-menu-content-available-height) min-w-36 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 ease-snappy data-open:animate-in data-open:animation-duration-menu-in data-open:fade-in-0 data-open:zoom-in-95 data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-menu-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
           className,
@@ -227,7 +240,7 @@ function ContextMenuItem({ className, inset, variant = "default", ...props }: Co
   return (
     <ContextMenuPrimitive.Item
       className={cn(
-        "group/context-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:*:[svg]:text-accent-foreground data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/context-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 focus:*:[svg]:text-accent-foreground data-[variant=destructive]:*:[svg]:text-destructive",
         className,
       )}
       data-inset={inset}
@@ -259,7 +272,7 @@ function ContextMenuCheckboxItem({ children, className, inset, ...props }: Conte
   return (
     <ContextMenuPrimitive.CheckboxItem
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-1.5 pe-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-1.5 pe-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-inset={inset}
@@ -301,7 +314,7 @@ function ContextMenuRadioItem({ children, className, inset, ...props }: ContextM
   return (
     <ContextMenuPrimitive.RadioItem
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-1.5 pe-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-1.5 pe-8 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-inset={inset}
@@ -399,10 +412,8 @@ type ContextMenuArrowProps = ComponentProps<typeof ContextMenuPrimitive.Arrow>;
 /**
  * @since 0.3.16-canary.0
  */
-function ContextMenuArrow({ className, ...props }: ContextMenuArrowProps): JSX.Element {
-  return (
-    <ContextMenuPrimitive.Arrow className={cn("fill-popover", className)} data-slot="context-menu-arrow" {...props} />
-  );
+function ContextMenuArrow({ ...props }: ContextMenuArrowProps): JSX.Element {
+  return <PopupArrow data-slot="context-menu-arrow" primitive={ContextMenuPrimitive.Arrow} {...props} />;
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import * as HoverCardPrimitive from "radix-ui/hover-card";
 import type { ComponentProps, JSX } from "react";
 
+import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -58,6 +59,12 @@ interface HoverCardContentProps extends ComponentProps<typeof HoverCardPrimitive
    */
   align?: ComponentProps<typeof HoverCardPrimitive.Content>["align"];
   /**
+   * How far the arrow stays from the corners, in pixels.
+   *
+   * @defaultValue 7
+   */
+  arrowPadding?: ComponentProps<typeof HoverCardPrimitive.Content>["arrowPadding"];
+  /**
    * How far it stays from the trigger, in pixels.
    *
    * @defaultValue 4
@@ -70,6 +77,7 @@ interface HoverCardContentProps extends ComponentProps<typeof HoverCardPrimitive
  */
 function HoverCardContent({
   align = "center",
+  arrowPadding = POPUP_ARROW_PADDING,
   className,
   sideOffset = 4,
   ...props
@@ -78,6 +86,7 @@ function HoverCardContent({
     <HoverCardPrimitive.Portal data-slot="hover-card-portal">
       <HoverCardPrimitive.Content
         align={align}
+        arrowPadding={arrowPadding}
         className={cn(
           "z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden ease-snappy data-open:animate-in data-open:animation-duration-popup-in data-open:fade-in-0 data-open:zoom-in-95 data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-popup-out data-closed:fade-out-0 data-closed:zoom-out-95 data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
           className,
@@ -100,8 +109,8 @@ type HoverCardArrowProps = ComponentProps<typeof HoverCardPrimitive.Arrow>;
 /**
  * @since 0.3.16-canary.0
  */
-function HoverCardArrow({ className, ...props }: HoverCardArrowProps): JSX.Element {
-  return <HoverCardPrimitive.Arrow className={cn("fill-popover", className)} data-slot="hover-card-arrow" {...props} />;
+function HoverCardArrow({ ...props }: HoverCardArrowProps): JSX.Element {
+  return <PopupArrow data-slot="hover-card-arrow" primitive={HoverCardPrimitive.Arrow} {...props} />;
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

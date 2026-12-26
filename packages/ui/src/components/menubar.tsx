@@ -2,6 +2,7 @@ import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import * as MenubarPrimitive from "radix-ui/menubar";
 import type { ComponentProps, JSX } from "react";
 
+import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
 
@@ -152,7 +153,7 @@ function MenubarSubTrigger({ children, className, inset, ...props }: MenubarSubT
   return (
     <MenubarPrimitive.SubTrigger
       className={cn(
-        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-inset:ps-7 data-open:bg-accent data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-4",
+        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       data-inset={inset}
@@ -209,6 +210,12 @@ interface MenubarContentProps extends ComponentProps<typeof MenubarPrimitive.Con
    */
   alignOffset?: ComponentProps<typeof MenubarPrimitive.Content>["alignOffset"];
   /**
+   * How far the arrow stays from the corners, in pixels.
+   *
+   * @defaultValue 7
+   */
+  arrowPadding?: ComponentProps<typeof MenubarPrimitive.Content>["arrowPadding"];
+  /**
    * How far it stays from the trigger, in pixels.
    *
    * @defaultValue 8
@@ -222,6 +229,7 @@ interface MenubarContentProps extends ComponentProps<typeof MenubarPrimitive.Con
 function MenubarContent({
   align = "start",
   alignOffset = -4,
+  arrowPadding = POPUP_ARROW_PADDING,
   className,
   sideOffset = 8,
   ...props
@@ -231,6 +239,7 @@ function MenubarContent({
       <MenubarPrimitive.Content
         align={align}
         alignOffset={alignOffset}
+        arrowPadding={arrowPadding}
         // No exit animation: it would keep this content mounted while the bar moves to another menu, and Radix would take
         // the focus that menu gets as focus leaving this one, and close the bar.
         className={cn(
@@ -272,7 +281,7 @@ function MenubarItem({ className, inset, variant = "default", ...props }: Menuba
   return (
     <MenubarPrimitive.Item
       className={cn(
-        "group/menubar-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:ps-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive!",
+        "group/menubar-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:ps-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive!",
         className,
       )}
       data-inset={inset}
@@ -297,7 +306,7 @@ function MenubarCheckboxItem({ children, className, ...props }: MenubarCheckboxI
   return (
     <MenubarPrimitive.CheckboxItem
       className={cn(
-        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 ps-7 pe-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       data-slot="menubar-checkbox-item"
@@ -429,8 +438,8 @@ type MenubarArrowProps = ComponentProps<typeof MenubarPrimitive.Arrow>;
 /**
  * @since 0.3.16-canary.0
  */
-function MenubarArrow({ className, ...props }: MenubarArrowProps): JSX.Element {
-  return <MenubarPrimitive.Arrow className={cn("fill-popover", className)} data-slot="menubar-arrow" {...props} />;
+function MenubarArrow({ ...props }: MenubarArrowProps): JSX.Element {
+  return <PopupArrow data-slot="menubar-arrow" primitive={MenubarPrimitive.Arrow} {...props} />;
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

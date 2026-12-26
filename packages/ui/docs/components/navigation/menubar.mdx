@@ -45,8 +45,10 @@ Each part is its own export. The menus render in a portal, so they escape any pa
 - `MenubarSub` nests a submenu, opened from a `MenubarSubTrigger` with a chevron that turns around under `dir="rtl"`.
 - `variant="destructive"` colors an item for an action that deletes or cannot be undone.
 - `inset` on an item, a label or a sub trigger indents it to line up with checkbox and radio items.
+- `disabled` on an item or a sub trigger fades it and leaves it out of the arrow-key order.
 - `MenubarShortcut` shows a key combination at the end of an item. It only shows it; bind the key yourself.
-- Each menu opens below its trigger, aligned to its start edge.
+- Each menu opens below its trigger, aligned to its start edge. `MenubarArrow` draws an arrow in the menu's color, and
+  the menu's outline goes around it.
 
 ## Examples
 

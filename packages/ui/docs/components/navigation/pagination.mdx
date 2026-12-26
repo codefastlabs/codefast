@@ -46,6 +46,13 @@ Pagination renders links and holds no state. Here each link's click handler sets
 
 <ComponentPreview name="pagination-controlled" />
 
+### Many pages
+
+[`usePagination`](/api/hooks#use-pagination) picks the pages to link to when there are too many for one row: the first,
+the last, the current page and the pages beside it. Where it leaves pages out, it puts an ellipsis.
+
+<ComponentPreview name="pagination-many-pages" />
+
 ### Right to left
 
 `text` and `aria-label` translate Previous and Next, and the chevrons point the way the pages run.

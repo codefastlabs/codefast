@@ -32,11 +32,14 @@ The addons can come before or after the control in the markup; `align` decides w
   `block-end` above and below it, which suits a textarea.
 - The group draws one border and one focus ring around the control and its addons, and turns the destructive color when
   the control has `aria-invalid`.
-- A click on an addon, outside a button in it, moves focus to the control.
+- A click on an addon moves focus to the control, unless it lands on something that uses the click itself: a button, a
+  link, another field or its label.
 - `InputGroupButton` is a `Button` sized for the addon, `xs` by default, with `icon-xs`, `sm` and `icon-sm`, in the
   `ghost` variant unless you pass another, and with `type="button"`.
 - `InputGroupInput` and `InputGroupTextarea` are `Input` and `Textarea` without their own border, background or ring.
-- A disabled control gives the whole group the disabled background.
+- A disabled control gives the whole group the disabled background. A disabled button grays only itself.
+- A control of your own needs `data-slot="input-group-control"`, which the focus ring and the disabled background
+  follow.
 
 ## Examples
 

@@ -19,6 +19,8 @@ const config = {
         "./lib/number-reader",
         // Shared by the progress circle and its primitive.
         "./lib/percentage",
+        // Shared by the parts that draw a popup's arrow.
+        "./lib/popup-arrow",
       ],
       exports: {
         "./css/*": "./src/css/*",

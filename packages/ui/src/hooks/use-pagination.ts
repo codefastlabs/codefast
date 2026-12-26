@@ -7,7 +7,7 @@ import { useMemo } from "react";
  */
 export interface UsePaginationOptions {
   /**
-   * Current active page number.
+   * Current page, counted from 1. A page outside the list counts as the nearest one in it.
    */
   currentPage: number;
   /**
@@ -15,8 +15,9 @@ export interface UsePaginationOptions {
    */
   resultsPerPage: number;
   /**
-   * Number of sibling pages to show on each side of the current page.
-   * Defaults to 1.
+   * Number of pages to show on each side of the current page.
+   *
+   * @defaultValue 1
    */
   siblingPagesCount?: number;
   /**
@@ -46,23 +47,18 @@ const createRange = (start: number, end: number): Array<number> => {
 };
 
 /**
- * Computes a pagination structure for result sets.
+ * Lists the pages to link to, with {@link ELLIPSIS} where pages are left out.
  *
- * Returns a mixed array of page numbers and the `ELLIPSIS` marker representing
- * collapsed ranges. The shape adapts to the total pages and the requested
- * sibling window around the current page.
+ * The first, the last and the current page are always in the list, and an ellipsis stands for two pages or more. The
+ * list keeps its length from page to page, so the links after it stay where they are.
  *
- * @param props - Pagination options. See {@link UsePaginationOptions}.
- * @returns Array of page numbers and `ELLIPSIS` representing the pagination model.
+ * @param options - Pagination options. See {@link UsePaginationOptions}.
+ * @returns Page numbers and ellipses in order, or an empty array when there are no results.
  *
  * @example
  * ```tsx
- * const paginationRange = usePagination({
- *   currentPage: 3,
- *   resultsPerPage: 10,
- *   siblingPagesCount: 1,
- *   totalResults: 100
- * });
+ * // [1, "•••", 4, 5, 6, "•••", 20]
+ * const pages = usePagination({ currentPage: 5, resultsPerPage: 10, totalResults: 200 });
  * ```
  *
  * @since 0.3.16-canary.0
@@ -74,93 +70,30 @@ export function usePagination({
   totalResults,
 }: UsePaginationOptions): Array<number | string> {
   return useMemo<Array<number | string>>(() => {
-    // Total pages derived from results and page size
     const totalPages = Math.ceil(totalResults / Math.floor(resultsPerPage));
 
-    // Return an empty array if there are no pages to display
-    if (totalPages <= 0) {
+    if (!(totalPages > 0)) {
       return [];
     }
 
-    /**
-     * Total visible items including: first, last, current, siblings, and two ellipses.
-     */
-    const visiblePageNumbers = siblingPagesCount + 5;
+    const siblings = Math.max(Math.trunc(siblingPagesCount) || 0, 0);
+    const windowLength = 2 * siblings + 1;
 
-    /**
-     * Case 1: If the number of pages is less than or equal to the visible page
-     * numbers, return an array of all page numbers.
-     */
-    if (visiblePageNumbers >= totalPages) {
+    // Around the window go the first and last page, and beside each the page next to it or an ellipsis.
+    if (totalPages <= windowLength + 4) {
       return createRange(1, totalPages);
     }
 
-    /**
-     * Left sibling boundary (min 1).
-     */
-    const leftSiblingIndex = Math.max(currentPage - siblingPagesCount, 1);
+    const page = Math.min(Math.max(Math.trunc(currentPage) || 1, 1), totalPages);
+    const start = Math.min(Math.max(page - siblings, 3), totalPages - 1 - windowLength);
+    const end = start + windowLength - 1;
 
-    /**
-     * Right sibling boundary (max totalPages).
-     */
-    const rightSiblingIndex = Math.min(currentPage + siblingPagesCount, totalPages);
-
-    /**
-     * Whether a left-side ellipsis is needed.
-     */
-    const shouldShowLeftEllipsis = leftSiblingIndex > 2;
-
-    /**
-     * Whether a right-side ellipsis is needed.
-     */
-    const shouldShowRightEllipsis = rightSiblingIndex < totalPages - 2;
-
-    /**
-     * First page number (always 1).
-     */
-    const firstPage = 1;
-
-    /**
-     * Last page number (equals totalPages).
-     */
-    const lastPage = totalPages;
-
-    /**
-     * Case 2: No left ellipsis, but right ellipsis is necessary.
-     * This occurs when the current page is close to the start of the
-     * pagination range.
-     */
-    if (!shouldShowLeftEllipsis && shouldShowRightEllipsis) {
-      // Range starting from page 1 through the right sibling window
-      const leftRange = createRange(1, 3 + 2 * siblingPagesCount);
-
-      return [...leftRange, ELLIPSIS, lastPage];
-    }
-
-    /**
-     * Case 3: No right ellipsis, but left ellipsis is necessary.
-     * This occurs when the current page is close to the end of the pagination
-     * range.
-     */
-    if (shouldShowLeftEllipsis && !shouldShowRightEllipsis) {
-      // Range ending at last page through the left sibling window
-      const rightRange = createRange(totalPages - (3 + 2 * siblingPagesCount) + 1, totalPages);
-
-      return [firstPage, ELLIPSIS, ...rightRange];
-    }
-
-    /**
-     * Case 4: Both left and right ellipsis are necessary.
-     * This occurs when the current page is far enough from both the start and
-     * end of the pagination range.
-     */
-    if (shouldShowLeftEllipsis && shouldShowRightEllipsis) {
-      // Middle window from left to right siblings
-      const middleRange = createRange(leftSiblingIndex, rightSiblingIndex);
-
-      return [firstPage, ELLIPSIS, ...middleRange, ELLIPSIS, lastPage];
-    }
-
-    return [];
+    return [
+      1,
+      start === 3 ? 2 : ELLIPSIS,
+      ...createRange(start, end),
+      end === totalPages - 2 ? totalPages - 1 : ELLIPSIS,
+      totalPages,
+    ];
   }, [totalResults, resultsPerPage, siblingPagesCount, currentPage]);
 }

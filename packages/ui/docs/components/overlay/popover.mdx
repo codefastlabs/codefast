@@ -12,7 +12,7 @@ portal, next to the trigger.
 
 <Anatomy
   renders="The portal."
-  write="Popover, PopoverTrigger and PopoverContent; PopoverHeader, PopoverTitle and PopoverDescription to lay out a heading; PopoverAnchor to place the content against another element than the trigger; PopoverArrow to point it there."
+  write="Popover, PopoverTrigger and PopoverContent; PopoverHeader, PopoverTitle and PopoverDescription for a heading that names and describes it; PopoverAnchor to place the content against another element than the trigger; PopoverArrow to point it there."
 >
 
 - `Popover`
@@ -36,7 +36,7 @@ portal, next to the trigger.
   flips to the other side when it runs out of room.
 - A click outside or Escape closes it.
 - Not modal by default: the page stays usable while it is open. `modal` on `Popover` traps focus inside instead.
-- `PopoverArrow` draws an arrow in the content's color.
+- `PopoverArrow` draws an arrow in the content's color, and the content's outline goes around it.
 
 ## Examples
 
@@ -63,7 +63,8 @@ generated from the package's declarations.
 
 - Opening moves focus to the first control in the content.
 - The trigger announces that it opens a dialog, whether it is expanded, and which content it controls.
-- The content has the `dialog` role. Name it with `aria-label` or `aria-labelledby` when it holds a form.
+- The content has the `dialog` role, named by `PopoverTitle` and described by `PopoverDescription`. Without a title,
+  name it with `aria-label` when it holds a form.
 
 ## Related
 
