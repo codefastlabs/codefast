@@ -1,10 +1,35 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 
 import { AlertDialogBody } from "#components/alert-dialog";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger,
+} from "#components/context-menu";
 import { DialogBody } from "#components/dialog";
 import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerTitle } from "#components/drawer";
 import type { DrawerContentProps, DrawerProps } from "#components/drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "#components/dropdown-menu";
+import {
+  Menubar,
+  MenubarContent,
+  MenubarMenu,
+  MenubarSub,
+  MenubarSubContent,
+  MenubarSubTrigger,
+  MenubarTrigger,
+} from "#components/menubar";
 import { Sheet, SheetBody, SheetContent, SheetDescription, SheetTitle } from "#components/sheet";
 import { stubLayout } from "#tests/unit/support/layout";
 import { addStylesheet } from "#tests/unit/support/stylesheet";
@@ -92,6 +117,75 @@ describe("the size of a panel", () => {
 
     expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "closed");
     expect(AT_A_SNAP_POINT[direction](panelStyle())).toStrictEqual(wholeWindow);
+  });
+});
+
+describe("the height of a menu", () => {
+  beforeAll(addStylesheet);
+
+  // Radix measures the room between the trigger, or the edge of the window, and the other edge.
+  test.each([
+    [
+      "context menu",
+      <ContextMenu key="menu">
+        <ContextMenuTrigger>Open</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuSub open>
+            <ContextMenuSubTrigger>More</ContextMenuSubTrigger>
+            <ContextMenuSubContent />
+          </ContextMenuSub>
+        </ContextMenuContent>
+      </ContextMenu>,
+    ],
+    [
+      "dropdown menu",
+      <DropdownMenu key="menu" open>
+        <DropdownMenuTrigger>Open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuSub open>
+            <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent />
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    ],
+    [
+      "menubar",
+      <Menubar key="menu" value="menu">
+        <MenubarMenu value="menu">
+          <MenubarTrigger>Open</MenubarTrigger>
+          <MenubarContent>
+            <MenubarSub open>
+              <MenubarSubTrigger>More</MenubarSubTrigger>
+              <MenubarSubContent />
+            </MenubarSub>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>,
+    ],
+  ])("ends at the edge of the window, and the rest scrolls, in both panels of a %s", async (name, menu) => {
+    const windowHeight = 300;
+
+    stubLayout({ clientHeight: windowHeight });
+    render(menu);
+
+    if (name === "context menu") {
+      fireEvent.contextMenu(screen.getByText("Open"));
+    }
+
+    // Radix places a panel in a microtask.
+    await act(async () => {});
+
+    const panels = screen.getAllByRole("menu", { hidden: true }).map((panel) => {
+      const { maxHeight, overflowY } = getComputedStyle(panel);
+
+      return { fits: Number.parseFloat(maxHeight) <= windowHeight, overflowY };
+    });
+
+    expect(panels).toEqual([
+      { fits: true, overflowY: "auto" },
+      { fits: true, overflowY: "auto" },
+    ]);
   });
 });
 
