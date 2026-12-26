@@ -12,6 +12,16 @@ interface RefusedFocusProps {
   readonly children: ReactElement;
 }
 
+/** Brings the twin to the lower edge of its control: the browser's message points at it, wherever its row left it. */
+function putTwinUnder(control: HTMLElement, twin: HTMLElement): void {
+  twin.style.translate = "none";
+
+  const to = control.getBoundingClientRect();
+  const from = twin.getBoundingClientRect();
+
+  twin.style.translate = `${to.left + to.width / 2 - from.left - from.width / 2}px ${to.bottom - from.bottom}px`;
+}
+
 function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefined {
   const parent = control?.parentElement;
 
@@ -22,10 +32,11 @@ function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefine
   const handleFocusIn = ({ target }: FocusEvent): void => {
     const twin = control.nextElementSibling;
 
-    if (target !== twin || !twin?.matches(TWIN_SELECTOR)) {
+    if (target !== twin || !(twin instanceof HTMLElement) || !twin.matches(TWIN_SELECTOR)) {
       return;
     }
 
+    putTwinUnder(control, twin);
     // The browser shows its message after this event, and would take it down if the focus moved any later.
     control.focus({ focusVisible: true });
 

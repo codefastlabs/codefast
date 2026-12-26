@@ -54,8 +54,9 @@ An icon button names its action with `aria-label`, and the tooltip shows the sam
 The tooltip says why the button does nothing yet. Write a message, and the button turns on and the tooltip is gone.
 
 The button takes `aria-disabled`, not `disabled`: the pointer and the keyboard skip a `disabled` button, so its tooltip
-never opens. `aria-disabled` only tells a screen reader that the button is off, so the app dims it.
-`event.preventDefault()` in `onClick` stops the send, and keeps the tooltip open when the press comes from the keyboard.
+never opens. `aria-disabled` tells a screen reader that the button is off and takes its hover color away, but it does
+not dim the button, so the app does. `event.preventDefault()` in `onClick` stops the send, and keeps the tooltip open
+when the press comes from the keyboard.
 
 <ComponentPreview frame="sm" name="tooltip-disabled-button" />
 

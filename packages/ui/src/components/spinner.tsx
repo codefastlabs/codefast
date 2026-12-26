@@ -29,7 +29,11 @@ function Spinner({ children, className, loading = true, ...props }: SpinnerProps
 
   const spinner = (
     <span
-      className={cn("relative flex size-4 items-center justify-center opacity-60", className)}
+      // A part that draws its icons smaller or larger sets the variable, and a size given here still wins over it.
+      className={cn(
+        "relative flex size-(--spinner-size,--spacing(4)) items-center justify-center opacity-60",
+        className,
+      )}
       data-slot="spinner"
       {...props}
     >

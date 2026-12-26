@@ -29,7 +29,7 @@ function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
 
   // The demo lays out in a 352px column, as on a narrow page, then scales down until the whole of it fits the thumbnail;
-  // it measures again whenever it resizes.
+  // it measures again whenever it or the thumbnail resizes.
   useLayoutEffect(() => {
     const element = ref.current;
     const room = element?.closest<HTMLElement>("[data-demo]");
@@ -39,10 +39,10 @@ function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
     }
 
     const fit = (): void => {
-      const children = [...element.children].filter((child) => child instanceof HTMLElement);
       const content = {
         height: element.offsetHeight,
-        width: Math.max(element.offsetWidth, ...children.map((child) => child.offsetWidth)),
+        // The scroll width reaches as far as the demo does past one side of the column, which stays in the middle.
+        width: 2 * element.scrollWidth - element.clientWidth,
       };
       const box = room.getBoundingClientRect();
       const style = getComputedStyle(room);
@@ -57,6 +57,7 @@ function ScaledDemo({ demo }: { readonly demo: string }): JSX.Element {
 
     fit();
     observer.observe(element);
+    observer.observe(room);
 
     return () => {
       observer.disconnect();

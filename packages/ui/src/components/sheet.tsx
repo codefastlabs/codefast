@@ -156,7 +156,7 @@ function SheetBody({ className, ref, ...props }: SheetBodyProps): JSX.Element {
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto px-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        "-my-1 min-h-0 flex-1 overflow-y-auto px-4 py-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
         className,
       )}
       data-slot="sheet-body"

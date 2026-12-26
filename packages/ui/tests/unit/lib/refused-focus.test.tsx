@@ -115,6 +115,17 @@ describe("a form that the browser refuses", () => {
     }
   });
 
+  test("points the browser's message at the control, wherever the row left the twin", () => {
+    const { control, twin } = renderInForm("switch", <Switch required aria-label="First" name="answer" />);
+
+    control.getBoundingClientRect = () => new DOMRect(400, 20, 32, 18);
+    twin.getBoundingClientRect = () => new DOMRect(0, 0, 32, 18);
+    twin.focus();
+
+    // The middle of the control's lower edge.
+    expect(twin.style.translate).toBe("400px 20px");
+  });
+
   test.each([
     [
       "is left",

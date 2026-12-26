@@ -66,9 +66,10 @@ type MessageAvatarProps = ComponentProps<"div">;
 function MessageAvatar({ className, ...props }: MessageAvatarProps): JSX.Element {
   return (
     <div
-      // An `Avatar` is round by itself, and its badge stands out of the circle; a bare picture needs the cut.
+      // An `Avatar` is round by itself, has its own size, and its badge stands out of the circle; a bare picture needs the
+      // room and the cut. The room goes through a variable, which leaves a caller's own `min-w-*` in charge.
       className={cn(
-        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end rounded-full bg-muted not-has-data-[slot=avatar]:overflow-hidden group-has-data-[slot=message-footer]/message:-translate-y-8",
+        "flex w-fit min-w-(--message-avatar-room) shrink-0 items-center justify-center self-end rounded-full bg-muted [--message-avatar-room:--spacing(8)] not-has-data-[slot=avatar]:overflow-hidden group-has-data-[slot=message-footer]/message:-translate-y-8 has-data-[slot=avatar]:[--message-avatar-room:0px]",
         className,
       )}
       data-slot="message-avatar"

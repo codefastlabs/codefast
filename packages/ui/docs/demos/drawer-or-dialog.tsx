@@ -88,7 +88,7 @@ export default function DrawerOrDialog() {
                 <DrawerTitle>Change email</DrawerTitle>
                 <DrawerDescription>We send your receipts there.</DrawerDescription>
               </DrawerHeader>
-              <DrawerBody className="pb-1">{field}</DrawerBody>
+              <DrawerBody>{field}</DrawerBody>
               <DrawerFooter>
                 <Button type="submit">Save</Button>
                 <DrawerClose variant="outline">Close</DrawerClose>

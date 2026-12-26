@@ -36,11 +36,11 @@ export default function CalendarDatePicker() {
           <Calendar
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the popover moves the focus as it opens
             autoFocus
+            defaultMonth={date}
             mode="single"
             required
             selected={date}
             today={TODAY}
-            {...(date && { defaultMonth: date })}
             onSelect={(day) => {
               setDate(day);
               setIsOpen(false);

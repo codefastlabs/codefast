@@ -19,7 +19,6 @@ export default function CalendarRange() {
       numberOfMonths={2}
       resetOnSelect
       selected={range}
-      showOutsideDays={false}
       today={TODAY}
       onSelect={setRange}
     />

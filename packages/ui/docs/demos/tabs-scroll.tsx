@@ -5,13 +5,7 @@ const SECTIONS = ["General", "Account", "Keyboard", "Appearance", "Language", "P
 export default function TabsScroll() {
   return (
     <Tabs className="w-60" defaultValue="General">
-      <TabsList
-        className="max-w-full scroll-px-8 scrollbar-none justify-start overflow-x-auto overflow-y-hidden"
-        // Focus alone leaves a tab that is partly in view where it is.
-        onFocus={({ target }) => {
-          target.scrollIntoView({ block: "nearest", inline: "nearest" });
-        }}
-      >
+      <TabsList>
         {SECTIONS.map((section) => (
           <TabsTrigger key={section} value={section}>
             {section}

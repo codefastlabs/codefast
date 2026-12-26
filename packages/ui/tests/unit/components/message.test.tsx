@@ -78,6 +78,15 @@ describe("message", () => {
       expect(getComputedStyle(screen.getByTestId("footer")).paddingInlineStart).toBe(indent);
     });
 
+    test.each([
+      ["as wide as the avatar in it", <Avatar key="avatar" size="sm" />, "0px"],
+      ["at least as wide as an avatar around a bare letter", "A", "32px"],
+    ])("draws a place for the avatar %s", (_, children, minWidth) => {
+      render(<MessageAvatar data-testid="part">{children}</MessageAvatar>);
+
+      expect(getComputedStyle(screen.getByTestId("part")).minWidth).toBe(minWidth);
+    });
+
     test("leaves the badge of an avatar whole", () => {
       render(
         <MessageAvatar data-testid="part">

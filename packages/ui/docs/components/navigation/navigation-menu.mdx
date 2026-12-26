@@ -36,6 +36,8 @@ Each part is its own export and its own `data-slot`.
 - Panels open on hover after a short delay, and on click. Moving from one trigger to the next swaps the panel at once.
 - With the viewport, the default, every panel renders in one shared box under the menu, which resizes to fit each panel
   and slides the content in from the side the pointer moves toward.
+- A panel starts at the start of the menu, or under its own trigger without the viewport. When it would run past the
+  edge of the page there, it ends with the menu instead.
 - `viewport={false}` drops the shared box: each panel opens under its own trigger, in its own popover, or in a
   `NavigationMenuViewport` that you place yourself.
 - `navigationMenuTriggerVariants` from `@codefast/ui/variants/navigation-menu` styles a plain link like a trigger, as

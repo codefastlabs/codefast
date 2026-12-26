@@ -132,6 +132,39 @@ describe("input-group", () => {
     });
   });
 
+  describe("the look of an error", () => {
+    beforeAll(addStylesheet);
+
+    function borderOf(ui: ReactElement): string {
+      const { unmount } = render(ui);
+      const { borderTopColor } = getComputedStyle(screen.getByRole("group", { name: "Address" }));
+
+      unmount();
+
+      return borderTopColor;
+    }
+
+    test("shows for the control, not for a button in an addon", () => {
+      const [plain, onControl, onButton] = [
+        [{}, {}] as const,
+        [{ "aria-invalid": true }, {}] as const,
+        [{}, { "aria-invalid": true }] as const,
+      ].map(([control, button]) =>
+        borderOf(
+          <InputGroup aria-label="Address">
+            <InputGroupInput {...control} />
+            <InputGroupAddon>
+              <InputGroupButton {...button}>Check</InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>,
+        ),
+      );
+
+      expect(onControl).not.toBe(plain);
+      expect(onButton).toBe(plain);
+    });
+  });
+
   describe("a press on an addon", () => {
     test.each(
       Object.entries({

@@ -56,7 +56,7 @@ export default function SheetLongForm() {
             <SheetTitle>Edit customer</SheetTitle>
             <SheetDescription>New invoices use these details.</SheetDescription>
           </SheetHeader>
-          <SheetBody className="pb-1">
+          <SheetBody>
             <FieldGroup className="gap-3">
               {customer.map(([label, value]) => (
                 <Field key={label}>

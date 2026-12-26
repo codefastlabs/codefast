@@ -1,15 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 
-import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "#components/drawer";
-import type { DrawerProps } from "#components/drawer";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "#components/sheet";
+import { AlertDialogBody } from "#components/alert-dialog";
+import { DialogBody } from "#components/dialog";
+import { Drawer, DrawerBody, DrawerContent, DrawerDescription, DrawerTitle } from "#components/drawer";
+import type { DrawerContentProps, DrawerProps } from "#components/drawer";
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetTitle } from "#components/sheet";
+import { stubLayout } from "#tests/unit/support/layout";
 import { addStylesheet } from "#tests/unit/support/stylesheet";
 
-function drawer(props: DrawerProps): ReactElement {
+function drawer(props: DrawerProps, content: DrawerContentProps = {}): ReactElement {
   return (
     <Drawer {...props}>
-      <DrawerContent>
+      <DrawerContent {...content}>
         <DrawerTitle>Filters</DrawerTitle>
         <DrawerDescription>Narrow the list.</DrawerDescription>
       </DrawerContent>
@@ -59,6 +62,19 @@ describe("the size of a panel", () => {
     expect(panelStyle().overflowY).toBe("auto");
   });
 
+  test.each([
+    ["left", "w-full sm:max-w-md"],
+    ["right", "w-full sm:max-w-md"],
+    ["bottom", "max-h-none"],
+    ["top", "max-h-none"],
+  ] as const)("is only the app's own for a drawer from the %s with %s", (direction, className) => {
+    render(drawer({ direction, open: true }, { className }));
+
+    const sizes = [...screen.getByRole("dialog").classList].filter((name) => /(?:^|:)(?:w|max-w|max-h)-/.test(name));
+
+    expect(sizes).toEqual(className.split(" "));
+  });
+
   // Vaul moves the drawer off the screen by the rest of the window, so only one as large as the window shows the share.
   test.each([
     ["bottom", window.innerHeight],
@@ -76,5 +92,25 @@ describe("the size of a panel", () => {
 
     expect(screen.getByRole("dialog")).toHaveAttribute("data-state", "closed");
     expect(AT_A_SNAP_POINT[direction](panelStyle())).toStrictEqual(wholeWindow);
+  });
+});
+
+describe("the part of a panel that scrolls", () => {
+  beforeAll(addStylesheet);
+
+  // The box cuts off what is outside it: a ring is two pixels wide, two pixels from its control.
+  test.each([
+    ["a dialog", DialogBody],
+    ["an alert dialog", AlertDialogBody],
+    ["a sheet", SheetBody],
+    ["a drawer", DrawerBody],
+  ])("has room for the ring of the first and the last control in %s, and takes no more of the panel", (_, Body) => {
+    stubLayout();
+    render(<Body data-testid="body" />);
+
+    const { marginBottom, marginTop, paddingBottom, paddingTop } = getComputedStyle(screen.getByTestId("body"));
+
+    expect([paddingTop, paddingBottom]).toEqual(["4px", "4px"]);
+    expect([marginTop, marginBottom]).toEqual(["-4px", "-4px"]);
   });
 });

@@ -74,10 +74,10 @@ export default function CalendarTypedDate() {
           <Calendar
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the popover moves the focus as it opens
             autoFocus
+            defaultMonth={date}
             mode="single"
             required
             selected={date}
-            {...(date && { defaultMonth: date })}
             onSelect={(day) => {
               setDate(day);
               setText(longFormat.format(day));

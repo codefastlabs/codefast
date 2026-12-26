@@ -1,6 +1,6 @@
 import { composeEventHandlers } from "radix-ui/internal";
 import type { ComponentProps, JSX, PointerEvent } from "react";
-import { createContext, use } from "react";
+import { createContext, use, useMemo } from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { useDirection } from "#components/direction";
@@ -15,8 +15,13 @@ import { buttonVariants } from "#variants/button";
 /** Maps each direction to the one a right-to-left layout opens from. */
 const MIRRORED_DIRECTIONS = { bottom: "bottom", left: "right", right: "left", top: "top" } as const;
 
-/** Whether the drawer around a part stops at snap points. */
-const DrawerSnapContext = createContext(false);
+interface DrawerLayout {
+  hasSnapPoints: boolean;
+  /** Whether the drawer opens from the left or the right, and so has a width of its own. */
+  isFromSide: boolean;
+}
+
+const DrawerLayoutContext = createContext<DrawerLayout>({ hasSnapPoints: false, isFromSide: false });
 
 // ── Component: Drawer ────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -149,9 +154,12 @@ function Drawer({
   const isRtl = useDirection() === "rtl";
   // Vaul takes the two as a pair only.
   const snapping = snapPoints ? { fadeFromIndex: fadeFromIndex ?? snapPoints.length - 1, snapPoints } : {};
+  const hasSnapPoints = snapPoints !== undefined && snapPoints.length > 0;
+  const isFromSide = direction === "left" || direction === "right";
+  const layout = useMemo(() => ({ hasSnapPoints, isFromSide }), [hasSnapPoints, isFromSide]);
 
   return (
-    <DrawerSnapContext value={snapPoints !== undefined && snapPoints.length > 0}>
+    <DrawerLayoutContext value={layout}>
       <DrawerPrimitive.Root
         // oxlint-disable-next-line jsx-a11y/no-autofocus -- vaul's own option: a modal dialog moves focus inside as it opens
         autoFocus={autoFocus}
@@ -162,7 +170,7 @@ function Drawer({
         {...snapping}
         {...props}
       />
-    </DrawerSnapContext>
+    </DrawerLayoutContext>
   );
 }
 
@@ -201,7 +209,7 @@ interface DrawerContentProps extends ComponentProps<typeof DrawerPrimitive.Conte
  * @since 0.3.16-canary.0
  */
 function DrawerContent({ children, className, ...props }: DrawerContentProps): JSX.Element {
-  const hasSnapPoints = use(DrawerSnapContext);
+  const { hasSnapPoints, isFromSide } = use(DrawerLayoutContext);
 
   return (
     <AfterMount>
@@ -214,11 +222,13 @@ function DrawerContent({ children, className, ...props }: DrawerContentProps): J
         />
         <DrawerPrimitive.Content
           className={cn(
-            "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:max-h-[80vh] data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:w-3/4 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:w-3/4 data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b data-[vaul-drawer-direction=left]:sm:max-w-sm data-[vaul-drawer-direction=right]:sm:max-w-sm",
+            "group/drawer-content fixed z-50 flex h-auto flex-col bg-popover text-sm text-popover-foreground data-[vaul-drawer-direction=bottom]:inset-x-0 data-[vaul-drawer-direction=bottom]:bottom-0 data-[vaul-drawer-direction=bottom]:mt-24 data-[vaul-drawer-direction=bottom]:rounded-t-xl data-[vaul-drawer-direction=bottom]:border-t data-[vaul-drawer-direction=left]:inset-y-0 data-[vaul-drawer-direction=left]:left-0 data-[vaul-drawer-direction=left]:rounded-r-xl data-[vaul-drawer-direction=left]:border-r data-[vaul-drawer-direction=right]:inset-y-0 data-[vaul-drawer-direction=right]:right-0 data-[vaul-drawer-direction=right]:rounded-l-xl data-[vaul-drawer-direction=right]:border-l data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:rounded-b-xl data-[vaul-drawer-direction=top]:border-b",
+            // A variant of the direction would win over a size from the app, whatever the order.
+            isFromSide ? "w-3/4 sm:max-w-sm" : "max-h-[80vh]",
             // Vaul slides a drawer with snap points off the screen by a share of the window, so the drawer is as large as the
             // window, and a clear border over the hidden share keeps its parts in the one that shows.
             hasSnapPoints &&
-              "data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:border-b-(length:--snap-point-height) data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-none data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent data-[vaul-drawer-direction=left]:sm:max-w-none data-[vaul-drawer-direction=right]:sm:max-w-none",
+              "data-[vaul-drawer-direction=bottom]:h-full data-[vaul-drawer-direction=bottom]:max-h-none data-[vaul-drawer-direction=bottom]:border-b-(length:--snap-point-height) data-[vaul-drawer-direction=bottom]:border-b-transparent data-[vaul-drawer-direction=left]:w-full data-[vaul-drawer-direction=left]:max-w-none data-[vaul-drawer-direction=left]:border-l-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=left]:border-l-transparent data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-none data-[vaul-drawer-direction=right]:border-r-(length:--snap-point-height) data-[vaul-drawer-direction=right]:border-r-transparent data-[vaul-drawer-direction=top]:h-full data-[vaul-drawer-direction=top]:max-h-none data-[vaul-drawer-direction=top]:border-t-[calc(var(--snap-point-height)*-1)] data-[vaul-drawer-direction=top]:border-t-transparent",
             className,
           )}
           data-slot="drawer-content"
@@ -288,7 +298,7 @@ function DrawerBody({ className, onPointerDown, ref, ...props }: DrawerBodyProps
   return (
     <div
       className={cn(
-        "min-h-0 flex-1 overflow-y-auto px-4 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+        "-my-1 min-h-0 flex-1 overflow-y-auto px-4 py-1 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
         className,
       )}
       data-slot="drawer-body"

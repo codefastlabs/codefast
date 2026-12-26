@@ -12,6 +12,12 @@ import { buttonVariants } from "#variants/button";
 /** Holds DayPicker's own default, since the runtime's locale can differ between the server and the browser. */
 const DEFAULT_LOCALE_CODE = "en-US";
 
+/** The months an app may not have yet, such as that of a date nobody has picked, which DayPicker refuses then. */
+type MonthProp = "defaultMonth" | "endMonth" | "month";
+
+/** Goes through the union over `mode`, so each mode keeps its own `selected` and `onSelect`. */
+type OmitFromEach<Props, Name extends PropertyKey> = Props extends unknown ? Omit<Props, Name> : never;
+
 // ── Component: Calendar ──────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -19,7 +25,7 @@ const DEFAULT_LOCALE_CODE = "en-US";
  *
  * @since 0.3.16-canary.0
  */
-type CalendarProps = ComponentProps<typeof DayPicker> & {
+type CalendarProps = OmitFromEach<ComponentProps<typeof DayPicker>, MonthProp> & {
   /**
    * How much the two month buttons stand out, as on `Button`.
    *
@@ -36,7 +42,7 @@ type CalendarProps = ComponentProps<typeof DayPicker> & {
   /**
    * The month shown at first; without it, the current one.
    */
-  defaultMonth?: ComponentProps<typeof DayPicker>["defaultMonth"];
+  defaultMonth?: Date | undefined;
   /**
    * The days nobody can pick: a date, a list, a span such as `{ before: new Date() }`, or a function of the day.
    */
@@ -45,7 +51,7 @@ type CalendarProps = ComponentProps<typeof DayPicker> & {
    * The last month anyone can go to; without it, any, or the last of this year when the header has a select for the
    * year.
    */
-  endMonth?: ComponentProps<typeof DayPicker>["endMonth"];
+  endMonth?: Date | undefined;
   /**
    * The language of the months, the days and the buttons' names; without it, US English.
    */
@@ -56,11 +62,22 @@ type CalendarProps = ComponentProps<typeof DayPicker> & {
    */
   mode?: ComponentProps<typeof DayPicker>["mode"];
   /**
+   * The month shown, when your app keeps it; change it in `onMonthChange`.
+   */
+  month?: Date | undefined;
+  /**
    * How many months show side by side.
    *
    * @defaultValue 1
    */
   numberOfMonths?: ComponentProps<typeof DayPicker>["numberOfMonths"];
+  /**
+   * Whether the weeks at the edges of a month show the days of the months beside it. With several months a day would
+   * show in two of them.
+   *
+   * @defaultValue `true` for one month, `false` for several
+   */
+  showOutsideDays?: ComponentProps<typeof DayPicker>["showOutsideDays"];
   /**
    * The first month anyone can go to; without it, any, or one a century ago when the header has a select for the year.
    */
@@ -76,9 +93,13 @@ function Calendar({
   className,
   classNames,
   components,
+  defaultMonth,
+  endMonth,
   formatters,
   locale,
-  showOutsideDays = true,
+  month,
+  numberOfMonths = 1,
+  showOutsideDays = numberOfMonths === 1,
   ...props
 }: CalendarProps): JSX.Element {
   const defaultClassNames = getDefaultClassNames();
@@ -102,13 +123,13 @@ function Calendar({
         nav: cn("absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1", defaultClassNames.nav),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          "size-(--cell-size) p-0 select-none aria-disabled:pointer-events-none aria-disabled:opacity-50",
           isNavAround && "absolute inset-s-0 top-0",
           defaultClassNames.button_previous,
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
-          "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
+          "size-(--cell-size) p-0 select-none aria-disabled:pointer-events-none aria-disabled:opacity-50",
           isNavAround && "absolute inset-e-0 top-0",
           defaultClassNames.button_next,
         ),
@@ -142,7 +163,7 @@ function Calendar({
         week_number_header: cn("w-(--cell-size) select-none", defaultClassNames.week_number_header),
         week_number: cn("text-[0.8rem] text-muted-foreground select-none", defaultClassNames.week_number),
         day: cn(
-          "group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius)",
+          "group/day relative aspect-square h-full w-full min-w-(--cell-size) content-center rounded-(--cell-radius) p-0 text-center text-sm select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius)",
           props.showWeekNumber
             ? "[&:nth-child(2)[data-selected=true]_button]:rounded-s-(--cell-radius)"
             : "[&:first-child[data-selected=true]_button]:rounded-s-(--cell-radius)",
@@ -178,7 +199,11 @@ function Calendar({
         ...formatters,
       }}
       locale={locale}
+      numberOfMonths={numberOfMonths}
       showOutsideDays={showOutsideDays}
+      {...(defaultMonth === undefined ? {} : { defaultMonth })}
+      {...(endMonth === undefined ? {} : { endMonth })}
+      {...(month === undefined ? {} : { month })}
       // The hook answers `ltr` without a provider too, where the page's own `dir` has to keep applying.
       {...(direction === "rtl" ? { dir: direction } : {})}
       {...props}

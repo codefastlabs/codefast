@@ -185,6 +185,21 @@ describe("carousel", () => {
       expect(getComputedStyle(getNextButton()).opacity).not.toBe("0.5");
     });
 
+    test.each(["horizontal", "vertical"] as const)("move under a press only while they work, %s", (orientation) => {
+      const pressOf = (button: HTMLElement) => [...button.classList].filter((name) => name.startsWith("active:"));
+
+      mocks.bounds.previous = false;
+      render(<CarouselWithButtons orientation={orientation} />);
+
+      expect(pressOf(getPreviousButton())).toEqual([]);
+      expect(pressOf(getNextButton())).toHaveLength(1);
+
+      select({ next: false, previous: true });
+
+      expect(pressOf(getPreviousButton())).toHaveLength(1);
+      expect(pressOf(getNextButton())).toEqual([]);
+    });
+
     test("run an onClick of the caller's beside the scrolling, which it can stop", async () => {
       const user = userEvent.setup();
       const order: Array<string> = [];

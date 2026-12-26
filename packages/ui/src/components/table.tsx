@@ -18,11 +18,12 @@ function Table({ className, ...props }: TableProps): JSX.Element {
 
   return (
     <div
-      className="relative w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="relative isolate w-full overflow-x-auto outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
       data-slot="table-container"
       {...tabStop}
     >
-      <table className={cn("w-full caption-bottom text-sm", className)} data-slot="table" {...props} />
+      {/* Behind the box, or a header that stays would cover the box's focus ring. */}
+      <table className={cn("relative -z-1 w-full caption-bottom text-sm", className)} data-slot="table" {...props} />
     </div>
   );
 }

@@ -73,6 +73,24 @@
   }
 }
 
+/* ── Fades without a transform ───────────────────────────────────────────────────────────────────────────────────── */
+
+/*
+ * For a menu with an arrow: a transform would hold the arrow inside the menu's box, which cuts it off. Outside `@theme`,
+ * where Tailwind leaves out keyframes that only an `animation-name` uses.
+ */
+@keyframes fade-in-place {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out-place {
+  to {
+    opacity: 0;
+  }
+}
+
 /* ── Reduced motion ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /*
