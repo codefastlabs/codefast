@@ -96,11 +96,6 @@
       "import": "./dist/brand.js"
     },
     "./client": "./client.d.ts",
-    "./code-styles": {
-      "source": "./src/code-styles.ts",
-      "types": "./dist/code-styles.d.ts",
-      "import": "./dist/code-styles.js"
-    },
     "./command-loader": {
       "source": "./src/command-loader.ts",
       "types": "./dist/command-loader.d.ts",
@@ -160,6 +155,41 @@
       "source": "./src/components/brand-mark.tsx",
       "types": "./dist/components/brand-mark.d.ts",
       "import": "./dist/components/brand-mark.js"
+    },
+    "./components/code/code-block": {
+      "source": "./src/components/code/code-block.tsx",
+      "types": "./dist/components/code/code-block.d.ts",
+      "import": "./dist/components/code/code-block.js"
+    },
+    "./components/code/code-pre": {
+      "source": "./src/components/code/code-pre.tsx",
+      "types": "./dist/components/code/code-pre.d.ts",
+      "import": "./dist/components/code/code-pre.js"
+    },
+    "./components/code/code-snippet": {
+      "source": "./src/components/code/code-snippet.tsx",
+      "types": "./dist/components/code/code-snippet.d.ts",
+      "import": "./dist/components/code/code-snippet.js"
+    },
+    "./components/code/code-styles": {
+      "source": "./src/components/code/code-styles.ts",
+      "types": "./dist/components/code/code-styles.d.ts",
+      "import": "./dist/components/code/code-styles.js"
+    },
+    "./components/code/code-tabs": {
+      "source": "./src/components/code/code-tabs.tsx",
+      "types": "./dist/components/code/code-tabs.d.ts",
+      "import": "./dist/components/code/code-tabs.js"
+    },
+    "./components/code/copy-button": {
+      "source": "./src/components/code/copy-button.tsx",
+      "types": "./dist/components/code/copy-button.d.ts",
+      "import": "./dist/components/code/copy-button.js"
+    },
+    "./components/code/use-copy": {
+      "source": "./src/components/code/use-copy.ts",
+      "types": "./dist/components/code/use-copy.d.ts",
+      "import": "./dist/components/code/use-copy.js"
     },
     "./components/command-palette": {
       "source": "./src/components/command-palette.tsx",
@@ -552,11 +582,6 @@
       "types": "./dist/tags/chain.d.ts",
       "import": "./dist/tags/chain.js"
     },
-    "./tags/code-block": {
-      "source": "./src/tags/code-block.tsx",
-      "types": "./dist/tags/code-block.d.ts",
-      "import": "./dist/tags/code-block.js"
-    },
     "./tags/component-preview": {
       "source": "./src/tags/component-preview.tsx",
       "types": "./dist/tags/component-preview.d.ts",
@@ -571,11 +596,6 @@
       "source": "./src/tags/consent-figure.tsx",
       "types": "./dist/tags/consent-figure.d.ts",
       "import": "./dist/tags/consent-figure.js"
-    },
-    "./tags/copy-button": {
-      "source": "./src/tags/copy-button.tsx",
-      "types": "./dist/tags/copy-button.d.ts",
-      "import": "./dist/tags/copy-button.js"
     },
     "./tags/demo": {
       "source": "./src/tags/demo.tsx",

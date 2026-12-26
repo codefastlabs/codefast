@@ -3,6 +3,7 @@ import type { InjectedTagProps, TagName, TagProps } from "@internal/docs-content
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, ComponentType, JSX, ReactNode } from "react";
 
+import { Pre } from "#components/code/code-block";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 import { SiteLink } from "#components/site-link";
@@ -13,7 +14,6 @@ import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens,
 import { BuildingBlocks } from "#tags/building-blocks";
 import { Callout } from "#tags/callout";
 import { Chain, ChainLink } from "#tags/chain";
-import { Pre } from "#tags/code-block";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";

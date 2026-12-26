@@ -1,14 +1,12 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
-import { CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS } from "#code-styles";
-import { ScrollRegion } from "#components/scroll-region";
+import { CodePre } from "#components/code/code-pre";
+import { CodeTabs } from "#components/code/code-tabs";
 import { installPackages } from "#package-facts";
 import { PACKAGE_MANAGER_STORAGE_KEY } from "#preferences";
 import { allPackageFacts, siteEntry } from "#site-config";
-import { CopyButton } from "#tags/copy-button";
 
 /**
  * Props for {@link InstallCommand}.
@@ -75,46 +73,33 @@ function withPeers(packageName: string, dev: boolean): Array<string> {
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
   const packages = [...new Set(packageName.split(" ").flatMap((name) => withPeers(name, dev)))].join(" ");
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
-  const [status, setStatus] = useState("");
 
   return (
-    <figure className={`not-prose ${CODE_FRAME_CLASS}`} data-slot="install-command">
-      <Tabs
-        value={manager}
-        onValueChange={(value) => {
-          const next = MANAGERS.find((candidate) => candidate === value);
+    <CodeTabs
+      aria-label="Package manager"
+      data-slot="install-command"
+      tabs={MANAGERS.map((candidate) => {
+        const text = command(candidate, packages, dev);
 
-          if (next) {
-            writeManager(next);
-          }
-        }}
-      >
-        <div className={`${CODE_HEAD_CLASS} ps-1`}>
-          <TabsList aria-label="Package manager" variant="line">
-            {MANAGERS.map((candidate) => (
-              <TabsTrigger className="hit-area" key={candidate} value={candidate}>
-                {candidate}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <CopyButton label="Copy install command" text={command(manager, packages, dev)} onStatus={setStatus} />
-        </div>
-        {MANAGERS.map((candidate) => (
-          <TabsContent key={candidate} value={candidate}>
-            <ScrollRegion as="pre" aria-label={`${candidate} install command`} className={CODE_PRE_CLASS}>
+        return {
+          content: (
+            <CodePre aria-label={`${candidate} install command`}>
               <code>
                 <span aria-hidden className="text-muted-foreground select-none">
                   ${" "}
                 </span>
-                {command(candidate, packages, dev)}
+                {text}
               </code>
-            </ScrollRegion>
-          </TabsContent>
-        ))}
-      </Tabs>
-      <output aria-live="polite" className="sr-only">
-        {status}
-      </output>
-    </figure>
+            </CodePre>
+          ),
+          copyLabel: "Copy install command",
+          label: candidate,
+          text,
+          value: candidate,
+        };
+      })}
+      value={manager}
+      onValueChange={writeManager}
+    />
   );
 }

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { Pre } from "#tags/code-block";
+import { Pre } from "#components/code/code-block";
+import { HeroContext } from "#home-context";
 import { Example } from "#tags/example";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
@@ -36,16 +37,18 @@ const LAYERED_FILES = [
   { code: "export const appModule = {};", path: "composition/modules/app-module.ts" },
 ];
 
-function renderLayeredExample(): void {
+function renderLayeredExample({ inHero = false }: { readonly inHero?: boolean } = {}): void {
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
-      <Example files={LAYERED_FILES} name="21-shop" output="booted" path="packages/ui/examples/21-shop" region="boot">
-        {LAYERED_FILES.map((file) => (
-          <pre key={file.path}>
-            <code>{file.code}</code>
-          </pre>
-        ))}
-      </Example>
+      <HeroContext value={inHero}>
+        <Example files={LAYERED_FILES} name="21-shop" output="booted" path="packages/ui/examples/21-shop" region="boot">
+          {LAYERED_FILES.map((file) => (
+            <Pre key={file.path}>
+              <code>{file.code}</code>
+            </Pre>
+          ))}
+        </Example>
+      </HeroContext>
     </TestSite>,
   );
 }
@@ -93,11 +96,22 @@ describe("Example", () => {
     renderExample({ quoted: true, readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     expect(screen.getByText("const a = 1;")).toBeDefined();
+    expect(screen.getByText("main.ts")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
     expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
     expect(screen.getByLabelText("examples/01-basic/main.ts, region setup, scrollable code")).toBeDefined();
     expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();
     expect(screen.queryByRole("tab", { name: "Output" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Full walkthrough on GitHub/ })).toBeNull();
+  });
+
+  it("quotes an example of several files by its entry alone, which a home's hero names by its file", () => {
+    renderLayeredExample({ inHero: true });
+
+    expect(screen.getByRole("group", { name: "main.ts, scrollable code" }).textContent).toBe(LAYERED_FILES[0]?.code);
+    expect(screen.getAllByRole("group")).toHaveLength(1);
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/main.ts · region boot");
   });
 
   it("shows one file without a file tree", () => {

@@ -256,17 +256,19 @@ describe("ApiSymbolSection", () => {
   it("shows the highlighted signature when the build supplies one, the plain text otherwise", () => {
     const highlighted = renderSymbol({
       ...BASE,
-      signatureHtml: '<pre class="shiki"><code><span>interface</span></code></pre>',
+      signatureHtml: '<span class="line"><span>interface</span></span>',
     });
+    const name = "Container signature, scrollable code";
 
-    expect(highlighted.querySelector("pre.shiki span")?.textContent).toBe("interface");
+    expect(within(highlighted).getByRole("group", { name }).querySelector(".shiki span")?.textContent).toBe(
+      "interface",
+    );
+    expect(within(highlighted).getByRole("button", { name: "Copy signature" })).toBeDefined();
     cleanup();
 
     const plain = renderSymbol(BASE);
 
-    expect(within(plain).getByLabelText("Container signature, scrollable code").textContent).toBe(
-      "interface Container {}",
-    );
+    expect(within(plain).getByRole("group", { name }).textContent).toBe("interface Container {}");
   });
 
   it("renders the rest of the TSDoc, resolving links to exports, URLs, and unknown names", () => {

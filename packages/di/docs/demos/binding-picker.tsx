@@ -182,7 +182,7 @@ export default function BindingPicker(): JSX.Element | null {
           <ScrollRegion
             aria-label="The request, scrollable code"
             as="pre"
-            className="m-0 overflow-x-auto p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            className="m-0 overflow-x-auto rounded-[inherit] p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
             <code>{answer.written}</code>
           </ScrollRegion>

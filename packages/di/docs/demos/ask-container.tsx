@@ -168,7 +168,7 @@ function LoggerAnswer({ asker }: { readonly asker: Asker }): JSX.Element | null 
         <ScrollRegion
           aria-label="explain() call and its result, scrollable"
           as="pre"
-          className="m-0 overflow-x-auto p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          className="m-0 overflow-x-auto rounded-[inherit] p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >
           <code>
             {"explain(container, LoggerToken, {\n  ancestors: ["}

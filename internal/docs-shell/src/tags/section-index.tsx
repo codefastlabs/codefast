@@ -4,7 +4,7 @@ import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 import { manifest } from "virtual:docs-content/pages";
 
-import { CAPTION_CODE_CLASS } from "#code-styles";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import type { IndexGroup, IndexItem } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
 import { pageLabel } from "#page-kind";

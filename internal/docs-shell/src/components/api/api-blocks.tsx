@@ -3,9 +3,9 @@ import type { ApiBlock, ApiInline } from "@internal/docs-api/model";
 import type { JSX } from "react";
 
 import { apiHref } from "#api-anchors";
-import { CODE_FRAME_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
+import { CodeSnippet } from "#components/code/code-snippet";
+import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { ScrollRegion } from "#components/scroll-region";
 import { SiteLink } from "#components/site-link";
 
 /**
@@ -113,14 +113,9 @@ export function ApiBlocks({
         }
 
         return (
-          <ScrollRegion
-            as="pre"
-            key={index}
-            aria-label="Example code, scrollable"
-            className={`${CODE_FRAME_CLASS} ${CODE_PRE_CLASS}`}
-          >
-            <code>{block.code}</code>
-          </ScrollRegion>
+          <CodeSnippet key={index} aria-label="Example code, scrollable">
+            {block.code}
+          </CodeSnippet>
         );
       })}
     </>

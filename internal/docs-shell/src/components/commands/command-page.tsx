@@ -1,20 +1,19 @@
 import { cn } from "@codefast/ui/lib/utils";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@codefast/ui/tabs";
 import type { JSX, ReactNode } from "react";
 import { useState } from "react";
 import type { CommandCapture } from "virtual:docs-shell/commands";
 
-import { CAPTION_CODE_CLASS, CODE_FRAME_CLASS, CODE_HEAD_CLASS, CODE_PRE_CLASS, INLINE_CODE_CLASS } from "#code-styles";
 import { commandCaptures, commandGroupTitle, commandList } from "#command-loader";
+import { CodeBlock } from "#components/code/code-block";
+import { CodePre } from "#components/code/code-pre";
+import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
+import { CodeTabs } from "#components/code/code-tabs";
 import { DocsFrame } from "#components/docs-frame";
 import { Pager } from "#components/docs-pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
-import { ScrollRegion } from "#components/scroll-region";
 import { SiteLink } from "#components/site-link";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { githubEditUrl } from "#github";
-import { CodeBlock } from "#tags/code-block";
-import { CopyButton } from "#tags/copy-button";
 
 /**
  * The guides a command page sends a reader to for what every command shares.
@@ -76,21 +75,24 @@ function indentedJson(output: string): string {
   }
 }
 
-function CapturedRun({ capture, json }: { readonly capture: CapturedPanel; readonly json: boolean }): JSX.Element {
-  const lines = capture.text.split("\n");
+interface CapturedRunProps extends Pick<CommandCapture, "args"> {
+  readonly json: boolean;
+  /** The report as printed, or the JSON document indented. */
+  readonly text: string;
+}
+
+/** One captured run: the command as it was typed, then what it printed. */
+function CapturedRun({ args, json, text }: CapturedRunProps): JSX.Element {
+  const lines = text.split("\n");
 
   return (
-    <ScrollRegion
-      as="pre"
-      aria-label={json ? "JSON output, scrollable" : "Captured report, scrollable"}
-      className={CODE_PRE_CLASS}
-    >
+    <CodePre aria-label={json ? "JSON output, scrollable" : "Captured report, scrollable"}>
       <code>
         <span className="block min-h-6">
           <span aria-hidden className="text-muted-foreground select-none">
             ${" "}
           </span>
-          codefast {capture.capture.args.join(" ")}
+          codefast {args.join(" ")}
         </span>
         {lines.map((line, index) => (
           <span key={index} className="block min-h-6">
@@ -98,25 +100,14 @@ function CapturedRun({ capture, json }: { readonly capture: CapturedPanel; reado
           </span>
         ))}
       </code>
-    </ScrollRegion>
+    </CodePre>
   );
 }
 
-interface CapturedPanel {
-  readonly capture: CommandCapture;
-  /** What the panel shows and copies: the report as printed, or the JSON document indented. */
-  readonly text: string;
-}
-
 function Output({ name }: { readonly name: string }): JSX.Element | null {
-  const { json, report } = commandCaptures(name);
-  const [panel, setPanel] = useState<"json" | "report">(report === undefined ? "json" : "report");
-  const [status, setStatus] = useState("");
-  const panels = {
-    json: json === undefined ? undefined : { capture: json, text: indentedJson(json.output.trimEnd()) },
-    report: report === undefined ? undefined : { capture: report, text: report.output.replace(/^\n|\n$/g, "") },
-  };
-  const shown = panels[panel];
+  const captures = commandCaptures(name);
+  const [panel, setPanel] = useState<"json" | "report">(captures.report === undefined ? "json" : "report");
+  const shown = captures[panel];
 
   if (shown === undefined) {
     return null;
@@ -127,47 +118,34 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
       <h2 className={REFERENCE_H2_CLASS} id="output">
         Output
       </h2>
-      <figure className={cn("not-prose", CODE_FRAME_CLASS)} data-slot="command-output">
-        <Tabs
-          value={panel}
-          onValueChange={(value) => {
-            setPanel(value === "json" ? "json" : "report");
-          }}
-        >
-          <div className={`${CODE_HEAD_CLASS} ps-1`}>
-            <TabsList aria-label="Output format" variant="line">
-              {panels.report === undefined ? null : (
-                <TabsTrigger className="hit-area" value="report">
-                  Report
-                </TabsTrigger>
-              )}
-              {panels.json === undefined ? null : (
-                <TabsTrigger className="hit-area font-mono" value="json">
-                  --json
-                </TabsTrigger>
-              )}
-            </TabsList>
-            <CopyButton label="Copy output" text={shown.text} onStatus={setStatus} />
-          </div>
-          {panels.report === undefined ? null : (
-            <TabsContent value="report">
-              <CapturedRun capture={panels.report} json={false} />
-            </TabsContent>
-          )}
-          {panels.json === undefined ? null : (
-            <TabsContent value="json">
-              <CapturedRun capture={panels.json} json />
-            </TabsContent>
-          )}
-        </Tabs>
-        <output aria-live="polite" className="sr-only">
-          {status}
-        </output>
-      </figure>
+      <CodeTabs
+        aria-label="Output format"
+        data-slot="command-output"
+        tabs={(["report", "json"] as const).flatMap((format) => {
+          const capture = captures[format];
+
+          if (capture === undefined) {
+            return [];
+          }
+
+          const json = format === "json";
+          const text = json ? indentedJson(capture.output.trimEnd()) : capture.output.replace(/^\n|\n$/g, "");
+
+          return {
+            content: <CapturedRun args={capture.args} json={json} text={text} />,
+            copyLabel: "Copy output",
+            label: json ? <span className="font-mono">--json</span> : "Report",
+            text,
+            value: format,
+          };
+        })}
+        value={panel}
+        onValueChange={setPanel}
+      />
       <SourceCaption>
         Captured by docs-capture from a sample project
         {panel === "json" ? " with --json · root and elapsed time fixed for the capture · indented here" : null}
-        {panel === "report" ? " · elapsed time fixed for the capture" : null} · exit {shown.capture.exitCode}
+        {panel === "report" ? " · elapsed time fixed for the capture" : null} · exit {shown.exitCode}
       </SourceCaption>
     </>
   );
@@ -223,9 +201,9 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         Usage
       </h2>
       <CodeBlock code={usage} copyLabel="Copy usage" label="Usage">
-        <ScrollRegion as="pre" aria-label="Usage, scrollable" className={CODE_PRE_CLASS}>
+        <CodePre aria-label="Usage, scrollable">
           <code>{usage}</code>
-        </ScrollRegion>
+        </CodePre>
       </CodeBlock>
 
       <Output name={command.name} />

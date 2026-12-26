@@ -6,7 +6,7 @@ import type { Rolldown } from "vite";
 
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
-import { docsContent } from "#vite-plugin";
+import { docsContent, highlightCode } from "#vite-plugin";
 
 const SYMBOL = {
   comment: { examples: [], params: [], see: [], summary: [], throws: [] },
@@ -168,5 +168,16 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
         "meta.json": meta(["a"]),
       }),
     ).rejects.toThrow(/matches no demo file/);
+  });
+});
+
+describe("highlightCode", () => {
+  it("gives a snippet's lines alone, with both color schemes and no box of its own", async () => {
+    const html = await highlightCode("const a = 1;\nconst b = 2;", "ts");
+
+    expect(html.split("\n").map((line) => line.startsWith('<span class="line">'))).toEqual([true, true]);
+    expect(html).toContain("--shiki-dark");
+    // Shiki's own `<pre>` would be a second Tab stop, without a name.
+    expect(html).not.toMatch(/<pre|<code|tabindex/);
   });
 });

@@ -41,7 +41,7 @@ export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element
         <ScrollRegion
           as="section"
           aria-label="Parts, scrolls sideways"
-          className="max-w-full min-w-full shrink-0 grow basis-[max-content] overflow-x-auto p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @min-[600px]:min-w-1/2 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-none [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
+          className="max-w-full min-w-full shrink-0 grow basis-[max-content] overflow-x-auto rounded-xl p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground @min-[600px]:min-w-1/2 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-none [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
         >
           {children}
         </ScrollRegion>

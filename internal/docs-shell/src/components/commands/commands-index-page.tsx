@@ -1,8 +1,8 @@
 import type { JSX } from "react";
 import { commandReference } from "virtual:docs-shell/commands";
 
-import { CAPTION_CODE_CLASS } from "#code-styles";
 import { COMMAND_GROUPS, commandList } from "#command-loader";
+import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
 import { FilteredIndex } from "#components/filtered-index";
 import { githubEditUrl } from "#github";
