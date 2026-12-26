@@ -88,8 +88,8 @@ function FieldGroup({ className, ...props }: FieldGroupProps): JSX.Element {
  */
 interface FieldProps extends ComponentProps<"div">, FieldVariants {
   /**
-   * Whether the label sits above the control, beside it (`horizontal`), or beside it once the `FieldGroup` is wide
-   * enough (`responsive`).
+   * Whether the label sits above the control, beside it (`horizontal`), or beside it once the `FieldGroup` is 28rem
+   * wide (`responsive`).
    *
    * @defaultValue `"vertical"`
    */
