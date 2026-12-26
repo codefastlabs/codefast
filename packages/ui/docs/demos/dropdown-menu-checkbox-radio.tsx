@@ -12,6 +12,10 @@ import {
 } from "@codefast/ui/dropdown-menu";
 import { useState } from "react";
 
+function keepOpen(event: Event) {
+  event.preventDefault();
+}
+
 export default function DropdownMenuCheckboxRadio() {
   const [showStatusBar, setShowStatusBar] = useState(true);
   const [showActivityBar, setShowActivityBar] = useState(false);
@@ -25,10 +29,10 @@ export default function DropdownMenuCheckboxRadio() {
       <DropdownMenuContent className="w-52">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-          <DropdownMenuCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar}>
+          <DropdownMenuCheckboxItem checked={showStatusBar} onCheckedChange={setShowStatusBar} onSelect={keepOpen}>
             Status bar
           </DropdownMenuCheckboxItem>
-          <DropdownMenuCheckboxItem checked={showActivityBar} onCheckedChange={setShowActivityBar}>
+          <DropdownMenuCheckboxItem checked={showActivityBar} onCheckedChange={setShowActivityBar} onSelect={keepOpen}>
             Activity bar
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>

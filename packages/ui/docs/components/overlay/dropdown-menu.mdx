@@ -39,20 +39,33 @@ portal, below the trigger.
 
 ## Features
 
-- The content opens 4px below the trigger, aligned to its start, and is as wide as the trigger with an 8rem minimum. Set
-  a width with `className` for a narrow trigger.
-- `variant="destructive"` draws an item in the destructive color.
+- Any pick closes the menu, a checkbox or a radio item too. `event.preventDefault()` in the item's `onSelect` keeps the
+  menu open.
+- The content opens 4px below the trigger and is as wide as the trigger, with an 8rem minimum. Set a width with
+  `className` for a narrow trigger, and `align="end"` for a button at the end of a row.
 - `DropdownMenuCheckboxItem` and `DropdownMenuRadioItem` show a check at the item's end when they are on.
-- `DropdownMenuSubTrigger` shows a chevron that points to where the submenu opens, flipped under right to left.
+- `DropdownMenuSubTrigger` shows a chevron that points to where the submenu opens, flipped under right to left. It takes
+  `disabled`, as an item does.
 - `inset` on an item, label or sub trigger indents it to line up with items that have an icon.
-- `disabled` on an item or a sub trigger fades it and leaves it out of the arrow-key order.
 - `DropdownMenuArrow` draws an arrow in the menu's color, and the menu's outline goes around it.
 
 ## Examples
 
+### An item that opens a dialog
+
+`Rename` opens a dialog. When that closes, the focus goes back to the `…` button.
+
+The [Dialog](/components/overlay/dialog) stands beside the menu, and the item opens it by setting its `open` in
+`onSelect`. A dialog inside the item never shows, because the menu closes at the pick and takes its items away.
+
+The `…` button has only an icon, so its `aria-label` says which file the actions are for.
+
+<ComponentPreview frame="md" name="dropdown-menu-row-actions" />
+
 ### Checkboxes and radios
 
-Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioGroup` share one.
+Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioGroup` share one. The two checkboxes here
+keep the menu open, so both can be set in one go. A pick of the position closes it.
 
 <ComponentPreview frame="md" name="dropdown-menu-checkbox-radio" />
 
@@ -60,9 +73,14 @@ Checkbox items each toggle their own value; radio items in a `DropdownMenuRadioG
 
 `DropdownMenuSub` nests a menu; its trigger opens it on hover, on Enter or with the arrow key toward it.
 
+This one is open from the start, to show it. In your own menu leave `open` out: a menu that opens together with its
+submenu does not take the arrow keys.
+
 <ComponentPreview frame="md" name="dropdown-menu-submenu" />
 
 ## API
+
+<Props pick="DropdownMenuItem: onSelect, variant, disabled; DropdownMenuContent: align; DropdownMenuCheckboxItem: checked, onCheckedChange; DropdownMenuRadioGroup: value, onValueChange" />
 
 Each part passes the rest of its props to the Radix dropdown menu primitive under it. Every part's props are on its API
 page, generated from the package's declarations.
@@ -90,8 +108,14 @@ page, generated from the package's declarations.
 
 <Related>
 
-- [Context menu](/components/overlay/context-menu), the same menu opened by right-click.
+- [Context menu](/components/overlay/context-menu), for the same actions on a right-click.
 - [Select](/components/form/select), to pick a value rather than run an action.
-- [Command](/components/overlay/command), for a long list the user searches.
+- [Command](/components/overlay/command), for a long list that people type to search.
+- [Popover](/components/overlay/popover), for content that is not a list of actions.
+- [Navigation menu](/components/navigation/navigation-menu), for links to the pages of a site.
 
 </Related>
+
+<PageLink href="/guides/explanation/choose-an-overlay" label="Guide: Choose an overlay" />
+
+<PageLink href="/guides/how-to/use-your-routers-links" label="Guide: Use your router's links" />
