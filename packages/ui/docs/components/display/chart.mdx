@@ -1,6 +1,6 @@
 ---
 title: Chart
-description: Recharts charts themed by the palette, with tooltip and legend parts.
+description: Bar, line, area and pie charts from Recharts, in the colors of the palette, with a tooltip and a legend.
 ---
 
 <ComponentPreview name="chart-demo" />
@@ -26,6 +26,16 @@ content.
 
 `ChartTooltip` and `ChartLegend` are Recharts' own `Tooltip` and `Legend`; the `*Content` parts draw what they show.
 
+## Install
+
+You import the chart, its bars and its axes from `recharts`, so your app needs that package too:
+
+<InstallCommand package="recharts" />
+
+Your app and `@codefast/ui` have to share one version of it. `npm ls recharts` or `pnpm why recharts` shows what you
+have. If there are two, install the one that `@codefast/ui` uses: with two, the chart stays empty and nothing reports an
+error.
+
 ## Usage
 
 <ComponentSource name="chart-usage" region="usage" />
@@ -38,12 +48,14 @@ content.
   applies under the `.dark` class.
 - The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
   the white outline of its dots.
-- `ChartTooltipContent` reads labels from the config. `indicator` picks a `dot`, a `line` or a `dashed` swatch,
-  `hideLabel` and `hideIndicator` hide parts, `labelKey` picks the data field for the heading and `nameKey` the one that
-  names the rows, and `formatter` takes over each row.
+- `ChartTooltipContent` takes the names of its rows from the config. `indicator` puts a `dot`, a `line` or a `dashed`
+  line before each row, `hideLabel` and `hideIndicator` leave parts out, and `formatter` draws each row your way.
+- `nameKey` and `labelKey` name an entry of `config`, and the tooltip shows that entry's `label`: `nameKey` in the rows,
+  `labelKey` as the heading. Give the key of the entry, or a data field that holds the key. To write the heading
+  yourself, such as a date, use `labelFormatter`.
 - `ChartLegendContent` lists each series with its config label and color, or the config's `icon` when one is set.
-- The container keeps a 16:9 shape until you size it with `className`, and renders at `initialDimension` on the server
-  before it measures itself.
+- The container keeps a 16:9 shape until you size it with `className`. The server sends it empty at that size, and the
+  chart appears when the script runs.
 
 ## Examples
 
@@ -53,6 +65,29 @@ content.
 
 <ComponentPreview name="chart-legend" />
 
+### Area
+
+A shared `stackId` puts one area on top of the other, and `fillOpacity` lets the grid show through. `indicator="line"`
+marks the rows of the tooltip with a line in place of a dot.
+
+<ComponentPreview name="chart-area" />
+
+### Pie or donut
+
+Each slice is a row of the data, with its color in `fill`. `nameKey="browser"` tells the legend and the tooltip which
+field holds the slice's key in `config`; without it they cannot name the slices. `innerRadius` makes the hole, and a
+`Label` writes the total in it: leave both out for a pie.
+
+<ComponentPreview name="chart-pie" />
+
+### Many days
+
+A month of days has no room for a date under each one. `minTickGap` leaves some out, `tickFormatter` writes the others
+short, and `labelFormatter` writes the full date in the tooltip. The two totals are a
+[toggle group](/components/form/toggle-group), which switches the series.
+
+<ComponentPreview name="chart-days" />
+
 ### Colors per theme
 
 A `theme` entry gives the series a color for light mode and another for dark mode.
@@ -61,8 +96,10 @@ A `theme` entry gives the series a color for light mode and another for dark mod
 
 ## API
 
-`ChartContainer` also takes the props of a `div`; the content parts take the props Recharts passes them plus the options
-above. Every part's props are on its API page.
+<Props pick="ChartContainer: config; ChartTooltipContent: indicator, hideLabel, nameKey, labelKey; ChartLegendContent: nameKey, hideIcon" />
+
+`ChartContainer` passes the rest of its props to the `div` it renders, and the content parts also take the props that
+Recharts passes them. Every part's props are on its API page, generated from the package's declarations.
 
 <PageLink href="/api/chart" label="Chart in the API tab" />
 
@@ -80,8 +117,10 @@ above. Every part's props are on its API page.
   description.
 - A screen reader says what the tooltip shows at each data point the keys reach. In a chart without a `ChartTooltip` it
   says only the name.
-- The keys come from Recharts' `accessibilityLayer`, which makes the chart focusable with `role="application"`. The
-  demos set it on each chart.
+- The keys come from Recharts' `accessibilityLayer`, which is on by default. It makes the chart focusable with
+  `role="application"`.
+- In a pie, the arrow keys go from slice to slice. Set `rootTabIndex={-1}` on `Pie`, which is otherwise a second stop
+  for `Tab` inside the chart.
 - A chart is a picture of numbers. Put the figures it makes its point with in nearby text or a
   [table](/components/display/table) as well.
 

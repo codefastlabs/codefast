@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -36,6 +36,15 @@ describe("legacyRedirects", () => {
     expect(target("/components/button")).toBe(button);
     expect(target("/ui/components/button.md")).toBe(`${button}.md`);
     expect(target("/ui/components/**")).toBe("https://ui.codefastlabs.com/components");
+  });
+
+  it("opens the guide on data tables from the page that was a component's", () => {
+    const guide = "/guides/how-to/build-a-data-table";
+
+    expect(target("/components/data-table")).toBe(`https://ui.codefastlabs.com${guide}`);
+    expect(target("/ui/components/data-table")).toBe(`https://ui.codefastlabs.com${guide}`);
+    expect(target("/ui/components/data-table.md")).toBe(`https://ui.codefastlabs.com${guide}.md`);
+    expect(existsSync(path.join(repoRoot, "packages/ui/docs", `${guide}.mdx`))).toBe(true);
   });
 
   describe("in a repository of its own", () => {

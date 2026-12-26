@@ -31,9 +31,13 @@ with `className`.
 
 ## Features
 
-- Embla runs the scrolling, dragging and snapping; `opts` passes its options, such as `align` or `loop`, and `plugins`
-  its plugins, such as autoplay.
-- Each slide is full width by default. A `basis-*` class on `CarouselItem` shows several at once.
+- Embla runs the scrolling, dragging and snapping; `opts` passes its options, such as `align` or `loop`.
+- `plugins` passes its plugins. Each is a package you add yourself, such as `embla-carousel-autoplay`, in the same
+  version as `embla-carousel-react`, which `npm ls embla-carousel-react` shows.
+- Each slide is full width by default. A `basis-*` class on `CarouselItem` shows several at once, and with a breakpoint
+  fewer on a phone, as in `basis-full sm:basis-1/2`.
+- The space between the slides is `ps-4` on each `CarouselItem` and `-ms-4` on `CarouselContent`. Change the two
+  together: `ps-1` and `-ms-1` leave 4 pixels.
 - `orientation="vertical"` scrolls up and down, with the buttons above and below. Give `CarouselContent` a height.
 - At each end of the slides, the button for that way turns off and keeps the focus, so the arrow key back still works.
   With `loop: true` in `opts`, both buttons stay on.
@@ -43,6 +47,14 @@ with `className`.
   icons follow the `dir` attribute.
 
 ## Examples
+
+### Where you are
+
+The dots and the line under them show which slide is in view, and a press on a dot goes to its slide. Both use Embla's
+API, which `setApi` gives you: `selectedScrollSnap()` is the slide in view, the `select` event says when that changes,
+and `scrollTo()` goes to another one.
+
+<ComponentPreview name="carousel-position" />
 
 ### Several slides at a time
 
@@ -59,15 +71,19 @@ with `className`.
 ### Right to left
 
 The drag and the arrow keys take their direction from `DirectionProvider`, and the layout takes its own from the `dir`
-attribute, so set both. The first slide then starts at the right and the buttons swap sides.
+attribute, so set both. The first slide then starts at the right and the buttons swap sides. The names that a screen
+reader says are in Arabic too.
 
 <ComponentPreview name="carousel-rtl" />
 
 ## API
 
-`Carousel` also takes the props of a `div`; `CarouselPrevious` and `CarouselNext` are outline, small icon `Button`s and
-take its props. An `onClick` on one of them runs first, then the carousel scrolls; `event.preventDefault()` in it stops
-the scrolling. Every part's props are on its API page.
+<Props pick="Carousel: opts, orientation, setApi, plugins" />
+
+`CarouselPrevious` and `CarouselNext` are outline, small icon `Button`s and take its props, except `asChild` and
+`children`. An `onClick` on one of them runs first, then the carousel scrolls; `event.preventDefault()` in it stops the
+scrolling. The other parts pass the rest of their props to a `div`. Every part's props are on its API page, generated
+from the package's declarations.
 
 <PageLink href="/api/carousel" label="Carousel in the API tab" />
 
@@ -84,6 +100,9 @@ the scrolling. Every part's props are on its API page.
   carousel with `aria-label`, and each slide with its position, as the demo does.
 - `CarouselPrevious` and `CarouselNext` are labeled "Previous slide" and "Next slide". With nothing to scroll to, a
   button has `aria-disabled`: a screen reader says so, and a press does nothing.
+- In another language, name the two buttons with `aria-label`, and give the words for "carousel" and "slide" with
+  `aria-roledescription`, as the right to left example does.
+- When `Tab` reaches a link or a button on a slide that is out of view, that slide comes into view.
 - With `orientation="vertical"`, the down and up arrow keys take the place of right and left, whatever the reading
   direction.
 

@@ -17,6 +17,7 @@ import {
 } from "#components/sidebar";
 import type { SidebarProviderProps } from "#components/sidebar";
 import { stubLayout } from "#tests/unit/support/layout";
+import { addStylesheet } from "#tests/unit/support/stylesheet";
 
 // A viewport the provider's media query reads: `matches` answers every query at once, which is all it asks.
 function stubViewport(options: { readonly isBelowBreakpoint: boolean }): { readonly queries: Array<string> } {
@@ -532,13 +533,14 @@ describe("sidebar", () => {
       );
       const page = screen.getByRole("main");
 
+      expect(page.nextElementSibling).toHaveAttribute("data-slot", "sidebar");
       expect(page.nextElementSibling).toHaveAttribute("data-variant", "inset");
       expect(page.nextElementSibling).toHaveAttribute("data-state", "expanded");
       expect(page).toHaveClass(
-        "sidebar:has-[~[data-variant=inset]]:m-2",
-        "sidebar:has-[~[data-variant=inset]]:me-0",
-        "sidebar:has-[~[data-variant=inset]]:rounded-xl",
-        "sidebar:has-[~[data-variant=inset][data-state=collapsed]]:me-2",
+        "sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:m-2",
+        "sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:me-0",
+        "sidebar:has-[~[data-slot=sidebar][data-variant=inset]]:rounded-xl",
+        "sidebar:has-[~[data-slot=sidebar][data-variant=inset][data-state=collapsed]]:me-2",
       );
     });
   });
@@ -592,5 +594,35 @@ describe("sidebar", () => {
 
     expect(screen.queryByRole("main")).toBeNull();
     expect(screen.getByText("Page")).toHaveAttribute("data-slot", "sidebar-inset");
+  });
+
+  // Last in the file: jsdom reads no media query, so with the stylesheet a docked sidebar stays hidden.
+  describe("the color around the page", () => {
+    beforeAll(addStylesheet);
+
+    function colorAround(children: ReactNode): string {
+      const { container, unmount } = render(<SidebarProvider>{children}</SidebarProvider>);
+      const color = getComputedStyle(container.querySelector('[data-slot="sidebar-wrapper"]')!).backgroundColor;
+
+      unmount();
+
+      return color;
+    }
+
+    test("is the sidebar's for an inset sidebar, not for a part of the app that calls itself inset", () => {
+      const plain = colorAround(<Sidebar />);
+
+      expect(colorAround(<Sidebar variant="inset" />)).not.toBe(plain);
+      expect(
+        colorAround(
+          <>
+            <Sidebar />
+            <SidebarInset>
+              <div data-variant="inset" />
+            </SidebarInset>
+          </>,
+        ),
+      ).toBe(plain);
+    });
   });
 });

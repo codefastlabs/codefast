@@ -78,8 +78,7 @@ function useMessageScrollerController({
     autoscrollingTimeoutRef,
     contentRef,
     defaultScrollPositionAppliedRef,
-    firstItemRef,
-    itemCountRef,
+    itemsRef,
     landingFrameRef,
     landingRef,
     lastScrollTopRef,
@@ -343,7 +342,7 @@ function useMessageScrollerController({
   }, []);
 
   const applyDefaultScrollPosition = useCallback(() => {
-    if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemCountRef.current === 0) {
+    if (!defaultScrollPosition || defaultScrollPositionAppliedRef.current || itemsRef.current.length === 0) {
       return false;
     }
 
@@ -393,11 +392,10 @@ function useMessageScrollerController({
     }
 
     const items = getMessageScrollerItems(content, spacerRef.current);
-    const previousItemCount = itemCountRef.current;
-    const previousFirstItem = firstItemRef.current;
+    const previousItems = itemsRef.current;
+    const previousItemCount = previousItems.length;
 
-    itemCountRef.current = items.length;
-    firstItemRef.current = items[0] ?? null;
+    itemsRef.current = items;
 
     // Reconcile the scroll position with the new content. Every path re-captures
     // the prepend anchor afterward, so each branch just returns.
@@ -422,6 +420,7 @@ function useMessageScrollerController({
         return;
       }
 
+      const previousFirstItem = previousItems[0];
       const previousFirstItemIndex = previousFirstItem ? items.indexOf(previousFirstItem) : -1;
       const didPrepend = preserveScrollOnPrependRef.current && previousFirstItemIndex > 0;
 
@@ -433,7 +432,10 @@ function useMessageScrollerController({
       }
 
       if (items.length > previousItemCount) {
-        const anchor = getNewScrollAnchor(items, previousItemCount);
+        // A new turn is below the last row the list had. A count of the rows would also take older messages for one,
+        // which come in higher up, as under a button that stays first.
+        const firstNewIndex = items.findLastIndex((item) => previousItems.includes(item)) + 1;
+        const anchor = getNewScrollAnchor(items, firstNewIndex);
 
         if (anchor) {
           // While the reader is following the live end, a batch of several
@@ -443,7 +445,7 @@ function useMessageScrollerController({
           if (
             autoScrollRef.current &&
             modeRef.current === "following-bottom" &&
-            hasMultipleNewScrollAnchors(items, previousItemCount)
+            hasMultipleNewScrollAnchors(items, firstNewIndex)
           ) {
             scrollToEnd({ behavior: "auto" });
             return;
@@ -464,13 +466,23 @@ function useMessageScrollerController({
       }
 
       // Appends with no new anchor (and content-only updates) fall through here:
-      // keep following the end if we still are, otherwise just recommit state.
+      // keep following the end if we still are, otherwise keep the reader's place.
       if (modeRef.current === "following-bottom" && autoScrollRef.current) {
         scrollToEnd({ behavior: "auto" });
-      } else {
-        commitScrollState();
-        scheduleVisibilitySync();
+        return;
       }
+
+      // Older messages come in above the reader's row, but below the first one when that one stays, as a button does.
+      const readerIndex = items.findIndex((item) => item === prependRestoreRef.current?.element);
+      const didChangeAbove = items.slice(0, readerIndex + 1).some((item, index) => item !== previousItems[index]);
+
+      // A jump that has not settled holds a target of its own.
+      if (didChangeAbove && preserveScrollOnPrependRef.current && landingRef.current === null) {
+        restorePrependedAnchor();
+      }
+
+      commitScrollState();
+      scheduleVisibilitySync();
     };
 
     reconcileScrollPosition();
@@ -494,25 +506,39 @@ function useMessageScrollerController({
 
     previousViewportHeightRef.current = viewportHeight;
 
-    if (correctLanding()) {
-      return;
-    }
+    const reconcileScrollPosition = () => {
+      if (correctLanding()) {
+        return;
+      }
 
-    if (modeRef.current === "following-bottom" && autoScrollRef.current) {
-      scrollToEnd({ behavior: "auto" });
-      return;
-    }
+      if (modeRef.current === "following-bottom" && autoScrollRef.current) {
+        scrollToEnd({ behavior: "auto" });
+        return;
+      }
 
-    // Hold the anchored turn in place as content below it resizes (a reply
-    // streaming in, or a transient marker collapsing) — otherwise the shrinking
-    // content lets the browser clamp scrollTop and the turn drops.
-    if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank })) {
-      return;
-    }
+      // Hold the anchored turn in place as content below it resizes (a reply
+      // streaming in, or a transient marker collapsing) — otherwise the shrinking
+      // content lets the browser clamp scrollTop and the turn drops.
+      if (reanchorToAnchoredMessage({ followOnSpacerConsumed: !viewportShrank })) {
+        return;
+      }
 
-    scheduleStateCommit();
-    scheduleVisibilitySync();
-  }, [correctLanding, reanchorToAnchoredMessage, scheduleStateCommit, scheduleVisibilitySync, scrollToEnd]);
+      scheduleStateCommit();
+      scheduleVisibilitySync();
+    };
+
+    reconcileScrollPosition();
+    // The first pass after the mount is the first to know where the rows are: a list that opens at its start sends no
+    // scroll event, and the rows mount before the view around them.
+    capturePrependAnchor();
+  }, [
+    capturePrependAnchor,
+    correctLanding,
+    reanchorToAnchoredMessage,
+    scheduleStateCommit,
+    scheduleVisibilitySync,
+    scrollToEnd,
+  ]);
 
   // Runs the resize pass synchronously only when no spacer write can occur;
   // otherwise it coalesces onto one shared frame, since resizing the observed
@@ -771,7 +797,7 @@ function useMessageScrollerController({
   }, [watchLanding]);
 
   useLayoutEffect(() => {
-    if (autoScroll && modeRef.current === "following-bottom" && itemCountRef.current > 0) {
+    if (autoScroll && modeRef.current === "following-bottom" && itemsRef.current.length > 0) {
       scrollToEnd({ behavior: "auto" });
       return;
     }

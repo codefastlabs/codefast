@@ -19,7 +19,7 @@ const chartConfig = {
 export default function ChartDemo() {
   return (
     <ChartContainer className="h-40 w-80" config={chartConfig}>
-      <BarChart accessibilityLayer aria-label="Visitors by month" data={chartData}>
+      <BarChart aria-label="Visitors by month" data={chartData}>
         <CartesianGrid vertical={false} />
         <XAxis
           axisLine={false}

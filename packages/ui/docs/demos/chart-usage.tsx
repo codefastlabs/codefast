@@ -15,7 +15,7 @@ export default function ChartUsage() {
   return (
     // #region usage
     <ChartContainer className="h-40 w-80" config={config}>
-      <BarChart accessibilityLayer data={data} title="Visitors by month">
+      <BarChart data={data} title="Visitors by month">
         <XAxis dataKey="month" />
         <Bar dataKey="visitors" fill="var(--color-visitors)" />
       </BarChart>

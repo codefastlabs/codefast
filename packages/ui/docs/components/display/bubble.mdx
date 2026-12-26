@@ -15,10 +15,13 @@ Each part is its own export and its own `data-slot`.
 
 - `BubbleGroup`
   - `Bubble` · `align`, `variant`
-    - `BubbleContent`
+    - `BubbleContent` · `asChild`
     - `BubbleReactions` · `side`, `align`
 
 </Anatomy>
+
+A bubble holds the text of a chat message. [A whole chat](/components/display/message-scroller#a-whole-chat) shows it
+with the other parts.
 
 ## Usage
 
@@ -26,8 +29,9 @@ Each part is its own export and its own `data-slot`.
 
 ## Features
 
-- `align="end"` moves the bubble to the end of its column, for the reader's own messages. Inside a `Message` with
-  `align="end"` the bubble follows it.
+- `align="end"` moves the bubble to the end, for the reader's own messages. It works in a flex column, such as
+  `BubbleGroup` or `MessageContent`; in a plain `div` the bubble stays. Inside a `Message` with `align="end"` the bubble
+  follows it.
 - Seven variants: `default`, `secondary`, `muted`, `tinted`, `outline`, `ghost` and `destructive`. `ghost` drops the
   background and padding and lets the text run the full width.
 - A bubble takes at most 80% of its column, and long words break instead of overflowing.
@@ -51,6 +55,22 @@ Each part is its own export and its own `data-slot`.
 
 <ComponentPreview name="bubble-group" />
 
+### A longer answer
+
+`ghost` has no background and gives the text the whole width, which suits an answer with paragraphs and a list. The
+package styles the bubble and leaves your text alone, so the list and the word in code have classes of their own.
+[Set the typography of your text](/guides/how-to/make-it-look-like-your-product#set-the-typography-of-your-text) has
+classes for titles, links and quotes too.
+
+<ComponentPreview name="bubble-answer" />
+
+### Long text
+
+The first lines are always in view, and "Show more" opens the rest, which is in a
+[collapsible](/components/layout/collapsible).
+
+<ComponentPreview name="bubble-collapsible" />
+
 ### Reactions
 
 `side` and `align` place the reactions on any corner of the bubble. Leave room above or below the bubble for them.
@@ -65,7 +85,10 @@ With `asChild`, `BubbleContent` styles the element you pass it, so a bubble can 
 
 ## API
 
-Every part takes the props of a `div`, plus the options above.
+<Props pick="Bubble: variant, align; BubbleReactions: side, align; BubbleContent: asChild" />
+
+Each part passes the rest of its props to the `div` it renders. Every part's props are on its API page, generated from
+the package's declarations.
 
 <PageLink href="/api/bubble" label="Bubble in the API tab" />
 

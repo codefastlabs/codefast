@@ -22,14 +22,19 @@ description: A keyboard key or shortcut.
 
 ## Features
 
-- `Kbd` renders a `kbd` element on a small muted tile, at least as wide as it is tall.
+- `Kbd` only shows a key. What the key does is up to your code.
+- It renders a `kbd` element on a small muted tile, at least as wide as it is tall.
 - `KbdGroup` renders an outer `kbd` around the keys, the HTML way to write a key combination, and spaces them.
 - Icons inside a key are sized to 12 pixels.
 - Inside a `TooltipContent`, a key switches to colors that read on the tooltip's inverted background, and the tooltip
   tightens its end padding around it.
 - Keys ignore the pointer and cannot be selected, so they never get in the way of a click.
+- A menu has a part of its own for the key at the end of an item: `DropdownMenuShortcut`, `ContextMenuShortcut`,
+  `MenubarShortcut` or `CommandShortcut`.
 
 ## Examples
+
+For a key at the end of a search field, see [Shortcut hint](/components/form/input-group#shortcut-hint) on Input group.
 
 ### In a tooltip
 
@@ -60,5 +65,6 @@ Both parts take the props of a `kbd` element.
 
 - [Badge](/components/display/badge), for a status or a count rather than a key.
 - [Tooltip](/components/overlay/tooltip), to show a shortcut with a button's name, on hover or focus.
+- [Dropdown menu](/components/overlay/dropdown-menu), for actions in a menu, each with its shortcut beside it.
 
 </Related>

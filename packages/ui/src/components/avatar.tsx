@@ -10,7 +10,7 @@ import { cn } from "#lib/utils";
  */
 interface AvatarProps extends ComponentProps<typeof AvatarPrimitive.Root> {
   /**
-   * How large the avatar is.
+   * How large the avatar is: 24 pixels for `sm`, 32 for `default` and 40 for `lg`.
    *
    * @defaultValue `"default"`
    */

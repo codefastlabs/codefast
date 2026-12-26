@@ -81,7 +81,7 @@ interface ChartContainerProps extends ComponentProps<"div"> {
    */
   config: ChartConfig;
   /**
-   * The size the chart is drawn at before the browser has measured its box, on the server too.
+   * The size the chart is drawn at before the browser has measured its box. The server sends the box empty.
    *
    * @defaultValue `{ height: 200, width: 320 }`
    */

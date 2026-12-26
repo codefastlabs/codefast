@@ -1,9 +1,16 @@
 import { Button } from "@codefast/ui/button";
 import { Checkbox } from "@codefast/ui/checkbox";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@codefast/ui/dropdown-menu";
 import { InputSearch } from "@codefast/ui/input-search";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@codefast/ui/table";
 import {
   columnFilteringFeature,
+  columnVisibilityFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
@@ -16,7 +23,7 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronsUpDownIcon } from "lucide-react";
 
 interface Invoice {
   readonly amount: number;
@@ -39,6 +46,7 @@ const INVOICES: Array<Invoice> = [
 // #region features
 const features = tableFeatures({
   columnFilteringFeature,
+  columnVisibilityFeature,
   filterFns: { includesString: filterFn_includesString },
   filteredRowModel: createFilteredRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
@@ -66,6 +74,7 @@ const columns = column.columns([
         }}
       />
     ),
+    enableHiding: false,
     header: ({ table }) => (
       <Checkbox
         aria-label="Select this page"
@@ -77,7 +86,7 @@ const columns = column.columns([
     ),
     id: "select",
   }),
-  column.accessor("id", { enableSorting: false, header: "Invoice" }),
+  column.accessor("id", { enableHiding: false, enableSorting: false, header: "Invoice" }),
   column.accessor("customer", { filterFn: "includesString", header: "Customer", sortFn: "text" }),
   column.accessor("amount", { cell: (cell) => dollars.format(cell.getValue()), header: "Amount" }),
 ]);
@@ -139,12 +148,46 @@ export default function InvoicesTable() {
     <InputSearch
       aria-label="Filter by customer"
       className="max-w-60"
-      placeholder="Filter by customer"
+      placeholder="Customer"
       value={typeof filter === "string" ? filter : ""}
       onChange={(value) => {
         customer?.setFilterValue(value);
       }}
     />
+  );
+  // #endregion
+
+  // #region columns-menu
+  const columnsMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button className="ms-auto" variant="outline">
+          Columns
+          <ChevronDownIcon data-icon="inline-end" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {table
+          .getAllLeafColumns()
+          .filter((leaf) => leaf.getCanHide())
+          .map((leaf) => (
+            <DropdownMenuCheckboxItem
+              key={leaf.id}
+              checked={leaf.getIsVisible()}
+              className="capitalize"
+              onCheckedChange={(checked) => {
+                leaf.toggleVisibility(checked);
+              }}
+              onSelect={(event) => {
+                // The menu stays open, so people can change more than one column.
+                event.preventDefault();
+              }}
+            >
+              {leaf.id}
+            </DropdownMenuCheckboxItem>
+          ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
   // #endregion
 
@@ -195,14 +238,17 @@ export default function InvoicesTable() {
 
   return (
     <div className="grid w-144 max-w-full gap-3">
-      {filterInput}
+      <div className="flex items-center gap-2">
+        {filterInput}
+        {columnsMenu}
+      </div>
       <Table>
         <TableCaption className="sr-only">Invoices</TableCaption>
         <TableHeader>{head}</TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.id} data-selected={row.getIsSelected()}>
-              {row.getAllCells().map((cell) => (
+              {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id} className={cell.column.id === "amount" ? "text-end tabular-nums" : undefined}>
                   <table.FlexRender cell={cell} />
                 </TableCell>
@@ -211,7 +257,10 @@ export default function InvoicesTable() {
           ))}
           {rows.length === 0 ? (
             <TableRow>
-              <TableCell className="h-24 text-center text-muted-foreground" colSpan={columns.length}>
+              <TableCell
+                className="h-24 text-center text-muted-foreground"
+                colSpan={table.getVisibleLeafColumns().length}
+              >
                 No customer matches.
               </TableCell>
             </TableRow>

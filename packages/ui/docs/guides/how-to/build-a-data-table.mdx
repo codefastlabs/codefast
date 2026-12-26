@@ -71,6 +71,14 @@ A new filter also goes back to the first page. When no row is left, the demo say
 - **Say what the top checkbox does.** `toggleAllPageRowsSelected` selects the page you see, and `toggleAllRowsSelected`
   every loaded row that passes the filter.
 
+## Let people hide columns
+
+<ComponentSource name="invoices-table" region="columns-menu" title="src/components/invoices-table.tsx" />
+
+- This takes one more entry in `features`, `columnVisibilityFeature`, and no row model.
+- Draw each row with `row.getVisibleCells()`. `row.getAllCells()` also has the cells of the hidden columns.
+- `enableHiding: false` on a column keeps it out of the menu: here the checkboxes, and the invoice's number.
+
 ## When the server has the rows
 
 Set `manualSorting`, `manualFiltering` and `manualPagination`, and pass the number of rows in all as `rowCount`. The
@@ -87,4 +95,4 @@ loaded.
 
 - [Table](/components/display/table), for a footer with totals and a caption people can see.
 - [Empty](/components/display/empty), for a list with no rows yet. No match for a filter is a row in the table.
-- [TanStack Table's guides](https://tanstack.com/table/latest/docs/overview), for hidden columns, groups and long lists.
+- [TanStack Table's guides](https://tanstack.com/table/latest/docs/overview), for groups and long lists.

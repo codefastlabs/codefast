@@ -1,5 +1,5 @@
 import { Checkbox } from "@codefast/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@codefast/ui/table";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@codefast/ui/table";
 import { useState } from "react";
 
 const MEMBERS = [
@@ -29,6 +29,7 @@ export default function TableSelection() {
   return (
     <div className="w-96">
       <Table>
+        <TableCaption className="sr-only">Members</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead className="w-8">

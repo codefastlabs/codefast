@@ -119,6 +119,10 @@ function uiTargets(repoRoot: string): Record<string, string> {
         targets[`${base}/${slug}.md`] = `${gallery}/${categoryId(category.title)}/${slug}.md`;
       }
     }
+
+    // The old site drew data tables on a component page; the ui site has a guide for them.
+    targets[`${base}/data-table`] = `${origin}/guides/how-to/build-a-data-table`;
+    targets[`${base}/data-table.md`] = `${origin}/guides/how-to/build-a-data-table.md`;
   }
 
   return targets;

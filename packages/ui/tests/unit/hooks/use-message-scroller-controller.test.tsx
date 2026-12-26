@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { act, createRef, useEffect } from "react";
+import { act, createRef, useEffect, useLayoutEffect } from "react";
 import type { RefObject } from "react";
 
 import {
@@ -24,6 +24,7 @@ import { stubReducedMotion } from "#tests/unit/support/reduced-motion";
 const VIEWPORT_HEIGHT = 100;
 
 interface TestMessage {
+  hasMessageId?: boolean | undefined;
   height?: number | undefined;
   id: string;
   isScrollAnchor?: boolean | undefined;
@@ -36,7 +37,9 @@ interface TestScrollerOptions {
   commandsRef?: RefObject<ScrollCommands | null> | undefined;
   defaultScrollPosition?: MessageScrollerDefaultScrollPosition | undefined;
   isStrict?: boolean | undefined;
+  jumpTo?: string | undefined;
   messages: Array<TestMessage>;
+  preserveScrollOnPrepend?: boolean | undefined;
 }
 
 interface TestScrollerProps extends TestScrollerOptions {
@@ -272,17 +275,30 @@ function CommandsProbe({ commandsRef }: { commandsRef: RefObject<ScrollCommands 
   return null;
 }
 
+// An app that goes to a message from an effect of the commit that adds it, before the list has seen the new row.
+function JumpProbe({ messageId }: { messageId: string }) {
+  const { scrollToMessage } = useMessageScroller();
+
+  useLayoutEffect(() => {
+    scrollToMessage(messageId);
+  }, [messageId, scrollToMessage]);
+
+  return null;
+}
+
 function TestScroller({
   autoScroll = false,
   commandsRef,
   defaultScrollPosition = "end",
+  jumpTo,
   messages,
+  preserveScrollOnPrepend = true,
   stateRef,
 }: TestScrollerProps) {
   return (
     <MessageScrollerProvider autoScroll={autoScroll} defaultScrollPosition={defaultScrollPosition}>
       <MessageScroller data-testid="scroller">
-        <MessageScrollerViewport data-testid="viewport">
+        <MessageScrollerViewport data-testid="viewport" preserveScrollOnPrepend={preserveScrollOnPrepend}>
           <MessageScrollerContent data-testid="content">
             {messages.map((message) => (
               <MessageScrollerItem
@@ -290,7 +306,7 @@ function TestScroller({
                 data-testid="message"
                 data-test-height={message.height ?? 40}
                 isScrollAnchor={message.isScrollAnchor ?? false}
-                messageId={message.id}
+                {...(message.hasMessageId === false ? {} : { messageId: message.id })}
               >
                 {message.id}
               </MessageScrollerItem>
@@ -300,6 +316,7 @@ function TestScroller({
         <MessageScrollerButton data-testid="button" />
         <ScrollableProbe stateRef={stateRef} />
         {commandsRef ? <CommandsProbe commandsRef={commandsRef} /> : null}
+        {jumpTo ? <JumpProbe messageId={jumpTo} /> : null}
       </MessageScroller>
     </MessageScrollerProvider>
   );
@@ -710,6 +727,103 @@ describe("useMessageScrollerController new turn in a list no taller than the vie
 
     expect(rendered.viewport().scrollTop).toBe(0);
   });
+});
+
+describe("useMessageScrollerController older messages", () => {
+  const loadMore = { hasMessageId: false, height: 30, id: "load-more" };
+  const older = [
+    { height: 80, id: "older-1" },
+    { height: 80, id: "older-2", isScrollAnchor: true },
+  ];
+  // The reader's own messages are anchors, and none of them came in while the list was open.
+  const recent = [
+    { height: 80, id: "message-1" },
+    { height: 80, id: "message-2", isScrollAnchor: true },
+    { height: 80, id: "message-3" },
+    { height: 80, id: "message-4", isScrollAnchor: true },
+  ];
+
+  // jsdom keeps no place of its own, as Chrome does once the list is scrolled.
+  test.each([
+    { above: [], from: 0, name: "at the top", stays: [] },
+    { above: [], from: 50, name: "scrolled", stays: [] },
+    { above: [loadMore], from: 0, name: "at the top, under a row that stays first", stays: [loadMore] },
+    { above: [loadMore], from: 50, name: "scrolled, under a row that stays first", stays: [loadMore] },
+    { above: [loadMore], from: 0, name: "at the top, under a row that goes away", stays: [] },
+    { above: [loadMore], from: 50, name: "scrolled, under a row that goes away", stays: [] },
+  ])("keeps the message the reader is on in place: $name", async ({ above, from, stays }) => {
+    const rendered = await renderScroller({ defaultScrollPosition: "start", messages: [...above, ...recent] });
+
+    if (from > 0) {
+      rendered.viewport().scrollTop = from;
+      fireEvent.scroll(rendered.viewport());
+    }
+
+    const place = rendered.message("message-1").getBoundingClientRect().top;
+
+    await rendered.rerender([...stays, ...older, ...recent]);
+
+    expect(rendered.message("message-1").getBoundingClientRect().top).toBe(place);
+  });
+
+  test("leaves the view where the reader has just scrolled it when a message comes in below", async () => {
+    const rendered = await renderScroller({ defaultScrollPosition: "start", messages: recent });
+
+    // The browser moves the view first, and reports the scroll after.
+    rendered.viewport().scrollTop = 50;
+    await rendered.rerender([...recent, { height: 40, id: "message-5" }]);
+
+    expect(rendered.viewport().scrollTop).toBe(50);
+  });
+
+  test.each([
+    { above: [], name: "above the first row" },
+    { above: [loadMore], name: "under a row that stays first" },
+  ])("leaves the place to the browser without preserveScrollOnPrepend: $name", async ({ above }) => {
+    const rendered = await renderScroller({
+      defaultScrollPosition: "start",
+      // Without a turn of the reader's own, which the list would go to.
+      messages: [...above, { height: 80, id: "message-1" }, { height: 80, id: "message-3" }],
+      preserveScrollOnPrepend: false,
+    });
+
+    await rendered.rerender([
+      ...above,
+      { height: 80, id: "older-1" },
+      { height: 80, id: "message-1" },
+      { height: 80, id: "message-3" },
+    ]);
+
+    expect(rendered.viewport().scrollTop).toBe(0);
+  });
+
+  test.each([
+    { jumpTo: undefined, name: "below them", older: [] },
+    { jumpTo: "message-5", name: "that the app goes to from the same commit", older: [] },
+    { jumpTo: undefined, name: "that comes in with older messages", older },
+  ])("brings a new turn to the reading line: one $name", async ({ jumpTo, older: rowsAbove }) => {
+    const rendered = await renderScroller({ messages: [loadMore, ...recent] });
+
+    await rendered.rerender(
+      [loadMore, ...rowsAbove, ...recent, { height: 40, id: "message-5", isScrollAnchor: true }],
+      {
+        jumpTo,
+      },
+    );
+
+    expect(rendered.message("message-5").getBoundingClientRect().top).toBe(64);
+  });
+
+  test.each(["older-1", "message-1"])(
+    "leaves the view on %s when the app goes there from the commit that brings the older messages in",
+    async (jumpTo) => {
+      const rendered = await renderScroller({ messages: [loadMore, ...recent] });
+
+      await rendered.rerender([loadMore, ...older, ...recent], { jumpTo });
+
+      expect(rendered.message(jumpTo).getBoundingClientRect().top).toBe(0);
+    },
+  );
 });
 
 describe("useMessageScrollerController default scroll position", () => {

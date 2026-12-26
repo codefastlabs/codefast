@@ -38,7 +38,8 @@ it.
 - `Table` wraps the `table` in a container that scrolls sideways when the table is wider than the space it has.
 - Rows are divided by borders, the last body row has none, and a row highlights on hover.
 - `data-selected="true"` on a row fills it, and a row holding an expanded control (`aria-expanded="true"`) is tinted.
-- Cells do not wrap their text, and a cell holding a checkbox drops its end padding.
+- Cells do not wrap their text; `whitespace-normal` on a cell lets it wrap. A cell holding a checkbox drops its end
+  padding.
 - `TableFooter` draws a top border on a muted background for totals, and the caption sits below the table.
 - Header cells align to the start edge, so they follow the text direction.
 
@@ -57,6 +58,21 @@ shows the indeterminate state for some.
 
 <ComponentPreview name="table-selection" />
 
+### Row actions
+
+Each row has a menu of its own behind the "…" button, and the row stays tinted while its menu is open. The buttons all
+look the same, so the `aria-label` of each names its row.
+
+<ComponentPreview name="table-actions" />
+
+### A header that stays in view
+
+Scroll the rows, and the header stays. `Table` draws the box that scrolls, so the height goes on that box, with
+`*:data-[slot=table-container]:max-h-60` on its parent. With a height on the parent itself, the header scrolls away.
+`sticky top-0` and a background go on each `TableHead`.
+
+<ComponentPreview name="table-sticky" />
+
 ## API
 
 Each part takes the props of the HTML element it renders.
@@ -67,8 +83,8 @@ Each part takes the props of the HTML element it renders.
 
 - The parts are native table elements, so screen readers announce the rows, the columns and each cell's header.
 - `TableCaption` is the table's `caption`, which names it; give every table one, visually hidden if need be.
-- While the table is wider than its container and holds nothing to focus, `Tab` stops at the container and the arrow
-  keys scroll it.
+- While the table is wider or taller than its container and holds nothing to focus, `Tab` stops at the container and the
+  arrow keys scroll it.
 - A checkbox in a cell has no visible label; give it an `aria-label` that names the row, as the selection demo does.
 
 ## Related

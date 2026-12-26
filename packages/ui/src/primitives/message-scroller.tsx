@@ -31,7 +31,7 @@ function useMessageScrollerContext() {
   const context = useContext(MessageScrollerContext);
 
   if (!context) {
-    throw new Error("useMessageScroller must be used within a MessageScroller.");
+    throw new Error("The parts and hooks of MessageScroller must be used within a MessageScrollerProvider.");
   }
 
   return context;
@@ -41,7 +41,7 @@ function useMessageScrollerItemContext() {
   const context = useContext(MessageScrollerItemContext);
 
   if (!context) {
-    throw new Error("MessageScrollerItem must be used within a MessageScroller.");
+    throw new Error("MessageScrollerItem must be used within a MessageScrollerProvider.");
   }
 
   return context;
