@@ -180,6 +180,25 @@ not an object keeps the `&`. A part that does not resolve is reported, never pas
 props become a union. The type server starts only for a file that holds a candidate, and needs `typescript` and a
 `tsconfig.json` over the scanned files.
 
+## `audit:props` finds the handler or the `ref` a spread loses
+
+**Status:** Accepted
+
+**Context.** A component that sets `onClick` on an element and then spreads its props loses its own handler as soon as a
+caller passes one; with the spread first, it loses the caller's. The compiler says nothing, and a test finds it only
+where someone thought of it. Syntax cannot tell whether a caller can pass one at all: `Omit` in the props type may have
+left it out.
+
+**Decision.** In each module-level component of a `.tsx` file, `oxc-parser` finds an `on…` attribute or a `ref` on an
+element that also spreads the component's own props. One that the component took out of the props is no candidate, nor
+is one it sets last and reads off the props by name, since it composes the two by hand. The type server then says
+whether the spread can hold the prop. One member of a union is enough, and a prop typed `never` is there to forbid it. A
+spread whose type does not resolve is reported, never passed.
+
+**Consequences.** The fix is to take the prop out and compose the two, or to leave it out of the props type. Every other
+attribute is left alone, since a caller is meant to replace it. The audit does not follow a spread of any other object,
+or a component that calls the caller's handler and then goes on whatever the handler decided.
+
 ## Exit `1` for a failing result, `2` for a run that could not happen
 
 **Status:** Accepted

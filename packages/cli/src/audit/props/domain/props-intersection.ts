@@ -3,8 +3,9 @@
 import { parseSync } from "oxc-parser";
 
 import type { Detection } from "#audit/domain/types";
+import { childNodes, componentsOf, firstParameterOf } from "#audit/props/domain/component-functions";
 import type { OxcNode } from "#core/oxc-node";
-import { isOxcNode, programStatements } from "#core/oxc-node";
+import { isOxcNode } from "#core/oxc-node";
 import { firstLineOf, lineOfOffset } from "#core/source-position";
 
 /**
@@ -91,59 +92,9 @@ function intersectionsOfAlias(sourceText: string, alias: OxcNode): Array<PropsIn
     .map((argument) => ({ ...base, wrapper, parts: intersectionParts(sourceText, argument) }));
 }
 
-const FUNCTION_DECLARATION_TYPES = new Set(["FunctionDeclaration", "TSDeclareFunction"]);
-
-/** JSX renders a capitalised name as a component and a lowercase one as a host element. */
-const COMPONENT_NAME = /^[A-Z]/;
-
-function isComponentName(node: unknown): boolean {
-  return isOxcNode(node) && typeof node.name === "string" && COMPONENT_NAME.test(node.name);
-}
-
-/** Returns the functions an initialiser is: itself, or each one passed to the call it is, such as `memo(…)`. */
-function functionsOfExpression(expression: OxcNode): Array<OxcNode> {
-  if (expression.type === "ParenthesizedExpression" && isOxcNode(expression.expression)) {
-    return functionsOfExpression(expression.expression);
-  }
-  if (expression.type === "ArrowFunctionExpression" || expression.type === "FunctionExpression") {
-    return [expression];
-  }
-  if (expression.type === "CallExpression" && Array.isArray(expression.arguments)) {
-    return expression.arguments.filter(isOxcNode).flatMap(functionsOfExpression);
-  }
-  return [];
-}
-
-/**
- * Returns the components a top-level statement declares: a capitalised function, or the functions a
- * capitalised binding holds; a function nested in another is never one.
- */
-function componentsOfStatement(statement: OxcNode): Array<OxcNode> {
-  const declaration =
-    (statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration") &&
-    isOxcNode(statement.declaration)
-      ? statement.declaration
-      : statement;
-  if (FUNCTION_DECLARATION_TYPES.has(declaration.type)) {
-    return isComponentName(declaration.id) ? [declaration] : [];
-  }
-  if (declaration.type === "VariableDeclaration" && Array.isArray(declaration.declarations)) {
-    return declaration.declarations
-      .filter(isOxcNode)
-      .flatMap(({ id, init }) => (isComponentName(id) && isOxcNode(init) ? functionsOfExpression(init) : []));
-  }
-  // `export default memo(function Row(…))` names the component on the function itself.
-  return statement.type === "ExportDefaultDeclaration"
-    ? functionsOfExpression(declaration).filter((fn) => isComponentName(fn.id))
-    : [];
-}
-
-/** Returns the type annotating a function's first parameter, past a `this` parameter and a default value. */
+/** Returns the type annotating a function's first parameter. */
 function firstParameterAnnotation(fn: OxcNode): OxcNode | undefined {
-  const params = Array.isArray(fn.params) ? fn.params.filter(isOxcNode) : [];
-  const first = params.find((param) => !(param.type === "Identifier" && param.name === "this"));
-  const binding = first?.type === "AssignmentPattern" && isOxcNode(first.left) ? first.left : first;
-  const annotation = binding?.typeAnnotation;
+  const annotation = firstParameterOf(fn)?.typeAnnotation;
   return isOxcNode(annotation) && isOxcNode(annotation.typeAnnotation) ? annotation.typeAnnotation : undefined;
 }
 
@@ -167,21 +118,9 @@ function intersectionsOfParameter(sourceText: string, fn: OxcNode): Array<PropsI
   ];
 }
 
-function collectNodes(node: OxcNode, matches: (node: OxcNode) => boolean, found: Array<OxcNode>): void {
-  if (matches(node)) {
-    found.push(node);
-  }
-  for (const value of Object.values(node)) {
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (isOxcNode(item)) {
-          collectNodes(item, matches, found);
-        }
-      }
-    } else if (isOxcNode(value)) {
-      collectNodes(value, matches, found);
-    }
-  }
+function typeAliasesIn(node: OxcNode): Array<OxcNode> {
+  const nested = childNodes(node).flatMap(typeAliasesIn);
+  return node.type === "TSTypeAliasDeclaration" ? [node, ...nested] : nested;
 }
 
 /**
@@ -200,9 +139,9 @@ export function findPropsIntersections(filePath: string, sourceText: string): Ar
     return [];
   }
   const { program } = parseSync(filePath, sourceText);
-  const candidates: Array<OxcNode> = readsParameters ? programStatements(program).flatMap(componentsOfStatement) : [];
+  const candidates: Array<OxcNode> = readsParameters ? componentsOf(program) : [];
   if (isOxcNode(program)) {
-    collectNodes(program, (node) => node.type === "TSTypeAliasDeclaration", candidates);
+    candidates.push(...typeAliasesIn(program));
   }
   return candidates
     .toSorted((a, b) => a.start - b.start)

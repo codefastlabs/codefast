@@ -32,9 +32,23 @@ const COMPONENT_SOURCE = [
   "",
 ].join("\n");
 
+// Each component sets a handler beside its caller's props; the comment names what the props' type says of it.
+const HANDLER_SOURCE = [
+  "interface Host { onClick?: () => void; ref?: object }",
+  "const own = (): void => {};",
+  "export function Given(props: Host) { return <i onClick={own} {...props} />; } // the props have it: reported",
+  'export function Omitted(props: Omit<Host, "onClick">) { return <b onClick={own} {...props} />; } // left out: kept',
+  "export function Forbidden(props: { onClick?: never }) { return <u onClick={own} {...props} />; } // typed never: kept",
+  "export function Either(props: { ref: object } | { id: string }) { return <s ref={own} {...props} />; } // one member: reported",
+  "export function Generic<P extends Host>({ ref, ...props }: P) { return <q onClick={own} {...props} />; } // reported",
+  "export function Broken(props: Missing) { return <p onClick={own} {...props} />; } // unresolved: reported",
+  "",
+].join("\n");
+
 let fixtureDir: string;
 let exitCode: number;
 let reported: Array<string>;
+let reportedHandlers: Array<{ line: number; message: string }>;
 
 // Runs the audit command in-process, so the type server it spawns is the one subprocess and coverage sees the probe.
 beforeAll(async () => {
@@ -47,6 +61,7 @@ beforeAll(async () => {
   mkdirSync(path.join(fixtureDir, "src"));
   writeFileSync(path.join(fixtureDir, "src", "props.ts"), PROPS_SOURCE);
   writeFileSync(path.join(fixtureDir, "src", "components.tsx"), COMPONENT_SOURCE);
+  writeFileSync(path.join(fixtureDir, "src", "handlers.tsx"), HANDLER_SOURCE);
 
   const previousExitCode = process.exitCode;
   process.exitCode = undefined;
@@ -55,7 +70,11 @@ beforeAll(async () => {
   try {
     exitCode = await runCli(["node", "codefast", "audit:props", fixtureDir, "--json"]);
     const summary = JSON.parse(String(out.mock.calls[0]?.[0])) as { result: AuditReport };
-    reported = summary.result.findings.map(({ text }) => /type (\w+)/.exec(text)?.[1] ?? text);
+    const isInHandlers = ({ file }: { file: string }): boolean => file.endsWith("handlers.tsx");
+    reported = summary.result.findings
+      .filter((finding) => !isInHandlers(finding))
+      .map(({ text }) => /type (\w+)/.exec(text)?.[1] ?? text);
+    reportedHandlers = summary.result.findings.filter(isInHandlers).map(({ line, message }) => ({ line, message }));
   } finally {
     process.exitCode = previousExitCode;
     out.mockRestore();
@@ -94,5 +113,14 @@ describe("audit:props over a real type server", () => {
 
   it("reports a part that does not resolve instead of letting it pass, and ignores a plain annotation", () => {
     expect(reported).toStrictEqual(["Base & { g?: string }", "BoxProps", "ScopedBoxProps", "BrokenProps"]);
+  });
+
+  it("reports a handler or a ref the caller's props can hold, by one member of a union or a type parameter too", () => {
+    expect(reportedHandlers).toMatchObject([
+      { line: 3, message: expect.stringContaining("a caller's `onClick` replaces it") },
+      { line: 6, message: expect.stringContaining("a caller's `ref` replaces it") },
+      { line: 7, message: expect.stringContaining("a caller's `onClick` replaces it") },
+      { line: 8, message: expect.stringContaining("`props` did not resolve to a type") },
+    ]);
   });
 });

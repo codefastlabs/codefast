@@ -256,7 +256,7 @@
     {
       "name": "audit:props",
       "group": "audit",
-      "description": "Report component props aliases joined with & that an interface could express, judged by the type checker",
+      "description": "Report props types joined with & that an interface could express, and a handler or ref lost beside a spread of the props, judged by the type checker",
       "target": {
         "help": "A file or directory to scan (default: the target the config names, else the project root)"
       },
