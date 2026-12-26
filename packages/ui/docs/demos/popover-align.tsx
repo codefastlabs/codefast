@@ -13,7 +13,7 @@ export default function PopoverAlign() {
               {align}
             </Button>
           </PopoverTrigger>
-          <PopoverContent align={align} className="w-48">
+          <PopoverContent align={align} aria-label={`Alignment ${align}`} className="w-48">
             Aligned to the {align} of its trigger.
             <PopoverArrow />
           </PopoverContent>

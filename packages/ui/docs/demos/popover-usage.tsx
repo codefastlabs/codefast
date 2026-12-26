@@ -10,7 +10,7 @@ export default function PopoverUsage() {
       <PopoverTrigger asChild>
         <Button variant="outline">Dimensions</Button>
       </PopoverTrigger>
-      <PopoverContent aria-label="Dimensions">Set the size of the layer in pixels.</PopoverContent>
+      <PopoverContent aria-label="Dimensions">Set the size in pixels.</PopoverContent>
     </Popover>
     // #endregion
   );
