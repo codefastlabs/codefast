@@ -48,11 +48,12 @@ error.
   applies under the `.dark` class.
 - The container restyles Recharts' grid, axis ticks and cursor with the palette's border and muted colors, and removes
   the white outline of its dots.
-- `ChartTooltipContent` takes the names of its rows from the config. `indicator` puts a `dot`, a `line` or a `dashed`
-  line before each row, `hideLabel` and `hideIndicator` leave parts out, and `formatter` draws each row your way.
+- `ChartTooltipContent` has the value on the axis for a heading, such as a month or a year, and takes the names of its
+  rows from the config. `indicator` puts a `dot`, a `line` or a `dashed` line before each row, `hideLabel` and
+  `hideIndicator` leave parts out, and `formatter` draws each row your way.
 - `nameKey` and `labelKey` name an entry of `config`, and the tooltip shows that entry's `label`: `nameKey` in the rows,
   `labelKey` as the heading. Give the key of the entry, or a data field that holds the key. To write the heading
-  yourself, such as a date, use `labelFormatter`.
+  yourself, use `labelFormatter`. It gets the value on the axis, so it can turn a timestamp into a date.
 - `ChartLegendContent` lists each series with its config label and color, or the config's `icon` when one is set.
 - The container keeps a 16:9 shape until you size it with `className`. The server sends it empty at that size, and the
   chart appears when the script runs.
@@ -105,24 +106,40 @@ Recharts passes them. Every part's props are on its API page, generated from the
 
 ## Accessibility
 
-| Key     | Action                                                |
-| ------- | ----------------------------------------------------- |
-| `Tab`   | Focuses the chart.                                    |
-| `←` `→` | Moves the tooltip to the previous or next data point. |
-| `Enter` | Shows or hides the tooltip at the current data point. |
+| Key     | Action                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------- |
+| `Tab`   | Focuses the chart, and shows the tooltip at the first data point or where you last left it. |
+| `←` `→` | Moves the tooltip to the previous or next data point.                                       |
+| `Enter` | Shows or hides the tooltip at the current data point.                                       |
 
 - Give each chart a name, which a screen reader says when the chart takes the focus: `title` on the Recharts chart, as
   in [Usage](#usage). The browser also shows `title` in a small box when the mouse rests on the chart. Where a
   `ChartTooltip` opens there too, use `aria-label` or `aria-labelledby` instead, as the examples do. `desc` adds a
   description.
-- A screen reader says what the tooltip shows at each data point the keys reach. In a chart without a `ChartTooltip` it
-  says only the name.
+- A screen reader says what the tooltip shows at each data point the keys reach. This needs `ChartTooltipContent`: with
+  a `content` of your own, or without a `ChartTooltip`, it says only the name.
+- The tooltip follows the last to act, the keys or the mouse. With a `content` of your own it stays with a mouse that
+  rests on the chart, and when the focus comes back it waits for a key.
 - The keys come from Recharts' `accessibilityLayer`, which is on by default. It makes the chart focusable with
   `role="application"`.
 - In a pie, the arrow keys go from slice to slice. Set `rootTabIndex={-1}` on `Pie`, which is otherwise a second stop
   for `Tab` inside the chart.
 - A chart is a picture of numbers. Put the figures it makes its point with in nearby text or a
   [table](/components/display/table) as well.
+
+### Which charts can be used by keyboard
+
+| Chart                                       | Arrow keys reach                                                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Bars, lines, areas, radar, radial bars      | Every data point, with the values of all its series. With `shared={false}` on the tooltip, only those of the first series. |
+| Bars, lines, areas with `layout="vertical"` | The same, but `←` goes to the next point and `→` to the one before.                                                        |
+| Pie, scatter                                | Every slice of the first `Pie`, every point of the first `Scatter`.                                                        |
+| Funnel                                      | Every part, if the `data` is on `FunnelChart`. If it is on `Funnel`, only the first part.                                  |
+| Sankey, treemap, sunburst                   | Nothing.                                                                                                                   |
+
+- Where the keys reach nothing, put the numbers in a table or in the text beside the chart. Then make the chart one
+  picture with a name: `role="img"` and an `aria-label` on `ChartContainer`.
+- `Tab` stops at a `Sankey` all the same. `accessibilityLayer={false}` on it takes that stop away.
 
 ## Related
 
