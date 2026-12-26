@@ -13,6 +13,10 @@ const config = {
         "./hooks/use-message-scroller-controller",
         "./hooks/use-message-scroller-refs",
         "./lib/message-scroller/*",
+        // Shared by the fields that keep a value of their own.
+        "./hooks/use-form-reset",
+        // Shared by the parts that hold a field and something beside it.
+        "./hooks/use-press-beside",
         // Shared by the radio group and the radio cards.
         "./hooks/use-radio-navigation",
         // Shared by the parts that open a layer.
@@ -26,6 +30,8 @@ const config = {
         "./lib/wheel-reader",
         // Shared by the parts that a trigger or a label names.
         "./lib/own-ids",
+        // The input group's own.
+        "./lib/focus-control-on-press",
         // The navigation menu's own.
         "./lib/focus-on-press",
         "./lib/panel-in-page",

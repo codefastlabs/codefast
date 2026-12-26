@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
@@ -1225,6 +1225,229 @@ describe("input-number", () => {
     });
   });
 
+  describe("a step button that has nothing to do", () => {
+    test("keeps the focus at a bound, and says that it is off", async () => {
+      const { handleChange, user } = renderInputNumber({ defaultValue: 4, max: 5 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      button.focus();
+      await user.keyboard("{Enter} {Enter}");
+
+      expect(button).toHaveFocus();
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(handleChange.mock.calls).toEqual([[5]]);
+      // The other one must stay usable, so that the value is never stuck at the bound.
+      expect(screen.getByRole("button", { name: "-" })).toHaveAttribute("aria-disabled", "false");
+    });
+
+    test.each([
+      ["at its bound", { defaultValue: 5, max: 5 }],
+      ["past its bound", { defaultValue: 9, max: 5 }],
+      ["in a field that is only read", { defaultValue: 1, readOnly: true }],
+    ])("does nothing %s, by mouse, by finger, by key, or by a `click` alone", (_, props) => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+
+      const { handleChange } = renderInputNumber(props);
+      const button = screen.getByRole("button", { name: "+" });
+
+      for (const pointerType of ["mouse", "touch"]) {
+        fireEvent.pointerDown(button, { pointerType });
+        act(() => {
+          vi.advanceTimersByTime(2000);
+        });
+        fireEvent.pointerUp(button, { pointerType });
+      }
+
+      fireEvent.keyDown(button, { key: "Enter" });
+      vi.advanceTimersByTime(2000);
+      fireEvent.click(button);
+
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("steps from a number that someone has just typed", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 5, max: 5 });
+
+      await user.clear(field);
+      await user.type(field, "1");
+      await user.click(screen.getByRole("button", { name: "+" }));
+
+      expect(field).toHaveValue("2");
+      expect(handleChange.mock.calls).toEqual([[2]]);
+    });
+  });
+
+  describe.each(["touch", "pen"])("a press on a step button by %s", (pointerType) => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const rest = (milliseconds: number): void => {
+      act(() => {
+        vi.advanceTimersByTime(milliseconds);
+      });
+    };
+
+    test("steps as it ends in a `click`, and not before", () => {
+      const { handleChange } = renderInputNumber({ defaultValue: 1 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      fireEvent.pointerDown(button, { pointerType });
+      rest(200);
+      fireEvent.pointerUp(button, { pointerType });
+
+      expect(handleChange).not.toHaveBeenCalled();
+
+      fireEvent.click(button);
+
+      expect(handleChange.mock.calls).toEqual([[2]]);
+    });
+
+    test("leaves the number alone when the browser takes it to scroll the page", () => {
+      const { handleChange } = renderInputNumber({ defaultValue: 1 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      fireEvent.pointerDown(button, { pointerType });
+      rest(200);
+      fireEvent.pointerCancel(button, { pointerType });
+      rest(2000);
+
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("counts while it is held, and not once more as it ends", () => {
+      const { handleChange } = renderInputNumber({ defaultValue: 1 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      fireEvent.pointerDown(button, { pointerType });
+      rest(700);
+      fireEvent.pointerUp(button, { pointerType });
+      fireEvent.click(button);
+      rest(2000);
+
+      expect(handleChange.mock.calls).toEqual([[2], [3], [4]]);
+    });
+  });
+
+  describe("a form reset", () => {
+    /** A field between its buttons, in a form that asks the app before a reset. */
+    function ResetForm({ onReset, ...props }: InputNumberProps & Pick<ComponentProps<"form">, "onReset">): ReactNode {
+      return (
+        <form aria-label="Order" onReset={onReset}>
+          <InputNumber locale="en-US" {...props}>
+            <InputNumberField />
+            <InputNumberIncrementButton>+</InputNumberIncrementButton>
+          </InputNumber>
+          <button type="reset">Reset</button>
+        </form>
+      );
+    }
+
+    test("that the app prevents leaves the number and calls nothing", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      render(
+        <ResetForm
+          defaultValue={2}
+          onChange={handleChange}
+          onReset={(event) => {
+            event.preventDefault();
+          }}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "+" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(screen.getByRole("spinbutton")).toHaveValue("3");
+      expect(handleChange.mock.calls).toEqual([[3]]);
+    });
+
+    test("that the app keeps to itself still goes back to the default", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      render(
+        <ResetForm
+          defaultValue={2}
+          onChange={handleChange}
+          onReset={(event) => {
+            event.stopPropagation();
+          }}
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "+" }));
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      await waitFor(() => {
+        expect(handleChange.mock.calls).toEqual([[3], [2]]);
+      });
+      expect(screen.getByRole("spinbutton")).toHaveValue("2");
+    });
+
+    test("by a script goes back to the default in a field that has the focus", async () => {
+      const user = userEvent.setup();
+
+      render(<ResetForm defaultValue={2} />);
+
+      const field = screen.getByRole("spinbutton");
+
+      await user.clear(field);
+      await user.type(field, "9{Enter}");
+      act(() => screen.getByRole<HTMLFormElement>("form").reset());
+
+      expect(field).toHaveFocus();
+      expect(field).toHaveValue("2");
+      expect(field).toHaveAttribute("aria-valuenow", "2");
+    });
+
+    test.each([
+      ["sets another one", 7, "7"],
+      ["leaves it", undefined, "5"],
+    ])("is the app's to answer when it holds the number, and %s", async (_, answer, text) => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      function App(): ReactNode {
+        const [value, setValue] = useState<number | undefined>(5);
+
+        return (
+          <ResetForm
+            value={value}
+            onChange={(nextValue) => {
+              handleChange(nextValue);
+              setValue(nextValue);
+            }}
+            onReset={() => {
+              if (answer !== undefined) {
+                setValue(answer);
+              }
+            }}
+          />
+        );
+      }
+
+      render(<App />);
+
+      const field = screen.getByRole("spinbutton");
+
+      await user.type(field, "{Backspace}1");
+      act(() => screen.getByRole<HTMLFormElement>("form").reset());
+      await user.tab();
+
+      expect(field).toHaveValue(text);
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("a number that the app holds", () => {
     test("is announced as none once the app has none again", async () => {
       const { field, handleChange, user } = renderHeldInputNumber(5, takeIt);
@@ -1662,6 +1885,7 @@ describe("input-number", () => {
 
     test.each([
       ["onPointerDown", (user, button) => user.click(button)],
+      ["onPointerDown", (user, button) => user.pointer({ keys: "[TouchA]", target: button })],
       [
         "onKeyDown",
         async (user, button) => {
@@ -1825,7 +2049,7 @@ describe("input-number", () => {
       expect(input).toHaveValue("8");
     });
 
-    test("becomes disabled at minimum value while increment stays enabled", () => {
+    test("is off at the lowest number, while the other button is not", () => {
       render(
         <InputNumber defaultValue={1} min={1}>
           <InputNumberDecrementButton data-testid="decrement-btn">-</InputNumberDecrementButton>
@@ -1834,9 +2058,9 @@ describe("input-number", () => {
         </InputNumber>,
       );
 
-      expect(screen.getByTestId("decrement-btn")).toBeDisabled();
+      expect(screen.getByTestId("decrement-btn")).toHaveAttribute("aria-disabled", "true");
       // The opposite direction must remain usable so the value is never stuck at the bound.
-      expect(screen.getByTestId("increment-btn")).not.toBeDisabled();
+      expect(screen.getByTestId("increment-btn")).toHaveAttribute("aria-disabled", "false");
     });
 
     test("supports custom rendering", () => {
@@ -1874,7 +2098,7 @@ describe("input-number", () => {
       expect(input).toHaveValue("12");
     });
 
-    test("becomes disabled at maximum value while decrement stays enabled", () => {
+    test("is off at the highest number, while the other button is not", () => {
       render(
         <InputNumber defaultValue={100} max={100}>
           <InputNumberDecrementButton data-testid="decrement-btn">-</InputNumberDecrementButton>
@@ -1883,9 +2107,9 @@ describe("input-number", () => {
         </InputNumber>,
       );
 
-      expect(screen.getByTestId("increment-btn")).toBeDisabled();
+      expect(screen.getByTestId("increment-btn")).toHaveAttribute("aria-disabled", "true");
       // The opposite direction must remain usable so the value is never stuck at the bound.
-      expect(screen.getByTestId("decrement-btn")).not.toBeDisabled();
+      expect(screen.getByTestId("decrement-btn")).toHaveAttribute("aria-disabled", "false");
     });
 
     test("supports custom rendering", () => {

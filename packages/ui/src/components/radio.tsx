@@ -27,7 +27,10 @@ function Radio({ className, onChange, onValueChange, ...props }: RadioProps): JS
       )}
       data-slot="radio"
       type="radio"
-      onChange={composeEventHandlers(onChange, (event) => onValueChange?.(event.currentTarget.value))}
+      // A handler of its own would keep a server component from rendering the radio.
+      onChange={
+        onValueChange ? composeEventHandlers(onChange, (event) => onValueChange(event.currentTarget.value)) : onChange
+      }
       {...props}
     />
   );

@@ -68,6 +68,6 @@ describe("the parts that hold no state", () => {
       functionsIn((part as Part)({ children: "Content" })).map((prop) => `${name} ${prop}`),
     );
 
-    expect(names.toSorted()).toEqual(["InputGroupAddon onPointerDown", "PopoverContent onFocus", "Radio onChange"]);
+    expect(names.toSorted()).toEqual(["PopoverContent onFocus"]);
   });
 });

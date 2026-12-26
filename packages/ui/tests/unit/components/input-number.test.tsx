@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { createRef } from "react";
 
 import type { InputNumberProps } from "#components/input-number";
 import { InputNumber, InputNumberField, InputNumberStepper } from "#components/input-number";
@@ -46,6 +47,22 @@ describe("input-number", () => {
 
     expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-describedby", "hint");
     expect(screen.getByRole("spinbutton")).not.toBeInvalid();
+  });
+
+  test("gives the props of a `div` to the element around the field", () => {
+    const frame = createRef<HTMLDivElement>();
+
+    render(
+      <InputNumber ref={frame} dir="ltr" id="weight" style={{ maxWidth: 200 }}>
+        <InputNumberField aria-label="Weight" />
+      </InputNumber>,
+    );
+
+    expect(frame.current).toContainElement(screen.getByRole("spinbutton"));
+    expect(frame.current).toHaveAttribute("dir", "ltr");
+    expect(frame.current).toHaveStyle({ maxWidth: "200px" });
+    // The id names the field, which a `Label` points at.
+    expect(screen.getByRole("spinbutton")).toHaveAttribute("id", "weight");
   });
 
   test.each([

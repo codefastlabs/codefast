@@ -1,9 +1,17 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
+import type { SyntheticEvent } from "react";
 import { createRef } from "react";
+import { createPortal } from "react-dom";
 
 import { Input, InputField } from "#primitives/input";
+
+function nextFrame(): Promise<number> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(resolve);
+  });
+}
 
 describe("input", () => {
   describe("Rendering", () => {
@@ -56,27 +64,6 @@ describe("input", () => {
   });
 
   describe("Behavior", () => {
-    test("should focus input when clicking on container", async () => {
-      const user = userEvent.setup();
-
-      render(
-        <Input>
-          <InputField data-testid="input" />
-        </Input>,
-      );
-
-      const container = screen.getByRole("presentation");
-      const input = screen.getByTestId("input");
-
-      await user.click(container);
-
-      await new Promise((resolve) => {
-        requestAnimationFrame(resolve);
-      });
-
-      expect(input).toHaveFocus();
-    });
-
     test("focuses the field from its container when the field has a ref of the caller's too", async () => {
       const user = userEvent.setup();
       const field = createRef<HTMLInputElement>();
@@ -89,9 +76,126 @@ describe("input", () => {
 
       await user.click(screen.getByRole("presentation"));
 
-      await waitFor(() => {
-        expect(field.current).toHaveFocus();
-      });
+      expect(field.current).toHaveFocus();
+    });
+
+    test("keeps the focus in the field when its container is pressed", async () => {
+      const user = userEvent.setup();
+      const onBlur = vi.fn();
+
+      render(
+        <Input>
+          <InputField onBlur={onBlur} />
+        </Input>,
+      );
+
+      await user.click(screen.getByRole("textbox"));
+      await user.click(screen.getByRole("presentation"));
+
+      expect(screen.getByRole("textbox")).toHaveFocus();
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+
+    test("focuses the field once a finger is lifted, since it may have come down to scroll", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <Input prefix="Dollars">
+          <InputField />
+        </Input>,
+      );
+
+      await user.pointer({ keys: "[TouchA>]", target: screen.getByText("Dollars") });
+      await nextFrame();
+
+      expect(document.body).toHaveFocus();
+
+      await user.pointer("[/TouchA]");
+
+      expect(screen.getByRole("textbox")).toHaveFocus();
+    });
+
+    test("leaves the focus alone for a press in something opened from beside the field", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <Input prefix={createPortal(<p>Rates of today</p>, document.body)}>
+          <InputField />
+        </Input>,
+      );
+
+      await user.click(screen.getByText("Rates of today"));
+      await nextFrame();
+
+      expect(document.body).toHaveFocus();
+    });
+
+    test.each(["onMouseDown", "onPointerDown"] as const)(
+      "runs the caller's own %s on the container first, which can keep the focus where it is",
+      async (name) => {
+        const user = userEvent.setup();
+        let isPrevented = true;
+
+        render(
+          <Input
+            {...{
+              [name]: (event: SyntheticEvent) => {
+                if (isPrevented) {
+                  event.preventDefault();
+                }
+              },
+            }}
+          >
+            <InputField />
+          </Input>,
+        );
+
+        await user.click(screen.getByRole("presentation"));
+        await nextFrame();
+
+        expect(document.body).toHaveFocus();
+
+        isPrevented = false;
+        await user.click(screen.getByRole("presentation"));
+        await nextFrame();
+
+        expect(screen.getByRole("textbox")).toHaveFocus();
+      },
+    );
+
+    test("keeps the focus where it is for a prevented press that sends a `mousedown` all the same", () => {
+      render(
+        <Input
+          prefix="Dollars"
+          onPointerDown={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <InputField />
+        </Input>,
+      );
+
+      fireEvent.pointerDown(screen.getByText("Dollars"), { pointerType: "touch" });
+      fireEvent.mouseDown(screen.getByText("Dollars"));
+
+      expect(document.body).toHaveFocus();
+    });
+
+    test("lets a press on the field reach the handlers around it", async () => {
+      const user = userEvent.setup();
+      const onPointerDown = vi.fn();
+
+      render(
+        <div onPointerDown={onPointerDown}>
+          <Input>
+            <InputField />
+          </Input>
+        </div>,
+      );
+
+      await user.click(screen.getByRole("textbox"));
+
+      expect(onPointerDown).toHaveBeenCalledTimes(1);
     });
 
     test("should not stop propagation when clicking directly on input", async () => {
@@ -100,7 +204,6 @@ describe("input", () => {
       const user = userEvent.setup();
 
       render(
-        // @ts-expect-error - onClick prop is not defined in the Input component props type
         <Input onClick={containerClickHandler}>
           <InputField data-testid="input" onClick={inputClickHandler} />
         </Input>,
@@ -114,70 +217,21 @@ describe("input", () => {
       expect(containerClickHandler).toHaveBeenCalledWith(expect.any(Object));
     });
 
-    test("should trigger click on file input when container is clicked", async () => {
+    test("opens the picker of a file field when its container is pressed", async () => {
       const user = userEvent.setup();
+      const onClick = vi.fn();
 
       render(
         <Input>
-          <InputField data-testid="file-input" type="file" />
+          <InputField type="file" onClick={onClick} />
         </Input>,
       );
 
-      const container = screen.getByRole("presentation");
-      const fileInput = screen.getByTestId("file-input");
-      const clickSpy = vi.spyOn(fileInput, "click");
+      await user.click(screen.getByRole("presentation"));
 
-      const rafSpy = vi
-        .spyOn(window, "requestAnimationFrame")
-        .mockImplementation((callback) => setTimeout(callback, 0));
-
-      await user.click(container);
-
-      await new Promise((resolve) => {
-        requestAnimationFrame(resolve);
+      await waitFor(() => {
+        expect(onClick).toHaveBeenCalledTimes(1);
       });
-
-      expect(clickSpy).toHaveBeenCalledWith();
-
-      rafSpy.mockRestore();
-    });
-
-    test("should prevent default behavior when container is clicked while input already has focus", async () => {
-      render(
-        <Input>
-          <InputField data-testid="input" />
-        </Input>,
-      );
-
-      const container = screen.getByRole("presentation");
-      const input = screen.getByTestId("input");
-
-      input.focus();
-      expect(input).toHaveFocus();
-
-      const focusSpy = vi.spyOn(input, "focus");
-
-      const mockPreventDefault = vi.fn();
-      const pointerEvent = new Event("pointerdown", {
-        bubbles: true,
-        cancelable: true,
-      });
-
-      Object.defineProperty(pointerEvent, "preventDefault", {
-        value: mockPreventDefault,
-      });
-
-      container.dispatchEvent(pointerEvent);
-
-      await new Promise((resolve) => {
-        requestAnimationFrame(resolve);
-      });
-
-      expect(mockPreventDefault).toHaveBeenCalledWith();
-
-      expect(focusSpy).not.toHaveBeenCalled();
-
-      expect(input).toHaveFocus();
     });
   });
 
@@ -379,20 +433,14 @@ describe("input", () => {
       expect(screen.getByTestId("input2")).toBeInTheDocument();
     });
 
-    test("should do nothing when container is clicked but there is no InputItem inside", async () => {
+    test("does nothing for a press on a container without a field", async () => {
       const user = userEvent.setup();
 
-      render(<Input>{/* No InputItem inside */}</Input>);
+      render(<Input />);
 
-      const container = screen.getByRole("presentation");
+      await user.click(screen.getByRole("presentation"));
 
-      const rafSpy = vi.spyOn(window, "requestAnimationFrame");
-
-      await user.click(container);
-
-      expect(rafSpy).not.toHaveBeenCalled();
-
-      rafSpy.mockRestore();
+      expect(document.body).toHaveFocus();
     });
   });
 });
