@@ -26,7 +26,7 @@ import { literalProps } from "#literal-props";
 import { parsePage } from "#parse-page";
 import { componentSlug, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
-import type { StoredItem, TagName } from "#vocabulary";
+import type { StoredItem, TagName, TagProps } from "#vocabulary";
 
 /**
  * Options for {@link pageToMarkdown}.
@@ -67,15 +67,17 @@ export interface ReferenceLink {
 
 const API_REFERENCE: ReferenceLink = { href: "/api", title: "API reference" };
 
-interface HandlerContext extends PageToMarkdownOptions {
+interface PageContext extends PageToMarkdownOptions {
   readonly pageFile: string;
   readonly pageUrl: string;
-  readonly props: Readonly<Record<string, unknown>>;
 }
 
-type TagHandler = (element: MdxJsxFlowElement, context: HandlerContext) => Array<RootContent>;
+type TagHandler<Name extends TagName> = (
+  element: MdxJsxFlowElement,
+  context: PageContext & { readonly props: TagProps<Name> },
+) => Array<RootContent>;
 
-const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
+const ALERT_BY_CALLOUT: Readonly<Record<NonNullable<TagProps<"Callout">["type"]>, string>> = {
   danger: "CAUTION",
   note: "NOTE",
   tip: "TIP",
@@ -83,14 +85,15 @@ const ALERT_BY_CALLOUT: Readonly<Record<string, string>> = {
 };
 
 /**
- * Plain GFM for each tag, typed so a tag added to the vocabulary without a Markdown form fails `tsc`.
+ * Plain GFM for each tag, typed so a tag added to the vocabulary without a Markdown form fails `tsc`, as does one that
+ * reads a prop the tag does not have.
  */
-const handlers = {
-  Action: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
+  Action: (_element, { props }) => [paragraph([link(props.href, [text(props.label)])])],
   Anatomy: (element, { props }) => [
     ...(element.children as Array<RootContent>),
-    paragraph([text(`You write: ${String(props.write)}`)]),
-    ...(typeof props.renders === "string" ? [paragraph([text(`It renders for you: ${props.renders}`)])] : []),
+    paragraph([text(`You write: ${props.write}`)]),
+    ...(props.renders === undefined ? [] : [paragraph([text(`It renders for you: ${props.renders}`)])]),
   ],
   ApiCategories: () => [paragraph([link("/components", [text("Components, by category")])])],
   Baseline: () => [],
@@ -102,7 +105,7 @@ const handlers = {
           children: [
             {
               type: "html",
-              value: `[!${ALERT_BY_CALLOUT[typeof props.type === "string" ? props.type : "note"] ?? "NOTE"}]`,
+              value: `[!${ALERT_BY_CALLOUT[props.type ?? "note"]}]`,
             },
           ],
           type: "paragraph",
@@ -115,32 +118,27 @@ const handlers = {
   ],
   Chain: (element, { props }) => [
     paragraph(
-      childTags(element).flatMap(({ name, note, tone }, index): Array<PhrasingContent> => [
+      childTags(element, "ChainLink").flatMap(({ name, note, tone }, index): Array<PhrasingContent> => [
         ...(index === 0 ? [] : [text(" → ")]),
-        { type: "inlineCode", value: String(name) },
-        text(` (${tone === undefined ? "" : `${tone === "fault" ? "at fault" : "picked"}: `}${String(note)})`),
+        inlineCodeOf(name),
+        text(` (${tone === undefined ? "" : `${tone === "fault" ? "at fault" : "picked"}: `}${note})`),
       ]),
     ),
-    paragraph([text(String(props.caption))]),
+    paragraph([text(props.caption)]),
   ],
   ChainLink: () => {
     throw new Error("<ChainLink> is serialized by its <Chain>");
   },
-  ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, String(props.name))],
-  ComponentSource: (_element, { demosDir, props }) => [
-    demoCode(demosDir, String(props.name), stringOrUndefined(props.region)),
-  ],
+  ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, props.name)],
+  ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, props.name, props.region)],
   ConsentFigure: () => [],
-  Demo: (_element, { demosDir, props }) => (typeof props.source === "string" ? [demoCode(demosDir, props.source)] : []),
+  Demo: (_element, { demosDir, props }) => (props.source === undefined ? [] : [demoCode(demosDir, props.source)]),
   Download: () => {
     throw new Error("<Download> is serialized by its <Downloads>");
   },
   Downloads: (element) => [
     bulletList(
-      childTags(element).map((props) => [
-        link(String(props.file), [text(String(props.label))]),
-        text(` — ${String(props.note)}`),
-      ]),
+      childTags(element, "Download").map(({ file, label, note }) => [link(file, [text(label)]), text(` — ${note}`)]),
     ),
   ],
   Example: (_element, { examplesDir, pageFile, props }) => {
@@ -148,11 +146,10 @@ const handlers = {
       throw new Error("<Example> needs the package's examples folder");
     }
 
-    const name = String(props.name);
-    const shown = readExample(examplesDir, name, examplesDir, stringOrUndefined(props.region));
+    const shown = readExample(examplesDir, props.name, examplesDir, props.region);
 
     // Away from its own page, as on the page, an example is a quote of its entry's code.
-    if (quotesExample(pageFile, name)) {
+    if (quotesExample(pageFile, props.name)) {
       const entry = shown.files[0];
 
       return entry === undefined ? [] : [{ lang: EXAMPLE_SOURCE_LANG, meta: null, type: "code", value: entry.code }];
@@ -176,15 +173,15 @@ const handlers = {
   },
   FeatureGrid: (element) => [
     bulletList(
-      childTags(element).map((props) => {
-        const title: PhrasingContent = { children: inlineCode(String(props.title)), type: "strong" };
+      childTags(element, "Feature").map(({ description, eyebrow, href, problem, title }) => {
+        const name: PhrasingContent = { children: inlineCode(title), type: "strong" };
 
         return [
-          ...(typeof props.eyebrow === "string" ? [text(`${props.eyebrow}: `)] : []),
-          ...(typeof props.problem === "string" ? [...inlineCode(props.problem), text(": ")] : []),
-          typeof props.href === "string" ? link(props.href, [title]) : title,
+          ...(eyebrow === undefined ? [] : [text(`${eyebrow}: `)]),
+          ...(problem === undefined ? [] : [...inlineCode(problem), text(": ")]),
+          href === undefined ? name : link(href, [name]),
           text(" — "),
-          ...inlineCode(String(props.description)),
+          ...inlineCode(description),
         ];
       }),
     ),
@@ -192,9 +189,8 @@ const handlers = {
   Fit: (element) => element.children,
   Hero: (element) => element.children,
   InstallCommand: (_element, { installPackages, props }) => {
-    const dev = props.dev === true;
-    const names = String(props.package).split(" ");
-    const packages = new Set(names.flatMap((name) => installPackages?.(name, dev) ?? [name]));
+    const { dev = false, package: names } = props;
+    const packages = new Set(names.split(" ").flatMap((name) => installPackages?.(name, dev) ?? [name]));
 
     return [
       {
@@ -210,32 +206,22 @@ const handlers = {
   MarkSpecimen: () => [],
   PackageGrid: () => [],
   PackageMap: () => [],
-  PageLink: (_element, { props }) => [paragraph([link(String(props.href), [text(String(props.label))])])],
+  PageLink: (_element, { props }) => [paragraph([link(props.href, [text(props.label)])])],
   Path: () => {
     throw new Error("<Path> is serialized by its <Paths>");
   },
   PathPage: () => {
     throw new Error("<PathPage> is serialized by its <Paths>");
   },
-  Paths: (element, { pages = [], props: pathsProps }) => [
-    ...(typeof pathsProps.intro === "string" ? [paragraph([text(pathsProps.intro)])] : []),
-    ...element.children.flatMap((child): Array<RootContent> => {
-      if (child.type !== "mdxJsxFlowElement") {
-        return [];
-      }
+  Paths: (element, { pages = [], props: { intro } }) => [
+    ...(intro === undefined ? [] : [paragraph([text(intro)])]),
+    ...childElements(element, "Path").flatMap((path): Array<RootContent> => {
+      const { description, title } = propsOf<"Path">(path);
+      const steps = childTags(path, "PathPage").map(({ href, label }) => [
+        link(href, [text(label ?? pages.find((page) => page.url === href)?.frontmatter.title ?? href)]),
+      ]);
 
-      const props = literalProps(child);
-      const steps = childTags(child).map((step) => {
-        const href = String(step.href);
-        const title =
-          typeof step.label === "string"
-            ? step.label
-            : (pages.find((page) => page.url === href)?.frontmatter.title ?? href);
-
-        return [link(href, [text(title)])];
-      });
-
-      return [heading(3, String(props.title)), paragraph([text(String(props.description))]), orderedList(steps)];
+      return [heading(3, title), paragraph([text(description)]), orderedList(steps)];
     }),
   ],
   PrivacyChoices: (_element, { pageUrl }) => [
@@ -248,9 +234,9 @@ const handlers = {
     ]),
   ],
   Promo: (element, { props }) => [
-    heading(2, String(props.title)),
+    heading(2, props.title),
     ...(element.children as Array<RootContent>),
-    paragraph([link(String(props.href), [text(String(props.label))])]),
+    paragraph([link(props.href, [text(props.label)])]),
   ],
   Props: (_element, { apiPages = [], pageUrl, props }) => {
     const slug = componentSlug(pageUrl);
@@ -260,20 +246,20 @@ const handlers = {
       throw new Error(`<Props> on ${pageUrl} needs an API page "${slug}"`);
     }
 
-    return propsTables(pickProps(apiPage, String(props.pick)));
+    return propsTables(pickProps(apiPage, props.pick));
   },
   Reference: (_element, { props, reference = API_REFERENCE }) => [
-    paragraph([link(reference.href, [text(reference.title)]), text(` — ${String(props.description)}`)]),
+    paragraph([link(reference.href, [text(reference.title)]), text(` — ${props.description}`)]),
   ],
   Related: (element) => element.children,
   ReleaseList: () => [],
   Requirements: () => [],
   Section: (element, { props }) => [
-    heading(2, String(props.title)),
+    heading(2, props.title),
     ...(element.children as Array<RootContent>),
-    ...(typeof props.href === "string" && typeof props.label === "string"
-      ? [paragraph([link(props.href, [text(props.label)])])]
-      : []),
+    ...(props.href === undefined || props.label === undefined
+      ? []
+      : [paragraph([link(props.href, [text(props.label)])])]),
   ],
   SectionIndex: (_element, { pageUrl, pages = [] }) => {
     const prefix = pageUrl === "/" ? "/" : `${pageUrl}/`;
@@ -322,17 +308,14 @@ const handlers = {
   },
   ThemeTokens: (element) => [
     bulletList(
-      childTags(element).map((props) => [
-        { type: "inlineCode", value: `--${String(props.name)}` },
-        text(` — ${String(props.role)}`),
-      ]),
+      childTags(element, "ThemeToken").map(({ name, role }) => [inlineCodeOf(`--${name}`), text(` — ${role}`)]),
     ),
   ],
   TypeSpecimen: (element, { props }) => [
-    paragraph([{ children: [text(String(props.family))], type: "strong" }]),
+    paragraph([{ children: [text(props.family)], type: "strong" }]),
     ...(element.children as Array<RootContent>),
   ],
-} satisfies Record<TagName, TagHandler>;
+};
 
 /**
  * Serializes a page as plain GFM for `llms.txt` and "Copy page": its title and description, then the body with every
@@ -365,7 +348,7 @@ export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: Pag
   }
 }
 
-function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerContext, "props">): Array<RootContent> {
+function transform(nodes: ReadonlyArray<RootContent>, context: PageContext): Array<RootContent> {
   return nodes.flatMap((node): Array<RootContent> => {
     if (node.type === "yaml" || node.type === "mdxFlowExpression" || node.type === "mdxTextExpression") {
       return [];
@@ -376,14 +359,13 @@ function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerConte
         throw new Error(`Unknown tag <${node.name ?? ""}> has no Markdown form`);
       }
 
-      const handler: TagHandler = handlers[node.name];
       // Prose children are converted first; a tag that holds only certain tags reads them raw, from their props.
       const element =
         vocabulary[node.name].children === "markdown"
           ? { ...node, children: transform(node.children, context) as MdxJsxFlowElement["children"] }
           : node;
 
-      return handler(element, { ...context, props: literalProps(node) });
+      return writeTag(node.name, element, context);
     }
 
     if ("children" in node && Array.isArray(node.children)) {
@@ -392,6 +374,19 @@ function transform(nodes: ReadonlyArray<RootContent>, context: Omit<HandlerConte
 
     return [node];
   });
+}
+
+function writeTag<Name extends TagName>(
+  name: Name,
+  element: MdxJsxFlowElement,
+  context: PageContext,
+): Array<RootContent> {
+  return handlers[name](element, { ...context, props: propsOf<Name>(element) });
+}
+
+/** The props a page wrote on a tag. The guard has held them to the tag's schema, which has the same type. */
+function propsOf<Name extends TagName>(element: Pick<MdxJsxFlowElement, "attributes">): TagProps<Name> {
+  return literalProps(element) as TagProps<Name>;
 }
 
 function text(value: string): PhrasingContent {
@@ -486,9 +481,16 @@ function tableRow(cells: ReadonlyArray<Array<PhrasingContent>>): TableRow {
   return { children: cells.map((children) => ({ children, type: "tableCell" })), type: "tableRow" };
 }
 
-/** The literal props of each tag directly inside `element`. */
-function childTags(element: Pick<MdxJsxFlowElement, "children">): Array<Record<string, unknown>> {
-  return element.children.flatMap((child) => (child.type === "mdxJsxFlowElement" ? [literalProps(child)] : []));
+/** Each `name` tag directly inside `element`. */
+function childElements(element: MdxJsxFlowElement, name: TagName): Array<MdxJsxFlowElement> {
+  return element.children.flatMap((child) =>
+    child.type === "mdxJsxFlowElement" && child.name === name ? [child] : [],
+  );
+}
+
+/** The props of each `name` tag directly inside `element`. */
+function childTags<Name extends TagName>(element: MdxJsxFlowElement, name: Name): Array<TagProps<Name>> {
+  return childElements(element, name).map((child) => propsOf<Name>(child));
 }
 
 /** Text with each `backtick` span as inline code, the way a Feature's description shows it. */
@@ -500,14 +502,8 @@ function inlineCode(value: string): Array<PhrasingContent> {
     );
 }
 
-function stringOrUndefined(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
-
-function calloutTitle(title: unknown): Array<Paragraph> {
-  return typeof title === "string"
-    ? [{ children: [{ children: [{ type: "text", value: title }], type: "strong" }], type: "paragraph" }]
-    : [];
+function calloutTitle(title: string | undefined): Array<Paragraph> {
+  return title === undefined ? [] : [paragraph([{ children: [text(title)], type: "strong" }])];
 }
 
 function demoCode(demosDir: string, name: string, region?: string): Code {

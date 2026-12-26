@@ -40,9 +40,7 @@ const propsPick: z.ZodString = z
  * The props each tag accepts as a page writes them.
  *
  * @remarks
- * The guard validates props but compiles them unchanged, so a prop with a default stays optional here and the component
- * applies the default: `Callout` is a note, `ComponentPreview` centers, `InstallCommand` is not a dev dependency, an
- * `Action` is outlined, a `FeatureGrid` draws cards and a `MarkSpecimen` the mark alone.
+ * The guard checks the props and compiles them unchanged, so a default is the component's own.
  *
  * Home tags lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`,
  * `ReleaseList`, `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand
@@ -180,18 +178,38 @@ export interface TagDefinition<Props> {
 
 const PACKAGE_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
 
+type Vocabulary = { readonly [Name in TagName]: TagDefinition<TagPropsMap[Name]> };
+
+/** `true` only for the same type, prop for prop: an optional prop that one side lacks makes the two differ. */
+type Same<Left, Right> =
+  (<Probe>() => Probe extends Left ? 1 : 2) extends <Probe>() => Probe extends Right ? 1 : 2 ? true : false;
+
+/**
+ * Takes the tags only when the schema of each accepts its type in {@link TagPropsMap} and nothing else. The type of the
+ * vocabulary alone would let a schema lack an optional prop or a value, or have one that no component reads.
+ */
+function sameAsTypes<Tags extends Vocabulary>(
+  tags: Tags & {
+    readonly [Name in TagName]: Same<z.input<Tags[Name]["props"]>, TagPropsMap[Name]> extends true
+      ? unknown
+      : `The schema of <${Name}> differs from its type`;
+  },
+): Vocabulary {
+  return tags;
+}
+
 /**
  * The one tag vocabulary every docs page is written in; the guard rejects anything else.
  *
  * @since 0.0.1
  */
-export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap[Name]> } = {
+export const vocabulary: Vocabulary = sameAsTypes({
   Action: {
     children: "none",
     props: z.strictObject({
       href: z.string().regex(/^(?:\/(?!\/)|#|https:\/\/)/, "a path on this site, a #fragment or an https URL"),
       label: z.string().min(1),
-      variant: z.enum(["primary", "outline"]).default("outline"),
+      variant: z.enum(["primary", "outline"]).optional(),
     }),
   },
   Anatomy: {
@@ -208,7 +226,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
     children: "markdown",
     props: z.strictObject({
       title: z.string().min(1).optional(),
-      type: z.enum(["note", "tip", "warning", "danger"]).default("note"),
+      type: z.enum(["note", "tip", "warning", "danger"]).optional(),
     }),
   },
   Chain: { children: ["ChainLink"], props: z.strictObject({ caption: z.string().min(1) }) },
@@ -224,7 +242,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   ComponentPreview: {
     children: "none",
     props: z.strictObject({
-      align: z.enum(["center", "start"]).default("center"),
+      align: z.enum(["center", "start"]).optional(),
       frame: z.enum(["sm", "md", "lg"]).optional(),
       name: demoName,
     }),
@@ -272,14 +290,14 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   },
   FeatureGrid: {
     children: ["Feature"],
-    props: z.strictObject({ variant: z.enum(["cards", "list", "pairs", "panels", "rows"]).default("cards") }),
+    props: z.strictObject({ variant: z.enum(["cards", "list", "pairs", "panels", "rows"]).optional() }),
   },
   Fit: { children: "markdown", props: z.strictObject({}) },
   Hero: { children: "markdown", props: z.strictObject({}) },
   InstallCommand: {
     children: "none",
     props: z.strictObject({
-      dev: z.boolean().default(false),
+      dev: z.boolean().optional(),
       package: z
         .string()
         .refine(
@@ -290,7 +308,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   },
   LatestRelease: { children: "none", props: z.strictObject({}) },
   MarkColors: { children: "none", props: z.strictObject({}) },
-  MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).default("mark") }) },
+  MarkSpecimen: { children: "none", props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }) },
   PackageGrid: { children: "none", props: z.strictObject({}) },
   PackageMap: { children: "none", props: z.strictObject({}) },
   PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }) },
@@ -355,7 +373,7 @@ export const vocabulary: { readonly [Name in TagName]: TagDefinition<TagPropsMap
   },
   ThemeTokens: { children: ["ThemeToken"], props: z.strictObject({}) },
   TypeSpecimen: { children: "markdown", props: z.strictObject({ family: z.string().min(1) }) },
-};
+});
 
 /**
  * One region of a demo file as a page shows it.
