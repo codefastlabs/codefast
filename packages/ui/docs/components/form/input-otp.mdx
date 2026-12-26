@@ -35,8 +35,7 @@ description: A one-time code input split into slots.
   `REGEXP_ONLY_DIGITS_AND_CHARS` are exported for the common cases; without a `pattern` any character goes in.
 - Controlled with `value` and `onChange`, which receives the code as a string, or uncontrolled with `defaultValue`,
   which a form reset goes back to.
-- `onComplete` fires when the last slot is filled, but not when a pasted code replaces a whole one; `onChange` gets that
-  one.
+- `onComplete` fires each time the code changes and fills every slot, so also when a new code replaces a whole one.
 - `autoComplete` defaults to `one-time-code`, so phones offer a code received by text message, and `inputMode` defaults
   to `numeric`.
 - The active slot shows a focus ring, and a blinking caret while it is empty; a disabled input fades every slot.

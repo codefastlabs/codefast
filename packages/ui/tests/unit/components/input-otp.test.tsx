@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
+import type { ComponentProps, JSX } from "react";
 
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot, REGEXP_ONLY_DIGITS } from "#components/input-otp";
 import { Label } from "#components/label";
@@ -105,6 +105,39 @@ describe("input-otp", () => {
     });
   });
 
+  describe("`onComplete`", () => {
+    test("gets a whole code whose last character is typed over", async () => {
+      const user = userEvent.setup();
+      const onComplete = vi.fn();
+
+      setup({ defaultValue: "123", maxLength: 3, onComplete });
+
+      focusCode();
+      await user.keyboard("4");
+
+      expect(code()).toBe("124");
+      expect(onComplete.mock.calls).toEqual([["124"]]);
+    });
+
+    test("gets each whole code of an app that keeps it itself", () => {
+      const onComplete = vi.fn();
+      const draw = (value: string): JSX.Element => (
+        <InputOTP maxLength={3} value={value} onComplete={onComplete}>
+          <InputOTPSlot index={0} />
+        </InputOTP>
+      );
+      const { rerender } = render(draw("123"));
+
+      expect(onComplete).not.toHaveBeenCalled();
+
+      for (const value of ["123", "12", "124", "125"]) {
+        rerender(draw(value));
+      }
+
+      expect(onComplete.mock.calls).toEqual([["124"], ["125"]]);
+    });
+  });
+
   describe("a form reset", () => {
     test.each([
       ["the code it started with", "12", "12_"],
@@ -179,14 +212,16 @@ describe("input-otp", () => {
     ])("a whole code takes the place of %s", async (_, defaultValue) => {
       const user = userEvent.setup();
       const onChange = vi.fn();
+      const onComplete = vi.fn();
 
-      setup({ defaultValue, maxLength: 6, onChange, pattern: REGEXP_ONLY_DIGITS });
+      setup({ defaultValue, maxLength: 6, onChange, onComplete, pattern: REGEXP_ONLY_DIGITS });
 
       focusCode();
       await user.paste("654-321");
 
       expect(code()).toBe("654321");
       expect(onChange.mock.calls).toEqual([["654321"]]);
+      expect(onComplete.mock.calls).toEqual([["654321"]]);
       expect(activeSlots()).toEqual([5]);
     });
 

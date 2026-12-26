@@ -31,7 +31,7 @@ type InputOTPProps = ComponentProps<typeof OTPInput> & {
   onChange?: ComponentProps<typeof OTPInput>["onChange"];
 
   /**
-   * Called with the code each time its last slot, empty until then, is filled.
+   * Called with the code each time it changes and fills every slot.
    */
   onComplete?: ComponentProps<typeof OTPInput>["onComplete"];
 
@@ -66,7 +66,9 @@ function InputOTP({
   className,
   containerClassName,
   defaultValue,
+  maxLength,
   onChange,
+  onComplete,
   pasteTransformer = dropSpacesAndDashes,
   ref,
   value,
@@ -76,13 +78,15 @@ function InputOTP({
   const defaultCode = String(defaultValue ?? "");
   const [ownCode, setOwnCode] = useState(defaultCode);
   const isControlled = value !== undefined;
+  const code = value ?? ownCode;
+  const lastCodeRef = useRef(code);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const composedRef = useComposedRefs(ref, inputRef);
 
-  const handleChange = (code: string): void => {
-    onChange?.(code);
-    setOwnCode(code);
+  const handleChange = (nextCode: string): void => {
+    onChange?.(nextCode);
+    setOwnCode(nextCode);
   };
 
   /**
@@ -92,8 +96,8 @@ function InputOTP({
   const handlePastedText = (pasted: string): string => {
     const input = inputRef.current;
     const text = pasteTransformer(pasted);
-    const code = text.slice(0, props.maxLength);
-    const isWhole = code.length === props.maxLength && (!props.pattern || new RegExp(props.pattern).test(code));
+    const nextCode = text.slice(0, maxLength);
+    const isWhole = nextCode.length === maxLength && (!props.pattern || new RegExp(props.pattern).test(nextCode));
 
     if (isWhole) {
       input?.setSelectionRange(0, input.value.length);
@@ -101,6 +105,16 @@ function InputOTP({
 
     return text;
   };
+
+  // input-otp calls `onComplete` only for a code that had an empty slot, so an app would not check one that replaces
+  // another.
+  useEffect(() => {
+    if (code !== lastCodeRef.current && code.length === maxLength) {
+      onComplete?.(code);
+    }
+
+    lastCodeRef.current = code;
+  }, [code, maxLength, onComplete]);
 
   useEffect(() => {
     const form = inputRef.current?.form;
@@ -127,10 +141,11 @@ function InputOTP({
       className={cn("disabled:cursor-not-allowed", className)}
       containerClassName={cn("group/input-otp flex items-center gap-2 has-disabled:opacity-50", containerClassName)}
       data-slot="input-otp"
+      maxLength={maxLength}
       // With a transformer, input-otp pastes into a read-only code too.
       {...(props.readOnly ? {} : { pasteTransformer: handlePastedText })}
       spellCheck={false}
-      value={value ?? ownCode}
+      value={code}
       onChange={handleChange}
       {...props}
     />
