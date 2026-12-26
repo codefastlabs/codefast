@@ -1,10 +1,13 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import type { ReactNode } from "react";
-import { useId } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
+import { createRef, useId, useState } from "react";
+import { flushSync } from "react-dom";
+import { renderToString } from "react-dom/server";
 import type { Mock } from "vitest";
+import { onTestFinished } from "vitest";
 
 import type { InputNumberProps } from "#primitives/input-number";
 import {
@@ -31,6 +34,50 @@ function renderInputNumber(props: InputNumberProps): {
       <InputNumberIncrementButton>+</InputNumberIncrementButton>
     </InputNumber>,
   );
+
+  return { field: screen.getByRole<HTMLInputElement>("spinbutton"), handleChange, user: userEvent.setup() };
+}
+
+/**
+ * What an app does with a number it is asked to take.
+ */
+type Answer = (nextValue: number | undefined, setValue: (value?: number) => void) => void;
+
+const takeIt: Answer = (nextValue, setValue) => {
+  setValue(nextValue);
+};
+
+/**
+ * Renders a field whose number an app holds, between its two buttons.
+ */
+function renderHeldInputNumber(
+  firstValue: number | undefined,
+  answer: Answer,
+  props?: InputNumberProps,
+): { field: HTMLInputElement; handleChange: Mock<(value?: number) => void>; user: UserEvent } {
+  const handleChange = vi.fn<(value?: number) => void>();
+
+  function App(): ReactNode {
+    const [value, setValue] = useState(firstValue);
+
+    return (
+      <InputNumber
+        locale="en-US"
+        {...props}
+        value={value}
+        onChange={(nextValue) => {
+          handleChange(nextValue);
+          answer(nextValue, setValue);
+        }}
+      >
+        <InputNumberDecrementButton>-</InputNumberDecrementButton>
+        <InputNumberField />
+        <InputNumberIncrementButton>+</InputNumberIncrementButton>
+      </InputNumber>
+    );
+  }
+
+  render(<App />);
 
   return { field: screen.getByRole<HTMLInputElement>("spinbutton"), handleChange, user: userEvent.setup() };
 }
@@ -94,7 +141,7 @@ describe("input-number", () => {
 
       expect(handleChange).toHaveBeenCalledWith(11);
 
-      expect(input).toHaveValue("11");
+      expect(input).toHaveValue("10");
 
       rerender(
         <InputNumber data-testid="input-number" value={12} onChange={handleChange}>
@@ -637,6 +684,45 @@ describe("input-number", () => {
         await vi.advanceTimersByTimeAsync(500);
         expect(input).toHaveValue("7");
       });
+
+      test("stops once two fingers have let go of the button", () => {
+        const { field } = renderInputNumber({ defaultValue: 5 });
+        const button = screen.getByRole("button", { name: "+" });
+
+        fireEvent.pointerDown(button, { pointerId: 1 });
+        fireEvent.pointerDown(button, { pointerId: 2 });
+        fireEvent.pointerUp(button, { pointerId: 1 });
+        fireEvent.pointerUp(button, { pointerId: 2 });
+
+        expect(field).toHaveValue("7");
+
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+
+        expect(field).toHaveValue("7");
+      });
+
+      test("stops at the bound, also in an app that renders within `onChange`", () => {
+        const { field } = renderHeldInputNumber(
+          4,
+          (nextValue, setValue) => {
+            flushSync(() => {
+              setValue(nextValue);
+            });
+          },
+          { max: 6 },
+        );
+
+        fireEvent.pointerDown(screen.getByRole("button", { name: "+" }));
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+
+        expect(field).toHaveValue("6");
+        // The button is off there, so no release would end a timer that is left.
+        expect(vi.getTimerCount()).toBe(0);
+      });
     });
 
     test("applies step size correctly", async () => {
@@ -1070,6 +1156,567 @@ describe("input-number", () => {
 
       expect(handleInput).toHaveBeenCalledTimes(2);
     });
+  });
+
+  describe("a step button pressed without a pointer", () => {
+    test("steps on a `click` alone, as a screen reader or voice control sends it", () => {
+      const { field, handleChange } = renderInputNumber({ defaultValue: 1 });
+
+      fireEvent.click(screen.getByRole("button", { name: "+" }));
+      fireEvent.click(screen.getByRole("button", { name: "+" }));
+      fireEvent.click(screen.getByRole("button", { name: "-" }));
+
+      expect(field).toHaveValue("2");
+      expect(handleChange.mock.calls).toEqual([[2], [3], [2]]);
+    });
+
+    test.each([
+      ["mouse", "[MouseLeft]"],
+      ["finger", "[TouchA]"],
+    ])("takes a press by %s, which ends in a `click`, for one step", async (_, keys) => {
+      const { handleChange, user } = renderInputNumber({ defaultValue: 1 });
+
+      await user.pointer({ keys, target: screen.getByRole("button", { name: "+" }) });
+      await user.pointer({ keys, target: screen.getByRole("button", { name: "+" }) });
+
+      expect(handleChange.mock.calls).toEqual([[2], [3]]);
+    });
+
+    test("does not step on the `click` that Safari sends for a press with Control held", () => {
+      const { handleChange } = renderInputNumber({ defaultValue: 1 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      fireEvent.pointerDown(button, { ctrlKey: true });
+      fireEvent.pointerUp(button, { ctrlKey: true });
+      fireEvent.click(button, { ctrlKey: true });
+
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      [
+        "was released beside the button",
+        (button: HTMLElement) => {
+          fireEvent.pointerLeave(button);
+          fireEvent.pointerUp(document.body);
+        },
+      ],
+      [
+        "was too long for a tap",
+        (button: HTMLElement) => {
+          fireEvent.pointerUp(button);
+        },
+      ],
+    ])("steps on a `click` that follows a press without one, which %s", (_, release) => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+
+      const { handleChange } = renderInputNumber({ defaultValue: 1 });
+      const button = screen.getByRole("button", { name: "+" });
+
+      fireEvent.pointerDown(button);
+      release(button);
+      vi.advanceTimersByTime(5000);
+      fireEvent.click(button);
+
+      expect(handleChange.mock.calls).toEqual([[2], [3]]);
+    });
+  });
+
+  describe("a number that the app holds", () => {
+    test("is announced as none once the app has none again", async () => {
+      const { field, handleChange, user } = renderHeldInputNumber(5, takeIt);
+
+      await user.clear(field);
+      await user.tab();
+      await user.type(field, "7");
+      await user.tab();
+
+      expect(field).toHaveAttribute("aria-valuenow", "7");
+
+      await user.clear(field);
+      await user.tab();
+
+      expect(field).toHaveValue("");
+      expect(field).not.toHaveAttribute("aria-valuenow");
+      expect(field).not.toHaveAttribute("aria-valuetext");
+      expect(handleChange.mock.calls).toEqual([[undefined], [7], [undefined]]);
+    });
+
+    test("can be none from the start", async () => {
+      const { field, user } = renderHeldInputNumber(undefined, takeIt);
+
+      await user.type(field, "7");
+      await user.tab();
+      await user.clear(field);
+      await user.tab();
+
+      expect(field).not.toHaveAttribute("aria-valuenow");
+
+      await user.type(field, "8");
+      await user.tab();
+
+      expect(field).toHaveValue("8");
+      expect(field).toHaveAttribute("aria-valuenow", "8");
+    });
+
+    test.each([
+      ["on Enter", "{Enter}"],
+      ["when the focus leaves", "{Tab}"],
+    ])("comes back %s after the app refused what was typed, each time", async (_, key) => {
+      const { field, handleChange, user } = renderHeldInputNumber(5, () => {});
+
+      for (let time = 0; time < 2; time++) {
+        await user.clear(field);
+        await user.type(field, `9${key}`);
+
+        expect(field).toHaveValue("5");
+        expect(field).toHaveAttribute("aria-valuenow", "5");
+      }
+
+      expect(handleChange.mock.calls).toEqual([[9], [9]]);
+    });
+
+    test("is where a step goes on from after the app refused one", async () => {
+      const { field, handleChange, user } = renderHeldInputNumber(5, () => {});
+
+      await user.clear(field);
+      await user.type(field, "9{Enter}{ArrowUp}{ArrowUp}{ArrowDown}");
+
+      expect(field).toHaveValue("5");
+      expect(handleChange.mock.calls).toEqual([[9], [6], [6], [4]]);
+    });
+
+    test("is shown when the app makes another number of the typed one, each time", async () => {
+      const { field, user } = renderHeldInputNumber(5, (nextValue = 0, setValue) => {
+        setValue(Math.min(nextValue, 10));
+      });
+
+      for (const typed of ["40", "50"]) {
+        await user.clear(field);
+        await user.type(field, typed);
+        await user.tab();
+
+        expect(field).toHaveValue("10");
+        expect(field).toHaveAttribute("aria-valuenow", "10");
+      }
+    });
+
+    test("is none when the app makes none of the typed one", async () => {
+      const { field, user } = renderHeldInputNumber(5, (nextValue, setValue) => {
+        setValue(nextValue === 0 ? undefined : nextValue);
+      });
+
+      await user.clear(field);
+      await user.type(field, "0");
+      await user.tab();
+
+      expect(field).toHaveValue("");
+      expect(field).not.toHaveAttribute("aria-valuenow");
+    });
+
+    test("is shown until the app answers", async () => {
+      const answers: Array<() => void> = [];
+      const { field, user } = renderHeldInputNumber(5, (nextValue, setValue) => {
+        answers.push(() => {
+          setValue(nextValue);
+        });
+      });
+
+      await user.clear(field);
+      await user.type(field, "9");
+      await user.tab();
+
+      expect(field).toHaveValue("5");
+
+      act(() => answers.at(-1)?.());
+
+      expect(field).toHaveValue("9");
+      expect(field).toHaveAttribute("aria-valuenow", "9");
+    });
+
+    test("is where each step of a held button goes on from", () => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+
+      // As the hours of a day, which start again after the last.
+      const { handleChange } = renderHeldInputNumber(22, (nextValue = 0, setValue) => {
+        setValue(nextValue % 24);
+      });
+
+      fireEvent.pointerDown(screen.getByRole("button", { name: "+" }));
+
+      // The app answers one step before the next one comes.
+      for (let time = 0; time < 2500; time += 100) {
+        act(() => {
+          vi.advanceTimersByTime(100);
+        });
+      }
+
+      expect(handleChange.mock.calls.flat()).toEqual([23, 24, ...Array.from({ length: 23 }, (_, index) => index + 1)]);
+    });
+  });
+
+  describe("a text that no one is there to leave", () => {
+    const renderOnServer = (handleChange: (value?: number) => void): { hydrate: () => void } => {
+      const inputNumber = (
+        <InputNumber defaultValue={5} locale="en-US" onChange={handleChange}>
+          <InputNumberField />
+        </InputNumber>
+      );
+      const container = document.body.appendChild(document.createElement("div"));
+
+      container.innerHTML = renderToString(inputNumber);
+
+      return {
+        hydrate: () => {
+          render(inputNumber, { container, hydrate: true });
+        },
+      };
+    };
+
+    test("is taken when it was typed before the page came to life", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+      const { hydrate } = renderOnServer(handleChange);
+      const field = screen.getByRole("spinbutton");
+
+      await user.clear(field);
+      await user.type(field, "42");
+      await user.tab();
+      hydrate();
+
+      expect(field).toHaveValue("42");
+      expect(field).toHaveAttribute("aria-valuenow", "42");
+      expect(handleChange.mock.calls).toEqual([[42]]);
+    });
+
+    test("waits while someone still types it as the page comes to life", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+      const { hydrate } = renderOnServer(handleChange);
+      const field = screen.getByRole("spinbutton");
+
+      await user.clear(field);
+      await user.type(field, "4");
+      hydrate();
+
+      expect(field).toHaveValue("4");
+      expect(handleChange).not.toHaveBeenCalled();
+
+      await user.type(field, "2");
+      await user.tab();
+
+      expect(field).toHaveValue("42");
+      expect(handleChange.mock.calls).toEqual([[42]]);
+    });
+
+    test("is left alone when it is the one the server wrote", () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const { hydrate } = renderOnServer(handleChange);
+
+      hydrate();
+
+      expect(screen.getByRole("spinbutton")).toHaveValue("5");
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("is taken when a browser fills it in", () => {
+      const { field, handleChange } = renderInputNumber({ defaultValue: 1 });
+
+      fireEvent.input(field, { target: { value: "42" } });
+
+      expect(field).toHaveAttribute("aria-valuenow", "42");
+      expect(handleChange.mock.calls).toEqual([[42]]);
+    });
+
+    test("is not that of a field with the focus in a shadow root", () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const host = document.body.appendChild(document.createElement("div"));
+      const container = host.attachShadow({ mode: "open" }).appendChild(document.createElement("div"));
+
+      onTestFinished(() => {
+        host.remove();
+      });
+      render(
+        <InputNumber defaultValue={1} locale="en-US" onChange={handleChange}>
+          <InputNumberField />
+        </InputNumber>,
+        { container },
+      );
+
+      const field = within(container).getByRole("spinbutton");
+
+      act(() => {
+        field.focus();
+      });
+      fireEvent.input(field, { target: { value: "4" } });
+
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("a label around the control", () => {
+    const labelled = (
+      label: ReactNode,
+      { onChange, ref }: { onChange?: (value?: number) => void; ref?: RefObject<HTMLButtonElement | null> } = {},
+    ): ReactNode => (
+      <label>
+        {label}
+        <InputNumber defaultValue={5} locale="en-US" {...(onChange && { onChange })}>
+          <InputNumberDecrementButton ref={ref}>-</InputNumberDecrementButton>
+          <InputNumberField />
+          <InputNumberIncrementButton>+</InputNumberIncrementButton>
+        </InputNumber>
+      </label>
+    );
+
+    test("names the field, and a press on its text goes there, not to the button that comes first", async () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+      const user = userEvent.setup();
+
+      render(labelled("Seats", { onChange: handleChange }));
+      await user.click(screen.getByText("Seats"));
+
+      expect(screen.getByRole("spinbutton", { name: /^Seats/ })).toHaveFocus();
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("names the field also when the app has a `ref` of that button", () => {
+      const ref = createRef<HTMLButtonElement>();
+
+      render(labelled("Seats", { ref }));
+
+      expect(ref.current).toBe(screen.getByRole("button", { name: "-" }));
+      expect(screen.getByRole("spinbutton", { name: /^Seats/ })).toBeInTheDocument();
+    });
+
+    test("stays with a control of its own that comes first", () => {
+      render(labelled(<input aria-label="Limit" type="checkbox" />));
+
+      const checkbox = screen.getByRole<HTMLInputElement>("checkbox");
+
+      expect(checkbox.labels).toHaveLength(1);
+    });
+
+    test("keeps a target that the app gives it later", () => {
+      const label = (children: ReactNode, htmlFor?: string): ReactNode => (
+        <label htmlFor={htmlFor}>
+          Seats
+          {children}
+        </label>
+      );
+      const inputNumber = (
+        <InputNumber defaultValue={5} locale="en-US">
+          <InputNumberDecrementButton>-</InputNumberDecrementButton>
+          <InputNumberField />
+        </InputNumber>
+      );
+      const { rerender } = render(label(inputNumber));
+
+      rerender(label(inputNumber, "other"));
+      rerender(label(null, "other"));
+
+      expect(screen.getByText("Seats")).toHaveAttribute("for", "other");
+    });
+
+    test("names what takes the place of the control", () => {
+      const { rerender } = render(labelled("Seats"));
+
+      rerender(
+        <label>
+          Seats
+          <input />
+        </label>,
+      );
+
+      expect(screen.getByRole("textbox", { name: "Seats" })).toBeInTheDocument();
+    });
+  });
+
+  describe("a turn of the wheel", () => {
+    beforeEach(() => {
+      // Keeps the moves of a test together: a pause between them has a meaning.
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const renderFocused = (defaultValue: number): ReturnType<typeof renderInputNumber> => {
+      const inputNumber = renderInputNumber({ defaultValue });
+
+      act(() => {
+        inputNumber.field.focus();
+      });
+
+      return inputNumber;
+    };
+
+    test("is a step by its distance, not for each move of a slow trackpad", () => {
+      const { field, handleChange } = renderFocused(5);
+
+      for (let move = 0; move < 20; move++) {
+        fireEvent.wheel(field, { deltaY: -4 });
+      }
+
+      expect(handleChange.mock.calls).toEqual([[6]]);
+    });
+
+    test("keeps the page still while it is less than a step", () => {
+      const { field, handleChange } = renderFocused(5);
+
+      expect(fireEvent.wheel(field, { deltaY: -1 })).toBe(false);
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("is left to the browser once the browser scrolls with it", () => {
+      const { field, handleChange } = renderFocused(5);
+
+      fireEvent.wheel(field, { cancelable: false, deltaY: -100 });
+
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("counts in lines where the browser does", () => {
+      const { field, handleChange } = renderFocused(5);
+
+      fireEvent.wheel(field, { deltaMode: WheelEvent.DOM_DELTA_LINE, deltaY: -3 });
+      fireEvent.wheel(field, { deltaMode: WheelEvent.DOM_DELTA_LINE, deltaY: -3 });
+
+      expect(handleChange.mock.calls).toEqual([[6], [7]]);
+    });
+  });
+
+  describe("what a caller gives a part", () => {
+    const renderStepButton = (
+      props: ComponentProps<typeof InputNumberIncrementButton>,
+    ): { button: HTMLElement; field: HTMLElement; handleChange: Mock<(value?: number) => void> } => {
+      const handleChange = vi.fn<(value?: number) => void>();
+
+      render(
+        <InputNumber defaultValue={1} locale="en-US" onChange={handleChange}>
+          <InputNumberField />
+          <InputNumberIncrementButton {...props}>+</InputNumberIncrementButton>
+        </InputNumber>,
+      );
+
+      return { button: screen.getByRole("button"), field: screen.getByRole("spinbutton"), handleChange };
+    };
+
+    test("is a `ref` of the field beside the part's own, which the wheel and a form reset need", async () => {
+      const ref = createRef<HTMLInputElement>();
+      const user = userEvent.setup();
+
+      render(
+        <form aria-label="Order">
+          <InputNumber defaultValue={5} locale="en-US">
+            <InputNumberField ref={ref} />
+          </InputNumber>
+        </form>,
+      );
+
+      const field = screen.getByRole("spinbutton");
+
+      expect(ref.current).toBe(field);
+
+      await user.click(field);
+      fireEvent.wheel(field, { deltaY: -100 });
+
+      expect(field).toHaveValue("6");
+
+      act(() => screen.getByRole<HTMLFormElement>("form").reset());
+
+      expect(field).toHaveValue("5");
+    });
+
+    test("is a `ref` of a step button", () => {
+      const ref = createRef<HTMLButtonElement>();
+      const { button } = renderStepButton({ ref });
+
+      expect(ref.current).toBe(button);
+    });
+
+    test("is a handler that runs before the step", async () => {
+      const seen: Array<string | null> = [];
+      const user = userEvent.setup();
+      const { button, field } = renderStepButton({
+        onClick: () => seen.push("click"),
+        onContextMenu: () => seen.push("contextmenu"),
+        onKeyDown: () => seen.push(screen.getByRole("spinbutton").getAttribute("aria-valuenow")),
+        onPointerDown: () => seen.push(screen.getByRole("spinbutton").getAttribute("aria-valuenow")),
+      });
+
+      await user.click(button);
+      await user.keyboard("{Enter}");
+
+      expect(fireEvent.contextMenu(button)).toBe(false);
+      expect(seen).toEqual(["1", "click", "2", "contextmenu"]);
+      expect(field).toHaveValue("3");
+    });
+
+    test.each([
+      ["onPointerDown", (user, button) => user.click(button)],
+      [
+        "onKeyDown",
+        async (user, button) => {
+          button.focus();
+          await user.keyboard("{Enter}");
+        },
+      ],
+      [
+        "onClick",
+        async (_, button) => {
+          fireEvent.click(button);
+        },
+      ],
+    ] satisfies Array<[keyof ComponentProps<"button">, (user: UserEvent, button: HTMLElement) => Promise<void>]>)(
+      "is an `%s` that stops the step with `preventDefault`",
+      async (name, press) => {
+        const { button, handleChange } = renderStepButton({
+          [name]: (event: Event) => {
+            event.preventDefault();
+          },
+        });
+
+        await press(userEvent.setup(), button);
+
+        expect(handleChange).not.toHaveBeenCalled();
+      },
+    );
+
+    test.each([
+      ["onPointerUp", fireEvent.pointerUp],
+      ["onPointerLeave", fireEvent.pointerLeave],
+      ["onPointerCancel", fireEvent.pointerCancel],
+    ] satisfies Array<[keyof ComponentProps<"button">, (button: HTMLElement) => boolean]>)(
+      "is an `%s` that cannot keep a button counting on its own",
+      (name, release) => {
+        vi.useFakeTimers();
+        onTestFinished(() => {
+          vi.useRealTimers();
+        });
+
+        const { button, handleChange } = renderStepButton({
+          [name]: (event: Event) => {
+            event.preventDefault();
+          },
+        });
+
+        fireEvent.pointerDown(button);
+        release(button);
+        act(() => {
+          vi.advanceTimersByTime(1000);
+        });
+
+        expect(handleChange.mock.calls).toEqual([[2]]);
+      },
+    );
   });
 
   describe("InputNumberItem", () => {

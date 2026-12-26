@@ -413,6 +413,22 @@ otherwise. A `role` from the app wins.
 passes `aria-labelledby`, as on any control. A field of several controls, such as a date in three inputs, is a group
 once it has a name, and a `FieldSet` is one through its legend.
 
+## An input number shows the number its app holds
+
+**Status:** Accepted
+
+**Context.** An app that keeps the number itself can refuse one, change it to another, or take it later. `InputNumber`
+showed what was typed, while a screen reader named the app's number. The next step went on from the typed one: an app
+that keeps 5 was asked for 10 after someone typed 9. After the field was emptied, the last number was still announced.
+
+**Decision.** With `value`, the field shows and announces the app's number once a change is made: after a step, on Enter
+and on leaving the field. The next step goes on from that number. A text that someone is still typing stays, and a step
+goes on from the text. `undefined` means an empty field once the app has given a number.
+
+**Consequences.** An app that takes a number later shows the old one until then. One that waits for a server sets
+`value` at once, and sets it back if the server refuses. `undefined` from the start is a field without `value`, as in
+React, so an app that starts empty and refuses the first number still sees it in the field.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
