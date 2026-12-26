@@ -253,6 +253,27 @@ app's own Radix dialog gets the same. The focus also goes back when its toast go
 field takes it there, with nothing open too. A toast that takes the focus as React draws it, such as one with an
 `autoFocus` field, gets it only while no dialog is open. The trap starts again a moment after the focus is back.
 
+## A chart shows and says where the keyboard is
+
+**Status:** Accepted
+
+**Context.** Recharts gives the focus to the chart's drawing, or to a slice, a layer or a brush handle inside it. The
+arrow keys and the mouse move the same tooltip, and nothing tells the content of the tooltip which of the two it was.
+Recharts' own content is an assertive live region: it speaks for the mouse as well, and may interrupt the name of the
+chart to say the first point.
+
+**Decision.** `ChartContainer` draws the focus ring around the whole drawing, just inside its edge, while the keyboard's
+focus is on it or on anything in it. It also holds a polite live region, in the page before the first point. The region
+takes the text of `ChartTooltipContent` as one sentence, once for each point, when a key or the keyboard's focus was the
+last thing that reached the chart. The heading that `hideLabel` hides is part of the sentence, since the eye still has
+the value on the axis.
+
+**Consequences.** The mouse, new data under a point and another chart with the same `syncId` are silent. A card cannot
+clip the ring, and Safari shows it, which draws no outline on a part of an SVG. A brush handle shows a ring of its own
+too, in the browsers that draw one there. The region cannot stand in the tooltip: that is hidden before the first point,
+so the browser would report a new region and not a change in one. An app that writes its own `content` for the tooltip
+adds a live region of its own.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

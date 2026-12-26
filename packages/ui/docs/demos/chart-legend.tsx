@@ -19,7 +19,7 @@ const chartConfig = {
 export default function ChartLegendDemo() {
   return (
     <ChartContainer className="h-52 w-80" config={chartConfig}>
-      <BarChart accessibilityLayer data={chartData}>
+      <BarChart accessibilityLayer aria-label="Visitors by month" data={chartData}>
         <CartesianGrid vertical={false} />
         <XAxis
           axisLine={false}
