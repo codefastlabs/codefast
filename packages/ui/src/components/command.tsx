@@ -7,6 +7,7 @@ import { flushSync } from "react-dom";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "#components/dialog";
 import { InputGroup, InputGroupAddon } from "#components/input-group";
+import { keepCommandHighlight } from "#lib/resting-mouse";
 import { cn } from "#lib/utils";
 
 // ── Context: CommandHighlight ────────────────────────────────────────────────────────────────────────────────────────
@@ -54,7 +55,8 @@ interface CommandProps extends ComponentProps<typeof CommandPrimitive> {
 /**
  * @since 0.3.16-canary.0
  */
-function Command({ className, defaultValue, value, ...props }: CommandProps): JSX.Element {
+function Command({ className, defaultValue, ref, value, ...props }: CommandProps): JSX.Element {
+  const composedRef = useComposedRefs(ref, keepCommandHighlight);
   const [nextValue, setNextValue] = useState<string>();
   const shownValue = value ?? nextValue;
   const isControlled = value !== undefined;
@@ -78,6 +80,7 @@ function Command({ className, defaultValue, value, ...props }: CommandProps): JS
   return (
     <CommandHighlightContext value={context}>
       <CommandPrimitive
+        ref={composedRef}
         className={cn(
           "flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground",
           className,

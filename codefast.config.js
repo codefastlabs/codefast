@@ -32,6 +32,8 @@ const config = {
         "./lib/own-ids",
         // Shared by the menus and the select, which keep the page from presses while they are open.
         "./lib/closing-tap",
+        // Shared by the menus, the select and the command, whose highlight follows the mouse and the keys.
+        "./lib/resting-mouse",
         // The input group's own.
         "./lib/focus-control-on-press",
         // The navigation menu's own.
