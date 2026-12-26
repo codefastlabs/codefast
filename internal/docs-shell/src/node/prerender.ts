@@ -1,9 +1,6 @@
 import type { DocPage } from "@internal/docs-content/collect";
 
 import { DEMO_FRAME_PATH } from "#demo-frame";
-import { commandPaths } from "#node/commands";
-import { presetPaths } from "#node/presets";
-import { apiPaths, galleryPaths } from "#node/site-sources";
 
 /**
  * Options for {@link docsPrerender}.
@@ -11,10 +8,10 @@ import { apiPaths, galleryPaths } from "#node/site-sources";
  * @since 0.0.1
  */
 export interface DocsPrerenderOptions {
-  /** The site's docs folder, whose API outline and references have pages too. */
-  readonly docsDir: string;
-  /** Whether the site serves a component gallery under `/components`, whose pages are prerendered too. */
+  /** Whether the site serves a component gallery, whose framed demos run in a page of their own. */
   readonly gallery?: boolean | undefined;
+  /** The paths of the pages built from data, the same list that the authored pages may link to. */
+  readonly generatedPages: ReadonlyArray<string>;
   /** The site's authored pages. */
   readonly pages: ReadonlyArray<Pick<DocPage, "url">>;
 }
@@ -37,7 +34,7 @@ interface DocsPrerenderStartOptions {
  * @since 0.0.1
  */
 export interface DocsPrerender {
-  /** Every URL path a visitor can open, for the sitemap: the authored pages, then the API pages. */
+  /** Every URL path a visitor can open, for the sitemap: the authored pages, then the generated ones. */
   readonly paths: ReadonlyArray<string>;
   /** Spread into `tanstackStart()`'s options. */
   readonly startOptions: DocsPrerenderStartOptions;
@@ -49,9 +46,8 @@ export interface DocsPrerender {
  * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
  *
  * @remarks
- * - The list holds the authored pages, those of the API outline (its API pages, and the gallery's on a site with one)
- *   and those of the command and preset references, so it is complete; crawling and Start's own path discovery are
- *   off, since crawling would follow links into other sites' paths.
+ * - The list holds the authored pages and the generated ones, so it is complete; crawling and Start's own path
+ *   discovery are off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
  *   the page without any error. {@link DocsPrerender.unrendered} lets the build fail on the list itself instead.
@@ -60,13 +56,7 @@ export interface DocsPrerender {
  * @since 0.0.1
  */
 export function docsPrerender(options: DocsPrerenderOptions): DocsPrerender {
-  const paths = [
-    ...options.pages.map((page) => page.url),
-    ...apiPaths(options.docsDir),
-    ...commandPaths(options.docsDir),
-    ...presetPaths(options.docsDir),
-    ...(options.gallery === true ? galleryPaths(options.docsDir) : []),
-  ];
+  const paths = [...options.pages.map((page) => page.url), ...options.generatedPages];
   // The page framed demos run in is written like any other, but it is part of a page and not one of the site's own.
   const written = options.gallery === true ? [...paths, DEMO_FRAME_PATH] : paths;
   const rendered = new Set<string>();

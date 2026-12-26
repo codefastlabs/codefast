@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { presetReference } from "virtual:docs-shell/presets";
 
 import { PRESETS_PATH, presetUrl } from "#preset-paths";
+import { isInSection } from "#site-config";
 
 /**
  * A preset with the URL of its page.
@@ -96,5 +97,5 @@ export function loadPresetsIndex(): { readonly description: string } {
  * @since 0.0.1
  */
 export function isPresetPath(pathname: string): boolean {
-  return presetReference !== null && (pathname === PRESETS_PATH || pathname.startsWith(`${PRESETS_PATH}/`));
+  return presetReference !== null && isInSection(PRESETS_PATH, pathname);
 }

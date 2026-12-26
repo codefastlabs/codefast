@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { captures, commandReference } from "virtual:docs-shell/commands";
 
 import { COMMANDS_PATH, commandSlug, commandUrl } from "#command-paths";
+import { isInSection } from "#site-config";
 
 /**
  * The groups a command sits in, in the order the index and the nav show them, with their titles.
@@ -110,5 +111,5 @@ export function loadCommandsIndex(): { readonly description: string } {
  * @since 0.0.1
  */
 export function isCommandPath(pathname: string): boolean {
-  return commandReference !== null && (pathname === COMMANDS_PATH || pathname.startsWith(`${COMMANDS_PATH}/`));
+  return commandReference !== null && isInSection(COMMANDS_PATH, pathname);
 }

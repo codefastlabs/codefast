@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { countWord } from "@internal/docs-content/facts";
 
-import { componentPageProblems, galleryPaths, siteDocsDir, siteFacts } from "#node/site-sources";
+import { componentPageProblems, galleryPaths, generatedPaths, siteDocsDir, siteFacts } from "#node/site-sources";
 import { PACKAGE_IDS } from "#package-ids";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
@@ -51,6 +51,42 @@ describe("siteFacts", () => {
 
   it("holds no fact a package lacks", () => {
     expect(siteFacts(path.join(repoRoot, "packages/di/docs"))).not.toHaveProperty("palettes");
+  });
+});
+
+describe("generatedPaths", () => {
+  let docsDir = "";
+
+  beforeEach(() => {
+    docsDir = path.join(mkdtempSync(path.join(tmpdir(), "docs-shell-generated-")), "docs");
+    mkdirSync(docsDir);
+  });
+
+  afterEach(() => {
+    rmSync(path.dirname(docsDir), { force: true, recursive: true });
+  });
+
+  it("lists every page built from data: the API reference, the commands, the presets and the gallery's lists", () => {
+    const page = { description: "A listbox.", modules: ["components/select"], slug: "select", title: "Select" };
+
+    writeFileSync(path.join(docsDir, "api.json"), JSON.stringify({ categories: [{ pages: [page], title: "Form" }] }));
+    writeFileSync(
+      path.join(docsDir, "commands.json"),
+      JSON.stringify({ commands: [{ name: "audit:links" }], source: "src/commands.ts" }),
+    );
+    writeFileSync(
+      path.join(docsDir, "presets.json"),
+      JSON.stringify({ presets: [{ name: "library" }], source: "package.json" }),
+    );
+
+    const paths = ["/api", "/api/select", "/commands", "/commands/audit-links", "/presets", "/presets/library"];
+
+    expect(generatedPaths(docsDir, false)).toEqual(paths);
+    expect(generatedPaths(docsDir, true)).toEqual([...paths, "/components", "/components/form"]);
+  });
+
+  it("lists nothing for a package with no such data", () => {
+    expect(generatedPaths(docsDir, true)).toEqual([]);
   });
 });
 

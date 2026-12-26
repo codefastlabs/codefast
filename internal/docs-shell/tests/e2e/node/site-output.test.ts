@@ -46,7 +46,7 @@ describe("docsSiteOutput in dev", () => {
     );
 
     const content = docsContent({ docsDir, repoRoot: root });
-    const prerender = docsPrerender({ docsDir, pages: content.api.pages() });
+    const prerender = docsPrerender({ generatedPages: [], pages: content.api.pages() });
 
     server = await createServer({
       configFile: false,

@@ -1,67 +1,31 @@
 // @vitest-environment node
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-
 import { docsPrerender } from "#node/prerender";
 
 const PAGES = [{ url: "/" }, { url: "/start" }];
+const GENERATED = ["/api", "/api/select", "/commands", "/commands/audit"];
 
 describe("docsPrerender", () => {
-  let docsDir = "";
+  it("lists the authored pages, then the generated ones, for Start to render without crawling", () => {
+    const plan = docsPrerender({ generatedPages: GENERATED, pages: PAGES });
 
-  beforeAll(() => {
-    docsDir = path.join(mkdtempSync(path.join(tmpdir(), "docs-shell-prerender-")), "docs");
-    mkdirSync(docsDir);
-
-    writeFileSync(
-      path.join(docsDir, "api.json"),
-      JSON.stringify({
-        categories: [
-          {
-            pages: [{ description: "A listbox.", modules: ["components/select"], slug: "select", title: "Select" }],
-            title: "Form",
-          },
-          {
-            pages: [{ description: "Hooks.", modules: ["hooks/use-latest"], slug: "hooks", title: "Hooks" }],
-            title: "Building blocks",
-          },
-        ],
-      }),
-    );
-  });
-
-  afterAll(() => {
-    rmSync(path.dirname(docsDir), { force: true, recursive: true });
-  });
-
-  it("lists the authored pages, then the API pages, for Start to render without crawling", () => {
-    const plan = docsPrerender({ docsDir, pages: PAGES });
-
-    expect(plan.paths).toEqual(["/", "/start", "/api", "/api/select", "/api/hooks"]);
+    expect(plan.paths).toEqual(["/", "/start", ...GENERATED]);
     expect(plan.startOptions.pages).toEqual(plan.paths.map((url) => ({ path: url })));
     expect(plan.startOptions.prerender).toMatchObject({ autoStaticPathsDiscovery: false, crawlLinks: false });
   });
 
-  it("lists a gallery's pages after the API pages on a site that has one", () => {
-    expect(docsPrerender({ docsDir, gallery: true, pages: PAGES }).paths).toEqual([
-      ...docsPrerender({ docsDir, pages: PAGES }).paths,
-      "/components",
-      "/components/form",
-    ]);
-  });
-
   it("also writes the page a gallery's framed demos run in, and leaves it out of the paths the sitemap lists", () => {
-    const plan = docsPrerender({ docsDir, gallery: true, pages: PAGES });
+    const plan = docsPrerender({ gallery: true, generatedPages: GENERATED, pages: PAGES });
 
     expect(plan.startOptions.pages).toContainEqual({ path: "/demo-frame" });
     expect(plan.paths).not.toContain("/demo-frame");
     expect(plan.unrendered()).toContain("/demo-frame");
-    expect(docsPrerender({ docsDir, pages: PAGES }).startOptions.pages).not.toContainEqual({ path: "/demo-frame" });
+    expect(docsPrerender({ generatedPages: GENERATED, pages: PAGES }).startOptions.pages).not.toContainEqual({
+      path: "/demo-frame",
+    });
   });
 
   it("reports every listed page Start has not written", () => {
-    const plan = docsPrerender({ docsDir, pages: PAGES });
+    const plan = docsPrerender({ generatedPages: GENERATED, pages: PAGES });
     const [first, ...rest] = plan.paths;
 
     expect(plan.unrendered()).toEqual(plan.paths);
