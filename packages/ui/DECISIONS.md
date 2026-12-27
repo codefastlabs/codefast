@@ -276,7 +276,8 @@ adds a live region of its own.
 
 ## A command list stays with its highlighted item, and the page stays still
 
-**Status:** Accepted
+**Status:** Accepted; what is highlighted when results come late is decided in
+[The first result has the highlight, whenever it comes](#the-first-result-has-the-highlight-whenever-it-comes)
 
 **Context.** `cmdk` scrolls the highlighted item into view as the list mounts and after each letter, with the browser's
 `scrollIntoView`, which moves the page too. It looks for that item before React has drawn the new one. So an inline
@@ -702,6 +703,23 @@ hears its shortcut in the window that it is in.
 **Consequences.** What has no element to ask goes by the window of the script: `useMediaQuery`, the breakpoint and the
 cookie of a `Sidebar`, and Sonner's own hotkey. Only `Drawer` takes a `container`, so a menu, a dialog, a popover, a
 `Select` and a tooltip open on the page of the script, also when their button is in a frame.
+
+## The first result has the highlight, whenever it comes
+
+**Status:** Accepted
+
+**Context.** `cmdk` highlights the first item once, as a letter changes the search. An app that asks a server, or draws
+its rows with `useDeferredValue`, shows the results after that. So the highlight went to the first of the old rows, and
+`cmdk` keeps its value even while the list is empty. Where the results had the same row further down, it was highlighted
+there, and Enter opened it instead of the best match. It is reported upstream
+([250](https://github.com/dip/cmdk/issues/250), [280](https://github.com/dip/cmdk/issues/280)) and in no release.
+
+**Decision.** After a letter, `Command` highlights the first item each time another one comes first, until a key or the
+pointer moves the highlight. From then on the highlight stays with its item. Before a letter it is where `cmdk` or
+`defaultValue` puts it, and an app that holds `value` decides for itself.
+
+**Consequences.** While results come in parts, the highlight moves by itself, always to the best one so far. An app that
+would rather keep it in place holds `value`.
 
 ## License
 

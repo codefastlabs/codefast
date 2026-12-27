@@ -13,8 +13,9 @@ import { vi as vietnamese } from "#messages/vi";
 import { setCommandPaletteOpen } from "#search/command-palette-store";
 import type { SearchHit } from "#search/search";
 import { searchSites } from "#search/search";
+import type { SiteConfig } from "#site/site-config";
 import { PACKAGE_ENTRIES } from "#site/site-config";
-import { renderInSite } from "#tests/unit/support/site";
+import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
 // An index that never answers, but where a test gives one.
 vi.mock(import("#search/search"), async (load) => ({
@@ -45,6 +46,8 @@ vi.mock("virtual:docs-content/pages", () => ({
 }));
 
 const CONFIRM = "/guides/how-to/confirm-a-destructive-action";
+
+const HUB_SITE: SiteConfig = { ...UI_SITE, id: "hub" };
 
 /** The page of the site's manifest in Vietnamese, with `changes`. */
 function inVietnamese(changes: Partial<ManifestPage>): DocsManifest {
@@ -180,14 +183,14 @@ describe("paletteGroups in another language", () => {
   });
 });
 
-/** Opens the palette of the ui site with `query` typed, and returns its field. */
-function openWith(query: string): HTMLElement {
-  renderInSite(<CommandPalette />);
+/** Opens the palette of a site, the ui one without `config`, with `query` typed, and returns its field. */
+function openWith(query: string, config: SiteConfig = UI_SITE): HTMLElement {
+  renderInSite(<CommandPalette />, { config });
   act(() => {
     setCommandPaletteOpen(true);
   });
 
-  const field = screen.getByRole("combobox", { name: "Search components" });
+  const field = screen.getByRole("combobox");
 
   fireEvent.change(field, { target: { value: query } });
 
@@ -238,6 +241,22 @@ describe("CommandPalette", () => {
     expect(list.textContent).toBe("");
     expect(screen.getByText("Try another word.")).toBeDefined();
     expect(screen.getByRole("status").textContent).toBe("No results for “zzz”");
+  });
+
+  it("highlights the first result of a pasted word, not the row that led the list before it", async () => {
+    const index = Promise.withResolvers<Array<SearchHit>>();
+
+    vi.mocked(searchSites).mockReturnValueOnce(index.promise);
+    openWith("zzz", HUB_SITE);
+    expect(screen.queryByRole("option")).toBeNull();
+
+    await act(async () => {
+      index.resolve([HIT, { ...HIT, path: "/", site: "ui", title: "Components", url: "https://ui.codefastlabs.com" }]);
+      await index.promise;
+    });
+
+    expect(screen.getAllByRole("option")).toHaveLength(2);
+    expect(screen.getByRole("option", { selected: true }).textContent).toContain("Bind a service");
   });
 
   it("closes by Enter on its close button, and opens no result", () => {
