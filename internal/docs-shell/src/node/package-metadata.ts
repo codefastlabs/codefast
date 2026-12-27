@@ -29,9 +29,9 @@ const RECORDS: ReadonlyArray<string> = ["README.md", "DECISIONS.md", "ARCHITECTU
 
 /** What in a package's `docs/` gives its site each section, in the order of the tabs. */
 const SECTION_SOURCES: ReadonlyArray<readonly [section: SiteSection, source: string]> = [
-  ["guides", "guides/index.mdx"],
-  ["examples", "examples/index.mdx"],
-  ["components", "components/"],
+  ["guides", "en/guides/index.mdx"],
+  ["examples", "en/examples/index.mdx"],
+  ["components", "en/components/"],
   ["commands", "commands.json"],
   ["presets", "presets.json"],
   ["api", "api.json"],

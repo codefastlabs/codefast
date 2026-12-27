@@ -45,7 +45,8 @@ export function categoryId(title: string): string {
 }
 
 /**
- * The folder under a component package's `docs/` that holds its component pages, one subfolder per category id.
+ * The folder that holds a component package's pages on its components, in the folder of each language, with one
+ * subfolder per category id.
  *
  * @since 0.0.1
  */

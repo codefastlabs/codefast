@@ -28,7 +28,7 @@ const PAGE: ManifestPage = {
   description: "What the sites measure.",
   section: [],
   slug: "privacy",
-  sourcePath: "privacy",
+  sourcePath: "en/privacy",
   title: "Privacy",
   url: "/privacy",
 };

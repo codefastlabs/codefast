@@ -4,10 +4,11 @@ import path from "node:path";
 import type { FolderMeta } from "#folder-meta";
 import { readFolderMeta } from "#folder-meta";
 import type { DocsPlaces } from "#language";
-import { translationLanguages } from "#language";
+import { pagePlace, translationLanguages } from "#language";
 import type { NavNode } from "#manifest";
 import type { DocPage } from "#page";
 import { readPage } from "#page";
+import { SOURCE_LANGUAGE } from "#paths";
 import type { DocsPages } from "#translation";
 import { collectTranslation } from "#translation";
 
@@ -17,13 +18,6 @@ import { collectTranslation } from "#translation";
  * @since 0.0.1
  */
 export const DEMOS_FOLDER = "demos";
-
-/**
- * The folder beside the pages that holds captured command runs, which `docs-capture` writes; it holds no pages.
- *
- * @since 0.0.1
- */
-export const CAPTURES_FOLDER = "captures";
 
 /**
  * A demo file: a component (`.tsx`), or a module (`.ts`), config (`.jsonc`) or stylesheet (`.css`) a page shows the code
@@ -56,15 +50,24 @@ export function docsIn(
  * Reads every page's frontmatter and headings and every `meta.json` under `docs/`, and builds the nav tree, once in
  * each of the site's languages.
  *
- * @throws When a page's frontmatter fails its schema, a folder's `meta.json` is missing, invalid, lists a name with no
- *   page or folder, or leaves a page out, or a file of another language translates nothing.
+ * @throws When a page is in the folder of no language, a page's frontmatter fails its schema, a folder's `meta.json` is
+ *   missing, invalid, lists a name with no page or folder, or leaves a page out, or a file of another language
+ *   translates nothing.
  *
  * @since 0.0.1
  */
 export function collectDocs(places: DocsPlaces): DocsCollection {
   const { docsDir, languages } = places;
+
+  // Nothing below reads a page outside the folders of the languages, so it would be left out with no word.
+  for (const file of readdirSync(docsDir, { encoding: "utf8", recursive: true })) {
+    if (file.endsWith(".mdx")) {
+      pagePlace(path.join(docsDir, file), places);
+    }
+  }
+
   const pages: Array<DocPage> = [];
-  const tree = readFolder(places, docsDir, [], pages);
+  const tree = readFolder(places, path.join(docsDir, SOURCE_LANGUAGE), [], pages);
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const demoNames = new Set(
     existsSync(demosDir)
@@ -90,17 +93,13 @@ function readFolder(
   section: ReadonlyArray<string>,
   pages: Array<DocPage>,
 ): Array<NavNode> {
-  const { docsDir, languages } = places;
+  const { docsDir } = places;
   const meta = requireFolderMeta(docsDir, folder);
   const entries = readdirSync(folder, { withFileTypes: true });
   const pageNames = new Set(
     entries.filter((entry) => entry.isFile() && entry.name.endsWith(".mdx")).map((entry) => entry.name.slice(0, -4)),
   );
-  // Right in `docs/`, a folder may also hold demos, captured runs or the pages of another language.
-  const others = folder === docsDir ? [DEMOS_FOLDER, CAPTURES_FOLDER, ...translationLanguages(languages)] : [];
-  const folderNames = new Set(
-    entries.filter((entry) => entry.isDirectory() && !others.includes(entry.name)).map((entry) => entry.name),
-  );
+  const folderNames = new Set(entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
   const metaFile = path.relative(docsDir, path.join(folder, "meta.json"));
 
   if (meta.pages.includes("index")) {
@@ -155,7 +154,8 @@ function readFolder(
     }
   }
 
-  if (folder === docsDir && pageNames.has("index")) {
+  // A folder's own page is read with the folder that lists it, and nothing lists the home page.
+  if (section.length === 0 && pageNames.has("index")) {
     pages.unshift(readPage(path.join(folder, "index.mdx"), section, places));
   }
 

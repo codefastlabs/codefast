@@ -11,7 +11,7 @@ const PAGE: ManifestPage = {
   description: "Run track() once.",
   section: [],
   slug: "index",
-  sourcePath: "index",
+  sourcePath: "en/index",
   title: "Home",
   url: "/",
 };

@@ -18,14 +18,14 @@ const { INDEX, PAGE, PAGES } = vi.hoisted(() => {
     lead: "Run `track()` once.",
     section: ["Guides", "How-to guides"],
     slug: "page",
-    sourcePath: `guides/how-to/${name}`,
+    sourcePath: `en/guides/how-to/${name}`,
     title,
     url: `/guides/how-to/${name}`,
   });
   const middle = page("page", "A page");
 
   return {
-    INDEX: { ...middle, section: [], sourcePath: "guides/index", title: "Guides", url: "/guides" },
+    INDEX: { ...middle, section: [], sourcePath: "en/guides/index", title: "Guides", url: "/guides" },
     PAGE: middle,
     PAGES: [page("before", "Before"), middle, page("after", "After")],
   };
@@ -72,7 +72,7 @@ describe("DocsPage", () => {
     expect(article.getByRole("button", { name: "Copy page" })).toBeDefined();
     expect(article.getByText("The body")).toBeDefined();
     expect(article.getByRole("link", { name: /page\.mdx/ }).getAttribute("href")).toContain(
-      "/packages/ui/docs/guides/how-to/page.mdx",
+      "/packages/ui/docs/en/guides/how-to/page.mdx",
     );
     expect(
       within(article.getByRole("navigation", { name: "Pager" }))

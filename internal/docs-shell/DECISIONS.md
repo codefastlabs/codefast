@@ -530,8 +530,10 @@ several. An export that two entries share is named by the first one `docs/api.js
 ## A site can ship more languages, Vietnamese first
 
 **Status:** Accepted; ⌘K in each language is decided in
-[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own), and the labels inside an
-English page in [English content is English to its last label](#english-content-is-english-to-its-last-label)
+[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own), the labels inside an
+English page in [English content is English to its last label](#english-content-is-english-to-its-last-label), and the
+folder of the English pages in
+[The pages of a language have a folder of their own](#the-pages-of-a-language-have-a-folder-of-their-own)
 
 **Context.** Every site is English only, and the owner wants more languages, Vietnamese first. The canvas's Language
 boards draw the switcher and a page that has no translation yet. A translation needs an address, a place in the
@@ -615,8 +617,10 @@ container is clipped by it, so a control in a sideways strip keeps the part of i
 
 **Status:** Accepted; where Usage takes its code is superseded by
 [Usage shows the least code that renders](#usage-shows-the-least-code-that-renders), the rail a page keeps by
-[A component page lists its category's components](#a-component-page-lists-its-categorys-components), and where it gives
-its props by [A component page shows the props most pages set](#a-component-page-shows-the-props-most-pages-set)
+[A component page lists its category's components](#a-component-page-lists-its-categorys-components), where it gives its
+props by [A component page shows the props most pages set](#a-component-page-shows-the-props-most-pages-set), and the
+folder that holds the pages by
+[The pages of a language have a folder of their own](#the-pages-of-a-language-have-a-folder-of-their-own)
 
 **Context.** The Components tab shipped as a placeholder: its cards named an import path and opened the API page,
 because no component had a page or a demo of its own. The "UiComponentPage" board draws a component's page beside the
@@ -1121,7 +1125,8 @@ cannot import the shell or ui, so the few boxes that demos draw are still stops 
 
 ## The privacy page is one Markdown file
 
-**Status:** Accepted
+**Status:** Accepted; the folder that holds the file is set by
+[The pages of a language have a folder of their own](#the-pages-of-a-language-have-a-folder-of-their-own)
 
 **Context.** The hub's privacy page was written twice: as React in its route, and by hand in a file that only its
 Markdown came from. The two had drifted. That the sites measure no ads, and what a Global Privacy Control signal does,
@@ -1240,7 +1245,8 @@ gallery, the 404 and the pages that stand alone keep frames of their own.
 
 ## A package's folder sets up its site
 
-**Status:** Accepted
+**Status:** Accepted; the folder that holds the pages of a section is set by
+[The pages of a language have a folder of their own](#the-pages-of-a-language-have-a-folder-of-their-own)
 
 **Context.** Each package site stated its version, its tabs, its records and the folder of its pages by hand, and the
 package's folder shows all four. A package that gained a section had no tab for it until someone edited the site, and
@@ -1471,3 +1477,46 @@ by name alone, and `components/` and `tags/` imported each other.
 
 **Consequences.** A new module goes to the folder of its subject. Where the check refuses what it imports, the piece
 both sides need belongs in a folder before them. A new folder is a row here and a line in the config.
+
+## The pages of a language have a folder of their own
+
+**Status:** Accepted; supersedes where the files of the English pages are in
+[A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first),
+[Each component has a page and a demo](#each-component-has-a-page-and-a-demo) and every other entry that names one
+
+**Context.** The English pages lay right in a site's `docs/`, among the demos, the captured runs, the data that the
+reference pages are built from and the folder of each other language. Whether a folder there held pages was known by a
+list in the code, and English was the one language with no folder to look in.
+
+**Decision.** `docs/<language>/` holds the pages of one language, and English is in `docs/en/` as Vietnamese is in
+`docs/vi/`. What lies right in `docs/` serves every language: `demos/`, `captures/`, `api.json`, `commands.json` and
+`presets.json`.
+
+- **Path.** A page is at the same path in the folder of each language that has it. The order of the pages is in the
+  `meta.json` of `docs/en/` alone.
+- **Address.** It counts from the folder of the language, so an English page keeps an address with no language in it.
+- **A page outside.** The build fails on a page in no folder of a language the site ships, and names it. It would
+  otherwise be missing from the site with nothing said.
+
+**Consequences.** The folders of `docs/` list the languages of a site. To add, move or remove a page is to do the same
+at one path in each of them, and the build names a translation left without its English page.
+
+## The shell keeps its own tables of words
+
+**Status:** Accepted
+
+**Context.** TanStack has no library for languages. The
+[guide of its Router](https://tanstack.com/router/latest/docs/framework/react/guide/internationalization-i18n) leaves
+the choice open and shows a pattern with Paraglide. The guide's routing is what
+[The router takes the language off the address](#the-router-takes-the-language-off-the-address) does. A page is an MDX
+file in each language, which no such library holds, so one could replace only the shell's own words.
+
+**Decision.** The shell takes no library for languages. Its words stay in `messages/`, one typed table for each.
+
+- **A missing word fails `tsc`.** Paraglide needs a command of its own in CI, `inlang check`, to find one.
+- **A page loads the words of its language alone.** Paraglide puts every language in each message.
+  [Its build for one language at a time](https://paraglidejs.com/compiling-messages) does not support an app on TanStack
+  Start.
+
+**Consequences.** Someone who translates the shell edits TypeScript. Look at a library again when a translator needs
+another format, or when Paraglide can build TanStack Start for one language at a time.

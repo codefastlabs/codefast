@@ -29,14 +29,15 @@ under [docs/research](../research); a fact lives there, and this page links to i
 ```text
 packages/<pkg>/
   docs/                    authored site content, versioned with the package
-    index.mdx              the package site's home page
-    meta.json              page order for this folder
-    guides/                the Guides tab, one folder per Diátaxis kind, each with its meta.json
-      tutorials/<page>.mdx
-      how-to/<page>.mdx
-      explanation/<page>.mdx
-    examples/<page>.mdx    one page per Node example (di): prose around the example's code and captured output
-    demos/<name>.tsx       browser demos the pages name (ui, tv, theme, tracking)
+    <language>/            the pages in one language; English is in en/, and a translation sits at the same path
+      index.mdx            the package site's home page
+      meta.json            page order for this folder
+      guides/              the Guides tab, one folder per Diátaxis kind, each with its meta.json
+        tutorials/<page>.mdx
+        how-to/<page>.mdx
+        explanation/<page>.mdx
+      examples/<page>.mdx  one page per Node example (di): prose around the example's code and captured output
+    demos/<name>.tsx       browser demos the pages name (ui, tv, theme, tracking), the same in every language
   examples/                Node examples the pages name (di), each with its captured output beside it
 internal/
   docs-content/            MDX compiler: vocabulary, guard, Shiki, slugs, nav tree, Markdown out, search metadata
@@ -85,7 +86,7 @@ From [mdx-docs-on-tanstack-start.md](../research/mdx-docs-on-tanstack-start.md),
   containing every tag.
 - Markdown for `llms.txt` and "copy page" comes from an mdast serializer that swaps each tag for its demo source, never
   a regex.
-- A package's home page is `docs/index.mdx` with home tags, not a page in its app, so the home is versioned with the
+- A package's home page is `docs/en/index.mdx` with home tags, not a page in its app, so the home is versioned with the
   package and deployed from the same tag as the rest of `docs/`; its interactive parts are demos in `docs/demos/`.
 - Each site's tabs are Overview (the home), Guides, one reference tab of its own (Components for ui, Examples for di,
   Commands for cli, Presets for typescript-config), and API for packages with a runtime API. Shown code names its file

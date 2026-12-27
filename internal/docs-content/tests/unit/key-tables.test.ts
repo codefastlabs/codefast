@@ -7,7 +7,7 @@ import { VFile } from "vfile";
 import { remarkKeyTables } from "#key-tables";
 import { IN_BOTH } from "#tests/support/words";
 
-function parse(body: string, page = "index.mdx"): Root {
+function parse(body: string, page = "en/index.mdx"): Root {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
 
   remarkKeyTables({ docsDir: "/docs", languages: IN_BOTH })(tree, new VFile({ path: `/docs/${page}` }));

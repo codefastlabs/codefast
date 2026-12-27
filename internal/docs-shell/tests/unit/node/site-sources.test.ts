@@ -20,7 +20,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 describe("siteDocsDir", () => {
   it("gives every site a folder that holds its home page", () => {
     for (const site of ["hub", ...PACKAGE_IDS] as const) {
-      expect(readdirSync(siteDocsDir(repoRoot, site))).toContain("index.mdx");
+      expect(readdirSync(path.join(siteDocsDir(repoRoot, site), "en"))).toContain("index.mdx");
     }
   });
 });
@@ -70,7 +70,8 @@ describe("siteLanguages", () => {
       expect(siteLanguages(docsDir)).toEqual([]);
 
       mkdirSync(path.join(docsDir, "vi"));
-      mkdirSync(path.join(docsDir, "guides"));
+      mkdirSync(path.join(docsDir, "en"));
+      mkdirSync(path.join(docsDir, "demos"));
       expect(siteLanguages(docsDir)).toEqual(["vi"]);
     } finally {
       rmSync(docsDir, { force: true, recursive: true });
@@ -107,7 +108,7 @@ describe("generatedPaths", () => {
 
     expect(generatedPaths(docsDir)).toEqual(paths);
 
-    mkdirSync(path.join(docsDir, "components"));
+    mkdirSync(path.join(docsDir, "en", "components"), { recursive: true });
 
     expect(generatedPaths(docsDir)).toEqual([...paths, "/components", "/components/form"]);
   });
@@ -132,7 +133,7 @@ describe("componentPageProblems", () => {
 
   beforeEach(() => {
     docsDir = path.join(mkdtempSync(path.join(tmpdir(), "component-pages-")), "docs");
-    mkdirSync(path.join(docsDir, "components", "form"), { recursive: true });
+    mkdirSync(path.join(docsDir, "en", "components", "form"), { recursive: true });
     mkdirSync(path.join(docsDir, "demos"));
     writeFileSync(
       path.join(docsDir, "api.json"),
@@ -156,25 +157,25 @@ describe("componentPageProblems", () => {
   });
 
   it("is empty when every component has its page and its demo", () => {
-    writeFileSync(path.join(docsDir, "components", "form", "select.mdx"), "");
+    writeFileSync(path.join(docsDir, "en", "components", "form", "select.mdx"), "");
     writeFileSync(path.join(docsDir, "demos", "select-demo.tsx"), "");
 
     expect(componentPageProblems(docsDir)).toEqual([]);
   });
 
   it("names a missing page, a missing demo and a page in the wrong category", () => {
-    mkdirSync(path.join(docsDir, "components", "overlay"));
-    writeFileSync(path.join(docsDir, "components", "overlay", "select.mdx"), "");
+    mkdirSync(path.join(docsDir, "en", "components", "overlay"));
+    writeFileSync(path.join(docsDir, "en", "components", "overlay", "select.mdx"), "");
 
     expect(componentPageProblems(docsDir)).toEqual([
-      "Select has no page at docs/components/form/select.mdx",
+      "Select has no page at docs/en/components/form/select.mdx",
       "Select has no demo at docs/demos/select-demo.tsx",
-      "docs/components/overlay/select.mdx is no component of its category in api.json",
+      "docs/en/components/overlay/select.mdx is no component of its category in api.json",
     ]);
   });
 
   it("asks no page per component of a package that writes none", () => {
-    rmSync(path.join(docsDir, "components"), { recursive: true });
+    rmSync(path.join(docsDir, "en", "components"), { recursive: true });
 
     expect(componentPageProblems(docsDir)).toEqual([]);
   });

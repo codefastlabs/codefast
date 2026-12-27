@@ -36,12 +36,12 @@ async function languagesOf(folders: ReadonlyArray<string>): Promise<ShippedLangu
 
 describe("shippedLanguages", () => {
   it("lists the hub and each package that has pages in a language the shell speaks", async () => {
-    const folders = ["apps/hub/docs/vi", "packages/di/docs/vi", "packages/tv/docs/guides", "packages/ui/docs/ja"];
+    const folders = ["apps/hub/docs/vi", "packages/di/docs/vi", "packages/tv/docs/en", "packages/ui/docs/ja"];
 
     expect(await languagesOf(folders)).toEqual({ di: ["vi"], hub: ["vi"] });
   });
 
   it("lists nothing while every site is in English alone", async () => {
-    expect(await languagesOf(["packages/di/docs/guides"])).toEqual({});
+    expect(await languagesOf(["packages/di/docs/en"])).toEqual({});
   });
 });

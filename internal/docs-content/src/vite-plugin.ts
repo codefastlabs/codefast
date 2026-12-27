@@ -74,8 +74,8 @@ export interface DocsContentOptions
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
   /**
-   * The languages the site ships, by language tag, each with what its pages name in their own words; the pages of each
-   * beyond English are in `docs/<tag>/`.
+   * The languages the site ships, by language tag, each with what its pages name in their own words; its pages are in
+   * `docs/<tag>/`.
    */
   readonly languages: DocsLanguages<GivenPerLanguage>;
   /** Absolute path that shown file names are relative to, usually the repository root. */

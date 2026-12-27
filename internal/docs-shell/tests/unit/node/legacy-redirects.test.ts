@@ -44,7 +44,7 @@ describe("legacyRedirects", () => {
     expect(target("/components/data-table")).toBe(`https://ui.codefastlabs.com${guide}`);
     expect(target("/ui/components/data-table")).toBe(`https://ui.codefastlabs.com${guide}`);
     expect(target("/ui/components/data-table.md")).toBe(`https://ui.codefastlabs.com${guide}.md`);
-    expect(existsSync(path.join(repoRoot, "packages/ui/docs", `${guide}.mdx`))).toBe(true);
+    expect(existsSync(path.join(repoRoot, "packages/ui/docs/en", `${guide}.mdx`))).toBe(true);
   });
 
   describe("in a repository of its own", () => {

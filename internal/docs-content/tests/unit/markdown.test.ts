@@ -82,10 +82,10 @@ function markdownOf(
   options: Pick<PageToMarkdownOptions, "apiPages" | "installPackages" | "reference" | "storedItems"> = {},
   url = "/",
 ): string {
-  fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
+  fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "en/index.mdx": page("Home", body) });
 
   return pageToMarkdown(
-    { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url },
+    { file: path.join(fixture.docsDir, "en/index.mdx"), language: "en", url },
     { demosDir: path.join(fixture.docsDir, "demos"), words: ENGLISH, ...options },
   );
 }
@@ -99,14 +99,14 @@ describe("pageToMarkdown", () => {
     fixture = writeDocsFixture({
       "demos/styles.css":
         '@import "tailwindcss";\n/* #region tokens */\n:root {\n  --radius: 1rem;\n}\n/* #endregion */\n',
-      "index.mdx": page(
+      "en/index.mdx": page(
         "Home",
         '<ComponentSource name="styles" region="tokens" />\n\n<ComponentSource name="styles" />',
       ),
     });
 
     const markdown = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/" },
+      { file: path.join(fixture.docsDir, "en/index.mdx"), language: "en", url: "/" },
       { demosDir: path.join(fixture.docsDir, "demos"), words: ENGLISH },
     );
 
@@ -254,7 +254,7 @@ describe("pageToMarkdown", () => {
   });
 
   it("names the page when a tag on it cannot be written", () => {
-    expect(() => markdownOf("<Callout>On the line of its tag.</Callout>")).toThrow(/docs\/index\.mdx: /);
+    expect(() => markdownOf("<Callout>On the line of its tag.</Callout>")).toThrow(/docs\/en\/index\.mdx: /);
   });
 
   it("fails on props the page's reference lacks, and on a page with no reference", () => {
@@ -308,8 +308,8 @@ describe("pageToMarkdown", () => {
       "examples/02-layers/composition/bootstrap.ts": "export {};\n",
       "examples/02-layers/main.ts": 'import "./composition/bootstrap";\n',
       "examples/02-layers/output.txt": "booted\n",
-      "01-one.mdx": page("One", '<Example name="01-one" />'),
-      "02-layers.mdx": page("Layers", '<Example name="02-layers" />'),
+      "en/01-one.mdx": page("One", '<Example name="01-one" />'),
+      "en/02-layers.mdx": page("Layers", '<Example name="02-layers" />'),
     });
 
     const options = {
@@ -318,11 +318,11 @@ describe("pageToMarkdown", () => {
       words: ENGLISH,
     };
     const one = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "01-one.mdx"), language: "en", url: "/examples/basics/01-one" },
+      { file: path.join(fixture.docsDir, "en/01-one.mdx"), language: "en", url: "/examples/basics/01-one" },
       options,
     );
     const layers = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "02-layers.mdx"), language: "en", url: "/examples/basics/02-layers" },
+      { file: path.join(fixture.docsDir, "en/02-layers.mdx"), language: "en", url: "/examples/basics/02-layers" },
       options,
     );
 
@@ -338,11 +338,11 @@ describe("pageToMarkdown", () => {
       "examples/02-layers/composition/bootstrap.ts": "export {};\n",
       "examples/02-layers/main.ts": 'import "./composition/bootstrap";\n',
       "examples/02-layers/output.txt": "booted\n",
-      "index.mdx": page("Home", '<Example name="02-layers" />'),
+      "en/index.mdx": page("Home", '<Example name="02-layers" />'),
     });
 
     const markdown = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/guides/how-to/layers" },
+      { file: path.join(fixture.docsDir, "en/index.mdx"), language: "en", url: "/guides/how-to/layers" },
       {
         demosDir: path.join(fixture.docsDir, "demos"),
         examplesDir: path.join(fixture.docsDir, "examples"),

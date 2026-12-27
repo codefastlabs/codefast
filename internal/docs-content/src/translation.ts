@@ -8,6 +8,7 @@ import type { DocsPlaces } from "#language";
 import type { NavNode } from "#manifest";
 import type { DocPage } from "#page";
 import { readPage } from "#page";
+import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * Every page of a site in one language, in nav order, and the nav tree with that language's titles.
@@ -39,6 +40,7 @@ function filesIn(folder: string): Set<string> {
  */
 export function collectTranslation(language: string, source: DocsPages, places: DocsPlaces): DocsPages {
   const root = path.join(places.docsDir, language);
+  const sourceRoot = path.join(places.docsDir, SOURCE_LANGUAGE);
   const unread = filesIn(root);
   const english = new Map(source.pages.map((page) => [page.url, page]));
   const pages = new Map<string, DocPage>();
@@ -51,7 +53,7 @@ export function collectTranslation(language: string, source: DocsPages, places: 
       return undefined;
     }
 
-    const file = `${page.sourcePath}.mdx`;
+    const file = path.relative(sourceRoot, page.file).split(path.sep).join("/");
     const translated = unread.delete(file) ? readPage(path.join(root, file), section, places) : { ...page, section };
     const found = { ...translated, frontmatter: { ...translated.frontmatter, apis: page.frontmatter.apis } };
 
@@ -108,7 +110,7 @@ export function collectTranslation(language: string, source: DocsPages, places: 
   const [stray] = unread;
 
   if (stray !== undefined) {
-    throw new Error(`${language}/${stray}: translates no page of docs/, and no folder with a title`);
+    throw new Error(`${language}/${stray}: translates no page of ${SOURCE_LANGUAGE}/, and no folder with a title`);
   }
 
   if (![...pages.values()].some((page) => page.language === language)) {

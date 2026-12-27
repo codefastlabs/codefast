@@ -37,12 +37,15 @@ describe("docsSiteOutput in dev", () => {
 
     const docsDir = path.join(root, "docs");
 
-    mkdirSync(docsDir);
-    writeFileSync(path.join(docsDir, "meta.json"), JSON.stringify({ pages: ["start", "box"] }));
-    writeFileSync(path.join(docsDir, "index.mdx"), "---\ntitle: Home\ndescription: The home page.\n---\n");
-    writeFileSync(path.join(docsDir, "start.mdx"), "---\ntitle: Start\ndescription: Where to start.\n---\n\nHere.\n");
+    mkdirSync(path.join(docsDir, "en"), { recursive: true });
+    writeFileSync(path.join(docsDir, "en/meta.json"), JSON.stringify({ pages: ["start", "box"] }));
+    writeFileSync(path.join(docsDir, "en/index.mdx"), "---\ntitle: Home\ndescription: The home page.\n---\n");
     writeFileSync(
-      path.join(docsDir, "box.mdx"),
+      path.join(docsDir, "en/start.mdx"),
+      "---\ntitle: Start\ndescription: Where to start.\n---\n\nHere.\n",
+    );
+    writeFileSync(
+      path.join(docsDir, "en/box.mdx"),
       '---\ntitle: Box\ndescription: A box.\n---\n\n<Props pick="Box: label" />\n',
     );
 
@@ -100,6 +103,6 @@ describe("docsSiteOutput in dev", () => {
 
   it("says which page cannot be written as Markdown", async () => {
     // The page picks props, and this site has no API reference to pick them from.
-    expect(await get("/box.md")).toMatchObject({ body: expect.stringContaining("docs/box.mdx"), status: 500 });
+    expect(await get("/box.md")).toMatchObject({ body: expect.stringContaining("docs/en/box.mdx"), status: 500 });
   });
 });

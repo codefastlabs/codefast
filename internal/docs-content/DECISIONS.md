@@ -87,7 +87,8 @@ names its level; nothing compares that with its component.
 
 ## Home tags sit only on a home
 
-**Status:** Accepted
+**Status:** Accepted; the folder a home sits right in is set by
+[The pages of a language have a folder of their own](../docs-shell/DECISIONS.md#the-pages-of-a-language-have-a-folder-of-their-own)
 
 **Context.** Most tags lay out a home or a page that stands alone, such as the hub's brand page: a hero, a grid of
 packages, a table of releases. Only a comment in the vocabulary said so. A guide that used one passed the guard, and
