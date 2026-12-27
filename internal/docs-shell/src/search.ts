@@ -2,7 +2,7 @@ import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
 
 import type { SiteLanguage } from "#languages";
 import { englishLang, TRANSLATION_LANGUAGES } from "#languages";
-import { searchIndexPath, translatedTitleKey } from "#search-index";
+import { fold, searchIndexPath, translatedTitleKey } from "#search-index";
 import { SITES, siteEntry, siteOrigin, sitePageUrl, siteShips } from "#site-config";
 import type { SiteId } from "#site-origin";
 
@@ -33,6 +33,10 @@ export interface SearchHit {
  * @since 0.0.1
  */
 export interface PagefindResultData {
+  /** The page's text, its words separated by spaces. */
+  readonly content: string;
+  /** Which of those words the query matched, by position. */
+  readonly locations: ReadonlyArray<number>;
   readonly meta: Readonly<Record<string, string | undefined>>;
   readonly url: string;
 }
@@ -60,8 +64,14 @@ interface Pagefind extends MergeableIndex, SearchableIndex {
   options: (options: { baseUrl?: string }) => Promise<void>;
 }
 
-/** How many results are read from the index of each language, best first. */
-const RESULTS_READ = 12;
+/** How many results of each language are listed, best first. */
+const RESULTS_LISTED = 12;
+
+/** How many results are read to find those, where the best ones do not hold the words typed. */
+const RESULTS_READ = 60;
+
+/** Whether a word of a language has other endings, so that one form of it answers for another. */
+const WORDS_CHANGE_ENDINGS: Readonly<Record<SiteLanguage, boolean>> = { en: true, vi: false };
 
 /** The index of each language this page has asked for. */
 const indexes = new Map<SiteLanguage, Promise<Pagefind>>();
@@ -100,9 +110,7 @@ export async function mergeLiveIndexes(
   const reachable = await Promise.all(candidates.map(async (id) => ((await probe(indexUrl(id))) ? id : undefined)));
   const merged = reachable.filter((id): id is SiteId => id !== undefined);
 
-  for (const id of merged) {
-    await index.mergeIndex(indexUrl(id), { baseUrl: `${siteOrigin(id)}/` });
-  }
+  await Promise.all(merged.map((id) => index.mergeIndex(indexUrl(id), { baseUrl: `${siteOrigin(id)}/` })));
 
   return merged;
 }
@@ -185,6 +193,61 @@ function loadIndex(currentSite: SiteId, language: SiteLanguage): Promise<Pagefin
   return loading;
 }
 
+/** The letters and digits of a word, folded: what one word is compared with another by. */
+function bareWord(word: string): string {
+  return fold(word).replaceAll(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/**
+ * Whether a page in `language` holds each word of a query.
+ *
+ * @remarks
+ * Pagefind finds pages for any word: where no page has it, those with the longest word it starts with, be that one
+ * letter. Half of an English word is enough, as its ending may be another on the page: `disposing` finds `disposed`.
+ */
+function holdsWords({ content, locations }: PagefindResultData, language: SiteLanguage, query: string): boolean {
+  const words = content.split(/\s+/);
+  const matched = locations.map((location) => bareWord(words[location] ?? ""));
+
+  return query.split(/\s+/).every((typed) => {
+    const word = bareWord(typed);
+    const asked = WORDS_CHANGE_ENDINGS[language] ? word.slice(0, Math.max(3, Math.floor(word.length / 2))) : word;
+
+    return matched.some((found) => found.includes(asked));
+  });
+}
+
+/** The words of a query an English page can hold: those typed without marks. */
+function unmarkedWords(query: string): string {
+  return query
+    .split(/\s+/)
+    .filter((word) => fold(word) === word.toLowerCase())
+    .join(" ");
+}
+
+/** The best pages of one language's index that hold the words of a query, or `undefined` once a newer query came. */
+async function searchIndex(
+  index: SearchableIndex,
+  language: SiteLanguage,
+  query: string,
+): Promise<ReadonlyArray<PagefindResultData> | undefined> {
+  const response = await index.debouncedSearch(query);
+
+  if (response === null) {
+    return undefined;
+  }
+
+  const read = async (from: number, to: number): Promise<ReadonlyArray<PagefindResultData>> => {
+    const pages = await Promise.all(response.results.slice(from, to).map((result) => result.data()));
+
+    return pages.filter((page) => holdsWords(page, language, query));
+  };
+  const best = await read(0, RESULTS_LISTED);
+  const rest = best.length < RESULTS_LISTED ? await read(RESULTS_LISTED, RESULTS_READ) : [];
+
+  return [...best, ...rest].slice(0, RESULTS_LISTED);
+}
+
 /**
  * Searches the pages of every live site in the reader's language, then the English ones, which hold what is not
  * translated; resolves `undefined` when a newer query superseded this one.
@@ -197,20 +260,14 @@ export async function searchSites(
   query: string,
   load: (currentSite: SiteId, language: SiteLanguage) => Promise<SearchableIndex> = loadIndex,
 ): Promise<Array<SearchHit> | undefined> {
-  const responses = await Promise.all(
+  const answers = await Promise.all(
     [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])].map(async (searched) => {
-      const index = await load(currentSite, searched);
+      const words = searched === SOURCE_LANGUAGE ? unmarkedWords(query) : query;
 
-      return index.debouncedSearch(query);
+      return words === "" ? [] : searchIndex(await load(currentSite, searched), searched, words);
     }),
   );
-  const answers = responses.filter((response) => response !== null);
+  const pages = answers.filter((answer) => answer !== undefined);
 
-  if (answers.length < responses.length) {
-    return undefined;
-  }
-
-  const results = answers.flatMap((response) => response.results.slice(0, RESULTS_READ));
-
-  return toSearchHits(await Promise.all(results.map((result) => result.data())), currentSite, language);
+  return pages.length < answers.length ? undefined : toSearchHits(pages.flat(), currentSite, language);
 }

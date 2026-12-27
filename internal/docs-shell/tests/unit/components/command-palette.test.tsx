@@ -103,6 +103,16 @@ describe("paletteGroups", () => {
     expect(groups[1]?.rows[0]?.where).toBe("Guides · How-to");
   });
 
+  it("lists a page of this site the same whether its title or its text was found", () => {
+    const [byTitle] = groupsOf({ query: "destructive" });
+    const [byText] = groupsOf({
+      hits: [{ path: CONFIRM, site: "ui", title: "As the index has it", url: CONFIRM }],
+      query: "undo",
+    });
+
+    expect(byText).toEqual({ ...byTitle, title: "ui" });
+  });
+
   it("leads the hub's palette with the packages, matched on name and description", () => {
     expect(groupsOf({ site: "hub" })[0]?.rows.map((row) => row.title)).toEqual(
       PACKAGE_ENTRIES.map((entry) => entry.name),

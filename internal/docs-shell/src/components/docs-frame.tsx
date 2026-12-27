@@ -71,7 +71,7 @@ export interface DocsFrameProps extends TitleBlockProps {
   readonly folderUrls?: DocsBreadcrumbProps["folderUrls"];
   /** The sidebar's navigation, where the page has one of its own in place of the site's. */
   readonly nav?: ReactNode;
-  /** The titles of the folders above the page, for its breadcrumb; the search lists the page under the first. */
+  /** The titles of the folders above the page, for its breadcrumb. */
   readonly section: ReadonlyArray<string>;
   readonly toc: ReadonlyArray<TocEntry>;
 }

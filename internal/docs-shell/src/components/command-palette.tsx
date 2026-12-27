@@ -132,6 +132,7 @@ export function paletteGroups({ hits, manifest, messages, query, site }: Palette
   const matches = (text: string): boolean => fold(text).includes(needle);
   const isFound = (row: PaletteRow): boolean => matches(row.title) || matches(ENGLISH_TITLES.get(row.url) ?? "");
   const groups: Array<PaletteGroup> = [];
+  const pages = pageRows(manifest, messages);
 
   if (site === "hub") {
     groups.push({
@@ -146,20 +147,21 @@ export function paletteGroups({ hits, manifest, messages, query, site }: Palette
     });
   }
 
-  groups.push({ kind: "page", rows: pageRows(manifest, messages).filter(isFound), title: titles.page });
+  groups.push({ kind: "page", rows: pages.filter(isFound), title: titles.page });
 
   if (needle !== "") {
     groups.push({ kind: "section", rows: headingRows(manifest).filter(isFound), title: titles.section });
   }
 
   const listed = new Set(groups.flatMap((group) => group.rows.map((row) => row.url)));
+  const ownPages = new Map(pages.map((row) => [row.url, row]));
   const bySite = new Map<string, Array<PaletteRow>>();
 
   for (const { path, site: name, title, titleLang, url } of hits) {
     if (!listed.has(url)) {
       const rows = bySite.get(name) ?? [];
 
-      rows.push({ title, titleLang, url, where: addressWhere(path, messages) });
+      rows.push(ownPages.get(url) ?? { title, titleLang, url, where: addressWhere(path, messages) });
       bySite.set(name, rows);
     }
   }
@@ -282,7 +284,8 @@ export function CommandPalette(): JSX.Element {
       onOpenChange={setCommandPaletteOpen}
     >
       <Command className="max-md:rounded-none!" shouldFilter={false}>
-        <div className="flex items-center gap-2">
+        {/* The space around the field is on the whole line, so its scope and the close button stand in its middle. */}
+        <div className="flex items-center gap-2 p-1 pb-0 [&_[data-slot=command-input-wrapper]]:p-0">
           <div className="relative min-w-0 flex-1 max-md:[&_[data-slot=input-group]]:h-11! max-md:[&_input]:text-base">
             <CommandInput className="pe-10" placeholder={label} value={query} onValueChange={setQuery} />
             <Badge

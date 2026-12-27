@@ -1367,3 +1367,26 @@ where its author says.
 `turbo.jsonc` does not name them: an input is a file, so every edit to a translation would deploy all the sites, against
 [An edit to a page deploys its own site](#an-edit-to-a-page-deploys-its-own-site). The other sites link a new language
 from their next deploy on, and its English pages until then.
+
+## A search result holds the words typed
+
+**Status:** Accepted
+
+**Context.** Pagefind answers any query. Where no page has a word, it takes the longest word of some page that the typed
+one starts with, be that a single letter, so a word nobody wrote lists a dozen pages. On a translated site a query also
+runs on the English index ([Each language has a search index of its own](#each-language-has-a-search-index-of-its-own)),
+which has no Vietnamese word, and would list unrelated English pages under every search.
+
+**Decision.** ⌘K lists a full-text result only when its page holds each word of the query.
+
+- **Holding a word.** A word that Pagefind matched on the page has the typed one in it, letters and digits alone,
+  without marks or case. Half of an English word is enough, three letters at least, because its ending may be another on
+  the page: `disposing` finds `disposed`. Vietnamese words have no endings, so a Vietnamese page is asked for the whole
+  word.
+- **Marks.** A word typed with marks is not an English one. The English index is asked for the other words of the query,
+  and not at all when there are none.
+- **Reading on.** What a result matched is known only once its record has loaded. ⌘K reads the best results first, and
+  goes further down the list only where some of them fall out.
+
+**Consequences.** A word no page has gives "No results". A language added to the shell has to say whether its words
+change their endings, or the type check fails.
