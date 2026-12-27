@@ -1,0 +1,69 @@
+---
+title: Dependency injection được trình biên dịch kiểm tra.
+description:
+  "Token có kiểu, decorator chuẩn, không phụ thuộc gói nào. Không cần `reflect-metadata`, không cần
+  `experimentalDecorators`: bạn mô tả mỗi service một lần, `resolve` trả về service đã nối đủ những gì nó cần."
+---
+
+<Hero>
+  <Action href="/guides/tutorials/first-container" label="Bắt đầu" variant="primary" />
+  <Action href="#start-from-what-you-are-building" label="Xem ví dụ" />
+  <InstallCommand package="@codefast/di" />
+  <Requirements />
+  <ComponentSource name="checkout" region="hero" />
+</Hero>
+
+<Section title="Hỏi container vì sao">
+  Hai logger cùng được gắn vào một token: một logger thường, và một logger kiểm toán chỉ dành cho `PaymentGateway`.
+  `explain()` cho biết một yêu cầu chọn logger nào và quy tắc nào đã quyết định, còn `validate()` kiểm tra toàn bộ đồ
+  thị trước khi có gì được tạo ra.
+
+  <Demo name="ask-container" source="ask-why" />
+</Section>
+
+<Section title="Bắt đầu từ thứ bạn đang xây" href="/examples" label="Tất cả ví dụ">
+  <Paths intro="{{examples}} ví dụ chạy được, ví dụ nào cũng được kiểm tra kiểu trong kho mã và có sẵn kết quả chạy bên cạnh. {{Paths}} lối vào:">
+    <Path
+      title="Mới làm quen với dependency injection"
+      description="{{Steps}} chương trình ngắn, mỗi chương trình một ý."
+    >
+      <PathPage href="/examples/basics/01-basic-tokens" label="Token và binding cơ bản" />
+      <PathPage href="/examples/basics/02-decorators" />
+      <PathPage href="/examples/basics/03-scopes-and-child-containers" label="Scope và container con" />
+      <PathPage href="/examples/basics/04-modules" />
+    </Path>
+    <Path title="Một web server" description="Một container cho cả tiến trình, một container con cho mỗi request.">
+      <PathPage href="/examples/lifecycle/22-per-request-scope" />
+      <PathPage
+        href="/examples/lifecycle/05-async-lifecycle"
+        label="Factory bất đồng bộ, hook và giải phóng tài nguyên"
+      />
+      <PathPage href="/examples/real-world/07-real-world-web-app" />
+    </Path>
+    <Path title="Một codebase lớn" description="Ports and adapters, plugin, và cách biết thứ gì đang nối với thứ gì.">
+      <PathPage href="/examples/architecture/20-explicit-architecture" label="Ports and adapters" />
+      <PathPage href="/examples/real-world/10-plugin-architecture" />
+      <PathPage href="/examples/diagnostics/15-inspection-graph" />
+    </Path>
+  </Paths>
+</Section>
+
+<Section title="Bạn cần có sẵn gì" href="/guides/how-to/set-up-decorators" label="Thiết lập decorator">
+  <FeatureGrid variant="list">
+    <Feature
+      title="Bộ công cụ dịch được decorator chuẩn"
+      description="tsx, Vite và Vitest dùng được ngay; esbuild cần target thấp hơn `esnext`. Nếu không có công cụ như vậy, bạn nối bằng `toResolved` và module, hai cách không cần decorator."
+    />
+    <Feature
+      title="Phiên bản tối thiểu của Node.js và TypeScript"
+      description="Giống nhau ở mọi gói `@codefast/*`, ghi ngay dưới lệnh cài đặt."
+    />
+  </FeatureGrid>
+
+[Kiểm thử với di: @codefast/di-testing](https://di-testing.codefastlabs.com)
+
+</Section>
+
+<Section title="Tra cứu">
+  <Reference description="Mọi export cùng chữ ký và TSDoc: Container, chuỗi binding, decorator, các hàm xem bên trong và các lớp lỗi." />
+</Section>

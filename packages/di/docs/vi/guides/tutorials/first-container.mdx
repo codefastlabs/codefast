@@ -1,0 +1,28 @@
+---
+title: Container đầu tiên của bạn
+description: Gắn một giá trị, một factory và một bộ đếm vào các token có kiểu, rồi lấy chúng ra ở từng scope.
+---
+
+Container nối mỗi khóa có kiểu với cách tạo ra giá trị của khóa đó. Bạn gắn một lần lúc khởi động, rồi gọi `resolve` ở
+bất cứ đâu cần giá trị. Bài này đi theo ví dụ đầu tiên, và bạn có thể chạy nguyên ví dụ đó.
+
+## Cài đặt
+
+<InstallCommand package="@codefast/di" />
+
+## Gắn và lấy ra
+
+`token<Value>()` là một khóa có kiểu: kiểu bạn đưa vào chính là kiểu `resolve` trả về. Ví dụ dưới đây gắn một lời chào
+cố định, một greeter do factory tạo ra từ lời chào đó, và một bộ đếm được tạo mới ở mỗi lần `resolve`.
+
+<Example name="01-basic-tokens" region="setup" />
+
+## Những điều cần để ý
+
+- Greeter là **singleton**: lần `resolve` nào cũng trả về đúng đối tượng mà factory đã tạo lần đầu.
+- Bộ đếm là **transient**: lần `resolve` nào cũng gọi lại factory, nên hai lần `resolve` cho hai bộ đếm độc lập.
+- Token chưa được gắn sẽ ném lỗi khi gọi `resolve`, và trả về `undefined` khi gọi `resolveOptional`.
+
+Tiếp theo, hãy [tiêm phụ thuộc vào các lớp đầu tiên](/guides/tutorials/first-classes),
+[chọn scope](/guides/explanation/choosing-a-scope) cho từng service, hoặc mở một
+[scope cho mỗi request](/guides/how-to/open-a-request-scope).
