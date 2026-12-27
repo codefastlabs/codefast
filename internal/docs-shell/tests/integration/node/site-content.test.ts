@@ -8,9 +8,9 @@ import { docsMarkdown } from "@internal/docs-content/vite-plugin";
 
 import { en } from "#messages/en";
 import { siteContent } from "#node/site-content";
-import { PACKAGE_IDS } from "#package-ids";
-import { CONSENT_MAX_AGE_DAYS } from "#preferences";
-import { EXAMPLE_ITEMS, listedItems, STORED_ITEMS } from "#privacy-facts";
+import { CONSENT_MAX_AGE_DAYS } from "#privacy/preferences";
+import { EXAMPLE_ITEMS, listedItems, STORED_ITEMS } from "#privacy/privacy-facts";
+import { PACKAGE_IDS } from "#site/package-ids";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 

@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { en } from "#messages/en";
-import { listedItems } from "#privacy-facts";
+import { listedItems } from "#privacy/privacy-facts";
 import { StoredItems } from "#tags/stored-items";
 
 afterEach(() => {

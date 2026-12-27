@@ -1,14 +1,14 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { API_PATH, apiCategoryId } from "#api-loader";
-import { BUILDING_BLOCKS_CATEGORY } from "#component-catalog";
-import { ArrowLink } from "#components/arrow-link";
-import { INLINE_CODE_CLASS } from "#components/code/code-styles";
+import { API_PATH, apiCategoryId } from "#data/api-loader";
+import { BUILDING_BLOCKS_CATEGORY } from "#data/component-catalog";
 import { useMessages } from "#messages/context";
-import { camelName, spokenName, subpathNames } from "#package-facts";
-import { ownPackageFacts } from "#site-config";
-import { useSite } from "#site-context";
+import { ArrowLink } from "#parts/arrow-link";
+import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
+import { camelName, spokenName, subpathNames } from "#site/package-facts";
+import { ownPackageFacts } from "#site/site-config";
+import { useSite } from "#site/site-context";
 import type { SectionParts } from "#tags/section";
 
 /**

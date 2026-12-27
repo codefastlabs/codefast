@@ -1,7 +1,7 @@
-import { NotFoundPage } from "@internal/docs-shell/components/not-found-page";
-import { SiteDocument } from "@internal/docs-shell/components/site-document";
-import { rootHead } from "@internal/docs-shell/root-head";
-import type { DocsRouterContext } from "@internal/docs-shell/router-options";
+import { SiteDocument } from "@internal/docs-shell/frame/site-document";
+import { NotFoundPage } from "@internal/docs-shell/pages/not-found-page";
+import { rootHead } from "@internal/docs-shell/routes/root-head";
+import type { DocsRouterContext } from "@internal/docs-shell/routes/router-options";
 import { createRootRouteWithContext, isNotFound, Outlet } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 

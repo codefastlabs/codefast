@@ -3,11 +3,11 @@ import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabula
 import type { ChangeEvent, JSX, ReactNode } from "react";
 import { Children } from "react";
 
-import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
-import { EnglishContent } from "#components/english-content";
-import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { useMessages } from "#messages/context";
-import { useSite } from "#site-context";
+import { CodeBlockHeaderContext, Pre } from "#parts/code/code-block";
+import { EnglishContent } from "#parts/english-content";
+import { HydrateOnView, RunningDemo } from "#parts/running-demo";
+import { useSite } from "#site/site-context";
 
 type InjectedDemoProps = InjectedTagProps["Demo"];
 

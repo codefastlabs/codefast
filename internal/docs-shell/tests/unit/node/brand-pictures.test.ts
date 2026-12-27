@@ -1,6 +1,6 @@
-// @vitest-environment node
-import { LINK_PREVIEW } from "#brand";
 import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
+// @vitest-environment node
+import { LINK_PREVIEW } from "#site/brand";
 
 /** The width and height a PNG states in its first chunk. */
 function pngSize(png: Buffer): [width: number, height: number] {

@@ -3,11 +3,11 @@ import type { DocsTagName } from "@internal/docs-content/vocabulary";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentProps, JSX } from "react";
 
-import { Pre } from "#components/code/code-block";
-import { ExternalLinkLabel } from "#components/external-link-label";
-import { ScrollRegion } from "#components/scroll-region";
-import { SiteLink } from "#components/site-link";
 import { useMessages } from "#messages/context";
+import { Pre } from "#parts/code/code-block";
+import { ExternalLinkLabel } from "#parts/external-link-label";
+import { ScrollRegion } from "#parts/scroll-region";
+import { SiteLink } from "#parts/site-link";
 import { Anatomy } from "#tags/anatomy";
 import { Callout } from "#tags/callout";
 import { Chain, ChainLink } from "#tags/chain";

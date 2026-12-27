@@ -1,5 +1,5 @@
-import { createSiteConsent } from "@internal/docs-shell/consent";
-import { packageSite } from "@internal/docs-shell/site-config";
+import { createSiteConsent } from "@internal/docs-shell/privacy/consent";
+import { packageSite } from "@internal/docs-shell/site/site-config";
 
 import { resolveInitialConsent } from "#resolve-initial-consent";
 

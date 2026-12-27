@@ -1,7 +1,7 @@
-import type { CommandPageData } from "@internal/docs-shell/command-loader";
-import { loadCommandPage } from "@internal/docs-shell/command-loader";
-import { CommandPage } from "@internal/docs-shell/components/commands/command-page";
-import { pageHead } from "@internal/docs-shell/head";
+import type { CommandPageData } from "@internal/docs-shell/data/command-loader";
+import { loadCommandPage } from "@internal/docs-shell/data/command-loader";
+import { CommandPage } from "@internal/docs-shell/pages/command-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

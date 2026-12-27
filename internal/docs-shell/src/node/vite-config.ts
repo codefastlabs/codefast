@@ -16,8 +16,8 @@ import { shippedLanguages } from "#node/shipped-languages";
 import { siteContent } from "#node/site-content";
 import { docsSiteOutput } from "#node/site-output";
 import { SLASH_REDIRECT } from "#node/slash-redirect";
-import { PACKAGE_IDS } from "#package-ids";
-import type { SiteId } from "#site-origin";
+import { PACKAGE_IDS } from "#site/package-ids";
+import type { SiteId } from "#site/site-origin";
 
 /**
  * Options for {@link docsSiteConfig}.

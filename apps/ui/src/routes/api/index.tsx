@@ -1,6 +1,6 @@
-import { loadApiIndex } from "@internal/docs-shell/api-loader";
-import { ApiIndexPage } from "@internal/docs-shell/components/api/api-index-page";
-import { pageHead } from "@internal/docs-shell/head";
+import { loadApiIndex } from "@internal/docs-shell/data/api-loader";
+import { ApiIndexPage } from "@internal/docs-shell/pages/api-index-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

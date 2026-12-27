@@ -1,8 +1,8 @@
 import { languagePath } from "@internal/docs-content/paths";
 import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
 
-import { COMPONENTS_PATH } from "#component-catalog";
-import { DEMO_FRAME_PATH } from "#demo-frame";
+import { COMPONENTS_PATH } from "#data/component-catalog";
+import { DEMO_FRAME_PATH } from "#data/demo-frame";
 
 /**
  * Options for {@link docsPrerender}.

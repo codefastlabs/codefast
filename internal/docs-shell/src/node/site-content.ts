@@ -5,7 +5,8 @@ import { docsApi } from "@internal/docs-api/vite-plugin";
 import type { DocsContentOptions } from "@internal/docs-content/vite-plugin";
 import { highlightCode } from "@internal/docs-content/vite-plugin";
 
-import type { SiteLanguage } from "#languages";
+import { PRESETS_PATH } from "#data/preset-paths";
+import type { SiteLanguage } from "#messages/languages";
 import { MESSAGES } from "#node/messages";
 import { readPackagePeers } from "#node/package-metadata";
 import {
@@ -16,11 +17,10 @@ import {
   siteLanguages,
   siteSources,
 } from "#node/site-sources";
-import { installPackages } from "#package-facts";
-import { PACKAGE_IDS } from "#package-ids";
-import { PRESETS_PATH } from "#preset-paths";
-import { listedItems } from "#privacy-facts";
-import type { SiteId } from "#site-origin";
+import { listedItems } from "#privacy/privacy-facts";
+import { installPackages } from "#site/package-facts";
+import { PACKAGE_IDS } from "#site/package-ids";
+import type { SiteId } from "#site/site-origin";
 
 /**
  * Options for {@link siteContent}.

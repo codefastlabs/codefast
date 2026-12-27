@@ -1,11 +1,11 @@
 import type { JSX, ReactNode } from "react";
 
-import { CodeSnippet } from "#components/code/code-snippet";
 import { useMessages } from "#messages/context";
-import { defaultPalette, pascalName } from "#package-facts";
-import { usePickedPalette } from "#palette-store";
-import { ownPackageFacts, siteEntry } from "#site-config";
-import { useSite } from "#site-context";
+import { CodeSnippet } from "#parts/code/code-snippet";
+import { defaultPalette, pascalName } from "#site/package-facts";
+import { ownPackageFacts, siteEntry } from "#site/site-config";
+import { useSite } from "#site/site-context";
+import { usePickedPalette } from "#tags/palette-store";
 
 /**
  * The component the second step imports, when the package exports it.

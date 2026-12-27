@@ -2,11 +2,11 @@ import { createRequire } from "node:module";
 
 import { Resvg } from "@resvg/resvg-js";
 
-import type { MarkTone } from "#brand";
-import { LINK_PREVIEW, MARK_BACKGROUNDS, MARK_COLORS, MARK_TONES } from "#brand";
 import { escapeXml } from "#node/escape-xml";
-import type { SiteId } from "#site-origin";
-import { productionOrigin } from "#site-origin";
+import type { MarkTone } from "#site/brand";
+import { LINK_PREVIEW, MARK_BACKGROUNDS, MARK_COLORS, MARK_TONES } from "#site/brand";
+import type { SiteId } from "#site/site-origin";
+import { productionOrigin } from "#site/site-origin";
 
 /** The two greys of the text on a dark picture: Neutral 400 and Neutral 500. */
 const GREY = { body: "#a1a1a1", quiet: "#737373" } as const;

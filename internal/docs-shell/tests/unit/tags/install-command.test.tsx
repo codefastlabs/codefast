@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-import { PACKAGE_MANAGER_STORAGE_KEY } from "#preferences";
+import { PACKAGE_MANAGER_STORAGE_KEY } from "#privacy/preferences";
 import { InstallCommand } from "#tags/install-command";
 
 afterEach(() => {

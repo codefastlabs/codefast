@@ -5,15 +5,15 @@ import type { CSSProperties, JSX } from "react";
 import { use, useEffect, useId, useState } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { componentCount } from "#component-catalog";
-import { RunningDemo } from "#components/running-demo";
+import { componentCount } from "#data/component-catalog";
+import { demoModule } from "#data/page-loader";
 import { useEnglishLang, useMessages } from "#messages/context";
-import { defaultPalette } from "#package-facts";
-import type { Palette } from "#package-ids";
-import { demoModule } from "#page-loader";
-import { pickPalette, usePickedPalette } from "#palette-store";
-import { ownPackageFacts, siteEntry } from "#site-config";
-import { useSite } from "#site-context";
+import { RunningDemo } from "#parts/running-demo";
+import { defaultPalette } from "#site/package-facts";
+import type { Palette } from "#site/package-ids";
+import { ownPackageFacts, siteEntry } from "#site/site-config";
+import { useSite } from "#site/site-context";
+import { pickPalette, usePickedPalette } from "#tags/palette-store";
 
 /**
  * Props for {@link Specimen}.

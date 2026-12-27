@@ -3,10 +3,10 @@
 import type { Appearance } from "@codefast/theme";
 import type { ReactNode } from "react";
 
-import type { MarkColorId } from "#brand";
-import type { SiteLanguage } from "#languages";
-import type { GuideKind } from "#page-kind";
-import type { PackageGroup, TabId } from "#site-config";
+import type { GuideKind } from "#data/page-kind";
+import type { SiteLanguage } from "#messages/languages";
+import type { MarkColorId } from "#site/brand";
+import type { PackageGroup, TabId } from "#site/site-config";
 
 /**
  * Every word the shell says in one language, for the eye and for a screen reader, by the part that says it.

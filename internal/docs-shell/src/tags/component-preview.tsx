@@ -4,10 +4,10 @@ import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabula
 import type { Context, JSX, ReactNode } from "react";
 import { createContext, use } from "react";
 
-import { CodeBlockHeaderContext } from "#components/code/code-block";
-import { HydrateOnView, RunningDemo } from "#components/running-demo";
-import { demoFrameUrl } from "#demo-frame";
+import { demoFrameUrl } from "#data/demo-frame";
 import { useEnglishLang, useMessages } from "#messages/context";
+import { CodeBlockHeaderContext } from "#parts/code/code-block";
+import { HydrateOnView, RunningDemo } from "#parts/running-demo";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.

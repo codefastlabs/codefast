@@ -15,7 +15,7 @@ If the canvas link is missing, ask the user for it before you invoke the agent.
 
 For `site`, the scope names the sites to open, worked out from the diff: a change under `apps/<site>` opens that site; a
 change under `internal/docs-shell` or `internal/docs-content` opens every site whose pages render a changed part (when
-unsure, every site in `internal/docs-shell/src/site-config.ts`, hub included). The implementer, in this order:
+unsure, every site in `internal/docs-shell/src/site/site-config.ts`, hub included). The implementer, in this order:
 
 1. Runs the [site-check](../skills/site-check/SKILL.md) skill on the pages the change touches, fixes what it finds, and
    tries the behaviour the change adds once in the browser. The rest is the review's to measure.

@@ -15,7 +15,7 @@ import type {
   Palette,
   PaletteColors,
   SiteSection,
-} from "#package-ids";
+} from "#site/package-ids";
 
 /** The module the shell imports each package's description and version from. */
 const PACKAGES_MODULE_ID = "virtual:docs-shell/packages";

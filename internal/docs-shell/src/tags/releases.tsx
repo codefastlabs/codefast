@@ -2,10 +2,10 @@ import { Badge } from "@codefast/ui/badge";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
-import { githubBlobUrl } from "#github";
 import { useMessages } from "#messages/context";
-import { latestRelease, listOf, newestFirst } from "#package-facts";
-import { allPackageFacts } from "#site-config";
+import { githubBlobUrl } from "#site/github";
+import { latestRelease, listOf, newestFirst } from "#site/package-facts";
+import { allPackageFacts } from "#site/site-config";
 import type { SectionParts } from "#tags/section";
 
 /** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English. */

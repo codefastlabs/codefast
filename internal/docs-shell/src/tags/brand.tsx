@@ -4,10 +4,10 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import { DownloadIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
-import type { MarkTone } from "#brand";
-import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_COLORS, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#brand";
-import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { useMessages } from "#messages/context";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#parts/stacked-table";
+import type { MarkTone } from "#site/brand";
+import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_COLORS, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#site/brand";
 
 import themeCss from "@codefast/ui/css/themes/sky.css?raw";
 

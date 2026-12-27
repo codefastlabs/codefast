@@ -13,15 +13,15 @@ import {
   componentCategories,
   componentCount,
   componentDemo,
-} from "#component-catalog";
-import type { SiteLanguage, TranslationLanguage } from "#languages";
-import { TRANSLATION_LANGUAGES } from "#languages";
+} from "#data/component-catalog";
+import type { SiteLanguage, TranslationLanguage } from "#messages/languages";
+import { TRANSLATION_LANGUAGES } from "#messages/languages";
 import { commandPaths } from "#node/commands";
 import { MESSAGES } from "#node/messages";
 import { presetPaths } from "#node/presets";
-import { CONSENT_MAX_AGE_DAYS } from "#preferences";
-import { EXAMPLE_ITEMS, STORED_ITEMS } from "#privacy-facts";
-import type { SiteId } from "#site-origin";
+import { CONSENT_MAX_AGE_DAYS } from "#privacy/preferences";
+import { EXAMPLE_ITEMS, STORED_ITEMS } from "#privacy/privacy-facts";
+import type { SiteId } from "#site/site-origin";
 
 /**
  * The file name of a package's API outline, beside its pages in `docs/`.

@@ -4,13 +4,13 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
-import { ExternalLinkLabel } from "#components/external-link-label";
-import { SiteLink } from "#components/site-link";
-import { HeroContext, INSTALL_ID, usePageLayout } from "#home-context";
+import { ExternalLinkLabel } from "#parts/external-link-label";
+import { SiteLink } from "#parts/site-link";
 import { ComponentPreview } from "#tags/component-preview";
 import { ComponentSource } from "#tags/component-source";
 import { Example } from "#tags/example";
 import { withInlineCode } from "#tags/feature";
+import { HeroContext, INSTALL_ID, usePageLayout } from "#tags/home-context";
 import { InstallCommand } from "#tags/install-command";
 import { LatestRelease } from "#tags/releases";
 import { Specimen } from "#tags/specimen";

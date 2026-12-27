@@ -5,9 +5,9 @@ import type { RenderResult } from "@testing-library/react";
 import { render } from "@testing-library/react";
 import type { JSX, ReactNode } from "react";
 
-import { CONSENT_CONFIG } from "#preferences";
-import type { SiteConfig } from "#site-config";
-import { SiteProvider } from "#site-context";
+import { CONSENT_CONFIG } from "#privacy/preferences";
+import type { SiteConfig } from "#site/site-config";
+import { SiteProvider } from "#site/site-context";
 import { atPath } from "#tests/unit/support/router";
 
 /**

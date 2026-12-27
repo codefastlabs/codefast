@@ -2,8 +2,8 @@ import type { InjectedTagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
 import { useId } from "react";
 
-import { DEMO_CARD_CLASS, DemoThumbnail } from "#components/demo-thumbnail";
-import { SiteLink } from "#components/site-link";
+import { DEMO_CARD_CLASS, DemoThumbnail } from "#parts/demo-thumbnail";
+import { SiteLink } from "#parts/site-link";
 import { withInlineCode } from "#tags/feature";
 
 /**

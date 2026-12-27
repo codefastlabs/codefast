@@ -1,4 +1,4 @@
-import { docsRouterOptions } from "@internal/docs-shell/router-options";
+import { docsRouterOptions } from "@internal/docs-shell/routes/router-options";
 import { createRouter } from "@tanstack/react-router";
 
 import { routeTree } from "#routeTree.gen";

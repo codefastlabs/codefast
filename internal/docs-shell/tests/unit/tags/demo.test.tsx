@@ -2,7 +2,7 @@ import type { DemoComponentProps } from "@internal/docs-content/manifest";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { JSX } from "react";
 
-import { demoModule } from "#page-loader";
+import { demoModule } from "#data/page-loader";
 import { Demo } from "#tags/demo";
 import { renderInSite } from "#tests/unit/support/site";
 

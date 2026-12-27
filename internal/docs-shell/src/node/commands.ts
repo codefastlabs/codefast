@@ -1,7 +1,7 @@
 import { readCommandCaptures, readCommandReference } from "@internal/docs-capture/reference-files";
 import type { Plugin } from "vite";
 
-import { COMMANDS_PATH, commandUrl } from "#command-paths";
+import { COMMANDS_PATH, commandUrl } from "#data/command-paths";
 
 /** The id of the module that serves a cli site's command reference and captured runs. */
 const COMMANDS_MODULE_ID = "virtual:docs-shell/commands";

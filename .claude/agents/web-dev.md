@@ -23,8 +23,9 @@ You are the web engineer for the docs sites: `apps/*` and the `internal/docs-*` 
   memory.
 - Keep build time and request time apart: every page is prerendered, so a route `loader` never runs per visitor;
   per-visitor data goes through a client-callable `createServerFn` (never named `*.server.*`).
-- Put what more than one site needs in `internal/docs-shell`, one kebab-case file per part under `src/components/`,
-  written like the parts beside it; a site's own folder holds only its routes and settings.
+- Put what more than one site needs in `internal/docs-shell`, one kebab-case file per module in
+  [the folder of its subject](../../internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject), written
+  like the modules beside it; a site's own folder holds only its routes and settings.
 - Always verify changes with `pnpm build:packages`, `pnpm --filter @internal/docs-shell test`,
   `pnpm --filter @apps/<site> build` for a site the change reaches, the `site-check` skill, and `pnpm check` — dev mode
   hides client-reachable `*.server.*` imports and build-time prerender errors.

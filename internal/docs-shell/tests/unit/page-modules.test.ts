@@ -9,7 +9,7 @@ const { exports } = JSON.parse(readFileSync(path.join(PACKAGE_DIR, "package.json
 
 /** The modules a site's routes take a page from, with the file of each. */
 const PAGES = Object.entries(exports).flatMap(([key, entry]) =>
-  key.startsWith("./components/") && typeof entry === "object" ? [[key, entry.source] as const] : [],
+  key.startsWith("./pages/") && typeof entry === "object" ? [[key, entry.source] as const] : [],
 );
 
 /** A runtime export, by its name; a type leaves nothing behind for a bundler to cut. */

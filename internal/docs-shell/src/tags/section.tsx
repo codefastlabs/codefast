@@ -3,11 +3,11 @@ import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabula
 import type { ComponentType, JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
-import { ArrowLink } from "#components/arrow-link";
-import { usePageLayout } from "#home-context";
+import { ArrowLink } from "#parts/arrow-link";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
 import { Example } from "#tags/example";
+import { usePageLayout } from "#tags/home-context";
 
 type InjectedSectionProps = InjectedTagProps["Section"];
 

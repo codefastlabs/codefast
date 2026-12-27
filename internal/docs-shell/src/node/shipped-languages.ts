@@ -1,8 +1,8 @@
 import type { Plugin } from "vite";
 
-import type { ShippedLanguages } from "#languages";
+import type { ShippedLanguages } from "#messages/languages";
 import { siteDocsDir, siteLanguages } from "#node/site-sources";
-import { PACKAGE_IDS } from "#package-ids";
+import { PACKAGE_IDS } from "#site/package-ids";
 
 const LANGUAGES_MODULE_ID = "virtual:docs-shell/languages";
 

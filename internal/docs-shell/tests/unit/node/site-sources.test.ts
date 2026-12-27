@@ -13,7 +13,7 @@ import {
   siteFacts,
   siteLanguages,
 } from "#node/site-sources";
-import { PACKAGE_IDS } from "#package-ids";
+import { PACKAGE_IDS } from "#site/package-ids";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 

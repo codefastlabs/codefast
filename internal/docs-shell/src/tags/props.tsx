@@ -4,10 +4,10 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { Context, JSX } from "react";
 import { createContext, use } from "react";
 
-import { ApiInlines } from "#components/api/api-blocks";
-import { Condition, DefaultCell, RequiredMark } from "#components/api/member-cells";
-import { CELL_CODE_CLASS, MobileLabel, StackedTable, TableGroup } from "#components/stacked-table";
 import { useEnglishLang, useMessages } from "#messages/context";
+import { ApiInlines } from "#parts/api/api-blocks";
+import { Condition, DefaultCell, RequiredMark } from "#parts/api/member-cells";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable, TableGroup } from "#parts/stacked-table";
 
 /**
  * The API page of the component a page documents, which the route has loaded with it; `undefined` on every other page.

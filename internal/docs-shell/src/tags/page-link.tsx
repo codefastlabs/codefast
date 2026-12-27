@@ -1,7 +1,7 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
 
-import { ArrowLink } from "#components/arrow-link";
+import { ArrowLink } from "#parts/arrow-link";
 
 /**
  * Props for {@link PageLink}.

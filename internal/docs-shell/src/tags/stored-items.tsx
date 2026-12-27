@@ -1,10 +1,10 @@
 import { cn } from "@codefast/ui/lib/utils";
 import type { JSX, ReactNode } from "react";
 
-import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
 import { useMessages } from "#messages/context";
-import { SHARED_COOKIE_DOMAIN } from "#preferences";
-import { listedItems } from "#privacy-facts";
+import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#parts/stacked-table";
+import { SHARED_COOKIE_DOMAIN } from "#privacy/preferences";
+import { listedItems } from "#privacy/privacy-facts";
 
 /**
  * What the sites keep in a visitor's browser, one row a cookie or key, then the note the page adds to it.

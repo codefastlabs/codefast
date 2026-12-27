@@ -8,7 +8,7 @@ import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
 import * as pagefind from "pagefind";
 
 import { escapeXml } from "#node/escape-xml";
-import { fold, searchIndexPath, translatedTitleKey } from "#search-index";
+import { fold, searchIndexPath, translatedTitleKey } from "#search/search-index";
 
 /**
  * Options for {@link writeSearchIndexes}.

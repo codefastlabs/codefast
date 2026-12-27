@@ -1,9 +1,9 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { SiteLink } from "#components/site-link";
-import { useDocs } from "#docs-context";
-import { exampleNumber } from "#page-kind";
+import { useDocs } from "#data/docs-context";
+import { exampleNumber } from "#data/page-kind";
+import { SiteLink } from "#parts/site-link";
 import type { SectionParts } from "#tags/section";
 
 /**

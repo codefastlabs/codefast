@@ -1,9 +1,9 @@
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { CodeBlockHeaderContext } from "#components/code/code-block";
-import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { useMessages } from "#messages/context";
+import { CodeBlockHeaderContext } from "#parts/code/code-block";
+import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 
 type InjectedComponentSourceProps = InjectedTagProps["ComponentSource"];
 
