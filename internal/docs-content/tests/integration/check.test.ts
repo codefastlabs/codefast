@@ -4,6 +4,7 @@ import path from "node:path";
 import { checkDocs } from "#check";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { ENGLISH, IN_ENGLISH, VIETNAMESE } from "#tests/support/words";
 import type { DocsContentOptions } from "#vite-plugin";
 
 let fixture: DocsFixture | undefined;
@@ -25,6 +26,7 @@ async function check(
   const problems = await checkDocs({
     docsDir,
     examplesDir: existsSync(examples) ? examples : undefined,
+    languages: IN_ENGLISH,
     repoRoot: root,
     ...options,
   });
@@ -44,7 +46,7 @@ describe("checkDocs", () => {
         "meta.json": meta(["one"]),
         "one.mdx": page("One", '<Example name="01-one" />\n\n[Home](/)'),
       },
-      { facts: { components: "68" }, generatedPages: ["/api/box"] },
+      { generatedPages: ["/api/box"], languages: { en: { facts: { components: "68" }, words: ENGLISH } } },
     );
 
     expect(problems).toEqual([]);
@@ -87,7 +89,12 @@ describe("checkDocs", () => {
       "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
       "vi/index.mdx": page("Trang chủ", "<Setup />"),
     };
-    const options = { facts: { count: "two" }, languages: { vi: { facts: { count: "hai" } } } };
+    const options = {
+      languages: {
+        en: { facts: { count: "two" }, words: ENGLISH },
+        vi: { facts: { count: "hai" }, words: VIETNAMESE },
+      },
+    };
 
     expect(await check(files, options)).toEqual([]);
     fixture?.remove();

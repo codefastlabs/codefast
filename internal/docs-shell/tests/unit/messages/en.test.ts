@@ -12,6 +12,10 @@ describe("the English words", () => {
     expect(en.component.parts(1)).toBe("1 part");
   });
 
+  it("write a count in words up to ten, and in digits above", () => {
+    expect([0, 4, 10, 11, 68].map((count) => en.countWord(count))).toEqual(["zero", "four", "ten", "11", "68"]);
+  });
+
   it("name one page of a section by the singular of its title", () => {
     expect(en.filter.noun("Examples")).toEqual(["example", "examples"]);
     expect(en.filter.label("Examples")).toBe("Filter examples");

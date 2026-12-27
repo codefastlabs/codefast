@@ -7,6 +7,7 @@ import { docsContent } from "@internal/docs-content/vite-plugin";
 import { createServer } from "vite";
 import type { Plugin, ViteDevServer } from "vite";
 
+import { contentWords } from "#node/content-words";
 import { docsPrerender } from "#node/prerender";
 import { docsSiteOutput } from "#node/site-output";
 
@@ -51,7 +52,11 @@ describe("docsSiteOutput in dev", () => {
       "---\ntitle: Bắt đầu\ndescription: Bắt đầu ở đâu.\n---\n\nỞ đây.\n",
     );
 
-    const content = docsContent({ docsDir, languages: { vi: {} }, repoRoot: root });
+    const content = docsContent({
+      docsDir,
+      languages: { en: { words: contentWords("en") }, vi: { words: contentWords("vi") } },
+      repoRoot: root,
+    });
     const prerender = docsPrerender({ content: content.api, generatedPages: [] });
 
     server = await createServer({

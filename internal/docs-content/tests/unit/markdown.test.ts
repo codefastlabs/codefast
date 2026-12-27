@@ -6,6 +6,7 @@ import { buildLlmsTxt, pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { ENGLISH, VIETNAMESE } from "#tests/support/words";
 
 const ACCORDION: ApiPage = {
   category: "Layout",
@@ -85,7 +86,7 @@ function markdownOf(
 
   return pageToMarkdown(
     { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url },
-    { demosDir: path.join(fixture.docsDir, "demos"), ...options },
+    { demosDir: path.join(fixture.docsDir, "demos"), words: ENGLISH, ...options },
   );
 }
 
@@ -106,7 +107,7 @@ describe("pageToMarkdown", () => {
 
     const markdown = pageToMarkdown(
       { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/" },
-      { demosDir: path.join(fixture.docsDir, "demos") },
+      { demosDir: path.join(fixture.docsDir, "demos"), words: ENGLISH },
     );
 
     expect(markdown).toContain("```css\n:root {\n  --radius: 1rem;\n}\n```");
@@ -314,6 +315,7 @@ describe("pageToMarkdown", () => {
     const options = {
       demosDir: path.join(fixture.docsDir, "demos"),
       examplesDir: path.join(fixture.docsDir, "examples"),
+      words: ENGLISH,
     };
     const one = pageToMarkdown(
       { file: path.join(fixture.docsDir, "01-one.mdx"), language: "en", url: "/examples/basics/01-one" },
@@ -341,7 +343,11 @@ describe("pageToMarkdown", () => {
 
     const markdown = pageToMarkdown(
       { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/guides/how-to/layers" },
-      { demosDir: path.join(fixture.docsDir, "demos"), examplesDir: path.join(fixture.docsDir, "examples") },
+      {
+        demosDir: path.join(fixture.docsDir, "demos"),
+        examplesDir: path.join(fixture.docsDir, "examples"),
+        words: ENGLISH,
+      },
     );
 
     expect(markdown).toContain('```ts\nimport "./composition/bootstrap";\n```');
@@ -357,7 +363,7 @@ describe("pageToMarkdown of a translated page", () => {
 
     return pageToMarkdown(
       { file: path.join(fixture.docsDir, "vi/index.mdx"), language: "vi", url: "/components/layout/accordion" },
-      { apiPages: [ACCORDION], demosDir: path.join(fixture.docsDir, "demos"), ...options },
+      { apiPages: [ACCORDION], demosDir: path.join(fixture.docsDir, "demos"), words: VIETNAMESE, ...options },
     ).replaceAll(/ {2,}/g, " ");
   }
 
@@ -397,14 +403,6 @@ describe("pageToMarkdown of a translated page", () => {
     expect(markdown).toContain("[Logo](/brand/mark.svg) — SVG");
     expect(markdown).toContain("[Phần](/vi/components/layout/accordion/part) — Một phần.");
   });
-
-  it("fails on a language whose words are not written", () => {
-    fixture = writeDocsFixture({ "index.mdx": page("Page") });
-
-    const file = path.join(fixture.docsDir, "index.mdx");
-
-    expect(() => pageToMarkdown({ file, language: "fr", url: "/" }, { demosDir: "" })).toThrow('Markdown in "fr"');
-  });
 });
 
 describe("buildLlmsTxt", () => {
@@ -415,7 +413,13 @@ describe("buildLlmsTxt", () => {
     ];
 
     expect(
-      buildLlmsTxt({ description: "UI components.", pages, siteUrl: "https://ui.example", title: "@codefast/ui" }),
+      buildLlmsTxt({
+        description: "UI components.",
+        pages,
+        siteUrl: "https://ui.example",
+        title: "@codefast/ui",
+        words: ENGLISH.markdown,
+      }),
     ).toBe(
       [
         "# @codefast/ui",
@@ -440,10 +444,10 @@ describe("buildLlmsTxt", () => {
     expect(
       buildLlmsTxt({
         description: "Các component.",
-        language: "vi",
         pages,
         siteUrl: "https://ui.example",
         title: "ui",
+        words: VIETNAMESE.markdown,
       }),
     ).toBe(
       [

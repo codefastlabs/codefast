@@ -4,6 +4,7 @@ import path from "node:path";
 import type { FolderMeta } from "#folder-meta";
 import { readFolderMeta } from "#folder-meta";
 import type { DocsPlaces } from "#language";
+import { translationLanguages } from "#language";
 import type { NavNode } from "#manifest";
 import type { DocPage } from "#page";
 import { readPage } from "#page";
@@ -61,7 +62,7 @@ export function docsIn(
  * @since 0.0.1
  */
 export function collectDocs(places: DocsPlaces): DocsCollection {
-  const { docsDir, languages = {} } = places;
+  const { docsDir, languages } = places;
   const pages: Array<DocPage> = [];
   const tree = readFolder(places, docsDir, [], pages);
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
@@ -74,7 +75,10 @@ export function collectDocs(places: DocsPlaces): DocsCollection {
   );
 
   const translations = new Map(
-    Object.keys(languages).map((language) => [language, collectTranslation(language, { pages, tree }, places)]),
+    translationLanguages(languages).map((language) => [
+      language,
+      collectTranslation(language, { pages, tree }, places),
+    ]),
   );
 
   return { demoNames, pages, translations, tree };
@@ -86,14 +90,14 @@ function readFolder(
   section: ReadonlyArray<string>,
   pages: Array<DocPage>,
 ): Array<NavNode> {
-  const { docsDir, languages = {} } = places;
+  const { docsDir, languages } = places;
   const meta = requireFolderMeta(docsDir, folder);
   const entries = readdirSync(folder, { withFileTypes: true });
   const pageNames = new Set(
     entries.filter((entry) => entry.isFile() && entry.name.endsWith(".mdx")).map((entry) => entry.name.slice(0, -4)),
   );
   // Right in `docs/`, a folder may also hold demos, captured runs or the pages of another language.
-  const others = folder === docsDir ? [DEMOS_FOLDER, CAPTURES_FOLDER, ...Object.keys(languages)] : [];
+  const others = folder === docsDir ? [DEMOS_FOLDER, CAPTURES_FOLDER, ...translationLanguages(languages)] : [];
   const folderNames = new Set(
     entries.filter((entry) => entry.isDirectory() && !others.includes(entry.name)).map((entry) => entry.name),
   );

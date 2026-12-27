@@ -2,13 +2,14 @@ import { collectDocs } from "#collect";
 import type { DocsFacts } from "#facts";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { ENGLISH } from "#tests/support/words";
 
 let fixture: DocsFixture | undefined;
 
 function collect(files: Readonly<Record<string, string>>, facts?: DocsFacts): ReturnType<typeof collectDocs> {
   fixture = writeDocsFixture(files);
 
-  return collectDocs({ docsDir: fixture.docsDir, facts });
+  return collectDocs({ docsDir: fixture.docsDir, languages: { en: { facts, words: ENGLISH } } });
 }
 
 afterEach(() => {

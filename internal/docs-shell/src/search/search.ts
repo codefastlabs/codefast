@@ -1,7 +1,7 @@
 import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
 
 import type { SiteLanguage } from "#messages/languages";
-import { englishLang, TRANSLATION_LANGUAGES } from "#messages/languages";
+import { englishLang, LANGUAGES, TRANSLATION_LANGUAGES } from "#messages/languages";
 import { fold, searchIndexPath, translatedTitleKey } from "#search/search-index";
 import { SITES, siteEntry, siteOrigin, sitePageUrl, siteShips } from "#site/site-config";
 import type { SiteId } from "#site/site-origin";
@@ -100,9 +100,6 @@ const HUB_PAGES_LISTED = 12;
 
 /** How many of its best pages each site gives where several are listed together. */
 const PAGES_PER_SITE = 5;
-
-/** Whether a word of a language has other endings, so that one form of it answers for another. */
-const WORDS_CHANGE_ENDINGS: Readonly<Record<SiteLanguage, boolean>> = { en: true, vi: false };
 
 /** The index of each language this page has asked for. */
 const indexes = new Map<SiteLanguage, Promise<LanguageIndex>>();
@@ -246,7 +243,8 @@ function holdsWords({ content, locations }: PagefindResultData, language: SiteLa
 
   return query.split(/\s+/).every((typed) => {
     const word = bareWord(typed);
-    const asked = WORDS_CHANGE_ENDINGS[language] ? word.slice(0, Math.max(3, Math.floor(word.length / 2))) : word;
+    const { wordsChangeEndings } = LANGUAGES[language];
+    const asked = wordsChangeEndings ? word.slice(0, Math.max(3, Math.floor(word.length / 2))) : word;
 
     return matched.some((found) => found.includes(asked));
   });

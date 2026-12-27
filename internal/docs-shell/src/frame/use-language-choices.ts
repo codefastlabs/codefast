@@ -5,7 +5,7 @@ import { languages } from "virtual:docs-shell/languages";
 import { useDocs } from "#data/docs-context";
 import { useMessages } from "#messages/context";
 import type { SiteLanguage } from "#messages/languages";
-import { LANGUAGE_NAMES } from "#messages/languages";
+import { LANGUAGES } from "#messages/languages";
 import { useSite } from "#site/site-context";
 
 /**
@@ -49,7 +49,7 @@ export function useLanguageChoices(): ReadonlyArray<LanguageChoice> {
     current: language === open,
     href: languagePath(language, href),
     language,
-    name: LANGUAGE_NAMES[language],
+    name: LANGUAGES[language].name,
     untranslated: page !== undefined && !written.includes(language),
   }));
 }

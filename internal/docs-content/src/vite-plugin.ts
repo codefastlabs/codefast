@@ -13,13 +13,15 @@ import { collectDocs, DEMOS_FOLDER, docsIn } from "#collect";
 import type { DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANGS, demoFile } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG } from "#example-sources";
-import type { DocsPlaces } from "#language";
+import type { DocsLanguage, DocsLanguages, DocsPlaces } from "#language";
+import { translationLanguages } from "#language";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import type { DocPage } from "#page";
 import { pagePlugins } from "#page-plugins";
 import { PAGE_SYNTAX } from "#parse-page";
 import { SOURCE_LANGUAGE } from "#paths";
+import type { MarkdownWords } from "#words";
 
 /**
  * The module that lists a site's pages, demos and nav tree.
@@ -56,6 +58,9 @@ export function highlightCode(code: string, lang: string): Promise<string> {
   });
 }
 
+/** What a site gives its pages in each language, since it is said in words. */
+interface GivenPerLanguage extends DocsLanguage, Pick<PageToMarkdownOptions, "reference" | "storedItems"> {}
+
 /**
  * Options for {@link docsContent}. All that a site gives its pages to name comes from {@link PageToMarkdownOptions}, so
  * an option added there reaches a page's Markdown wherever the site serves it.
@@ -63,18 +68,16 @@ export function highlightCode(code: string, lang: string): Promise<string> {
  * @since 0.0.1
  */
 export interface DocsContentOptions
-  extends DocsPlaces, Omit<PageToMarkdownOptions, "apiPages" | "demosDir" | "facts" | "pages"> {
+  extends DocsPlaces, Omit<PageToMarkdownOptions, "apiPages" | "demosDir" | "pages" | keyof GivenPerLanguage> {
   /** Reads the package's API reference, for the Markdown of a component page that shows `<Props>`. */
   readonly apiPages?: (() => Promise<ReadonlyArray<ApiPage>>) | undefined;
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
   /**
-   * The languages the site ships beyond English, by language tag, each with what its pages name in their own words; the
-   * pages of each are in `docs/<tag>/`.
+   * The languages the site ships, by language tag, each with what its pages name in their own words; the pages of each
+   * beyond English are in `docs/<tag>/`.
    */
-  readonly languages?:
-    | Readonly<Record<string, Pick<PageToMarkdownOptions, "facts" | "reference" | "storedItems">>>
-    | undefined;
+  readonly languages: DocsLanguages<GivenPerLanguage>;
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
@@ -92,6 +95,8 @@ export interface DocsContentPlugin extends Plugin {
     readonly markdown: (page: DocPage) => Promise<string>;
     /** Every page of the site in one of its languages, or in English; after an edit, a dev server has read them again. */
     readonly pages: (language?: string) => ReadonlyArray<DocPage>;
+    /** The fixed words of the site's Markdown in one of its languages, or in English. */
+    readonly words: (language?: string) => MarkdownWords;
   };
 }
 
@@ -105,17 +110,14 @@ export async function docsMarkdown(
   pages: ReadonlyArray<DocPage>,
   options: DocsContentOptions,
 ): Promise<string> {
-  const { apiPages, docsDir, languages = {}, ...given } = options;
-  const { facts, reference, storedItems } = languages[page.language] ?? given;
+  const { apiPages, docsDir, languages, ...given } = options;
 
   return pageToMarkdown(page, {
     ...given,
+    ...(languages[page.language] ?? languages.en),
     apiPages: await apiPages?.(),
     demosDir: path.join(docsDir, DEMOS_FOLDER),
-    facts,
     pages,
-    reference,
-    storedItems,
   });
 }
 
@@ -130,7 +132,7 @@ export async function docsMarkdown(
  */
 export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   const docsDir = path.resolve(options.docsDir);
-  const places: DocsPlaces = { docsDir, facts: options.facts, languages: options.languages };
+  const places: DocsPlaces = { docsDir, languages: options.languages };
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const examplesDir = options.examplesDir === undefined ? undefined : path.resolve(options.examplesDir);
   // The guard reads these sets on every compile, so a rescan refills them in place.
@@ -160,7 +162,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   }
 
   let collection: DocsCollection = rescan();
-  const languages = Object.keys(options.languages ?? {});
+  const languages = translationLanguages(options.languages);
   // The code of each module the plugin serves, by its resolved id, written from the pages as they are now.
   const modules = new Map<string, () => string>([
     [`\0${PAGES_MODULE_ID}`, () => `${pagesCode(collection)}\n${demosCode(collection, demosDir)}`],
@@ -209,6 +211,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
       languages,
       markdown: (page) => docsMarkdown(page, docsIn(collection, page.language).pages, options),
       pages: (language = SOURCE_LANGUAGE) => docsIn(collection, language).pages,
+      words: (language = SOURCE_LANGUAGE) => (options.languages[language] ?? options.languages.en).words.markdown,
     },
     configureServer(server) {
       server.watcher.add(docsDir);

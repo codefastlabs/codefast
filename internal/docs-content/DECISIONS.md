@@ -132,3 +132,20 @@ the `meta.json` of a translated folder holds its title and its line.
 **Consequences.** A heading, tag or code added to an English page fails the build until each translation has it or is
 deleted; the page is then shown in English. A change of the English words alone fails nothing. A new tag with a prop for
 words lists it.
+
+## A site gives the words of its languages
+
+**Status:** Accepted
+
+**Context.** docs-content says a few things beside a page's own words: its Markdown heads a table of props, a count is
+written as a word, and a table of keys is known by how it is headed. It kept these words itself, in a list for each of
+the three, and the shell had most of them a second time, for the page. Two of the lists let a language they did not hold
+pass: its counts were written in digits and its keys lost their look, and no build said so.
+
+**Decision.** docs-content holds no word of any language. `DocsWords` names every word it needs, and a site gives them
+for each language it ships, English among them. That is how the [Charter](#charter) has whatever differs between sites
+come in.
+
+**Consequences.** The shell writes a word once, in the file of its language under `messages/`, and `content-words.ts`
+hands it on. A word that only the build says stands apart in that file, so no page loads it. A tag whose Markdown needs
+a new word adds it to `MarkdownWords`, and the type check then asks for it in every language.

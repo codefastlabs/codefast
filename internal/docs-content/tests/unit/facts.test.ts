@@ -6,6 +6,7 @@ import { VFile } from "vfile";
 
 import { applyFacts, fillFacts } from "#facts";
 import type { DocsFacts } from "#facts";
+import { ENGLISH, VIETNAMESE } from "#tests/support/words";
 
 describe("fillFacts", () => {
   it("fills every {{name}} the facts hold, spaces inside the braces allowed", () => {
@@ -30,11 +31,11 @@ describe("capitalized facts", () => {
 });
 
 describe("applyFacts", () => {
-  function filled(markdown: string, facts: DocsFacts = {}, language?: string): string {
+  function filled(markdown: string, facts: DocsFacts = {}, words = ENGLISH): string {
     const file = new VFile({ path: "index.mdx", value: markdown });
     const tree = unified().use(remarkParse).use(remarkMdx).parse(file);
 
-    applyFacts(tree, file, facts, language);
+    applyFacts(tree, file, { facts, words });
 
     return unified().use(remarkMdx).use(remarkStringify).stringify(tree);
   }
@@ -64,7 +65,7 @@ describe("applyFacts", () => {
     const steps = '<PathPage href="/a" />';
 
     expect(
-      filled(`<Paths intro="{{Paths}} lối">\n<Path title="{{steps}}">\n${steps}\n</Path>\n</Paths>`, {}, "vi"),
+      filled(`<Paths intro="{{Paths}} lối">\n<Path title="{{steps}}">\n${steps}\n</Path>\n</Paths>`, {}, VIETNAMESE),
     ).toMatch(/intro="Một lối"[^]*title="một"/);
   });
 

@@ -3,10 +3,8 @@ import type { Node } from "unist";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
-import { countWord } from "#count-word";
-import type { DocsPlaces } from "#language";
+import type { DocsPlaces, PagePlace } from "#language";
 import { pagePlace } from "#language";
-import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in
@@ -77,12 +75,15 @@ function childTagCount(
  *
  * @param tree - The page as parsed.
  * @param file - The page's file, which a missing fact fails.
- * @param facts - The site's facts.
- * @param language - The language the page is written in, for the words of its own counts.
+ * @param place - The site's facts, and how the page's language writes the page's own counts.
  *
  * @since 0.0.1
  */
-export function applyFacts(tree: Root, file: VFile, facts: DocsFacts, language: string = SOURCE_LANGUAGE): void {
+export function applyFacts(
+  tree: Root,
+  file: VFile,
+  { facts, words: { countWord } }: Pick<PagePlace, "facts" | "words">,
+): void {
   let paths = 0;
 
   visit(tree, (node) => {
@@ -91,7 +92,7 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts, language: 
     }
   });
 
-  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths, language) };
+  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths) };
   const fill = (text: string, node: Node, scope: DocsFacts): string => {
     const { missing, text: filled } = fillFacts(text, scope);
 
@@ -122,9 +123,7 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts, language: 
 
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
       const scope: DocsFacts =
-        node.name === "Path"
-          ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage"), language) }
-          : pageFacts;
+        node.name === "Path" ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage")) } : pageFacts;
 
       for (const attribute of node.attributes) {
         if (attribute.type === "mdxJsxAttribute" && typeof attribute.value === "string") {
@@ -143,8 +142,6 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts, language: 
  */
 export function remarkFacts(places: DocsPlaces) {
   return (tree: Root, file: VFile): void => {
-    const { facts, language } = pagePlace(file.path, places);
-
-    applyFacts(tree, file, facts, language);
+    applyFacts(tree, file, pagePlace(file.path, places));
   };
 }

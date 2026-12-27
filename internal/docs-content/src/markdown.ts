@@ -22,13 +22,12 @@ import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import type { DocsFacts } from "#facts";
 import { literalProps } from "#literal-props";
-import type { MarkdownWords } from "#markdown-words";
-import { markdownWords } from "#markdown-words";
 import type { DocPage } from "#page";
 import { parsePage } from "#parse-page";
-import { componentSlug, languagePath, markdownPath, SOURCE_LANGUAGE } from "#paths";
+import { componentSlug, languagePath, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
 import type { StoredItem, TagName, TagProps } from "#vocabulary";
+import type { DocsWords, MarkdownWords } from "#words";
 
 /**
  * Options for {@link pageToMarkdown}.
@@ -55,6 +54,8 @@ export interface PageToMarkdownOptions {
   readonly reference?: ReferenceLink | undefined;
   /** What a `<StoredItems>` lists, in order. */
   readonly storedItems?: ReadonlyArray<StoredItem> | undefined;
+  /** What docs-content says in the page's language. */
+  readonly words: DocsWords;
 }
 
 /**
@@ -67,7 +68,7 @@ export interface ReferenceLink {
   readonly title: string;
 }
 
-interface PageContext extends PageToMarkdownOptions {
+interface PageContext extends Omit<PageToMarkdownOptions, "words"> {
   /** Where a link of the page leads: another page of the site in this page's language, or what the link names. */
   readonly address: (href: string) => string;
   readonly pageFile: string;
@@ -337,7 +338,8 @@ export function pageToMarkdown(
   options: PageToMarkdownOptions,
 ): string {
   const { file, language, url } = page;
-  const { frontmatter, tree } = parsePage(file, { facts: options.facts ?? {}, language });
+  const { facts = {}, words } = options;
+  const { frontmatter, tree } = parsePage(file, { facts, words });
 
   try {
     const context: PageContext = {
@@ -345,7 +347,7 @@ export function pageToMarkdown(
       address: (href) => (href.startsWith("/") ? languagePath(language, href) : href),
       pageFile: file,
       pageUrl: url,
-      words: markdownWords(language),
+      words: words.markdown,
     };
     const document: Root = {
       children: [
@@ -542,12 +544,12 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
  */
 export interface LlmsTxtOptions {
   readonly description: string;
-  /** The language the list is in, as a language tag; English without this. */
-  readonly language?: string | undefined;
   readonly pages: ReadonlyArray<Pick<DocPage, "frontmatter" | "language" | "slug">>;
   /** The site's origin, such as `https://ui.codefastlabs.com`. */
   readonly siteUrl: string;
   readonly title: string;
+  /** The words of the language the list is in. */
+  readonly words: Pick<MarkdownWords, "pages">;
 }
 
 /**
@@ -557,14 +559,12 @@ export interface LlmsTxtOptions {
  * @since 0.0.1
  */
 export function buildLlmsTxt(options: LlmsTxtOptions): string {
-  const { description, language: listLanguage = SOURCE_LANGUAGE, pages, siteUrl, title } = options;
+  const { description, pages, siteUrl, title, words } = options;
   const links = pages.map(({ frontmatter, language, slug }) => {
     const address = `${siteUrl}${markdownPath(slug, language)}`;
 
     return `- [${frontmatter.title}](${address}): ${frontmatter.description}`;
   });
 
-  return [`# ${title}`, "", `> ${description}`, "", `## ${markdownWords(listLanguage).pages}`, "", ...links, ""].join(
-    "\n",
-  );
+  return [`# ${title}`, "", `> ${description}`, "", `## ${words.pages}`, "", ...links, ""].join("\n");
 }

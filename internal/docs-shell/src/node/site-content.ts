@@ -7,6 +7,7 @@ import { highlightCode } from "@internal/docs-content/vite-plugin";
 
 import { PRESETS_PATH } from "#data/preset-paths";
 import type { SiteLanguage } from "#messages/languages";
+import { contentWords } from "#node/content-words";
 import { MESSAGES } from "#node/messages";
 import { readPackagePeers } from "#node/package-metadata";
 import {
@@ -85,6 +86,7 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       : undefined,
     // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
     storedItems: listedItems(MESSAGES[language]),
+    words: contentWords(language),
   });
 
   return {
@@ -96,9 +98,11 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       generatedPages,
       // The `.md` twins install a package as its `<InstallCommand>` does on the page.
       installPackages: (packageName, dev) => installPackages(packageName, peers.get(packageName) ?? [], dev),
-      languages: Object.fromEntries(siteLanguages(docsDir).map((language) => [language, named(language)])),
+      languages: {
+        en: named("en"),
+        ...Object.fromEntries(siteLanguages(docsDir).map((language) => [language, named(language)])),
+      },
       repoRoot,
-      ...named("en"),
     },
   };
 }

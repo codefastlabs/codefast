@@ -85,7 +85,7 @@ export function readPage(file: string, section: ReadonlyArray<string>, places: D
     section,
     slug,
     sourcePath: withoutExtension(places.docsDir, file),
-    toc: collectHeadings(tree, file, places),
+    toc: collectHeadings(tree, { file, places }),
     url: `/${slug}`,
   };
 }

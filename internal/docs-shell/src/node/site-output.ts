@@ -79,7 +79,10 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
 
     const { description, title } = home.frontmatter;
 
-    write(languagePath(language, "/llms.txt"), buildLlmsTxt({ description, language, pages, siteUrl, title }));
+    write(
+      languagePath(language, "/llms.txt"),
+      buildLlmsTxt({ description, pages, siteUrl, title, words: content.words(language) }),
+    );
     write(languagePath(language, LINK_PREVIEW.path), linkPreviewPng({ site: options.site, title }));
   }
 

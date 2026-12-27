@@ -2,6 +2,7 @@ import type { DocsCollection } from "#collect";
 import { collectDocs, docsIn } from "#collect";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { IN_BOTH } from "#tests/support/words";
 
 /** Two guides under a folder with an index, and the words of that folder in Vietnamese. */
 const SITE = {
@@ -19,7 +20,7 @@ let fixture: DocsFixture | undefined;
 function collect(files: Readonly<Record<string, string>>): DocsCollection {
   fixture = writeDocsFixture(files);
 
-  return collectDocs({ docsDir: fixture.docsDir, languages: { vi: {} } });
+  return collectDocs({ docsDir: fixture.docsDir, languages: IN_BOTH });
 }
 
 afterEach(() => {

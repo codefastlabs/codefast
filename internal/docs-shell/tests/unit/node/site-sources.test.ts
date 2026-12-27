@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { countWord } from "@internal/docs-content/count-word";
-
+import { en } from "#messages/en";
+import { vi as vietnamese } from "#messages/vi";
 import {
   componentPageProblems,
   galleryPaths,
@@ -51,10 +51,10 @@ describe("siteFacts", () => {
     };
     const facts = siteFacts(path.dirname(file));
 
-    expect(facts.presetFiles).toBe(countWord(presets.length));
-    expect(facts.presets).toBe(countWord(presets.filter((preset) => preset.overlays === undefined).length));
+    expect(facts.presetFiles).toBe(en.countWord(presets.length));
+    expect(facts.presets).toBe(en.countWord(presets.filter((preset) => preset.overlays === undefined).length));
     expect(facts.presets).not.toBe(facts.presetFiles);
-    expect(siteFacts(path.dirname(file), "vi").presetFiles).toBe(countWord(presets.length, "vi"));
+    expect(siteFacts(path.dirname(file), "vi").presetFiles).toBe(vietnamese.countWord(presets.length));
   });
 
   it("holds no fact a package lacks", () => {
