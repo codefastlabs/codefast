@@ -114,7 +114,7 @@ function SheetMenu({ returned, onClose, onLanguages }: SheetMenuProps): JSX.Elem
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button asChild className="hit-area flex-1" variant="outline">
             <a href={GITHUB_REPOSITORY}>GitHub</a>
           </Button>
