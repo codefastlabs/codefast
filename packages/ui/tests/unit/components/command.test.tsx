@@ -246,6 +246,14 @@ describe("command", () => {
       expect(onSelect.mock.calls).toEqual([["Calendar"]]);
     });
 
+    test("held down picks an item once", async () => {
+      const onSelect = renderWithControl(<input aria-label="Own" />);
+
+      await userEvent.keyboard("{Enter>3/}");
+
+      expect(onSelect.mock.calls).toEqual([["Calendar"]]);
+    });
+
     test("does nothing when the app prevents the key", async () => {
       const onPress = vi.fn();
       const onSelect = renderWithControl(<button aria-label="Own" type="button" onClick={onPress} />, {
