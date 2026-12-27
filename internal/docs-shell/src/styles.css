@@ -24,6 +24,15 @@ body {
   overflow-wrap: break-word;
 }
 
+/*
+ * Vietnamese sets one mark above another and a dot below a letter, and the marks of two lines would touch in a title of
+ * the two largest sizes. Set on the title itself, so an English one on the same page keeps its lines.
+ */
+h1:lang(vi) {
+  --text-4xl--line-height: 1.25;
+  --text-5xl--line-height: 1.25;
+}
+
 /* Anchored headings land below the sticky header, which sets --header-height on <html>. */
 :target,
 .docs-prose :is(h2, h3) {

@@ -75,9 +75,7 @@ export function Hero({ children }: { readonly children?: ReactNode }): JSX.Eleme
   const text = (
     <div className={cn("flex min-w-0 flex-col gap-6", split ? "flex-[1_1_440px] pt-4" : "max-w-[800px]")}>
       {eyebrow}
-      <h1 className="text-5xl leading-none font-semibold tracking-tight text-balance max-md:text-4xl max-md:leading-10">
-        {page.title}
-      </h1>
+      <h1 className="text-5xl font-semibold tracking-tight text-balance max-md:text-4xl">{page.title}</h1>
       <p className={cn("text-lg text-pretty text-muted-foreground", split ? "max-w-[540px]" : "max-w-[640px]")}>
         {withInlineCode(page.lead ?? page.description)}
       </p>
