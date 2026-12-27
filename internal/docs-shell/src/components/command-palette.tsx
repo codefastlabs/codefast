@@ -111,8 +111,8 @@ export interface PaletteGroupsOptions {
  *
  * @remarks
  * - A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
- *   full-text matches grouped by the site they come from. The hub lists the packages first, matched on name and
- *   `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
+ *   full-text matches grouped by the site they come from, its own group first. The hub lists the packages first, matched
+ *   on name and `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
  * - A title is found with or without its marks, and a translated one by its English words too.
  *
  * @since 0.0.1

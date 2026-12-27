@@ -47,34 +47,65 @@ export interface PagefindResultData {
  * @since 0.0.1
  */
 export interface MergeableIndex {
-  readonly mergeIndex: (url: string, options?: { baseUrl?: string }) => Promise<void>;
+  readonly mergeIndex: (url: string, options: IndexOptions) => Promise<void>;
+}
+
+/** What a site's index is loaded with: where its pages are, and the filter that finds them among those of all sites. */
+interface IndexOptions {
+  readonly baseUrl: string;
+  readonly mergeFilter: SiteFilter;
+}
+
+interface SiteFilter {
+  readonly site: SiteId;
+}
+
+/** The pages found for a query. A score compares only those of one site. */
+interface PagefindResponse {
+  readonly results: ReadonlyArray<{ readonly data: () => Promise<PagefindResultData>; readonly score: number }>;
+}
+
+/** The part of a Pagefind bundle that answers a query. */
+interface SearchableIndex {
+  /** Answers once the typing stops, and with nothing if a newer query came first. */
+  readonly debouncedSearch: (query: string) => Promise<object | null>;
+  readonly search: (query: string, options: { readonly filters: SiteFilter }) => Promise<PagefindResponse>;
+}
+
+/** How many pages the index of each site holds. */
+type SitePages = Readonly<Partial<Record<SiteId, number>>>;
+
+interface Pagefind extends MergeableIndex, SearchableIndex {
+  filters: () => Promise<{ readonly site: SitePages }>;
+  init: () => Promise<void>;
+  options: (options: IndexOptions) => Promise<void>;
 }
 
 /**
- * The part of a Pagefind bundle that answers a query: the results, best first, or nothing once a newer query came.
+ * The indexes of one language: this site's, and those of the other sites merged into it.
  */
-export interface SearchableIndex {
-  readonly debouncedSearch: (
-    query: string,
-  ) => Promise<{ readonly results: ReadonlyArray<{ readonly data: () => Promise<PagefindResultData> }> } | null>;
+export interface LanguageIndex {
+  readonly index: SearchableIndex;
+  readonly pages: SitePages;
 }
 
-interface Pagefind extends MergeableIndex, SearchableIndex {
-  init: () => Promise<void>;
-  options: (options: { baseUrl?: string }) => Promise<void>;
-}
+/** How many of its own pages a site lists in each language, best first. */
+const OWN_PAGES_LISTED = 12;
 
-/** How many results of each language are listed, best first. */
-const RESULTS_LISTED = 12;
+/** How many pages of the other sites follow them. */
+const OTHER_PAGES_LISTED = 6;
 
-/** How many results are read to find those, where the best ones do not hold the words typed. */
-const RESULTS_READ = 60;
+/** How many pages the hub lists, its own among those of every site. */
+const HUB_PAGES_LISTED = 12;
+
+/** How many of its best pages each site gives where several are listed together. */
+const PAGES_PER_SITE = 5;
 
 /** Whether a word of a language has other endings, so that one form of it answers for another. */
 const WORDS_CHANGE_ENDINGS: Readonly<Record<SiteLanguage, boolean>> = { en: true, vi: false };
 
 /** The index of each language this page has asked for. */
-const indexes = new Map<SiteLanguage, Promise<Pagefind>>();
+const indexes = new Map<SiteLanguage, Promise<LanguageIndex>>();
 
 /** Whether a site answers for the entry file of its index at `url`. */
 async function hasIndex(url: string): Promise<boolean> {
@@ -110,7 +141,9 @@ export async function mergeLiveIndexes(
   const reachable = await Promise.all(candidates.map(async (id) => ((await probe(indexUrl(id))) ? id : undefined)));
   const merged = reachable.filter((id): id is SiteId => id !== undefined);
 
-  await Promise.all(merged.map((id) => index.mergeIndex(indexUrl(id), { baseUrl: `${siteOrigin(id)}/` })));
+  await Promise.all(
+    merged.map((id) => index.mergeIndex(indexUrl(id), { baseUrl: `${siteOrigin(id)}/`, mergeFilter: { site: id } })),
+  );
 
   return merged;
 }
@@ -167,21 +200,23 @@ export function toSearchHits(
  * - Each language has its own copy of Pagefind's client, since a copy searches all it has loaded by the rules of one
  *   language.
  */
-function loadIndex(currentSite: SiteId, language: SiteLanguage): Promise<Pagefind> {
+function loadIndex(currentSite: SiteId, language: SiteLanguage): Promise<LanguageIndex> {
   const loaded = indexes.get(language);
 
   if (loaded !== undefined) {
     return loaded;
   }
 
-  const loading = (async () => {
+  const loading = (async (): Promise<LanguageIndex> => {
     const module = (await import(/* @vite-ignore */ `${searchIndexPath(language)}pagefind.js`)) as Pagefind;
 
-    await module.options({ baseUrl: "/" });
+    await module.options({ baseUrl: "/", mergeFilter: { site: currentSite } });
     await module.init();
     await mergeLiveIndexes(module, currentSite, language);
 
-    return module;
+    const { site: pages } = await module.filters();
+
+    return { index: module, pages };
   })();
 
   indexes.set(language, loading);
@@ -225,32 +260,68 @@ function unmarkedWords(query: string): string {
     .join(" ");
 }
 
-/** The best pages of one language's index that hold the words of a query, or `undefined` once a newer query came. */
-async function searchIndex(
-  index: SearchableIndex,
+/**
+ * How much the words of a query weigh in Pagefind's score of a page, where `found` of a site's `pages` hold them.
+ *
+ * @remarks
+ * It is the weight of BM25: the fewer the pages, the more. So the site that is about a word scores the lowest for it,
+ * and scores of two sites compare only without it.
+ */
+function wordWeight(found: number, pages: number): number {
+  return Math.log(1 + (pages - found + 0.5) / (found + 0.5));
+}
+
+/** A page that holds the words of a query, and how much of it is about them, on one scale for every site. */
+interface FoundPage {
+  readonly page: PagefindResultData;
+  readonly relevance: number;
+}
+
+/** What is listed of one language: the site's own pages, then the others. The hub's, which are few, count as others. */
+interface LanguagePages {
+  readonly others: ReadonlyArray<PagefindResultData>;
+  readonly own: ReadonlyArray<PagefindResultData>;
+}
+
+/** The best pages of one language that hold the words of a query, or `undefined` once a newer query came. */
+async function searchLanguage(
+  { index, pages }: LanguageIndex,
+  currentSite: SiteId,
   language: SiteLanguage,
   query: string,
-): Promise<ReadonlyArray<PagefindResultData> | undefined> {
-  const response = await index.debouncedSearch(query);
-
-  if (response === null) {
+): Promise<LanguagePages | undefined> {
+  if ((await index.debouncedSearch(query)) === null) {
     return undefined;
   }
 
-  const read = async (from: number, to: number): Promise<ReadonlyArray<PagefindResultData>> => {
-    const pages = await Promise.all(response.results.slice(from, to).map((result) => result.data()));
+  const search = async (site: SiteId, length: number): Promise<ReadonlyArray<FoundPage>> => {
+    const { results } = await index.search(query, { filters: { site } });
+    const weight = wordWeight(results.length, pages[site] ?? 0);
+    const best = await Promise.all(
+      results.slice(0, length).map(async ({ data, score }) => ({ page: await data(), relevance: score / weight })),
+    );
 
-    return pages.filter((page) => holdsWords(page, language, query));
+    return best.filter(({ page }) => holdsWords(page, language, query));
   };
-  const best = await read(0, RESULTS_LISTED);
-  const rest = best.length < RESULTS_LISTED ? await read(RESULTS_LISTED, RESULTS_READ) : [];
+  const isHub = currentSite === "hub";
+  const others = SITES.map(({ id }) => id).filter((id) => pages[id] !== undefined && (isHub || id !== currentSite));
+  const [own, ...found] = await Promise.all([
+    isHub ? [] : search(currentSite, OWN_PAGES_LISTED),
+    ...others.map((site) => search(site, PAGES_PER_SITE)),
+  ]);
 
-  return [...best, ...rest].slice(0, RESULTS_LISTED);
+  const ranked = found.flat().toSorted((one, other) => other.relevance - one.relevance);
+  const listed = ranked.slice(0, isHub ? HUB_PAGES_LISTED : OTHER_PAGES_LISTED);
+
+  return { others: listed.map(({ page }) => page), own: own.map(({ page }) => page) };
 }
 
 /**
- * Searches the pages of every live site in the reader's language, then the English ones, which hold what is not
- * translated; resolves `undefined` when a newer query superseded this one.
+ * Searches every live site; resolves `undefined` when a newer query superseded this one.
+ *
+ * @remarks
+ * This site's pages come first, and in each part those in the reader's language before the English ones, which hold what
+ * is not translated.
  *
  * @since 0.0.1
  */
@@ -258,16 +329,19 @@ export async function searchSites(
   currentSite: SiteId,
   language: SiteLanguage,
   query: string,
-  load: (currentSite: SiteId, language: SiteLanguage) => Promise<SearchableIndex> = loadIndex,
+  load: (currentSite: SiteId, language: SiteLanguage) => Promise<LanguageIndex> = loadIndex,
 ): Promise<Array<SearchHit> | undefined> {
   const answers = await Promise.all(
     [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])].map(async (searched) => {
       const words = searched === SOURCE_LANGUAGE ? unmarkedWords(query) : query;
 
-      return words === "" ? [] : searchIndex(await load(currentSite, searched), searched, words);
+      return words === ""
+        ? { others: [], own: [] }
+        : searchLanguage(await load(currentSite, searched), currentSite, searched, words);
     }),
   );
-  const pages = answers.filter((answer) => answer !== undefined);
+  const found = answers.filter((answer) => answer !== undefined);
+  const pages = [...found.flatMap(({ own }) => own), ...found.flatMap(({ others }) => others)];
 
-  return pages.length < answers.length ? undefined : toSearchHits(pages.flat(), currentSite, language);
+  return found.length < answers.length ? undefined : toSearchHits(pages, currentSite, language);
 }

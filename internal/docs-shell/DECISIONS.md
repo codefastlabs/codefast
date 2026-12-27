@@ -1370,7 +1370,8 @@ from their next deploy on, and its English pages until then.
 
 ## A search result holds the words typed
 
-**Status:** Accepted
+**Status:** Accepted; how far ⌘K reads is decided in
+[⌘K lists a site's own pages first](#k-lists-a-sites-own-pages-first)
 
 **Context.** Pagefind answers any query. Where no page has a word, it takes the longest word of some page that the typed
 one starts with, be that a single letter, so a word nobody wrote lists a dozen pages. On a translated site a query also
@@ -1390,3 +1391,27 @@ which has no Vietnamese word, and would list unrelated English pages under every
 
 **Consequences.** A word no page has gives "No results". A language added to the shell has to say whether its words
 change their endings, or the type check fails.
+
+## ⌘K lists a site's own pages first
+
+**Status:** Accepted
+
+**Context.** Pagefind scores a page within the index of its own site, where a word weighs the more, the fewer pages have
+it. In one list of all sites that puts the site which is about a word last: for `container`, `di` would list pages of
+`ui` and `tracking` before its own, and the hub none of `di` at all. Without that weight the order is right, but a site
+that lacks the word moves up as well: it answers with pages that have only the first letters, which the weight kept
+down.
+
+**Decision.** ⌘K asks every site on its own and puts the answers together itself.
+
+- **Order.** A package site lists its own pages, then the best of the other sites, each part with its own limit. On a
+  translated site both languages of the first part come before the second. The hub has few pages of its own and ranks
+  them among the others.
+- **One scale.** Before pages of several sites are compared, the weight the words have on each site is taken out of
+  their scores. What is left says how much of a page is about the words.
+- **The best of each.** ⌘K reads only as many pages of a site as it may list, and drops those that do not
+  [hold the words typed](#a-search-result-holds-the-words-typed). So a site without the word takes no place from one
+  that has it, and no other site fills the list alone.
+
+**Consequences.** The weight comes from the formula Pagefind ranks by, BM25, which its client does not tell. An upgrade
+of Pagefind that changes its ranking is checked by a search on the hub for a word of each package.
