@@ -137,11 +137,6 @@
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
     },
-    "./page-loader": {
-      "source": "./src/page-loader.ts",
-      "types": "./dist/page-loader.d.ts",
-      "import": "./dist/page-loader.js"
-    },
     "./page-route": {
       "source": "./src/page-route.ts",
       "types": "./dist/page-route.d.ts",
@@ -166,6 +161,11 @@
       "source": "./src/root-head.ts",
       "types": "./dist/root-head.d.ts",
       "import": "./dist/root-head.js"
+    },
+    "./router-options": {
+      "source": "./src/router-options.tsx",
+      "types": "./dist/router-options.d.ts",
+      "import": "./dist/router-options.js"
     },
     "./site-config": {
       "source": "./src/site-config.ts",

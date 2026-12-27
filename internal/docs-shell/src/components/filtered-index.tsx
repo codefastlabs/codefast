@@ -16,6 +16,8 @@ import { useMessages } from "#messages/context";
  */
 export interface IndexItem {
   readonly chips: ReadonlyArray<string>;
+  /** The language of the title and the summary, where it is not the shell's. */
+  readonly lang?: string | undefined;
   readonly summary: ReactNode;
   /** The summary as plain text, which the filter reads with the title and chips. */
   readonly summaryText: string;
@@ -170,7 +172,7 @@ export function FilteredIndex({
                   className="flex min-h-11 flex-col gap-2 rounded-lg px-3 py-2 hover:bg-muted/50 focus-visible:-outline-offset-2"
                   to={item.url}
                 >
-                  <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-col gap-0.5" lang={item.lang}>
                     <span className="text-sm font-medium">{item.title}</span>
                     <span className="text-sm text-muted-foreground">{item.summary}</span>
                   </span>

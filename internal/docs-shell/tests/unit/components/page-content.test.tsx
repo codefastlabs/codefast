@@ -5,7 +5,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { PageContent } from "#components/page-content";
-import { demoModule, pageModule } from "#page-loader";
+import { demoModule, ENGLISH_DOCS } from "#page-loader";
 import { Demo } from "#tags/demo";
 import { homeComponents } from "#tags/home-components";
 import { Section } from "#tags/section";
@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe("PageContent", () => {
   it("keeps a waiting demo's server HTML when the route hands the same page over again", async () => {
-    await Promise.all([pageModule("index"), demoModule("tall-demo")]);
+    await Promise.all([ENGLISH_DOCS.pageModule("index"), demoModule("tall-demo")]);
     const consent = createTestRuntime(createMemoryConsentStorage());
     const pageInSite = (page: ManifestPage): JSX.Element => (
       <TestSite consent={consent}>
@@ -82,7 +82,7 @@ describe("PageContent", () => {
   });
 
   it("keeps a waiting demo's server HTML when the document around it renders again", async () => {
-    await Promise.all([pageModule("index"), demoModule("tall-demo")]);
+    await Promise.all([ENGLISH_DOCS.pageModule("index"), demoModule("tall-demo")]);
     const consent = createTestRuntime(createMemoryConsentStorage());
     // The page is one element, as the router's outlet is: only the site around it renders again.
     const page = <PageContent components={homeComponents} layout="home" page={PAGE} />;

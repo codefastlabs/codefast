@@ -7,7 +7,7 @@ import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from
 import { ArrowLink } from "#components/arrow-link";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 import { listOf } from "#package-facts";
 import { useSite } from "#site-context";
 import type { SectionParts } from "#tags/section";
@@ -95,6 +95,7 @@ function useCatalogTab(): { readonly gallery: boolean; readonly url: string } | 
 function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null {
   const { config } = useSite();
   const messages = useMessages();
+  const englishLang = useEnglishLang();
   const target = useCatalogTab();
 
   if (apiIndex === null || target === undefined) {
@@ -119,7 +120,9 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
                   : { hash: apiCategoryId(category.title), to: target.url })}
               >
                 <span className="flex justify-between gap-2">
-                  <span className="text-sm font-medium">{category.title}</span>
+                  <span className="text-sm font-medium" lang={englishLang}>
+                    {category.title}
+                  </span>
                   <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
                 </span>
                 <span className="text-sm text-muted-foreground">

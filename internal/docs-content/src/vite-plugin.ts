@@ -14,13 +14,12 @@ import type { DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANGS, demoFile } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG } from "#example-sources";
 import type { DocsPlaces } from "#language";
-import { pagePlace, SOURCE_LANGUAGE } from "#language";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
 import type { DocPage } from "#page";
 import { pagePlugins } from "#page-plugins";
 import { PAGE_SYNTAX } from "#parse-page";
-import type { DocsPages } from "#translation";
+import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * The module that lists a site's pages, demos and nav tree.
@@ -69,6 +68,13 @@ export interface DocsContentOptions
   readonly apiPages?: (() => Promise<ReadonlyArray<ApiPage>>) | undefined;
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
+  /**
+   * The languages the site ships beyond English, by language tag, each with what its pages name in their own words; the
+   * pages of each are in `docs/<tag>/`.
+   */
+  readonly languages?:
+    | Readonly<Record<string, Pick<PageToMarkdownOptions, "facts" | "reference" | "storedItems">>>
+    | undefined;
   /** Absolute path that shown file names are relative to, usually the repository root. */
   readonly repoRoot: string;
 }
@@ -80,10 +86,12 @@ export interface DocsContentOptions
  */
 export interface DocsContentPlugin extends Plugin {
   readonly api: {
+    /** The languages the site ships beyond English, as language tags. */
+    readonly languages: ReadonlyArray<string>;
     /** Writes a page as Markdown, from its file as it is now. */
     readonly markdown: (page: DocPage) => Promise<string>;
-    /** Every page of the site; after an edit, a dev server has collected them again. */
-    readonly pages: () => ReadonlyArray<DocPage>;
+    /** Every page of the site in one of its languages, or in English; after an edit, a dev server has read them again. */
+    readonly pages: (language?: string) => ReadonlyArray<DocPage>;
   };
 }
 
@@ -97,14 +105,17 @@ export async function docsMarkdown(
   pages: ReadonlyArray<DocPage>,
   options: DocsContentOptions,
 ): Promise<string> {
-  const { apiPages, docsDir, languages: _languages, ...given } = options;
+  const { apiPages, docsDir, languages = {}, ...given } = options;
+  const { facts, reference, storedItems } = languages[page.language] ?? given;
 
   return pageToMarkdown(page, {
     ...given,
     apiPages: await apiPages?.(),
     demosDir: path.join(docsDir, DEMOS_FOLDER),
-    facts: pagePlace(page.file, options).facts,
+    facts,
     pages,
+    reference,
+    storedItems,
   });
 }
 
@@ -156,7 +167,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     [`\0${TRANSLATIONS_MODULE_ID}`, () => translationsCode(languages)],
     ...languages.map((language): [string, () => string] => [
       `\0${TRANSLATIONS_MODULE_ID}/${language}`,
-      () => pagesCode(docsIn(collection, language), language),
+      () => pagesCode(collection, language),
     ]),
   ]);
 
@@ -195,8 +206,9 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     ...compile,
     name: "docs-content",
     api: {
+      languages,
       markdown: (page) => docsMarkdown(page, docsIn(collection, page.language).pages, options),
-      pages: () => collection.pages,
+      pages: (language = SOURCE_LANGUAGE) => docsIn(collection, language).pages,
     },
     configureServer(server) {
       server.watcher.add(docsDir);
@@ -284,8 +296,10 @@ function filesOf({ pages, translations }: DocsCollection): Array<string> {
   return [pages, ...[...translations.values()].map((docs) => docs.pages)].flat().map((page) => page.file);
 }
 
-function pagesCode(docs: DocsPages, language: string = SOURCE_LANGUAGE): string {
-  const entries = docs.pages.map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
+function pagesCode(docs: DocsCollection, language: string = SOURCE_LANGUAGE): string {
+  const entries = docsIn(docs, language)
+    .pages.filter((page) => page.language === language)
+    .map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
 
   return [
     `export const pages = {${entries.join(",")}};`,

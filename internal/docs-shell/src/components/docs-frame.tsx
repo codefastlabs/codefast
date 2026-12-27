@@ -7,6 +7,7 @@ import type { DocsBreadcrumbProps } from "#components/docs-breadcrumb";
 import { DocsBreadcrumb } from "#components/docs-breadcrumb";
 import { DocsLayout } from "#components/docs-layout";
 import { TableOfContentsPopover, TableOfContentsRail } from "#components/table-of-contents";
+import { UntranslatedNote } from "#components/untranslated-note";
 import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 import { withInlineCode } from "#tags/feature";
@@ -16,6 +17,8 @@ interface TitleBlockProps {
   readonly concepts?: ReadonlyArray<string> | undefined;
   /** The line above the title, such as the kind of a guide. */
   readonly eyebrow?: string | undefined;
+  /** The language of the title and the lead, where it is not the shell's: that of a page with no translation yet. */
+  readonly lang?: string | undefined;
   /** What the page is about, with `backtick` spans set as code. */
   readonly lead: string;
   readonly title: string;
@@ -23,7 +26,7 @@ interface TitleBlockProps {
   readonly wide?: boolean | undefined;
 }
 
-function TitleBlock({ concepts, eyebrow, lead, title, wide }: TitleBlockProps): JSX.Element {
+function TitleBlock({ concepts, eyebrow, lang, lead, title, wide }: TitleBlockProps): JSX.Element {
   const messages = useMessages();
 
   return (
@@ -33,8 +36,12 @@ function TitleBlock({ concepts, eyebrow, lead, title, wide }: TitleBlockProps): 
           {eyebrow}
         </p>
       )}
-      <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
-      <p className="text-lg text-pretty text-muted-foreground">{withInlineCode(lead)}</p>
+      <h1 className="text-3xl font-semibold tracking-tight text-balance" lang={lang}>
+        {title}
+      </h1>
+      <p className="text-lg text-pretty text-muted-foreground" lang={lang}>
+        {withInlineCode(lead)}
+      </p>
       {concepts === undefined ? null : (
         <ul aria-label={messages.page.concepts} className="flex flex-wrap gap-1.5">
           {concepts.map((concept) => (
@@ -71,7 +78,8 @@ export interface DocsFrameProps extends TitleBlockProps {
 
 /**
  * Everything around the body of a docs page: the sidebar and the main landmark, the phone bar, the article under its
- * breadcrumb and its title, 720px wide or 780px when `wide`, and the TOC rail.
+ * breadcrumb and its title, 720px wide or 780px when `wide`, and the TOC rail. A page with no translation yet says so
+ * above its title.
  *
  * @since 0.0.1
  */
@@ -81,6 +89,7 @@ export function DocsFrame({
   editUrl,
   eyebrow,
   folderUrls,
+  lang,
   lead,
   nav,
   section,
@@ -89,7 +98,7 @@ export function DocsFrame({
   wide,
 }: DocsFrameProps): JSX.Element {
   const { config } = useSite();
-  const crumbs = { section, title };
+  const crumbs = { lang, section, title };
 
   return (
     <DocsLayout nav={nav}>
@@ -100,7 +109,7 @@ export function DocsFrame({
           data-pagefind-ignore=""
         >
           <DocsBreadcrumb className="min-w-0 py-2 md:hidden" folderUrls={folderUrls} page={crumbs} withoutRoot />
-          <TableOfContentsPopover editUrl={editUrl} toc={toc} />
+          <TableOfContentsPopover editUrl={editUrl} lang={lang} toc={toc} />
         </div>
         <div className="flex min-w-0 flex-1">
           <article
@@ -114,11 +123,12 @@ export function DocsFrame({
               <div className="max-md:hidden" data-pagefind-ignore="">
                 <DocsBreadcrumb folderUrls={folderUrls} page={crumbs} />
               </div>
-              <TitleBlock concepts={concepts} eyebrow={eyebrow} lead={lead} title={title} wide={wide} />
+              {lang === undefined ? null : <UntranslatedNote />}
+              <TitleBlock concepts={concepts} eyebrow={eyebrow} lang={lang} lead={lead} title={title} wide={wide} />
               {children}
             </div>
           </article>
-          <TableOfContentsRail editUrl={editUrl} toc={toc} />
+          <TableOfContentsRail editUrl={editUrl} lang={lang} toc={toc} />
         </div>
       </div>
     </DocsLayout>

@@ -14,7 +14,7 @@ import type { JSX, ReactNode } from "react";
 
 import { BrandMark } from "#components/brand-mark";
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 import { DAU_URL, PACKAGE_ENTRIES, siteHref, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -50,6 +50,7 @@ function ItemText({ description, name }: { readonly description: ReactNode; read
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();
   const { packages } = useMessages();
+  const englishLang = useEnglishLang();
   const { pathname } = useLocation();
   const hub = siteOrigin("hub");
 
@@ -78,7 +79,7 @@ export function PackageSwitcher(): JSX.Element {
                 href={siteHref(site.id)}
               >
                 <Tile>{site.monogram}</Tile>
-                <ItemText description={site.description} name={site.name} />
+                <ItemText description={<span lang={englishLang}>{site.description}</span>} name={site.name} />
                 {site.id === config.id ? <CheckIcon aria-hidden /> : null}
               </a>
             </DropdownMenuItem>

@@ -1,5 +1,6 @@
 import { Button } from "@codefast/ui/button";
 import { cn } from "@codefast/ui/lib/utils";
+import { languagePath } from "@internal/docs-content/paths";
 import { useLocation } from "@tanstack/react-router";
 import { ShieldIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
@@ -123,7 +124,7 @@ export function SiteFooter(): JSX.Element {
                 </a>
               </li>
               <li>
-                <a className={LINK_CLASS} href="/llms.txt">
+                <a className={LINK_CLASS} href={languagePath(messages.language, "/llms.txt")}>
                   llms.txt
                 </a>
               </li>

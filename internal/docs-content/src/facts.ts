@@ -5,7 +5,8 @@ import type { VFile } from "vfile";
 
 import { countWord } from "#count-word";
 import type { DocsPlaces } from "#language";
-import { pagePlace, SOURCE_LANGUAGE } from "#language";
+import { pagePlace } from "#language";
+import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in

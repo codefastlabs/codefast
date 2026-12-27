@@ -4,7 +4,7 @@ import type { Appearance } from "@codefast/theme";
 import type { ReactNode } from "react";
 
 import type { MarkColorId } from "#brand";
-import type { TranslationLanguage } from "#languages";
+import type { SiteLanguage } from "#languages";
 import type { GuideKind } from "#page-kind";
 import type { PackageGroup, TabId } from "#site-config";
 
@@ -17,7 +17,7 @@ import type { PackageGroup, TabId } from "#site-config";
  */
 export interface Messages {
   /** The language of the table, as the language tag `<html lang>` takes. */
-  readonly language: TranslationLanguage | "en";
+  readonly language: SiteLanguage;
 
   /** The choice of a filter that leaves nothing out. */
   readonly all: string;
@@ -273,6 +273,8 @@ export interface Messages {
     readonly pager: string;
     readonly previous: string;
     readonly skip: string;
+    /** The note over a page with no translation yet, whose text is the English one. */
+    readonly untranslated: { readonly link: string; readonly text: string; readonly title: string };
   };
 
   readonly preview: {

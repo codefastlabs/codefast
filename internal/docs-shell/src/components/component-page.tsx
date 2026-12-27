@@ -3,21 +3,22 @@ import { componentSlug } from "@internal/docs-content/paths";
 import type { JSX } from "react";
 import { use, useMemo } from "react";
 import { apiIndex } from "virtual:docs-api/index";
-import { manifest } from "virtual:docs-content/pages";
 
 import { apiPageModule } from "#api-loader";
 import { COMPONENTS_PATH, componentDemo, componentParts } from "#component-catalog";
 import { ComponentNav } from "#components/component-nav";
 import { DocsFrame } from "#components/docs-frame";
+import { PageBody } from "#components/english-content";
 import { PageActions } from "#components/page-actions";
 import { PageContent } from "#components/page-content";
 import { Pager } from "#components/pager";
 import { SiteLink } from "#components/site-link";
+import { useDocs } from "#docs-context";
 import { galleryModel } from "#gallery-loader";
 import { githubEditUrl } from "#github";
 import { INSTALL_ID } from "#home-context";
 import { useMessages } from "#messages/context";
-import { pageModule } from "#page-loader";
+import { en } from "#messages/en";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 import { docsComponents } from "#tags/docs-components";
@@ -31,13 +32,16 @@ import { ApiPageContext } from "#tags/props";
  * @remarks
  * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no
  * edit to the page. The route loader has already awaited the page, its demos and its API page (see
- * `loadComponentPageAt`).
+ * `loadComponentPage`).
  *
  * @since 0.0.1
  */
 export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();
-  const { component, preview } = useMessages();
+  const messages = useMessages();
+  const { component } = messages;
+  const { preview } = page.lang === undefined ? messages : en;
+  const { manifest, pageModule } = useDocs();
   const slug = componentSlug(page.url);
   const module = use(pageModule(page.slug));
   const reference = use(apiPageModule(slug)).default;
@@ -55,6 +59,7 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
     <DocsFrame
       editUrl={githubEditUrl(`${config.contentPath}/${page.sourcePath}.mdx`)}
       folderUrls={[COMPONENTS_PATH, current?.url]}
+      lang={page.lang}
       lead={page.lead ?? page.description}
       nav={<ComponentNav categories={categories} current={current} />}
       section={page.section}
@@ -63,7 +68,7 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
       wide
     >
       <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
-        <PageActions slug={page.slug} />
+        <PageActions page={page} />
         <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
           <span>{component.parts(parts)}</span>
           <code className="font-mono wrap-anywhere">{importPath}</code>
@@ -72,18 +77,20 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
           </SiteLink>
         </div>
       </div>
-      <div className="docs-prose">
-        <ApiPageContext value={reference}>
-          <LeadDemoContext value={componentDemo(slug)}>
-            <PageContent components={docsComponents} page={page} />
-          </LeadDemoContext>
-        </ApiPageContext>
-      </div>
+      <PageBody page={page}>
+        <div className="docs-prose">
+          <ApiPageContext value={reference}>
+            <LeadDemoContext value={componentDemo(slug)}>
+              <PageContent components={docsComponents} page={page} />
+            </LeadDemoContext>
+          </ApiPageContext>
+        </div>
+      </PageBody>
       {/* `meta.json` lists the components as the API outline does, so the pager walks them in the nav's order. */}
       <Pager
         pages={manifest.pages
           .filter((entry) => entry.url.startsWith(`${COMPONENTS_PATH}/`))
-          .map((entry) => ({ label: entry.title, url: entry.url }))}
+          .map((entry) => ({ label: entry.title, lang: entry.lang, url: entry.url }))}
         url={page.url}
       />
     </DocsFrame>

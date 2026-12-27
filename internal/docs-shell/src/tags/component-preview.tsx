@@ -7,7 +7,7 @@ import { createContext, use } from "react";
 import { CodeBlockHeaderContext } from "#components/code/code-block";
 import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { demoFrameUrl } from "#demo-frame";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.
@@ -62,6 +62,7 @@ export function ComponentPreview({
   name,
 }: ComponentPreviewProps): JSX.Element {
   const { preview } = useMessages();
+  const englishLang = useEnglishLang();
   const lead = use(LeadDemoContext) === name;
   const tabs = (
     <Tabs className="gap-0" defaultValue="preview">
@@ -85,6 +86,7 @@ export function ComponentPreview({
             : "overflow-hidden",
         )}
         data-demo={name}
+        lang={frame === undefined ? englishLang : undefined}
         value="preview"
       >
         {frame === undefined ? (

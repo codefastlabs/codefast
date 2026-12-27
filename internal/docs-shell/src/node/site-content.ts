@@ -5,6 +5,7 @@ import { docsApi } from "@internal/docs-api/vite-plugin";
 import type { DocsContentOptions } from "@internal/docs-content/vite-plugin";
 import { highlightCode } from "@internal/docs-content/vite-plugin";
 
+import type { SiteLanguage } from "#languages";
 import { MESSAGES } from "#node/messages";
 import { readPackagePeers } from "#node/package-metadata";
 import {
@@ -75,6 +76,16 @@ export function siteContent(options: SiteContentOptions): SiteContent {
   );
   const peers = readPackagePeers(repoRoot, PACKAGE_IDS);
   const generatedPages = generatedPaths(docsDir);
+  // What the pages of one language name in its words.
+  const named = (language: SiteLanguage) => ({
+    // What a page may name as `{{components}}` or `{{cookies}}`, filled in at compile.
+    facts: siteFacts(docsDir, language),
+    reference: generatedPages.includes(PRESETS_PATH)
+      ? { href: PRESETS_PATH, title: MESSAGES[language].reference.presets }
+      : undefined,
+    // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
+    storedItems: listedItems(MESSAGES[language]),
+  });
 
   return {
     api,
@@ -82,20 +93,12 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       apiPages: api.api.pages,
       docsDir,
       examplesDir,
-      // What a page may name as `{{components}}` or `{{cookies}}`, filled in at compile.
-      facts: siteFacts(docsDir),
       generatedPages,
       // The `.md` twins install a package as its `<InstallCommand>` does on the page.
       installPackages: (packageName, dev) => installPackages(packageName, peers.get(packageName) ?? [], dev),
-      languages: Object.fromEntries(
-        siteLanguages(docsDir).map((language) => [language, { facts: siteFacts(docsDir, language) }]),
-      ),
-      reference: generatedPages.includes(PRESETS_PATH)
-        ? { href: PRESETS_PATH, title: MESSAGES.en.reference.presets }
-        : undefined,
+      languages: Object.fromEntries(siteLanguages(docsDir).map((language) => [language, named(language)])),
       repoRoot,
-      // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
-      storedItems: listedItems(MESSAGES.en),
+      ...named("en"),
     },
   };
 }

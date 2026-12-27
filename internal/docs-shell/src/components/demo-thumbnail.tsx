@@ -3,6 +3,7 @@ import type { JSX } from "react";
 import { Suspense, useLayoutEffect, useRef } from "react";
 
 import { HydrateOnView, RunningDemo } from "#components/running-demo";
+import { useEnglishLang } from "#messages/context";
 
 /**
  * The most a thumbnail scales its demo: a little under its size, so a demo that fits keeps some room around it.
@@ -103,6 +104,8 @@ export interface DemoThumbnailProps {
  * @since 0.0.1
  */
 export function DemoThumbnail({ className, demo }: DemoThumbnailProps): JSX.Element {
+  const lang = useEnglishLang();
+
   return (
     <div
       aria-hidden
@@ -112,6 +115,7 @@ export function DemoThumbnail({ className, demo }: DemoThumbnailProps): JSX.Elem
       )}
       data-demo={demo}
       inert
+      lang={lang}
     >
       <Suspense fallback={null}>
         <HydrateOnView>

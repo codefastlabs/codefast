@@ -4,6 +4,7 @@ import type { ChangeEvent, JSX, ReactNode } from "react";
 import { Children } from "react";
 
 import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
+import { EnglishContent } from "#components/english-content";
 import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
@@ -37,18 +38,7 @@ function revealChecked({ target }: ChangeEvent<HTMLElement>): void {
   }
 }
 
-/**
- * A demo run in place, with no frame or tabs of its own: the demo draws its own layout, and places the highlighted
- * code of the file `source` names, or of the regions that file marks, where it shows it. Code it writes as it runs goes in
- * the `CodeBlock` it is handed.
- *
- * @remarks
- * Hydrates when it scrolls into view, as `ComponentPreview` does
- * ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
- *
- * @since 0.0.1
- */
-export function Demo({ children, code, name, path, regions }: DemoProps): JSX.Element {
+function DemoInPlace({ children, code, name, path, regions }: DemoProps): JSX.Element {
   const { version } = useSite().config;
   const messages = useMessages();
   // The compiler adds the whole file's fence first, then one per region in the order of `regions`.
@@ -84,6 +74,25 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
         />
       </HydrateOnView>
     </div>
+  );
+}
+
+/**
+ * A demo run in place, with no frame or tabs of its own: the demo draws its own layout, and places the highlighted
+ * code of the file `source` names, or of the regions that file marks, where it shows it. Code it writes as it runs goes in
+ * the `CodeBlock` it is handed.
+ *
+ * @remarks
+ * Hydrates when it scrolls into view, as `ComponentPreview` does
+ * ([decision](../../DECISIONS.md#demos-hydrate-when-they-scroll-into-view)).
+ *
+ * @since 0.0.1
+ */
+export function Demo(props: DemoProps): JSX.Element {
+  return (
+    <EnglishContent>
+      <DemoInPlace {...props} />
+    </EnglishContent>
   );
 }
 

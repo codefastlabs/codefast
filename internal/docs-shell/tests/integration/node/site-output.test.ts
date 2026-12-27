@@ -60,6 +60,38 @@ describe("writeSiteOutput", () => {
     rmSync(root, { force: true, recursive: true });
   });
 
+  it("writes the Markdown and the llms.txt of another language under its prefix, a page left in English once", async () => {
+    write("docs/vi/guides/meta.json", JSON.stringify({ title: "Hướng dẫn" }));
+    write("docs/vi/guides/first.mdx", "---\ntitle: Đầu tiên\ndescription: Bắt đầu ở đâu.\n---\n\nBắt đầu ở đây.\n");
+    write(
+      "output/index.html",
+      '<!doctype html><html lang="en"><title>t</title><h1 data-pagefind-body>Home</h1></html>',
+    );
+
+    const { api: content } = docsContent({
+      apiPages: () => Promise.resolve([BOX]),
+      docsDir: path.join(root, "docs"),
+      facts: { components: "68" },
+      languages: { vi: { facts: { components: "68" }, storedItems: [] } },
+      repoRoot: root,
+    });
+    const report = await writeSiteOutput({
+      content,
+      outputDir: path.join(root, "output"),
+      paths: ["/", "/guides/first", "/vi/guides/first"],
+      siteUrl: "https://ui.codefastlabs.com/",
+    });
+
+    expect(report.markdownFiles).toBe(4);
+    expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
+    expect(read("vi/guides/first.md")).toBe("# Đầu tiên\n\nBắt đầu ở đâu.\n\nBắt đầu ở đây.\n");
+    expect(existsSync(path.join(root, "output/vi/box.md"))).toBe(false);
+    expect(read("llms.txt")).not.toContain("/vi/");
+    expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/vi/guides/first.md)");
+    expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/box.md)");
+    expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com/vi/guides/first</loc>");
+  });
+
   it(
     "writes each page's Markdown, llms.txt, the sitemap, robots.txt and the search index",
     { timeout: 30_000 },

@@ -3,9 +3,9 @@ import type { MDXComponents } from "mdx/types";
 import type { ComponentType, JSX } from "react";
 import { memo, use, useMemo } from "react";
 
+import { useDocs } from "#docs-context";
 import type { SectionLayout } from "#home-context";
 import { PageLayoutContext } from "#home-context";
-import { pageModule } from "#page-loader";
 
 /**
  * Props for {@link PageContent}.
@@ -32,6 +32,7 @@ export interface PageContentProps {
  */
 export const PageContent: ComponentType<PageContentProps> = memo(
   function PageContent({ components, layout, page }: PageContentProps): JSX.Element {
+    const { pageModule } = useDocs();
     const Content = use(pageModule(page.slug)).default;
     const value = useMemo(() => (layout === undefined ? undefined : { layout, page }), [layout, page]);
 

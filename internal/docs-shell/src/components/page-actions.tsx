@@ -7,7 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@codefast/ui/dropdown-menu";
-import { markdownPath } from "@internal/docs-content/paths";
+import type { ManifestPage } from "@internal/docs-content/manifest";
+import { languagePath, markdownPath } from "@internal/docs-content/paths";
 import { CheckIcon, ChevronDownIcon, CopyIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 
@@ -49,15 +50,23 @@ function assistantUrls(prompt: string): { readonly chatgpt: string; readonly cla
 const HINT_CLASS = "ms-auto font-mono text-xs text-muted-foreground";
 
 /**
+ * Props for {@link PageActions}.
+ */
+export interface PageActionsProps {
+  readonly page: Pick<ManifestPage, "lang" | "slug">;
+}
+
+/**
  * A split button: copy the page as Markdown, and a menu with its `.md` twin, two assistants and the site's `llms.txt`.
+ * The Markdown is in the language the page is written in, as the reader sees it.
  *
  * @since 0.0.1
  */
-export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
+export function PageActions({ page }: PageActionsProps): JSX.Element {
   const { config } = useSite();
-  const { actions } = useMessages();
+  const { actions, language } = useMessages();
   const { copy, state } = useCopy();
-  const markdownHref = markdownPath(slug);
+  const markdownHref = markdownPath(page.slug, page.lang ?? language);
   const assistants = assistantUrls(actions.prompt(`${siteOrigin(config.id)}${markdownHref}`));
 
   return (
@@ -107,7 +116,7 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <a href="/llms.txt">
+              <a href={languagePath(language, "/llms.txt")}>
                 {actions.llms}
                 <span className={HINT_CLASS}>llms.txt</span>
               </a>

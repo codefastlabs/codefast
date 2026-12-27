@@ -45,8 +45,14 @@ describe("docsSiteOutput in dev", () => {
       '---\ntitle: Box\ndescription: A box.\n---\n\n<Props pick="Box: label" />\n',
     );
 
-    const content = docsContent({ docsDir, repoRoot: root });
-    const prerender = docsPrerender({ generatedPages: [], pages: content.api.pages() });
+    mkdirSync(path.join(docsDir, "vi"));
+    writeFileSync(
+      path.join(docsDir, "vi/start.mdx"),
+      "---\ntitle: Bắt đầu\ndescription: Bắt đầu ở đâu.\n---\n\nỞ đây.\n",
+    );
+
+    const content = docsContent({ docsDir, languages: { vi: {} }, repoRoot: root });
+    const prerender = docsPrerender({ content: content.api, generatedPages: [] });
 
     server = await createServer({
       configFile: false,
@@ -74,11 +80,17 @@ describe("docsSiteOutput in dev", () => {
     });
   });
 
+  it("answers with a translation under the prefix of its language", async () => {
+    expect(await get("/vi/start.md")).toMatchObject({ body: "# Bắt đầu\n\nBắt đầu ở đâu.\n\nỞ đây.\n", status: 200 });
+  });
+
   it("leaves every other address to the site", async () => {
     const page = { body: "<p>A page</p>", status: 200, type: "text/html" };
 
     expect(await get("/start")).toEqual(page);
     expect(await get("/nowhere.md")).toEqual(page);
+    // This page has no translation, so its Markdown is at the English address alone.
+    expect(await get("/vi/index.md")).toEqual(page);
   });
 
   it("says which page cannot be written as Markdown", async () => {

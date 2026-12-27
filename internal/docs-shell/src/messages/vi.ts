@@ -278,6 +278,11 @@ export const vi: Messages = {
     pager: "Chuyển trang",
     previous: "Trước",
     skip: "Chuyển đến nội dung",
+    untranslated: {
+      link: "Mở trang tiếng Anh",
+      text: "Nội dung bên dưới là bản tiếng Anh.",
+      title: "Trang này chưa có bản tiếng Việt",
+    },
   },
 
   preview: {

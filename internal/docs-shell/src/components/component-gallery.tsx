@@ -16,7 +16,7 @@ import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 import type { GalleryCategory, GalleryEntry } from "#gallery-loader";
 import { GALLERY_FIRST_CARDS, galleryModel, matchesEntry } from "#gallery-loader";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 function CategoryLink({
@@ -30,10 +30,13 @@ function CategoryLink({
   readonly current: boolean;
 }): JSX.Element {
   const { all } = useMessages();
+  const lang = useEnglishLang();
 
   return (
     <SiteLink aria-current={current ? "page" : undefined} className={className} to={category.url}>
-      <span className="flex-1">{category.name ?? all}</span>
+      <span className="flex-1" lang={category.name === undefined ? undefined : lang}>
+        {category.name ?? all}
+      </span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
     </SiteLink>
@@ -120,11 +123,12 @@ function CategoryNav({
  */
 function ComponentCard({ entry }: { readonly entry: GalleryEntry }): JSX.Element {
   const url: string = componentPageUrl(entry.category, entry.slug);
+  const lang = useEnglishLang();
 
   return (
     <li className={DEMO_CARD_CLASS}>
       <DemoThumbnail className="h-[200px] p-6" demo={componentDemo(entry.slug)} />
-      <div className="flex flex-col gap-1 p-3">
+      <div className="flex flex-col gap-1 p-3" lang={lang}>
         <SiteLink className="text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']" to={url}>
           {entry.title}
         </SiteLink>

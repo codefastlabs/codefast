@@ -1,7 +1,40 @@
-import type { DemoModule, ManifestPage, PageModule } from "@internal/docs-content/manifest";
+import type {
+  DemoModule,
+  DocsManifest,
+  ManifestPage,
+  PageModule,
+  TranslationModule,
+} from "@internal/docs-content/manifest";
 import { demos, manifest, pages } from "virtual:docs-content/pages";
 
 import { moduleCache } from "#module-cache";
+
+/**
+ * A site's pages in one language: what lists them, and the chunk of each.
+ */
+export interface LanguageDocs {
+  readonly manifest: DocsManifest;
+  /** Starts loading a page's chunk, once. */
+  readonly pageModule: (slug: string) => Promise<PageModule>;
+}
+
+/**
+ * The site's pages in English, which every page of the site loads with.
+ */
+export const ENGLISH_DOCS: LanguageDocs = { manifest, pageModule: moduleCache(pages, "docs page") };
+
+/**
+ * The site's pages in a language beyond English, from the module that lists them; a page with no translation yet is the
+ * English one.
+ */
+export function translatedDocs({ manifest, pages }: TranslationModule): LanguageDocs {
+  const translation = moduleCache(pages, "docs page");
+
+  return {
+    manifest,
+    pageModule: (slug) => (Object.hasOwn(pages, slug) ? translation(slug) : ENGLISH_DOCS.pageModule(slug)),
+  };
+}
 
 /**
  * What a page route's loader returns: serializable, so it dehydrates into the prerendered HTML.
@@ -11,24 +44,6 @@ import { moduleCache } from "#module-cache";
 export interface DocsPageData {
   readonly page: ManifestPage;
 }
-
-/**
- * Finds a page by its URL path.
- *
- * @since 0.0.1
- */
-export function findPage(url: string): ManifestPage | undefined {
-  const normalized = url === "/" ? "/" : url.replace(/\/$/, "");
-
-  return manifest.pages.find((page) => page.url === normalized);
-}
-
-/**
- * Starts loading a page's chunk, once.
- *
- * @since 0.0.1
- */
-export const pageModule: (slug: string) => Promise<PageModule> = moduleCache(pages, "docs page");
 
 /**
  * Starts loading a demo's chunk, once.
@@ -46,8 +61,8 @@ export const demoModule: (name: string) => Promise<DemoModule> = moduleCache(dem
  *
  * @since 0.0.1
  */
-export async function loadDocsPage(page: ManifestPage): Promise<DocsPageData> {
-  await Promise.all([pageModule(page.slug), ...page.demos.map((name) => demoModule(name))]);
+export async function loadDocsPage(page: ManifestPage, docs: LanguageDocs): Promise<DocsPageData> {
+  await Promise.all([docs.pageModule(page.slug), ...page.demos.map((name) => demoModule(name))]);
 
   return { page };
 }

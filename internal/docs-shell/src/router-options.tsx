@@ -1,0 +1,107 @@
+/** What the router of every docs site is made with, in the language of the address the page was asked for. */
+
+import type { ModuleLoader, TranslationModule } from "@internal/docs-content/manifest";
+import { languagePath, SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
+import type { LocationRewrite } from "@tanstack/react-router";
+import type { JSX, ReactNode } from "react";
+import { translations } from "virtual:docs-content/translations";
+
+import { DocsContext } from "#docs-context";
+import type { TranslationLanguage } from "#languages";
+import { TRANSLATION_LANGUAGES } from "#languages";
+import { MessagesContext } from "#messages/context";
+import { en } from "#messages/en";
+import type { Messages } from "#messages/table";
+import { moduleCache } from "#module-cache";
+import type { LanguageDocs } from "#page-loader";
+import { ENGLISH_DOCS, translatedDocs } from "#page-loader";
+import { requestAddress } from "#request-address";
+
+/**
+ * What the loaders and heads of a site's routes read of its router: the pages and the shell's words, in one language.
+ */
+export interface DocsRouterContext {
+  readonly docs: LanguageDocs;
+  readonly messages: Messages;
+}
+
+/**
+ * The options a docs site makes its router with, beside its route tree.
+ */
+export interface DocsRouterOptions {
+  readonly context: DocsRouterContext;
+  readonly defaultPreload: "intent";
+  readonly rewrite?: LocationRewrite;
+  readonly scrollRestoration: true;
+  readonly Wrap?: (props: { readonly children: ReactNode }) => JSX.Element;
+}
+
+/** The shell's words in each language beyond English. */
+const TABLES: Readonly<Record<TranslationLanguage, () => Promise<Messages>>> = {
+  vi: async () => (await import("#messages/vi")).vi,
+};
+
+/** The languages the site ships beyond English. */
+const LANGUAGES = TRANSLATION_LANGUAGES.filter((language) => Object.hasOwn(translations, language));
+
+async function loadContext(
+  language: TranslationLanguage,
+  loadPages: ModuleLoader<TranslationModule>,
+): Promise<DocsRouterContext> {
+  const [messages, pages] = await Promise.all([TABLES[language](), loadPages()]);
+
+  return { docs: translatedDocs(pages), messages };
+}
+
+/** The pages and the words of each language, loaded once however many requests ask for them. */
+const contextIn: (language: string) => Promise<DocsRouterContext> = moduleCache(
+  Object.fromEntries(
+    TRANSLATION_LANGUAGES.map((language) => {
+      const loadPages = translations[language];
+
+      return [language, loadPages && (() => loadContext(language, loadPages))];
+    }),
+  ),
+  "language",
+);
+
+/**
+ * Makes the options of a site's router for the page that was asked for.
+ *
+ * @remarks
+ * The address alone decides the language. The router's own paths are the English ones: it takes the language off the
+ * address it reads and puts it on every address it writes, so a route or a link never names one. An English page takes
+ * none of this, and its links are written as they are.
+ */
+export async function docsRouterOptions(): Promise<DocsRouterOptions> {
+  const { language } = splitAddress(new URL(requestAddress()).pathname, LANGUAGES);
+  const options = { defaultPreload: "intent", scrollRestoration: true } as const;
+
+  if (language === SOURCE_LANGUAGE) {
+    return { ...options, context: { docs: ENGLISH_DOCS, messages: en } };
+  }
+
+  const context = await contextIn(language);
+
+  return {
+    ...options,
+    context,
+    rewrite: {
+      input: ({ url }) => {
+        url.pathname = splitAddress(url.pathname, LANGUAGES).path;
+
+        return url;
+      },
+      output: ({ url }) => {
+        url.pathname = languagePath(language, url.pathname);
+
+        return url;
+      },
+    },
+    Wrap: ({ children }) => (
+      <MessagesContext value={context.messages}>
+        <DocsContext value={context.docs}>{children}</DocsContext>
+      </MessagesContext>
+    ),
+  };
+}

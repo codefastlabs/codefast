@@ -115,6 +115,8 @@ export interface ManifestPage {
   /** The page's path under `docs/` without `.mdx`, for "Edit on GitHub". */
   readonly sourcePath: string;
   readonly title: string;
+  /** The languages the page is translated into, as language tags; a page in English alone has none. */
+  readonly translations?: ReadonlyArray<string> | undefined;
   readonly url: string;
 }
 
@@ -145,8 +147,8 @@ export interface DocsManifest {
 export type ModuleLoader<Module> = () => Promise<Module>;
 
 /**
- * A site's pages in one language beyond English: their manifest, and each page's chunk by its slug, a page with no
- * translation yet being its English one.
+ * A site's pages in one language beyond English: the manifest of them all, and the chunk of each translated one by its
+ * slug. A page with no translation yet has none, since its chunk is the English one.
  */
 export interface TranslationModule {
   readonly manifest: DocsManifest;

@@ -4,6 +4,7 @@ import { apiIndex } from "virtual:docs-api/index";
 import { API_PATH, apiCategoryId } from "#api-loader";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
+import { EnglishContent } from "#components/english-content";
 import { FilteredIndex } from "#components/filtered-index";
 import { githubEditUrl } from "#github";
 import { useSite } from "#site-context";
@@ -36,26 +37,28 @@ export function ApiIndexPage(): JSX.Element | null {
   const example = apiIndex.categories[0]?.pages[0]?.leading[0];
 
   return (
-    <DocsFrame
-      editUrl={githubEditUrl(`${config.contentPath}/api.json`)}
-      lead={`Everything \`${apiIndex.packageName}\` exports, one page per area. Signatures, summaries and remarks come from the published declarations.`}
-      section={[]}
-      title="API"
-      toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
-    >
-      <FilteredIndex
-        caption={
-          <>
-            Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · {apiIndex.packageName}{" "}
-            {apiIndex.version}
-          </>
-        }
-        emptyNoun="API page"
-        groups={groups}
-        label="Filter the API"
-        noun={["page", "pages"]}
-        placeholder={example === undefined ? "Page or export" : `Page or export, like ${example}`}
-      />
-    </DocsFrame>
+    <EnglishContent>
+      <DocsFrame
+        editUrl={githubEditUrl(`${config.contentPath}/api.json`)}
+        lead={`Everything \`${apiIndex.packageName}\` exports, one page per area. Signatures, summaries and remarks come from the published declarations.`}
+        section={[]}
+        title="API"
+        toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
+      >
+        <FilteredIndex
+          caption={
+            <>
+              Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · {apiIndex.packageName}{" "}
+              {apiIndex.version}
+            </>
+          }
+          emptyNoun="API page"
+          groups={groups}
+          label="Filter the API"
+          noun={["page", "pages"]}
+          placeholder={example === undefined ? "Page or export" : `Page or export, like ${example}`}
+        />
+      </DocsFrame>
+    </EnglishContent>
   );
 }

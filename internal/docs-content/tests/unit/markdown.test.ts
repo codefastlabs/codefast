@@ -350,11 +350,68 @@ describe("pageToMarkdown", () => {
   });
 });
 
+describe("pageToMarkdown of a translated page", () => {
+  /** The Markdown of a Vietnamese page of a component gallery, whose tags all say words of their own. */
+  function vietnamese(body: string, options: Partial<PageToMarkdownOptions> = {}): string {
+    fixture = writeDocsFixture({ "vi/index.mdx": page("Trang", body) });
+
+    return pageToMarkdown(
+      { file: path.join(fixture.docsDir, "vi/index.mdx"), language: "vi", url: "/components/layout/accordion" },
+      { apiPages: [ACCORDION], demosDir: path.join(fixture.docsDir, "demos"), ...options },
+    ).replaceAll(/ {2,}/g, " ");
+  }
+
+  it("says what a tag says of its own in the page's language", () => {
+    const parts = "\n\n- `Accordion`\n\n";
+
+    expect(vietnamese(`<Anatomy renders="Mũi tên." write="Từng phần.">${parts}</Anatomy>`)).toContain(
+      "Bạn viết: Từng phần.\n\nComponent tự dựng: Mũi tên.",
+    );
+    fixture?.remove();
+    expect(vietnamese('<Props pick="Accordion: type, collapsible" />')).toContain(
+      '| `collapsible` (khi type là "single") | `boolean` | `false` |',
+    );
+    fixture?.remove();
+    expect(vietnamese('<Reference description="Mọi export." />')).toContain("[Tra cứu API](/vi/api) — Mọi export.");
+  });
+
+  it("leads its links to the pages of its language, and those that name no page where they say", () => {
+    const markdown = vietnamese(
+      [
+        "[Bắt đầu](/guides/first#install), [mục này](#parts), [Radix](https://radix-ui.com) và [nhóm][layout].",
+        "[layout]: /components/layout",
+        '<PageLink href="/api/accordion" label="Accordion trong tab API" />',
+        '<Downloads>\n  <Download file="/brand/mark.svg" label="Logo" note="SVG" />\n</Downloads>',
+        "<SectionIndex />",
+      ].join("\n\n"),
+      {
+        pages: [{ frontmatter: { description: "Một phần.", title: "Phần" }, url: "/components/layout/accordion/part" }],
+      },
+    );
+
+    expect(markdown).toContain(
+      "[Bắt đầu](/vi/guides/first#install), [mục này](#parts), [Radix](https://radix-ui.com) và [nhóm][layout].",
+    );
+    expect(markdown).toContain("[layout]: /vi/components/layout");
+    expect(markdown).toContain("[Accordion trong tab API](/vi/api/accordion)");
+    expect(markdown).toContain("[Logo](/brand/mark.svg) — SVG");
+    expect(markdown).toContain("[Phần](/vi/components/layout/accordion/part) — Một phần.");
+  });
+
+  it("fails on a language whose words are not written", () => {
+    fixture = writeDocsFixture({ "index.mdx": page("Page") });
+
+    const file = path.join(fixture.docsDir, "index.mdx");
+
+    expect(() => pageToMarkdown({ file, language: "fr", url: "/" }, { demosDir: "" })).toThrow('Markdown in "fr"');
+  });
+});
+
 describe("buildLlmsTxt", () => {
   it("links the Markdown of every page, the home page's under its own name", () => {
     const pages = [
-      { frontmatter: { description: "What it is.", title: "Home" }, slug: "" },
-      { frontmatter: { description: "How to start.", title: "First" }, slug: "guides/first" },
+      { frontmatter: { description: "What it is.", title: "Home" }, language: "en", slug: "" },
+      { frontmatter: { description: "How to start.", title: "First" }, language: "en", slug: "guides/first" },
     ];
 
     expect(
@@ -368,6 +425,35 @@ describe("buildLlmsTxt", () => {
         "## Pages",
         "",
         "- [Home](https://ui.example/index.md): What it is.",
+        "- [First](https://ui.example/guides/first.md): How to start.",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("links a page of another language in it, and in English where it has no translation yet", () => {
+    const pages = [
+      { frontmatter: { description: "Giới thiệu.", title: "Trang chủ" }, language: "vi", slug: "" },
+      { frontmatter: { description: "How to start.", title: "First" }, language: "en", slug: "guides/first" },
+    ];
+
+    expect(
+      buildLlmsTxt({
+        description: "Các component.",
+        language: "vi",
+        pages,
+        siteUrl: "https://ui.example",
+        title: "ui",
+      }),
+    ).toBe(
+      [
+        "# ui",
+        "",
+        "> Các component.",
+        "",
+        "## Các trang",
+        "",
+        "- [Trang chủ](https://ui.example/vi/index.md): Giới thiệu.",
         "- [First](https://ui.example/guides/first.md): How to start.",
         "",
       ].join("\n"),

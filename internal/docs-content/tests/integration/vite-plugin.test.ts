@@ -89,7 +89,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     expect(first?.code).toContain("docs/demos/button-demo.tsx");
   });
 
-  it("keeps the pages of another language out of the English chunks, and shares those with no translation", async () => {
+  it("keeps the pages of another language out of the English chunks, and the English ones out of its own", async () => {
     const chunks = await buildSite(
       {
         "guides/first.mdx": page("First"),
@@ -110,7 +110,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
     expect(translation?.isEntry).toBe(false);
     expect(files(chunks.find((chunk) => chunk.isEntry)?.dynamicImports)).toEqual(["guides/first.mdx", "index.mdx"]);
-    expect(files(translation?.dynamicImports)).toEqual(["guides/first.mdx", "vi/index.mdx"]);
+    expect(files(translation?.dynamicImports)).toEqual(["vi/index.mdx"]);
   });
 
   it("bundles only the demos a page runs, so a file shown as code may import what no browser can load", async () => {
@@ -194,6 +194,36 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     } finally {
       await server.close();
     }
+  });
+
+  it("hands out the pages of each language, and writes a translation with what the site gives its language", async () => {
+    fixture = writeDocsFixture({
+      "index.mdx": page("Home", '{{count}} pages.\n\n<PageLink href="/start" label="Start" />'),
+      "meta.json": meta(["start"]),
+      "start.mdx": page("Start", '<Reference description="Every one." />'),
+      "vi/index.mdx": page("Trang chủ", '{{count}} trang.\n\n<PageLink href="/start" label="Bắt đầu" />'),
+    });
+
+    const { api } = docsContent({
+      docsDir: fixture.docsDir,
+      facts: { count: "two" },
+      generatedPages: ["/presets"],
+      languages: { vi: { facts: { count: "hai" }, reference: { href: "/presets", title: "Tra cứu preset" } } },
+      reference: { href: "/presets", title: "Preset reference" },
+      repoRoot: fixture.root,
+    });
+    const written = (language?: string) => Promise.all(api.pages(language).map((entry) => api.markdown(entry)));
+
+    expect(api.languages).toEqual(["vi"]);
+    expect(await written()).toEqual([
+      "# Home\n\nAbout Home.\n\ntwo pages.\n\n[Start](/start)\n",
+      "# Start\n\nAbout Start.\n\n[Preset reference](/presets) — Every one.\n",
+    ]);
+    expect(await written("vi")).toEqual([
+      "# Trang chủ\n\nAbout Trang chủ.\n\nhai trang.\n\n[Bắt đầu](/vi/start)\n",
+      // The page has no translation yet, so it is the English one.
+      "# Start\n\nAbout Start.\n\n[Preset reference](/presets) — Every one.\n",
+    ]);
   });
 
   it("compiles a translation again when its English page is edited, so its outline is held to the edit", async () => {

@@ -2,7 +2,7 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 
 import { StandalonePage } from "#components/home-page";
-import { pageModule } from "#page-loader";
+import { ENGLISH_DOCS } from "#page-loader";
 import { PrivacyChoices } from "#tags/privacy-choices";
 import { createMemoryConsentStorage, createTestRuntime, resolveRegion, TestSite } from "#tests/unit/support/site";
 
@@ -41,7 +41,7 @@ describe("StandalonePage", () => {
   it("keeps an aside ahead of the text it stands beside, so the Tab key meets it first", async () => {
     const runtime = createTestRuntime(createMemoryConsentStorage());
 
-    await Promise.all([resolveRegion(runtime), pageModule("privacy")]);
+    await Promise.all([resolveRegion(runtime), ENGLISH_DOCS.pageModule("privacy")]);
     await act(async () => {
       render(
         <TestSite consent={runtime}>

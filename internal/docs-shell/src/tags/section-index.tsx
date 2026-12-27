@@ -2,11 +2,11 @@ import type { NavFolder, NavNode } from "@internal/docs-content/manifest";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { manifest } from "virtual:docs-content/pages";
 
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import type { IndexGroup, IndexItem } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
+import { useDocs } from "#docs-context";
 import { useMessages } from "#messages/context";
 import { pageLabel } from "#page-kind";
 
@@ -31,6 +31,7 @@ function findFolder(nodes: ReadonlyArray<NavNode>, url: string): NavFolder | und
 function itemOf(page: ManifestPage): IndexItem {
   return {
     chips: page.apis ?? [],
+    lang: page.lang,
     summary: page.description,
     summaryText: page.description,
     title: pageLabel(page),
@@ -85,6 +86,7 @@ export function sectionGroups(folder: NavFolder, pages: ReadonlyArray<ManifestPa
  */
 export function SectionIndex(): JSX.Element | null {
   const { filter } = useMessages();
+  const { manifest } = useDocs();
   const { pathname } = useLocation();
   const url = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
   const folder = findFolder(manifest.tree, url);

@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 
 import { PageActions } from "#components/page-actions";
+import { MessagesContext } from "#messages/context";
+import { vi as vietnamese } from "#messages/vi";
 import { renderInSite } from "#tests/unit/support/site";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -28,7 +30,6 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal("ClipboardItem", ClipboardItemStub);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { write } });
-  renderInSite(<PageActions slug="components/box" />);
 });
 
 afterEach(() => {
@@ -38,6 +39,10 @@ afterEach(() => {
 });
 
 describe("PageActions", () => {
+  beforeEach(() => {
+    renderInSite(<PageActions page={{ slug: "components/box" }} />);
+  });
+
   it("downloads the Markdown of its own page, once the button is pressed, and copies it", async () => {
     fetchMock.mockResolvedValue(new Response("# Box\n"));
 
@@ -75,5 +80,23 @@ describe("PageActions", () => {
     expect((await screen.findByRole("button", { name: "Copy failed" })).querySelector(".lucide-x")).not.toBeNull();
     expect(screen.getByText("Copying the page failed")).toBeDefined();
     expect(copied).toBeUndefined();
+  });
+});
+
+describe("PageActions in another language", () => {
+  it.each([
+    ["a translated page", undefined, "/vi/components/box.md"],
+    ["a page left in English", "en", "/components/box.md"],
+  ])("copies the text the reader sees of %s", async (_what, lang, address) => {
+    fetchMock.mockResolvedValue(new Response("# Box\n"));
+    renderInSite(
+      <MessagesContext value={vietnamese}>
+        <PageActions page={{ lang, slug: "components/box" }} />
+      </MessagesContext>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép trang" }));
+
+    expect(await screen.findByRole("button", { name: "Đã sao chép" })).toBeDefined();
+    expect(fetchMock.mock.calls).toEqual([[address]]);
   });
 });

@@ -530,7 +530,8 @@ several. An export that two entries share is named by the first one `docs/api.js
 ## A site can ship more languages, Vietnamese first
 
 **Status:** Accepted; ⌘K in each language is decided in
-[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own)
+[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own), and the labels inside an
+English page in [English content is English to its last label](#english-content-is-english-to-its-last-label)
 
 **Context.** Every site is English only, and the owner wants more languages, Vietnamese first. The canvas's Language
 boards draw the switcher and a page that has no translation yet. A translation needs an address, a place in the
@@ -1303,3 +1304,47 @@ in English. It drops the marks of a letter, but a `đ` is a letter of its own, w
 **Consequences.** The languages of a site are the folders of its package's `docs/`, which every site's build reads, so
 ⌘K asks only for an index that should exist. A probe still comes first, as
 [Search merges only live sites, probed first](#search-merges-only-live-sites-probed-first) asks.
+
+## The router takes the language off the address
+
+**Status:** Accepted
+
+**Context.** [A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first) gives
+each page an address in every language. TanStack Start has two ways to serve them: a `{-$lang}` segment in the path of
+every route, or the router's `rewrite`, which stands between the browser's address and the routes. The first puts a
+language in every route file, link and manifest entry of every site, the ones that ship English alone included.
+
+**Decision.** `docsRouterOptions` reads the language off the address the page was asked for, on the server and in the
+browser alike, and makes the router for it. On an English page the router has no `rewrite`. In another language it takes
+the prefix off each address it reads and puts it on each one it writes.
+
+- **Paths.** A route, a `Link`, the manifest and a page's own links name the English path alone. A plain `<a>` to a file
+  of the site, such as `llms.txt`, asks `languagePath` for its address.
+- **Loading.** The pages and the message table of a language are modules of their own, which only its own addresses
+  load.
+- **Changing it.** A link to the page in another language is a plain `<a>`, since a router speaks one language.
+
+**Consequences.** A site ships a language by having its folder under `docs/`; no route changes. The routes read the
+manifest from the router's context and the parts from `useDocs`, never from the module that holds the English one.
+
+## English content is English to its last label
+
+**Status:** Accepted
+
+**Context.** [A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first) keeps
+the shell in the reader's language around a page that has no translation yet, and marks the page's text as English. The
+two meet inside the page: the Copy button of a code panel, the headings of a props table and the words around a demo
+come from the shell. Each would need a mark of its own, and a screen reader would read one that is forgotten in the
+wrong voice.
+
+**Decision.** What is English on a page in another language stands in `EnglishContent`: one `lang="en"` marks it, and
+the parts inside speak English too, down to the labels only a screen reader says. It holds the body of a page with no
+translation yet, a demo on a translated page, and the whole of a page built from the package's data, such as the API
+reference, its sidebar and outline included.
+
+- **Around it.** The header, the footer and, beside an authored page, the sidebar, the breadcrumb, the note, the page's
+  actions and the pager keep the reader's language. An English title they show is marked where it stands.
+- **The note.** Only a page that can be translated has it, so the API reference has none.
+
+**Consequences.** A new tag or part speaks the right language with no thought for this. The body of a page with no
+translation is the one its English address shows, so the note may say that the text below is in English.

@@ -1,6 +1,5 @@
 import { StandalonePage } from "@internal/docs-shell/components/home-page";
-import { pageHead } from "@internal/docs-shell/head";
-import { loadPageAt } from "@internal/docs-shell/page-route";
+import { loadPage, pageRouteHead } from "@internal/docs-shell/page-route";
 import { createFileRoute } from "@tanstack/react-router";
 import type { JSX } from "react";
 
@@ -14,14 +13,6 @@ function Privacy(): JSX.Element {
 
 export const Route = createFileRoute("/privacy")({
   component: Privacy,
-  head: ({ loaderData }) =>
-    loaderData
-      ? pageHead({
-          description: loaderData.page.description,
-          path: "/privacy",
-          site: siteConfig.id,
-          title: loaderData.page.title,
-        })
-      : {},
-  loader: () => loadPageAt("/privacy"),
+  head: pageRouteHead(siteConfig.id),
+  loader: loadPage,
 });

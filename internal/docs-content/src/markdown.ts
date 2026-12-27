@@ -22,9 +22,11 @@ import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import type { DocsFacts } from "#facts";
 import { literalProps } from "#literal-props";
+import type { MarkdownWords } from "#markdown-words";
+import { markdownWords } from "#markdown-words";
 import type { DocPage } from "#page";
 import { parsePage } from "#parse-page";
-import { componentSlug, markdownPath } from "#paths";
+import { componentSlug, languagePath, markdownPath, SOURCE_LANGUAGE } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
 import type { StoredItem, TagName, TagProps } from "#vocabulary";
 
@@ -65,11 +67,12 @@ export interface ReferenceLink {
   readonly title: string;
 }
 
-const API_REFERENCE: ReferenceLink = { href: "/api", title: "API reference" };
-
 interface PageContext extends PageToMarkdownOptions {
+  /** Where a link of the page leads: another page of the site in this page's language, or what the link names. */
+  readonly address: (href: string) => string;
   readonly pageFile: string;
   readonly pageUrl: string;
+  readonly words: MarkdownWords;
 }
 
 type TagHandler<Name extends TagName> = (
@@ -89,13 +92,15 @@ const ALERT_BY_CALLOUT: Readonly<Record<NonNullable<TagProps<"Callout">["type"]>
  * reads a prop the tag does not have.
  */
 const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
-  Action: (_element, { props }) => [paragraph([link(props.href, [text(props.label)])])],
-  Anatomy: (element, { props }) => [
+  Action: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
+  Anatomy: (element, { props, words }) => [
     ...(element.children as Array<RootContent>),
-    paragraph([text(`You write: ${props.write}`)]),
-    ...(props.renders === undefined ? [] : [paragraph([text(`It renders for you: ${props.renders}`)])]),
+    paragraph([text(`${words.parts.write}${props.write}`)]),
+    ...(props.renders === undefined ? [] : [paragraph([text(`${words.parts.renders}${props.renders}`)])]),
   ],
-  ApiCategories: () => [paragraph([link("/components", [text("Components, by category")])])],
+  ApiCategories: (_element, { address, words }) => [
+    paragraph([link(address("/components"), [text(words.categories)])]),
+  ],
   Baseline: () => [],
   BuildingBlocks: (element) => element.children,
   Callout: (element, { props }) => [
@@ -116,12 +121,12 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
       type: "blockquote",
     },
   ],
-  Chain: (element, { props }) => [
+  Chain: (element, { props, words }) => [
     paragraph(
       childTags(element, "ChainLink").flatMap(({ name, note, tone }, index): Array<PhrasingContent> => [
         ...(index === 0 ? [] : [text(" → ")]),
         inlineCodeOf(name),
-        text(` (${tone === undefined ? "" : `${tone === "fault" ? "at fault" : "picked"}: `}${note})`),
+        text(` (${tone === undefined ? "" : words.chain[tone]}${note})`),
       ]),
     ),
     paragraph([text(props.caption)]),
@@ -171,7 +176,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   Feature: () => {
     throw new Error("<Feature> is serialized by its <FeatureGrid>");
   },
-  FeatureGrid: (element) => [
+  FeatureGrid: (element, { address }) => [
     bulletList(
       childTags(element, "Feature").map(({ description, eyebrow, href, problem, title }) => {
         const name: PhrasingContent = { children: inlineCode(title), type: "strong" };
@@ -179,7 +184,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
         return [
           ...(eyebrow === undefined ? [] : [text(`${eyebrow}: `)]),
           ...(problem === undefined ? [] : [...inlineCode(problem), text(": ")]),
-          href === undefined ? name : link(href, [name]),
+          href === undefined ? name : link(address(href), [name]),
           text(" — "),
           ...inlineCode(description),
         ];
@@ -206,39 +211,43 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   MarkSpecimen: () => [],
   PackageGrid: () => [],
   PackageMap: () => [],
-  PageLink: (_element, { props }) => [paragraph([link(props.href, [text(props.label)])])],
+  PageLink: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
   Path: () => {
     throw new Error("<Path> is serialized by its <Paths>");
   },
   PathPage: () => {
     throw new Error("<PathPage> is serialized by its <Paths>");
   },
-  Paths: (element, { pages = [], props: { intro } }) => [
+  Paths: (element, { address, pages = [], props: { intro } }) => [
     ...(intro === undefined ? [] : [paragraph([text(intro)])]),
     ...childElements(element, "Path").flatMap((path): Array<RootContent> => {
       const { description, title } = propsOf<"Path">(path);
       const steps = childTags(path, "PathPage").map(({ href, label }) => [
-        link(href, [text(label ?? pages.find((page) => page.url === href)?.frontmatter.title ?? href)]),
+        link(address(href), [text(label ?? pages.find((page) => page.url === href)?.frontmatter.title ?? href)]),
       ]);
 
       return [heading(3, title), paragraph([text(description)]), orderedList(steps)];
     }),
   ],
-  PrivacyChoices: (_element, { pageUrl }) => [
-    paragraph([
-      text("Allow or stop analytics with the switch on "),
-      link(pageUrl, [text("this page")]),
-      text(", or from "),
-      { children: [text("Privacy choices")], type: "strong" },
-      text(" in the footer of every site. Analytics helps decide which docs to improve first."),
-    ]),
-  ],
+  PrivacyChoices: (_element, { address, pageUrl, words }) => {
+    const [before, page, between, control, after] = words.privacyChoices;
+
+    return [
+      paragraph([
+        text(before),
+        link(address(pageUrl), [text(page)]),
+        text(between),
+        { children: [text(control)], type: "strong" },
+        text(after),
+      ]),
+    ];
+  },
   Promo: (element, { props }) => [
     heading(2, props.title),
     ...(element.children as Array<RootContent>),
     paragraph([link(props.href, [text(props.label)])]),
   ],
-  Props: (_element, { apiPages = [], pageUrl, props }) => {
+  Props: (_element, { apiPages = [], pageUrl, props, words }) => {
     const slug = componentSlug(pageUrl);
     const apiPage = apiPages.find((page) => page.slug === slug);
 
@@ -246,54 +255,47 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
       throw new Error(`<Props> on ${pageUrl} needs an API page "${slug}"`);
     }
 
-    return propsTables(pickProps(apiPage, props.pick));
+    return propsTables(pickProps(apiPage, props.pick), words.props);
   },
-  Reference: (_element, { props, reference = API_REFERENCE }) => [
-    paragraph([link(reference.href, [text(reference.title)]), text(` — ${props.description}`)]),
-  ],
+  Reference: (_element, { address, props, reference, words }) => {
+    const { href, title } = reference ?? { href: "/api", title: words.api };
+
+    return [paragraph([link(address(href), [text(title)]), text(` — ${props.description}`)])];
+  },
   Related: (element) => element.children,
   ReleaseList: () => [],
   Requirements: () => [],
-  Section: (element, { props }) => [
+  Section: (element, { address, props }) => [
     heading(2, props.title),
     ...(element.children as Array<RootContent>),
     ...(props.href === undefined || props.label === undefined
       ? []
-      : [paragraph([link(props.href, [text(props.label)])])]),
+      : [paragraph([link(address(props.href), [text(props.label)])])]),
   ],
-  SectionIndex: (_element, { pageUrl, pages = [] }) => {
+  SectionIndex: (_element, { address, pageUrl, pages = [] }) => {
     const prefix = pageUrl === "/" ? "/" : `${pageUrl}/`;
-    const list: List = {
-      children: pages
-        .filter((page) => page.url.startsWith(prefix))
-        .map((page) => ({
-          children: [
-            {
-              children: [
-                { children: [{ type: "text", value: page.frontmatter.title }], type: "link", url: page.url },
-                { type: "text", value: ` — ${page.frontmatter.description}` },
-              ],
-              type: "paragraph",
-            },
-          ],
-          type: "listItem",
-        })),
-      ordered: false,
-      spread: false,
-      type: "list",
-    };
 
-    return [list];
+    return [
+      bulletList(
+        pages
+          .filter((page) => page.url.startsWith(prefix))
+          .map(({ frontmatter, url }) => [
+            link(address(url), [text(frontmatter.title)]),
+            text(` — ${frontmatter.description}`),
+          ]),
+      ),
+    ];
   },
   Setup: () => [],
   Specimen: () => [],
   Steps: (element) => element.children,
-  StoredItems: (element, { storedItems }) => {
+  StoredItems: (element, { storedItems, words }) => {
     if (storedItems === undefined) {
       throw new Error("<StoredItems> needs the items it lists");
     }
 
-    const head = ["Name", "Where", "Lasts", "Purpose"].map((title) => [text(title)]);
+    const heads = words.storedItems;
+    const head = [heads.name, heads.where, heads.lasts, heads.purpose].map((title) => [text(title)]);
     const rows = storedItems.map(({ lasts, name, purpose, where }) => [
       [inlineCodeOf(name)],
       [text(where)],
@@ -322,7 +324,8 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
  * tag swapped for its Markdown form and each demo for its source.
  *
  * @remarks
- * Works on the mdast, never on the raw text, so a tag shown inside a code fence stays as written.
+ * Works on the mdast, never on the raw text, so a tag shown inside a code fence stays as written. A link to another page
+ * of the site leads to that page in the language of this one, as on the site.
  *
  * @throws Error naming the page when a tag on it cannot be written, such as a `<Props>` that picks a prop the reference
  *   lacks.
@@ -333,21 +336,29 @@ export function pageToMarkdown(
   page: Pick<DocPage, "file" | "language" | "url">,
   options: PageToMarkdownOptions,
 ): string {
-  const { frontmatter, tree } = parsePage(page.file, { facts: options.facts ?? {}, language: page.language });
+  const { file, language, url } = page;
+  const { frontmatter, tree } = parsePage(file, { facts: options.facts ?? {}, language });
 
   try {
+    const context: PageContext = {
+      ...options,
+      address: (href) => (href.startsWith("/") ? languagePath(language, href) : href),
+      pageFile: file,
+      pageUrl: url,
+      words: markdownWords(language),
+    };
     const document: Root = {
       children: [
         { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
         { children: inlineCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
-        ...transform(tree.children, { ...options, pageFile: page.file, pageUrl: page.url }),
+        ...transform(tree.children, context),
       ],
       type: "root",
     };
 
     return unified().use(remarkGfm).use(remarkStringify, { bullet: "-", fences: true, rule: "-" }).stringify(document);
   } catch (error) {
-    throw new Error(`${page.file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -371,11 +382,14 @@ function transform(nodes: ReadonlyArray<RootContent>, context: PageContext): Arr
       return writeTag(node.name, element, context);
     }
 
-    if ("children" in node && Array.isArray(node.children)) {
-      return [{ ...node, children: transform(node.children, context) } as RootContent];
+    const linked =
+      node.type === "definition" || node.type === "link" ? { ...node, url: context.address(node.url) } : node;
+
+    if ("children" in linked && Array.isArray(linked.children)) {
+      return [{ ...linked, children: transform(linked.children, context) } as RootContent];
     }
 
-    return [node];
+    return [linked];
   });
 }
 
@@ -426,13 +440,15 @@ function orderedList(items: ReadonlyArray<Array<PhrasingContent>>): List {
 }
 
 /** One table per part, under the part's name: a Markdown table has no row that names a group. */
-function propsTables(parts: ReadonlyArray<PickedPart>): Array<RootContent> {
+function propsTables(parts: ReadonlyArray<PickedPart>, words: MarkdownWords["props"]): Array<RootContent> {
   const defaults = hasDefaults(parts.flatMap((part) => part.props));
-  const head = ["Prop", "Type", ...(defaults ? ["Default"] : []), "Description"].map((title) => [text(title)]);
+  const head = [words.prop, words.type, ...(defaults ? [words.default] : []), words.description].map((title) => [
+    text(title),
+  ]);
 
   return parts.flatMap((part): Array<RootContent> => {
     const table: Table = {
-      children: [tableRow(head), ...part.props.map((prop) => tableRow(propCells(prop, defaults)))],
+      children: [tableRow(head), ...part.props.map((prop) => tableRow(propCells(prop, defaults, words)))],
       type: "table",
     };
 
@@ -443,10 +459,11 @@ function propsTables(parts: ReadonlyArray<PickedPart>): Array<RootContent> {
 function propCells(
   { condition, defaultValue, line, name, optional, type }: PickedProp,
   defaults: boolean,
+  words: MarkdownWords["props"],
 ): Array<Array<PhrasingContent>> {
   const notes = [
-    ...(optional ? [] : ["required"]),
-    ...(condition === undefined ? [] : [`when ${condition.member} is ${condition.values.join(" or ")}`]),
+    ...(optional ? [] : [words.required]),
+    ...(condition === undefined ? [] : [words.when(condition.member, condition.values)]),
   ];
 
   return [
@@ -525,25 +542,29 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
  */
 export interface LlmsTxtOptions {
   readonly description: string;
-  readonly pages: ReadonlyArray<Pick<DocPage, "frontmatter" | "slug">>;
+  /** The language the list is in, as a language tag; English without this. */
+  readonly language?: string | undefined;
+  readonly pages: ReadonlyArray<Pick<DocPage, "frontmatter" | "language" | "slug">>;
   /** The site's origin, such as `https://ui.codefastlabs.com`. */
   readonly siteUrl: string;
   readonly title: string;
 }
 
 /**
- * Builds a site's `llms.txt`: its title, summary and one link per page to that page's Markdown.
+ * Builds a site's `llms.txt` in one of its languages: its title, summary and one link per page to that page's Markdown,
+ * which a page with no translation yet has in English alone.
  *
  * @since 0.0.1
  */
 export function buildLlmsTxt(options: LlmsTxtOptions): string {
-  const lines = [`# ${options.title}`, "", `> ${options.description}`, "", "## Pages", ""];
+  const { description, language: listLanguage = SOURCE_LANGUAGE, pages, siteUrl, title } = options;
+  const links = pages.map(({ frontmatter, language, slug }) => {
+    const address = `${siteUrl}${markdownPath(slug, language)}`;
 
-  for (const page of options.pages) {
-    lines.push(
-      `- [${page.frontmatter.title}](${options.siteUrl}${markdownPath(page.slug)}): ${page.frontmatter.description}`,
-    );
-  }
+    return `- [${frontmatter.title}](${address}): ${frontmatter.description}`;
+  });
 
-  return `${lines.join("\n")}\n`;
+  return [`# ${title}`, "", `> ${description}`, "", `## ${markdownWords(listLanguage).pages}`, "", ...links, ""].join(
+    "\n",
+  );
 }
