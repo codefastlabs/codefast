@@ -222,12 +222,12 @@ function ChartContainer({
 
   // Recharts shows the mouse's point until the mouse leaves, and a tapped one until a pointer acts outside the chart, so
   // a key changes nothing before that.
-  const takeTooltipFromPointer = (target: EventTarget): void => {
+  const takeTooltipFromPointer = (target: Element): void => {
     const wrapper = findRecharts(target);
 
     if (lastPointerTypeRef.current !== undefined && isTooltipShownRef.current) {
       if (lastPointerTypeRef.current === "touch") {
-        document.dispatchEvent(new PointerEvent("pointermove", { pointerType: "touch" }));
+        target.ownerDocument.dispatchEvent(new PointerEvent("pointermove", { pointerType: "touch" }));
       }
 
       wrapper?.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: wrapper.parentElement }));
@@ -244,9 +244,9 @@ function ChartContainer({
   };
 
   // Recharts shows no point on a second visit, nor for a key that finds no further one. `Enter` shows the one it is at.
-  const showTooltipIfHidden = (target: EventTarget): void => {
+  const showTooltipIfHidden = (target: Element): void => {
     nextFrameRef.current = requestAnimationFrame(() => {
-      if (isTooltipShownRef.current === false && target === document.activeElement) {
+      if (isTooltipShownRef.current === false && target === target.ownerDocument.activeElement) {
         sentKeyRef.current = new KeyboardEvent("keydown", { bubbles: true, key: "Enter" });
         findRecharts(target)?.dispatchEvent(sentKeyRef.current);
         // A second `Enter` would hide the tooltip again.
@@ -280,6 +280,7 @@ function ChartContainer({
         }}
         onKeyDown={(event) => {
           const isArrow = event.key === "ArrowLeft" || event.key === "ArrowRight";
+          const target = event.target as Element;
 
           isPointAskedRef.current = true;
 
@@ -300,11 +301,11 @@ function ChartContainer({
           if (isArrow || event.key === "Enter") {
             // Else the check that an earlier event left for the next frame shows again what `Enter` just hid.
             cancelAnimationFrame(nextFrameRef.current);
-            takeTooltipFromPointer(event.target);
+            takeTooltipFromPointer(target);
           }
 
           if (isArrow) {
-            showTooltipIfHidden(event.target);
+            showTooltipIfHidden(target);
           }
         }}
         // A tap moves no pointer.
@@ -738,8 +739,8 @@ function isOnePoint(payload: ReadonlyArray<Pick<TooltipPayloadEntry, "graphicalI
 /**
  * Finds the element on which Recharts hears the mouse and the keys of a chart
  */
-function findRecharts(target: EventTarget): Element | null {
-  return target instanceof Element ? target.closest(".recharts-wrapper") : null;
+function findRecharts(target: Element): Element | null {
+  return target.closest(".recharts-wrapper");
 }
 
 /**
@@ -755,7 +756,7 @@ function readTooltip(tooltip: Element): string {
  * Reads the texts of a line, with a space between two unless they touch, as the two that React makes of `{value}%` do
  */
 function readLine(line: Element): string {
-  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+  const walker = line.ownerDocument.createTreeWalker(line, NodeFilter.SHOW_TEXT);
   let text = "";
   let previous: Node | null = null;
 

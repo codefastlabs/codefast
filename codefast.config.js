@@ -23,6 +23,8 @@ const config = {
         "./lib/after-mount",
         // Shared by the dialogs, and by the popover they can be opened from.
         "./lib/focus-return",
+        // Shared by the parts that move the focus, also in a frame.
+        "./lib/focusable",
         // Shared by the media query hook and the parts whose motion a script drives.
         "./lib/media-query",
         // The input number primitive's own.

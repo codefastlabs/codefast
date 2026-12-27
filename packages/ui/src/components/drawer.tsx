@@ -226,18 +226,20 @@ const MIN_KEYBOARD_HEIGHT = 40;
  * Vaul sets both too, but measures them while the drawer is still on its way in, and only as the keyboard comes up.
  */
 function trackKeyboard(drawer: HTMLElement | null): (() => void) | undefined {
-  const viewport = window.visualViewport;
+  const view = drawer?.ownerDocument.defaultView;
+  const viewport = view?.visualViewport;
 
   // jsdom, where an app tests its drawers, has none.
   if (!drawer || !viewport) {
     return undefined;
   }
 
+  const page = drawer.ownerDocument;
   let lastHeight = 0;
 
   const makeRoom = (): void => {
     // Zooming in makes the viewport smaller too, and `innerHeight` with it on iOS.
-    const windowHeight = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    const windowHeight = Math.max(view.innerHeight, page.documentElement.clientHeight);
     const coveredHeight = Math.round(windowHeight - viewport.height * viewport.scale);
     const height = coveredHeight < MIN_KEYBOARD_HEIGHT ? 0 : coveredHeight;
 
@@ -250,13 +252,13 @@ function trackKeyboard(drawer: HTMLElement | null): (() => void) | undefined {
 
     // At once, since the browser is about to look for the field with the focus.
     for (const animation of drawer.getAnimations()) {
-      if (animation instanceof CSSTransition && animation.transitionProperty === "translate") {
+      if ("transitionProperty" in animation && animation.transitionProperty === "translate") {
         animation.finish();
       }
     }
 
-    if (drawer.contains(document.activeElement)) {
-      document.activeElement?.scrollIntoView({ block: "nearest" });
+    if (drawer.contains(page.activeElement)) {
+      page.activeElement?.scrollIntoView({ block: "nearest" });
     }
   };
 

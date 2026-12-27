@@ -15,7 +15,7 @@ function isTaken(target: Element, surroundings: Element, control: Element): bool
   }
 
   // The control's own label would blur it until the click ends, so the press acts for the control at once.
-  return !(taker instanceof HTMLLabelElement) || (taker.control !== null && taker.control !== control);
+  return !taker.matches("label") || (taker.control !== null && taker.control !== control);
 }
 
 function focus(control: HTMLElement): void {

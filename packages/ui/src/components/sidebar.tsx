@@ -1,8 +1,8 @@
 import { PanelLeftIcon } from "lucide-react";
-import { composeEventHandlers, Context, useControllableState } from "radix-ui/internal";
+import { composeEventHandlers, Context, useComposedRefs, useControllableState } from "radix-ui/internal";
 import * as Slot from "radix-ui/slot";
 import type { ComponentProps, CSSProperties, Dispatch, JSX, SetStateAction } from "react";
-import { useCallback, useEffect, useEffectEvent, useId, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import { Button } from "#components/button";
 import { Input } from "#components/input";
@@ -12,6 +12,7 @@ import { Skeleton } from "#components/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "#components/tooltip";
 import { useMediaQuery } from "#hooks/use-media-query";
 import { useScrollTabStop } from "#hooks/use-scroll-tab-stop";
+import { isFocusable } from "#lib/focusable";
 import { cn } from "#lib/utils";
 import type { SidebarMenuButtonVariants } from "#variants/sidebar";
 import { sidebarMenuButtonVariants } from "#variants/sidebar";
@@ -90,12 +91,15 @@ function SidebarProvider({
   defaultOpen = true,
   onOpenChange,
   open: openProperty,
+  ref,
   shortcutKey = SIDEBAR_SHORTCUT_KEY,
   style,
   ...props
 }: SidebarProviderProps): JSX.Element {
   const isMobile = useIsBelowSidebarBreakpoint();
   const [openMobile, setOpenMobile] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const composedRef = useComposedRefs(ref, wrapperRef);
 
   const [open, setOpenState] = useControllableState<boolean>({
     caller: SIDEBAR_PROVIDER_NAME,
@@ -133,14 +137,16 @@ function SidebarProvider({
 
   // Adds a keyboard shortcut to toggle the sidebar.
   useEffect(() => {
-    if (shortcutKey === false) {
+    const view = wrapperRef.current?.ownerDocument.defaultView;
+
+    if (shortcutKey === false || !view) {
       return;
     }
 
-    window.addEventListener("keydown", onShortcutKeyDown);
+    view.addEventListener("keydown", onShortcutKeyDown);
 
     return (): void => {
-      window.removeEventListener("keydown", onShortcutKeyDown);
+      view.removeEventListener("keydown", onShortcutKeyDown);
     };
   }, [shortcutKey]);
 
@@ -160,6 +166,7 @@ function SidebarProvider({
     >
       <TooltipProvider delayDuration={0}>
         <div
+          ref={composedRef}
           className={cn(
             "group/sidebar-wrapper flex min-h-svh w-full has-[[data-slot=sidebar][data-variant=inset]]:bg-sidebar",
             className,
@@ -1030,7 +1037,10 @@ function isSidebarShortcut(event: KeyboardEvent, shortcutKey: string): boolean {
 
   const target = event.composedPath()[0];
 
-  return !(target instanceof HTMLElement && (target.isContentEditable || target.matches("input, select, textarea")));
+  return !(
+    isFocusable(target) &&
+    (("isContentEditable" in target && target.isContentEditable) || target.matches("input, select, textarea"))
+  );
 }
 
 // ── Exports ──────────────────────────────────────────────────────────────────────────────────────────────────────────

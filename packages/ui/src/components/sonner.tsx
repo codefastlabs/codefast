@@ -7,6 +7,8 @@ import { flushSync } from "react-dom";
 import type { ToasterProps as SonnerToasterProps } from "sonner";
 import { Toaster as Sonner } from "sonner";
 
+import type { FocusableElement } from "#lib/focusable";
+import { isFocusable } from "#lib/focusable";
 import { cn } from "#lib/utils";
 
 // ── Component: Sonner ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -155,22 +157,24 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
 
   useEffect(() => {
     const region = regionRef.current;
+    const page = region?.ownerDocument;
+    const view = page?.defaultView;
 
-    if (region === null) {
+    if (!region || !view) {
       return;
     }
 
     // Sonner gives the focus back to what had it before, once it is out of the toasts.
     const leave = (): void => {
-      const focused = document.activeElement;
+      const focused = page.activeElement;
 
-      if (focused instanceof HTMLElement && region.contains(focused)) {
+      if (isFocusable(focused) && region.contains(focused)) {
         focused.blur();
       }
     };
 
     // Where a script sends the focus from the toasts, such as into the dialog that an action opens.
-    let destination: HTMLElement | null = null;
+    let destination: FocusableElement | null = null;
     let isTabPressed = false;
 
     // Sonner sends every focus that leaves back to where it was before, which is right for Tab alone.
@@ -184,7 +188,7 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
           wanted?.focus({ preventScroll: true });
         }
       } else if (region.contains(target as Node) && !region.contains(relatedTarget as Node | null)) {
-        destination = !isTabPressed && relatedTarget instanceof HTMLElement ? relatedTarget : null;
+        destination = !isTabPressed && isFocusable(relatedTarget) ? relatedTarget : null;
         collapse(region);
       }
     };
@@ -198,7 +202,7 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
         expand(event.target as Element);
       }
 
-      if (region.contains(next as Node | null) && document.querySelector(OPEN_LAYER_SELECTOR)) {
+      if (region.contains(next as Node | null) && page.querySelector(OPEN_LAYER_SELECTOR)) {
         // At once: the trap gets this very event next.
         flushSync(() => {
           setIsTrapPaused(true);
@@ -217,7 +221,7 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
         });
       }
 
-      if (event.key === "Escape" && region.contains(document.activeElement)) {
+      if (event.key === "Escape" && region.contains(page.activeElement)) {
         // Else the dialog closes too.
         event.preventDefault();
         // After Sonner's own handler, which collapses the stack only while the focus is in it.
@@ -239,24 +243,24 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
 
     const observer = new MutationObserver(() => {
       // Sonner sees to the last toast only.
-      if (document.activeElement?.closest("[data-removed=true]")) {
+      if (page.activeElement?.closest("[data-removed=true]")) {
         leave();
       }
     });
 
     // On the window, to come before the dialog and its trap, which listen on the document.
-    window.addEventListener("focusin", handleFocus, { capture: true });
-    window.addEventListener("focusout", handleFocus, { capture: true });
-    window.addEventListener("keydown", handleKeyDown, { capture: true });
-    window.addEventListener("mousedown", handleMouseDown, { capture: true });
+    view.addEventListener("focusin", handleFocus, { capture: true });
+    view.addEventListener("focusout", handleFocus, { capture: true });
+    view.addEventListener("keydown", handleKeyDown, { capture: true });
+    view.addEventListener("mousedown", handleMouseDown, { capture: true });
     region.addEventListener("contextmenu", handleContextMenu);
     observer.observe(region, { attributeFilter: ["data-removed"], subtree: true });
 
     return () => {
-      window.removeEventListener("focusin", handleFocus, { capture: true });
-      window.removeEventListener("focusout", handleFocus, { capture: true });
-      window.removeEventListener("keydown", handleKeyDown, { capture: true });
-      window.removeEventListener("mousedown", handleMouseDown, { capture: true });
+      view.removeEventListener("focusin", handleFocus, { capture: true });
+      view.removeEventListener("focusout", handleFocus, { capture: true });
+      view.removeEventListener("keydown", handleKeyDown, { capture: true });
+      view.removeEventListener("mousedown", handleMouseDown, { capture: true });
       region.removeEventListener("contextmenu", handleContextMenu);
       observer.disconnect();
     };
@@ -267,15 +271,17 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
       return;
     }
 
+    const page = regionRef.current?.ownerDocument;
+
     return () => {
       // Radix gives the trap back in a timer, too late to see the focus go to something it guards.
       setTimeout(() => {
-        document.activeElement
+        page?.activeElement
           ?.closest(BEHIND_MODAL_SELECTOR)
           ?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       });
     };
-  }, [isTrapPaused]);
+  }, [isTrapPaused, regionRef]);
 
   return isTrapPaused ? (
     // The highest layer gets Escape, so an `onEscapeKeyDown` on the dialog does not run for the toasts.
