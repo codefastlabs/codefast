@@ -14,15 +14,15 @@ description:
 </Hero>
 
 <Section title="Hỏi container vì sao">
-  Hai logger cùng được gắn vào một token: một logger thường, và một logger kiểm toán chỉ dành cho `PaymentGateway`.
+  Hai logger cùng được gắn vào một token: một logger thường, và một audit logger chỉ dành cho `PaymentGateway`.
   `explain()` cho biết một yêu cầu chọn logger nào và quy tắc nào đã quyết định, còn `validate()` kiểm tra toàn bộ đồ
-  thị trước khi có gì được tạo ra.
+  thị phụ thuộc trước khi có gì được tạo ra.
 
   <Demo name="ask-container" source="ask-why" />
 </Section>
 
-<Section title="Bắt đầu từ thứ bạn đang xây" href="/examples" label="Tất cả ví dụ">
-  <Paths intro="{{examples}} ví dụ chạy được, ví dụ nào cũng được kiểm tra kiểu trong kho mã và có sẵn kết quả chạy bên cạnh. {{Paths}} lối vào:">
+<Section title="Bắt đầu từ thứ bạn đang làm" href="/examples" label="Tất cả ví dụ">
+  <Paths intro="{{examples}} ví dụ chạy được, ví dụ nào cũng được kiểm tra kiểu trong kho mã và có sẵn kết quả chạy bên cạnh. {{Paths}} cách bắt đầu:">
     <Path
       title="Mới làm quen với dependency injection"
       description="{{Steps}} chương trình ngắn, mỗi chương trình một ý."
@@ -51,7 +51,7 @@ description:
 <Section title="Bạn cần có sẵn gì" href="/guides/how-to/set-up-decorators" label="Thiết lập decorator">
   <FeatureGrid variant="list">
     <Feature
-      title="Bộ công cụ dịch được decorator chuẩn"
+      title="Bộ công cụ biên dịch được decorator chuẩn"
       description="tsx, Vite và Vitest dùng được ngay; esbuild cần target thấp hơn `esnext`. Nếu không có công cụ như vậy, bạn nối bằng `toResolved` và module, hai cách không cần decorator."
     />
     <Feature
@@ -65,5 +65,5 @@ description:
 </Section>
 
 <Section title="Tra cứu">
-  <Reference description="Mọi export cùng chữ ký và TSDoc: Container, chuỗi binding, decorator, các hàm xem bên trong và các lớp lỗi." />
+  <Reference description="Mọi export cùng chữ ký và TSDoc: Container, chuỗi binding, decorator, các hàm xem bên trong container và các lớp lỗi." />
 </Section>
