@@ -7,6 +7,7 @@ import { gunzipSync } from "node:zlib";
 import type { ApiPage } from "@internal/docs-api/model";
 import { docsContent } from "@internal/docs-content/vite-plugin";
 
+import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
 import { writeSiteOutput } from "#node/site-output";
 
 const COMMENT = { examples: [], params: [], see: [], summary: [], throws: [] };
@@ -46,7 +47,8 @@ describe("writeSiteOutput", () => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), content);
   };
-  const read = (file: string) => readFileSync(path.join(root, "output", file), "utf8");
+  const readBytes = (file: string) => readFileSync(path.join(root, "output", file));
+  const read = (file: string) => readBytes(file).toString("utf8");
   const prerender = (address: string, title: string, { body = "", lang = "en" } = {}) => {
     write(
       path.join("output", address, "index.html"),
@@ -84,6 +86,7 @@ describe("writeSiteOutput", () => {
   });
 
   it("writes the Markdown and the llms.txt of another language under its prefix, a page left in English once", async () => {
+    write("docs/vi/index.mdx", '---\ntitle: "{{components}} thành phần"\ndescription: Trang chủ.\n---\n');
     write("docs/vi/guides/meta.json", JSON.stringify({ title: "Hướng dẫn" }));
     write("docs/vi/guides/first.mdx", "---\ntitle: Đầu tiên\ndescription: Bắt đầu ở đâu.\n---\n\nBắt đầu ở đây.\n");
     prerender("/", "Home");
@@ -101,10 +104,11 @@ describe("writeSiteOutput", () => {
       content,
       outputDir: path.join(root, "output"),
       paths: ["/", "/guides/first", "/vi/guides/first"],
+      site: "ui",
       siteUrl: "https://ui.codefastlabs.com/",
     });
 
-    expect(report).toEqual({ markdownFiles: 4, searchRecords: 3 });
+    expect(report).toEqual({ markdownFiles: 5, searchRecords: 3 });
     expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
     expect(read("vi/guides/first.md")).toBe("# Đầu tiên\n\nBắt đầu ở đâu.\n\nBắt đầu ở đây.\n");
     expect(existsSync(path.join(root, "output/vi/box.md"))).toBe(false);
@@ -112,10 +116,12 @@ describe("writeSiteOutput", () => {
     expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/vi/guides/first.md)");
     expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/box.md)");
     expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com/vi/guides/first</loc>");
+    expect(readBytes("og.png")).toEqual(linkPreviewPng({ site: "ui", title: "68 components" }));
+    expect(readBytes("vi/og.png")).toEqual(linkPreviewPng({ site: "ui", title: "68 thành phần" }));
 
     // English pages name their translation, and a word with a đ is read as its readers type it, in the index alone.
     expect(indexed("pagefind")).toEqual({
-      "/": { content: "Home.", meta: { site: "ui", title: "Home" } },
+      "/": { content: "Home.", meta: { site: "ui", title: "Home", title_vi: "68 thành phần" } },
       "/guides/first/": {
         content: "First. Start here.",
         meta: { site: "ui", title: "First", title_vi: "Đầu tiên" },
@@ -131,7 +137,7 @@ describe("writeSiteOutput", () => {
   });
 
   it(
-    "writes each page's Markdown, llms.txt, the sitemap, robots.txt and the search index",
+    "writes each page's Markdown, llms.txt, the sitemap, robots.txt, the icons and the search index",
     { timeout: 30_000 },
     async () => {
       prerender("/", "Home");
@@ -149,6 +155,7 @@ describe("writeSiteOutput", () => {
         content,
         outputDir: path.join(root, "output"),
         paths: ["/", "/guides/first", "/box"],
+        site: "ui",
         siteUrl: "https://ui.codefastlabs.com/",
       });
 
@@ -161,6 +168,8 @@ describe("writeSiteOutput", () => {
       expect(read("llms.txt")).toContain("(https://ui.codefastlabs.com/guides/first.md)");
       expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com</loc>");
       expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com/guides/first</loc>");
+      expect(readBytes("favicon.ico")).toEqual(faviconIco());
+      expect(readBytes("apple-touch-icon.png")).toEqual(appIconPng(180));
       expect(read("robots.txt")).toContain("Sitemap: https://ui.codefastlabs.com/sitemap.xml");
       expect(existsSync(path.join(root, "output/pagefind/pagefind-entry.json"))).toBe(true);
     },

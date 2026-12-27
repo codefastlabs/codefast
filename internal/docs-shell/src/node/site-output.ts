@@ -6,6 +6,8 @@ import { languagePath, markdownPath, SOURCE_LANGUAGE } from "@internal/docs-cont
 import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
 import type { Plugin } from "vite";
 
+import { LINK_PREVIEW } from "#brand";
+import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
 import { escapeXml } from "#node/escape-xml";
 import type { DocsPrerender } from "#node/prerender";
 import { writeSearchIndexes } from "#node/search-indexes";
@@ -24,6 +26,7 @@ export interface SiteOutputOptions {
   readonly outputDir: string;
   /** The URL path of every page in the language it is written in, for the sitemap and the search indexes. */
   readonly paths: ReadonlyArray<string>;
+  readonly site: SiteId;
   /** The site's origin, for `llms.txt`, the sitemap and `robots.txt`. */
   readonly siteUrl: string;
 }
@@ -46,8 +49,8 @@ function writtenPages(content: DocsContentPlugin["api"]): ReturnType<DocsContent
 }
 
 /**
- * Writes beside the prerendered pages what Start cannot: `.md` twins, an `llms.txt` per language, the sitemap,
- * `robots.txt` and a search index per language, which reads the pages' HTML.
+ * Writes beside the prerendered pages what Start cannot: `.md` twins, an `llms.txt` and a link preview per language, the
+ * icons that are no SVG, the sitemap, `robots.txt` and a search index per language, which reads the pages' HTML.
  *
  * @since 0.0.1
  */
@@ -55,11 +58,11 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
   const { content, outputDir } = options;
   const siteUrl = options.siteUrl.replace(/\/$/, "");
   const written = writtenPages(content);
-  const write = (address: string, text: string): void => {
+  const write = (address: string, content: Buffer | string): void => {
     const file = path.join(outputDir, address);
 
     mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, text);
+    writeFileSync(file, content);
   };
 
   for (const page of written) {
@@ -77,6 +80,7 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
     const { description, title } = home.frontmatter;
 
     write(languagePath(language, "/llms.txt"), buildLlmsTxt({ description, language, pages, siteUrl, title }));
+    write(languagePath(language, LINK_PREVIEW.path), linkPreviewPng({ site: options.site, title }));
   }
 
   const urls = options.paths.map(
@@ -88,6 +92,8 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
   );
 
+  write("/favicon.ico", faviconIco());
+  write("/apple-touch-icon.png", appIconPng(180));
   write("/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 
   return {
@@ -143,7 +149,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
 
         const outputDir = path.resolve(client.config.root, client.config.build.outDir);
         const siteUrl = resolveSiteOrigin(site, builder.config.env);
-        const report = await writeSiteOutput({ content, outputDir, paths: prerender.paths, siteUrl });
+        const report = await writeSiteOutput({ content, outputDir, paths: prerender.paths, site, siteUrl });
 
         builder.config.logger.info(
           `docs-shell: ${String(prerender.startOptions.pages.length)} pages prerendered, ${String(report.markdownFiles)} Markdown files, ${String(report.searchRecords)} pages indexed for ${siteUrl}`,

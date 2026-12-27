@@ -1,5 +1,6 @@
 import { languagePath, SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 
+import { LINK_PREVIEW } from "#brand";
 import { siteEntry } from "#site-config";
 import type { SiteId } from "#site-origin";
 
@@ -29,8 +30,8 @@ export interface PageHead {
 }
 
 /**
- * What a leaf route's `head()` returns: title, description, Open Graph, the canonical link and, for a page in several
- * languages, a link to it in each.
+ * What a leaf route's `head()` returns: title, description, Open Graph with the site's link preview, the canonical link
+ * and, for a page in several languages, a link to it in each.
  *
  * @remarks
  * Call it only from leaf routes: a parent's `links` cannot be overridden by a child, so a canonical set higher up would
@@ -70,6 +71,12 @@ export function pageHead(options: PageHeadOptions): PageHead {
       { content: canonical, property: "og:url" },
       { content: siteName, property: "og:site_name" },
       { content: "website", property: "og:type" },
+      { content: `${site.url}${languagePath(language, LINK_PREVIEW.path)}`, property: "og:image" },
+      { content: String(LINK_PREVIEW.width), property: "og:image:width" },
+      { content: String(LINK_PREVIEW.height), property: "og:image:height" },
+      { content: siteName, property: "og:image:alt" },
+      // Without it X shows the picture as a small square.
+      { content: "summary_large_image", name: "twitter:card" },
     ],
   };
 }

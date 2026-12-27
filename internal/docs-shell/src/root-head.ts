@@ -33,6 +33,9 @@ export function rootHead(options: RootHeadOptions): {
     links: [
       { href: options.stylesheet, rel: "stylesheet" },
       { href: "/favicon.svg", rel: "icon", type: "image/svg+xml" },
+      // With no size a browser that knows both takes this one.
+      { href: "/favicon.ico", rel: "icon", sizes: "48x48" },
+      { href: "/apple-touch-icon.png", rel: "apple-touch-icon" },
     ],
     meta: [
       { charSet: "utf-8" },
