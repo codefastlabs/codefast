@@ -210,6 +210,8 @@ export interface TagDefinition<Props> {
   readonly parent?: TagName | undefined;
   /** Validates the authored props; its input type is the tag's props. */
   readonly props: z.ZodType<unknown, Props>;
+  /** The props that hold words for a reader, which a translation writes in its language; any other stays as it is. */
+  readonly words?: ReadonlyArray<string & keyof Props> | undefined;
 }
 
 const PACKAGE_NAME = /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/;
@@ -253,10 +255,12 @@ export const vocabulary: Vocabulary = sameAsTypes({
       label: z.string().min(1),
       variant: z.enum(["primary", "outline"]).optional(),
     }),
+    words: ["label"],
   },
   Anatomy: {
     children: "markdown",
     props: z.strictObject({ renders: z.string().min(1).optional(), write: z.string().min(1) }),
+    words: ["renders", "write"],
   },
   ApiCategories: { children: "none", home: true, props: z.strictObject({ examples: z.string().min(1).optional() }) },
   Baseline: { children: "none", home: true, props: z.strictObject({}) },
@@ -272,8 +276,9 @@ export const vocabulary: Vocabulary = sameAsTypes({
       title: z.string().min(1).optional(),
       type: z.enum(["note", "tip", "warning", "danger"]).optional(),
     }),
+    words: ["title"],
   },
-  Chain: { children: ["ChainLink"], props: z.strictObject({ caption: z.string().min(1) }) },
+  Chain: { children: ["ChainLink"], props: z.strictObject({ caption: z.string().min(1) }), words: ["caption"] },
   ChainLink: {
     children: "none",
     parent: "Chain",
@@ -282,6 +287,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       note: z.string().min(1),
       tone: z.enum(["fault", "picked"]).optional(),
     }),
+    words: ["name", "note"],
   },
   ComponentPreview: {
     children: "none",
@@ -298,6 +304,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       region: regionName.optional(),
       title: z.string().min(1).optional(),
     }),
+    words: ["title"],
   },
   ConsentFigure: { children: "none", home: true, props: z.strictObject({}) },
   Demo: {
@@ -313,6 +320,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       label: z.string().min(1),
       note: z.string().min(1),
     }),
+    words: ["label", "note"],
   },
   Downloads: { children: ["Download"], home: true, props: z.strictObject({}) },
   Example: {
@@ -332,6 +340,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       problem: z.string().min(1).optional(),
       title: z.string().min(1),
     }),
+    words: ["description", "eyebrow", "problem", "title"],
   },
   FeatureGrid: {
     children: ["Feature"],
@@ -360,21 +369,28 @@ export const vocabulary: Vocabulary = sameAsTypes({
   },
   PackageGrid: { children: "none", heading: 3, home: true, props: z.strictObject({}) },
   PackageMap: { children: "none", home: true, props: z.strictObject({}) },
-  PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }) },
+  PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }), words: ["label"] },
   Path: {
     children: ["PathPage"],
     heading: 3,
     home: true,
     parent: "Paths",
     props: z.strictObject({ description: z.string().min(1), title: z.string().min(1) }),
+    words: ["description", "title"],
   },
   PathPage: {
     children: "none",
     home: true,
     parent: "Path",
     props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
+    words: ["label"],
   },
-  Paths: { children: ["Path"], home: true, props: z.strictObject({ intro: z.string().min(1).optional() }) },
+  Paths: {
+    children: ["Path"],
+    home: true,
+    props: z.strictObject({ intro: z.string().min(1).optional() }),
+    words: ["intro"],
+  },
   PrivacyChoices: { children: "none", heading: 2, home: true, props: z.strictObject({}) },
   Promo: {
     children: "markdown",
@@ -392,9 +408,15 @@ export const vocabulary: Vocabulary = sameAsTypes({
       sample: z.string().min(1).optional(),
       title: z.string().min(1),
     }),
+    words: ["eyebrow", "label", "title"],
   },
   Props: { children: "none", props: z.strictObject({ pick: propsPick }) },
-  Reference: { children: "none", home: true, props: z.strictObject({ description: z.string().min(1) }) },
+  Reference: {
+    children: "none",
+    home: true,
+    props: z.strictObject({ description: z.string().min(1) }),
+    words: ["description"],
+  },
   Related: { children: "markdown", props: z.strictObject({}) },
   ReleaseList: { children: "none", home: true, props: z.strictObject({}) },
   Requirements: { children: "none", home: true, props: z.strictObject({}) },
@@ -407,6 +429,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       label: z.string().min(1).optional(),
       title: z.string().min(1),
     }),
+    words: ["label", "title"],
   },
   SectionIndex: {
     children: "none",
@@ -428,6 +451,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
       name: z.string().regex(/^[a-z]+(?:-[a-z]+)*$/, "a theme token without its leading --, such as primary"),
       role: z.string().min(1),
     }),
+    words: ["role"],
   },
   ThemeTokens: { children: ["ThemeToken"], home: true, props: z.strictObject({}) },
   TypeSpecimen: { children: "markdown", home: true, props: z.strictObject({ family: z.string().min(1) }) },
@@ -507,6 +531,8 @@ export interface InjectedTagProps {
   };
   /** The components the tag's list links, in order. */
   Related: { pages: ReadonlyArray<RelatedPage> };
+  /** The id of the section's heading: its title as GitHub slugs it, or that of the English page it translates. */
+  Section: { id: string };
 }
 
 /**

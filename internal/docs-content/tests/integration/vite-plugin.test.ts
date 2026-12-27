@@ -7,6 +7,7 @@ import type { Rolldown } from "vite";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
 import { docsContent, highlightCode } from "#vite-plugin";
+import type { DocsContentOptions } from "#vite-plugin";
 
 const SYMBOL = {
   comment: { examples: [], params: [], see: [], summary: [], throws: [] },
@@ -23,13 +24,23 @@ afterEach(() => {
   fixture = undefined;
 });
 
-/** Builds an SSR bundle whose entry re-exports the pages module, the way a site's routes import it. */
-async function buildSite(files: Readonly<Record<string, string>>): Promise<Array<Rolldown.OutputChunk>> {
+/** Builds an SSR bundle whose entry re-exports the modules of the pages, the way a site's routes import them. */
+async function buildSite(
+  files: Readonly<Record<string, string>>,
+  options: Partial<DocsContentOptions> = {},
+): Promise<Array<Rolldown.OutputChunk>> {
   fixture = writeDocsFixture(files);
 
   const entry = path.join(fixture.root, "entry.ts");
 
-  writeFileSync(entry, 'export { demos, manifest, pages } from "virtual:docs-content/pages";\n');
+  writeFileSync(
+    entry,
+    [
+      'export { demos, manifest, pages } from "virtual:docs-content/pages";',
+      'export { translations } from "virtual:docs-content/translations";',
+      "",
+    ].join("\n"),
+  );
 
   const result = await build({
     build: {
@@ -39,7 +50,7 @@ async function buildSite(files: Readonly<Record<string, string>>): Promise<Array
     },
     configFile: false,
     logLevel: "silent",
-    plugins: [docsContent({ docsDir: fixture.docsDir, repoRoot: fixture.root })],
+    plugins: [docsContent({ docsDir: fixture.docsDir, repoRoot: fixture.root, ...options })],
     root: fixture.root,
   });
   const outputs = Array.isArray(result) ? result : [result];
@@ -76,6 +87,30 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
     expect(first?.code).toContain("--shiki-dark");
     expect(first?.code).toContain("docs/demos/button-demo.tsx");
+  });
+
+  it("keeps the pages of another language out of the English chunks, and shares those with no translation", async () => {
+    const chunks = await buildSite(
+      {
+        "guides/first.mdx": page("First"),
+        "guides/meta.json": meta(["first"], "Guides"),
+        "index.mdx": page("Home"),
+        "meta.json": meta(["guides"]),
+        "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
+        "vi/index.mdx": page("Trang chủ"),
+      },
+      { languages: { vi: {} } },
+    );
+    const translation = chunks.find((chunk) => chunk.code.includes('"Hướng dẫn"'));
+    const files = (names: ReadonlyArray<string> = []) =>
+      chunks
+        .filter((chunk) => names.includes(chunk.fileName) && chunk.facadeModuleId?.endsWith(".mdx") === true)
+        .map((chunk) => path.relative(fixture?.docsDir ?? "", chunk.facadeModuleId ?? ""))
+        .toSorted();
+
+    expect(translation?.isEntry).toBe(false);
+    expect(files(chunks.find((chunk) => chunk.isEntry)?.dynamicImports)).toEqual(["guides/first.mdx", "index.mdx"]);
+    expect(files(translation?.dynamicImports)).toEqual(["guides/first.mdx", "vi/index.mdx"]);
   });
 
   it("bundles only the demos a page runs, so a file shown as code may import what no browser can load", async () => {
@@ -156,6 +191,45 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
       expect(await markdown("components/box")).toContain("After the edit.");
       expect(await markdown("guide")).toBe("# Guide\n\nAbout Guide.\n\nBody.\n");
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("compiles a translation again when its English page is edited, so its outline is held to the edit", async () => {
+    fixture = writeDocsFixture({
+      "a.mdx": page("A"),
+      "index.mdx": page("Home", "## New"),
+      "meta.json": meta(["a"]),
+      "vi/index.mdx": page("Trang chủ", "## Mới"),
+    });
+
+    const { docsDir, root } = fixture;
+    const server = await createServer({
+      configFile: false,
+      logLevel: "silent",
+      plugins: [docsContent({ docsDir, languages: { vi: {} }, repoRoot: root })],
+      root,
+      server: { middlewareMode: true, ws: false },
+    });
+    const load = async (id: string) => (await server.transformRequest(id, { ssr: true }))?.code;
+    const edit = (file: string, text: string) => {
+      writeFileSync(path.join(docsDir, file), text);
+      server.watcher.emit("all", "change", path.join(docsDir, file));
+    };
+
+    try {
+      expect(await load(path.join(docsDir, "vi/index.mdx"))).toContain('id: "new"');
+      expect(await load("virtual:docs-content/translations/vi")).toContain("Trang chủ");
+
+      edit("index.mdx", page("Home", "## Newer"));
+      expect(await load(path.join(docsDir, "vi/index.mdx"))).toContain('id: "newer"');
+
+      edit("vi/index.mdx", page("Trang nhà", "## Mới"));
+      expect(await load("virtual:docs-content/translations/vi")).toContain("Trang nhà");
+
+      edit("index.mdx", page("Home", "No heading."));
+      await expect(load(path.join(docsDir, "vi/index.mdx"))).rejects.toThrow("The English page ends before");
     } finally {
       await server.close();
     }

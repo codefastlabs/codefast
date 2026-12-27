@@ -197,7 +197,6 @@
     "@tailwindcss/vite": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "github-slugger": "catalog:",
     "lucide-react": "catalog:",
     "nitro": "catalog:",
     "pagefind": "catalog:"

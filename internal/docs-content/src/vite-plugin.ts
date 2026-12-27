@@ -9,14 +9,18 @@ import type { Plugin, ViteDevServer } from "vite";
 
 import { buildManifest } from "#build-manifest";
 import { SHIKI_THEMES } from "#code-theme";
-import { collectDocs, DEMOS_FOLDER } from "#collect";
-import type { DocPage, DocsCollection } from "#collect";
+import { collectDocs, DEMOS_FOLDER, docsIn } from "#collect";
+import type { DocsCollection } from "#collect";
 import { DEMO_SOURCE_LANGS, demoFile } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG } from "#example-sources";
+import type { DocsPlaces } from "#language";
+import { pagePlace, SOURCE_LANGUAGE } from "#language";
 import { pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
+import type { DocPage } from "#page";
 import { pagePlugins } from "#page-plugins";
 import { PAGE_SYNTAX } from "#parse-page";
+import type { DocsPages } from "#translation";
 
 /**
  * The module that lists a site's pages, demos and nav tree.
@@ -24,6 +28,12 @@ import { PAGE_SYNTAX } from "#parse-page";
  * @since 0.0.1
  */
 export const PAGES_MODULE_ID = "virtual:docs-content/pages";
+
+/**
+ * The module that lists the languages a site ships beyond English, each with a loader of its pages, which the module at
+ * this id with `/<language>` after it holds.
+ */
+export const TRANSLATIONS_MODULE_ID = "virtual:docs-content/translations";
 
 /**
  * Highlights a snippet with the themes and colors MDX code blocks use, for generated content such as API signatures.
@@ -53,11 +63,10 @@ export function highlightCode(code: string, lang: string): Promise<string> {
  *
  * @since 0.0.1
  */
-export interface DocsContentOptions extends Omit<PageToMarkdownOptions, "apiPages" | "demosDir" | "pages"> {
+export interface DocsContentOptions
+  extends DocsPlaces, Omit<PageToMarkdownOptions, "apiPages" | "demosDir" | "facts" | "pages"> {
   /** Reads the package's API reference, for the Markdown of a component page that shows `<Props>`. */
   readonly apiPages?: (() => Promise<ReadonlyArray<ApiPage>>) | undefined;
-  /** Absolute path of the package's `docs/` folder. */
-  readonly docsDir: string;
   /** Paths the site serves from outside `docs/`, such as `/api`, which a page may link like its own pages. */
   readonly generatedPages?: ReadonlyArray<string> | undefined;
   /** Absolute path that shown file names are relative to, usually the repository root. */
@@ -79,7 +88,7 @@ export interface DocsContentPlugin extends Plugin {
 }
 
 /**
- * Writes one of a site's `pages` as Markdown, with what the site gives its pages to name.
+ * Writes one of a site's `pages`, all in the page's language, as Markdown, with what the site gives them to name.
  *
  * @since 0.0.1
  */
@@ -88,12 +97,13 @@ export async function docsMarkdown(
   pages: ReadonlyArray<DocPage>,
   options: DocsContentOptions,
 ): Promise<string> {
-  const { apiPages, docsDir, ...given } = options;
+  const { apiPages, docsDir, languages: _languages, ...given } = options;
 
   return pageToMarkdown(page, {
     ...given,
     apiPages: await apiPages?.(),
     demosDir: path.join(docsDir, DEMOS_FOLDER),
+    facts: pagePlace(page.file, options).facts,
     pages,
   });
 }
@@ -109,7 +119,7 @@ export async function docsMarkdown(
  */
 export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   const docsDir = path.resolve(options.docsDir);
-  const facts = options.facts ?? {};
+  const places: DocsPlaces = { docsDir, facts: options.facts, languages: options.languages };
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const examplesDir = options.examplesDir === undefined ? undefined : path.resolve(options.examplesDir);
   // The guard reads these sets on every compile, so a rescan refills them in place.
@@ -118,7 +128,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   const dependents = new Map<string, Set<string>>();
 
   function rescan(): DocsCollection {
-    const next = collectDocs({ docsDir, facts });
+    const next = collectDocs(places);
 
     demoNames.clear();
     pageUrls.clear();
@@ -139,6 +149,16 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
   }
 
   let collection: DocsCollection = rescan();
+  const languages = Object.keys(options.languages ?? {});
+  // The code of each module the plugin serves, by its resolved id, written from the pages as they are now.
+  const modules = new Map<string, () => string>([
+    [`\0${PAGES_MODULE_ID}`, () => `${pagesCode(collection)}\n${demosCode(collection, demosDir)}`],
+    [`\0${TRANSLATIONS_MODULE_ID}`, () => translationsCode(languages)],
+    ...languages.map((language): [string, () => string] => [
+      `\0${TRANSLATIONS_MODULE_ID}/${language}`,
+      () => pagesCode(docsIn(collection, language), language),
+    ]),
+  ]);
 
   // The pages that show each demo file or example folder, which an edit of it recompiles.
   function onDependency(dependency: string, page: string) {
@@ -161,11 +181,10 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     remarkPlugins: [
       ...PAGE_SYNTAX,
       ...pagePlugins({
+        ...places,
         demoNames,
         displayRoot: options.repoRoot,
-        docsDir,
         examplesDir,
-        facts,
         onDependency,
         pageUrls,
       }),
@@ -176,7 +195,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     ...compile,
     name: "docs-content",
     api: {
-      markdown: (page) => docsMarkdown(page, collection.pages, options),
+      markdown: (page) => docsMarkdown(page, docsIn(collection, page.language).pages, options),
       pages: () => collection.pages,
     },
     configureServer(server) {
@@ -199,10 +218,10 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     },
     enforce: "pre",
     load(id) {
-      return id === `\0${PAGES_MODULE_ID}` ? pagesModule(collection, demosDir) : undefined;
+      return modules.get(id)?.();
     },
     resolveId(id) {
-      return id === PAGES_MODULE_ID ? `\0${id}` : undefined;
+      return modules.has(`\0${id}`) ? `\0${id}` : undefined;
     },
   };
 
@@ -242,32 +261,53 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     }
 
     // A page or demo added, removed or renamed can change what every page may reference, so every page recompiles
-    // through the guard again, along with the modules listing them.
-    if (event !== "change") {
-      invalidate(server, new Set([...previous.pages, ...collection.pages].map((page) => page.file)));
-    }
+    // through the guard again, along with the modules listing them. An edited page changes only its translations.
+    invalidate(
+      server,
+      event === "change" ? (dependents.get(file) ?? []) : new Set([...filesOf(previous), ...filesOf(collection)]),
+    );
 
-    const module = server.moduleGraph.getModuleById(`\0${PAGES_MODULE_ID}`);
+    for (const id of modules.keys()) {
+      const module = server.moduleGraph.getModuleById(id);
 
-    if (module) {
-      server.moduleGraph.invalidateModule(module);
+      if (module) {
+        server.moduleGraph.invalidateModule(module);
+      }
     }
 
     server.ws.send({ type: "full-reload" });
   }
 }
 
-function pagesModule(collection: DocsCollection, demosDir: string): string {
-  const pageEntries = collection.pages.map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
+/** The file of every page of a site, in each of its languages. */
+function filesOf({ pages, translations }: DocsCollection): Array<string> {
+  return [pages, ...[...translations.values()].map((docs) => docs.pages)].flat().map((page) => page.file);
+}
+
+function pagesCode(docs: DocsPages, language: string = SOURCE_LANGUAGE): string {
+  const entries = docs.pages.map((page) => `${jsLiteral(page.slug)}: () => import(${jsLiteral(page.file)})`);
+
+  return [
+    `export const pages = {${entries.join(",")}};`,
+    `export const manifest = ${jsLiteral(buildManifest(docs, language))};`,
+  ].join("\n");
+}
+
+function demosCode({ demoNames, pages }: DocsCollection, demosDir: string): string {
   // Only the demos a page runs: a file a page only shows as code may import a server or a build tool. A name with no
   // file is left to the guard, whose message points at the page.
-  const demoEntries = [...new Set(collection.pages.flatMap((page) => page.demos))]
-    .filter((name) => collection.demoNames.has(name))
+  const entries = [...new Set(pages.flatMap((page) => page.demos))]
+    .filter((name) => demoNames.has(name))
     .toSorted()
     .map((name) => `${jsLiteral(name)}: () => import(${jsLiteral(demoFile(demosDir, name))})`);
-  return [
-    `export const pages = {${pageEntries.join(",")}};`,
-    `export const demos = {${demoEntries.join(",")}};`,
-    `export const manifest = ${jsLiteral(buildManifest(collection))};`,
-  ].join("\n");
+
+  return `export const demos = {${entries.join(",")}};`;
+}
+
+function translationsCode(languages: ReadonlyArray<string>): string {
+  const entries = languages.map(
+    (language) => `${jsLiteral(language)}: () => import(${jsLiteral(`${TRANSLATIONS_MODULE_ID}/${language}`)})`,
+  );
+
+  return `export const translations = {${entries.join(",")}};`;
 }

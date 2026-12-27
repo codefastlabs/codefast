@@ -18,7 +18,7 @@ vi.mock("virtual:docs-content/pages", () => ({
     index: () =>
       Promise.resolve({
         default: () => (
-          <Section title="Try it">
+          <Section id="try-it" title="Try it">
             <Demo name="tall-demo" />
           </Section>
         ),

@@ -84,7 +84,7 @@ function markdownOf(
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "index.mdx": page("Home", body) });
 
   return pageToMarkdown(
-    { file: path.join(fixture.docsDir, "index.mdx"), url },
+    { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url },
     { demosDir: path.join(fixture.docsDir, "demos"), ...options },
   );
 }
@@ -105,7 +105,7 @@ describe("pageToMarkdown", () => {
     });
 
     const markdown = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "index.mdx"), url: "/" },
+      { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/" },
       { demosDir: path.join(fixture.docsDir, "demos") },
     );
 
@@ -316,11 +316,11 @@ describe("pageToMarkdown", () => {
       examplesDir: path.join(fixture.docsDir, "examples"),
     };
     const one = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "01-one.mdx"), url: "/examples/basics/01-one" },
+      { file: path.join(fixture.docsDir, "01-one.mdx"), language: "en", url: "/examples/basics/01-one" },
       options,
     );
     const layers = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "02-layers.mdx"), url: "/examples/basics/02-layers" },
+      { file: path.join(fixture.docsDir, "02-layers.mdx"), language: "en", url: "/examples/basics/02-layers" },
       options,
     );
 
@@ -340,7 +340,7 @@ describe("pageToMarkdown", () => {
     });
 
     const markdown = pageToMarkdown(
-      { file: path.join(fixture.docsDir, "index.mdx"), url: "/guides/how-to/layers" },
+      { file: path.join(fixture.docsDir, "index.mdx"), language: "en", url: "/guides/how-to/layers" },
       { demosDir: path.join(fixture.docsDir, "demos"), examplesDir: path.join(fixture.docsDir, "examples") },
     );
 

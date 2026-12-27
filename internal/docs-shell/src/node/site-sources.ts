@@ -14,6 +14,8 @@ import {
   componentCount,
   componentDemo,
 } from "#component-catalog";
+import type { TranslationLanguage } from "#languages";
+import { TRANSLATION_LANGUAGES } from "#languages";
 import { commandPaths } from "#node/commands";
 import { presetPaths } from "#node/presets";
 import { CONSENT_MAX_AGE_DAYS } from "#preferences";
@@ -65,6 +67,13 @@ export function siteSources(docsDir: string): SiteSources {
     examplesDir: existsSync(examplesDir) ? examplesDir : undefined,
     packageDir,
   };
+}
+
+/**
+ * The languages a site ships beyond English: those the shell speaks that have a folder of pages in its `docs/`.
+ */
+export function siteLanguages(docsDir: string): Array<TranslationLanguage> {
+  return TRANSLATION_LANGUAGES.filter((language) => existsSync(path.join(docsDir, language)));
 }
 
 /** The URL paths of a site's API overview and pages, in outline order; empty without an outline. */
@@ -169,15 +178,15 @@ export function componentPageProblems(docsDir: string): Array<string> {
 /**
  * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
  */
-function privacyFacts(): Record<string, string> {
+function privacyFacts(language: string | undefined): Record<string, string> {
   const cookies = STORED_ITEMS.filter((item) => item.where === "Cookie").length;
 
   return {
     consentDays: String(CONSENT_MAX_AGE_DAYS),
-    cookies: countWord(cookies),
-    exampleItems: countWord(EXAMPLE_ITEMS.length),
+    cookies: countWord(cookies, language),
+    exampleItems: countWord(EXAMPLE_ITEMS.length, language),
     optInRegions: OPT_IN_REGIONS,
-    storageKeys: countWord(STORED_ITEMS.length - cookies),
+    storageKeys: countWord(STORED_ITEMS.length - cookies, language),
   };
 }
 
@@ -192,9 +201,12 @@ function privacyFacts(): Record<string, string> {
  * law asks for one first, and, in words up to ten, how many `cookies` and `storageKeys` the sites set and how many
  * `exampleItems` their examples do.
  *
+ * @param docsDir - Absolute path of the site's `docs/` folder.
+ * @param language - The language of the pages that name the facts, for their words; English by default.
+ *
  * @since 0.0.1
  */
-export function siteFacts(docsDir: string): Record<string, string> {
+export function siteFacts(docsDir: string, language?: TranslationLanguage): Record<string, string> {
   const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
   const themesDir = path.join(packageDir, "src", "css", "themes");
   const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);
@@ -209,15 +221,15 @@ export function siteFacts(docsDir: string): Record<string, string> {
   const presets = readPresetReference(docsDir)?.data.presets ?? [];
 
   return {
-    ...privacyFacts(),
+    ...privacyFacts(language),
     ...(components === 0 ? {} : { components: String(components) }),
     ...(palettes === 0 ? {} : { palettes: String(palettes) }),
     ...(examples === 0 ? {} : { examples: String(examples) }),
     ...(presets.length === 0
       ? {}
       : {
-          presetFiles: countWord(presets.length),
-          presets: countWord(presets.filter((preset) => preset.overlays === undefined).length),
+          presetFiles: countWord(presets.length, language),
+          presets: countWord(presets.filter((preset) => preset.overlays === undefined).length, language),
         }),
   };
 }

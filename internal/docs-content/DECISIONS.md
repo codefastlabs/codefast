@@ -112,3 +112,23 @@ in the script of every page.
 offers, is kept by the page's slug.
 
 **Consequences.** A part that shows pages reads `manifest.pages`, and looks up the rest by the slug.
+
+## A translation keeps the outline of its English page
+
+**Status:** Accepted
+
+**Context.**
+[A site can ship more languages](../docs-shell/DECISIONS.md#a-site-can-ship-more-languages-vietnamese-first) puts a
+translation at the same path as its English page, in the folder of its language. The English page goes on changing, and
+nothing would say that a translation has stayed behind. A heading's id comes from its words, so a link to a section
+would lead nowhere on a page in other words.
+
+**Decision.** A translation has the headings of its English page at the same levels, the same tags with the same props,
+and the same code, in the same order. Only words differ: the text, and the props the vocabulary lists in a tag's
+`words`. The compile fails a translation at the first place that is not as the English page has it. A heading takes the
+id of the English one in its place. The order of pages and the exports a page is about are written in English alone, so
+the `meta.json` of a translated folder holds its title and its line.
+
+**Consequences.** A heading, tag or code added to an English page fails the build until each translation has it or is
+deleted; the page is then shown in English. A change of the English words alone fails nothing. A new tag with a prop for
+words lists it.

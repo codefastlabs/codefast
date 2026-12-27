@@ -29,7 +29,12 @@ function renderSection(layout: SectionLayout, content: ReactNode): HTMLElement {
     atPath(
       "/",
       <PageLayoutContext value={{ layout, page: PAGE }}>
-        <Section href="/guides/migrate" label="The migration guide" title="Coming from elsewhere">
+        <Section
+          href="/guides/migrate"
+          id="coming-from-elsewhere"
+          label="The migration guide"
+          title="Coming from elsewhere"
+        >
           <p>The intro.</p>
           {content}
         </Section>

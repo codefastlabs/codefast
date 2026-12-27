@@ -7,10 +7,9 @@ import { githubBlobUrl } from "#github";
 import { formatDay, latestRelease, listOf, newestFirst } from "#package-facts";
 import { allPackageFacts } from "#site-config";
 import type { SectionParts } from "#tags/section";
-import { sectionId } from "#tags/section";
 
-/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases". */
-const RELEASES_ID = sectionId("Releases");
+/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English. */
+const RELEASES_ID = "releases";
 
 /**
  * The hero's badge: the day of the newest release, linking to the page's "Releases" section.

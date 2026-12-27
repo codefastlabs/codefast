@@ -1,10 +1,11 @@
 import { buildManifest } from "#build-manifest";
-import type { DocPage } from "#collect";
+import type { DocPage } from "#page";
 
 const FIRST: DocPage = {
   demos: ["button-demo"],
   file: "/docs/guides/tutorials/first.mdx",
   frontmatter: { description: "How to start.", title: "First" },
+  language: "en",
   section: ["Guides", "Tutorials"],
   slug: "guides/tutorials/first",
   sourcePath: "guides/tutorials/first",
@@ -31,5 +32,12 @@ describe("buildManifest", () => {
       ],
       tree,
     });
+  });
+
+  it("marks a page in another language than the manifest's, and only that one", () => {
+    const translated = { ...FIRST, language: "vi", sourcePath: "vi/guides/tutorials/second", slug: "second" };
+    const { pages } = buildManifest({ pages: [FIRST, translated], tree: [] }, "vi");
+
+    expect(pages.map((page) => page.lang)).toEqual(["en", undefined]);
   });
 });
