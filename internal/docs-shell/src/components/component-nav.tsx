@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { SIDEBAR_LINK_CLASS } from "#components/docs-nav";
 import { SiteLink } from "#components/site-link";
 import type { GalleryCategory } from "#gallery-loader";
+import { useMessages } from "#messages/context";
 
 /**
  * A component page's navigation: the gallery's categories with their counts, the page's own one open into its
@@ -22,17 +23,19 @@ export function ComponentNav({
   /** The category the page is in, one of `categories`. */
   readonly current: GalleryCategory | undefined;
 }): JSX.Element {
+  const { all, tabs } = useMessages();
+
   return (
-    <nav aria-label="Components">
+    <nav aria-label={tabs.components}>
       <ul className="flex flex-col gap-0.5">
         {categories.map((category) => (
-          <li key={category.name}>
+          <li key={category.url}>
             <SiteLink
               aria-current={category === current ? "true" : undefined}
               className={cn(SIDEBAR_LINK_CLASS, "aria-[current=true]:font-medium")}
               to={category.url}
             >
-              <span className="flex-1">{category.name}</span>
+              <span className="flex-1">{category.name ?? all}</span>
               <span className="text-xs font-normal text-muted-foreground tabular-nums">{category.count}</span>
             </SiteLink>
             {category === current ? (

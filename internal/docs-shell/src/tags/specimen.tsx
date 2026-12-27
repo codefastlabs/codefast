@@ -1,6 +1,5 @@
 import { DirectionProvider } from "@codefast/ui/direction";
 import { cn } from "@codefast/ui/lib/utils";
-import { countWord } from "@internal/docs-content/count-word";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { CSSProperties, JSX } from "react";
 import { use, useEffect, useId, useState } from "react";
@@ -8,6 +7,7 @@ import { apiIndex } from "virtual:docs-api/index";
 
 import { componentCount } from "#component-catalog";
 import { RunningDemo } from "#components/running-demo";
+import { useMessages } from "#messages/context";
 import { defaultPalette } from "#package-facts";
 import type { Palette } from "#package-ids";
 import { demoModule } from "#page-loader";
@@ -173,16 +173,11 @@ function Swatch({ checked, palette }: { readonly checked: boolean; readonly pale
  * The specimen's heading: how many of the package's components the demo shows, when the demo lists them in `shows`.
  */
 function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
+  const { specimen, tabs } = useMessages();
   const { shows } = use(demoModule(name));
   const total = apiIndex === null ? 0 : componentCount(apiIndex.categories);
 
-  if (shows === undefined || total === 0) {
-    return <>Components</>;
-  }
-
-  const word = countWord(shows.length);
-
-  return <>{`${word.charAt(0).toUpperCase()}${word.slice(1)} of ${String(total)}`}</>;
+  return <>{shows === undefined || total === 0 ? tabs.components : specimen.shows(shows.length, total)}</>;
 }
 
 /**
@@ -199,6 +194,7 @@ function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
  */
 export function Specimen({ name }: SpecimenProps): JSX.Element {
   const { config } = useSite();
+  const { specimen } = useMessages();
   const headingId = useId();
   const palettes = ownPackageFacts(config.id)?.palettes ?? [];
   const fallback = defaultPalette(palettes)?.id ?? "";
@@ -219,15 +215,11 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <h2 className="text-sm font-medium" id={headingId}>
           <SpecimenTitle name={name} />
-          {palette === undefined ? null : (
-            <>
-              , in <span className="font-mono">{palette.id}</span>
-            </>
-          )}
+          {palette === undefined ? null : specimen.inPalette(<span className="font-mono">{palette.id}</span>)}
         </h2>
         <RadioRow
           className="inline-flex gap-2"
-          label="Reading direction"
+          label={specimen.direction}
           options={DIRECTIONS.map((id) => ({ id, label: id.toUpperCase() }))}
           renderOption={(option, checked) => (
             <span
@@ -249,7 +241,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
         <div className="overflow-x-auto border-b border-border px-3 pb-3">
           <RadioRow
             className="grid w-max grid-cols-[repeat(var(--palette-cols),28px)] gap-0.5 max-md:auto-rows-[44px] max-md:grid-cols-[repeat(var(--palette-cols-sm),44px)]"
-            label="Palette"
+            label={specimen.palette}
             options={palettes.map((candidate) => ({ id: candidate.id, label: candidate.id }))}
             style={paletteGridStyle(palettes.length)}
             renderOption={(option, checked) => {
@@ -272,8 +264,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
         </DirectionProvider>
       </div>
       <p className="border-t border-border px-4 py-2 text-xs font-medium text-muted-foreground">
-        Specimen renders {entry.packageName} {entry.version}
-        {palettes.length === 0 ? null : ` with its ${String(palettes.length)} palettes`} · version from package.json
+        {specimen.renders([entry.packageName, entry.version].join(" "), palettes.length)}
       </p>
     </section>
   );

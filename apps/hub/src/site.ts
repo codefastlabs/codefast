@@ -12,8 +12,8 @@ export const siteConfig: SiteConfig = {
   id: "hub",
   ref: import.meta.env.VITE_RELEASE_REF ?? "main",
   tabs: [
-    { label: "Home", url: "/" },
-    { label: "Brand", url: "/brand" },
+    { id: "home", url: "/" },
+    { id: "brand", url: "/brand" },
   ],
 };
 

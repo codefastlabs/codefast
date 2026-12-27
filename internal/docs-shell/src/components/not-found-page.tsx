@@ -7,6 +7,7 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 import { PageMain } from "#components/page-main";
 import { useSearchShortcut } from "#components/search-trigger";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -23,7 +24,8 @@ export function NotFoundPage(): JSX.Element {
   const shortcut = useSearchShortcut();
   const isHub = config.id === "hub";
   const site = siteEntry(config.id);
-  const search = searchLabel(config.id);
+  const messages = useMessages();
+  const { notFound } = messages;
 
   return (
     <PageMain>
@@ -32,15 +34,13 @@ export function NotFoundPage(): JSX.Element {
         data-not-found=""
       >
         <p className="font-mono text-xs font-medium text-muted-foreground">404</p>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">No page at this address</h1>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{notFound.title}</h1>
         <p className="text-lg text-muted-foreground">
-          {isHub
-            ? `${site.name} has no page here. Search every package, or start from the home page.`
-            : `The ${site.name} docs have no page here. Search them, or start from the overview.`}
+          {isHub ? notFound.onHub(site.name) : notFound.onSite(site.name)}
         </p>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Button asChild className="hit-area">
-            <SiteLink to="/">{isHub ? "Go to the home page" : "Go to the overview"}</SiteLink>
+            <SiteLink to="/">{isHub ? notFound.goHome : notFound.goOverview}</SiteLink>
           </Button>
           <Button
             aria-keyshortcuts={shortcut.keys}
@@ -50,7 +50,7 @@ export function NotFoundPage(): JSX.Element {
               setCommandPaletteOpen(true);
             }}
           >
-            {search}
+            {searchLabel(config.id, messages)}
             <Kbd aria-hidden className="max-md:hidden">
               {shortcut.label}
             </Kbd>
@@ -59,7 +59,7 @@ export function NotFoundPage(): JSX.Element {
         {/* The width at which the package links break into two rows on every site, never leaving one alone. */}
         <nav aria-labelledby="not-found-packages" className="mt-10 flex max-w-72 flex-col items-center gap-3">
           <h2 className="text-xs font-medium text-muted-foreground" id="not-found-packages">
-            {isHub ? "Or open a package" : "Looking for another package?"}
+            {isHub ? notFound.packages : notFound.otherPackages}
           </h2>
           <ul className="flex flex-wrap justify-center gap-1.5">
             {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (

@@ -7,6 +7,7 @@ import type { DocsBreadcrumbProps } from "#components/docs-breadcrumb";
 import { DocsBreadcrumb } from "#components/docs-breadcrumb";
 import { DocsLayout } from "#components/docs-layout";
 import { TableOfContentsPopover, TableOfContentsRail } from "#components/table-of-contents";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 import { withInlineCode } from "#tags/feature";
 
@@ -23,6 +24,8 @@ interface TitleBlockProps {
 }
 
 function TitleBlock({ concepts, eyebrow, lead, title, wide }: TitleBlockProps): JSX.Element {
+  const messages = useMessages();
+
   return (
     <header className={cn("flex flex-col", wide ? "gap-2.5" : "gap-3")}>
       {eyebrow === undefined ? null : (
@@ -33,7 +36,7 @@ function TitleBlock({ concepts, eyebrow, lead, title, wide }: TitleBlockProps): 
       <h1 className="text-3xl font-semibold tracking-tight text-balance">{title}</h1>
       <p className="text-lg text-pretty text-muted-foreground">{withInlineCode(lead)}</p>
       {concepts === undefined ? null : (
-        <ul aria-label="Concepts" className="flex flex-wrap gap-1.5">
+        <ul aria-label={messages.page.concepts} className="flex flex-wrap gap-1.5">
           {concepts.map((concept) => (
             <li key={concept}>
               <Badge className="font-mono" variant="outline">

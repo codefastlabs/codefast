@@ -15,7 +15,8 @@ import { PageMain } from "#components/page-main";
 import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 import type { GalleryCategory, GalleryEntry } from "#gallery-loader";
-import { ALL_COMPONENTS, GALLERY_FIRST_CARDS, galleryModel, matchesEntry } from "#gallery-loader";
+import { GALLERY_FIRST_CARDS, galleryModel, matchesEntry } from "#gallery-loader";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 function CategoryLink({
@@ -28,9 +29,11 @@ function CategoryLink({
   /** Whether the reader is on the category's own gallery page. */
   readonly current: boolean;
 }): JSX.Element {
+  const { all } = useMessages();
+
   return (
     <SiteLink aria-current={current ? "page" : undefined} className={className} to={category.url}>
-      <span className="flex-1">{category.name}</span>
+      <span className="flex-1">{category.name ?? all}</span>
       {current ? <CheckIcon aria-hidden className="size-4 md:hidden" /> : null}
       <span className="text-xs text-muted-foreground tabular-nums">{category.count}</span>
     </SiteLink>
@@ -47,6 +50,7 @@ function CategoryNav({
   readonly categories: ReadonlyArray<GalleryCategory>;
   readonly current: GalleryCategory;
 }): JSX.Element {
+  const { all, gallery } = useMessages();
   const [open, setOpen] = useState(false);
   const labelId = useId();
   const listId = useId();
@@ -55,7 +59,7 @@ function CategoryNav({
     <>
       <div className="relative flex items-center gap-2 border-b border-border px-4 py-2 md:hidden">
         <span className="text-sm font-medium" id={labelId}>
-          Category
+          {gallery.category}
         </span>
         <Button
           aria-controls={listId}
@@ -67,12 +71,12 @@ function CategoryNav({
             setOpen(!open);
           }}
         >
-          {current.name} · {current.count}
+          {current.name ?? all} · {current.count}
           <ChevronDownIcon aria-hidden className={cn("size-4", open && "rotate-180")} />
         </Button>
         {open ? (
           <nav
-            aria-label="Categories"
+            aria-label={gallery.categories}
             className="absolute inset-x-4 top-[calc(100%-4px)] z-30 flex flex-col rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10"
             id={listId}
           >
@@ -80,8 +84,8 @@ function CategoryNav({
               <CategoryLink
                 category={category}
                 className="flex min-h-7 items-center gap-2 rounded-md px-2 text-sm hover:bg-muted aria-[current=page]:font-medium"
-                current={category.name === current.name}
-                key={category.name}
+                current={category === current}
+                key={category.url}
               />
             ))}
           </nav>
@@ -89,15 +93,15 @@ function CategoryNav({
       </div>
       <aside className="hidden w-64 shrink-0 border-e border-sidebar-border bg-sidebar text-sidebar-foreground md:block">
         <nav
-          aria-label="Categories"
+          aria-label={gallery.categories}
           className="sticky top-(--header-height) flex flex-col gap-0.5 ps-6 pe-4 pt-7 pb-12"
         >
           {categories.map((category) => (
             <CategoryLink
               category={category}
               className="flex min-h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
-              current={category.name === current.name}
-              key={category.name}
+              current={category === current}
+              key={category.url}
             />
           ))}
         </nav>
@@ -152,6 +156,7 @@ export interface ComponentGalleryProps {
  */
 export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Element | null {
   const { config } = useSite();
+  const { gallery, tabs } = useMessages();
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const inputId = useId();
@@ -165,19 +170,16 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
   const { categories, entries } = galleryModel(apiIndex.categories);
   const current =
     categories.find((candidate) => candidate.url === `${COMPONENTS_PATH}/${category ?? ""}`) ??
-    categories.find((candidate) => candidate.name === ALL_COMPONENTS) ??
-    categories[0];
+    categories.find((candidate) => candidate.name === undefined);
 
   if (current === undefined) {
     return null;
   }
 
-  const inCategory =
-    current.name === ALL_COMPONENTS ? entries : entries.filter((entry) => entry.category === current.name);
+  const inCategory = current.name === undefined ? entries : entries.filter((entry) => entry.category === current.name);
   const filtering = query.trim() !== "";
   const matches = inCategory.filter((entry) => matchesEntry(entry, query));
   const shown = filtering || showAll ? matches : matches.slice(0, GALLERY_FIRST_CARDS);
-  const scope = current.name === ALL_COMPONENTS ? "" : ` in ${current.name}`;
 
   return (
     <div className="flex w-full flex-1 flex-col md:flex-row md:items-stretch">
@@ -185,27 +187,23 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
       <PageMain className="gap-6 px-4 pt-8 pb-16 md:px-6 lg:px-12">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex max-w-[680px] flex-col gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {current.name === ALL_COMPONENTS ? "Components" : current.name}
-            </h1>
-            <p className="text-base text-pretty text-muted-foreground">
-              {current.count}
-              {current.name === ALL_COMPONENTS ? " components" : scope}, A to Z. Each component is its own import path
-              with its own page.
-            </p>
+            <h1 className="text-3xl font-semibold tracking-tight">{current.name ?? tabs.components}</h1>
+            <p className="text-base text-pretty text-muted-foreground">{gallery.lead(current.count, current.name)}</p>
             <SourceCaption className="mt-0">
-              From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}
-              {componentCount(apiIndex.categories)} components
+              {gallery.source(
+                <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>,
+                componentCount(apiIndex.categories),
+              )}
             </SourceCaption>
           </div>
           <div className="flex w-full flex-col md:w-[min(100%,280px)]">
             <label className="sr-only" htmlFor={inputId}>
-              Filter components
+              {gallery.filter}
             </label>
             <Input
               autoComplete="off"
               id={inputId}
-              placeholder="Name, keyword or export"
+              placeholder={gallery.placeholder}
               ref={inputRef}
               type="search"
               value={query}
@@ -217,8 +215,8 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
         </header>
         {matches.length === 0 ? (
           <NoMatches
-            explain="Check the spelling, or search every component page."
-            noun="component"
+            explain={gallery.explain}
+            noun={gallery.noun}
             query={query}
             onClear={() => {
               // The button leaves with the empty state: keep the reader on the filter they just cleared.
@@ -241,8 +239,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
             {shown.length < matches.length ? (
               <div className="flex flex-col items-center gap-3">
                 <p className="text-sm text-muted-foreground">
-                  Showing {shown.length} of {matches.length}
-                  {scope}.
+                  {gallery.showing(shown.length, matches.length, current.name)}
                 </p>
                 <Button
                   className="hit-area"
@@ -257,7 +254,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
                     listRef.current?.querySelectorAll<HTMLElement>(":scope > li > div > a")[first]?.focus();
                   }}
                 >
-                  Show all {matches.length}
+                  {gallery.showAll(matches.length)}
                 </Button>
               </div>
             ) : null}

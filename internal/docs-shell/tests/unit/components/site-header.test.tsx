@@ -11,8 +11,8 @@ const HUB_SITE: SiteConfig = {
   ...UI_SITE,
   id: "hub",
   tabs: [
-    { label: "Home", url: "/" },
-    { label: "Brand", url: "/brand" },
+    { id: "home", url: "/" },
+    { id: "brand", url: "/brand" },
   ],
 };
 

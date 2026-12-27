@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { en } from "#messages/en";
 import type { PackageId } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
 import {
@@ -39,14 +40,14 @@ describe("allPackageFacts", () => {
 
 describe("tabCurrent", () => {
   it("marks the home tab on the home page only", () => {
-    const home = { label: "Overview", url: "/" };
+    const home = { id: "overview", url: "/" } as const;
 
     expect(tabCurrent(home, "/")).toBe("page");
     expect(tabCurrent(home, "/guides")).toBeUndefined();
   });
 
   it("calls a tab the page only where it opens it, and current in the rest of its section", () => {
-    const guides = { label: "Guides", url: "/guides" };
+    const guides = { id: "guides", url: "/guides" } as const;
 
     expect(tabCurrent(guides, "/guides")).toBe("page");
     expect(tabCurrent(guides, "/guides/how-to/first")).toBe("true");
@@ -57,14 +58,14 @@ describe("tabCurrent", () => {
 describe("packageSite", () => {
   // Read from each package's folder, so a renamed file or folder would take its tab or its link away unseen.
   const PARTS: Readonly<Record<PackageId, { readonly records: string; readonly tabs: string }>> = {
-    cli: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "Guides Commands API" },
-    di: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "Guides Examples API" },
-    "di-testing": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides API" },
-    theme: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides API" },
-    tracking: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "Guides API" },
-    tv: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "Guides API" },
-    "typescript-config": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides Presets" },
-    ui: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "Guides Components API" },
+    cli: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "guides commands api" },
+    di: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "guides examples api" },
+    "di-testing": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "guides api" },
+    theme: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "guides api" },
+    tracking: { records: "README.md DECISIONS.md ARCHITECTURE.md spec/ CHANGELOG.md", tabs: "guides api" },
+    tv: { records: "README.md DECISIONS.md ARCHITECTURE.md CHANGELOG.md", tabs: "guides api" },
+    "typescript-config": { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "guides presets" },
+    ui: { records: "README.md DECISIONS.md CHANGELOG.md", tabs: "guides components api" },
   };
 
   it.each(PACKAGE_IDS)("gives %s the tabs and the records of its folder", (id) => {
@@ -75,10 +76,7 @@ describe("packageSite", () => {
       githubFiles: records.split(" ").map((name) => `packages/${id}/${name}`),
       id,
       ref: "main",
-      tabs: ["Overview", ...tabs.split(" ")].map((label) => ({
-        label,
-        url: label === "Overview" ? "/" : `/${label.toLowerCase()}`,
-      })),
+      tabs: [{ id: "overview", url: "/" }, ...tabs.split(" ").map((section) => ({ id: section, url: `/${section}` }))],
       version: packageJson(id).version,
     });
   });
@@ -126,9 +124,9 @@ describe("PACKAGE_ENTRIES", () => {
 
 describe("searchLabel", () => {
   it("names the site's own docs on a package site, components on ui and every package on the hub", () => {
-    expect(searchLabel("di")).toBe("Search di docs");
-    expect(searchLabel("ui")).toBe("Search components");
-    expect(searchLabel("hub")).toBe("Search every package");
+    expect(searchLabel("di", en)).toBe("Search di docs");
+    expect(searchLabel("ui", en)).toBe("Search components");
+    expect(searchLabel("hub", en)).toBe("Search every package");
   });
 });
 

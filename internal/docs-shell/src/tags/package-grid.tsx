@@ -3,7 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { CopyButton } from "#components/code/copy-button";
-import { EXTERNAL_LINK_NOTE } from "#components/external-link-label";
+import { useMessages } from "#messages/context";
 import type { PackageFacts, PackageGroup } from "#site-config";
 import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
 import type { SectionParts } from "#tags/section";
@@ -20,12 +20,13 @@ const shownGroup = createValueStore<Filter>("All");
  * The package grid's filter: one toggle per group, a sideways strip on a phone.
  */
 function PackageFilter(): JSX.Element {
+  const { all, packageGrid, packages } = useMessages();
   const filter = shownGroup.useValue();
 
   return (
     <div className="segment-strip max-md:flex-[1_1_100%]">
       <ToggleGroup
-        aria-label="Show packages"
+        aria-label={packageGrid.show}
         className="flex-nowrap"
         type="single"
         value={filter}
@@ -48,7 +49,7 @@ function PackageFilter(): JSX.Element {
               currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
           >
-            {option}
+            {option === "All" ? all : packages.groups[option]}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
@@ -57,14 +58,15 @@ function PackageFilter(): JSX.Element {
 }
 
 function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
+  const messages = useMessages();
   const entry = siteEntry(facts.id);
   const href = siteHref(facts.id);
-  const where = entry.live ? new URL(href).host : "Package on GitHub";
+  const where = entry.live ? new URL(href).host : messages.packageGrid.onGithub;
 
   return (
     <article className="relative flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 has-[.package-link:focus-visible]:outline-2 has-[.package-link:focus-visible]:outline-offset-2 has-[.package-link:focus-visible]:outline-ring has-[a:hover]:shadow-md has-[a:hover]:ring-foreground/20">
       <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-        <span>{facts.group}</span>
+        <span>{messages.packages.groups[facts.group]}</span>
         <span className="font-mono">v{facts.version}</span>
       </div>
       <div className="flex flex-col gap-1">
@@ -75,7 +77,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
           >
             <span className="font-medium text-muted-foreground">@codefast/</span>
             {facts.id}
-            {entry.live ? null : <span className="sr-only">{` ${EXTERNAL_LINK_NOTE}`}</span>}
+            {entry.live ? null : <span className="sr-only">{` ${messages.externalLink}`}</span>}
           </a>
         </h3>
         <p className="text-sm text-muted-foreground">{facts.description}</p>
@@ -87,7 +89,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
           </span>
           <code className="min-w-0 wrap-anywhere">{facts.install}</code>
         </span>
-        <CopyButton label={`Copy install command for ${facts.id}`} text={facts.install} />
+        <CopyButton label={messages.install.copyFor(facts.id)} text={facts.install} />
       </div>
       <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary">
         {where}
@@ -106,6 +108,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
  * `package.json` description and install command, filtered by group from the section's header.
  */
 function PackageGridBody(): JSX.Element {
+  const { packageGrid } = useMessages();
   const filter = shownGroup.useValue();
   const packages = allPackageFacts().filter((facts) => filter === "All" || facts.group === filter);
 
@@ -116,7 +119,7 @@ function PackageGridBody(): JSX.Element {
           <PackageCard key={facts.id} facts={facts} />
         ))}
       </div>
-      <p className="text-xs font-medium text-muted-foreground">Version and description from each package.json</p>
+      <p className="text-xs font-medium text-muted-foreground">{packageGrid.source}</p>
     </div>
   );
 }

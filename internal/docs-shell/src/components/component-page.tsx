@@ -16,16 +16,12 @@ import { SiteLink } from "#components/site-link";
 import { galleryModel } from "#gallery-loader";
 import { githubEditUrl } from "#github";
 import { INSTALL_ID } from "#home-context";
+import { useMessages } from "#messages/context";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
 import { LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 import { docsComponents } from "#tags/docs-components";
 import { ApiPageContext } from "#tags/props";
-
-/**
- * The outline entry of the preview a component page opens with, whose heading the tag draws and the page does not write.
- */
-const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview" };
 
 /**
  * A component's page beside the components of its category: the page's actions, how many parts the module exports, its
@@ -41,6 +37,7 @@ const PREVIEW_ENTRY: TocEntry = { depth: 2, id: LEAD_PREVIEW_ID, title: "Preview
  */
 export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();
+  const { component, preview } = useMessages();
   const slug = componentSlug(page.url);
   const module = use(pageModule(page.slug));
   const reference = use(apiPageModule(slug)).default;
@@ -48,7 +45,11 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
   const importPath = `${apiIndex?.packageName ?? ""}/${slug}`;
   const { categories } = galleryModel(apiIndex?.categories ?? []);
   const current = categories.find((category) => category.name === reference.category);
-  const toc = useMemo(() => [PREVIEW_ENTRY, ...module.toc], [module.toc]);
+  // The page opens with a preview whose heading the tag draws, so the page's own outline does not have it.
+  const toc = useMemo(
+    (): Array<TocEntry> => [{ depth: 2, id: LEAD_PREVIEW_ID, title: preview.preview }, ...module.toc],
+    [module.toc, preview.preview],
+  );
 
   return (
     <DocsFrame
@@ -64,12 +65,10 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
       <div className="flex flex-wrap items-center gap-3" data-pagefind-ignore="">
         <PageActions slug={page.slug} />
         <div className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground max-md:ms-0 max-md:basis-full">
-          <span>
-            {parts} {parts === 1 ? "part" : "parts"}
-          </span>
+          <span>{component.parts(parts)}</span>
           <code className="font-mono wrap-anywhere">{importPath}</code>
           <SiteLink className="hit-area underline underline-offset-4 hover:text-foreground" hash={INSTALL_ID} to="/">
-            Install and set up
+            {component.install}
           </SiteLink>
         </div>
       </div>

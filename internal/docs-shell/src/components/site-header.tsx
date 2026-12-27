@@ -5,7 +5,7 @@ import type { JSX } from "react";
 
 import { AppearanceMenu } from "#components/appearance-menu";
 import { BrandMark } from "#components/brand-mark";
-import { EXTERNAL_LINK_NOTE, ExternalLinkLabel } from "#components/external-link-label";
+import { ExternalLinkLabel } from "#components/external-link-label";
 import { GithubIcon } from "#components/github-icon";
 import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
@@ -13,6 +13,7 @@ import { PackageSwitcher } from "#components/package-switcher";
 import { SearchTrigger } from "#components/search-trigger";
 import { SiteLink } from "#components/site-link";
 import { SiteTabLink } from "#components/site-tab-link";
+import { useMessages } from "#messages/context";
 import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -24,6 +25,7 @@ const TAB_CLASS =
  */
 function VersionBadge({ version }: { readonly version: string }): JSX.Element {
   const changelogUrl = useChangelogUrl();
+  const { externalLink, header } = useMessages();
   const label = `v${version}`;
 
   return changelogUrl === undefined ? (
@@ -32,7 +34,7 @@ function VersionBadge({ version }: { readonly version: string }): JSX.Element {
     </Badge>
   ) : (
     <Badge asChild className="hit-area overflow-visible font-mono" variant="outline">
-      <a aria-label={`${label} changelog on GitHub ${EXTERNAL_LINK_NOTE}`} href={changelogUrl}>
+      <a aria-label={`${header.changelog(label)} ${externalLink}`} href={changelogUrl}>
         {label}
         <ArrowUpRightIcon aria-hidden data-icon="inline-end" />
       </a>
@@ -47,6 +49,7 @@ function VersionBadge({ version }: { readonly version: string }): JSX.Element {
  */
 export function SiteHeader(): JSX.Element {
   const { config } = useSite();
+  const messages = useMessages();
   const site = siteEntry(config.id);
   const isHub = config.id === "hub";
 
@@ -57,14 +60,14 @@ export function SiteHeader(): JSX.Element {
     >
       <div className="flex h-11 items-center gap-1 px-3">
         <Button asChild className="hit-area gap-2 px-2" size="sm" variant="ghost">
-          <a aria-label="Codefast home" href={siteOrigin("hub")}>
+          <a aria-label={messages.header.home} href={siteOrigin("hub")}>
             <BrandMark className="size-4" />
             <span className="text-sm font-semibold tracking-tight">codefast</span>
           </a>
         </Button>
         <PackageSwitcher />
         {isHub ? (
-          <nav aria-label="Main" className="flex items-center gap-0.5 max-md:hidden">
+          <nav aria-label={messages.header.main} className="flex items-center gap-0.5 max-md:hidden">
             {config.tabs.map((tab) => (
               <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
                 <SiteTabLink className="aria-[current]:text-foreground" tab={tab} />
@@ -79,8 +82,8 @@ export function SiteHeader(): JSX.Element {
           </nav>
         ) : null}
         <div className="ms-auto flex items-center gap-1">
-          <SearchTrigger label={searchLabel(config.id)} />
-          <Button asChild aria-label="codefast on GitHub" className="max-md:hidden" size="icon-sm" variant="ghost">
+          <SearchTrigger label={searchLabel(config.id, messages)} />
+          <Button asChild aria-label={messages.header.github} className="max-md:hidden" size="icon-sm" variant="ghost">
             <a href={GITHUB_REPOSITORY}>
               <GithubIcon className="size-4" />
             </a>
@@ -108,7 +111,7 @@ export function SiteHeader(): JSX.Element {
               {config.version === undefined ? null : <VersionBadge version={config.version} />}
             </span>
             <nav
-              aria-label={`${site.name} sections`}
+              aria-label={messages.header.sections(site.name)}
               className="flex h-full min-w-0 flex-1 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklab,var(--foreground)_25%,transparent)_transparent] items-stretch gap-1 overflow-x-auto overflow-y-hidden max-md:hidden"
             >
               {config.tabs.map((tab) => (

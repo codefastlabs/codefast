@@ -1,6 +1,7 @@
 import type { JSX } from "react";
 
 import { ScrollRegion } from "#components/scroll-region";
+import { useMessages } from "#messages/context";
 import type { PackageEdge } from "#package-facts";
 import { groupSentences, listOf, packageEdges } from "#package-facts";
 import type { PackageFacts, PackageGroup } from "#site-config";
@@ -149,6 +150,9 @@ function legendLine(dashed: boolean): JSX.Element {
  * @since 0.0.1
  */
 export function PackageMap(): JSX.Element {
+  const messages = useMessages();
+  const { builtWith, dependency, label, peer } = messages.packageMap;
+  const { groups } = messages.packages;
   const packages = allPackageFacts();
   const edges = packageEdges(packages);
   const { height, panels, width } = layoutMap(packages, edges);
@@ -157,25 +161,18 @@ export function PackageMap(): JSX.Element {
   const stripY = PANEL_TOP + height + STRIP_GAP;
   const sentences = [
     ...PACKAGE_GROUPS.filter((group) => group !== TOOLING).flatMap((group) => {
-      const lines = groupSentences(group, packages, edges);
+      const lines = groupSentences(group, packages, edges, messages);
 
       return lines.length === 0 ? [] : [{ group, text: lines.join(" ") }];
     }),
-    ...(tooling.length === 0
-      ? []
-      : [{ group: TOOLING, text: `Every package is built and checked with ${listOf(tooling)}.` }]),
+    ...(tooling.length === 0 ? [] : [{ group: TOOLING, text: builtWith.join(listOf(tooling, messages)) }]),
   ];
-  const label = `Package relationships. ${sentences.map((sentence) => sentence.text).join(" ")}`;
 
   return (
     <figure className="m-0 flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-xs ring-1 ring-foreground/10">
-      <ScrollRegion
-        as="section"
-        aria-label="Package relationships, scrolls sideways"
-        className="overflow-x-auto max-md:hidden"
-      >
+      <ScrollRegion as="section" aria-label={messages.table.scrolls(label)} className="overflow-x-auto max-md:hidden">
         <svg
-          aria-label={label}
+          aria-label={`${label}. ${sentences.map((sentence) => sentence.text).join(" ")}`}
           className="block h-auto w-full min-w-[760px]"
           role="img"
           viewBox={`0 0 ${width} ${stripY + STRIP_HEIGHT}`}
@@ -200,7 +197,7 @@ export function PackageMap(): JSX.Element {
                 x={panel.x + 16}
                 y={PANEL_TOP + 24}
               >
-                {panel.group}
+                {groups[panel.group]}
               </text>
             </g>
           ))}
@@ -257,19 +254,19 @@ export function PackageMap(): JSX.Element {
                 x="16"
                 y={stripY + 24}
               >
-                {TOOLING}
+                {groups[TOOLING]}
               </text>
               <text fill="var(--foreground)" fontFamily="var(--font-sans)" fontSize="14" x="16" y={stripY + 44}>
-                Every package is built and checked with{" "}
+                {builtWith[0]}
                 {tooling.map((id, index) => (
                   <tspan key={id}>
-                    {index === 0 ? "" : index === tooling.length - 1 ? " and " : ", "}
+                    {index === 0 ? "" : index === tooling.length - 1 ? messages.and : ", "}
                     <tspan fontFamily="var(--font-mono)" fontWeight="600">
                       {id}
                     </tspan>
                   </tspan>
                 ))}
-                .
+                {builtWith[1]}
               </text>
             </g>
           )}
@@ -278,15 +275,19 @@ export function PackageMap(): JSX.Element {
       <dl className="m-0 flex flex-col gap-4 md:hidden">
         {sentences.map((sentence) => (
           <div key={sentence.group} className="flex flex-col gap-1">
-            <dt className="text-xs font-medium text-muted-foreground">{sentence.group}</dt>
+            <dt className="text-xs font-medium text-muted-foreground">{groups[sentence.group]}</dt>
             <dd className="m-0 text-sm">{sentence.text}</dd>
           </div>
         ))}
       </dl>
       <figcaption className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground max-md:hidden">
-        <span className="inline-flex items-center gap-2">{legendLine(false)}dependency, installed with it</span>
         <span className="inline-flex items-center gap-2">
-          {legendLine(true)}peer, you install it at the version you choose
+          {legendLine(false)}
+          {dependency}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          {legendLine(true)}
+          {peer}
         </span>
       </figcaption>
     </figure>

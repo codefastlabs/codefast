@@ -20,13 +20,6 @@ import { demoModule } from "#page-loader";
 export const GALLERY_FIRST_CARDS = 6;
 
 /**
- * The name the gallery gives the list of every component.
- *
- * @since 0.0.1
- */
-export const ALL_COMPONENTS = "All";
-
-/**
  * One gallery entry: a component page of the API outline and the category it sits in.
  *
  * @since 0.0.1
@@ -36,20 +29,21 @@ export interface GalleryEntry extends ApiPageSummary {
 }
 
 /**
- * One choice of the category rail: its name, its page under {@link COMPONENTS_PATH} and how many components it holds.
+ * One choice of the category rail: a category, or the list of every component, with its page and how many it holds.
  *
  * @since 0.0.1
  */
 export interface GalleryCategory {
   readonly count: number;
-  readonly name: string;
-  /** The category's component pages in outline order, which a component page's navigation lists; none for `All`. */
+  /** The category's name in the API outline; the list of every component has none. */
+  readonly name?: string | undefined;
+  /** The category's component pages in outline order, which a component page's navigation lists; else empty. */
   readonly pages: ReadonlyArray<{ readonly title: string; readonly url: string }>;
   readonly url: string;
 }
 
 /**
- * The gallery's categories, `All` first, and its entries A to Z, from the API outline's component categories.
+ * The gallery's choices, every component first, and its entries A to Z, from the API outline's component categories.
  *
  * @since 0.0.1
  */
@@ -63,7 +57,7 @@ export function galleryModel(
 
   return {
     categories: [
-      { count: componentCount(categories), name: ALL_COMPONENTS, pages: [], url: COMPONENTS_PATH },
+      { count: componentCount(categories), pages: [], url: COMPONENTS_PATH },
       ...components.map((category) => ({
         count: category.pages.length,
         name: category.title,
@@ -113,15 +107,15 @@ export interface GalleryCategoryData {
  */
 export async function loadGalleryCategory(id: string): Promise<GalleryCategoryData> {
   const { categories, entries } = galleryModel(apiIndex?.categories ?? []);
-  const category = categories.find((candidate) => candidate.url === `${COMPONENTS_PATH}/${id}`);
+  const name = categories.find((category) => category.url === `${COMPONENTS_PATH}/${id}`)?.name;
 
-  if (category === undefined) {
+  if (name === undefined) {
     throw notFound();
   }
 
-  await loadFirstDemos(entries.filter((entry) => entry.category === category.name));
+  await loadFirstDemos(entries.filter((entry) => entry.category === name));
 
-  return { id, name: category.name };
+  return { id, name };
 }
 
 /**

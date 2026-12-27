@@ -5,8 +5,9 @@ import type { JSX } from "react";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { OnGithub } from "#components/on-github";
 import { SiteLink } from "#components/site-link";
-import { BROWSER_FLOOR, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
-import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
+import { useMessages } from "#messages/context";
+import { browserFloor, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
+import { PRESETS_PATH } from "#preset-paths";
 import { allPackageFacts, ownPackageFacts, siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -25,9 +26,9 @@ export type ReferenceProps = TagProps<"Reference">;
  */
 export function Reference({ description }: ReferenceProps): JSX.Element {
   const { config } = useSite();
+  const { reference, tabs } = useMessages();
   const presetsTab = config.tabs.find((tab) => tab.url === PRESETS_PATH);
   const tab = presetsTab ?? config.tabs.find((candidate) => candidate.url === "/api");
-  const packageName = siteEntry(config.id).packageName;
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-start gap-4">
@@ -38,23 +39,21 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
             to={tab.url}
           >
             <span className="text-base leading-snug font-medium">
-              {presetsTab === undefined ? "API reference" : PRESET_REFERENCE_TITLE}
+              {presetsTab === undefined ? reference.api : reference.presets}
             </span>
             <span className="text-sm text-muted-foreground">{description}</span>
             <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              Open the {tab.label} tab
+              {reference.open(tabs[tab.id])}
               <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
             </span>
           </SiteLink>
           <p className="text-xs font-medium text-muted-foreground">
-            {presetsTab === undefined ? (
-              <>
-                Generated from <code className={CAPTION_CODE_CLASS}>dist/</code> of {packageName} {config.version} at
-                build
-              </>
-            ) : (
-              "Captured from the preset JSON by docs-capture"
-            )}
+            {presetsTab === undefined
+              ? reference.generated(
+                  <code className={CAPTION_CODE_CLASS}>dist/</code>,
+                  [siteEntry(config.id).packageName, config.version].join(" "),
+                )
+              : reference.captured}
           </p>
         </div>
       )}
@@ -72,16 +71,18 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
  */
 export function Requirements(): JSX.Element | null {
   const { config } = useSite();
+  const messages = useMessages();
+  const { requirements } = messages;
   const packages = allPackageFacts();
   const own = ownPackageFacts(config.id);
   const node = own === undefined ? nodeFloor(packages) : floorOf(own.node);
   const typescript = peerFloor(packages, "typescript");
   const peers = own === undefined ? [] : peerNames(own.peers).filter((name) => name !== "typescript");
   const parts = [
-    ...(peers.length === 0 ? [] : [`${listOf(peers)} as ${peers.length === 1 ? "a peer" : "peers"}`]),
-    ...(node === undefined ? [] : [`Node.js ${node} or later`]),
-    ...(own?.runsInBrowser === false ? [] : [BROWSER_FLOOR.join(", ")]),
-    ...(typescript === undefined ? [] : [`TypeScript ${typescript} or later`]),
+    ...(peers.length === 0 ? [] : [requirements.peers(listOf(peers, messages), peers.length)]),
+    ...(node === undefined ? [] : [requirements.node(node)]),
+    ...(own?.runsInBrowser === false ? [] : [browserFloor(messages)]),
+    ...(typescript === undefined ? [] : [requirements.typescript(typescript)]),
   ];
 
   return parts.length === 0 ? null : <p>{parts.join(" · ")}</p>;

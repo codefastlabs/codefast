@@ -9,6 +9,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { OnGithub } from "#components/on-github";
 import { MAIN_ID } from "#components/page-main";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 /**
@@ -168,16 +169,18 @@ function AsideLinks({
   readonly onNavigate?: (() => void) | undefined;
   readonly variant: keyof typeof ASIDE_LINK_CLASS;
 }): JSX.Element {
+  const { page } = useMessages();
+
   return (
     <div className="flex flex-col">
       <a className={ASIDE_LINK_CLASS[variant]} href={editUrl}>
         <PencilIcon aria-hidden className="size-3.5" />
-        Edit on GitHub
+        {page.edit}
         <ExternalLinkLabel />
       </a>
       <a className={ASIDE_LINK_CLASS[variant]} href={`#${MAIN_ID}`} onClick={onNavigate}>
         <ArrowUpIcon aria-hidden className="size-3.5" />
-        Back to top
+        {page.backToTop}
       </a>
     </div>
   );
@@ -200,15 +203,16 @@ export interface TableOfContentsProps {
  * @since 0.0.1
  */
 export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
+  const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
 
   return (
     <aside className="sticky top-(--header-height) hidden max-h-[calc(100dvh-var(--header-height))] w-58 shrink-0 flex-col gap-3 self-start overflow-y-auto ps-2 pe-6 pt-8 pb-12 xl:flex">
-      <nav aria-label="On this page" className="flex flex-col gap-2">
+      <nav aria-label={page.onThisPage} className="flex flex-col gap-2">
         {toc.length > 0 ? (
           <>
-            <p className="text-xs font-medium text-muted-foreground">On this page</p>
+            <p className="text-xs font-medium text-muted-foreground">{page.onThisPage}</p>
             <TocList current={current} toc={toc} variant="rail" />
             <Separator />
           </>
@@ -228,6 +232,7 @@ export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsPr
  */
 export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
   const { config } = useSite();
+  const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
   const [open, setOpen] = useState(false);
@@ -241,7 +246,7 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button className="hit-area" size="sm" variant="ghost">
-          On this page
+          {page.onThisPage}
           <ChevronDownIcon aria-hidden />
         </Button>
       </PopoverTrigger>
@@ -258,7 +263,7 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
           followedLink.current = false;
         }}
       >
-        <nav aria-label="On this page">
+        <nav aria-label={page.onThisPage}>
           {toc.length > 0 ? (
             <>
               <TocList current={current} toc={toc} variant="popover" onNavigate={follow} />

@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from "react";
 
 import { CodeSnippet } from "#components/code/code-snippet";
+import { useMessages } from "#messages/context";
 import { defaultPalette, pascalName } from "#package-facts";
 import { usePickedPalette } from "#palette-store";
 import { ownPackageFacts, siteEntry } from "#site-config";
@@ -29,10 +30,12 @@ function highlighted(code: string): ReadonlyArray<ReactNode> {
 }
 
 function Step({ children, label }: { readonly children: string; readonly label: string }): JSX.Element {
+  const { code } = useMessages();
+
   return (
     <li className="flex min-w-0 flex-col gap-2">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <CodeSnippet aria-label="Code, scrollable">{highlighted(children)}</CodeSnippet>
+      <CodeSnippet aria-label={code.scrolls()}>{highlighted(children)}</CodeSnippet>
     </li>
   );
 }
@@ -49,6 +52,7 @@ function Step({ children, label }: { readonly children: string; readonly label: 
  */
 export function Setup(): JSX.Element | null {
   const { config } = useSite();
+  const { setup } = useMessages();
   const own = ownPackageFacts(config.id);
   const packageName = siteEntry(config.id).packageName;
   const picked = usePickedPalette();
@@ -67,9 +71,9 @@ export function Setup(): JSX.Element | null {
 
   return (
     <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0">
-      <Step label="1 · Import the styles, in this order">{styles}</Step>
+      <Step label={setup.styles}>{styles}</Step>
       {component === undefined ? null : (
-        <Step label="2 · Import a component">{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>
+        <Step label={setup.component}>{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>
       )}
     </ol>
   );

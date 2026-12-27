@@ -7,6 +7,7 @@ import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from
 import { ArrowLink } from "#components/arrow-link";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import { listOf } from "#package-facts";
 import { useSite } from "#site-context";
 import type { SectionParts } from "#tags/section";
@@ -93,6 +94,7 @@ function useCatalogTab(): { readonly gallery: boolean; readonly url: string } | 
  */
 function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null {
   const { config } = useSite();
+  const messages = useMessages();
   const target = useCatalogTab();
 
   if (apiIndex === null || target === undefined) {
@@ -121,7 +123,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
                   <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {picks.has(category.title) ? named.join(", ") : listOf(named)}
+                  {picks.has(category.title) ? named.join(", ") : listOf(named, messages)}
                 </span>
               </SiteLink>
             </li>
@@ -129,8 +131,10 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
         })}
       </ul>
       <p className="text-xs font-medium text-muted-foreground">
-        From the component pages in <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>:{" "}
-        {componentCount(apiIndex.categories)} components
+        {messages.gallery.source(
+          <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>,
+          componentCount(apiIndex.categories),
+        )}
       </p>
     </div>
   );
@@ -140,6 +144,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
  * The section header's link to every component: the gallery's first page, or the API overview without one.
  */
 function AllComponentsLink(): JSX.Element | null {
+  const { gallery } = useMessages();
   const target = useCatalogTab();
 
   if (apiIndex === null || target === undefined) {
@@ -148,7 +153,7 @@ function AllComponentsLink(): JSX.Element | null {
 
   return (
     <ArrowLink className="text-sm" to={target.url}>
-      All {componentCount(apiIndex.categories)} components
+      {gallery.every(componentCount(apiIndex.categories))}
     </ArrowLink>
   );
 }

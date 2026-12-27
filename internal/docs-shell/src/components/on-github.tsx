@@ -4,6 +4,7 @@ import type { JSX } from "react";
 
 import { ExternalLinkNote } from "#components/external-link-label";
 import { githubBlobUrl, githubTreeUrl } from "#github";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 /** Where a record lives on GitHub at `ref`; a folder's path ends in `/`. */
@@ -44,6 +45,7 @@ export interface OnGithubProps {
  */
 export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.Element | null {
   const { config } = useSite();
+  const { page } = useMessages();
 
   if (config.githubFiles.length === 0) {
     return null;
@@ -58,7 +60,7 @@ export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.El
         className={variant === "page" ? "text-lg font-semibold" : "text-xs font-medium text-muted-foreground"}
         id={headingId}
       >
-        On GitHub
+        {page.onGithub}
       </Heading>
       <ul className={variant === "page" ? "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col"}>
         {config.githubFiles.map((path) => (

@@ -1,5 +1,6 @@
 import { cleanup, screen } from "@testing-library/react";
 
+import type { SiteConfig } from "#site-config";
 import { ApiCategories, pickExamples } from "#tags/api-categories";
 import { UI_SITE, renderInSite } from "#tests/unit/support/site";
 
@@ -24,9 +25,9 @@ afterEach(() => {
   cleanup();
 });
 
-const GALLERY_SITE = {
+const GALLERY_SITE: SiteConfig = {
   ...UI_SITE,
-  tabs: [...UI_SITE.tabs, { label: "Components", url: "/components" }],
+  tabs: [...UI_SITE.tabs, { id: "components", url: "/components" }],
 };
 
 describe("ApiCategories", () => {

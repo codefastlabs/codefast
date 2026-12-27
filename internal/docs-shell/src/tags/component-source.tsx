@@ -3,6 +3,7 @@ import type { JSX, ReactNode } from "react";
 
 import { CodeBlockHeaderContext } from "#components/code/code-block";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
+import { useMessages } from "#messages/context";
 
 type InjectedComponentSourceProps = InjectedTagProps["ComponentSource"];
 
@@ -22,6 +23,8 @@ export interface ComponentSourceProps extends TagProps<"ComponentSource">, Injec
  * @since 0.0.1
  */
 export function ComponentSource({ children, code, path, region, title }: ComponentSourceProps): JSX.Element {
+  const messages = useMessages();
+
   if (region === undefined) {
     return <CodeBlockHeaderContext value={{ code, label: title ?? path }}>{children}</CodeBlockHeaderContext>;
   }
@@ -32,14 +35,16 @@ export function ComponentSource({ children, code, path, region, title }: Compone
         value={{
           code,
           label: title ?? path.slice(path.lastIndexOf("/") + 1),
-          name: `${title ?? path}, region ${region}`,
+          name: messages.code.region(title ?? path, region),
         }}
       >
         {children}
       </CodeBlockHeaderContext>
       <p className="text-xs text-muted-foreground">
-        From <code className={CAPTION_CODE_CLASS}>{path}</code> · region{" "}
-        <code className={CAPTION_CODE_CLASS}>{region}</code>
+        {messages.code.source(
+          <code className={CAPTION_CODE_CLASS}>{path}</code>,
+          <code className={CAPTION_CODE_CLASS}>{region}</code>,
+        )}
       </p>
     </div>
   );

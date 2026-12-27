@@ -12,6 +12,7 @@ import { MAIN_ID } from "#components/page-main";
 import { SiteFooter } from "#components/site-footer";
 import { SiteHeader } from "#components/site-header";
 import { isDemoFramePath } from "#demo-frame";
+import { useMessages } from "#messages/context";
 import { APPEARANCE_STORAGE } from "#preferences";
 import type { SiteConfig } from "#site-config";
 import { SiteProvider } from "#site-context";
@@ -49,6 +50,7 @@ export interface SiteDocumentProps {
  */
 export function SiteDocument({ children, config, consent }: SiteDocumentProps): JSX.Element {
   const isDemoFrame = useRouterState({ select: (state) => isDemoFramePath(state.location.pathname) });
+  const messages = useMessages();
 
   return (
     <html
@@ -58,7 +60,7 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
         config.id === "hub" ? "[--header-height:2.75rem]" : "[--header-height:5.75rem]",
       )}
       data-appearance={DEFAULT_APPEARANCE}
-      lang="en"
+      lang={messages.language}
       style={{ colorScheme: "light dark" }}
     >
       <head>
@@ -71,7 +73,7 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
             className="sr-only z-[60] rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-2 focus:top-2"
             href={`#${MAIN_ID}`}
           >
-            Skip to content
+            {messages.page.skip}
           </a>
         )}
         <SiteProvider config={config} consent={consent}>

@@ -5,6 +5,7 @@ import { Children } from "react";
 
 import { CodeBlockHeaderContext, Pre } from "#components/code/code-block";
 import { HydrateOnView, RunningDemo } from "#components/running-demo";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 type InjectedDemoProps = InjectedTagProps["Demo"];
@@ -49,6 +50,7 @@ function revealChecked({ target }: ChangeEvent<HTMLElement>): void {
  */
 export function Demo({ children, code, name, path, regions }: DemoProps): JSX.Element {
   const { version } = useSite().config;
+  const messages = useMessages();
   // The compiler adds the whole file's fence first, then one per region in the order of `regions`.
   const [whole, ...fences] = Children.toArray(children);
   const label = path ?? name;
@@ -62,7 +64,7 @@ export function Demo({ children, code, name, path, regions }: DemoProps): JSX.El
             region.name,
             <CodeBlockHeaderContext
               key={region.name}
-              value={{ code: region.code, label: fileName(label), name: `${label}, region ${region.name}` }}
+              value={{ code: region.code, label: fileName(label), name: messages.code.region(label, region.name) }}
             >
               {fences[index]}
             </CodeBlockHeaderContext>,

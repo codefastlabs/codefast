@@ -7,6 +7,8 @@ import { API_PATH, apiPageList } from "#api-loader";
 import { COMMAND_GROUPS, commandList, isCommandPath } from "#command-loader";
 import { COMMANDS_PATH } from "#command-paths";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
+import type { Messages } from "#messages/table";
 import { pageLabel } from "#page-kind";
 import { isPresetPath, presetList } from "#preset-loader";
 import { PRESETS_PATH } from "#preset-paths";
@@ -38,7 +40,7 @@ function containsUrl(node: NavNode, pathname: string): boolean {
  * Flattens `nodes` into groups: loose pages first in one untitled group, then one titled group per folder, a nested
  * folder's pages under its own heading.
  */
-function groupsOf(nodes: ReadonlyArray<NavNode>): Array<NavGroup> {
+function groupsOf(nodes: ReadonlyArray<NavNode>, messages: Messages): Array<NavGroup> {
   const loose: Array<{ title: string; url: string }> = [];
   const folders: Array<NavGroup> = [];
 
@@ -46,9 +48,9 @@ function groupsOf(nodes: ReadonlyArray<NavNode>): Array<NavGroup> {
     if (node.type === "page") {
       loose.push({ title: pageLabel(node), url: node.url });
     } else {
-      const [own, ...nested] = groupsOf(node.children);
+      const [own, ...nested] = groupsOf(node.children, messages);
       const links = own?.title === undefined ? (own?.links ?? []) : [];
-      const index = node.url === undefined ? [] : [{ title: `${node.title} overview`, url: node.url }];
+      const index = node.url === undefined ? [] : [{ title: messages.nav.overview(node.title), url: node.url }];
 
       if (index.length + links.length > 0) {
         folders.push({ links: [...index, ...links], title: node.title });
@@ -67,24 +69,24 @@ function groupsOf(nodes: ReadonlyArray<NavNode>): Array<NavGroup> {
  *
  * @since 0.0.1
  */
-export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string): Array<NavGroup> {
+export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string, messages: Messages): Array<NavGroup> {
   const nodes = tree.filter((node) => node.type === "folder" || node.url !== "/");
   const branch = nodes.find((node): node is NavFolder => node.type === "folder" && containsUrl(node, pathname));
 
   if (branch === undefined) {
-    return groupsOf(nodes);
+    return groupsOf(nodes, messages);
   }
 
-  const groups = groupsOf(branch.children);
+  const groups = groupsOf(branch.children, messages);
 
   return branch.url === undefined
     ? groups
-    : [{ links: [{ title: `All ${branch.title.toLowerCase()}`, url: branch.url }] }, ...groups];
+    : [{ links: [{ title: messages.nav.all(branch.title), url: branch.url }] }, ...groups];
 }
 
 /** The API tab's groups: the overview, then each category's pages in outline order. */
-function apiNavGroups(): Array<NavGroup> {
-  const groups: Array<NavGroup> = [{ links: [{ title: "API overview", url: API_PATH }] }];
+function apiNavGroups({ nav }: Messages): Array<NavGroup> {
+  const groups: Array<NavGroup> = [{ links: [{ title: nav.apiOverview, url: API_PATH }] }];
 
   for (const page of apiPageList()) {
     const last = groups.at(-1);
@@ -104,11 +106,11 @@ function apiNavGroups(): Array<NavGroup> {
  *
  * @since 0.0.1
  */
-export function commandNavGroups(): Array<NavGroup> {
+export function commandNavGroups({ nav }: Messages): Array<NavGroup> {
   const commands = commandList();
 
   return [
-    { links: [{ title: "All commands", url: COMMANDS_PATH }] },
+    { links: [{ title: nav.allCommands, url: COMMANDS_PATH }] },
     ...COMMAND_GROUPS.map((group) => ({
       links: commands
         .filter((command) => command.group === group.id)
@@ -123,7 +125,7 @@ export function commandNavGroups(): Array<NavGroup> {
  *
  * @since 0.0.1
  */
-export function presetNavGroups(): Array<NavGroup> {
+export function presetNavGroups({ nav }: Messages): Array<NavGroup> {
   const presets = presetList();
   const links = (overlay: boolean) =>
     presets
@@ -131,10 +133,10 @@ export function presetNavGroups(): Array<NavGroup> {
       .map((preset) => ({ title: preset.name, url: preset.url }));
 
   return [
-    { links: [{ title: "All presets", url: PRESETS_PATH }] },
+    { links: [{ title: nav.allPresets, url: PRESETS_PATH }] },
     ...[
-      { links: links(false), title: "Presets" },
-      { links: links(true), title: "Overlays" },
+      { links: links(false), title: nav.presets },
+      { links: links(true), title: nav.overlays },
     ].filter((group) => group.links.length > 0),
   ];
 }
@@ -158,20 +160,21 @@ export interface DocsNavProps {
  */
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();
+  const messages = useMessages();
   const groups = isInSection(API_PATH, pathname)
-    ? apiNavGroups()
+    ? apiNavGroups(messages)
     : isCommandPath(pathname)
-      ? commandNavGroups()
+      ? commandNavGroups(messages)
       : isPresetPath(pathname)
-        ? presetNavGroups()
-        : navGroups(manifest.tree, pathname);
+        ? presetNavGroups(messages)
+        : navGroups(manifest.tree, pathname, messages);
 
   if (groups.length === 0) {
     return null;
   }
 
   return (
-    <nav aria-label="Docs" className={className}>
+    <nav aria-label={messages.nav.title} className={className}>
       <ul className="flex flex-col gap-5">
         {groups.map((group, index) => (
           <li key={group.title ?? `group-${String(index)}`} className="flex flex-col gap-1">

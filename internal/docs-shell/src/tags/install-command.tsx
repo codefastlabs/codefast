@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { CodePre } from "#components/code/code-pre";
 import { CodeTabs } from "#components/code/code-tabs";
+import { useMessages } from "#messages/context";
 import { installPackages } from "#package-facts";
 import { PACKAGE_MANAGER_STORAGE_KEY } from "#preferences";
 import { allPackageFacts, siteEntry } from "#site-config";
@@ -71,19 +72,20 @@ function withPeers(packageName: string, dev: boolean): Array<string> {
  * @since 0.0.1
  */
 export function InstallCommand({ dev = false, package: packageName }: InstallCommandProps): JSX.Element {
+  const { install } = useMessages();
   const packages = [...new Set(packageName.split(" ").flatMap((name) => withPeers(name, dev)))].join(" ");
   const manager = useSyncExternalStore(subscribe, readManager, () => "pnpm" as const);
 
   return (
     <CodeTabs
-      aria-label="Package manager"
+      aria-label={install.managers}
       data-slot="install-command"
       tabs={MANAGERS.map((candidate) => {
         const text = command(candidate, packages, dev);
 
         return {
           content: (
-            <CodePre aria-label={`${candidate} install command`}>
+            <CodePre aria-label={install.command(candidate)}>
               <code>
                 <span aria-hidden className="text-muted-foreground select-none">
                   ${" "}
@@ -92,7 +94,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
               </code>
             </CodePre>
           ),
-          copyLabel: "Copy install command",
+          copyLabel: install.copy,
           label: candidate,
           text,
           value: candidate,

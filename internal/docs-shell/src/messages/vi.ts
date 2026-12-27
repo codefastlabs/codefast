@@ -1,0 +1,418 @@
+import { countWord } from "@internal/docs-content/count-word";
+
+import { rich } from "#messages/rich";
+import type { Messages } from "#messages/table";
+
+/**
+ * The shell's words in Vietnamese.
+ *
+ * @remarks
+ * The names readers of code know in English keep it: component, preset, hook, prop, tab, demo.
+ */
+export const vi: Messages = {
+  language: "vi",
+
+  all: "Tất cả",
+  and: " và ",
+  // Written by hand: two versions of a browser's language data order the same Vietnamese day in two ways.
+  day: (day, short = false) => {
+    const [year, month, date] = day.split("-").map(Number);
+
+    return short
+      ? `${String(date)}/${String(month)}/${String(year)}`
+      : `${String(date)} tháng ${String(month)} năm ${String(year)}`;
+  },
+  externalLink: "(mở site khác)",
+
+  actions: {
+    chatgpt: "Mở trong ChatGPT",
+    claude: "Mở trong Claude",
+    copied: "Đã sao chép",
+    copiedStatus: "Đã sao chép trang dạng Markdown",
+    copy: "Sao chép trang",
+    failed: "Không sao chép được",
+    failedStatus: "Không sao chép được trang",
+    llms: "Site này cho công cụ AI",
+    markdown: "Xem dạng Markdown",
+    more: "Thêm thao tác với trang",
+    prompt: (markdownUrl) => `Đọc ${markdownUrl} để tôi có thể hỏi về trang này.`,
+  },
+
+  anatomy: {
+    parts: "Các phần",
+    renders: "Component tự dựng",
+    write: "Bạn viết",
+  },
+
+  appearance: {
+    current: (name) => `Giao diện: ${name}`,
+    names: { automatic: "Tự động", dark: "Tối", light: "Sáng" },
+    saving: "Đang lưu giao diện",
+    title: "Giao diện",
+  },
+
+  baseline: {
+    andUp: (version) => `${version} trở lên`,
+    license: { label: "Giấy phép", note: "Cho mọi gói, mỗi gói kèm một bản giấy phép." },
+    node: {
+      highest: "Mức engines cao nhất mà một package.json khai báo.",
+      same: "Cùng một mức engines trong mọi package.json.",
+    },
+    react: { every: "Cho mọi gói.", some: (names) => `Cho ${names}. Các gói còn lại không cần React.` },
+    typescript: "Trình biên dịch dùng để build và kiểm tra các gói.",
+    versions: {
+      label: "Phiên bản",
+      stable: "Mỗi gói đánh số phiên bản riêng.",
+      zero: "Bản minor có thể phá vỡ tương thích; mỗi gói đánh số phiên bản riêng.",
+    },
+  },
+
+  brand: {
+    dark: "Tối",
+    download: "Tải về",
+    downloadFile: (label) => `Tải về ${label}`,
+    light: "Sáng",
+    markOnDark: "Biểu tượng trên nền tối",
+    markOnLight: "Biểu tượng trên nền sáng",
+    role: "Vai trò",
+    roles: {
+      neutral50: "Màu mực trên nền tối",
+      neutral900: "Màu mực trên nền sáng",
+      sky400: "Ô chính trên nền tối",
+      sky500: "Màu chủ đề",
+      sky600: "Ô chính trên nền sáng",
+    },
+    token: "Token",
+    tokens: "Token giao diện",
+    tokensCaption: "Token giao diện, sáng và tối",
+  },
+
+  buildingBlocks: {
+    hooks: (count) => `${String(count)} hook`,
+    more: (count) => ` và ${countWord(count, "vi")} hook khác.`,
+    primitives: (count) => `${String(count)} primitive`,
+    style: (variant, merge) => rich`Tạo style cho phần tử của bạn như một component: ${variant}, gộp qua ${merge}.`,
+    title: "Khối dựng",
+    unstyled: (names) => `Phần hành vi chưa có style nằm dưới các component: ${names}.`,
+    variants: (count) => `${String(count)} hàm biến thể`,
+  },
+
+  chain: {
+    fault: "Có lỗi: ",
+    picked: "Được chọn: ",
+  },
+
+  code: {
+    copied: "Đã sao chép",
+    copiedStatus: "Đã sao chép vào bộ nhớ tạm",
+    copy: "Sao chép mã",
+    failed: "Không sao chép được",
+    failedStatus: "Không sao chép được. Hãy chọn đoạn mã rồi tự sao chép.",
+    region: (file, region) => `${file}, vùng ${region}`,
+    scrolls: (name) => (name === undefined ? "Mã cuộn được" : `${name}, mã cuộn được`),
+    source: (path, region) => (region === undefined ? rich`Từ ${path}` : rich`Từ ${path} · vùng ${region}`),
+  },
+
+  component: {
+    install: "Cài đặt và thiết lập",
+    parts: (count) => `${String(count)} phần`,
+  },
+
+  consent: {
+    accept: "Chấp nhận",
+    accepted: "Lượt xem trang được đếm trên mọi site codefastlabs.com.",
+    change: (choices) => rich`Bạn đổi lại lúc nào cũng được, từ ${choices} ở chân trang.`,
+    close: "Đóng",
+    decline: "Từ chối",
+    declined: "Lượt xem trang không được đếm trên site codefastlabs.com nào.",
+    figure: "Banner xin phép, như khách truy cập nhìn thấy",
+    policy: "Chính sách quyền riêng tư",
+    question:
+      "Chúng tôi đếm lượt xem trang bằng Google Analytics và Vercel Web Analytics. Việc đếm có chờ lựa chọn của bạn hay không tùy vào khu vực của bạn. Lựa chọn của bạn áp dụng cho mọi site codefastlabs.com.",
+    title: "Lựa chọn quyền riêng tư",
+  },
+
+  example: {
+    captured: (path) => rich`Ghi lại từ ${path} · mã thoát 0`,
+    check: "dấu tích",
+    code: "Mã",
+    copyCommand: "Sao chép lệnh",
+    copyOutput: "Sao chép đầu ra",
+    cross: "dấu chéo",
+    files: (name) => `Các tệp của ví dụ ${name}`,
+    output: "Đầu ra",
+    outputScrolls: "Đầu ra ghi lại, cuộn được",
+    runScrolls: "Lệnh chạy, cuộn được",
+    title: (number, group) => (group === undefined ? `Ví dụ ${number}` : `Ví dụ ${number} · ${group}`),
+    walkthrough: "Bài giải thích đầy đủ trên GitHub",
+  },
+
+  filter: {
+    clear: "Xóa bộ lọc",
+    label: (title) => `Lọc ${title.toLowerCase()}`,
+    next: "Hãy tìm trong mọi trang, hoặc xóa bộ lọc.",
+    none: (noun, query) => `Không có ${noun} nào khớp “${query}”`,
+    noun: (title) => {
+      const name = title.toLowerCase();
+
+      return [name, name];
+    },
+    placeholder: "Tiêu đề hoặc từ khóa",
+    placeholderWithApis: "Tiêu đề hoặc API, như scoped",
+    reads: "Bộ lọc đọc tiêu đề và tóm tắt.",
+    readsApis: (noun) => `Bộ lọc đọc tiêu đề, tóm tắt và các API mà mỗi ${noun} nêu tên.`,
+    source: (file) => rich`Lấy từ front matter của từng trang, theo thứ tự trong ${file}`,
+  },
+
+  footer: {
+    license: "Phát hành theo Giấy phép MIT.",
+    privacy: "Quyền riêng tư",
+    resources: "Tài nguyên",
+    tagline: "Các gói TypeScript mã nguồn mở của Codefast Labs.",
+    thisPackage: "Gói này",
+  },
+
+  gallery: {
+    categories: "Các nhóm",
+    category: "Nhóm",
+    every: (count) => `Tất cả ${String(count)} component`,
+    explain: "Hãy kiểm tra chính tả, hoặc tìm trong mọi trang component.",
+    filter: "Lọc component",
+    lead: (count, category) =>
+      `${String(count)} component${category === undefined ? "" : ` trong ${category}`}, từ A đến Z. Mỗi component có đường dẫn import và trang riêng.`,
+    noun: "component",
+    placeholder: "Tên, từ khóa hoặc export",
+    showAll: (total) => `Hiện tất cả ${String(total)}`,
+    showing: (shown, total, category) =>
+      `Đang hiện ${String(shown)} trên ${String(total)}${category === undefined ? "" : ` trong ${category}`}.`,
+    source: (path, count) => rich`Lấy từ các trang component trong ${path}: ${count} component`,
+  },
+
+  header: {
+    changelog: (version) => `Nhật ký thay đổi ${version} trên GitHub`,
+    github: "codefast trên GitHub",
+    home: "Trang chủ Codefast",
+    main: "Chính",
+    sections: (site) => `Các mục của ${site}`,
+  },
+
+  install: {
+    command: (manager) => `Lệnh cài bằng ${manager}`,
+    copy: "Sao chép lệnh cài",
+    copyFor: (name) => `Sao chép lệnh cài ${name}`,
+    managers: "Trình quản lý gói",
+  },
+
+  kinds: {
+    explanation: { eyebrow: "Giải thích", short: "Giải thích" },
+    "how-to": { eyebrow: "Hướng dẫn cách làm", short: "Cách làm" },
+    tutorials: { eyebrow: "Bài hướng dẫn", short: "Bài hướng dẫn" },
+  },
+
+  menu: {
+    close: "Đóng menu",
+    title: "Menu",
+  },
+
+  nav: {
+    all: (title) => `Tất cả ${title.toLowerCase()}`,
+    allCommands: "Tất cả lệnh",
+    allPresets: "Tất cả preset",
+    apiOverview: "Tổng quan API",
+    overlays: "Overlay",
+    overview: (title) => `Tổng quan ${title.toLowerCase()}`,
+    presets: "Preset",
+    title: "Tài liệu",
+  },
+
+  notFound: {
+    document: (site) => `Không tìm thấy trang — ${site}`,
+    goHome: "Về trang chủ",
+    goOverview: "Về trang tổng quan",
+    onHub: (site) => `${site} không có trang nào ở đây. Hãy tìm trong mọi gói, hoặc bắt đầu từ trang chủ.`,
+    onSite: (site) =>
+      `Tài liệu ${site} không có trang nào ở đây. Hãy tìm trong tài liệu, hoặc bắt đầu từ trang tổng quan.`,
+    otherPackages: "Bạn tìm một gói khác?",
+    packages: "Hoặc mở một gói",
+    title: "Không có trang nào ở địa chỉ này",
+  },
+
+  packageGrid: {
+    onGithub: "Gói trên GitHub",
+    show: "Hiện các gói",
+    source: "Phiên bản và mô tả lấy từ package.json của từng gói",
+  },
+
+  packageMap: {
+    alone: (name) => `${name} đứng một mình.`,
+    builtWith: ["Mọi gói đều được build và kiểm tra bằng ", "."],
+    dependency: "phụ thuộc, được cài cùng gói",
+    label: "Quan hệ giữa các gói",
+    peer: "peer, bạn cài ở phiên bản mình chọn",
+    relation: (name, dependencies, peers) => {
+      const parts = [
+        ...(dependencies === undefined ? [] : [`phụ thuộc vào ${dependencies}, được cài cùng`]),
+        ...(peers === undefined ? [] : [`nhận ${peers} làm peer`]),
+      ];
+
+      return `${name} ${parts.join(", và ")}.`;
+    },
+  },
+
+  packages: {
+    apps: "Ứng dụng",
+    dau: "Bộ gõ tiếng Việt cho macOS",
+    every: "Tất cả các gói",
+    groups: { Analytics: "Phân tích", Architecture: "Kiến trúc", Interface: "Giao diện", Tooling: "Công cụ" },
+    title: "Các gói",
+  },
+
+  page: {
+    backToTop: "Lên đầu trang",
+    breadcrumb: "Đường dẫn",
+    concepts: "Khái niệm",
+    edit: "Sửa trên GitHub",
+    next: "Tiếp",
+    onGithub: "Trên GitHub",
+    onThisPage: "Trên trang này",
+    pager: "Chuyển trang",
+    previous: "Trước",
+    skip: "Chuyển đến nội dung",
+  },
+
+  preview: {
+    code: "Mã",
+    demo: (name) => `Demo ${name}`,
+    preview: "Xem trước",
+    views: (heading) => (heading === undefined ? "Các cách xem demo" : `Các cách xem demo ${heading}`),
+  },
+
+  privacyChoices: {
+    allow: "Cho phép phân tích",
+    applies: (domain) => `Áp dụng cho mọi site ${domain}.`,
+    finding: "Đang tìm mặc định cho khu vực của bạn…",
+    helps: "Giúp chúng tôi chọn tài liệu nào cần cải thiện trước.",
+    status: (allowed, mode) => `${allowed ? "Bật" : "Tắt"} · mặc định cho khu vực của bạn: ${mode}`,
+    title: "Lựa chọn của bạn",
+  },
+
+  promo: {
+    type: "Bạn gõ",
+    writes: (title) => rich`${title} viết`,
+  },
+
+  props: {
+    caption: (component) => `Các prop của ${component} mà phần lớn trang cần đặt, theo từng phần`,
+    default: "Mặc định",
+    description: "Mô tả",
+    label: (component) => `Prop của ${component}`,
+    none: "Không có",
+    prop: "Prop",
+    required: "bắt buộc",
+    type: "Kiểu",
+    when: (prop, values) => `khi ${prop} là ${values.join(" hoặc ")}`,
+  },
+
+  reference: {
+    api: "Tra cứu API",
+    captured: "docs-capture ghi lại từ JSON của preset",
+    generated: (folder, release) => rich`Tạo từ ${folder} của ${release} khi build`,
+    open: (tab) => `Mở mục ${tab}`,
+    presets: "Tra cứu preset",
+  },
+
+  releases: {
+    breaking: "Phá vỡ tương thích",
+    changelog: "nhật ký thay đổi trên GitHub",
+    intro: (day, names) => `Đợt mới nhất, ngày ${day}, gồm ${names}.`,
+    latest: (day) => `Bản phát hành mới nhất · ${day}`,
+    opens: "Mỗi phiên bản mở nhật ký thay đổi của gói đó trên GitHub.",
+    source: "Phiên bản lấy từ package.json · ngày phát hành lấy từ tag của bản phát hành",
+    untagged: "Chưa có tag",
+  },
+
+  requirements: {
+    node: (version) => `Node.js ${version} trở lên`,
+    peers: (names) => `${names} làm peer`,
+    typescript: (version) => `TypeScript ${version} trở lên`,
+  },
+
+  search: {
+    again: "Thử lại",
+    close: "Đóng tìm kiếm",
+    describe: "Gõ để tìm. Phím mũi tên đi qua các kết quả, Enter mở một kết quả, Escape đóng.",
+    failed: "Không tải được chỉ mục tìm kiếm",
+    failedHint: "Kiểm tra kết nối rồi thử lại. Mọi trang cũng có trong menu.",
+    groups: { package: "Các gói", page: "Trang", section: "Mục trong trang" },
+    hub: "Tìm trong mọi gói",
+    keys: { close: "Đóng", move: "Di chuyển", open: "Mở", toggle: "Mở hoặc đóng" },
+    loading: "Đang tải chỉ mục tìm kiếm",
+    none: (query) => `Không có kết quả cho “${query}”`,
+    results: (count) => `${String(count)} kết quả`,
+    resultsList: "Kết quả",
+    site: (site) => `Tìm trong tài liệu ${site}`,
+    tryHub: "Hãy thử tên một gói hoặc từ khác.",
+    trySite: "Hãy thử từ khác.",
+    ui: "Tìm component",
+  },
+
+  setup: {
+    component: "2 · Import một component",
+    styles: "1 · Import các style, theo thứ tự này",
+  },
+
+  specimen: {
+    direction: "Hướng đọc",
+    inPalette: (palette) => rich`, màu ${palette}`,
+    palette: "Bảng màu",
+    renders: (release, palettes) =>
+      `Mẫu này dựng ${release}${palettes === 0 ? "" : ` với ${String(palettes)} bảng màu`} · phiên bản lấy từ package.json`,
+    shows: (count, total) => {
+      const word = countWord(count, "vi");
+
+      return `${word.charAt(0).toUpperCase()}${word.slice(1)} trên ${String(total)}`;
+    },
+  },
+
+  storedItems: {
+    caption: (domain) => `Những gì các site ${domain} lưu trong trình duyệt của bạn`,
+    heads: { lasts: "Thời hạn", name: "Tên", purpose: "Mục đích", where: "Nơi lưu" },
+    label: "Những gì các site lưu",
+    lasts: {
+      appearance: (days) => `${String(days)} ngày; bị xóa khi chọn Tự động`,
+      days: (days) => `${String(days)} ngày`,
+      fromChoice: (days) => `${String(days)} ngày kể từ lựa chọn của bạn`,
+      untilCleared: "Đến khi bạn xóa",
+      untilClosed: "Đến khi tab đóng lại",
+    },
+    optInRegions: "EU, Vương quốc Anh, Iceland, Liechtenstein, Na Uy và Việt Nam",
+    places: { cookie: "Cookie", local: "Local storage", session: "Session storage" },
+    purposes: {
+      appearance: "Lựa chọn sáng hay tối của bạn, chung cho mọi site",
+      consent: "Bạn có cho phép phân tích hay không, chung cho mọi site",
+      packageManager: "Trình quản lý gói mà các tab cài đặt hiện",
+      panels: "Kích thước các khung bạn đặt trong một ví dụ của ui",
+      region: "Mặc định cho khu vực của bạn, tra một lần mỗi phiên",
+      reissue: "Ghi lại rằng cookie đã được làm mới trong phiên này",
+      sidebar: "Bạn có để mở sidebar trong một ví dụ của ui hay không",
+    },
+  },
+
+  table: {
+    keys: "Bàn phím",
+    scrolls: (label) => `${label}, cuộn ngang`,
+    table: "Bảng",
+  },
+
+  tabs: {
+    api: "API",
+    brand: "Thương hiệu",
+    commands: "Lệnh",
+    components: "Component",
+    examples: "Ví dụ",
+    guides: "Hướng dẫn",
+    home: "Trang chủ",
+    overview: "Tổng quan",
+    presets: "Preset",
+  },
+};

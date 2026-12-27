@@ -42,11 +42,11 @@ beforeEach(() => {
 });
 
 describe("galleryModel", () => {
-  it("puts All first, then each component category with its count and pages, and the entries A to Z", () => {
+  it("puts every component first, under no name, then each component category with its count and pages, and the entries A to Z", () => {
     const model = galleryModel(CATEGORIES);
 
     expect(model.categories.map(({ count, name, url }) => ({ count, name, url }))).toEqual([
-      { count: 8, name: "All", url: "/components" },
+      { count: 8, name: undefined, url: "/components" },
       { count: 7, name: "Form", url: "/components/form" },
       { count: 1, name: "Overlay", url: "/components/overlay" },
     ]);

@@ -4,6 +4,8 @@ import { ArrowRightIcon, CircleAlertIcon, CircleCheckIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { Children } from "react";
 
+import { useMessages } from "#messages/context";
+
 /**
  * Props for {@link Chain}.
  *
@@ -52,9 +54,6 @@ const CARD_TONE = {
 
 const TEXT_TONE = { fault: "text-destructive", picked: "text-primary" } as const;
 
-/** What a screen reader hears before the note, since the icon and the border say it only to the eye. */
-const TONE_WORD = { fault: "At fault: ", picked: "Picked: " } as const;
-
 const TONE_ICON = { fault: CircleAlertIcon, picked: CircleCheckIcon } as const;
 
 /**
@@ -64,6 +63,7 @@ const TONE_ICON = { fault: CircleAlertIcon, picked: CircleCheckIcon } as const;
  * @since 0.0.1
  */
 export function ChainLink({ name, note, tone }: ChainLinkProps): JSX.Element {
+  const { chain } = useMessages();
   const Icon = tone === undefined ? undefined : TONE_ICON[tone];
   const textTone = tone === undefined ? "text-muted-foreground" : TEXT_TONE[tone];
 
@@ -86,7 +86,8 @@ export function ChainLink({ name, note, tone }: ChainLinkProps): JSX.Element {
       <span className={cn("inline-flex items-start gap-1 text-xs", textTone)}>
         {Icon === undefined ? null : <Icon aria-hidden className="mt-px size-3.5 shrink-0" />}
         <span>
-          {tone === undefined ? null : <span className="sr-only">{TONE_WORD[tone]}</span>}
+          {/* The icon and the border say it only to the eye. */}
+          {tone === undefined ? null : <span className="sr-only">{chain[tone]}</span>}
           {note}
         </span>
       </span>

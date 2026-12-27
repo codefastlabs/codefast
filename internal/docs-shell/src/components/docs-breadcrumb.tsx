@@ -11,6 +11,7 @@ import type { JSX } from "react";
 import { Fragment } from "react";
 
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import { siteEntry } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -36,17 +37,18 @@ export interface DocsBreadcrumbProps {
  */
 export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = false }: DocsBreadcrumbProps): JSX.Element {
   const { config } = useSite();
+  const messages = useMessages();
   const site = siteEntry(config.id);
   const separator = <BreadcrumbSeparator>/</BreadcrumbSeparator>;
 
   return (
-    <Breadcrumb className={className}>
+    <Breadcrumb aria-label={messages.page.breadcrumb} className={className}>
       <BreadcrumbList>
         {withoutRoot ? null : (
           <>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <SiteLink to="/">{config.id === "hub" ? "Home" : site.name}</SiteLink>
+                <SiteLink to="/">{config.id === "hub" ? messages.tabs.home : site.name}</SiteLink>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {separator}

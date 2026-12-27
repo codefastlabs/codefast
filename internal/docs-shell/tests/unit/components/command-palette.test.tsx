@@ -2,6 +2,7 @@ import { act, cleanup, screen } from "@testing-library/react";
 
 import { setCommandPaletteOpen } from "#command-palette-store";
 import { CommandPalette, paletteGroups } from "#components/command-palette";
+import { en } from "#messages/en";
 import { PACKAGE_ENTRIES } from "#site-config";
 import { renderInSite } from "#tests/unit/support/site";
 
@@ -39,7 +40,7 @@ afterEach(() => {
 
 describe("paletteGroups", () => {
   it("lists a package site's pages with where each sits, and no Packages group", () => {
-    expect(paletteGroups("ui", "", [])).toEqual([
+    expect(paletteGroups("ui", "", [], en)).toEqual([
       {
         kind: "page",
         rows: [
@@ -55,9 +56,14 @@ describe("paletteGroups", () => {
   });
 
   it("adds matching headings and groups full-text hits by their site", () => {
-    const groups = paletteGroups("ui", "trigger", [
-      { excerpt: "", section: "Guides", site: "di", title: "Bind a service", url: "https://di.codefastlabs.com/b" },
-    ]);
+    const hit = {
+      excerpt: "",
+      section: "Guides",
+      site: "di",
+      title: "Bind a service",
+      url: "https://di.codefastlabs.com/b",
+    };
+    const groups = paletteGroups("ui", "trigger", [hit], en);
 
     expect(groups.map((group) => group.title)).toEqual(["Sections", "di"]);
     expect(groups[0]?.rows).toEqual([
@@ -71,10 +77,10 @@ describe("paletteGroups", () => {
   });
 
   it("leads the hub's palette with the packages, matched on name and description", () => {
-    expect(paletteGroups("hub", "", [])[0]?.rows.map((row) => row.title)).toEqual(
+    expect(paletteGroups("hub", "", [], en)[0]?.rows.map((row) => row.title)).toEqual(
       PACKAGE_ENTRIES.map((entry) => entry.name),
     );
-    expect(paletteGroups("hub", "auto-mocking", [])[0]?.rows.map((row) => row.title)).toEqual(["di-testing"]);
+    expect(paletteGroups("hub", "auto-mocking", [], en)[0]?.rows.map((row) => row.title)).toEqual(["di-testing"]);
   });
 });
 

@@ -2,6 +2,7 @@ import { useLocation } from "@tanstack/react-router";
 import type { ComponentProps, JSX } from "react";
 
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import type { SiteTab } from "#site-config";
 import { tabCurrent } from "#site-config";
 
@@ -21,10 +22,11 @@ export interface SiteTabLinkProps extends Omit<ComponentProps<"a">, "aria-curren
  */
 export function SiteTabLink({ tab, ...props }: SiteTabLinkProps): JSX.Element {
   const { pathname } = useLocation();
+  const { tabs } = useMessages();
 
   return (
     <SiteLink {...props} aria-current={tabCurrent(tab, pathname)} to={tab.url}>
-      {tab.label}
+      {tabs[tab.id]}
     </SiteLink>
   );
 }

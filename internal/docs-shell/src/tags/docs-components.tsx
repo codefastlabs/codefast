@@ -7,6 +7,7 @@ import { Pre } from "#components/code/code-block";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { ScrollRegion } from "#components/scroll-region";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import { Anatomy } from "#tags/anatomy";
 import { Callout } from "#tags/callout";
 import { Chain, ChainLink } from "#tags/chain";
@@ -75,10 +76,12 @@ interface TableProps extends ComponentProps<"table"> {
 }
 
 function Table(props: TableProps): JSX.Element {
+  const { table } = useMessages();
+
   return (
     <ScrollRegion
       as="section"
-      aria-label={props["data-keys"] === undefined ? "Table, scrolls sideways" : "Keyboard, scrolls sideways"}
+      aria-label={table.scrolls(props["data-keys"] === undefined ? table.table : table.keys)}
       className="overflow-x-auto rounded-xl border border-border"
     >
       <table

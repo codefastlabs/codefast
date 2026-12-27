@@ -1,24 +1,17 @@
-/**
- * How the shell names a Diátaxis kind: the eyebrow above a page's title, and the short form in a ⌘K result.
- */
-interface KindLabels {
-  readonly eyebrow: string;
-  readonly short: string;
-}
+import type { Messages } from "#messages/table";
+
+/** The folders under `docs/guides/`, each named for the Diátaxis kind of its pages. */
+const GUIDE_KINDS = ["explanation", "how-to", "tutorials"] as const;
 
 /**
- * The Diátaxis folders under `docs/guides/`, by folder name.
+ * The kind of a guide, by the folder it sits in.
  */
-const KINDS: Readonly<Record<string, KindLabels>> = {
-  explanation: { eyebrow: "Explanation", short: "Explanation" },
-  "how-to": { eyebrow: "How-to guide", short: "How-to" },
-  tutorials: { eyebrow: "Tutorial", short: "Tutorial" },
-};
+export type GuideKind = (typeof GUIDE_KINDS)[number];
 
-function kindOf(url: string): KindLabels | undefined {
+function kindOf(url: string): GuideKind | undefined {
   const folder = url.split("/").filter(Boolean).at(-2);
 
-  return folder === undefined ? undefined : KINDS[folder];
+  return GUIDE_KINDS.find((kind) => kind === folder);
 }
 
 /**
@@ -47,14 +40,16 @@ export function pageLabel(page: { readonly title: string; readonly url: string }
  *
  * @since 0.0.1
  */
-export function pageEyebrow(url: string, section: ReadonlyArray<string>): string | undefined {
+export function pageEyebrow(url: string, section: ReadonlyArray<string>, messages: Messages): string | undefined {
   const number = exampleNumber(url);
 
   if (number !== undefined) {
-    return section.length > 1 ? `Example ${number} · ${section.at(-1) ?? ""}` : `Example ${number}`;
+    return messages.example.title(number, section.length > 1 ? section.at(-1) : undefined);
   }
 
-  return kindOf(url)?.eyebrow ?? section.at(-1);
+  const kind = kindOf(url);
+
+  return kind === undefined ? section.at(-1) : messages.kinds[kind].eyebrow;
 }
 
 /**
@@ -63,18 +58,20 @@ export function pageEyebrow(url: string, section: ReadonlyArray<string>): string
  *
  * @since 0.0.1
  */
-export function linkKind(url: string): string | undefined {
+export function linkKind(url: string, messages: Messages): string | undefined {
   const number = exampleNumber(url);
 
   if (number !== undefined) {
-    return `Example ${number}`;
+    return messages.example.title(number);
   }
 
   if (url === "/api" || url.startsWith("/api/")) {
-    return "API";
+    return messages.tabs.api;
   }
 
-  return url.startsWith("/guides/") ? kindOf(url)?.eyebrow : undefined;
+  const kind = url.startsWith("/guides/") ? kindOf(url) : undefined;
+
+  return kind === undefined ? undefined : messages.kinds[kind].eyebrow;
 }
 
 /**
@@ -82,8 +79,8 @@ export function linkKind(url: string): string | undefined {
  *
  * @since 0.0.1
  */
-export function pageWhere(url: string, section: ReadonlyArray<string>): string {
+export function pageWhere(url: string, section: ReadonlyArray<string>, messages: Messages): string {
   const kind = kindOf(url);
 
-  return (kind === undefined ? section : [...section.slice(0, -1), kind.short]).join(" · ");
+  return (kind === undefined ? section : [...section.slice(0, -1), messages.kinds[kind].short]).join(" · ");
 }

@@ -83,7 +83,7 @@ const TEST_SITE: SiteConfig = {
   githubFiles: [],
   id: "ui",
   ref: "main",
-  tabs: [{ label: "Overview", url: "/" }],
+  tabs: [{ id: "overview", url: "/" }],
   version: "1.2.3",
 };
 
@@ -119,8 +119,8 @@ export async function resolveRegion(runtime: ConsentRuntime): Promise<void> {
 export const UI_SITE: SiteConfig = {
   ...TEST_SITE,
   tabs: [
-    { label: "Overview", url: "/" },
-    { label: "API", url: "/api" },
+    { id: "overview", url: "/" },
+    { id: "api", url: "/api" },
   ],
 };
 

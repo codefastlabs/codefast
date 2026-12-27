@@ -5,6 +5,7 @@ import { docsApi } from "@internal/docs-api/vite-plugin";
 import type { DocsContentOptions } from "@internal/docs-content/vite-plugin";
 import { highlightCode } from "@internal/docs-content/vite-plugin";
 
+import { MESSAGES } from "#node/messages";
 import { readPackagePeers } from "#node/package-metadata";
 import {
   componentPageProblems,
@@ -16,8 +17,8 @@ import {
 } from "#node/site-sources";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
-import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
-import { LISTED_ITEMS } from "#privacy-facts";
+import { PRESETS_PATH } from "#preset-paths";
+import { listedItems } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -90,11 +91,11 @@ export function siteContent(options: SiteContentOptions): SiteContent {
         siteLanguages(docsDir).map((language) => [language, { facts: siteFacts(docsDir, language) }]),
       ),
       reference: generatedPages.includes(PRESETS_PATH)
-        ? { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE }
+        ? { href: PRESETS_PATH, title: MESSAGES.en.reference.presets }
         : undefined,
       repoRoot,
       // The `.md` twins list what the sites store as `<StoredItems>` does on the page.
-      storedItems: LISTED_ITEMS,
+      storedItems: listedItems(MESSAGES.en),
     },
   };
 }

@@ -4,29 +4,39 @@ import path from "node:path";
 import { resolveConsentMode } from "@codefast/tracking";
 import { EU_COUNTRY_CODES, resolveRegionFromCountryCode } from "@codefast/tracking/server/region";
 
+import { en } from "#messages/en";
+import { vi as vietnamese } from "#messages/vi";
 import { listOf } from "#package-facts";
-import { EXAMPLE_ITEMS, OPT_IN_REGIONS } from "#privacy-facts";
+import { EXAMPLE_ITEMS } from "#privacy-facts";
 
 const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 const REPOSITORY = path.resolve(import.meta.dirname, "../../../..");
 
-/** Every opt-in country outside the EU that `@codefast/tracking` knows, by its short English name. */
+/** The short name of a country in `language`. */
+function countryNames(language: string): (code: string) => string {
+  const names = new Intl.DisplayNames(language, { fallback: "none", style: "short", type: "region" });
+
+  return (code) => names.of(code) ?? code;
+}
+
+/** The code of every opt-in country outside the EU that `@codefast/tracking` knows, the UK first, then by English name. */
 function optInCountries(): Array<string> {
-  const names = new Intl.DisplayNames("en", { fallback: "none", style: "short", type: "region" });
+  const nameOf = countryNames("en");
 
   return LETTERS.flatMap((first) => LETTERS.map((second) => `${first}${second}`))
     .filter(
       (code) => resolveConsentMode(resolveRegionFromCountryCode(code)) === "opt-in" && !EU_COUNTRY_CODES.has(code),
     )
-    .map((code) => names.of(code) ?? code)
-    .toSorted((left, right) => (left === "UK" ? -1 : right === "UK" ? 1 : left.localeCompare(right)));
+    .toSorted((left, right) => (left === "GB" ? -1 : right === "GB" ? 1 : nameOf(left).localeCompare(nameOf(right))));
 }
 
 describe("the privacy page's facts", () => {
-  it("names every region tracking asks for consent first", () => {
-    expect(OPT_IN_REGIONS).toBe(
-      listOf(["the EU", ...optInCountries().map((name) => (name === "UK" ? "the UK" : name))]),
-    );
+  it("names every region tracking asks for consent first, in each language", () => {
+    const countries = optInCountries();
+    const english = countries.map(countryNames("en")).map((name) => (name === "UK" ? "the UK" : name));
+
+    expect(en.storedItems.optInRegions).toBe(listOf(["the EU", ...english], en));
+    expect(vietnamese.storedItems.optInRegions).toBe(listOf(["EU", ...countries.map(countryNames("vi"))], vietnamese));
   });
 
   it("lists what the examples store, and nothing else", () => {

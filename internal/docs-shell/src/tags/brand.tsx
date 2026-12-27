@@ -5,8 +5,9 @@ import { DownloadIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import type { MarkTone } from "#brand";
-import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#brand";
+import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_COLORS, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#brand";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
+import { useMessages } from "#messages/context";
 
 import themeCss from "@codefast/ui/css/themes/sky.css?raw";
 
@@ -52,6 +53,8 @@ export type MarkSpecimenProps = TagProps<"MarkSpecimen">;
  * @since 0.0.1
  */
 export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Element {
+  const { brand } = useMessages();
+
   if (variant === "lockup") {
     return (
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
@@ -77,10 +80,10 @@ export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Eleme
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
       <div className={`${TILE_CLASS} h-[280px]`} style={{ background: MARK_BACKGROUNDS.light }}>
-        <Mark label="Mark on a light background" size={144} tone={MARK_TONES.light} />
+        <Mark label={brand.markOnLight} size={144} tone={MARK_TONES.light} />
       </div>
       <div className={`${DARK_TILE_CLASS} h-[280px]`} style={{ background: MARK_BACKGROUNDS.dark }}>
-        <Mark label="Mark on a dark background" size={144} tone={MARK_TONES.dark} />
+        <Mark label={brand.markOnDark} size={144} tone={MARK_TONES.dark} />
       </div>
     </div>
   );
@@ -92,18 +95,20 @@ export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Eleme
  * @since 0.0.1
  */
 export function MarkColors(): JSX.Element {
+  const { brand } = useMessages();
+
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
-      {MARK_COLOR_LIST.map((color) => (
-        <div key={color.hex} className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
+      {MARK_COLOR_LIST.map((id) => (
+        <div key={id} className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
           <div
             className="h-22 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]"
-            style={{ background: color.hex }}
+            style={{ background: MARK_COLORS[id].hex }}
           />
           <div className="flex flex-col gap-0.5 p-3">
-            <span className="text-sm font-medium">{color.name}</span>
-            <span className="text-sm text-muted-foreground">{color.role}</span>
-            <span className="mt-1 font-mono text-xs text-muted-foreground">{color.hex}</span>
+            <span className="text-sm font-medium">{MARK_COLORS[id].name}</span>
+            <span className="text-sm text-muted-foreground">{brand.roles[id]}</span>
+            <span className="mt-1 font-mono text-xs text-muted-foreground">{MARK_COLORS[id].hex}</span>
           </div>
         </div>
       ))}
@@ -142,6 +147,7 @@ export type ThemeTokenProps = TagProps<"ThemeToken">;
  * @since 0.0.1
  */
 export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
+  const { brand } = useMessages();
   const values = tokenValues(name);
 
   return (
@@ -150,15 +156,15 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
         <code className={CELL_CODE_CLASS}>{name}</code>
       </td>
       <td>
-        <MobileLabel>Role</MobileLabel>
+        <MobileLabel>{brand.role}</MobileLabel>
         {role}
       </td>
       <td>
-        <MobileLabel>Light</MobileLabel>
+        <MobileLabel>{brand.light}</MobileLabel>
         <Swatch value={values.light} />
       </td>
       <td>
-        <MobileLabel>Dark</MobileLabel>
+        <MobileLabel>{brand.dark}</MobileLabel>
         <Swatch value={values.dark} />
       </td>
     </tr>
@@ -172,12 +178,14 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
  * @since 0.0.1
  */
 export function ThemeTokens({ children }: { readonly children?: ReactNode }): JSX.Element {
+  const { brand } = useMessages();
+
   return (
-    <StackedTable label="Interface tokens">
-      <caption className="sr-only">Interface tokens, light and dark</caption>
+    <StackedTable label={brand.tokens}>
+      <caption className="sr-only">{brand.tokensCaption}</caption>
       <thead>
         <tr>
-          {["Token", "Role", "Light", "Dark"].map((heading) => (
+          {[brand.token, brand.role, brand.light, brand.dark].map((heading) => (
             <th key={heading} scope="col">
               {heading}
             </th>
@@ -237,6 +245,7 @@ export type DownloadProps = TagProps<"Download">;
  * @since 0.0.1
  */
 export function Download({ file, label, note }: DownloadProps): JSX.Element {
+  const { brand } = useMessages();
   const format = (file.split(".").at(-1) ?? "").toUpperCase();
 
   return (
@@ -248,9 +257,9 @@ export function Download({ file, label, note }: DownloadProps): JSX.Element {
       <span className="ms-auto flex items-center gap-4">
         <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">{format}</span>
         <Button asChild className="hit-area" variant="outline">
-          <a aria-label={`Download ${label}`} download="" href={file}>
+          <a aria-label={brand.downloadFile(label)} download="" href={file}>
             <DownloadIcon aria-hidden />
-            Download
+            {brand.download}
           </a>
         </Button>
       </span>

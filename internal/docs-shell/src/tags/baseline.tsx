@@ -1,5 +1,7 @@
 import type { JSX } from "react";
 
+import { useMessages } from "#messages/context";
+import type { Messages } from "#messages/table";
 import { floorOf, listOf, nodeFloor, peerFloor } from "#package-facts";
 import type { PackageFacts } from "#site-config";
 import { allPackageFacts } from "#site-config";
@@ -25,7 +27,8 @@ function same<Value>(values: ReadonlyArray<Value>): boolean {
  *
  * @since 0.0.1
  */
-export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<BaselineFloor> {
+export function baselineFloors(packages: ReadonlyArray<PackageFacts>, messages: Messages): Array<BaselineFloor> {
+  const { andUp, license, node: nodeNotes, react: reactNotes, typescript: compiler, versions } = messages.baseline;
   const floors: Array<BaselineFloor> = [];
   const typescript = peerFloor(packages, "typescript");
   const react = peerFloor(packages, "react");
@@ -36,18 +39,16 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<Bas
   if (typescript !== undefined) {
     floors.push({
       label: "TypeScript",
-      note: "The compiler the packages are built and checked with.",
-      value: `${typescript} and up`,
+      note: compiler,
+      value: andUp(typescript),
     });
   }
 
   if (node !== undefined) {
     floors.push({
       label: "Node.js",
-      note: same(packages.map((facts) => floorOf(facts.node)))
-        ? "The same engines floor in every package.json."
-        : "The highest engines floor any package.json declares.",
-      value: `${node} and up`,
+      note: same(packages.map((facts) => floorOf(facts.node))) ? nodeNotes.same : nodeNotes.highest,
+      value: andUp(node),
     });
   }
 
@@ -58,26 +59,23 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<Bas
 
     floors.push({
       label: "React",
-      note: users.length === packages.length ? "For every package." : `For ${listOf(users)}. The rest need no React.`,
-      value: `${react} and up`,
+      note: users.length === packages.length ? reactNotes.every : reactNotes.some(listOf(users, messages)),
+      value: andUp(react),
     });
   }
 
   if (majors.length > 0 && same(majors)) {
     floors.push({
-      label: "Versions",
-      note:
-        majors[0] === "0"
-          ? "A minor may break; each package versions on its own."
-          : "Each package versions on its own.",
+      label: versions.label,
+      note: majors[0] === "0" ? versions.zero : versions.stable,
       value: `${majors[0] ?? ""}.x`,
     });
   }
 
   if (licenses.length > 0 && same(licenses)) {
     floors.push({
-      label: "License",
-      note: "Every package, with its own copy of the license.",
+      label: license.label,
+      note: license.note,
       value: licenses[0] ?? "",
     });
   }
@@ -91,9 +89,11 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>): Array<Bas
  * @since 0.0.1
  */
 export function Baseline(): JSX.Element {
+  const messages = useMessages();
+
   return (
     <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-px overflow-hidden rounded-xl bg-border ring-1 ring-border">
-      {baselineFloors(allPackageFacts()).map((floor) => (
+      {baselineFloors(allPackageFacts(), messages).map((floor) => (
         <div key={floor.label} className="flex flex-col gap-1 bg-background p-4">
           <dt className="text-xs font-medium text-muted-foreground">{floor.label}</dt>
           <dd className="m-0 text-2xl font-semibold tracking-tight">{floor.value}</dd>

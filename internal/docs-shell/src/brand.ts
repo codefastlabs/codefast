@@ -9,6 +9,11 @@ export interface MarkTone {
 }
 
 /**
+ * A color of the mark, by its step in Tailwind's palette.
+ */
+export type MarkColorId = "neutral50" | "neutral900" | "sky400" | "sky500" | "sky600";
+
+/**
  * One color of the mark, as the brand page lists it.
  *
  * @since 0.0.1
@@ -16,7 +21,6 @@ export interface MarkTone {
 export interface MarkColor {
   readonly hex: string;
   readonly name: string;
-  readonly role: string;
 }
 
 /**
@@ -24,18 +28,12 @@ export interface MarkColor {
  *
  * @since 0.0.1
  */
-export const MARK_COLORS: {
-  readonly neutral50: MarkColor;
-  readonly neutral900: MarkColor;
-  readonly sky400: MarkColor;
-  readonly sky500: MarkColor;
-  readonly sky600: MarkColor;
-} = {
-  neutral50: { hex: "#fafafa", name: "Neutral 50", role: "Ink on dark" },
-  neutral900: { hex: "#171717", name: "Neutral 900", role: "Ink on light" },
-  sky400: { hex: "#00bcff", name: "Sky 400", role: "Lead tile on dark" },
-  sky500: { hex: "#00a6f4", name: "Sky 500", role: "Theme color" },
-  sky600: { hex: "#0084d1", name: "Sky 600", role: "Lead tile on light" },
+export const MARK_COLORS: Readonly<Record<MarkColorId, MarkColor>> = {
+  neutral50: { hex: "#fafafa", name: "Neutral 50" },
+  neutral900: { hex: "#171717", name: "Neutral 900" },
+  sky400: { hex: "#00bcff", name: "Sky 400" },
+  sky500: { hex: "#00a6f4", name: "Sky 500" },
+  sky600: { hex: "#0084d1", name: "Sky 600" },
 };
 
 /**
@@ -43,13 +41,7 @@ export const MARK_COLORS: {
  *
  * @since 0.0.1
  */
-export const MARK_COLOR_LIST: ReadonlyArray<MarkColor> = [
-  MARK_COLORS.sky600,
-  MARK_COLORS.sky400,
-  MARK_COLORS.sky500,
-  MARK_COLORS.neutral900,
-  MARK_COLORS.neutral50,
-];
+export const MARK_COLOR_LIST: ReadonlyArray<MarkColorId> = ["sky600", "sky400", "sky500", "neutral900", "neutral50"];
 
 /**
  * The mark on a light background and on a dark one.

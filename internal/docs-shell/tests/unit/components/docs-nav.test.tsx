@@ -3,6 +3,7 @@ import type { NavNode } from "@internal/docs-content/manifest";
 import { cleanup, screen } from "@testing-library/react";
 
 import { DocsNav, navGroups } from "#components/docs-nav";
+import { en } from "#messages/en";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-content/pages", () => {
@@ -104,7 +105,7 @@ const TREE: ReadonlyArray<NavNode> = [
 
 describe("navGroups", () => {
   it("shows the tab the page is in, led by its own page, its folders as headings", () => {
-    expect(navGroups(TREE, "/guides/how-to/bind")).toEqual([
+    expect(navGroups(TREE, "/guides/how-to/bind", en)).toEqual([
       { links: [{ title: "All guides", url: "/guides" }] },
       { links: [{ title: "First", url: "/guides/tutorials/first" }], title: "Tutorials" },
       { links: [{ title: "Bind", url: "/guides/how-to/bind" }], title: "How-to guides" },
@@ -112,6 +113,8 @@ describe("navGroups", () => {
   });
 
   it("leaves out the lead link when the tab has no page of its own", () => {
-    expect(navGroups(TREE, "/examples/tokens")).toEqual([{ links: [{ title: "Tokens", url: "/examples/tokens" }] }]);
+    expect(navGroups(TREE, "/examples/tokens", en)).toEqual([
+      { links: [{ title: "Tokens", url: "/examples/tokens" }] },
+    ]);
   });
 });

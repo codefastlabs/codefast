@@ -1,6 +1,7 @@
 import { Switch } from "@codefast/ui/switch";
 import type { JSX } from "react";
 
+import { useMessages } from "#messages/context";
 import { SHARED_COOKIE_DOMAIN } from "#preferences";
 import { useSiteConsent } from "#use-site-consent";
 
@@ -14,11 +15,10 @@ import { useSiteConsent } from "#use-site-consent";
  * @since 0.0.3
  */
 export function PrivacyChoices(): JSX.Element {
+  const { privacyChoices } = useMessages();
   const { consent, isResolved, mode } = useSiteConsent();
   const allowed = consent.isAnalyticsAllowed;
-  const status = isResolved
-    ? `${allowed ? "On" : "Off"} · default for your region: ${mode}`
-    : "Finding the default for your region…";
+  const status = isResolved ? privacyChoices.status(allowed, mode) : privacyChoices.finding;
 
   return (
     <aside
@@ -26,15 +26,15 @@ export function PrivacyChoices(): JSX.Element {
       className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10"
     >
       <h2 className="text-base leading-snug font-medium" id="choices-title">
-        Your choices
+        {privacyChoices.title}
       </h2>
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium" id="analytics-label">
-            Allow analytics
+            {privacyChoices.allow}
           </span>
           <span className="text-sm text-muted-foreground" id="analytics-desc">
-            Helps decide which docs to improve first.
+            {privacyChoices.helps}
           </span>
         </div>
         {isResolved ? (
@@ -62,7 +62,7 @@ export function PrivacyChoices(): JSX.Element {
         <output className="block" id="analytics-status">
           {status}
         </output>
-        <span>Applies to every {SHARED_COOKIE_DOMAIN} site.</span>
+        <span>{privacyChoices.applies(SHARED_COOKIE_DOMAIN)}</span>
       </div>
     </aside>
   );

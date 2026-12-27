@@ -17,9 +17,10 @@ import {
 import type { TranslationLanguage } from "#languages";
 import { TRANSLATION_LANGUAGES } from "#languages";
 import { commandPaths } from "#node/commands";
+import { MESSAGES } from "#node/messages";
 import { presetPaths } from "#node/presets";
 import { CONSENT_MAX_AGE_DAYS } from "#preferences";
-import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
+import { EXAMPLE_ITEMS, STORED_ITEMS } from "#privacy-facts";
 import type { SiteId } from "#site-origin";
 
 /**
@@ -178,14 +179,14 @@ export function componentPageProblems(docsDir: string): Array<string> {
 /**
  * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
  */
-function privacyFacts(language: string | undefined): Record<string, string> {
-  const cookies = STORED_ITEMS.filter((item) => item.where === "Cookie").length;
+function privacyFacts(language: TranslationLanguage | "en"): Record<string, string> {
+  const cookies = STORED_ITEMS.filter((item) => item.where === "cookie").length;
 
   return {
     consentDays: String(CONSENT_MAX_AGE_DAYS),
     cookies: countWord(cookies, language),
     exampleItems: countWord(EXAMPLE_ITEMS.length, language),
-    optInRegions: OPT_IN_REGIONS,
+    optInRegions: MESSAGES[language].storedItems.optInRegions,
     storageKeys: countWord(STORED_ITEMS.length - cookies, language),
   };
 }
@@ -206,7 +207,7 @@ function privacyFacts(language: string | undefined): Record<string, string> {
  *
  * @since 0.0.1
  */
-export function siteFacts(docsDir: string, language?: TranslationLanguage): Record<string, string> {
+export function siteFacts(docsDir: string, language: TranslationLanguage | "en" = "en"): Record<string, string> {
   const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
   const themesDir = path.join(packageDir, "src", "css", "themes");
   const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);
