@@ -1024,7 +1024,8 @@ Vercel's alone: a build served by a server that adds the slash to a folder, as P
 
 ## An edit to a page deploys its own site
 
-**Status:** Accepted
+**Status:** Accepted; which sites an edit to a translation deploys is set by
+[An edit to a translation deploys every site](#an-edit-to-a-translation-deploys-every-site)
 
 **Context.** [A site is measured from its live commit](#a-site-is-measured-from-its-live-commit) by the task inputs in
 `turbo.jsonc`. Every file of a package but its tests was an input of the package's build, which compiles `src/` alone,
@@ -1358,7 +1359,8 @@ translation is the one its English address shows, so the note may say that the t
 
 ## A link between the sites keeps the reader's language
 
-**Status:** Accepted
+**Status:** Accepted; whether a site's `turbo.jsonc` names the folders it reads is set by
+[An edit to a translation deploys every site](#an-edit-to-a-translation-deploys-every-site)
 
 **Context.** The header, the Packages menu, the footer, the 404 page and the package cards link the other sites, and
 each site ships its languages at its own pace. No cookie carries a language
@@ -1566,3 +1568,23 @@ of these holds:
 
 **Consequences.** The question comes before a board is drawn for the part, and the pull request that adds the part says
 which of the three it is. The tags and sections there are stay.
+
+## An edit to a translation deploys every site
+
+**Status:** Accepted; supersedes what a site's `turbo.jsonc` leaves out in
+[A link between the sites keeps the reader's language](#a-link-between-the-sites-keeps-the-readers-language), and which
+sites an edit to a translated page deploys in
+[An edit to a page deploys its own site](#an-edit-to-a-page-deploys-its-own-site)
+
+**Context.** The build of every site reads the languages of the others from the folders in their `docs/`: it links them
+in those languages, and ⌘K searches their pages in them. No `turbo.jsonc` named those folders, to keep an edit to a
+translation from deploying all the sites. So when one site gained a language, the others counted as up to date. Until
+another change deployed them, they led to its English pages and their ⌘K passed over the new ones. The deploys this
+saved are not scarce: [Sites deploy at set hours](#sites-deploy-at-set-hours), with room for every site at each of them.
+
+**Decision.** The `turbo.jsonc` of every site names the `docs/<language>/` of all the sites, for each language beyond
+English. What a build reads is named, however many sites an edit to it then deploys.
+
+**Consequences.** Every site links and searches a new language from the next deploy hour on. An edit to an English page
+still deploys its own site alone. A language added to the shell has to be named by every site, and a test fails for each
+one that does not.
