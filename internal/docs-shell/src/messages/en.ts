@@ -209,7 +209,13 @@ export const en: Messages = {
     tutorials: { eyebrow: "Tutorial", short: "Tutorial" },
   },
 
+  languages: {
+    current: (name, code) => `Language: ${name} (${code})`,
+    title: "Language",
+    untranslated: "Not translated yet",
+  },
   menu: {
+    back: "Back to menu",
     close: "Close menu",
     title: "Menu",
   },

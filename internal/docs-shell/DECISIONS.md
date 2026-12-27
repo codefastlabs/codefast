@@ -1348,3 +1348,22 @@ reference, its sidebar and outline included.
 
 **Consequences.** A new tag or part speaks the right language with no thought for this. The body of a page with no
 translation is the one its English address shows, so the note may say that the text below is in English.
+
+## A link between the sites keeps the reader's language
+
+**Status:** Accepted
+
+**Context.** The header, the Packages menu, the footer, the 404 page and the package cards link the other sites, and
+each site ships its languages at its own pace. No cookie carries a language
+([A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first)), so the link
+alone can keep a reader of Vietnamese from landing in English and choosing again.
+
+**Decision.** `siteHref` and `sitePageUrl` take the language of the words around the link. The address gets its prefix
+where the site it names ships that language, and is the English one where it does not. `virtual:docs-shell/languages`
+says what each site ships, read from the folders in every package's `docs/`. A link written in a page's own text leads
+where its author says.
+
+**Consequences.** A new language needs no edit to a link. A site's build reads the folders of the others, and its
+`turbo.jsonc` does not name them: an input is a file, so every edit to a translation would deploy all the sites, against
+[An edit to a page deploys its own site](#an-edit-to-a-page-deploys-its-own-site). The other sites link a new language
+from their next deploy on, and its English pages until then.

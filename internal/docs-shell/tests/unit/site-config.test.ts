@@ -11,8 +11,11 @@ import {
   packageSite,
   searchLabel,
   siteHref,
+  sitePageUrl,
   tabCurrent,
 } from "#site-config";
+
+vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"] } }));
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../..");
 
@@ -93,8 +96,23 @@ describe("packageSite", () => {
 
 describe("siteHref", () => {
   it("links each package's live site", () => {
-    expect(siteHref("ui")).toBe("https://ui.codefastlabs.com");
-    expect(siteHref("typescript-config")).toBe("https://typescript-config.codefastlabs.com");
+    expect(siteHref("ui", "en")).toBe("https://ui.codefastlabs.com");
+    expect(siteHref("typescript-config", "en")).toBe("https://typescript-config.codefastlabs.com");
+  });
+
+  it("opens a site in the reader's language where the site has it, and in English where it does not", () => {
+    expect(siteHref("di", "vi")).toBe("https://di.codefastlabs.com/vi");
+    expect(siteHref("hub", "vi")).toBe("https://codefastlabs.com/vi");
+    expect(siteHref("ui", "vi")).toBe("https://ui.codefastlabs.com");
+    expect(siteHref("di", "en")).toBe("https://di.codefastlabs.com");
+  });
+});
+
+describe("sitePageUrl", () => {
+  it("names a page of another site in the reader's language where that site has it", () => {
+    expect(sitePageUrl("hub", "/privacy", "vi")).toBe("https://codefastlabs.com/vi/privacy");
+    expect(sitePageUrl("hub", "/privacy", "en")).toBe("https://codefastlabs.com/privacy");
+    expect(sitePageUrl("ui", "/guides", "vi")).toBe("https://ui.codefastlabs.com/guides");
   });
 });
 

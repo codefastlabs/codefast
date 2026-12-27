@@ -19,6 +19,13 @@ declare module "virtual:docs-shell/packages" {
   export const packages: Readonly<Record<string, PackageMetadata>>;
 }
 
+declare module "virtual:docs-shell/languages" {
+  import type { ShippedLanguages } from "#languages";
+
+  /** The languages each docs site ships beyond English, by the site's id. */
+  export const languages: ShippedLanguages;
+}
+
 declare module "virtual:docs-shell/commands" {
   import type { CommandCapture, CommandReference } from "@internal/docs-capture/model";
 

@@ -17,7 +17,7 @@ import {
   packageGithubUrl,
   siteEntry,
   siteHref,
-  siteOrigin,
+  sitePageUrl,
 } from "#site-config";
 import type { PackageGroup } from "#site-config";
 import { useSite } from "#site-context";
@@ -73,7 +73,8 @@ export function SiteFooter(): JSX.Element {
   const { pathname } = useLocation();
   const messages = useMessages();
   const isHub = config.id === "hub";
-  const hub = siteOrigin("hub");
+  const { language } = messages;
+  const hub = siteHref("hub", language);
   const githubUrl = config.id === "hub" ? GITHUB_REPOSITORY : packageGithubUrl(config.id);
   const npmUrl = isHub
     ? "https://www.npmjs.com/org/codefast"
@@ -100,7 +101,7 @@ export function SiteFooter(): JSX.Element {
                   <a
                     aria-current={entry.id === config.id ? (pathname === "/" ? "page" : "true") : undefined}
                     className={cn(LINK_CLASS, "flex-1")}
-                    href={siteHref(entry.id)}
+                    href={siteHref(entry.id, language)}
                   >
                     {entry.name}
                     {entry.live ? null : <ExternalLinkLabel />}
@@ -124,7 +125,7 @@ export function SiteFooter(): JSX.Element {
                 </a>
               </li>
               <li>
-                <a className={LINK_CLASS} href={languagePath(messages.language, "/llms.txt")}>
+                <a className={LINK_CLASS} href={languagePath(language, "/llms.txt")}>
                   llms.txt
                 </a>
               </li>
@@ -149,7 +150,7 @@ export function SiteFooter(): JSX.Element {
                 <a
                   aria-current={isHub && pathname === "/brand" ? "page" : undefined}
                   className={LINK_CLASS}
-                  href={`${hub}/brand`}
+                  href={sitePageUrl("hub", "/brand", language)}
                 >
                   {messages.tabs.brand}
                 </a>
@@ -158,7 +159,7 @@ export function SiteFooter(): JSX.Element {
                 <a
                   aria-current={isHub && pathname === "/privacy" ? "page" : undefined}
                   className={LINK_CLASS}
-                  href={`${hub}/privacy`}
+                  href={sitePageUrl("hub", "/privacy", language)}
                 >
                   {messages.footer.privacy}
                 </a>

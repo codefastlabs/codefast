@@ -7,6 +7,7 @@ import { AppearanceMenu } from "#components/appearance-menu";
 import { BrandMark } from "#components/brand-mark";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { GithubIcon } from "#components/github-icon";
+import { LanguageMenu } from "#components/language-control";
 import { MobileMenu } from "#components/mobile-menu";
 import { useChangelogUrl } from "#components/on-github";
 import { PackageSwitcher } from "#components/package-switcher";
@@ -14,7 +15,7 @@ import { SearchTrigger } from "#components/search-trigger";
 import { SiteLink } from "#components/site-link";
 import { SiteTabLink } from "#components/site-tab-link";
 import { useMessages } from "#messages/context";
-import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteOrigin } from "#site-config";
+import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 
 const TAB_CLASS =
@@ -60,7 +61,7 @@ export function SiteHeader(): JSX.Element {
     >
       <div className="flex h-11 items-center gap-1 px-3">
         <Button asChild className="hit-area gap-2 px-2" size="sm" variant="ghost">
-          <a aria-label={messages.header.home} href={siteOrigin("hub")}>
+          <a aria-label={messages.header.home} href={siteHref("hub", messages.language)}>
             <BrandMark className="size-4" />
             <span className="text-sm font-semibold tracking-tight">codefast</span>
           </a>
@@ -88,6 +89,7 @@ export function SiteHeader(): JSX.Element {
               <GithubIcon className="size-4" />
             </a>
           </Button>
+          <LanguageMenu />
           <AppearanceMenu />
           <MobileMenu />
         </div>

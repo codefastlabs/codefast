@@ -65,7 +65,7 @@ export function NotFoundPage(): JSX.Element {
             {PACKAGE_ENTRIES.filter((entry) => entry.id !== config.id).map((entry) => (
               <li key={entry.id}>
                 <Button asChild className="hit-area rounded-full [--hit-area-reach:3px]" size="sm" variant="outline">
-                  <a href={siteHref(entry.id)}>
+                  <a href={siteHref(entry.id, messages.language)}>
                     {entry.name}
                     {entry.live ? null : <ExternalLinkLabel />}
                   </a>

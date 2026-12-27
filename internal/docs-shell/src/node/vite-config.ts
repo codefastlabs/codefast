@@ -12,6 +12,7 @@ import { legacyRedirects } from "#node/legacy-redirects";
 import { packageMetadata } from "#node/package-metadata";
 import { docsPrerender } from "#node/prerender";
 import { docsPresets } from "#node/presets";
+import { shippedLanguages } from "#node/shipped-languages";
 import { siteContent } from "#node/site-content";
 import { docsSiteOutput } from "#node/site-output";
 import { SLASH_REDIRECT } from "#node/slash-redirect";
@@ -69,6 +70,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
       docsCommands({ docsDir }),
       docsPresets({ docsDir }),
       packageMetadata({ ids: PACKAGE_IDS, repoRoot: options.repoRoot }),
+      shippedLanguages({ repoRoot: options.repoRoot }),
       tanstackStart({
         importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPATHS] } },
         ...prerender.startOptions,

@@ -1,5 +1,8 @@
+import { languagePath, SOURCE_LANGUAGE } from "@internal/docs-content/paths";
+import { languages } from "virtual:docs-shell/languages";
 import { packages } from "virtual:docs-shell/packages";
 
+import type { SiteLanguage } from "#languages";
 import type { Messages } from "#messages/table";
 import { installPackages } from "#package-facts";
 import type { PackageId, PackageMetadata, SiteSection } from "#package-ids";
@@ -301,12 +304,23 @@ export function packageGithubUrl(id: PackageId): string {
 }
 
 /**
- * Where a link to a site goes: the site itself once it is live, its package folder on GitHub until then.
+ * The address of a page of a site: in the reader's language where the site ships it, in English where it does not.
+ */
+export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): string {
+  const ships = languages[id]?.some((shipped) => shipped === language) === true;
+  const address = languagePath(ships ? language : SOURCE_LANGUAGE, path);
+
+  return `${siteOrigin(id)}${address === "/" ? "" : address}`;
+}
+
+/**
+ * Where a link to a site goes: the site itself once it is live, as {@link sitePageUrl} has its home, and its package
+ * folder on GitHub until then.
  *
  * @since 0.0.1
  */
-export function siteHref(id: SiteId): string {
-  return siteEntry(id).live || id === "hub" ? siteOrigin(id) : packageGithubUrl(id);
+export function siteHref(id: SiteId, language: SiteLanguage): string {
+  return siteEntry(id).live || id === "hub" ? sitePageUrl(id, "/", language) : packageGithubUrl(id);
 }
 
 /**

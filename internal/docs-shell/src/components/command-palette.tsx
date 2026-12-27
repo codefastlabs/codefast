@@ -84,7 +84,7 @@ export function paletteGroups(
       kind: "package",
       rows: PACKAGE_ENTRIES.filter((site) => matches(`${site.name} ${site.description}`)).map((site) => ({
         title: site.name,
-        url: siteHref(site.id),
+        url: siteHref(site.id, messages.language),
         where: site.description,
       })),
       title: titles.package,

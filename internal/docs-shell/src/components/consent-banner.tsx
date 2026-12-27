@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useMessages } from "#messages/context";
 import { setPrivacyChoicesOpen, usePrivacyChoicesOpen } from "#privacy-choices-store";
-import { siteOrigin } from "#site-config";
+import { sitePageUrl } from "#site-config";
 import { useSiteConsent } from "#use-site-consent";
 
 const STATUS_CLEAR_MS = 5000;
@@ -39,7 +39,7 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "hit-area min-w-
  */
 export function ConsentBanner(): JSX.Element | null {
   const { consent, isResolved } = useSiteConsent();
-  const { consent: messages } = useMessages();
+  const { consent: messages, language } = useMessages();
   const reopened = usePrivacyChoicesOpen();
   const [saved, setSaved] = useState<"accepted" | "declined" | undefined>(undefined);
   const bannerRef = useRef<HTMLElement>(null);
@@ -113,7 +113,7 @@ export function ConsentBanner(): JSX.Element | null {
             {messages.question}{" "}
             <a
               className="font-medium text-primary underline underline-offset-4 hover:text-foreground"
-              href={`${siteOrigin("hub")}/privacy`}
+              href={sitePageUrl("hub", "/privacy", language)}
             >
               {messages.policy}
             </a>

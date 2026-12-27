@@ -15,7 +15,7 @@ import type { JSX, ReactNode } from "react";
 import { BrandMark } from "#components/brand-mark";
 import { ExternalLinkLabel } from "#components/external-link-label";
 import { useEnglishLang, useMessages } from "#messages/context";
-import { DAU_URL, PACKAGE_ENTRIES, siteHref, siteOrigin } from "#site-config";
+import { DAU_URL, PACKAGE_ENTRIES, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 
 const ITEM_CLASS = "items-center gap-3";
@@ -49,10 +49,10 @@ function ItemText({ description, name }: { readonly description: ReactNode; read
  */
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();
-  const { packages } = useMessages();
+  const { language, packages } = useMessages();
   const englishLang = useEnglishLang();
   const { pathname } = useLocation();
-  const hub = siteOrigin("hub");
+  const hub = siteHref("hub", language);
 
   return (
     <DropdownMenu>
@@ -76,7 +76,7 @@ export function PackageSwitcher(): JSX.Element {
             <DropdownMenuItem key={site.id} asChild className={ITEM_CLASS}>
               <a
                 aria-current={site.id === config.id ? (pathname === "/" ? "page" : "true") : undefined}
-                href={siteHref(site.id)}
+                href={siteHref(site.id, language)}
               >
                 <Tile>{site.monogram}</Tile>
                 <ItemText description={<span lang={englishLang}>{site.description}</span>} name={site.name} />
