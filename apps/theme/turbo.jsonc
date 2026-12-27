@@ -5,6 +5,7 @@
   // and the VITE_SITE_URL_* origin overrides @internal/docs-shell reads), so the build lists no env.
   // It also renders @codefast/theme's authored docs, the demos they run, and an API reference read from the package's
   // built dist/, none of which live here.
+  // It also looks up which languages each site has pages in, for the links to that site and the search across sites.
   "tasks": {
     "build": {
       "inputs": [
@@ -12,6 +13,7 @@
         ".env*",
         "$TURBO_ROOT$/packages/theme/docs/**",
         "$TURBO_ROOT$/packages/theme/dist/**",
+        "$TURBO_ROOT$/{apps,packages}/*/docs/vi/**",
       ],
     },
   },

@@ -26,7 +26,8 @@ export type SiteLanguage = keyof typeof LANGUAGE_FACTS;
  *
  * @remarks
  * A language is an entry here and the file of its words in `messages/`, which `router-options` loads for a page and
- * `node/messages` for the build; the type check names what is missing.
+ * `node/messages` for the build; the type check names what is missing. The `turbo.jsonc` of every site names the folder
+ * of its pages, and a test fails for each site that does not.
  */
 export const LANGUAGES: Readonly<Record<SiteLanguage, LanguageFacts>> = LANGUAGE_FACTS;
 

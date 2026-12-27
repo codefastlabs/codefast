@@ -28,8 +28,7 @@
     },
     "build": {
       "dependsOn": ["^build"],
-      // No package's build reads its pages or its tests. A site names the pages it shows, so an edit to one rebuilds and
-      // deploys that site alone.
+      // No package's build reads its pages or its tests. A site's build reads pages, and its own turbo.jsonc names them.
       "inputs": ["$TURBO_DEFAULT$", "!docs/**", "!tests/**"],
       "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
       "outputLogs": "new-only",

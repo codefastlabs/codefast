@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { en } from "#messages/en";
+import { TRANSLATION_LANGUAGES } from "#messages/languages";
 import { vi as vietnamese } from "#messages/vi";
 import {
   componentPageProblems,
@@ -14,9 +15,15 @@ import {
   siteLanguages,
 } from "#node/site-sources";
 import { PACKAGE_IDS } from "#site/package-ids";
-import { PACKAGE_ENTRIES } from "#site/site-config";
+import { PACKAGE_ENTRIES, SITES } from "#site/site-config";
+import type { SiteId } from "#site/site-origin";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
+
+/** The text of a site's own Turbo config, which names what its build reads. */
+function turboConfig(site: SiteId): string {
+  return readFileSync(path.join(repoRoot, "apps", site, "turbo.jsonc"), "utf8");
+}
 
 describe("siteDocsDir", () => {
   it("gives every site a folder that holds its home page", () => {
@@ -31,9 +38,7 @@ describe("siteDocsDir", () => {
     (site) => {
       const folder = path.relative(repoRoot, siteDocsDir(repoRoot, site));
 
-      expect(readFileSync(path.join(repoRoot, "apps", site, "turbo.jsonc"), "utf8")).toContain(
-        `"$TURBO_ROOT$/${folder}/**"`,
-      );
+      expect(turboConfig(site)).toContain(`"$TURBO_ROOT$/${folder}/**"`);
     },
   );
 });
@@ -90,6 +95,16 @@ describe("siteLanguages", () => {
       rmSync(docsDir, { force: true, recursive: true });
     }
   });
+
+  // Every site links and searches the others in the languages they ship, so a new one has to reach the build of each.
+  it.each(SITES.filter(({ live }) => live).map(({ id }) => id))(
+    "reads folders that are inputs of the build of %s, so that a new language deploys the site",
+    (site) => {
+      for (const language of TRANSLATION_LANGUAGES) {
+        expect(turboConfig(site)).toContain(`"$TURBO_ROOT$/{apps,packages}/*/docs/${language}/**"`);
+      }
+    },
+  );
 });
 
 describe("generatedPaths", () => {
