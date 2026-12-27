@@ -11,6 +11,7 @@ import {
   componentPageUrl,
 } from "#component-catalog";
 import { demoModule } from "#page-loader";
+import { fold } from "#search-index";
 
 /**
  * How many cards a category shows before "Show all".
@@ -119,15 +120,14 @@ export async function loadGalleryCategory(id: string): Promise<GalleryCategoryDa
 }
 
 /**
- * Whether an entry matches the filter: its title, its description or one of its exports, case ignored.
+ * Whether an entry matches the filter: its title, its description or one of its exports, as search compares them.
  *
  * @since 0.0.1
  */
 export function matchesEntry(entry: GalleryEntry, query: string): boolean {
-  const needle = query.trim().toLowerCase();
+  const needle = fold(query.trim());
 
   return (
-    needle === "" ||
-    [entry.title, entry.description, ...entry.exports].some((text) => text.toLowerCase().includes(needle))
+    needle === "" || [entry.title, entry.description, ...entry.exports].some((text) => fold(text).includes(needle))
   );
 }

@@ -127,6 +127,32 @@ describe("FilteredIndex", () => {
     expect(shownUrls()).toEqual(["/guides/how-to/request-scope", "/guides/how-to/scope"]);
   });
 
+  it("finds a Vietnamese title typed without its marks", () => {
+    renderInSite(
+      <FilteredIndex
+        caption="Từ phần đầu của mỗi trang"
+        groups={[
+          {
+            id: "tutorials",
+            items: [{ chips: [], summary: "", summaryText: "", title: "Container đầu tiên của bạn", url: "/first" }],
+            title: "Bài hướng dẫn",
+          },
+        ]}
+        label="Lọc bài hướng dẫn"
+        noun={["bài", "bài"]}
+        placeholder="Tiêu đề"
+      />,
+    );
+
+    const input = screen.getByLabelText("Lọc bài hướng dẫn");
+
+    fireEvent.change(input, { target: { value: "dau tien" } });
+    expect(shownUrls()).toEqual(["/first"]);
+
+    fireEvent.change(input, { target: { value: "đầu tiên" } });
+    expect(shownUrls()).toEqual(["/first"]);
+  });
+
   it("offers to clear the filter or search the site when nothing matches", () => {
     const input = renderIndex();
 

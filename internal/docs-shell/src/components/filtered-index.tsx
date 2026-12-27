@@ -8,6 +8,7 @@ import { NoMatches } from "#components/no-matches";
 import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
 import { useMessages } from "#messages/context";
+import { fold } from "#search-index";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
@@ -72,11 +73,9 @@ export interface FilteredIndexProps {
 }
 
 function matches(item: IndexItem, query: string): boolean {
-  const needle = query.trim().toLowerCase();
+  const needle = fold(query.trim());
 
-  return (
-    needle === "" || [item.title, item.summaryText, ...item.chips].some((text) => text.toLowerCase().includes(needle))
-  );
+  return needle === "" || [item.title, item.summaryText, ...item.chips].some((text) => fold(text).includes(needle));
 }
 
 /**
