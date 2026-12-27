@@ -1,5 +1,6 @@
 import { en } from "#messages/en";
-import { linkKind, pageEyebrow, pageWhere } from "#page-kind";
+import { vi as vietnamese } from "#messages/vi";
+import { addressWhere, linkKind, pageEyebrow, pageWhere } from "#page-kind";
 
 describe("pageEyebrow", () => {
   it("names a Diátaxis page by its singular kind", () => {
@@ -19,6 +20,21 @@ describe("pageWhere", () => {
     expect(pageWhere("/guides/how-to/bind", ["Guides", "How-to guides"], en)).toBe("Guides · How-to");
     expect(pageWhere("/examples/tokens", ["Examples"], en)).toBe("Examples");
     expect(pageWhere("/privacy", [], en)).toBe("");
+  });
+});
+
+describe("addressWhere", () => {
+  it("places a page of any site by its address, in the language of the words", () => {
+    expect(addressWhere("/guides/how-to/bind", en)).toBe("Guides · How-to");
+    expect(addressWhere("/guides/how-to/bind", vietnamese)).toBe("Hướng dẫn · Cách làm");
+    expect(addressWhere("/examples/basics/03-scopes", vietnamese)).toBe("Ví dụ");
+    expect(addressWhere("/api/container", en)).toBe("API");
+  });
+
+  it("says nothing of a home, the index of a section and a page outside them", () => {
+    expect(addressWhere("/", en)).toBe("");
+    expect(addressWhere("/guides", en)).toBe("");
+    expect(addressWhere("/privacy", en)).toBe("");
   });
 });
 

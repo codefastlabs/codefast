@@ -1,0 +1,124 @@
+/** The search indexes of a site, one for each of its languages, which Pagefind builds from the prerendered pages. */
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
+import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
+import * as pagefind from "pagefind";
+
+import { escapeXml } from "#node/escape-xml";
+import { fold, searchIndexPath, translatedTitleKey } from "#search-index";
+
+/**
+ * Options for {@link writeSearchIndexes}.
+ */
+export interface SearchIndexesOptions {
+  /** The site's pages in each of its languages and their Markdown, as `docsContent` hands them out. */
+  readonly content: Pick<DocsContentPlugin["api"], "languages" | "markdown" | "pages">;
+  /** The folder the prerendered pages are in. */
+  readonly outputDir: string;
+  /** The URL path of every page in the language it is written in; of two equal matches, the page listed first leads. */
+  readonly paths: ReadonlyArray<string>;
+}
+
+/** The tag that opens what search reads of a page; React escapes a `>` inside an attribute. */
+const SEARCHED_BODY = /<[a-z]+ [^>]*data-pagefind-body[^>]*>/;
+
+/** A word written with a `đ`. */
+const STROKED_WORD = /[\p{L}\p{M}\p{N}]*đ[\p{L}\p{M}\p{N}]*/giu;
+
+function failOn(errors: ReadonlyArray<string>, task: string): void {
+  if (errors.length > 0) {
+    throw new Error(`Pagefind could not ${task}: ${errors.join("; ")}`);
+  }
+}
+
+/** The title of an English page in each language it is translated into, under the key ⌘K reads it by. */
+function translatedTitles(url: string, content: SearchIndexesOptions["content"]): string {
+  return content.languages
+    .flatMap((language) => {
+      const page = content
+        .pages(language)
+        .find((translated) => translated.url === url && translated.language === language);
+
+      // Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value.
+      return page === undefined
+        ? []
+        : `<span data-pagefind-meta="${escapeXml(`${translatedTitleKey(language)}:${page.frontmatter.title}`)}" hidden></span>`;
+    })
+    .join("");
+}
+
+/** The words of a translated page that are written with a `đ`, with a `d` in its place, as readers type them. */
+async function strokelessWords(
+  url: string,
+  language: string,
+  content: SearchIndexesOptions["content"],
+): Promise<string> {
+  const page = content.pages(language).find((translated) => translated.url === url);
+  const words = page === undefined ? [] : ((await content.markdown(page)).match(STROKED_WORD) ?? []);
+
+  return words.length === 0 ? "" : `<p>${words.map(fold).join(" ")}</p>`;
+}
+
+/** Writes the index of one language and returns how many pages it holds. */
+async function writeSearchIndex(
+  language: string,
+  { content, outputDir, paths }: SearchIndexesOptions,
+): Promise<number> {
+  const { errors, index } = await pagefind.createIndex({ includeCharacters: "@/-." });
+
+  if (!index) {
+    throw new Error(`Pagefind could not start: ${errors.join("; ")}`);
+  }
+
+  let records = 0;
+
+  for (const address of paths) {
+    const place = splitAddress(address, content.languages);
+    const sourcePath = path.posix.join(address, "index.html").slice(1);
+    const html = place.language === language ? readFileSync(path.join(outputDir, sourcePath), "utf8") : "";
+
+    if (SEARCHED_BODY.test(html)) {
+      // What the page itself does not say goes into the copy Pagefind reads, never into the page.
+      const added =
+        language === SOURCE_LANGUAGE
+          ? translatedTitles(place.path, content)
+          : await strokelessWords(place.path, language, content);
+      const read = await index.addHTMLFile({
+        content: html.replace(SEARCHED_BODY, (tag) => `${tag}${added}`),
+        sourcePath,
+      });
+
+      failOn(read.errors, `index ${address}`);
+      records += 1;
+    }
+  }
+
+  const written = await index.writeFiles({ outputPath: path.join(outputDir, searchIndexPath(language)) });
+
+  failOn(written.errors, "write its index");
+
+  return records;
+}
+
+/**
+ * Writes the search index of each language of a site beside its pages, and returns how many pages they hold. A page that
+ * marks nothing to search in, such as a list of components, is in none.
+ *
+ * @throws When Pagefind cannot read a page or write an index.
+ */
+export async function writeSearchIndexes(options: SearchIndexesOptions): Promise<number> {
+  let records = 0;
+
+  try {
+    for (const language of [SOURCE_LANGUAGE, ...options.content.languages]) {
+      records += await writeSearchIndex(language, options);
+    }
+  } finally {
+    await pagefind.close();
+  }
+
+  return records;
+}

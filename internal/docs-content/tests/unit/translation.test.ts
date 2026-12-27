@@ -110,7 +110,11 @@ describe("collectTranslation", () => {
   });
 
   it("leaves out the hidden files a system puts in a folder", () => {
-    expect(() => collect({ ...SITE, "vi/.DS_Store": "" })).not.toThrow();
+    expect(() => collect({ ...SITE, "vi/.DS_Store": "", "vi/index.mdx": page("Trang chủ") })).not.toThrow();
+  });
+
+  it("rejects a language with no page translated yet", () => {
+    expect(() => collect(SITE)).toThrow("vi/: has no page yet");
   });
 
   it("asks for no folder where a language has no translated page and no folder to title", () => {

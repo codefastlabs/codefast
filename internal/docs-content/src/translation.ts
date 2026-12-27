@@ -34,7 +34,8 @@ function filesIn(folder: string): Set<string> {
  * @param source - The site's English pages and their nav tree.
  * @param places - Where the site's pages are, and what they may name.
  *
- * @throws When a folder's title is not translated, or a file in the language's folder translates nothing.
+ * @throws When a folder's title is not translated, a file in the language's folder translates nothing, or no page is
+ *   translated at all.
  */
 export function collectTranslation(language: string, source: DocsPages, places: DocsPlaces): DocsPages {
   const root = path.join(places.docsDir, language);
@@ -108,6 +109,10 @@ export function collectTranslation(language: string, source: DocsPages, places: 
 
   if (stray !== undefined) {
     throw new Error(`${language}/${stray}: translates no page of docs/, and no folder with a title`);
+  }
+
+  if (![...pages.values()].some((page) => page.language === language)) {
+    throw new Error(`${language}/: has no page yet; a site ships a language from its first translated page on`);
   }
 
   return { pages: source.pages.map((page) => pages.get(page.url) ?? page), tree };

@@ -30,7 +30,7 @@ describe("siteContent", () => {
 
   it("fills the privacy page from what the sites store, so a new cookie needs no edit to the page", async () => {
     const { docs } = siteContent({ fromSource: true, repoRoot, site: "hub" });
-    const { pages } = collectDocs({ docsDir: docs.docsDir, facts: docs.facts });
+    const { pages } = collectDocs(docs);
     const page = pages.find(({ url }) => url === "/privacy");
 
     if (page === undefined) {
