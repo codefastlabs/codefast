@@ -1,4 +1,4 @@
-import { en } from "#messages/en";
+import type { Messages } from "#messages/table";
 import { siteEntry } from "#site-config";
 import type { SiteId } from "#site-origin";
 
@@ -8,6 +8,8 @@ import type { SiteId } from "#site-origin";
  * @since 0.0.1
  */
 export interface RootHeadOptions {
+  /** The shell's words in the language of the page. */
+  readonly messages: Messages;
   /** Whether the root renders the 404: a path that matched no page, which no leaf `head()` runs for. */
   readonly notFound?: boolean | undefined;
   readonly site: SiteId;
@@ -36,7 +38,7 @@ export function rootHead(options: RootHeadOptions): {
       { charSet: "utf-8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
       { content: "#00a6f4", name: "theme-color" },
-      { title: options.notFound === true ? en.notFound.document(siteName) : siteName },
+      { title: options.notFound === true ? options.messages.notFound.document(siteName) : siteName },
     ],
   };
 }

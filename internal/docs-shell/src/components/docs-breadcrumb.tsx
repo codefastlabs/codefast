@@ -25,7 +25,7 @@ export interface DocsBreadcrumbProps {
   /** Where each folder of `page.section` leads, in the same order; a folder without one is plain text. */
   readonly folderUrls?: ReadonlyArray<string | undefined> | undefined;
   /** The page's folder titles and its own title; an API page passes its category under "API". */
-  readonly page: Pick<ManifestPage, "section" | "title">;
+  readonly page: Pick<ManifestPage, "lang" | "section" | "title">;
   /** Leaves out the site's short name, as the phone bar does under the package bar that already names it. */
   readonly withoutRoot?: boolean | undefined;
 }
@@ -73,7 +73,7 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
           );
         })}
         <BreadcrumbItem>
-          <BreadcrumbPage>{page.title}</BreadcrumbPage>
+          <BreadcrumbPage lang={page.lang}>{page.title}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

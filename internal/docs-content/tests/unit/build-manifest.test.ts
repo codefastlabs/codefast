@@ -17,7 +17,7 @@ describe("buildManifest", () => {
   it("gives a page without its file, and its headings by its slug without their depth", () => {
     const tree = [{ title: "First", type: "page" as const, url: "/guides/tutorials/first" }];
 
-    expect(buildManifest({ pages: [FIRST], tree })).toEqual({
+    expect(buildManifest({ pages: [FIRST], translations: new Map(), tree })).toEqual({
       headings: { "guides/tutorials/first": [{ id: "install", title: "Install" }] },
       pages: [
         {
@@ -34,10 +34,24 @@ describe("buildManifest", () => {
     });
   });
 
-  it("marks a page in another language than the manifest's, and only that one", () => {
-    const translated = { ...FIRST, language: "vi", sourcePath: "vi/guides/tutorials/second", slug: "second" };
-    const { pages } = buildManifest({ pages: [FIRST, translated], tree: [] }, "vi");
+  it("says in every language which ones a page is translated into, and marks the page that is still in English", () => {
+    const second = { ...FIRST, slug: "second", url: "/second" };
+    const translated = { ...second, frontmatter: { ...second.frontmatter, title: "Trang hai" }, language: "vi" };
+    const docs = {
+      pages: [FIRST, second],
+      translations: new Map([["vi", { pages: [FIRST, translated], tree: [] }]]),
+      tree: [],
+    };
+    const listed = (language?: string) =>
+      buildManifest(docs, language).pages.map(({ lang, title, translations }) => ({ lang, title, translations }));
 
-    expect(pages.map((page) => page.lang)).toEqual(["en", undefined]);
+    expect(listed()).toEqual([
+      { lang: undefined, title: "First", translations: undefined },
+      { lang: undefined, title: "First", translations: ["vi"] },
+    ]);
+    expect(listed("vi")).toEqual([
+      { lang: "en", title: "First", translations: undefined },
+      { lang: undefined, title: "Trang hai", translations: ["vi"] },
+    ]);
   });
 });

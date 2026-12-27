@@ -3,11 +3,7 @@
 import path from "node:path";
 
 import type { DocsFacts } from "#facts";
-
-/**
- * The language every page is written in first, which a page with no translation yet is shown in.
- */
-export const SOURCE_LANGUAGE = "en";
+import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * What a site gives the pages of one language beyond English.

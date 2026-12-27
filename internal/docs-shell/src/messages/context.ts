@@ -1,6 +1,7 @@
 import type { Context } from "react";
 import { createContext, use } from "react";
 
+import { englishLang } from "#languages";
 import { en } from "#messages/en";
 import type { Messages } from "#messages/table";
 
@@ -17,4 +18,11 @@ export const MessagesContext: Context<Messages> = createContext<Messages>(en);
  */
 export function useMessages(): Messages {
   return use(MessagesContext);
+}
+
+/**
+ * The tag that marks English text on the page, such as a package's description; nothing on an English page.
+ */
+export function useEnglishLang(): "en" | undefined {
+  return englishLang(useMessages().language);
 }

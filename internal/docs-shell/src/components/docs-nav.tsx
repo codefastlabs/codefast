@@ -1,12 +1,13 @@
 import type { NavFolder, NavNode } from "@internal/docs-content/manifest";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
-import { manifest } from "virtual:docs-content/pages";
 
 import { API_PATH, apiPageList } from "#api-loader";
 import { COMMAND_GROUPS, commandList, isCommandPath } from "#command-loader";
 import { COMMANDS_PATH } from "#command-paths";
 import { SiteLink } from "#components/site-link";
+import { useDocs } from "#docs-context";
+import { englishLang } from "#languages";
 import { useMessages } from "#messages/context";
 import type { Messages } from "#messages/table";
 import { pageLabel } from "#page-kind";
@@ -22,11 +23,20 @@ import { isInSection } from "#site-config";
 export const SIDEBAR_LINK_CLASS =
   "flex min-h-8 items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground";
 
+/** A page the nav links; `lang` is the language of its title, where it is not the shell's. */
+interface NavLink {
+  readonly lang?: string | undefined;
+  readonly title: string;
+  readonly url: string;
+}
+
 /**
- * One block of the nav: an optional heading and the pages under it.
+ * One block of the nav: an optional heading and the pages under it; `lang` is the language of them all, where it is not
+ * the shell's.
  */
 interface NavGroup {
-  readonly links: ReadonlyArray<{ readonly title: string; readonly url: string }>;
+  readonly lang?: string | undefined;
+  readonly links: ReadonlyArray<NavLink>;
   readonly title?: string | undefined;
 }
 
@@ -41,12 +51,12 @@ function containsUrl(node: NavNode, pathname: string): boolean {
  * folder's pages under its own heading.
  */
 function groupsOf(nodes: ReadonlyArray<NavNode>, messages: Messages): Array<NavGroup> {
-  const loose: Array<{ title: string; url: string }> = [];
+  const loose: Array<NavLink> = [];
   const folders: Array<NavGroup> = [];
 
   for (const node of nodes) {
     if (node.type === "page") {
-      loose.push({ title: pageLabel(node), url: node.url });
+      loose.push({ lang: node.lang, title: pageLabel(node), url: node.url });
     } else {
       const [own, ...nested] = groupsOf(node.children, messages);
       const links = own?.title === undefined ? (own?.links ?? []) : [];
@@ -85,7 +95,8 @@ export function navGroups(tree: ReadonlyArray<NavNode>, pathname: string, messag
 }
 
 /** The API tab's groups: the overview, then each category's pages in outline order. */
-function apiNavGroups({ nav }: Messages): Array<NavGroup> {
+function apiNavGroups({ language, nav }: Messages): Array<NavGroup> {
+  const lang = englishLang(language);
   const groups: Array<NavGroup> = [{ links: [{ title: nav.apiOverview, url: API_PATH }] }];
 
   for (const page of apiPageList()) {
@@ -94,7 +105,7 @@ function apiNavGroups({ nav }: Messages): Array<NavGroup> {
     if (last?.title === page.category) {
       groups[groups.length - 1] = { ...last, links: [...last.links, { title: page.title, url: page.url }] };
     } else {
-      groups.push({ links: [{ title: page.title, url: page.url }], title: page.category });
+      groups.push({ lang, links: [{ title: page.title, url: page.url }], title: page.category });
     }
   }
 
@@ -106,12 +117,14 @@ function apiNavGroups({ nav }: Messages): Array<NavGroup> {
  *
  * @since 0.0.1
  */
-export function commandNavGroups({ nav }: Messages): Array<NavGroup> {
+export function commandNavGroups({ language, nav }: Messages): Array<NavGroup> {
   const commands = commandList();
+  const lang = englishLang(language);
 
   return [
     { links: [{ title: nav.allCommands, url: COMMANDS_PATH }] },
     ...COMMAND_GROUPS.map((group) => ({
+      lang,
       links: commands
         .filter((command) => command.group === group.id)
         .map((command) => ({ title: command.name, url: command.url })),
@@ -161,6 +174,7 @@ export interface DocsNavProps {
 export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | null {
   const { pathname } = useLocation();
   const messages = useMessages();
+  const { manifest } = useDocs();
   const groups = isInSection(API_PATH, pathname)
     ? apiNavGroups(messages)
     : isCommandPath(pathname)
@@ -177,14 +191,14 @@ export function DocsNav({ className, onNavigate }: DocsNavProps): JSX.Element | 
     <nav aria-label={messages.nav.title} className={className}>
       <ul className="flex flex-col gap-5">
         {groups.map((group, index) => (
-          <li key={group.title ?? `group-${String(index)}`} className="flex flex-col gap-1">
+          <li key={group.title ?? `group-${String(index)}`} className="flex flex-col gap-1" lang={group.lang}>
             {group.title === undefined ? null : (
               <span className="px-2 pb-1 text-xs font-medium text-muted-foreground">{group.title}</span>
             )}
             <ul className="flex flex-col gap-1">
               {group.links.map((link) => (
                 <li key={link.url}>
-                  <SiteLink className={SIDEBAR_LINK_CLASS} to={link.url} onClick={onNavigate}>
+                  <SiteLink className={SIDEBAR_LINK_CLASS} lang={link.lang} to={link.url} onClick={onNavigate}>
                     {link.title}
                   </SiteLink>
                 </li>

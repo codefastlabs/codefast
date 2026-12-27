@@ -1,22 +1,23 @@
+import { docsRouterOptions } from "@internal/docs-shell/router-options";
 import { createRouter } from "@tanstack/react-router";
 
 import { routeTree } from "#routeTree.gen";
 import { siteConsent } from "#site";
 
 /**
- * Creates the router; on the client it also starts resolving the visitor's region, overlapping that round trip with
- * hydration.
+ * Creates the router in the language of the address; on the client it also starts resolving the visitor's region,
+ * overlapping that round trip with hydration.
  */
-export function getRouter() {
+export async function getRouter() {
   if (typeof window !== "undefined") {
     siteConsent.ensureInitialConsentResolved();
   }
 
-  return createRouter({ defaultPreload: "intent", routeTree, scrollRestoration: true });
+  return createRouter({ ...(await docsRouterOptions()), routeTree });
 }
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>;
+    router: Awaited<ReturnType<typeof getRouter>>;
   }
 }

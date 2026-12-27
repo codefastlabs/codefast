@@ -277,6 +277,11 @@ export const en: Messages = {
     pager: "Pager",
     previous: "Previous",
     skip: "Skip to content",
+    untranslated: {
+      link: "Open the English page",
+      text: "The text below is in English.",
+      title: "This page is not translated yet",
+    },
   },
 
   preview: {

@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import { presetReference } from "virtual:docs-shell/presets";
 
 import { DocsFrame } from "#components/docs-frame";
+import { EnglishContent } from "#components/english-content";
 import type { IndexGroup } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
 import { githubEditUrl } from "#github";
@@ -39,23 +40,25 @@ export function PresetsIndexPage(): JSX.Element | null {
   ];
 
   return (
-    <DocsFrame
-      editUrl={githubEditUrl(presetReference.source)}
-      lead="Every preset the package exports. Each page shows how to use it, the options it sets, and every option a project gets from it."
-      section={[]}
-      title="Presets"
-      toc={overlays.length === 0 ? [] : [{ depth: 2 as const, ...OVERLAYS }]}
-    >
-      <FilteredIndex
-        caption="Captured from the preset JSON by docs-capture"
-        emptyNoun="preset"
-        explain="The filter reads names and summaries."
-        groups={groups}
-        label="Filter presets"
-        // An overlay is a file the package exports, not a preset, so the count is of files.
-        noun={["file", "files"]}
-        placeholder="Name or word, like react"
-      />
-    </DocsFrame>
+    <EnglishContent>
+      <DocsFrame
+        editUrl={githubEditUrl(presetReference.source)}
+        lead="Every preset the package exports. Each page shows how to use it, the options it sets, and every option a project gets from it."
+        section={[]}
+        title="Presets"
+        toc={overlays.length === 0 ? [] : [{ depth: 2 as const, ...OVERLAYS }]}
+      >
+        <FilteredIndex
+          caption="Captured from the preset JSON by docs-capture"
+          emptyNoun="preset"
+          explain="The filter reads names and summaries."
+          groups={groups}
+          label="Filter presets"
+          // An overlay is a file the package exports, not a preset, so the count is of files.
+          noun={["file", "files"]}
+          placeholder="Name or word, like react"
+        />
+      </DocsFrame>
+    </EnglishContent>
   );
 }

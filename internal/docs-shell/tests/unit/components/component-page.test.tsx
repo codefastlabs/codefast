@@ -4,7 +4,7 @@ import { act, cleanup, screen, within } from "@testing-library/react";
 import { apiPageModule } from "#api-loader";
 import { ComponentPage } from "#components/component-page";
 import { INSTALL_ID } from "#home-context";
-import { pageModule } from "#page-loader";
+import { ENGLISH_DOCS } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("#components/page-actions", () => ({ PageActions: () => null }));
@@ -100,7 +100,7 @@ async function renderButton(): Promise<void> {
     throw new Error("The Button page is missing");
   }
 
-  await Promise.all([pageModule("button"), apiPageModule("button")]);
+  await Promise.all([ENGLISH_DOCS.pageModule("button"), apiPageModule("button")]);
   await act(async () => {
     renderInSite(<ComponentPage page={BUTTON} />, { at: BUTTON.url });
   });

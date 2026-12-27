@@ -5,6 +5,7 @@ import { CodeBlock } from "#components/code/code-block";
 import { CodePre } from "#components/code/code-pre";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
+import { EnglishContent } from "#components/english-content";
 import { Pager } from "#components/pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
@@ -267,17 +268,19 @@ export function PresetPage({ name }: { readonly name: string }): JSX.Element | n
       ];
 
   return (
-    <DocsFrame
-      editUrl={githubEditUrl(preset.source)}
-      eyebrow={isOverlay ? "Overlay" : "Preset"}
-      lead={preset.description}
-      section={isOverlay ? ["Presets", "Overlays"] : ["Presets"]}
-      title={preset.name}
-      toc={toc}
-    >
-      <SourceFileRow source={preset.source} />
-      <PresetBody overlay={overlay} packageName={`@codefast/${config.id}`} preset={preset} />
-      <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={preset.url} />
-    </DocsFrame>
+    <EnglishContent>
+      <DocsFrame
+        editUrl={githubEditUrl(preset.source)}
+        eyebrow={isOverlay ? "Overlay" : "Preset"}
+        lead={preset.description}
+        section={isOverlay ? ["Presets", "Overlays"] : ["Presets"]}
+        title={preset.name}
+        toc={toc}
+      >
+        <SourceFileRow source={preset.source} />
+        <PresetBody overlay={overlay} packageName={`@codefast/${config.id}`} preset={preset} />
+        <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={preset.url} />
+      </DocsFrame>
+    </EnglishContent>
   );
 }

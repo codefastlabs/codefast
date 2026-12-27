@@ -12,6 +12,8 @@ const CARD_CLASS =
  */
 interface PagerPage {
   readonly label: string;
+  /** The language of the label, where it is not the shell's. */
+  readonly lang?: string | undefined;
   readonly url: string;
 }
 
@@ -54,7 +56,9 @@ export function Pager({ pages, url }: PagerProps): JSX.Element | null {
             <ChevronLeftIcon aria-hidden className="size-3 rtl:rotate-180" />
             {messages.page.previous}
           </span>
-          <span className="text-sm font-medium">{previous.label}</span>
+          <span className="text-sm font-medium" lang={previous.lang}>
+            {previous.label}
+          </span>
         </SiteLink>
       )}
       {next === undefined ? null : (
@@ -63,7 +67,9 @@ export function Pager({ pages, url }: PagerProps): JSX.Element | null {
             {messages.page.next}
             <ChevronRightIcon aria-hidden className="size-3 rtl:rotate-180" />
           </span>
-          <span className="text-sm font-medium">{next.label}</span>
+          <span className="text-sm font-medium" lang={next.lang}>
+            {next.label}
+          </span>
         </SiteLink>
       )}
     </nav>

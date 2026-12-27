@@ -4,6 +4,7 @@ import { commandReference } from "virtual:docs-shell/commands";
 import { COMMAND_GROUPS, commandList } from "#command-loader";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import { DocsFrame } from "#components/docs-frame";
+import { EnglishContent } from "#components/english-content";
 import { FilteredIndex } from "#components/filtered-index";
 import { githubEditUrl } from "#github";
 
@@ -34,26 +35,28 @@ export function CommandsIndexPage(): JSX.Element | null {
   })).filter((group) => group.items.length > 0);
 
   return (
-    <DocsFrame
-      editUrl={githubEditUrl(commandReference.source)}
-      lead="Every command the CLI runs. Each page shows its usage, arguments, options and exit codes, and a captured run."
-      section={[]}
-      title="Commands"
-      toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
-    >
-      <FilteredIndex
-        caption={
-          <>
-            Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
-          </>
-        }
-        emptyNoun="command"
-        explain="The filter reads names and summaries."
-        groups={groups}
-        label="Filter commands"
-        noun={["command", "commands"]}
-        placeholder="Name or word, like links"
-      />
-    </DocsFrame>
+    <EnglishContent>
+      <DocsFrame
+        editUrl={githubEditUrl(commandReference.source)}
+        lead="Every command the CLI runs. Each page shows its usage, arguments, options and exit codes, and a captured run."
+        section={[]}
+        title="Commands"
+        toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
+      >
+        <FilteredIndex
+          caption={
+            <>
+              Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
+            </>
+          }
+          emptyNoun="command"
+          explain="The filter reads names and summaries."
+          groups={groups}
+          label="Filter commands"
+          noun={["command", "commands"]}
+          placeholder="Name or word, like links"
+        />
+      </DocsFrame>
+    </EnglishContent>
   );
 }

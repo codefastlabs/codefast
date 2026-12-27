@@ -129,11 +129,13 @@ function EntryTitle({ title }: { readonly title: string }): JSX.Element {
 
 function TocList({
   current,
+  lang,
   onNavigate,
   toc,
   variant,
 }: {
   readonly current: string | undefined;
+  readonly lang: string | undefined;
   readonly onNavigate?: (() => void) | undefined;
   readonly toc: ReadonlyArray<TocEntry>;
   readonly variant: keyof typeof TOC_VARIANTS;
@@ -141,7 +143,7 @@ function TocList({
   const classes = TOC_VARIANTS[variant];
 
   return (
-    <ul className={classes.list}>
+    <ul className={classes.list} lang={lang}>
       {toc.map((entry) => (
         <li key={entry.id} className="flex flex-col">
           <a
@@ -194,6 +196,8 @@ function AsideLinks({
 export interface TableOfContentsProps {
   /** "Edit on GitHub" target for this page's source. */
   readonly editUrl: string;
+  /** The language of the headings, where it is not the shell's. */
+  readonly lang?: string | undefined;
   readonly toc: ReadonlyArray<TocEntry>;
 }
 
@@ -202,7 +206,7 @@ export interface TableOfContentsProps {
  *
  * @since 0.0.1
  */
-export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
+export function TableOfContentsRail({ editUrl, lang, toc: pageToc }: TableOfContentsProps): JSX.Element {
   const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
@@ -213,7 +217,7 @@ export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsPr
         {toc.length > 0 ? (
           <>
             <p className="text-xs font-medium text-muted-foreground">{page.onThisPage}</p>
-            <TocList current={current} toc={toc} variant="rail" />
+            <TocList current={current} lang={lang} toc={toc} variant="rail" />
             <Separator />
           </>
         ) : null}
@@ -230,7 +234,7 @@ export function TableOfContentsRail({ editUrl, toc: pageToc }: TableOfContentsPr
  *
  * @since 0.0.1
  */
-export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContentsProps): JSX.Element {
+export function TableOfContentsPopover({ editUrl, lang, toc: pageToc }: TableOfContentsProps): JSX.Element {
   const { config } = useSite();
   const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
@@ -266,7 +270,7 @@ export function TableOfContentsPopover({ editUrl, toc: pageToc }: TableOfContent
         <nav aria-label={page.onThisPage}>
           {toc.length > 0 ? (
             <>
-              <TocList current={current} toc={toc} variant="popover" onNavigate={follow} />
+              <TocList current={current} lang={lang} toc={toc} variant="popover" onNavigate={follow} />
               <Separator className="my-2" />
             </>
           ) : null}

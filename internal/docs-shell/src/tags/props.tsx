@@ -7,7 +7,7 @@ import { createContext, use } from "react";
 import { ApiInlines } from "#components/api/api-blocks";
 import { Condition, DefaultCell, RequiredMark } from "#components/api/member-cells";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable, TableGroup } from "#components/stacked-table";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 
 /**
  * The API page of the component a page documents, which the route has loaded with it; `undefined` on every other page.
@@ -37,6 +37,7 @@ export type PropsProps = TagProps<"Props">;
 export function Props({ pick }: PropsProps): JSX.Element {
   const page = use(ApiPageContext);
   const { props: words } = useMessages();
+  const englishLang = useEnglishLang();
 
   if (page === undefined) {
     throw new Error("<Props> sits only on a component's page, whose API page it reads");
@@ -81,7 +82,7 @@ export function Props({ pick }: PropsProps): JSX.Element {
                 {defaults ? <DefaultCell className="md:whitespace-nowrap" member={prop} /> : null}
                 <td>
                   <MobileLabel>{words.description}</MobileLabel>
-                  <p className="text-pretty">
+                  <p className="text-pretty" lang={englishLang}>
                     <ApiInlines inlines={prop.line} />
                   </p>
                 </td>

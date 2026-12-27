@@ -3,7 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { CopyButton } from "#components/code/copy-button";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 import type { PackageFacts, PackageGroup } from "#site-config";
 import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
 import type { SectionParts } from "#tags/section";
@@ -59,6 +59,7 @@ function PackageFilter(): JSX.Element {
 
 function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
   const messages = useMessages();
+  const englishLang = useEnglishLang();
   const entry = siteEntry(facts.id);
   const href = siteHref(facts.id);
   const where = entry.live ? new URL(href).host : messages.packageGrid.onGithub;
@@ -80,7 +81,9 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
             {entry.live ? null : <span className="sr-only">{` ${messages.externalLink}`}</span>}
           </a>
         </h3>
-        <p className="text-sm text-muted-foreground">{facts.description}</p>
+        <p className="text-sm text-muted-foreground" lang={englishLang}>
+          {facts.description}
+        </p>
       </div>
       <div className="relative z-1 flex min-h-8 items-center gap-2 rounded-lg bg-muted py-1 ps-2 pe-0.5 font-mono text-sm leading-6">
         <span className="flex min-w-0 flex-auto items-baseline gap-2">

@@ -7,7 +7,7 @@ import { apiIndex } from "virtual:docs-api/index";
 
 import { componentCount } from "#component-catalog";
 import { RunningDemo } from "#components/running-demo";
-import { useMessages } from "#messages/context";
+import { useEnglishLang, useMessages } from "#messages/context";
 import { defaultPalette } from "#package-facts";
 import type { Palette } from "#package-ids";
 import { demoModule } from "#page-loader";
@@ -195,6 +195,7 @@ function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
 export function Specimen({ name }: SpecimenProps): JSX.Element {
   const { config } = useSite();
   const { specimen } = useMessages();
+  const englishLang = useEnglishLang();
   const headingId = useId();
   const palettes = ownPackageFacts(config.id)?.palettes ?? [];
   const fallback = defaultPalette(palettes)?.id ?? "";
@@ -258,7 +259,7 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
           />
         </div>
       )}
-      <div data-specimen={name} dir={direction}>
+      <div data-specimen={name} dir={direction} lang={englishLang}>
         <DirectionProvider dir={direction}>
           <RunningDemo name={name} version={config.version} />
         </DirectionProvider>

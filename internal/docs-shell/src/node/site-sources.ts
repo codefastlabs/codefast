@@ -14,7 +14,7 @@ import {
   componentCount,
   componentDemo,
 } from "#component-catalog";
-import type { TranslationLanguage } from "#languages";
+import type { SiteLanguage, TranslationLanguage } from "#languages";
 import { TRANSLATION_LANGUAGES } from "#languages";
 import { commandPaths } from "#node/commands";
 import { MESSAGES } from "#node/messages";
@@ -179,7 +179,7 @@ export function componentPageProblems(docsDir: string): Array<string> {
 /**
  * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
  */
-function privacyFacts(language: TranslationLanguage | "en"): Record<string, string> {
+function privacyFacts(language: SiteLanguage): Record<string, string> {
   const cookies = STORED_ITEMS.filter((item) => item.where === "cookie").length;
 
   return {
@@ -207,7 +207,7 @@ function privacyFacts(language: TranslationLanguage | "en"): Record<string, stri
  *
  * @since 0.0.1
  */
-export function siteFacts(docsDir: string, language: TranslationLanguage | "en" = "en"): Record<string, string> {
+export function siteFacts(docsDir: string, language: SiteLanguage = "en"): Record<string, string> {
   const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
   const themesDir = path.join(packageDir, "src", "css", "themes");
   const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);

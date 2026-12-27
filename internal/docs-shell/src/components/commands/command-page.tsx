@@ -9,6 +9,7 @@ import { CodePre } from "#components/code/code-pre";
 import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { CodeTabs } from "#components/code/code-tabs";
 import { DocsFrame } from "#components/docs-frame";
+import { EnglishContent } from "#components/english-content";
 import { Pager } from "#components/pager";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
@@ -172,101 +173,103 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
   const usage = `codefast ${command.name} [options] [target]`;
 
   return (
-    <DocsFrame
-      editUrl={githubEditUrl(command.source)}
-      eyebrow={`${group} command`}
-      lead={command.description}
-      section={["Commands", group]}
-      title={command.name}
-      toc={TOC}
-    >
-      <SourceFileRow source={command.source} />
-      <SourceCaption>
-        Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>: the description, usage, target
-        and options on this page
-      </SourceCaption>
+    <EnglishContent>
+      <DocsFrame
+        editUrl={githubEditUrl(command.source)}
+        eyebrow={`${group} command`}
+        lead={command.description}
+        section={["Commands", group]}
+        title={command.name}
+        toc={TOC}
+      >
+        <SourceFileRow source={command.source} />
+        <SourceCaption>
+          Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>: the description, usage, target
+          and options on this page
+        </SourceCaption>
 
-      <h2 className={REFERENCE_H2_CLASS} id="usage">
-        Usage
-      </h2>
-      <CodeBlock code={usage} copyLabel="Copy usage" label="Usage">
-        <CodePre aria-label="Usage, scrollable">
-          <code>{usage}</code>
-        </CodePre>
-      </CodeBlock>
+        <h2 className={REFERENCE_H2_CLASS} id="usage">
+          Usage
+        </h2>
+        <CodeBlock code={usage} copyLabel="Copy usage" label="Usage">
+          <CodePre aria-label="Usage, scrollable">
+            <code>{usage}</code>
+          </CodePre>
+        </CodeBlock>
 
-      <Output name={command.name} />
+        <Output name={command.name} />
 
-      <h2 className={REFERENCE_H2_CLASS} id="options">
-        Arguments and options
-      </h2>
-      <StackedTable label="Arguments and options">
-        <caption className="sr-only">From describeCommands()</caption>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Kind</th>
-            <th scope="col">What it does</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>target</code>
-            </td>
-            <td>
-              <MobileLabel>Kind</MobileLabel>
-              argument, optional
-            </td>
-            <td>
-              <MobileLabel>What it does</MobileLabel>
-              {command.target.help}
-            </td>
-          </tr>
-          {command.options.map((option) => (
-            <tr key={option.flags}>
+        <h2 className={REFERENCE_H2_CLASS} id="options">
+          Arguments and options
+        </h2>
+        <StackedTable label="Arguments and options">
+          <caption className="sr-only">From describeCommands()</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Kind</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
               <td>
-                <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>{option.flags}</code>
+                <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>target</code>
               </td>
               <td>
                 <MobileLabel>Kind</MobileLabel>
-                {option.value === undefined ? "flag" : "option"}
+                argument, optional
               </td>
               <td>
                 <MobileLabel>What it does</MobileLabel>
-                {option.help}
+                {command.target.help}
               </td>
             </tr>
-          ))}
-        </tbody>
-      </StackedTable>
-      <SourceCaption>
-        Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
-      </SourceCaption>
+            {command.options.map((option) => (
+              <tr key={option.flags}>
+                <td>
+                  <code className={cn(CELL_CODE_CLASS, "whitespace-nowrap")}>{option.flags}</code>
+                </td>
+                <td>
+                  <MobileLabel>Kind</MobileLabel>
+                  {option.value === undefined ? "flag" : "option"}
+                </td>
+                <td>
+                  <MobileLabel>What it does</MobileLabel>
+                  {option.help}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </StackedTable>
+        <SourceCaption>
+          Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
+        </SourceCaption>
 
-      <h2 className={REFERENCE_H2_CLASS} id="exit-codes">
-        Exit codes and config
-      </h2>
-      <p className="leading-7">
-        Every command shares the same exit codes:{" "}
-        <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.exitCodes.url}>
-          {GUIDES.exitCodes.label}
-        </SiteLink>
-        .
-        {command.configKey === undefined ? null : (
-          <>
-            {" "}
-            Its key in <code className={INLINE_CODE_CLASS}>codefast.config.ts</code> is{" "}
-            <code className={INLINE_CODE_CLASS}>{command.configKey}</code>:{" "}
-            <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.config.url}>
-              {GUIDES.config.label}
-            </SiteLink>
-            .
-          </>
-        )}
-      </p>
+        <h2 className={REFERENCE_H2_CLASS} id="exit-codes">
+          Exit codes and config
+        </h2>
+        <p className="leading-7">
+          Every command shares the same exit codes:{" "}
+          <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.exitCodes.url}>
+            {GUIDES.exitCodes.label}
+          </SiteLink>
+          .
+          {command.configKey === undefined ? null : (
+            <>
+              {" "}
+              Its key in <code className={INLINE_CODE_CLASS}>codefast.config.ts</code> is{" "}
+              <code className={INLINE_CODE_CLASS}>{command.configKey}</code>:{" "}
+              <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.config.url}>
+                {GUIDES.config.label}
+              </SiteLink>
+              .
+            </>
+          )}
+        </p>
 
-      <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={command.url} />
-    </DocsFrame>
+        <Pager pages={list.map((entry) => ({ label: entry.name, url: entry.url }))} url={command.url} />
+      </DocsFrame>
+    </EnglishContent>
   );
 }

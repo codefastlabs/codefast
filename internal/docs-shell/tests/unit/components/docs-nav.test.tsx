@@ -3,7 +3,11 @@ import type { NavNode } from "@internal/docs-content/manifest";
 import { cleanup, screen } from "@testing-library/react";
 
 import { DocsNav, navGroups } from "#components/docs-nav";
+import { DocsContext } from "#docs-context";
+import { MessagesContext } from "#messages/context";
 import { en } from "#messages/en";
+import { vi as vietnamese } from "#messages/vi";
+import { translatedDocs } from "#page-loader";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-content/pages", () => {
@@ -70,6 +74,67 @@ describe("DocsNav", () => {
 
     expect(marked.map((link) => [link.textContent, link.getAttribute("aria-current")])).toEqual([[title, "page"]]);
     expect(screen.getAllByRole("link").length).toBeGreaterThan(1);
+  });
+
+  it.each([
+    [
+      "a guide",
+      "/guides/bind",
+      [
+        ["Tất cả hướng dẫn", undefined],
+        ["Liên kết", undefined],
+        ["Tokens", "en"],
+      ],
+    ],
+    [
+      "the API reference",
+      "/api",
+      [
+        ["Tổng quan API", undefined],
+        ["Container", "en"],
+      ],
+    ],
+    [
+      "a command",
+      "/commands",
+      [
+        ["Tất cả lệnh", undefined],
+        ["audit:links", "en"],
+      ],
+    ],
+  ])("marks what is left in English beside %s in another language", (_what, at, links) => {
+    const docs = translatedDocs({
+      manifest: {
+        headings: {},
+        pages: [],
+        tree: [
+          {
+            children: [
+              { title: "Liên kết", type: "page", url: "/guides/bind" },
+              { lang: "en", title: "Tokens", type: "page", url: "/guides/tokens" },
+            ],
+            name: "guides",
+            title: "Hướng dẫn",
+            type: "folder",
+            url: "/guides",
+          },
+        ],
+      },
+      pages: {},
+    });
+
+    renderInSite(
+      <MessagesContext value={vietnamese}>
+        <DocsContext value={docs}>
+          <DocsNav />
+        </DocsContext>
+      </MessagesContext>,
+      { at },
+    );
+
+    expect(
+      screen.getAllByRole("link").map((link) => [link.textContent, link.closest("[lang]")?.getAttribute("lang")]),
+    ).toEqual(links);
   });
 });
 

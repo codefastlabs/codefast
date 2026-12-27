@@ -1,3 +1,5 @@
+import { languagePath, SOURCE_LANGUAGE } from "@internal/docs-content/paths";
+
 import { siteEntry } from "#site-config";
 import type { SiteId } from "#site-origin";
 
@@ -8,14 +10,27 @@ import type { SiteId } from "#site-origin";
  */
 export interface PageHeadOptions {
   readonly description: string;
-  /** The page's URL path. */
+  /** The language the page is written in, as a language tag; English without this. */
+  readonly language?: string | undefined;
+  /** The page's URL path, the same in every language. */
   readonly path: string;
   readonly site: SiteId;
   readonly title: string;
+  /** The languages the page is translated into, as language tags. */
+  readonly translations?: ReadonlyArray<string> | undefined;
 }
 
 /**
- * What a leaf route's `head()` returns: title, description, Open Graph and the canonical link.
+ * What {@link pageHead} gives a route.
+ */
+export interface PageHead {
+  links: Array<{ href: string; hrefLang?: string; rel: string }>;
+  meta: Array<Record<string, string>>;
+}
+
+/**
+ * What a leaf route's `head()` returns: title, description, Open Graph, the canonical link and, for a page in several
+ * languages, a link to it in each.
  *
  * @remarks
  * Call it only from leaf routes: a parent's `links` cannot be overridden by a child, so a canonical set higher up would
@@ -23,23 +38,36 @@ export interface PageHeadOptions {
  *
  * @since 0.0.1
  */
-export function pageHead(options: PageHeadOptions): {
-  links: Array<{ href: string; rel: string }>;
-  meta: Array<Record<string, string>>;
-} {
+export function pageHead(options: PageHeadOptions): PageHead {
+  const { language = SOURCE_LANGUAGE, path, translations = [] } = options;
   const site = siteEntry(options.site);
   const siteName = site.packageName ?? "Codefast";
-  const title = options.path === "/" ? options.title : `${options.title} — ${siteName}`;
-  const canonical = `${site.url}${options.path === "/" ? "" : options.path}`;
+  const title = path === "/" ? options.title : `${options.title} — ${siteName}`;
+  const address = (tag: string): string => {
+    const localized = languagePath(tag, path);
+
+    return `${site.url}${localized === "/" ? "" : localized}`;
+  };
+  const canonical = address(language);
+  const alternate = (hrefLang: string, tag: string = hrefLang) => ({ href: address(tag), hrefLang, rel: "alternate" });
+  const alternates =
+    translations.length === 0
+      ? []
+      : [
+          alternate(SOURCE_LANGUAGE),
+          ...translations.map((tag) => alternate(tag)),
+          // Where a reader of any other language goes.
+          alternate("x-default", SOURCE_LANGUAGE),
+        ];
 
   return {
-    links: [{ href: canonical || site.url, rel: "canonical" }],
+    links: [{ href: canonical, rel: "canonical" }, ...alternates],
     meta: [
       { title },
       { content: options.description, name: "description" },
       { content: title, property: "og:title" },
       { content: options.description, property: "og:description" },
-      { content: canonical || site.url, property: "og:url" },
+      { content: canonical, property: "og:url" },
       { content: siteName, property: "og:site_name" },
       { content: "website", property: "og:type" },
     ],

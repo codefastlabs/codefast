@@ -59,7 +59,7 @@ export function docsSiteConfig(options: DocsSiteConfigOptions): UserConfig {
   });
   const { docsDir } = docs;
   const content = docsContent(docs);
-  const prerender = docsPrerender({ generatedPages: docs.generatedPages, pages: content.api.pages() });
+  const prerender = docsPrerender({ content: content.api, generatedPages: docs.generatedPages });
 
   return {
     plugins: [

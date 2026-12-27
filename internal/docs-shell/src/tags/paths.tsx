@@ -1,8 +1,8 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
-import { manifest } from "virtual:docs-content/pages";
 
 import { SiteLink } from "#components/site-link";
+import { useDocs } from "#docs-context";
 import { exampleNumber } from "#page-kind";
 import type { SectionParts } from "#tags/section";
 
@@ -71,6 +71,7 @@ export type PathPageProps = TagProps<"PathPage">;
  * @since 0.0.1
  */
 export function PathPage({ href, label }: PathPageProps): JSX.Element {
+  const { manifest } = useDocs();
   const page = manifest.pages.find((candidate) => candidate.url === href);
   const number = exampleNumber(href);
 
@@ -81,7 +82,7 @@ export function PathPage({ href, label }: PathPageProps): JSX.Element {
         to={href}
       >
         {number === undefined ? null : <span className="w-5 flex-none font-mono text-muted-foreground">{number}</span>}
-        <span>{label ?? page?.title ?? href}</span>
+        <span lang={label === undefined ? page?.lang : undefined}>{label ?? page?.title ?? href}</span>
       </SiteLink>
     </li>
   );
