@@ -6,6 +6,7 @@ import type { PackageId } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
 import {
   PACKAGE_ENTRIES,
+  SITES,
   allPackageFacts,
   installCommand,
   packageSite,
@@ -137,6 +138,20 @@ describe("PACKAGE_ENTRIES", () => {
       expect(entry.description).toBe(json.description);
       expect(entry.version).toBe(json.version);
     }
+  });
+});
+
+describe("SITES", () => {
+  // The deploy workflow has a list of its own, and a site it leaves out never deploys, with no error anywhere.
+  it("calls live exactly the sites the deploy workflow lists, each at the same address", () => {
+    const { sites } = JSON.parse(readFileSync(path.join(REPO_ROOT, ".github/sites.json"), "utf8")) as {
+      readonly sites: Readonly<Record<string, { readonly url: string }>>;
+    };
+    const live = SITES.filter((site) => site.live);
+
+    expect(Object.fromEntries(live.map(({ id, url }) => [id, url]))).toEqual(
+      Object.fromEntries(Object.entries(sites).map(([id, { url }]) => [id, url])),
+    );
   });
 });
 

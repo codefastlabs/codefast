@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       sites:
-        description: "Comma-separated sites to redeploy (hub, ui, di, tv, di-testing, cli, theme, tracking, typescript-config); empty deploys each site behind main"
+        description: "Comma-separated sites to redeploy, by their names in .github/sites.json; empty deploys each site behind main"
         default: ""
         required: false
         type: string

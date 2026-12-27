@@ -51,19 +51,42 @@ and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and b
 
 `docs/` below is the folder of the site's package, `packages/<pkg>/docs/`; the hub's is `apps/hub/docs/`.
 
-| To change                                 | Go to                                                                                                                                           |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| A page                                    | `docs/en/`, and the same path in the folder of each language that has it                                                                        |
-| The order of pages, or a folder's title   | The `meta.json` beside them: the order in `docs/en/` alone, a title in each language                                                            |
-| A demo                                    | `docs/demos/`, which every language shares                                                                                                      |
-| The API reference                         | The TSDoc in the package's `src/`; `docs/api.json` groups the exports into pages                                                                |
-| A word of the header, a button or a label | `internal/docs-shell/src/messages/<language>.ts`                                                                                                |
-| How a page looks or works                 | `internal/docs-shell/src/`, [a folder for each subject](internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject)              |
-| A tag that pages are written with         | `internal/docs-content/src/vocabulary.ts` for what it takes, `internal/docs-shell/src/tags/` for how it is drawn                                |
-| The languages                             | `internal/docs-shell/src/messages/languages.ts`, which says what a language needs; a site ships it from its first page in `docs/<language>/` on |
+| To change                                 | Go to                                                                                                                                                                                                                  |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A page                                    | `docs/en/`, and the same path in the folder of each language that has it                                                                                                                                               |
+| The order of pages, or a folder's title   | The `meta.json` beside them: the order in `docs/en/` alone, a title in each language                                                                                                                                   |
+| A demo                                    | `docs/demos/`, which every language shares                                                                                                                                                                             |
+| The API reference                         | The TSDoc in the package's `src/`; `docs/api.json` groups the exports into pages                                                                                                                                       |
+| A word of the header, a button or a label | `internal/docs-shell/src/messages/<language>.ts`                                                                                                                                                                       |
+| How a page looks or works                 | `internal/docs-shell/src/`, [a folder for each subject](internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject)                                                                                     |
+| A tag that pages are written with         | `internal/docs-content/src/vocabulary.ts` for what it takes, `internal/docs-shell/src/tags/` for how it is drawn; a new one [has to be worth it](internal/docs-shell/DECISIONS.md#what-one-site-needs-is-a-page-first) |
+| The languages                             | `internal/docs-shell/src/messages/languages.ts`, which says what a language needs; a site ships it from its first page in `docs/<language>/` on                                                                        |
+| The sites                                 | [Opening a site](#opening-a-site), for a package that has none                                                                                                                                                         |
 
 A missing word fails `pnpm check-types`, an import against the order of the folders `pnpm cli:audit:layers`, and a page
 or a translation in the wrong place the tests of `internal/docs-shell`. Each names the file.
+
+### Opening a site
+
+A package's site is an app that draws the package's `docs/` with `internal/docs-shell`. `<pkg>` below is the package's
+folder under `packages/`, and the name of its site everywhere.
+
+1. **Write the pages.** A site needs a home, `packages/<pkg>/docs/en/index.mdx`, and a guide, with a `meta.json` in each
+   folder. What else `docs/` holds
+   [gives the site its tabs](internal/docs-shell/DECISIONS.md#a-packages-folder-sets-up-its-site).
+2. **Copy a site.** Copy `apps/di-testing`, which has guides and an API reference, to `apps/<pkg>`. Write the new name
+   wherever the copy has the old one, and give its `dev` script a port no other site has. A Commands, Components or
+   Presets tab needs its route files too, from the site that has it.
+3. **Make its Vercel project.** Name it `codefast-<pkg>`, connect no Git repository, add the domain
+   `<pkg>.codefastlabs.com` and turn on Web Analytics. The DNS already answers for every such name.
+4. **List the site.** Add it to `PACKAGE_IDS` and `PACKAGE_SITES` in `internal/docs-shell/src/site/`, to `knip.json` and
+   to `.claude/launch.json`, as the other sites are. `.github/sites.json` takes the project's ID and the site's address.
+   Then run `pnpm install`.
+5. **Link it** from the package's `README.md`.
+
+Once merged, the site goes live at [the next set hour](internal/docs-shell/DECISIONS.md#sites-deploy-at-set-hours). The
+type check, Knip and the tests of `internal/docs-shell` name each list the site is missing from, but for
+`.claude/launch.json`.
 
 ## Tests
 

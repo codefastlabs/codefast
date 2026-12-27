@@ -14,6 +14,7 @@ import {
   siteLanguages,
 } from "#node/site-sources";
 import { PACKAGE_IDS } from "#site/package-ids";
+import { PACKAGE_ENTRIES } from "#site/site-config";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -23,6 +24,18 @@ describe("siteDocsDir", () => {
       expect(readdirSync(path.join(siteDocsDir(repoRoot, site), "en"))).toContain("index.mdx");
     }
   });
+
+  // A new site starts as a copy, and one that still names the other's folder is never deployed for an edit to a page.
+  it.each(PACKAGE_ENTRIES.filter(({ live }) => live).map(({ id }) => id))(
+    "is an input of the build of %s, so that an edit to a page deploys the site",
+    (site) => {
+      const folder = path.relative(repoRoot, siteDocsDir(repoRoot, site));
+
+      expect(readFileSync(path.join(repoRoot, "apps", site, "turbo.jsonc"), "utf8")).toContain(
+        `"$TURBO_ROOT$/${folder}/**"`,
+      );
+    },
+  );
 });
 
 describe("siteFacts", () => {
