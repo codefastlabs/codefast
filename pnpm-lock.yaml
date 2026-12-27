@@ -1064,12 +1064,6 @@ importers:
       '@codefast/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
-      '@expo-google-fonts/inter':
-        specifier: 'catalog:'
-        version: 0.4.3
-      '@resvg/resvg-js':
-        specifier: 'catalog:'
-        version: 2.6.2
       '@tanstack/devtools-vite':
         specifier: 'catalog:'
         version: 0.8.8(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(vite@8.4.6(@types/node@26.0.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -1381,6 +1375,9 @@ importers:
       '@codefast/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@expo-google-fonts/inter':
+        specifier: 'catalog:'
+        version: 0.4.3
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 5.3.1
@@ -1393,6 +1390,9 @@ importers:
       '@internal/docs-content':
         specifier: workspace:*
         version: link:../docs-content
+      '@resvg/resvg-js':
+        specifier: 'catalog:'
+        version: 2.6.2
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.6(@types/node@26.0.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))

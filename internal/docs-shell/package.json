@@ -132,6 +132,11 @@
       "types": "./dist/head.d.ts",
       "import": "./dist/head.js"
     },
+    "./node/brand-pictures": {
+      "source": "./src/node/brand-pictures.ts",
+      "types": "./dist/node/brand-pictures.d.ts",
+      "import": "./dist/node/brand-pictures.js"
+    },
     "./node/vite-config": {
       "source": "./src/node/vite-config.ts",
       "types": "./dist/node/vite-config.d.ts",
@@ -190,10 +195,12 @@
     "@codefast/theme": "workspace:*",
     "@codefast/tracking": "workspace:*",
     "@codefast/ui": "workspace:*",
+    "@expo-google-fonts/inter": "catalog:",
     "@fontsource-variable/inter": "catalog:",
     "@internal/docs-api": "workspace:*",
     "@internal/docs-capture": "workspace:*",
     "@internal/docs-content": "workspace:*",
+    "@resvg/resvg-js": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vitejs/plugin-react": "catalog:",

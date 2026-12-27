@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://codefastlabs.com"><img src="apps/web/public/brand/readme-banner.png" alt="Codefast Labs" width="960"></a>
+  <a href="https://codefastlabs.com"><img src="apps/hub/public/brand/readme-banner.png" alt="Codefast Labs" width="960"></a>
 </p>
 
 <p align="center">

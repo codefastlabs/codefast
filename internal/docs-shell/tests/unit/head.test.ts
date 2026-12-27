@@ -36,4 +36,12 @@ describe("pageHead", () => {
     expect(home.links.map(({ href }) => href)).toEqual([`${origin}/vi`, origin, `${origin}/vi`, origin]);
     expect(home.meta).toContainEqual({ content: `${origin}/vi`, property: "og:url" });
   });
+
+  it("shows the site's link preview, in the language of the page", () => {
+    const picture = (language?: string) =>
+      pageHead({ ...PAGE, language }).meta.find(({ property }) => property === "og:image")?.["content"];
+
+    expect(picture()).toBe("https://di.codefastlabs.com/og.png");
+    expect(picture("vi")).toBe("https://di.codefastlabs.com/vi/og.png");
+  });
 });

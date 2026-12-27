@@ -1415,3 +1415,24 @@ down.
 
 **Consequences.** The weight comes from the formula Pagefind ranks by, BM25, which its client does not tell. An upgrade
 of Pagefind that changes its ranking is checked by a search on the hub for a word of each package.
+
+## A site draws its own icons and link preview
+
+**Status:** Accepted
+
+**Context.** A link in a chat or a social network shows the picture its page names, and older browsers and phones ask
+for an icon that is no SVG. A picture drawn by hand and kept in the repository goes stale without a sign: nothing fails
+when a package changes what it says of itself.
+
+**Decision.** The build draws them beside the pages, from the mark's own geometry and colors.
+
+- **Link preview.** `og.png` shows the package's name, the title of the site's home and the address; the hub's shows its
+  title alone. There is one per language, as there is one `llms.txt` per language, and every page of the site names it.
+  It holds no version, which would change at every release.
+- **Icons.** `favicon.ico` for browsers that take no SVG icon, and `apple-touch-icon.png` for a phone's home screen.
+- **Files to take away.** The lockups and the app icon the brand page offers, and the README's banner, are kept in the
+  hub's `public/`, since a person downloads them or GitHub shows them. `pnpm --filter @apps/hub generate:brand` draws
+  them with the same code.
+
+**Consequences.** A new package site has its icons and its preview without a file of its own. A dev server has none of
+them, as it writes no file.

@@ -61,6 +61,12 @@ export const MARK_TONES: Readonly<Record<"dark" | "light", MarkTone>> = {
 export const MARK_BACKGROUNDS = { dark: "#0a0a0a", light: "#f5f5f5", white: "#ffffff" } as const;
 
 /**
+ * The picture a chat or a social network shows beside a link: the address each site has it at, in each of its
+ * languages, and its size in pixels.
+ */
+export const LINK_PREVIEW = { height: 630, path: "/og.png", width: 1200 } as const;
+
+/**
  * The weights the interface sets Inter at, as the type specimen shows them.
  *
  * @since 0.0.1
