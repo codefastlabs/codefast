@@ -34,8 +34,9 @@ destination stays off the root so its optional `@vercel/analytics` peer is only 
 
 `server/**` and `adapters/**` must never reach a client bundle; nothing at runtime guards it. The boundary is a build
 rule: `@codefast/tracking/tooling/import-protection` exports `SERVER_ONLY_SUBPATHS`, picomatch patterns covering whole
-families rather than entry points, so a new server module is denied the moment it exists. `apps/web/vite.config.ts`
-spreads it into TanStack Start's `importProtection.client.specifiers`; nothing inside the package imports it.
+families rather than entry points, so a new server module is denied the moment it exists. The docs sites'
+`internal/docs-shell/src/node/vite-config.ts` spreads it into TanStack Start's `importProtection.client.specifiers`;
+nothing inside the package imports it.
 
 A server lane is reached from the client only through a server function the app defines, whose handler body the Start
 compiler strips from the client transform. The ISR lane (`resolveInitialConsentFromRequest`), the anonymous-id re-issue
@@ -61,7 +62,8 @@ that way.
 - `tests/unit/**` mirrors `src/**`. Every file runs under jsdom, which adds browser globals without removing Node's, and
   each test file is isolated so module state models one page load.
 - The Google tag is tested behaviourally: a gtag stub, with assertions on what reaches the `dataLayer`.
-- `apps/web/tests/integration/features/tracking` exercises the wiring in the reference consumer.
+- `internal/docs-shell/tests/unit` exercises the wiring in the reference consumer: the banner, the analytics tags and
+  the route that re-issues the shared cookie.
 - The [conformance vectors](./spec/vectors/README.md) have no runner in this repo. The unit tests implement the same
   contract independently, so agreement between a vector and a test is evidence rather than a tautology.
 - There is no browser end-to-end suite; behaviour that needs a real browser is unproven.

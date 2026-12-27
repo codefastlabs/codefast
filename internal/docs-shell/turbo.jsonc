@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "build": {
-      // The shell's own notes reach no site, unlike a package's, which `apps/web` renders.
+      // The shell's own notes reach no site.
       "inputs": ["$TURBO_EXTENDS$", "!*.md"],
     },
     // The tests hold the shell to files all over the repository, and to release tags, which no input can name:

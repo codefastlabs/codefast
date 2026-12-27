@@ -50,10 +50,6 @@
       // Why it is never cached: internal/docs-capture/DECISIONS.md, "The check is never cached".
       "cache": false,
     },
-    "preview": {
-      "cache": false,
-      "persistent": true,
-    },
     "test": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],

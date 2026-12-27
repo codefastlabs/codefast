@@ -20,7 +20,7 @@ assessed, and credit in the advisory unless you ask to remain anonymous.
 
 Each `@codefast/*` package versions on its own track, so a security fix ships in the affected package's next release.
 The packages are all on **0.x**, and fixes are not backported to older lines — they land in the next release on npm's
-`latest` tag, which is the line the documentation site tracks. Install `latest` and stay current.
+`latest` tag. Install `latest` and stay current.
 
 | Line                                     | Supported                                     |
 | ---------------------------------------- | --------------------------------------------- |

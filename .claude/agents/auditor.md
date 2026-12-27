@@ -28,8 +28,8 @@ files only load when you read a matching file (`Glob` and `Grep` do not load the
 3. **Tooling and audits:** Run `pnpm cli:audit`, `pnpm cli:exports:generate --check`, and `pnpm check` (after
    `pnpm build:packages` if package source changed so type-aware `oxlint`, `knip`, and `audit:publish` read current
    `dist/`).
-4. **Tests and app build:** Run the tests for touched packages (`pnpm --filter <pkg> test`). If `apps/web` changed,
-   verify `pnpm --filter @apps/web build` succeeds (not only dev).
+4. **Tests and app build:** Run the tests for touched packages (`pnpm --filter <pkg> test`). If a site or a `docs-*`
+   package changed, verify `pnpm --filter @apps/<site> build` succeeds (not only dev).
 5. **Changeset hygiene:** If `packages/*/src/` changed in a consumer-visible way, verify a matching `.changeset/*.md`
    exists and respects the word cap and audience rules; internal-only work needs none.
 6. **Epistemic check:** Never mark a check clean from cached or truncated output. Report unverified items explicitly.
@@ -37,7 +37,7 @@ files only load when you read a matching file (`Glob` and `Grep` do not load the
 ## Finding levels
 
 - **blocking:** contradicts `DECISIONS.md` or `spec/`, failing test/build/audit, missing `exports:generate` sync, or
-  broken `apps/web` SSR/prerender boundary.
+  broken SSR/prerender boundary of a site.
 - **should-fix:** stale derived doc, missing changeset for consumer-visible API change, or weak test coverage.
 - **note:** non-blocking cleanup or follow-up suggestion.
 

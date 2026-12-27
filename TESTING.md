@@ -1,9 +1,9 @@
 # Testing taxonomy
 
-Every test in `packages/*`, `internal/*` and `apps/*` lives under exactly one of four category directories. Each
-`vitest.config.ts` includes only `tests/{unit,integration,e2e,types}/**/*.test.ts` (plus `.test.tsx` in React packages;
-`apps/web` includes only `unit` and `integration`), so a test anywhere else — under `src/`, directly under `tests/`, in
-another directory, or named `*.spec.*` — is never run, and nothing reports it. Placement is the only guard.
+Every test in `packages/*` and `internal/*` lives under exactly one of four category directories. Each
+`vitest.config.ts` includes only `tests/{unit,integration,e2e,types}/**/*.test.ts` (plus `.test.tsx` in React packages),
+so a test anywhere else — under `src/`, directly under `tests/`, in another directory, or named `*.spec.*` — is never
+run, and nothing reports it. Placement is the only guard.
 
 ## Categories
 
@@ -29,7 +29,7 @@ no browser-mode Vitest — so a test that needs a real browser needs that runner
 
 ## Scripts
 
-Every package and app with a `vitest.config.ts` has `test`, `test:unit`, `test:coverage` and `test:watch`, and a
+Every package with a `vitest.config.ts` has `test`, `test:unit`, `test:coverage` and `test:watch`, and a
 `test:<category>` script only for a category it has tests in (`test:type` runs `tests/types/**`). A category run that
 finds no test fails rather than passing: there is no `passWithNoTests`, so a green run always ran something.
 
@@ -39,7 +39,7 @@ pnpm --filter <pkg> test:unit          # tests/unit/**
 pnpm --filter <pkg> test:integration   # tests/integration/**, where the package has it
 pnpm --filter <pkg> test:e2e           # tests/e2e/**, where the package has it
 pnpm --filter <pkg> test:type          # tests/types/**, where the package has it
-pnpm --filter <pkg> test:coverage      # coverage (apps/web: its unit project only)
+pnpm --filter <pkg> test:coverage      # coverage
 pnpm --filter <pkg> test:watch         # interactive watch
 ```
 

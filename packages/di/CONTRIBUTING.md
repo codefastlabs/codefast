@@ -61,11 +61,15 @@ pnpm --filter @benchmark/di bench ab [<ids>] --base main
 
 ## Verify consumers
 
-A change to the public API is verified against the production build of `apps/web`, which consumes the built package:
+A change to the public API is verified against the code that uses it: `@codefast/di-testing`, which builds its beds on a
+real container, the [examples](./examples/README.md) and the demos of the docs site, whose output is captured, and the
+benchmark workloads, which run the built package:
 
 ```bash
 pnpm build:packages
-pnpm --filter @apps/web build
+pnpm --filter @codefast/di-testing test
+pnpm docs:capture:check
+pnpm --filter @benchmark/di bench check
 ```
 
 ## License

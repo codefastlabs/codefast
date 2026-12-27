@@ -211,6 +211,24 @@ too but reads `localStorage` only, so a site keeping the record in a cookie runs
 mounts it. Other subdomains' open tabs learn of a change through Cookie Store `change` events where supported and a
 re-read on `visibilitychange` elsewhere.
 
+## The docs sites are the reference consumer
+
+**Status:** Accepted
+
+**Context.** [An exported API needs a real call site](#every-exported-api-ships-with-a-real-call-site), and most of them
+were in `apps/web`, the site that answered `codefastlabs.com` before the docs sites did. It ran nearly the whole package
+and went when the hub took its place. The docs sites need less: a region default, the banner, the shared consent cookie,
+and two analytics tags that load only after a grant.
+
+**Decision.** The reference consumer is `internal/docs-shell`, on which every docs site is built. The demos of this
+package's own site, type-checked with the package, are the call sites of the tracker, the event catalog, the anonymous
+id and the destinations. The exports that only `apps/web` called stay public and join the ones that decision lists,
+covered by tests: the Google tag bootstrap and its Consent Mode sync, server receipts, and the Measurement Protocol
+sender. A new export still needs its call site first.
+
+**Consequences.** The published API does not change. No app in this repository runs the tracker or those exports, so
+their tests are the only evidence for a change to them.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

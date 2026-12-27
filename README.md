@@ -36,8 +36,9 @@ auto-mocking test bed. Around it sit the packages a product reaches for next —
 primitives and Tailwind CSS 4, a type-safe variant API, appearance management, consent-gated event tracking, and the
 shared TypeScript configuration and CLI that keep the repo consistent.
 
-Every package is documented at **[codefastlabs.com](https://codefastlabs.com)** — component previews with copy-ready
-source under `/ui`, and each package's own README, specification, and architecture notes under `/docs/<pkg>`.
+**[codefastlabs.com](https://codefastlabs.com)** leads to the documentation of every package. Each has a site of its own
+at `https://<package>.codefastlabs.com`, with guides, examples in copy-ready source and a reference; its specification,
+decisions and architecture notes stay here, beside the code.
 
 ## Packages
 
@@ -91,9 +92,8 @@ container.resolve(CheckoutService).complete("ORD-1001");
 ```
 
 `@codefast/di` requires Node.js 26 or later and TypeScript 7 or later with standard decorators — no `reflect-metadata`,
-no `experimentalDecorators`. Its README, specification, and architecture notes live at
-[codefastlabs.com/docs/di](https://codefastlabs.com/docs/di); the component library at
-[codefastlabs.com/ui](https://codefastlabs.com/ui); every other package at `https://codefastlabs.com/docs/<pkg>`.
+no `experimentalDecorators`. Its guides, examples and API reference are at
+[di.codefastlabs.com](https://di.codefastlabs.com).
 
 ## Status: 0.x, versioned per package
 
@@ -103,8 +103,8 @@ API is worth committing to — none is scheduled, and none is ruled out.
 
 While a package is on 0.x, **breaking changes ship as minor versions**. The caret range npm installs by default keeps
 you inside the current minor, so one never arrives unasked; read the
-[release notes](https://github.com/codefastlabs/codefast/releases) before you widen it. Install the default `latest` —
-the documentation site tracks it.
+[release notes](https://github.com/codefastlabs/codefast/releases) before you widen it. Install the default `latest`;
+the documentation sites follow `main`, so a page can describe a change before the release that ships it.
 
 Feedback is welcome at any stage: if a name is confusing, a prop feels awkward, or a component is missing,
 [open an issue](https://github.com/codefastlabs/codefast/issues/new) or
@@ -114,13 +114,13 @@ Feedback is welcome at any stage: if a name is confusing, a prop feels awkward, 
 
 The workspace is laid out by audience: who consumes a directory decides where it lives.
 
-| Path                        | Role                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`apps/`](apps)             | The deployed sites (TanStack Start): the package docs sites `di`, `hub` and `ui`, and `web`, the codefastlabs.com portal due to be retired |
-| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                                            |
-| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness, the docs-site pipeline `docs-*`); never published         |
-| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                                         |
-| [`docs/`](docs)             | Repo-level documents that belong to no package                                                                                             |
+| Path                        | Role                                                                                                                               |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/`](apps)             | The deployed sites (TanStack Start): the hub at codefastlabs.com and one docs site per package                                     |
+| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                                    |
+| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness, the docs-site pipeline `docs-*`); never published |
+| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                                 |
+| [`docs/`](docs)             | Repo-level documents that belong to no package                                                                                     |
 
 A new package starts in `internal/` and moves to `packages/` when it is published.
 

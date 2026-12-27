@@ -49,7 +49,7 @@ describe("collectMarkdownAnchors", () => {
     );
   });
 
-  // The GitHub algorithm itself is the oracle, so the audit and the apps/web renderer stay pinned to it — and to each other.
+  // The GitHub algorithm itself is the oracle, so the audit and the docs sites' headings stay pinned to it — and to each other.
   it.each(HEADINGS)("slugs %j exactly as github-slugger does", (heading) => {
     expect([...collectMarkdownAnchors(`## ${heading}`)]).toStrictEqual([githubSlug(heading)]);
   });

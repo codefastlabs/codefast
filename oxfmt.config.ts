@@ -19,7 +19,7 @@ export default defineConfig({
   sortPackageJson: true,
   // Same algorithm as prettier-plugin-tailwindcss: the one class order the repo keeps.
   sortTailwindcss: {
-    stylesheet: "apps/web/src/styles.css",
+    stylesheet: "apps/ui/src/styles.css",
     functions: ["cn", "cva", "cx", "tv"],
   },
 

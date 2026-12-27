@@ -16,8 +16,7 @@ large files) to turn the short request into a concrete execution brief.
 | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------- |
 | `@codefast/di`, `@codefast/di-testing`                   | `packages/di/CLAUDE.md`, `packages/di/DECISIONS.md`, `spec/README.md`, `ARCHITECTURE.md`    | `di-dev`         |
 | `@codefast/ui`, `@codefast/tv`, `@codefast/theme`        | `packages/ui/CLAUDE.md`, package `DECISIONS.md`, `packages/tv/ARCHITECTURE.md`              | `ui-dev`         |
-| `apps/web` (TanStack Start)                              | `apps/web/CLAUDE.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts`               | `web-dev`        |
-| `apps/{di,hub,ui}`, `internal/docs-*` (docs sites)       | `internal/docs-shell/DECISIONS.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts` | main agent       |
+| `apps/*`, `internal/docs-*` (docs sites)                 | `internal/docs-shell/DECISIONS.md`, `.claude/rules/web.md`, installed `@tanstack/*` `.d.ts` | `web-dev`        |
 | `packages/cli`, `packages/tracking`, `typescript-config` | Package `DECISIONS.md` and `ARCHITECTURE.md` (when present)                                 | main agent       |
 | `benchmarks/*`, `internal/bench`                         | `.claude/rules/benchmarks.md`, `internal/bench/README.md`, suite `README.md`                | `bench-analyst`  |
 | Adopting a library, tool, or platform/API behaviour      | `docs/research/` notes on it, `.claude/rules/docs.md#research-notes`                        | `researcher`     |
@@ -41,7 +40,7 @@ Present the brief clearly with:
 - **Decisions & Non-goals check:** any constraints or contradictions found (list contradictions first).
 - **Verified APIs / pins:** exact installed versions or types confirmed on disk.
 - **Execution plan:** specialist agent(s) to invoke, verification commands (`pnpm check`, `pnpm cli:audit`, tests,
-  `pnpm --filter @apps/web build`, or benchmarks), and whether a `.changeset/*.md` is needed.
+  `pnpm --filter @apps/<site> build`, or benchmarks), and whether a `.changeset/*.md` is needed.
 - **Open questions / maintainer decisions:** breaking changes, Non-goal exceptions, or design choices needing approval.
 
 Ask once whether to proceed with this brief now, adjust it, or hand it to a fresh session. Do not write code before the

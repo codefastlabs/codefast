@@ -5,8 +5,8 @@ same file, plus build-time capture of Node and CLI output behind a `--check` mod
 for the default demo. Wait on an editable playground until TypeScript 7.1 ships its WebAssembly build as stable.
 
 - A demo that is a real React component in a typed `.tsx` file is the only option whose displayed code is, byte for
-  byte, the code `tsc` and `oxlint` already check; `apps/web` already works this way through `import.meta.glob` with
-  `?raw` [source].
+  byte, the code `tsc` and `oxlint` already check; `apps/web`, the site in this repo at the commit read, works this way
+  through `import.meta.glob` with `?raw` [source].
 - On a prerendered TanStack Start page, a real component server-renders to HTML. Its only extra cost is the component's
   own client chunk, which `<Hydrate>` or `<ClientOnly>` can defer [docs].
 - Captured Node and CLI output fits the house rule that no text is kept by hand. It needs a generator, a `--check` mode
@@ -51,9 +51,10 @@ Sizes are measured in the sections below. "n/a" means no third-party license or 
 
 ### Typed demo files rendered as real components
 
-- `apps/web` already does this. `registry/<component>/*.example.tsx` exports a component, and `doc.ts` imports the
-  component while `highlight-source.impl.ts` loads the same file through `import.meta.glob(..., { query: "?raw" })`. The
-  highlighting is server-only Shiki, so neither Shiki nor the raw text reaches a client chunk [source].
+- `apps/web` does this at the commit read. `registry/<component>/*.example.tsx` exports a component, and `doc.ts`
+  imports the component while `highlight-source.impl.ts` loads the same file through
+  `import.meta.glob(..., { query: "?raw" })`. The highlighting is server-only Shiki, so neither Shiki nor the raw text
+  reaches a client chunk [source].
 - These files sit inside `apps/web`'s `tsconfig.json` (`include: ["**/*.ts", "**/*.tsx"]`) and are not in
   `oxc.shared.ts` `ignorePatterns`. As a result, `pnpm check-types` and `pnpm lint` already cover every displayed demo
   [source].
@@ -165,7 +166,7 @@ Sizes are measured in the sections below. "n/a" means no third-party license or 
 ## Sources
 
 - Repo at `8a1441ef5`:
-  - [`apps/web/src/registry/_core/highlight-source.impl.ts`](../../apps/web/src/registry/_core/highlight-source.impl.ts)
+  - [`apps/web/src/registry/_core/highlight-source.impl.ts`](https://github.com/codefastlabs/codefast/blob/8a1441ef5d33222d79f9284efeee3849cbafd0c6/apps/web/src/registry/_core/highlight-source.impl.ts)
   - `apps/web/src/registry/tabs/*`
   - `apps/web/src/features/home/lib/home-snippets.impl.ts`
   - `apps/web/tsconfig.json`

@@ -335,7 +335,7 @@ differences to check for are in what the package accepts, exports and returns:
 
 ## Documentation
 
-- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/tv)
+- [tv.codefastlabs.com](https://tv.codefastlabs.com) — guides, live demos and the API reference
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — the compile-then-resolve design and the invariants it depends on
 - [DECISIONS.md](./DECISIONS.md) — why the package exists and the choices that fix its API
 - [Benchmark suite](../../benchmarks/tv) — the same workloads against `tailwind-variants` and

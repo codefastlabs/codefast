@@ -93,11 +93,11 @@ benchmark checks, the audits and the exports check. `pnpm check` is the fix-free
 `oxlint --fix` and `oxfmt` on the staged files only, so after editing files from a script run `pnpm format` and
 `pnpm lint:fix` before `pnpm check`.
 
-Changed a public API surface? Verify the **production** build of a consumer, not just `dev` — client import-protection
-and prerendering only surface at build time:
+Changed a public API surface? Verify the **production** build of a consumer, the package's own site, not just `dev` —
+client import-protection and prerendering only surface at build time:
 
 ```bash
-pnpm build:packages && pnpm --filter @apps/web build
+pnpm build:packages && pnpm --filter @apps/<package> build
 ```
 
 ## Commits and pull requests
