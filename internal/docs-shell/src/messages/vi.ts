@@ -210,7 +210,7 @@ export const vi: Messages = {
   },
 
   languages: {
-    current: (name, code) => `Ngôn ngữ: ${name} (${code})`,
+    current: (name, code) => `Ngôn ngữ: ${name}, ${code}`,
     title: "Ngôn ngữ",
     untranslated: "Chưa có bản dịch",
   },
