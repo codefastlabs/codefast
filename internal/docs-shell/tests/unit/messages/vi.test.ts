@@ -1,5 +1,7 @@
 import { en } from "#messages/en";
+import { BARE_WORDS } from "#messages/languages";
 import { vi as vietnamese } from "#messages/vi";
+import { fold } from "#search/search-index";
 
 /** What a table says, by path, such as `search.close`. A sentence that takes a value is a function: it says its source. */
 function wordsOf(value: unknown, path: ReadonlyArray<string> = []): Array<readonly [path: string, words: string]> {
@@ -25,6 +27,14 @@ describe("the Vietnamese words", () => {
       "storedItems.places.session",
       "tabs.api",
     ]);
+  });
+
+  it("are known by their form without their marks", () => {
+    const written = wordsOf(vietnamese).flatMap(([, words]) => words.normalize("NFC").match(/[\p{L}]+/gu) ?? []);
+    const marked = written.filter((word) => fold(word) !== word.toLowerCase());
+
+    expect(marked.length).toBeGreaterThan(500);
+    expect(marked.filter((word) => !BARE_WORDS.vi.stripped.test(fold(word)))).toEqual([]);
   });
 
   it("write a day as Vietnamese does, long or short", () => {

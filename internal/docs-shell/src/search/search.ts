@@ -1,8 +1,9 @@
 import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
 
 import type { SiteLanguage } from "#messages/languages";
-import { englishLang, LANGUAGES, TRANSLATION_LANGUAGES } from "#messages/languages";
-import { fold, searchIndexPath, translatedTitleKey } from "#search/search-index";
+import { englishLang, TRANSLATION_LANGUAGES } from "#messages/languages";
+import { askedWords, holdsWords } from "#search/query-words";
+import { searchIndexPath, translatedTitleKey } from "#search/search-index";
 import { SITES, siteEntry, siteOrigin, sitePageUrl, siteShips } from "#site/site-config";
 import type { SiteId } from "#site/site-origin";
 
@@ -225,37 +226,11 @@ function loadIndex(currentSite: SiteId, language: SiteLanguage): Promise<Languag
   return loading;
 }
 
-/** The letters and digits of a word, folded: what one word is compared with another by. */
-function bareWord(word: string): string {
-  return fold(word).replaceAll(/[^\p{L}\p{N}]+/gu, "");
-}
-
-/**
- * Whether a page in `language` holds each word of a query.
- *
- * @remarks
- * Pagefind finds pages for any word: where no page has it, those with the longest word it starts with, be that one
- * letter. Half of an English word is enough, as its ending may be another on the page: `disposing` finds `disposed`.
- */
-function holdsWords({ content, locations }: PagefindResultData, language: SiteLanguage, query: string): boolean {
+/** The words of a page that a query matched, as the page writes them. */
+function matchedWords({ content, locations }: PagefindResultData): ReadonlyArray<string> {
   const words = content.split(/\s+/);
-  const matched = locations.map((location) => bareWord(words[location] ?? ""));
 
-  return query.split(/\s+/).every((typed) => {
-    const word = bareWord(typed);
-    const { wordsChangeEndings } = LANGUAGES[language];
-    const asked = wordsChangeEndings ? word.slice(0, Math.max(3, Math.floor(word.length / 2))) : word;
-
-    return matched.some((found) => found.includes(asked));
-  });
-}
-
-/** The words of a query an English page can hold: those typed without marks. */
-function unmarkedWords(query: string): string {
-  return query
-    .split(/\s+/)
-    .filter((word) => fold(word) === word.toLowerCase())
-    .join(" ");
+  return locations.map((location) => words[location] ?? "");
 }
 
 /**
@@ -281,12 +256,12 @@ interface LanguagePages {
   readonly own: ReadonlyArray<PagefindResultData>;
 }
 
-/** The best pages of one language that hold the words of a query, or `undefined` once a newer query came. */
-async function searchLanguage(
+/** The best pages of one index that hold the words of a query, or `undefined` once a newer query came. */
+async function searchIndex(
   { index, pages }: LanguageIndex,
   currentSite: SiteId,
-  language: SiteLanguage,
   query: string,
+  holds: (matched: ReadonlyArray<string>) => boolean,
 ): Promise<LanguagePages | undefined> {
   if ((await index.debouncedSearch(query)) === null) {
     return undefined;
@@ -299,7 +274,7 @@ async function searchLanguage(
       results.slice(0, length).map(async ({ data, score }) => ({ page: await data(), relevance: score / weight })),
     );
 
-    return best.filter(({ page }) => holdsWords(page, language, query));
+    return best.filter(({ page }) => holds(matchedWords(page)));
   };
   const isHub = currentSite === "hub";
   const others = SITES.map(({ id }) => id).filter((id) => pages[id] !== undefined && (isHub || id !== currentSite));
@@ -330,12 +305,14 @@ export async function searchSites(
   load: (currentSite: SiteId, language: SiteLanguage) => Promise<LanguageIndex> = loadIndex,
 ): Promise<Array<SearchHit> | undefined> {
   const answers = await Promise.all(
-    [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])].map(async (searched) => {
-      const words = searched === SOURCE_LANGUAGE ? unmarkedWords(query) : query;
+    [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])].map(async (written) => {
+      const words = askedWords(query, written);
 
       return words === ""
         ? { others: [], own: [] }
-        : searchLanguage(await load(currentSite, searched), currentSite, searched, words);
+        : searchIndex(await load(currentSite, written), currentSite, words, (matched) =>
+            holdsWords(matched, words, { reader: language, written }),
+          );
     }),
   );
   const found = answers.filter((answer) => answer !== undefined);

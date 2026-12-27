@@ -1378,7 +1378,8 @@ from their next deploy on, and its English pages until then.
 ## A search result holds the words typed
 
 **Status:** Accepted; how far ⌘K reads is decided in
-[⌘K lists a site's own pages first](#k-lists-a-sites-own-pages-first)
+[⌘K lists a site's own pages first](#k-lists-a-sites-own-pages-first), and which words the English index is asked for in
+[A word without marks may be Vietnamese](#a-word-without-marks-may-be-vietnamese)
 
 **Context.** Pagefind answers any query. Where no page has a word, it takes the longest word of some page that the typed
 one starts with, be that a single letter, so a word nobody wrote lists a dozen pages. On a translated site a query also
@@ -1520,3 +1521,28 @@ file in each language, which no such library holds, so one could replace only th
 
 **Consequences.** Someone who translates the shell edits TypeScript. Look at a library again when a translator needs
 another format, or when Paraglide can build TanStack Start for one language at a time.
+
+## A word without marks may be Vietnamese
+
+**Status:** Accepted; supersedes the bullet on marks in
+[A search result holds the words typed](#a-search-result-holds-the-words-typed)
+
+**Context.** Vietnamese writes many of its words without marks, such as `vi`, `so` and `theo`, and many readers leave
+out the marks of the others. Taken for an English word, each lists the English pages that have a word starting like it:
+`phạm vi` lists those with `via` and `Vite`.
+
+**Decision.** Search tells a Vietnamese word by its form. It is always one syllable, and only so many sounds make one.
+`BARE_WORDS` in `messages/languages.ts` holds the two forms a word without marks can have.
+
+- **A query with marks** is in Vietnamese, whatever the language of the page it is typed on. A word in it that has the
+  form of one Vietnamese writes without marks is taken for that. The English index is asked for the others alone:
+  `container` in `container đầu tiên`, and nothing in `phạm vi`.
+- **A query without marks** may be in either language on a translated site, so the English index is asked for all of it.
+  A word that Vietnamese could have, its marks left out, has to stand whole on an English page. Any other is found by
+  its first half, as on an English page.
+- **A sign that stands alone** is no word, and no index is asked for it.
+
+**Consequences.** An English word with the form of a Vietnamese one, such as `run`, finds no English page beside words
+with marks. While most pages are in English alone, many a Vietnamese search finds nothing, so the empty list says which
+pages only an English word finds. A language added to the shell has to say how its words look without marks, or the type
+check fails; one whose words have no form of their own says that any word may be one.

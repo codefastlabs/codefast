@@ -42,6 +42,33 @@ export const TRANSLATION_LANGUAGES: ReadonlyArray<TranslationLanguage> = (
   Object.keys(LANGUAGES) as Array<SiteLanguage>
 ).filter((language) => language !== "en");
 
+/** How the words of a language look where they bear no marks, by which search tells them from English ones. */
+interface BareWords {
+  /** A word it writes without marks. */
+  readonly plain: RegExp;
+  /** Any of its words, typed without the marks. */
+  readonly stripped: RegExp;
+}
+
+/** What a Vietnamese syllable starts with, if not with its vowel. */
+const VIETNAMESE_START = "(?:[bcdghklmnprstvx]|[cgknpt]h|gi|ngh?|qu|tr)?";
+
+/**
+ * How the words of each language beyond English look without marks.
+ *
+ * @remarks
+ * A Vietnamese word is one syllable: a start, one to three vowels and at most one ending. Some vowels side by side, and
+ * the endings `c`, `ch`, `p` and `t`, always come with a mark, so a plain word has none of them.
+ */
+export const BARE_WORDS: Readonly<Record<TranslationLanguage, BareWords>> = {
+  vi: {
+    plain: new RegExp(
+      `^${VIETNAMESE_START}(?:(?:[aeiouy]|o[ae]|uy)(?:m|n[gh]?)?|a[iouy]|eo|i[au]|oi|oa[ioy]|oeo|u[ai]|uy[au])$`,
+    ),
+    stripped: new RegExp(`^${VIETNAMESE_START}[aeiouy]{1,3}(?:ch?|m|n[gh]?|p|t)?$`),
+  },
+};
+
 /**
  * The languages each docs site ships beyond English, by the site's id; a site in English alone may be left out.
  */
