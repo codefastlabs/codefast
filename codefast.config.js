@@ -104,7 +104,8 @@ const config = {
       ],
     },
     // A layer is a family under `src/`: a directory, or a lone module sitting flat. Bottom to top; a
-    // value import may point down or sideways, never up. Each package's ARCHITECTURE.md explains its order.
+    // value import may point down or sideways, never up. `di` explains its order in ARCHITECTURE.md, the shell in
+    // DECISIONS.md.
     layers: {
       packages: {
         "@codefast/di": {
@@ -116,6 +117,22 @@ const config = {
             ["introspection"],
             ["container"],
             ["index.ts"],
+          ],
+        },
+        "@internal/docs-shell": {
+          layers: [
+            ["lib"],
+            ["messages"],
+            ["site"],
+            ["search"],
+            ["data"],
+            ["privacy"],
+            ["parts"],
+            ["tags"],
+            ["frame"],
+            ["pages"],
+            ["routes"],
+            ["node"],
           ],
         },
       },

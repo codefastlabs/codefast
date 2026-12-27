@@ -1,6 +1,6 @@
-import { loadCommandsIndex } from "@internal/docs-shell/command-loader";
-import { CommandsIndexPage } from "@internal/docs-shell/components/commands/commands-index-page";
-import { pageHead } from "@internal/docs-shell/head";
+import { loadCommandsIndex } from "@internal/docs-shell/data/command-loader";
+import { CommandsIndexPage } from "@internal/docs-shell/pages/commands-index-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

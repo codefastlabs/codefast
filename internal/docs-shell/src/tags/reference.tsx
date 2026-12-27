@@ -2,14 +2,14 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import { ArrowRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
-import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
-import { OnGithub } from "#components/on-github";
-import { SiteLink } from "#components/site-link";
+import { PRESETS_PATH } from "#data/preset-paths";
 import { useMessages } from "#messages/context";
-import { browserFloor, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#package-facts";
-import { PRESETS_PATH } from "#preset-paths";
-import { allPackageFacts, ownPackageFacts, siteEntry } from "#site-config";
-import { useSite } from "#site-context";
+import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
+import { OnGithub } from "#parts/on-github";
+import { SiteLink } from "#parts/site-link";
+import { browserFloor, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#site/package-facts";
+import { allPackageFacts, ownPackageFacts, siteEntry } from "#site/site-config";
+import { useSite } from "#site/site-context";
 
 /**
  * Props for {@link Reference}.

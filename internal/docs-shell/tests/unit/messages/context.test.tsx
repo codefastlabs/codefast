@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 
-import { CopyButton } from "#components/code/copy-button";
 import { MessagesContext } from "#messages/context";
 import { vi as vietnamese } from "#messages/vi";
+import { CopyButton } from "#parts/code/copy-button";
 
 afterEach(() => {
   cleanup();

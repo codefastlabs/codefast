@@ -2,11 +2,11 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import type { SectionLayout } from "#home-context";
-import { PageLayoutContext } from "#home-context";
 import { en } from "#messages/en";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
+import type { SectionLayout } from "#tags/home-context";
+import { PageLayoutContext } from "#tags/home-context";
 import { Section } from "#tags/section";
 import { atPath } from "#tests/unit/support/router";
 

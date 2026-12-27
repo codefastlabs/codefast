@@ -1,7 +1,7 @@
-import { PresetPage } from "@internal/docs-shell/components/presets/preset-page";
-import { pageHead } from "@internal/docs-shell/head";
-import type { PresetPageData } from "@internal/docs-shell/preset-loader";
-import { loadPresetPage } from "@internal/docs-shell/preset-loader";
+import type { PresetPageData } from "@internal/docs-shell/data/preset-loader";
+import { loadPresetPage } from "@internal/docs-shell/data/preset-loader";
+import { PresetPage } from "@internal/docs-shell/pages/preset-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

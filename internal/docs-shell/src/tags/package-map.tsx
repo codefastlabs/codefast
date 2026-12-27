@@ -1,11 +1,11 @@
 import type { JSX } from "react";
 
-import { ScrollRegion } from "#components/scroll-region";
 import { useMessages } from "#messages/context";
-import type { PackageEdge } from "#package-facts";
-import { groupSentences, listOf, packageEdges } from "#package-facts";
-import type { PackageFacts, PackageGroup } from "#site-config";
-import { PACKAGE_GROUPS, allPackageFacts } from "#site-config";
+import { ScrollRegion } from "#parts/scroll-region";
+import type { PackageEdge } from "#site/package-facts";
+import { groupSentences, listOf, packageEdges } from "#site/package-facts";
+import type { PackageFacts, PackageGroup } from "#site/site-config";
+import { PACKAGE_GROUPS, allPackageFacts } from "#site/site-config";
 
 const BOX_WIDTH = 190;
 const BOX_HEIGHT = 56;

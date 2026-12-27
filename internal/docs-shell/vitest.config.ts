@@ -5,7 +5,7 @@ import { defaultClientConditions, defaultServerConditions } from "vite";
 import { defineConfig } from "vitest/config";
 
 import { packageMetadata } from "./src/node/package-metadata";
-import { PACKAGE_IDS } from "./src/package-ids";
+import { PACKAGE_IDS } from "./src/site/package-ids";
 
 /**
  * docs-shell: React + jsdom; tests live under `tests/{unit,integration,e2e,types}`.

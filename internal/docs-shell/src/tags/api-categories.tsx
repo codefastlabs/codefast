@@ -2,14 +2,14 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { API_PATH, apiCategoryId } from "#api-loader";
-import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#component-catalog";
-import { ArrowLink } from "#components/arrow-link";
-import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
-import { SiteLink } from "#components/site-link";
+import { API_PATH, apiCategoryId } from "#data/api-loader";
+import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#data/component-catalog";
 import { useEnglishLang, useMessages } from "#messages/context";
-import { listOf } from "#package-facts";
-import { useSite } from "#site-context";
+import { ArrowLink } from "#parts/arrow-link";
+import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
+import { SiteLink } from "#parts/site-link";
+import { listOf } from "#site/package-facts";
+import { useSite } from "#site/site-context";
 import type { SectionParts } from "#tags/section";
 
 /**

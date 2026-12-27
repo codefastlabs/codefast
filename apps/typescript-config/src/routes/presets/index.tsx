@@ -1,6 +1,6 @@
-import { PresetsIndexPage } from "@internal/docs-shell/components/presets/presets-index-page";
-import { pageHead } from "@internal/docs-shell/head";
-import { loadPresetsIndex } from "@internal/docs-shell/preset-loader";
+import { loadPresetsIndex } from "@internal/docs-shell/data/preset-loader";
+import { PresetsIndexPage } from "@internal/docs-shell/pages/presets-index-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

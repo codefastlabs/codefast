@@ -1,11 +1,11 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-import { PageLayoutContext } from "#home-context";
+import { PageLayoutContext } from "#tags/home-context";
 import { LatestRelease, ReleaseList } from "#tags/releases";
 import { Section } from "#tags/section";
 
-vi.mock("#site-config", async (importActual) => ({
+vi.mock("#site/site-config", async (importActual) => ({
   ...(await importActual<object>()),
   allPackageFacts: () => [
     { id: "tv", release: { breaking: false }, version: "0.1.0" },

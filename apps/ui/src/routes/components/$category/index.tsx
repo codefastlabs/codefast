@@ -1,7 +1,7 @@
-import { ComponentGallery } from "@internal/docs-shell/components/component-gallery";
-import type { GalleryCategoryData } from "@internal/docs-shell/gallery-loader";
-import { loadGalleryCategory } from "@internal/docs-shell/gallery-loader";
-import { pageHead } from "@internal/docs-shell/head";
+import type { GalleryCategoryData } from "@internal/docs-shell/data/gallery-loader";
+import { loadGalleryCategory } from "@internal/docs-shell/data/gallery-loader";
+import { ComponentGallery } from "@internal/docs-shell/pages/component-gallery";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

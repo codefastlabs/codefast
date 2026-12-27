@@ -1,0 +1,23 @@
+import { AppearanceProvider } from "@codefast/theme";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+
+import { MobileMenu } from "#frame/mobile-menu";
+import { APPEARANCE_STORAGE } from "#privacy/preferences";
+import { renderInSite } from "#tests/unit/support/site";
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("MobileMenu", () => {
+  it("opens a dialog named Menu, whatever package its title shows", () => {
+    renderInSite(
+      <AppearanceProvider storage={APPEARANCE_STORAGE}>
+        <MobileMenu />
+      </AppearanceProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
+
+    expect(screen.getByRole("dialog", { name: "Menu" })).toBeDefined();
+  });
+});

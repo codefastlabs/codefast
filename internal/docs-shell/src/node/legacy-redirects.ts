@@ -3,11 +3,11 @@ import path from "node:path";
 
 import { readOutline } from "@internal/docs-api/outline";
 
-import { categoryId, COMPONENTS_PATH, componentCategories } from "#component-catalog";
+import { categoryId, COMPONENTS_PATH, componentCategories } from "#data/component-catalog";
 import { API_OUTLINE_FILE } from "#node/site-sources";
-import { PACKAGE_IDS } from "#package-ids";
-import type { PackageId } from "#package-ids";
-import { productionOrigin } from "#site-origin";
+import { PACKAGE_IDS } from "#site/package-ids";
+import type { PackageId } from "#site/package-ids";
+import { productionOrigin } from "#site/site-origin";
 
 const PACKAGES_ON_GITHUB = "https://github.com/codefastlabs/codefast/blob/main/packages";
 

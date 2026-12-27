@@ -2,8 +2,8 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { INSTALL_ID, PageLayoutContext } from "#home-context";
 import { Hero } from "#tags/hero";
+import { INSTALL_ID, PageLayoutContext } from "#tags/home-context";
 import { InstallCommand } from "#tags/install-command";
 
 const PAGE: ManifestPage = {

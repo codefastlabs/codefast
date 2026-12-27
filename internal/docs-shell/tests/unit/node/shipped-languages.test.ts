@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { createServer } from "vite";
 
-import type { ShippedLanguages } from "#languages";
+import type { ShippedLanguages } from "#messages/languages";
 import { shippedLanguages } from "#node/shipped-languages";
 
 /** What the module says of a repository whose sites have the folders `folders`. */

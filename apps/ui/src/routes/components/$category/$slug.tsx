@@ -1,5 +1,5 @@
-import { ComponentPage } from "@internal/docs-shell/components/component-page";
-import { loadComponentPage, pageRouteHead } from "@internal/docs-shell/page-route";
+import { ComponentPage } from "@internal/docs-shell/pages/component-page";
+import { loadComponentPage, pageRouteHead } from "@internal/docs-shell/routes/page-route";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

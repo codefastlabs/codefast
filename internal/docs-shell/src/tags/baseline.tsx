@@ -2,9 +2,9 @@ import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
 import type { Messages } from "#messages/table";
-import { floorOf, listOf, nodeFloor, peerFloor } from "#package-facts";
-import type { PackageFacts } from "#site-config";
-import { allPackageFacts } from "#site-config";
+import { floorOf, listOf, nodeFloor, peerFloor } from "#site/package-facts";
+import type { PackageFacts } from "#site/site-config";
+import { allPackageFacts } from "#site/site-config";
 
 /**
  * One cell of the baseline: what it is, its value, and a line on where it holds.

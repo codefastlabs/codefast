@@ -2,8 +2,8 @@ import { Switch } from "@codefast/ui/switch";
 import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
-import { SHARED_COOKIE_DOMAIN } from "#preferences";
-import { useSiteConsent } from "#use-site-consent";
+import { SHARED_COOKIE_DOMAIN } from "#privacy/preferences";
+import { useSiteConsent } from "#privacy/use-site-consent";
 
 /**
  * The visitor's own choice: one switch over the analytics consent every site shares, and what it is set to.

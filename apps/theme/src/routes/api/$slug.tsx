@@ -1,7 +1,7 @@
-import type { ApiPageData } from "@internal/docs-shell/api-loader";
-import { loadApiPage } from "@internal/docs-shell/api-loader";
-import { ApiPageView } from "@internal/docs-shell/components/api/api-page";
-import { pageHead } from "@internal/docs-shell/head";
+import type { ApiPageData } from "@internal/docs-shell/data/api-loader";
+import { loadApiPage } from "@internal/docs-shell/data/api-loader";
+import { ApiPageView } from "@internal/docs-shell/pages/api-page";
+import { pageHead } from "@internal/docs-shell/routes/head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { siteConfig } from "#site";

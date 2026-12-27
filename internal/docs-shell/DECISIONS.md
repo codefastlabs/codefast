@@ -1079,7 +1079,8 @@ is asked for, so an edit shows on the next request. `llms.txt`, the sitemap and 
 
 ## One set of components draws every code panel
 
-**Status:** Accepted
+**Status:** Accepted; the folder that holds the parts is set by
+[The shell's modules are sorted by subject](#the-shells-modules-are-sorted-by-subject)
 
 **Context.** A code panel was a set of class names, put together by hand in each tag and page that shows code, and the
 copies had drifted apart. Most panels cut their focus ring off at the frame, the signatures had no name for a screen
@@ -1436,3 +1437,37 @@ when a package changes what it says of itself.
 
 **Consequences.** A new package site has its icons and its preview without a file of its own. A dev server has none of
 them, as it writes no file.
+
+## The shell's modules are sorted by subject
+
+**Status:** Accepted; supersedes where the parts of a code panel are in
+[One set of components draws every code panel](#one-set-of-components-draws-every-code-panel)
+
+**Context.** Most modules of the shell lay loose in two folders. The root of `src/` held whatever draws nothing, and
+`components/` held whole pages, the frame around them and small parts side by side. The code of a subject could be found
+by name alone, and `components/` and `tags/` imported each other.
+
+**Decision.** A folder under `src/` is one subject, and it takes code only from the folders before it in this table.
+
+| Folder      | Holds                                                                               |
+| ----------- | ----------------------------------------------------------------------------------- |
+| `lib/`      | Helpers that know nothing of a site                                                 |
+| `messages/` | The languages the shell speaks, and its words in each                               |
+| `site/`     | Which site this is, what the packages are, and the links to them                    |
+| `search/`   | What ⌘K searches                                                                    |
+| `data/`     | What the route of a page loads, and where the pages of each section are             |
+| `privacy/`  | The visitor's preferences and consent                                               |
+| `parts/`    | Small pieces that tags, the frame and pages share, with those of a code panel       |
+| `tags/`     | One component for each tag of the MDX vocabulary                                    |
+| `frame/`    | What stands around every page: header, sidebar, outline, footer, ⌘K, consent banner |
+| `pages/`    | One component for each kind of page                                                 |
+| `routes/`   | What the route files of a site call                                                 |
+| `node/`     | The site build                                                                      |
+
+- **The order is checked.** `pnpm cli:audit:layers` reads it from the `audit.layers` entry in
+  [`codefast.config.js`](../../codefast.config.js), and refuses a folder the entry does not name.
+- **A type may come from any folder**, since a build leaves nothing of it behind.
+- **An entry of `exports` is the path of its module**, so the import line of a route says where the code is.
+
+**Consequences.** A new module goes to the folder of its subject. Where the check refuses what it imports, the piece
+both sides need belongs in a folder before them. A new folder is a row here and a line in the config.

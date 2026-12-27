@@ -322,8 +322,9 @@ tanstackStart({ importProtection: { client: { specifiers: [...SERVER_ONLY_SUBPAT
 ## Documentation
 
 - [tracking.codefastlabs.com](https://tracking.codefastlabs.com) — guides, examples and the API reference.
-- [`internal/docs-shell/src`](../../internal/docs-shell/src/) — the reference consumer: `consent.ts`, the consent banner
-  and the analytics tags of the codefast docs sites, which are prerendered TanStack Start sites.
+- [`internal/docs-shell/src`](../../internal/docs-shell/src/) — the reference consumer: `privacy/consent.ts`, and in
+  `frame/` the consent banner and the analytics tags of the codefast docs sites, which are prerendered TanStack Start
+  sites.
 - [`DECISIONS.md`](./DECISIONS.md) — why the package exists and why it is shaped this way.
 - [`spec/`](./spec/README.md) — the behavioural contract as language-neutral documents, each ending in conformance
   vectors.

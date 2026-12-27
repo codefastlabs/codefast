@@ -2,12 +2,12 @@ import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
-import { CopyButton } from "#components/code/copy-button";
+import { createValueStore } from "#lib/value-store";
 import { useEnglishLang, useMessages } from "#messages/context";
-import type { PackageFacts, PackageGroup } from "#site-config";
-import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site-config";
+import { CopyButton } from "#parts/code/copy-button";
+import type { PackageFacts, PackageGroup } from "#site/site-config";
+import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site/site-config";
 import type { SectionParts } from "#tags/section";
-import { createValueStore } from "#value-store";
 
 type Filter = PackageGroup | "All";
 

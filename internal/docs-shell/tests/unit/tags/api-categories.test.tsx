@@ -1,6 +1,6 @@
 import { cleanup, screen } from "@testing-library/react";
 
-import type { SiteConfig } from "#site-config";
+import type { SiteConfig } from "#site/site-config";
 import { ApiCategories, pickExamples } from "#tags/api-categories";
 import { UI_SITE, renderInSite } from "#tests/unit/support/site";
 

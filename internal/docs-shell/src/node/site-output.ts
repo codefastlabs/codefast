@@ -6,13 +6,13 @@ import { languagePath, markdownPath, SOURCE_LANGUAGE } from "@internal/docs-cont
 import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
 import type { Plugin } from "vite";
 
-import { LINK_PREVIEW } from "#brand";
 import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
 import { escapeXml } from "#node/escape-xml";
 import type { DocsPrerender } from "#node/prerender";
 import { writeSearchIndexes } from "#node/search-indexes";
-import type { SiteId } from "#site-origin";
-import { resolveSiteOrigin } from "#site-origin";
+import { LINK_PREVIEW } from "#site/brand";
+import type { SiteId } from "#site/site-origin";
+import { resolveSiteOrigin } from "#site/site-origin";
 
 /**
  * Options for {@link writeSiteOutput}.

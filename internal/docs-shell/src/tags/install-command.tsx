@@ -2,12 +2,12 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX } from "react";
 import { useSyncExternalStore } from "react";
 
-import { CodePre } from "#components/code/code-pre";
-import { CodeTabs } from "#components/code/code-tabs";
 import { useMessages } from "#messages/context";
-import { installPackages } from "#package-facts";
-import { PACKAGE_MANAGER_STORAGE_KEY } from "#preferences";
-import { allPackageFacts, siteEntry } from "#site-config";
+import { CodePre } from "#parts/code/code-pre";
+import { CodeTabs } from "#parts/code/code-tabs";
+import { PACKAGE_MANAGER_STORAGE_KEY } from "#privacy/preferences";
+import { installPackages } from "#site/package-facts";
+import { allPackageFacts, siteEntry } from "#site/site-config";
 
 /**
  * Props for {@link InstallCommand}.

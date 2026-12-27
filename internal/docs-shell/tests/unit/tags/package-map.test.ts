@@ -1,5 +1,5 @@
-import { packageEdges } from "#package-facts";
-import type { PackageFacts } from "#site-config";
+import { packageEdges } from "#site/package-facts";
+import type { PackageFacts } from "#site/site-config";
 import { layoutMap } from "#tags/package-map";
 
 const PACKAGES: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers" | "version">> = [

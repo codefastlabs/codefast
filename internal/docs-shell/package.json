@@ -41,96 +41,31 @@
     }
   },
   "exports": {
-    "./api-loader": {
-      "source": "./src/api-loader.ts",
-      "types": "./dist/api-loader.d.ts",
-      "import": "./dist/api-loader.js"
-    },
     "./client": "./client.d.ts",
-    "./command-loader": {
-      "source": "./src/command-loader.ts",
-      "types": "./dist/command-loader.d.ts",
-      "import": "./dist/command-loader.js"
+    "./data/api-loader": {
+      "source": "./src/data/api-loader.ts",
+      "types": "./dist/data/api-loader.d.ts",
+      "import": "./dist/data/api-loader.js"
     },
-    "./components/api/api-index-page": {
-      "source": "./src/components/api/api-index-page.tsx",
-      "types": "./dist/components/api/api-index-page.d.ts",
-      "import": "./dist/components/api/api-index-page.js"
+    "./data/command-loader": {
+      "source": "./src/data/command-loader.ts",
+      "types": "./dist/data/command-loader.d.ts",
+      "import": "./dist/data/command-loader.js"
     },
-    "./components/api/api-page": {
-      "source": "./src/components/api/api-page.tsx",
-      "types": "./dist/components/api/api-page.d.ts",
-      "import": "./dist/components/api/api-page.js"
+    "./data/gallery-loader": {
+      "source": "./src/data/gallery-loader.ts",
+      "types": "./dist/data/gallery-loader.d.ts",
+      "import": "./dist/data/gallery-loader.js"
     },
-    "./components/commands/command-page": {
-      "source": "./src/components/commands/command-page.tsx",
-      "types": "./dist/components/commands/command-page.d.ts",
-      "import": "./dist/components/commands/command-page.js"
+    "./data/preset-loader": {
+      "source": "./src/data/preset-loader.ts",
+      "types": "./dist/data/preset-loader.d.ts",
+      "import": "./dist/data/preset-loader.js"
     },
-    "./components/commands/commands-index-page": {
-      "source": "./src/components/commands/commands-index-page.tsx",
-      "types": "./dist/components/commands/commands-index-page.d.ts",
-      "import": "./dist/components/commands/commands-index-page.js"
-    },
-    "./components/component-gallery": {
-      "source": "./src/components/component-gallery.tsx",
-      "types": "./dist/components/component-gallery.d.ts",
-      "import": "./dist/components/component-gallery.js"
-    },
-    "./components/component-page": {
-      "source": "./src/components/component-page.tsx",
-      "types": "./dist/components/component-page.d.ts",
-      "import": "./dist/components/component-page.js"
-    },
-    "./components/demo-frame-page": {
-      "source": "./src/components/demo-frame-page.tsx",
-      "types": "./dist/components/demo-frame-page.d.ts",
-      "import": "./dist/components/demo-frame-page.js"
-    },
-    "./components/docs-page": {
-      "source": "./src/components/docs-page.tsx",
-      "types": "./dist/components/docs-page.d.ts",
-      "import": "./dist/components/docs-page.js"
-    },
-    "./components/home-page": {
-      "source": "./src/components/home-page.tsx",
-      "types": "./dist/components/home-page.d.ts",
-      "import": "./dist/components/home-page.js"
-    },
-    "./components/not-found-page": {
-      "source": "./src/components/not-found-page.tsx",
-      "types": "./dist/components/not-found-page.d.ts",
-      "import": "./dist/components/not-found-page.js"
-    },
-    "./components/presets/preset-page": {
-      "source": "./src/components/presets/preset-page.tsx",
-      "types": "./dist/components/presets/preset-page.d.ts",
-      "import": "./dist/components/presets/preset-page.js"
-    },
-    "./components/presets/presets-index-page": {
-      "source": "./src/components/presets/presets-index-page.tsx",
-      "types": "./dist/components/presets/presets-index-page.d.ts",
-      "import": "./dist/components/presets/presets-index-page.js"
-    },
-    "./components/site-document": {
-      "source": "./src/components/site-document.tsx",
-      "types": "./dist/components/site-document.d.ts",
-      "import": "./dist/components/site-document.js"
-    },
-    "./consent": {
-      "source": "./src/consent.ts",
-      "types": "./dist/consent.d.ts",
-      "import": "./dist/consent.js"
-    },
-    "./gallery-loader": {
-      "source": "./src/gallery-loader.ts",
-      "types": "./dist/gallery-loader.d.ts",
-      "import": "./dist/gallery-loader.js"
-    },
-    "./head": {
-      "source": "./src/head.ts",
-      "types": "./dist/head.d.ts",
-      "import": "./dist/head.js"
+    "./frame/site-document": {
+      "source": "./src/frame/site-document.tsx",
+      "types": "./dist/frame/site-document.d.ts",
+      "import": "./dist/frame/site-document.js"
     },
     "./node/brand-pictures": {
       "source": "./src/node/brand-pictures.ts",
@@ -142,40 +77,105 @@
       "types": "./dist/node/vite-config.d.ts",
       "import": "./dist/node/vite-config.js"
     },
-    "./page-route": {
-      "source": "./src/page-route.ts",
-      "types": "./dist/page-route.d.ts",
-      "import": "./dist/page-route.js"
+    "./pages/api-index-page": {
+      "source": "./src/pages/api-index-page.tsx",
+      "types": "./dist/pages/api-index-page.d.ts",
+      "import": "./dist/pages/api-index-page.js"
     },
-    "./preferences": {
-      "source": "./src/preferences.ts",
-      "types": "./dist/preferences.d.ts",
-      "import": "./dist/preferences.js"
+    "./pages/api-page": {
+      "source": "./src/pages/api-page.tsx",
+      "types": "./dist/pages/api-page.d.ts",
+      "import": "./dist/pages/api-page.js"
     },
-    "./preferences-route": {
-      "source": "./src/preferences-route.ts",
-      "types": "./dist/preferences-route.d.ts",
-      "import": "./dist/preferences-route.js"
+    "./pages/command-page": {
+      "source": "./src/pages/command-page.tsx",
+      "types": "./dist/pages/command-page.d.ts",
+      "import": "./dist/pages/command-page.js"
     },
-    "./preset-loader": {
-      "source": "./src/preset-loader.ts",
-      "types": "./dist/preset-loader.d.ts",
-      "import": "./dist/preset-loader.js"
+    "./pages/commands-index-page": {
+      "source": "./src/pages/commands-index-page.tsx",
+      "types": "./dist/pages/commands-index-page.d.ts",
+      "import": "./dist/pages/commands-index-page.js"
     },
-    "./root-head": {
-      "source": "./src/root-head.ts",
-      "types": "./dist/root-head.d.ts",
-      "import": "./dist/root-head.js"
+    "./pages/component-gallery": {
+      "source": "./src/pages/component-gallery.tsx",
+      "types": "./dist/pages/component-gallery.d.ts",
+      "import": "./dist/pages/component-gallery.js"
     },
-    "./router-options": {
-      "source": "./src/router-options.tsx",
-      "types": "./dist/router-options.d.ts",
-      "import": "./dist/router-options.js"
+    "./pages/component-page": {
+      "source": "./src/pages/component-page.tsx",
+      "types": "./dist/pages/component-page.d.ts",
+      "import": "./dist/pages/component-page.js"
     },
-    "./site-config": {
-      "source": "./src/site-config.ts",
-      "types": "./dist/site-config.d.ts",
-      "import": "./dist/site-config.js"
+    "./pages/demo-frame-page": {
+      "source": "./src/pages/demo-frame-page.tsx",
+      "types": "./dist/pages/demo-frame-page.d.ts",
+      "import": "./dist/pages/demo-frame-page.js"
+    },
+    "./pages/docs-page": {
+      "source": "./src/pages/docs-page.tsx",
+      "types": "./dist/pages/docs-page.d.ts",
+      "import": "./dist/pages/docs-page.js"
+    },
+    "./pages/home-page": {
+      "source": "./src/pages/home-page.tsx",
+      "types": "./dist/pages/home-page.d.ts",
+      "import": "./dist/pages/home-page.js"
+    },
+    "./pages/not-found-page": {
+      "source": "./src/pages/not-found-page.tsx",
+      "types": "./dist/pages/not-found-page.d.ts",
+      "import": "./dist/pages/not-found-page.js"
+    },
+    "./pages/preset-page": {
+      "source": "./src/pages/preset-page.tsx",
+      "types": "./dist/pages/preset-page.d.ts",
+      "import": "./dist/pages/preset-page.js"
+    },
+    "./pages/presets-index-page": {
+      "source": "./src/pages/presets-index-page.tsx",
+      "types": "./dist/pages/presets-index-page.d.ts",
+      "import": "./dist/pages/presets-index-page.js"
+    },
+    "./privacy/consent": {
+      "source": "./src/privacy/consent.ts",
+      "types": "./dist/privacy/consent.d.ts",
+      "import": "./dist/privacy/consent.js"
+    },
+    "./privacy/preferences": {
+      "source": "./src/privacy/preferences.ts",
+      "types": "./dist/privacy/preferences.d.ts",
+      "import": "./dist/privacy/preferences.js"
+    },
+    "./routes/head": {
+      "source": "./src/routes/head.ts",
+      "types": "./dist/routes/head.d.ts",
+      "import": "./dist/routes/head.js"
+    },
+    "./routes/page-route": {
+      "source": "./src/routes/page-route.ts",
+      "types": "./dist/routes/page-route.d.ts",
+      "import": "./dist/routes/page-route.js"
+    },
+    "./routes/preferences-route": {
+      "source": "./src/routes/preferences-route.ts",
+      "types": "./dist/routes/preferences-route.d.ts",
+      "import": "./dist/routes/preferences-route.js"
+    },
+    "./routes/root-head": {
+      "source": "./src/routes/root-head.ts",
+      "types": "./dist/routes/root-head.d.ts",
+      "import": "./dist/routes/root-head.js"
+    },
+    "./routes/router-options": {
+      "source": "./src/routes/router-options.tsx",
+      "types": "./dist/routes/router-options.d.ts",
+      "import": "./dist/routes/router-options.js"
+    },
+    "./site/site-config": {
+      "source": "./src/site/site-config.ts",
+      "types": "./dist/site/site-config.d.ts",
+      "import": "./dist/site/site-config.js"
     },
     "./styles.css": "./src/styles.css",
     "./package.json": "./package.json"

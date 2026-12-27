@@ -13,14 +13,14 @@ interface ImportMetaEnv {
 }
 
 declare module "virtual:docs-shell/packages" {
-  import type { PackageMetadata } from "#package-ids";
+  import type { PackageMetadata } from "#site/package-ids";
 
   /** Each published package's `package.json` facts and current release, keyed by its folder name. */
   export const packages: Readonly<Record<string, PackageMetadata>>;
 }
 
 declare module "virtual:docs-shell/languages" {
-  import type { ShippedLanguages } from "#languages";
+  import type { ShippedLanguages } from "#messages/languages";
 
   /** The languages each docs site ships beyond English, by the site's id. */
   export const languages: ShippedLanguages;

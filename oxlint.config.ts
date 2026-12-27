@@ -129,7 +129,7 @@ export default defineConfig({
       // exactly. `SiteLink` does, so the shell draws each of its links with it. The ban on a default React import is
       // stated again, as above.
       files: ["internal/docs-shell/src/**/*.{ts,tsx}"],
-      excludeFiles: ["internal/docs-shell/src/components/site-link.tsx"],
+      excludeFiles: ["internal/docs-shell/src/parts/site-link.tsx"],
       rules: {
         "no-restricted-imports": [
           "error",

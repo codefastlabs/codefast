@@ -3,12 +3,12 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { useLocation } from "@tanstack/react-router";
 import type { JSX } from "react";
 
-import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
-import type { IndexGroup, IndexItem } from "#components/filtered-index";
-import { FilteredIndex } from "#components/filtered-index";
-import { useDocs } from "#docs-context";
+import { useDocs } from "#data/docs-context";
+import { pageLabel } from "#data/page-kind";
 import { useMessages } from "#messages/context";
-import { pageLabel } from "#page-kind";
+import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
+import type { IndexGroup, IndexItem } from "#parts/filtered-index";
+import { FilteredIndex } from "#parts/filtered-index";
 
 function findFolder(nodes: ReadonlyArray<NavNode>, url: string): NavFolder | undefined {
   for (const node of nodes) {

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
-import { demoModule } from "#page-loader";
+import { demoModule } from "#data/page-loader";
 import { ComponentPreview, LEAD_PREVIEW_ID, LeadDemoContext } from "#tags/component-preview";
 
 function CounterDemo(): JSX.Element {

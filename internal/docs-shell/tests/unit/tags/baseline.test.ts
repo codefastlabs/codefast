@@ -1,5 +1,5 @@
 import { en } from "#messages/en";
-import type { PackageFacts } from "#site-config";
+import type { PackageFacts } from "#site/site-config";
 import { baselineFloors } from "#tags/baseline";
 
 function facts(overrides: Partial<PackageFacts> & Pick<PackageFacts, "id">): PackageFacts {

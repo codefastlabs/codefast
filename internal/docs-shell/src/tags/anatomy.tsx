@@ -1,8 +1,8 @@
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { ScrollRegion } from "#components/scroll-region";
 import { useMessages } from "#messages/context";
+import { ScrollRegion } from "#parts/scroll-region";
 
 /**
  * Props for {@link Anatomy}.

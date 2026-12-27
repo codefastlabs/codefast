@@ -3,16 +3,16 @@ import { CheckIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { Children, use, useState } from "react";
 
-import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#components/code/code-block";
-import { CodePre } from "#components/code/code-pre";
-import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
-import { CodeTabs } from "#components/code/code-tabs";
-import { ExternalLinkLabel } from "#components/external-link-label";
-import { SourceCaption } from "#components/reference-parts";
-import { githubBlobUrl } from "#github";
-import { HeroContext } from "#home-context";
 import { useMessages } from "#messages/context";
-import { useSite } from "#site-context";
+import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#parts/code/code-block";
+import { CodePre } from "#parts/code/code-pre";
+import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
+import { CodeTabs } from "#parts/code/code-tabs";
+import { ExternalLinkLabel } from "#parts/external-link-label";
+import { SourceCaption } from "#parts/reference-parts";
+import { githubBlobUrl } from "#site/github";
+import { useSite } from "#site/site-context";
+import { HeroContext } from "#tags/home-context";
 
 type InjectedExampleProps = InjectedTagProps["Example"];
 

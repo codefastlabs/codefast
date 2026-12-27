@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { Pre } from "#components/code/code-block";
-import { HeroContext } from "#home-context";
+import { Pre } from "#parts/code/code-block";
 import { Example } from "#tags/example";
+import { HeroContext } from "#tags/home-context";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
 afterEach(() => {

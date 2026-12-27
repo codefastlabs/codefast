@@ -2,8 +2,8 @@ import { Button } from "@codefast/ui/button";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { ExternalLinkLabel } from "#components/external-link-label";
 import { useMessages } from "#messages/context";
+import { ExternalLinkLabel } from "#parts/external-link-label";
 
 /**
  * Props for {@link Promo}.

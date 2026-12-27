@@ -1,8 +1,8 @@
 import type { Context } from "react";
 import { createContext, use } from "react";
 
-import { englishLang } from "#languages";
 import { en } from "#messages/en";
+import { englishLang } from "#messages/languages";
 import type { Messages } from "#messages/table";
 
 /**
