@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { checkDocs } from "@internal/docs-content/check";
 import { collectDocs } from "@internal/docs-content/collect";
-import { countWord } from "@internal/docs-content/count-word";
 import { docsMarkdown } from "@internal/docs-content/vite-plugin";
 
 import { en } from "#messages/en";
@@ -41,6 +40,7 @@ describe("siteContent", () => {
     const markdown = (await docsMarkdown(page, pages, docs)).replaceAll(/\s+/g, " ").toLowerCase();
     const cookies = STORED_ITEMS.filter(({ where }) => where === "cookie").length;
     const items = listedItems(en);
+    const { countWord } = en;
 
     expect(markdown).toContain(`${countWord(cookies)} cookies on`);
     expect(markdown).toContain(`${countWord(STORED_ITEMS.length - cookies)} keys in your browser's storage`);

@@ -6,6 +6,7 @@ import type { Rolldown } from "vite";
 
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { ENGLISH, IN_BOTH, IN_ENGLISH, VIETNAMESE } from "#tests/support/words";
 import { docsContent, highlightCode } from "#vite-plugin";
 import type { DocsContentOptions } from "#vite-plugin";
 
@@ -50,7 +51,7 @@ async function buildSite(
     },
     configFile: false,
     logLevel: "silent",
-    plugins: [docsContent({ docsDir: fixture.docsDir, repoRoot: fixture.root, ...options })],
+    plugins: [docsContent({ docsDir: fixture.docsDir, languages: IN_ENGLISH, repoRoot: fixture.root, ...options })],
     root: fixture.root,
   });
   const outputs = Array.isArray(result) ? result : [result];
@@ -99,7 +100,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
         "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
         "vi/index.mdx": page("Trang chủ"),
       },
-      { languages: { vi: {} } },
+      { languages: IN_BOTH },
     );
     const translation = chunks.find((chunk) => chunk.code.includes('"Hướng dẫn"'));
     const files = (names: ReadonlyArray<string> = []) =>
@@ -165,7 +166,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
           title: "Box",
         },
       ]);
-    const content = docsContent({ apiPages, docsDir, repoRoot: root });
+    const content = docsContent({ apiPages, docsDir, languages: IN_ENGLISH, repoRoot: root });
     const markdown = async (slug: string) => {
       const found = content.api.pages().find((candidate) => candidate.slug === slug);
 
@@ -206,10 +207,19 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
     const { api } = docsContent({
       docsDir: fixture.docsDir,
-      facts: { count: "two" },
       generatedPages: ["/presets"],
-      languages: { vi: { facts: { count: "hai" }, reference: { href: "/presets", title: "Tra cứu preset" } } },
-      reference: { href: "/presets", title: "Preset reference" },
+      languages: {
+        en: {
+          facts: { count: "two" },
+          reference: { href: "/presets", title: "Preset reference" },
+          words: ENGLISH,
+        },
+        vi: {
+          facts: { count: "hai" },
+          reference: { href: "/presets", title: "Tra cứu preset" },
+          words: VIETNAMESE,
+        },
+      },
       repoRoot: fixture.root,
     });
     const written = (language?: string) => Promise.all(api.pages(language).map((entry) => api.markdown(entry)));
@@ -238,7 +248,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     const server = await createServer({
       configFile: false,
       logLevel: "silent",
-      plugins: [docsContent({ docsDir, languages: { vi: {} }, repoRoot: root })],
+      plugins: [docsContent({ docsDir, languages: IN_BOTH, repoRoot: root })],
       root,
       server: { middlewareMode: true, ws: false },
     });
@@ -286,7 +296,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     const server = await createServer({
       configFile: false,
       logLevel: "silent",
-      plugins: [docsContent({ docsDir, examplesDir, repoRoot: root })],
+      plugins: [docsContent({ docsDir, examplesDir, languages: IN_ENGLISH, repoRoot: root })],
       root,
       server: { middlewareMode: true, ws: false },
     });

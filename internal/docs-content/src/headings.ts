@@ -26,7 +26,7 @@ import type { TocEntry } from "#manifest";
  */
 export function remarkHeadingIds(places: DocsPlaces) {
   return (tree: Root, file: VFile): void => {
-    file.data.toc = collectHeadings(tree, file.path, places);
+    file.data.toc = collectHeadings(tree, { file: file.path, places });
   };
 }
 
@@ -64,12 +64,15 @@ export function setHeadingId(node: Code | Heading | MdxJsxFlowElement, id: strin
  * Assigns heading ids in place and returns the TOC entries, for callers outside a unified pipeline.
  *
  * @param tree - The page's mdast, whose headings get their ids; one that has its id keeps it.
- * @param file - The page's `.mdx` path; with it, a `<SectionIndex />` adds one entry per group it draws.
- * @param places - Where the site's pages are, which a page outside a site does without.
+ * @param page - The page's `.mdx` path and where the site's pages are, by which a `<SectionIndex />` adds one entry per
+ *   group it draws; a tree of no site does without.
  *
  * @since 0.0.1
  */
-export function collectHeadings(tree: Root, file?: string, places?: DocsPlaces): Array<TocEntry> {
+export function collectHeadings(
+  tree: Root,
+  page?: { readonly file: string; readonly places: DocsPlaces },
+): Array<TocEntry> {
   const slugger = new GithubSlugger();
   const toc: Array<TocEntry> = [];
 
@@ -97,8 +100,8 @@ export function collectHeadings(tree: Root, file?: string, places?: DocsPlaces):
       }
     } else if (node.type === "mdxJsxFlowElement" && isTitledTag(node)) {
       idOf(node, stringProp(node, "title") ?? "");
-    } else if (node.type === "mdxJsxFlowElement" && node.name === "SectionIndex" && file !== undefined) {
-      toc.push(...sectionIndexToc(file, places ?? { docsDir: path.dirname(file) }));
+    } else if (node.type === "mdxJsxFlowElement" && node.name === "SectionIndex" && page !== undefined) {
+      toc.push(...sectionIndexToc(page.file, page.places));
     }
   });
 

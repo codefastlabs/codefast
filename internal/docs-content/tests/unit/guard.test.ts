@@ -3,6 +3,7 @@ import { VFile } from "vfile";
 
 import { remarkDocsGuard } from "#guard";
 import { parseSource } from "#parse-page";
+import { IN_BOTH } from "#tests/support/words";
 
 const FRONTMATTER = "---\ntitle: A page\ndescription: What it is for.\n---\n\n";
 
@@ -10,7 +11,7 @@ async function guard(body: string, frontmatter = FRONTMATTER, page = "index.mdx"
   const processor = unified().use(remarkDocsGuard, {
     demoNames: new Set(["button-demo"]),
     docsDir: "/docs",
-    languages: { vi: {} },
+    languages: IN_BOTH,
     pageUrls: new Set(["/", "/guides/first"]),
   });
   const file = new VFile({ path: `/docs/${page}`, value: `${frontmatter}${body}` });

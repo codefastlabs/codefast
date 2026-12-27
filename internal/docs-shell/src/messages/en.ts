@@ -1,7 +1,5 @@
-import { countWord } from "@internal/docs-content/count-word";
-
 import { rich } from "#messages/rich";
-import type { Messages } from "#messages/table";
+import type { BuildMessages, Messages } from "#messages/table";
 
 function plural(count: number, one: string, many: string): string {
   return `${String(count)} ${count === 1 ? one : many}`;
@@ -15,6 +13,8 @@ export const en: Messages = {
 
   all: "All",
   and: " and ",
+  countWord: (count) =>
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][count] ?? String(count),
   day: (day, short = false) =>
     new Intl.DateTimeFormat("en-GB", {
       day: "numeric",
@@ -89,7 +89,7 @@ export const en: Messages = {
 
   buildingBlocks: {
     hooks: (count) => plural(count, "hook", "hooks"),
-    more: (count) => ` and ${countWord(count)} more.`,
+    more: (count) => ` and ${en.countWord(count)} more.`,
     primitives: (count) => plural(count, "primitive", "primitives"),
     style: (variant, merge) => rich`Style your own element like a component: ${variant}, merged through ${merge}.`,
     title: "Building blocks",
@@ -378,7 +378,7 @@ export const en: Messages = {
     renders: (release, palettes) =>
       `Specimen renders ${release}${palettes === 0 ? "" : ` with its ${String(palettes)} palettes`} · version from package.json`,
     shows: (count, total) => {
-      const word = countWord(count);
+      const word = en.countWord(count);
 
       return `${word.charAt(0).toUpperCase()}${word.slice(1)} of ${String(total)}`;
     },
@@ -425,4 +425,19 @@ export const en: Messages = {
     overview: "Overview",
     presets: "Presets",
   },
+};
+
+/**
+ * What only the site build says or looks for in English.
+ */
+export const enBuild: BuildMessages = {
+  categories: "Components, by category",
+  key: "Key",
+  pages: "Pages",
+  privacyChoices: [
+    "Allow or stop analytics with the switch on ",
+    "this page",
+    ", or from ",
+    " in the footer of every site. Analytics helps decide which docs to improve first.",
+  ],
 };

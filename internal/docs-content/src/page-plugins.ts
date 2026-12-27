@@ -45,8 +45,8 @@ export interface PagePluginsOptions extends DocsPlaces {
  * @since 0.0.1
  */
 export function pagePlugins(options: PagePluginsOptions): PluggableList {
-  const { demoNames, displayRoot, docsDir, examplesDir, facts, languages, onDependency, pageUrls } = options;
-  const places: DocsPlaces = { docsDir, facts, languages };
+  const { demoNames, displayRoot, docsDir, examplesDir, languages, onDependency, pageUrls } = options;
+  const places: DocsPlaces = { docsDir, languages };
   const exampleNames = new Set(examplesDir === undefined ? [] : listExamples(examplesDir));
   const exampleSources: PluggableList =
     examplesDir === undefined ? [] : [[remarkExampleSources, { displayRoot, examplesDir, onDependency }]];
@@ -58,7 +58,7 @@ export function pagePlugins(options: PagePluginsOptions): PluggableList {
     [remarkDemoSources, { demosDir: path.join(docsDir, DEMOS_FOLDER), displayRoot, onDependency }],
     ...exampleSources,
     [remarkRelated, { demoNames }],
-    remarkKeyTables,
+    [remarkKeyTables, places],
     [remarkHeadingIds, places],
     remarkPageExports,
   ];

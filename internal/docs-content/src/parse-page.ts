@@ -46,15 +46,15 @@ export function parseSource(source: VFile): Root {
  * Reads the page in `file`, failing with the position of a fact the site lacks or of invalid frontmatter.
  *
  * @param file - Absolute path of the page.
- * @param place - The language the page is written in, and the facts it may name in it.
+ * @param place - The facts the page may name, and the words of its language.
  *
  * @since 0.0.1
  */
-export function parsePage(file: string, { facts, language }: Pick<PagePlace, "facts" | "language">): ParsedPage {
+export function parsePage(file: string, place: Pick<PagePlace, "facts" | "words">): ParsedPage {
   const source = new VFile({ path: file, value: readFileSync(file, "utf8") });
   const tree = parseSource(source);
 
-  applyFacts(tree, source, facts, language);
+  applyFacts(tree, source, place);
 
   return { frontmatter: readFrontmatter(tree, source), tree };
 }

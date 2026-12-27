@@ -1,9 +1,10 @@
 import type { Root } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
+import type { VFile } from "vfile";
 
-/** What the first column of a table of keys is headed, in each language a page is written in. */
-const KEY_HEADINGS: ReadonlyArray<string> = ["Key", "Phím"];
+import type { DocsPlaces } from "#language";
+import { pagePlace } from "#language";
 
 /**
  * Marks each table whose first column is headed "Key", in the page's language: the code spans of that column become
@@ -14,13 +15,15 @@ const KEY_HEADINGS: ReadonlyArray<string> = ["Key", "Phím"];
  *
  * @since 0.0.1
  */
-export function remarkKeyTables() {
-  return (tree: Root): void => {
+export function remarkKeyTables(places: DocsPlaces) {
+  return (tree: Root, file: VFile): void => {
+    const { words } = pagePlace(file.path, places);
+
     visit(tree, "table", (table, index, parent) => {
       const [head, ...rows] = table.children;
       const title = head?.children[0];
 
-      if (title === undefined || !KEY_HEADINGS.includes(mdastToString(title))) {
+      if (title === undefined || mdastToString(title) !== words.key) {
         return;
       }
 

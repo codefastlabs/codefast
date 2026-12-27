@@ -41,11 +41,6 @@
       "types": "./dist/collect.d.ts",
       "import": "./dist/collect.js"
     },
-    "./count-word": {
-      "source": "./src/count-word.ts",
-      "types": "./dist/count-word.d.ts",
-      "import": "./dist/count-word.js"
-    },
     "./manifest": {
       "source": "./src/manifest.ts",
       "types": "./dist/manifest.d.ts",
@@ -70,6 +65,11 @@
       "source": "./src/vocabulary.ts",
       "types": "./dist/vocabulary.d.ts",
       "import": "./dist/vocabulary.js"
+    },
+    "./words": {
+      "source": "./src/words.ts",
+      "types": "./dist/words.d.ts",
+      "import": "./dist/words.js"
     },
     "./package.json": "./package.json"
   },

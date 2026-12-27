@@ -4,7 +4,6 @@ import path from "node:path";
 import type { ApiOutline } from "@internal/docs-api/outline";
 import { readOutline } from "@internal/docs-api/outline";
 import { readPresetReference } from "@internal/docs-capture/reference-files";
-import { countWord } from "@internal/docs-content/count-word";
 
 import {
   categoryId,
@@ -180,14 +179,15 @@ export function componentPageProblems(docsDir: string): Array<string> {
  * What the sites keep in a visitor's browser and for how long, the same on every site, as the privacy page states it.
  */
 function privacyFacts(language: SiteLanguage): Record<string, string> {
+  const { countWord, storedItems } = MESSAGES[language];
   const cookies = STORED_ITEMS.filter((item) => item.where === "cookie").length;
 
   return {
     consentDays: String(CONSENT_MAX_AGE_DAYS),
-    cookies: countWord(cookies, language),
-    exampleItems: countWord(EXAMPLE_ITEMS.length, language),
-    optInRegions: MESSAGES[language].storedItems.optInRegions,
-    storageKeys: countWord(STORED_ITEMS.length - cookies, language),
+    cookies: countWord(cookies),
+    exampleItems: countWord(EXAMPLE_ITEMS.length),
+    optInRegions: storedItems.optInRegions,
+    storageKeys: countWord(STORED_ITEMS.length - cookies),
   };
 }
 
@@ -209,6 +209,7 @@ function privacyFacts(language: SiteLanguage): Record<string, string> {
  */
 export function siteFacts(docsDir: string, language: SiteLanguage = "en"): Record<string, string> {
   const { apiOutline, examplesDir, packageDir } = siteSources(docsDir);
+  const { countWord } = MESSAGES[language];
   const themesDir = path.join(packageDir, "src", "css", "themes");
   const components = apiOutline === undefined ? 0 : componentCount(readOutline(apiOutline).categories);
   const palettes = existsSync(themesDir) ? readdirSync(themesDir).filter((file) => file.endsWith(".css")).length : 0;
@@ -229,8 +230,8 @@ export function siteFacts(docsDir: string, language: SiteLanguage = "en"): Recor
     ...(presets.length === 0
       ? {}
       : {
-          presetFiles: countWord(presets.length, language),
-          presets: countWord(presets.filter((preset) => preset.overlays === undefined).length, language),
+          presetFiles: countWord(presets.length),
+          presets: countWord(presets.filter((preset) => preset.overlays === undefined).length),
         }),
   };
 }

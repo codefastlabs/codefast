@@ -33,6 +33,7 @@ describe("the Vietnamese words", () => {
   });
 
   it("count without a plural, in Vietnamese numerals", () => {
+    expect([0, 4, 10, 11].map((count) => vietnamese.countWord(count))).toEqual(["không", "bốn", "mười", "11"]);
     expect(vietnamese.search.results(1)).toBe("1 kết quả");
     expect(vietnamese.search.results(3)).toBe("3 kết quả");
     expect(vietnamese.filter.noun("Ví dụ")).toEqual(["ví dụ", "ví dụ"]);

@@ -1,7 +1,5 @@
-import { countWord } from "@internal/docs-content/count-word";
-
 import { rich } from "#messages/rich";
-import type { Messages } from "#messages/table";
+import type { BuildMessages, Messages } from "#messages/table";
 
 /**
  * The shell's words in Vietnamese.
@@ -14,6 +12,8 @@ export const vi: Messages = {
 
   all: "Tất cả",
   and: " và ",
+  countWord: (count) =>
+    ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín", "mười"][count] ?? String(count),
   // Written by hand: two versions of a browser's language data order the same Vietnamese day in two ways.
   day: (day, short = false) => {
     const [year, month, date] = day.split("-").map(Number);
@@ -89,7 +89,7 @@ export const vi: Messages = {
 
   buildingBlocks: {
     hooks: (count) => `${String(count)} hook`,
-    more: (count) => ` và ${countWord(count, "vi")} hook khác.`,
+    more: (count) => ` và ${vi.countWord(count)} hook khác.`,
     primitives: (count) => `${String(count)} primitive`,
     style: (variant, merge) => rich`Tạo style cho phần tử của bạn như một component: ${variant}, gộp qua ${merge}.`,
     title: "Khối dựng",
@@ -379,7 +379,7 @@ export const vi: Messages = {
     renders: (release, palettes) =>
       `Mẫu này dựng ${release}${palettes === 0 ? "" : ` với ${String(palettes)} bảng màu`} · phiên bản lấy từ package.json`,
     shows: (count, total) => {
-      const word = countWord(count, "vi");
+      const word = vi.countWord(count);
 
       return `${word.charAt(0).toUpperCase()}${word.slice(1)} trên ${String(total)}`;
     },
@@ -426,4 +426,19 @@ export const vi: Messages = {
     overview: "Tổng quan",
     presets: "Preset",
   },
+};
+
+/**
+ * What only the site build says or looks for in Vietnamese.
+ */
+export const viBuild: BuildMessages = {
+  categories: "Component, theo nhóm",
+  key: "Phím",
+  pages: "Các trang",
+  privacyChoices: [
+    "Bật hoặc tắt phân tích bằng công tắc trên ",
+    "trang này",
+    ", hoặc từ ",
+    " ở chân trang của mọi site. Phân tích giúp chúng tôi chọn tài liệu nào cần cải thiện trước.",
+  ],
 };

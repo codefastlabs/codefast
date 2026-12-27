@@ -9,6 +9,7 @@ import { remarkOutline } from "#outline";
 import { parseSource } from "#parse-page";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { page, writeDocsFixture } from "#tests/support/docs-fixture";
+import { IN_BOTH } from "#tests/support/words";
 
 const ENGLISH = [
   '<Section href="/guides/first" label="More of it" title="Coming from elsewhere">',
@@ -59,9 +60,7 @@ async function outline(body: string, onDependency?: (source: string, file: strin
   const file = new VFile({ path: path.join(docsDir, "vi/index.mdx"), value: page("Trang chủ", body) });
   const tree = parseSource(file);
 
-  await unified()
-    .use(remarkOutline, { docsDir, languages: { vi: {} }, onDependency })
-    .run(tree, file);
+  await unified().use(remarkOutline, { docsDir, languages: IN_BOTH, onDependency }).run(tree, file);
 
   return tree;
 }
@@ -147,7 +146,7 @@ describe("remarkOutline", () => {
     const { docsDir } = fixture;
     const value = "---\ntitle: Trang chủ\ndescription: Về nó.\napis: [createThing]\n---\n";
     const file = new VFile({ path: path.join(docsDir, "vi/index.mdx"), value });
-    const processor = unified().use(remarkOutline, { docsDir, languages: { vi: {} } });
+    const processor = unified().use(remarkOutline, { docsDir, languages: IN_BOTH });
 
     await expect(processor.run(parseSource(file), file)).rejects.toThrow("takes its `apis` from the English page");
   });

@@ -83,7 +83,7 @@ export function pairPage(tree: Root, file: string, places: DocsPlaces): OutlineF
   // Read before the headings get their ids, which a tag takes as a prop.
   const expected = outlineOf(sourceTree);
 
-  collectHeadings(sourceTree, source, places);
+  collectHeadings(sourceTree, { file: source, places });
 
   for (const [index, { node, what }] of entries.entries()) {
     const match = expected[index];

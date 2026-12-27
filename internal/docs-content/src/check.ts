@@ -29,8 +29,8 @@ import type { DocsContentOptions } from "#vite-plugin";
  * @since 0.0.1
  */
 export async function checkDocs(options: DocsContentOptions): Promise<Array<string>> {
-  const { examplesDir, facts, generatedPages = [], languages, repoRoot } = options;
-  const places: DocsPlaces = { docsDir: path.resolve(options.docsDir), facts, languages };
+  const { examplesDir, generatedPages = [], languages, repoRoot } = options;
+  const places: DocsPlaces = { docsDir: path.resolve(options.docsDir), languages };
   const docs = collectDocs(places);
   const processor = unified().use(
     pagePlugins({

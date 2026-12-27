@@ -23,6 +23,8 @@ export interface Messages {
   readonly all: string;
   /** What joins the last two names of a list, with its spaces. */
   readonly and: string;
+  /** Writes a count as prose does: a word up to ten, digits above. */
+  readonly countWord: (count: number) => string;
   /** Writes a `YYYY-MM-DD` day in full, or `short` for a narrow cell. */
   readonly day: (day: string, short?: boolean) => string;
   /** What a link to another site says about itself to a screen reader. */
@@ -425,4 +427,19 @@ export interface Messages {
   };
 
   readonly tabs: Readonly<Record<TabId, string>>;
+}
+
+/**
+ * What only the site build says or looks for in one language, which no page loads. The rest of the words of a page's
+ * Markdown are those of the page.
+ */
+export interface BuildMessages {
+  /** Names the link to the gallery of components in a page's Markdown. */
+  readonly categories: string;
+  /** What a page heads the first column of a table of keys with, by which the table is known. */
+  readonly key: string;
+  /** Heads the list of a site's pages in `llms.txt`. */
+  readonly pages: string;
+  /** How to change the choice of analytics, cut around the name of the page and that of the footer's control. */
+  readonly privacyChoices: readonly [before: string, page: string, between: string, after: string];
 }

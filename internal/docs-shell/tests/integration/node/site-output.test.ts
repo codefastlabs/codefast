@@ -8,6 +8,7 @@ import type { ApiPage } from "@internal/docs-api/model";
 import { docsContent } from "@internal/docs-content/vite-plugin";
 
 import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
+import { contentWords } from "#node/content-words";
 import { writeSiteOutput } from "#node/site-output";
 
 const COMMENT = { examples: [], params: [], see: [], summary: [], throws: [] };
@@ -96,8 +97,10 @@ describe("writeSiteOutput", () => {
     const { api: content } = docsContent({
       apiPages: () => Promise.resolve([BOX]),
       docsDir: path.join(root, "docs"),
-      facts: { components: "68" },
-      languages: { vi: { facts: { components: "68" }, storedItems: [] } },
+      languages: {
+        en: { facts: { components: "68" }, words: contentWords("en") },
+        vi: { facts: { components: "68" }, words: contentWords("vi") },
+      },
       repoRoot: root,
     });
     const report = await writeSiteOutput({
@@ -148,7 +151,7 @@ describe("writeSiteOutput", () => {
       const { api: content } = docsContent({
         apiPages: () => Promise.resolve([BOX]),
         docsDir: path.join(root, "docs"),
-        facts: { components: "68" },
+        languages: { en: { facts: { components: "68" }, words: contentWords("en") } },
         repoRoot: root,
       });
       const report = await writeSiteOutput({

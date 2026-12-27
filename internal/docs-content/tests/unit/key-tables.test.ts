@@ -2,13 +2,15 @@ import type { List, Root, Table } from "mdast";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { VFile } from "vfile";
 
 import { remarkKeyTables } from "#key-tables";
+import { IN_BOTH } from "#tests/support/words";
 
-function parse(body: string): Root {
+function parse(body: string, page = "index.mdx"): Root {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
 
-  remarkKeyTables()(tree);
+  remarkKeyTables({ docsDir: "/docs", languages: IN_BOTH })(tree, new VFile({ path: `/docs/${page}` }));
 
   return tree;
 }
@@ -39,10 +41,11 @@ describe("remarkKeyTables", () => {
     expect(notes?.data?.hProperties).toEqual({ "data-notes": "" });
   });
 
-  it("knows the heading of a translated table of keys", () => {
-    const table = tableOf(parse("| Phím | Tác dụng |\n| - | - |\n| `Home` | Về đầu. |\n"));
+  it("knows the heading of a table of keys in the language of the page", () => {
+    const translated = "| Phím | Tác dụng |\n| - | - |\n| `Home` | Về đầu. |\n";
 
-    expect(table.data?.hProperties).toEqual({ "data-keys": "" });
+    expect(tableOf(parse(translated, "vi/index.mdx")).data?.hProperties).toEqual({ "data-keys": "" });
+    expect(tableOf(parse(translated)).data).toBeUndefined();
   });
 
   it("leaves any other table, and the list after it, as written", () => {

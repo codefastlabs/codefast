@@ -16,7 +16,7 @@ import type { JSX } from "react";
 import type { LanguageChoice } from "#frame/use-language-choices";
 import { useLanguageChoices } from "#frame/use-language-choices";
 import { useMessages } from "#messages/context";
-import { LANGUAGE_NAMES } from "#messages/languages";
+import { LANGUAGES } from "#messages/languages";
 
 /** A language by its own name, and that the page is not translated into it yet, in the words of the page. */
 function LanguageName({ choice: { current, name, untranslated } }: { readonly choice: LanguageChoice }): JSX.Element {
@@ -50,7 +50,7 @@ export function LanguageMenu(): JSX.Element | null {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          aria-label={languages.current(LANGUAGE_NAMES[language], code)}
+          aria-label={languages.current(LANGUAGES[language].name, code)}
           className="px-1.5 max-md:hidden"
           size="sm"
           variant="ghost"
@@ -117,7 +117,7 @@ export function LanguageRow({ focused, onOpen }: LanguageRowProps): JSX.Element 
       <LanguagesIcon aria-hidden />
       {languages.title}{" "}
       <span className="ms-auto font-normal text-muted-foreground" lang={language}>
-        {LANGUAGE_NAMES[language]}
+        {LANGUAGES[language].name}
       </span>
       <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
     </Button>
