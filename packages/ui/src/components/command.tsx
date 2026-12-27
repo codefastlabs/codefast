@@ -1,7 +1,7 @@
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { CheckIcon, SearchIcon } from "lucide-react";
-import { useComposedRefs } from "radix-ui/internal";
-import type { ComponentProps, JSX, RefObject } from "react";
+import { composeEventHandlers, useComposedRefs } from "radix-ui/internal";
+import type { ComponentProps, JSX, KeyboardEvent, RefObject } from "react";
 import { createContext, use, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -55,7 +55,7 @@ interface CommandProps extends ComponentProps<typeof CommandPrimitive> {
 /**
  * @since 0.3.16-canary.0
  */
-function Command({ className, defaultValue, ref, value, ...props }: CommandProps): JSX.Element {
+function Command({ className, defaultValue, onKeyDown, ref, value, ...props }: CommandProps): JSX.Element {
   const composedRef = useComposedRefs(ref, keepCommandHighlight);
   const [nextValue, setNextValue] = useState<string>();
   const shownValue = value ?? nextValue;
@@ -87,6 +87,8 @@ function Command({ className, defaultValue, ref, value, ...props }: CommandProps
         )}
         data-slot="command"
         {...props}
+        // `cmdk` calls this before it takes the key itself.
+        onKeyDown={composeEventHandlers(onKeyDown, leaveEnterToControl)}
         {...(defaultValue !== undefined && { defaultValue })}
         {...(shownValue !== undefined && { value: shownValue })}
       />
@@ -372,6 +374,19 @@ function CommandShortcut({ className, ...props }: CommandShortcutProps): JSX.Ele
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** What Enter presses while it has the focus. In a field, the app's own too, Enter picks the highlighted item. */
+const PRESSED_BY_ENTER = 'a[href], button, input:is([type="button"], [type="reset"], [type="submit"]), summary';
+
+/**
+ * Lets Enter press a button or a link in the `Command`, where `cmdk` would pick the highlighted item instead
+ */
+function leaveEnterToControl(event: KeyboardEvent<HTMLElement>): void {
+  if (event.key === "Enter" && (event.target as Element).matches(PRESSED_BY_ENTER)) {
+    // Said of React's event alone, which `cmdk` asks. The browser goes by its own, so it still presses the control.
+    event.defaultPrevented = true;
+  }
+}
 
 /**
  * Names the highlighted item to the input and keeps it in view, both of which `cmdk` does before React has drawn it
