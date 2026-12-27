@@ -9,6 +9,7 @@ import { PageContent } from "#components/page-content";
 import { Pager } from "#components/pager";
 import { SourceFileRow } from "#components/reference-parts";
 import { githubEditUrl } from "#github";
+import { useMessages } from "#messages/context";
 import { pageEyebrow, pageLabel } from "#page-kind";
 import { pageModule } from "#page-loader";
 import { useSite } from "#site-context";
@@ -26,6 +27,7 @@ import { docsComponents } from "#tags/docs-components";
  */
 export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element {
   const { config } = useSite();
+  const messages = useMessages();
   const module = use(pageModule(page.slug));
   const sourceFile = `${config.contentPath}/${page.sourcePath}.mdx`;
   const isSectionIndex = page.sourcePath.endsWith("/index");
@@ -37,7 +39,7 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
     <DocsFrame
       concepts={page.apis}
       editUrl={editUrl}
-      eyebrow={pageEyebrow(page.url, page.section)}
+      eyebrow={pageEyebrow(page.url, page.section, messages)}
       lead={page.lead ?? page.description}
       section={page.section}
       title={page.title}

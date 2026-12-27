@@ -6,6 +6,7 @@ import type { JSX, ReactNode } from "react";
 
 import { BrandMark } from "#components/brand-mark";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { useMessages } from "#messages/context";
 import { setPrivacyChoicesOpen } from "#privacy-choices-store";
 import {
   allPackageFacts,
@@ -69,6 +70,7 @@ function FooterColumn({
 export function SiteFooter(): JSX.Element {
   const { config } = useSite();
   const { pathname } = useLocation();
+  const messages = useMessages();
   const isHub = config.id === "hub";
   const hub = siteOrigin("hub");
   const githubUrl = config.id === "hub" ? GITHUB_REPOSITORY : packageGithubUrl(config.id);
@@ -85,9 +87,9 @@ export function SiteFooter(): JSX.Element {
               <BrandMark className="size-5" />
               <span className="text-sm font-semibold tracking-tight">codefast</span>
             </a>
-            <p className="text-sm text-balance text-muted-foreground">{siteEntry("hub").description}</p>
+            <p className="text-sm text-balance text-muted-foreground">{messages.footer.tagline}</p>
           </div>
-          <FooterColumn className="max-md:col-span-full" title="Packages">
+          <FooterColumn className="max-md:col-span-full" title={messages.packages.title}>
             <ul
               className="grid grid-flow-col grid-cols-2 gap-x-6 *:flex md:grid-cols-[repeat(2,max-content)]"
               style={{ gridTemplateRows: `repeat(${String(PACKAGE_ROWS)}, auto)` }}
@@ -106,7 +108,7 @@ export function SiteFooter(): JSX.Element {
               ))}
             </ul>
           </FooterColumn>
-          <FooterColumn title={isHub ? "Resources" : "This package"}>
+          <FooterColumn title={isHub ? messages.footer.resources : messages.footer.thisPackage}>
             <ul className="flex flex-col *:flex">
               <li>
                 <a className={LINK_CLASS} href={githubUrl}>
@@ -132,7 +134,7 @@ export function SiteFooter(): JSX.Element {
               {isHub ? null : (
                 <li>
                   <a className={LINK_CLASS} href={hub}>
-                    All packages
+                    {messages.packages.every}
                   </a>
                 </li>
               )}
@@ -148,7 +150,7 @@ export function SiteFooter(): JSX.Element {
                   className={LINK_CLASS}
                   href={`${hub}/brand`}
                 >
-                  Brand
+                  {messages.tabs.brand}
                 </a>
               </li>
               <li>
@@ -157,14 +159,14 @@ export function SiteFooter(): JSX.Element {
                   className={LINK_CLASS}
                   href={`${hub}/privacy`}
                 >
-                  Privacy
+                  {messages.footer.privacy}
                 </a>
               </li>
             </ul>
           </FooterColumn>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-4">
-          <p className="text-sm text-muted-foreground">Released under the MIT License.</p>
+          <p className="text-sm text-muted-foreground">{messages.footer.license}</p>
           <Button
             className="hit-area -mx-2.5 text-muted-foreground"
             size="sm"
@@ -174,7 +176,7 @@ export function SiteFooter(): JSX.Element {
             }}
           >
             <ShieldIcon aria-hidden />
-            Privacy choices
+            {messages.consent.title}
           </Button>
         </div>
       </div>

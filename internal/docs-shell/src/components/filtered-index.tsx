@@ -7,6 +7,7 @@ import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { NoMatches } from "#components/no-matches";
 import { SourceCaption } from "#components/reference-parts";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
@@ -95,6 +96,7 @@ export function FilteredIndex({
   noun,
   placeholder,
 }: FilteredIndexProps): JSX.Element {
+  const { filter } = useMessages();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
@@ -131,12 +133,7 @@ export function FilteredIndex({
       </div>
       {count === 0 ? (
         <NoMatches
-          explain={`${
-            explain ??
-            (hasChips
-              ? `The filter reads titles, summaries and the APIs each ${noun[0]} names.`
-              : "The filter reads titles and summaries.")
-          } Search every page, or clear the filter.`}
+          explain={`${explain ?? (hasChips ? filter.readsApis(noun[0]) : filter.reads)} ${filter.next}`}
           noun={emptyNoun ?? noun[0]}
           query={query}
           onClear={() => {

@@ -1,0 +1,41 @@
+import { en } from "#messages/en";
+import { vi as vietnamese } from "#messages/vi";
+
+/** What a table says, by path, such as `search.close`. A sentence that takes a value is a function: it says its source. */
+function wordsOf(value: unknown, path: ReadonlyArray<string> = []): Array<readonly [path: string, words: string]> {
+  return typeof value === "object" && value !== null
+    ? Object.entries(value).flatMap(([key, nested]) => wordsOf(nested, [...path, key]))
+    : [[path.join("."), String(value)]];
+}
+
+describe("the Vietnamese words", () => {
+  it("are Vietnamese, but for the ones a reader of code knows in English", () => {
+    const english = new Map(wordsOf(en));
+    const same = wordsOf(vietnamese).filter(([path, words]) => english.get(path) === words);
+
+    expect(same.map(([path]) => path)).toEqual([
+      "brand.token",
+      "gallery.noun",
+      "menu.title",
+      // The full stop after a list of names.
+      "packageMap.builtWith.1",
+      "props.prop",
+      "storedItems.places.cookie",
+      "storedItems.places.local",
+      "storedItems.places.session",
+      "tabs.api",
+    ]);
+  });
+
+  it("write a day as Vietnamese does, long or short", () => {
+    expect(vietnamese.day("2026-12-06")).toBe("6 tháng 12 năm 2026");
+    expect(vietnamese.day("2026-12-06", true)).toBe("6/12/2026");
+  });
+
+  it("count without a plural, in Vietnamese numerals", () => {
+    expect(vietnamese.search.results(1)).toBe("1 kết quả");
+    expect(vietnamese.search.results(3)).toBe("3 kết quả");
+    expect(vietnamese.filter.noun("Ví dụ")).toEqual(["ví dụ", "ví dụ"]);
+    expect(vietnamese.specimen.shows(5, 64)).toBe("Năm trên 64");
+  });
+});

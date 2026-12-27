@@ -501,7 +501,7 @@ export interface StoredItem {
   readonly lasts: string;
   readonly name: string;
   readonly purpose: string;
-  readonly where: "Cookie" | "Local storage" | "Session storage";
+  readonly where: string;
 }
 
 /**

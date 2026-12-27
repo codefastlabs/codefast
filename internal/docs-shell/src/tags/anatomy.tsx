@@ -2,6 +2,7 @@ import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
 import { ScrollRegion } from "#components/scroll-region";
+import { useMessages } from "#messages/context";
 
 /**
  * Props for {@link Anatomy}.
@@ -31,6 +32,8 @@ function Note({ children, term }: { readonly children: string; readonly term: st
  * @since 0.0.1
  */
 export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element {
+  const { anatomy, table } = useMessages();
+
   return (
     <div
       className="@container overflow-hidden rounded-xl bg-card text-card-foreground shadow-xs ring-1 ring-foreground/10"
@@ -40,14 +43,14 @@ export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element
       <div className="flex flex-wrap">
         <ScrollRegion
           as="section"
-          aria-label="Parts, scrolls sideways"
+          aria-label={table.scrolls(anatomy.parts)}
           className="max-w-full min-w-full shrink-0 grow basis-[max-content] overflow-x-auto rounded-xl p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground @min-[600px]:min-w-1/2 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-none [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
         >
           {children}
         </ScrollRegion>
         <dl className="-ms-px -mt-px flex min-w-full grow basis-[calc(50%+1px)] flex-col gap-4 border-s border-t border-border bg-muted/50 p-4 @min-[600px]:min-w-1/2">
-          <Note term="You write">{write}</Note>
-          {renders === undefined ? null : <Note term="It renders for you">{renders}</Note>}
+          <Note term={anatomy.write}>{write}</Note>
+          {renders === undefined ? null : <Note term={anatomy.renders}>{renders}</Note>}
         </dl>
       </div>
     </div>

@@ -22,6 +22,8 @@ import { manifest } from "virtual:docs-content/pages";
 
 import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#command-palette-store";
 import { useSearchShortcut } from "#components/search-trigger";
+import { useMessages } from "#messages/context";
+import type { Messages } from "#messages/table";
 import { pageWhere } from "#page-kind";
 import type { SearchHit } from "#search";
 import { searchSites } from "#search";
@@ -66,7 +68,13 @@ export interface PaletteGroup {
  *
  * @since 0.0.1
  */
-export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray<SearchHit>): Array<PaletteGroup> {
+export function paletteGroups(
+  siteId: SiteId,
+  query: string,
+  hits: ReadonlyArray<SearchHit>,
+  messages: Messages,
+): Array<PaletteGroup> {
+  const titles = messages.search.groups;
   const needle = query.trim().toLowerCase();
   const matches = (text: string): boolean => needle === "" || text.toLowerCase().includes(needle);
   const groups: Array<PaletteGroup> = [];
@@ -79,7 +87,7 @@ export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray
         url: siteHref(site.id),
         where: site.description,
       })),
-      title: "Packages",
+      title: titles.package,
     });
   }
 
@@ -90,9 +98,9 @@ export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray
     rows: pages.map((page) => ({
       title: page.title,
       url: page.url,
-      where: pageWhere(page.url, page.section),
+      where: pageWhere(page.url, page.section, messages),
     })),
-    title: "Pages",
+    title: titles.page,
   });
 
   if (needle !== "") {
@@ -103,7 +111,7 @@ export function paletteGroups(siteId: SiteId, query: string, hits: ReadonlyArray
           .filter((heading) => matches(heading.title))
           .map((heading) => ({ title: heading.title, url: `${page.url}#${heading.id}`, where: page.title })),
       ),
-      title: "Sections",
+      title: titles.section,
     });
   }
 
@@ -141,6 +149,8 @@ function StateBlock({ children }: { readonly children: ReactNode }): JSX.Element
 export function CommandPalette(): JSX.Element {
   const open = useCommandPaletteOpen();
   const { config } = useSite();
+  const messages = useMessages();
+  const words = messages.search;
   const navigate = useNavigate();
   const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
@@ -150,7 +160,7 @@ export function CommandPalette(): JSX.Element {
   // Derived, not stored: an empty query is idle, and a result for an older query means the new one is loading.
   const search: SearchState =
     deferredQuery === "" ? { status: "idle" } : result?.query === deferredQuery ? result : { status: "loading" };
-  const label = searchLabel(config.id);
+  const label = searchLabel(config.id, messages);
   const isHub = config.id === "hub";
 
   useEffect(() => {
@@ -196,18 +206,18 @@ export function CommandPalette(): JSX.Element {
     };
   }, [deferredQuery, config.id, attempt]);
 
-  const groups = paletteGroups(config.id, deferredQuery, search.status === "done" ? search.hits : []);
+  const groups = paletteGroups(config.id, deferredQuery, search.status === "done" ? search.hits : [], messages);
   const count = groups.reduce((total, group) => total + group.rows.length, 0);
   const status =
     search.status === "loading"
-      ? "Loading the search index"
+      ? words.loading
       : search.status === "error"
-        ? "The search index did not load"
+        ? words.failed
         : count === 0
           ? deferredQuery === ""
             ? ""
-            : `No results for ${deferredQuery}`
-          : `${String(count)} ${count === 1 ? "result" : "results"}`;
+            : words.none(deferredQuery)
+          : words.results(count);
 
   function go(url: string): void {
     setCommandPaletteOpen(false);
@@ -222,7 +232,7 @@ export function CommandPalette(): JSX.Element {
   return (
     <CommandDialog
       className="max-md:inset-0 max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:translate-x-0 max-md:rounded-none max-md:ring-0 md:max-w-[560px] rtl:max-md:translate-x-0"
-      description="Type to search. Arrow keys move through the results, Enter opens one, Escape closes."
+      description={words.describe}
       open={open}
       title={label}
       onOpenChange={setCommandPaletteOpen}
@@ -236,23 +246,25 @@ export function CommandPalette(): JSX.Element {
               className="pointer-events-none absolute inset-e-2.5 top-1/2 -translate-y-1/2 font-normal"
               variant="secondary"
             >
-              {isHub ? "All" : siteEntry(config.id).name}
+              {isHub ? messages.all : siteEntry(config.id).name}
             </Badge>
           </div>
           <DialogClose asChild>
-            <Button aria-label="Close search" className="hit-area md:hidden" size="icon" variant="ghost">
+            <Button aria-label={words.close} className="hit-area md:hidden" size="icon" variant="ghost">
               <XIcon aria-hidden />
             </Button>
           </DialogClose>
         </div>
-        <CommandList aria-busy={search.status === "loading"} className="max-h-90 max-md:max-h-none max-md:flex-1">
+        <CommandList
+          aria-busy={search.status === "loading"}
+          className="max-h-90 max-md:max-h-none max-md:flex-1"
+          label={words.resultsList}
+        >
           {/* Nothing is "no results" until the index has answered. */}
           {search.status === "done" ? (
             <CommandEmpty className="flex flex-col items-center gap-1 px-4 py-6">
-              <p className="font-medium">No results for “{query.trim()}”</p>
-              <p className="text-muted-foreground">
-                {isHub ? "Try a package name or another word." : "Try another word."}
-              </p>
+              <p className="font-medium">{words.none(query.trim())}</p>
+              <p className="text-muted-foreground">{isHub ? words.tryHub : words.trySite}</p>
             </CommandEmpty>
           ) : null}
           {groups.map((group, index) => {
@@ -295,7 +307,7 @@ export function CommandPalette(): JSX.Element {
             <CommandLoading>
               <StateBlock>
                 <Spinner aria-hidden className="text-muted-foreground" />
-                <p className="text-muted-foreground">Loading the search index…</p>
+                <p className="text-muted-foreground">{words.loading}…</p>
               </StateBlock>
             </CommandLoading>
           ) : null}
@@ -304,9 +316,9 @@ export function CommandPalette(): JSX.Element {
           <div className="p-2">
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden />
-              <AlertTitle>The search index did not load</AlertTitle>
+              <AlertTitle>{words.failed}</AlertTitle>
               <AlertDescription className="flex flex-col items-start gap-2">
-                Check your connection and try again. Every page is also in the menu.
+                {words.failedHint}
                 <Button
                   className="hit-area"
                   size="sm"
@@ -315,7 +327,7 @@ export function CommandPalette(): JSX.Element {
                     setAttempt((value) => value + 1);
                   }}
                 >
-                  Try again
+                  {words.again}
                 </Button>
               </AlertDescription>
             </Alert>
@@ -331,19 +343,19 @@ export function CommandPalette(): JSX.Element {
           <span className="inline-flex items-center gap-1">
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
-            Move
+            {words.keys.move}
           </span>
           <span className="inline-flex items-center gap-1">
             <Kbd>↵</Kbd>
-            Open
+            {words.keys.open}
           </span>
           <span className="inline-flex items-center gap-1">
             <Kbd>Esc</Kbd>
-            Close
+            {words.keys.close}
           </span>
           <span className="ms-auto inline-flex items-center gap-1">
             <Kbd>{shortcut.label}</Kbd>
-            Open or close
+            {words.keys.toggle}
           </span>
         </div>
       </Command>

@@ -1,3 +1,4 @@
+import { en } from "#messages/en";
 import { siteEntry } from "#site-config";
 import type { SiteId } from "#site-origin";
 
@@ -35,7 +36,7 @@ export function rootHead(options: RootHeadOptions): {
       { charSet: "utf-8" },
       { content: "width=device-width, initial-scale=1", name: "viewport" },
       { content: "#00a6f4", name: "theme-color" },
-      { title: options.notFound === true ? `Page not found — ${siteName}` : siteName },
+      { title: options.notFound === true ? en.notFound.document(siteName) : siteName },
     ],
   };
 }

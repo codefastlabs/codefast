@@ -1,5 +1,6 @@
 import type { StoredItem } from "@internal/docs-content/vocabulary";
 
+import type { Messages } from "#messages/table";
 import {
   APPEARANCE_MAX_AGE_DAYS,
   APPEARANCE_STORAGE,
@@ -11,15 +12,14 @@ import {
 } from "#preferences";
 
 /**
- * The regions whose law asks for consent first, as the privacy page names them.
- *
- * @remarks
- * `@codefast/tracking` decides them by country code in a server-only module, so this restates that list, and a unit
- * test holds the two equal.
- *
- * @since 0.0.1
+ * One cookie or key the sites set: its name, where it is kept, and which of the table's words say how long and what for.
  */
-export const OPT_IN_REGIONS = "the EU, the UK, Iceland, Liechtenstein, Norway and Vietnam";
+export interface StoredEntry {
+  readonly lasts: (lasts: Messages["storedItems"]["lasts"]) => string;
+  readonly name: string;
+  readonly purpose: keyof Messages["storedItems"]["purposes"];
+  readonly where: keyof Messages["storedItems"]["places"];
+}
 
 function appearanceCookieName(): string {
   if (APPEARANCE_STORAGE.type !== "cookie") {
@@ -34,36 +34,36 @@ function appearanceCookieName(): string {
  *
  * @since 0.0.1
  */
-export const STORED_ITEMS: ReadonlyArray<StoredItem> = [
+export const STORED_ITEMS: ReadonlyArray<StoredEntry> = [
   {
-    lasts: `${CONSENT_MAX_AGE_DAYS} days from your choice`,
+    lasts: (lasts) => lasts.fromChoice(CONSENT_MAX_AGE_DAYS),
     name: CONSENT_STORAGE_OPTIONS.cookieName,
-    purpose: "Whether you allowed analytics, shared by every site",
-    where: "Cookie",
+    purpose: "consent",
+    where: "cookie",
   },
   {
-    lasts: `${APPEARANCE_MAX_AGE_DAYS} days; removed for Automatic`,
+    lasts: (lasts) => lasts.appearance(APPEARANCE_MAX_AGE_DAYS),
     name: appearanceCookieName(),
-    purpose: "Your light or dark choice, shared by every site",
-    where: "Cookie",
+    purpose: "appearance",
+    where: "cookie",
   },
   {
-    lasts: "Until the tab closes",
+    lasts: (lasts) => lasts.untilClosed,
     name: INITIAL_CONSENT_SESSION_KEY,
-    purpose: "Your region's default, looked up once a session",
-    where: "Session storage",
+    purpose: "region",
+    where: "session",
   },
   {
-    lasts: "Until the tab closes",
+    lasts: (lasts) => lasts.untilClosed,
     name: PREFERENCE_REISSUE_SESSION_KEY,
-    purpose: "Marks that the cookies were refreshed this session",
-    where: "Session storage",
+    purpose: "reissue",
+    where: "session",
   },
   {
-    lasts: "Until you clear it",
+    lasts: (lasts) => lasts.untilCleared,
     name: PACKAGE_MANAGER_STORAGE_KEY,
-    purpose: "The package manager the install tabs show",
-    where: "Local storage",
+    purpose: "packageManager",
+    where: "local",
   },
 ];
 
@@ -75,18 +75,18 @@ export const STORED_ITEMS: ReadonlyArray<StoredItem> = [
  *
  * @since 0.0.1
  */
-export const EXAMPLE_ITEMS: ReadonlyArray<StoredItem> = [
+export const EXAMPLE_ITEMS: ReadonlyArray<StoredEntry> = [
   {
-    lasts: "7 days",
+    lasts: (lasts) => lasts.days(7),
     name: "sidebar_state",
-    purpose: "Whether you left a ui example's sidebar open",
-    where: "Cookie",
+    purpose: "sidebar",
+    where: "cookie",
   },
   {
-    lasts: "Until you clear it",
+    lasts: (lasts) => lasts.untilCleared,
     name: "mail-panel-sizes",
-    purpose: "The panel sizes you set in a ui example",
-    where: "Local storage",
+    purpose: "panels",
+    where: "local",
   },
 ];
 
@@ -95,4 +95,11 @@ export const EXAMPLE_ITEMS: ReadonlyArray<StoredItem> = [
  *
  * @since 0.0.3
  */
-export const LISTED_ITEMS: ReadonlyArray<StoredItem> = [...STORED_ITEMS, ...EXAMPLE_ITEMS];
+export function listedItems({ storedItems }: Messages): Array<StoredItem> {
+  return [...STORED_ITEMS, ...EXAMPLE_ITEMS].map((item) => ({
+    lasts: item.lasts(storedItems.lasts),
+    name: item.name,
+    purpose: storedItems.purposes[item.purpose],
+    where: storedItems.places[item.where],
+  }));
+}

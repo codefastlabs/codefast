@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { en } from "#messages/en";
+import { vi as vietnamese } from "#messages/vi";
 import {
-  BROWSER_FLOOR,
+  browserFloor,
   camelName,
   floorOf,
-  formatDay,
   groupSentences,
   highestFloor,
   defaultPalette,
@@ -64,17 +65,11 @@ describe("nodeFloor and peerFloor", () => {
 
 describe("listOf", () => {
   it("joins names the way a sentence lists them", () => {
-    expect(listOf([])).toBe("");
-    expect(listOf(["a"])).toBe("a");
-    expect(listOf(["a", "b"])).toBe("a and b");
-    expect(listOf(["a", "b", "c"])).toBe("a, b and c");
-  });
-});
-
-describe("formatDay", () => {
-  it("writes a day in British order, long or short, whatever the time zone", () => {
-    expect(formatDay("2026-12-06")).toBe("6 December 2026");
-    expect(formatDay("2026-12-06", true)).toBe("6 Dec 2026");
+    expect(listOf([], en)).toBe("");
+    expect(listOf(["a"], en)).toBe("a");
+    expect(listOf(["a", "b"], en)).toBe("a and b");
+    expect(listOf(["a", "b", "c"], en)).toBe("a, b and c");
+    expect(listOf(["a", "b", "c"], vietnamese)).toBe("a, b và c");
   });
 });
 
@@ -136,10 +131,10 @@ describe("packageEdges and groupSentences", () => {
   });
 
   it("describes each package that depends on another, and one no edge touches as standing alone", () => {
-    expect(groupSentences("Interface", packages, edges)).toEqual([
+    expect(groupSentences("Interface", packages, edges, en)).toEqual([
       "ui depends on tv, installed with it, and takes theme as a peer.",
     ]);
-    expect(groupSentences("Analytics", packages, edges)).toEqual(["tracking stands alone."]);
+    expect(groupSentences("Analytics", packages, edges, en)).toEqual(["tracking stands alone."]);
   });
 });
 
@@ -212,11 +207,11 @@ describe("peerNames", () => {
   });
 });
 
-describe("BROWSER_FLOOR", () => {
+describe("browserFloor", () => {
   it("restates the browser floor SUPPORT.md states", () => {
     const support = readFileSync(path.resolve(import.meta.dirname, "../../../../SUPPORT.md"), "utf8");
     const stated = /^Code that runs in a browser supports \*\*(.+?) or later\*\*/m.exec(support)?.[1];
 
-    expect(stated?.replace(/, and /, ", ").replace(/ \(macOS and iOS\)/, "")).toBe(BROWSER_FLOOR.join(", "));
+    expect(stated?.replace(/, and /, ", ").replace(/ \(macOS and iOS\)/, "")).toBe(browserFloor(en));
   });
 });

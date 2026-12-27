@@ -14,7 +14,8 @@ import type { JSX, ReactNode } from "react";
 
 import { BrandMark } from "#components/brand-mark";
 import { ExternalLinkLabel } from "#components/external-link-label";
-import { DAU_DESCRIPTION, DAU_URL, PACKAGE_ENTRIES, siteHref, siteOrigin } from "#site-config";
+import { useMessages } from "#messages/context";
+import { DAU_URL, PACKAGE_ENTRIES, siteHref, siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
 const ITEM_CLASS = "items-center gap-3";
@@ -48,6 +49,7 @@ function ItemText({ description, name }: { readonly description: ReactNode; read
  */
 export function PackageSwitcher(): JSX.Element {
   const { config } = useSite();
+  const { packages } = useMessages();
   const { pathname } = useLocation();
   const hub = siteOrigin("hub");
 
@@ -55,7 +57,7 @@ export function PackageSwitcher(): JSX.Element {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button className="hit-area text-muted-foreground" size="sm" variant="ghost">
-          Packages
+          {packages.title}
           <ChevronDownIcon aria-hidden />
         </Button>
       </DropdownMenuTrigger>
@@ -63,12 +65,12 @@ export function PackageSwitcher(): JSX.Element {
         <DropdownMenuItem asChild className={ITEM_CLASS}>
           <a href={hub}>
             <BrandMark className="size-7 shrink-0" />
-            <ItemText description={new URL(hub).host} name="All packages" />
+            <ItemText description={new URL(hub).host} name={packages.every} />
           </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Packages</DropdownMenuLabel>
+          <DropdownMenuLabel>{packages.title}</DropdownMenuLabel>
           {PACKAGE_ENTRIES.map((site) => (
             <DropdownMenuItem key={site.id} asChild className={ITEM_CLASS}>
               <a
@@ -84,14 +86,11 @@ export function PackageSwitcher(): JSX.Element {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Apps</DropdownMenuLabel>
+          <DropdownMenuLabel>{packages.apps}</DropdownMenuLabel>
           <DropdownMenuItem asChild className={ITEM_CLASS}>
             <a href={DAU_URL}>
               <Tile lang="vi">Đ</Tile>
-              <ItemText
-                description={`${DAU_DESCRIPTION} · ${new URL(DAU_URL).host}`}
-                name={<span lang="vi">Dấu</span>}
-              />
+              <ItemText description={`${packages.dau} · ${new URL(DAU_URL).host}`} name={<span lang="vi">Dấu</span>} />
               <ExternalLinkLabel />
             </a>
           </DropdownMenuItem>

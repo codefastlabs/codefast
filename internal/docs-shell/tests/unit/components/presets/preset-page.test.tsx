@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { presetNavGroups } from "#components/docs-nav";
 import { PresetPage } from "#components/presets/preset-page";
 import { PresetsIndexPage } from "#components/presets/presets-index-page";
+import { en } from "#messages/en";
 import { formatOptionValue } from "#preset-loader";
 import type { SiteConfig } from "#site-config";
 import { renderInSite } from "#tests/unit/support/site";
@@ -56,7 +57,7 @@ const SITE: SiteConfig = {
   githubFiles: [],
   id: "typescript-config",
   ref: "main",
-  tabs: [{ label: "Overview", url: "/" }],
+  tabs: [{ id: "overview", url: "/" }],
 };
 
 function headings(): Array<string | null> {
@@ -125,7 +126,7 @@ describe("PresetsIndexPage", () => {
 
 describe("presetNavGroups", () => {
   it("leads with the index, then the presets and the overlays", () => {
-    expect(presetNavGroups()).toEqual([
+    expect(presetNavGroups(en)).toEqual([
       { links: [{ title: "All presets", url: "/presets" }] },
       {
         links: [

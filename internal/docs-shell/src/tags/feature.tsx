@@ -4,6 +4,7 @@ import { use } from "react";
 
 import { INLINE_CODE_CLASS } from "#components/code/code-styles";
 import { SiteLink } from "#components/site-link";
+import { useMessages } from "#messages/context";
 import { linkKind } from "#page-kind";
 import { FeatureGridVariantContext } from "#tags/feature-grid";
 import type { FeatureGridVariant } from "#tags/feature-grid";
@@ -59,6 +60,7 @@ export function withInlineCode(text: string): Array<ReactNode> {
  * @since 0.0.1
  */
 export function Feature({ description, eyebrow, href, problem, title }: FeatureProps): JSX.Element {
+  const messages = useMessages();
   const variant = use(FeatureGridVariantContext);
 
   if (variant === "list") {
@@ -71,7 +73,7 @@ export function Feature({ description, eyebrow, href, problem, title }: FeatureP
   }
 
   const codeTitle = CODE_TITLE.exec(title)?.[1];
-  const kind = eyebrow ?? (href === undefined ? undefined : linkKind(href));
+  const kind = eyebrow ?? (href === undefined ? undefined : linkKind(href, messages));
   const body = (
     <>
       {kind === undefined ? null : <span className="text-xs font-medium text-muted-foreground">{kind}</span>}

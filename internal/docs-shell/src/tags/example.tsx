@@ -11,6 +11,7 @@ import { ExternalLinkLabel } from "#components/external-link-label";
 import { SourceCaption } from "#components/reference-parts";
 import { githubBlobUrl } from "#github";
 import { HeroContext } from "#home-context";
+import { useMessages } from "#messages/context";
 import { useSite } from "#site-context";
 
 type InjectedExampleProps = InjectedTagProps["Example"];
@@ -34,6 +35,8 @@ const RULE = /^═+$/;
  * markers as icons a screen reader names as a check or cross mark.
  */
 function OutputLine({ line, title }: { readonly line: string; readonly title: boolean }): ReactNode {
+  const { example } = useMessages();
+
   if (title || line.startsWith("▸ ")) {
     return <strong className="font-semibold">{line}</strong>;
   }
@@ -52,16 +55,17 @@ function OutputLine({ line, title }: { readonly line: string; readonly title: bo
     <>
       {indent}
       <Icon aria-hidden className={`inline size-3.5 align-[-2px] ${passed ? "text-success" : "text-destructive"}`} />
-      <span className="sr-only">{passed ? "check mark" : "cross mark"}</span> {rest}
+      <span className="sr-only">{passed ? example.check : example.cross}</span> {rest}
     </>
   );
 }
 
 function CapturedOutput({ output }: { readonly output: string }): JSX.Element {
+  const { example } = useMessages();
   const lines = output.split("\n");
 
   return (
-    <CodePre aria-label="Captured output, scrollable">
+    <CodePre aria-label={example.outputScrolls}>
       <code>
         {lines.map((line, index) => (
           <span key={index} className="block min-h-6">
@@ -166,11 +170,13 @@ function ExampleFiles({
   readonly onSelect: (index: number) => void;
   readonly selected: number;
 }): JSX.Element {
+  const { example } = useMessages();
+
   return (
     <div className="@container">
       <div className="grid @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
         <nav
-          aria-label={`Files of example ${name}`}
+          aria-label={example.files(name)}
           className="max-h-60 overflow-y-auto border-b border-border p-2 @3xl:max-h-[32rem] @3xl:border-e @3xl:border-b-0"
         >
           <FileTreeList folder={buildFileTree(files)} selected={selected} onSelect={onSelect} />
@@ -195,6 +201,7 @@ function ExampleFiles({
  */
 export function Example({ children, files, name, output, path, quoted, readme, region }: ExampleProps): JSX.Element {
   const { config } = useSite();
+  const { code: codeWords, example, page } = useMessages();
   const inHero = use(HeroContext);
   const [panel, setPanel] = useState<Panel>("output");
   const [selected, setSelected] = useState(0);
@@ -204,18 +211,13 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const fromPackage = path.replace(/^packages\/[^/]+\//, "");
   const run = `npx tsx ${fromPackage}/main.ts`;
   const shownPath = file?.path ?? "main.ts";
-  const regionName = region === undefined || selected !== 0 ? "" : `, region ${region}`;
+  // A region is one of the entry's, so no other file has it.
+  const shownRegion = selected === 0 ? region : undefined;
+  const nameOf = (shown: string): string => (shownRegion === undefined ? shown : codeWords.region(shown, shownRegion));
   const number = /^(\d+)-/.exec(name)?.[1];
-  const caption = (
-    <>
-      From <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${shownPath}`}</code>
-      {region === undefined || selected !== 0 ? null : (
-        <>
-          {" "}
-          · region <code className={CAPTION_CODE_CLASS}>{region}</code>
-        </>
-      )}
-    </>
+  const caption = codeWords.source(
+    <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${shownPath}`}</code>,
+    shownRegion === undefined ? undefined : <code className={CAPTION_CODE_CLASS}>{shownRegion}</code>,
   );
 
   // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
@@ -226,7 +228,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
           value={{
             code: file?.code,
             label: shownPath,
-            name: inHero ? shownPath : `${fromPackage}/${shownPath}${regionName}`,
+            name: inHero ? shownPath : nameOf(`${fromPackage}/${shownPath}`),
           }}
         >
           {several ? Children.toArray(children)[0] : children}
@@ -242,18 +244,18 @@ export function Example({ children, files, name, output, path, quoted, readme, r
 
   return (
     <div className="flex flex-col gap-5">
-      <CodeBlock code={run} copyLabel="Copy command" label="shell">
-        <CodePre aria-label="Run command, scrollable">
+      <CodeBlock code={run} copyLabel={example.copyCommand} label="shell">
+        <CodePre aria-label={example.runScrolls}>
           <code>{run}</code>
         </CodePre>
       </CodeBlock>
       <CodeTabs
-        aria-label={`Example ${number ?? name}`}
+        aria-label={example.title(number ?? name)}
         data-slot="example"
         tabs={[
           {
             content: (
-              <CodeBlockHeaderContext value={{ name: `${shownPath}${regionName}` }}>
+              <CodeBlockHeaderContext value={{ name: nameOf(shownPath) }}>
                 <BareCodeContext value>
                   {several ? (
                     <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>
@@ -265,15 +267,15 @@ export function Example({ children, files, name, output, path, quoted, readme, r
                 </BareCodeContext>
               </CodeBlockHeaderContext>
             ),
-            copyLabel: "Copy code",
-            label: several ? "Code" : shownPath,
+            copyLabel: codeWords.copy,
+            label: several ? example.code : shownPath,
             text: file?.code ?? "",
             value: "code",
           },
           {
             content: <CapturedOutput output={output} />,
-            copyLabel: "Copy output",
-            label: "Output",
+            copyLabel: example.copyOutput,
+            label: example.output,
             text: output,
             value: "output",
           },
@@ -282,22 +284,16 @@ export function Example({ children, files, name, output, path, quoted, readme, r
         onValueChange={setPanel}
       />
       <SourceCaption>
-        {panel === "code" ? (
-          caption
-        ) : (
-          <>
-            Captured from <code className={CAPTION_CODE_CLASS}>{fromPackage}</code> · exit 0
-          </>
-        )}
+        {panel === "code" ? caption : example.captured(<code className={CAPTION_CODE_CLASS}>{fromPackage}</code>)}
       </SourceCaption>
       {readme === undefined ? null : (
         <a
           className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"
           href={githubBlobUrl(config.ref, readme)}
         >
-          <span className="text-xs font-medium text-muted-foreground">On GitHub</span>
+          <span className="text-xs font-medium text-muted-foreground">{page.onGithub}</span>
           <span className="text-sm font-medium">
-            Full walkthrough on GitHub
+            {example.walkthrough}
             <ExternalLinkLabel />
           </span>
           <span className="text-sm text-muted-foreground">{readme.replace(/^packages\/[^/]+\//, "")}</span>

@@ -14,15 +14,12 @@ import { Spinner } from "@codefast/ui/spinner";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import type { JSX } from "react";
 
-/**
- * The label and icon of each appearance, in the order and with the names `@codefast/theme` uses.
- *
- * @since 0.0.1
- */
-export const APPEARANCE_OPTIONS: Readonly<Record<Appearance, { icon: typeof SunIcon; label: string }>> = {
-  automatic: { icon: MonitorIcon, label: "Automatic" },
-  dark: { icon: MoonIcon, label: "Dark" },
-  light: { icon: SunIcon, label: "Light" },
+import { useMessages } from "#messages/context";
+
+const ICONS: Readonly<Record<Appearance, typeof SunIcon>> = {
+  automatic: MonitorIcon,
+  dark: MoonIcon,
+  light: SunIcon,
 };
 
 const ICON_VISIBILITY: Readonly<Record<Appearance, string>> = {
@@ -37,25 +34,26 @@ const ICON_VISIBILITY: Readonly<Record<Appearance, string>> = {
  * @since 0.0.1
  */
 export function AppearanceMenu(): JSX.Element {
+  const { appearance: messages } = useMessages();
   const { appearance, isPending, setAppearance } = useAppearance();
   // Hydration never patches a mismatched attribute, so the label keeps the server's default until hydration is done.
   const hydrated = useHasHydrated();
-  const current = APPEARANCE_OPTIONS[hydrated ? appearance : DEFAULT_APPEARANCE];
+  const current = messages.names[hydrated ? appearance : DEFAULT_APPEARANCE];
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button aria-label={`Appearance: ${current.label}`} className="max-md:hidden" size="icon-sm" variant="ghost">
+        <Button aria-label={messages.current(current)} className="max-md:hidden" size="icon-sm" variant="ghost">
           {/* All three icons render; `<html data-appearance>`, set before first paint, shows the stored one. */}
           {appearances.map((option) => {
-            const Icon = APPEARANCE_OPTIONS[option].icon;
+            const Icon = ICONS[option];
 
             return <Icon key={option} aria-hidden className={ICON_VISIBILITY[option]} />;
           })}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-busy={isPending} className="w-50">
-        <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+        <DropdownMenuLabel>{messages.title}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={appearance}
           onValueChange={(value) => {
@@ -65,7 +63,7 @@ export function AppearanceMenu(): JSX.Element {
           }}
         >
           {appearances.map((option) => {
-            const Icon = APPEARANCE_OPTIONS[option].icon;
+            const Icon = ICONS[option];
             // While the change is saved, the checked item swaps its check for a spinner; nothing is disabled.
             const saving = isPending && option === appearance;
 
@@ -76,14 +74,14 @@ export function AppearanceMenu(): JSX.Element {
                 value={option}
               >
                 <Icon aria-hidden />
-                {APPEARANCE_OPTIONS[option].label}
+                {messages.names[option]}
                 {saving ? <Spinner aria-hidden className="absolute inset-e-2" /> : null}
               </DropdownMenuRadioItem>
             );
           })}
         </DropdownMenuRadioGroup>
         <output aria-live="polite" className="sr-only">
-          {isPending ? "Saving appearance" : ""}
+          {isPending ? messages.saving : ""}
         </output>
       </DropdownMenuContent>
     </DropdownMenu>

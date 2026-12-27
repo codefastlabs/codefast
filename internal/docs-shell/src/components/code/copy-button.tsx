@@ -6,6 +6,7 @@ import type { JSX } from "react";
 
 import type { CopyState } from "#components/code/use-copy";
 import { useCopy } from "#components/code/use-copy";
+import { useMessages } from "#messages/context";
 
 /**
  * Props for {@link CopyButton}.
@@ -22,26 +23,12 @@ interface Outcome {
   /** The outcome colors the icon, which a panel's header row would mute. */
   readonly className: string;
   readonly Icon: LucideIcon;
-  /** The accessible name while the outcome shows. */
-  readonly name?: string;
-  /** What the live region says; nothing between copies, so that the next one is a change. */
-  readonly status: string;
 }
 
 const OUTCOMES: Record<CopyState, Outcome> = {
-  copied: {
-    className: "text-success hover:text-success",
-    Icon: CheckIcon,
-    name: "Copied",
-    status: "Copied to clipboard",
-  },
-  failed: {
-    className: "text-destructive hover:text-destructive",
-    Icon: XIcon,
-    name: "Copy failed",
-    status: "Copy failed. Select the code and copy it.",
-  },
-  idle: { className: "text-foreground", Icon: CopyIcon, status: "" },
+  copied: { className: "text-success hover:text-success", Icon: CheckIcon },
+  failed: { className: "text-destructive hover:text-destructive", Icon: XIcon },
+  idle: { className: "text-foreground", Icon: CopyIcon },
 };
 
 /**
@@ -50,9 +37,16 @@ const OUTCOMES: Record<CopyState, Outcome> = {
  *
  * @since 0.0.1
  */
-export function CopyButton({ label = "Copy code", text }: CopyButtonProps): JSX.Element {
+export function CopyButton({ label, text }: CopyButtonProps): JSX.Element {
+  const { code } = useMessages();
   const { copy, state } = useCopy();
-  const { className, Icon, name = label, status } = OUTCOMES[state];
+  const { className, Icon } = OUTCOMES[state];
+  const { name, status } = {
+    copied: { name: code.copied, status: code.copiedStatus },
+    failed: { name: code.failed, status: code.failedStatus },
+    // Nothing to say between copies, so that the next one is a change.
+    idle: { name: label ?? code.copy, status: "" },
+  }[state];
 
   return (
     <>

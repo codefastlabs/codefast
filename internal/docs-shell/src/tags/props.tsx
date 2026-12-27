@@ -7,6 +7,7 @@ import { createContext, use } from "react";
 import { ApiInlines } from "#components/api/api-blocks";
 import { Condition, DefaultCell, RequiredMark } from "#components/api/member-cells";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable, TableGroup } from "#components/stacked-table";
+import { useMessages } from "#messages/context";
 
 /**
  * The API page of the component a page documents, which the route has loaded with it; `undefined` on every other page.
@@ -35,6 +36,7 @@ export type PropsProps = TagProps<"Props">;
  */
 export function Props({ pick }: PropsProps): JSX.Element {
   const page = use(ApiPageContext);
+  const { props: words } = useMessages();
 
   if (page === undefined) {
     throw new Error("<Props> sits only on a component's page, whose API page it reads");
@@ -45,22 +47,22 @@ export function Props({ pick }: PropsProps): JSX.Element {
 
   return (
     <div data-slot="props">
-      <StackedTable label={`${page.title} props`}>
-        <caption className="sr-only">The props of {page.title} most pages set, by part</caption>
+      <StackedTable label={words.label(page.title)}>
+        <caption className="sr-only">{words.caption(page.title)}</caption>
         <thead>
           <tr>
             <th className="w-[21%]" scope="col">
-              Prop
+              {words.prop}
             </th>
             <th className="w-[27%]" scope="col">
-              Type
+              {words.type}
             </th>
             {defaults ? (
               <th className="w-[14%]" scope="col">
-                Default
+                {words.default}
               </th>
             ) : null}
-            <th scope="col">Description</th>
+            <th scope="col">{words.description}</th>
           </tr>
         </thead>
         {parts.map((part) => (
@@ -73,12 +75,12 @@ export function Props({ pick }: PropsProps): JSX.Element {
                   <Condition member={prop} />
                 </td>
                 <td>
-                  <MobileLabel>Type</MobileLabel>
+                  <MobileLabel>{words.type}</MobileLabel>
                   <code className={CELL_CODE_CLASS}>{prop.type}</code>
                 </td>
                 {defaults ? <DefaultCell className="md:whitespace-nowrap" member={prop} /> : null}
                 <td>
-                  <MobileLabel>Description</MobileLabel>
+                  <MobileLabel>{words.description}</MobileLabel>
                   <p className="text-pretty">
                     <ApiInlines inlines={prop.line} />
                   </p>

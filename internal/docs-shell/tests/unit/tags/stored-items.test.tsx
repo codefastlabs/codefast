@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 
-import { LISTED_ITEMS } from "#privacy-facts";
+import { en } from "#messages/en";
+import { listedItems } from "#privacy-facts";
 import { StoredItems } from "#tags/stored-items";
 
 afterEach(() => {
@@ -17,10 +18,11 @@ describe("StoredItems", () => {
 
     const table = screen.getByRole("table", { name: "What the codefastlabs.com sites store in your browser" });
     const [, ...rows] = within(table).getAllByRole("row");
+    const items = listedItems(en);
 
-    expect(rows.map((row) => within(row).getAllByRole("cell").length)).toEqual(LISTED_ITEMS.map(() => 4));
+    expect(rows.map((row) => within(row).getAllByRole("cell").length)).toEqual(items.map(() => 4));
 
-    for (const [index, { lasts, name, purpose, where }] of LISTED_ITEMS.entries()) {
+    for (const [index, { lasts, name, purpose, where }] of items.entries()) {
       // A cell also names its column, for the phone's layout that hides the header row.
       expect(rows[index]?.textContent).toBe(`${name}Where${where}Lasts${lasts}Purpose${purpose}`);
     }

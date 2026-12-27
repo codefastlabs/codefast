@@ -2,8 +2,9 @@ import { cn } from "@codefast/ui/lib/utils";
 import type { JSX, ReactNode } from "react";
 
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#components/stacked-table";
+import { useMessages } from "#messages/context";
 import { SHARED_COOKIE_DOMAIN } from "#preferences";
-import { LISTED_ITEMS } from "#privacy-facts";
+import { listedItems } from "#privacy-facts";
 
 /**
  * What the sites keep in a visitor's browser, one row a cookie or key, then the note the page adds to it.
@@ -11,34 +12,37 @@ import { LISTED_ITEMS } from "#privacy-facts";
  * @since 0.0.3
  */
 export function StoredItems({ children }: { readonly children?: ReactNode }): JSX.Element {
+  const messages = useMessages();
+  const { caption, heads, label } = messages.storedItems;
+
   return (
     <div className="flex flex-col gap-4">
-      <StackedTable label="What the sites store">
-        <caption className="sr-only">What the {SHARED_COOKIE_DOMAIN} sites store in your browser</caption>
+      <StackedTable label={label}>
+        <caption className="sr-only">{caption(SHARED_COOKIE_DOMAIN)}</caption>
         <thead>
           <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Where</th>
-            <th scope="col">Lasts</th>
-            <th scope="col">Purpose</th>
+            <th scope="col">{heads.name}</th>
+            <th scope="col">{heads.where}</th>
+            <th scope="col">{heads.lasts}</th>
+            <th scope="col">{heads.purpose}</th>
           </tr>
         </thead>
         <tbody>
-          {LISTED_ITEMS.map((item) => (
+          {listedItems(messages).map((item) => (
             <tr key={item.name}>
               <td>
                 <code className={cn(CELL_CODE_CLASS, "md:whitespace-nowrap")}>{item.name}</code>
               </td>
               <td>
-                <MobileLabel>Where</MobileLabel>
+                <MobileLabel>{heads.where}</MobileLabel>
                 {item.where}
               </td>
               <td>
-                <MobileLabel>Lasts</MobileLabel>
+                <MobileLabel>{heads.lasts}</MobileLabel>
                 {item.lasts}
               </td>
               <td>
-                <MobileLabel>Purpose</MobileLabel>
+                <MobileLabel>{heads.purpose}</MobileLabel>
                 {item.purpose}
               </td>
             </tr>

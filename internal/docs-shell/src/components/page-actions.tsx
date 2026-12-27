@@ -13,6 +13,7 @@ import type { JSX } from "react";
 
 import { useCopy } from "#components/code/use-copy";
 import { ExternalLinkNote } from "#components/external-link-label";
+import { useMessages } from "#messages/context";
 import { siteOrigin } from "#site-config";
 import { useSite } from "#site-context";
 
@@ -35,13 +36,13 @@ async function copyMarkdown(href: string): Promise<void> {
   await navigator.clipboard.write([new ClipboardItem({ "text/plain": downloadMarkdown(href) })]);
 }
 
-/** The links an assistant opens with this page's Markdown twin as its first message. */
-function assistantUrls(markdownUrl: string): { readonly chatgpt: string; readonly claude: string } {
-  const prompt = encodeURIComponent(`Read ${markdownUrl} so I can ask questions about it.`);
+/** The links that open an assistant with `prompt` as the first message. */
+function assistantUrls(prompt: string): { readonly chatgpt: string; readonly claude: string } {
+  const query = encodeURIComponent(prompt);
 
   return {
-    chatgpt: `https://chatgpt.com/?hints=search&q=${prompt}`,
-    claude: `https://claude.ai/new?q=${prompt}`,
+    chatgpt: `https://chatgpt.com/?hints=search&q=${query}`,
+    claude: `https://claude.ai/new?q=${query}`,
   };
 }
 
@@ -54,9 +55,10 @@ const HINT_CLASS = "ms-auto font-mono text-xs text-muted-foreground";
  */
 export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
   const { config } = useSite();
+  const { actions } = useMessages();
   const { copy, state } = useCopy();
   const markdownHref = markdownPath(slug);
-  const assistants = assistantUrls(`${siteOrigin(config.id)}${markdownHref}`);
+  const assistants = assistantUrls(actions.prompt(`${siteOrigin(config.id)}${markdownHref}`));
 
   return (
     <div className="flex items-center">
@@ -76,37 +78,37 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
           ) : (
             <CopyIcon aria-hidden />
           )}
-          {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy page"}
+          {state === "copied" ? actions.copied : state === "failed" ? actions.failed : actions.copy}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button aria-label="More page actions" className="hit-area" size="icon-sm" variant="outline">
+            <Button aria-label={actions.more} className="hit-area" size="icon-sm" variant="outline">
               <ChevronDownIcon aria-hidden />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-60">
             <DropdownMenuItem asChild>
               <a href={markdownHref}>
-                View as Markdown
+                {actions.markdown}
                 <span className={HINT_CLASS}>.md</span>
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={assistants.chatgpt}>
-                Open in ChatGPT
+                {actions.chatgpt}
                 <ExternalLinkNote />
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href={assistants.claude}>
-                Open in Claude
+                {actions.claude}
                 <ExternalLinkNote />
               </a>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <a href="/llms.txt">
-                This site for AI tools
+                {actions.llms}
                 <span className={HINT_CLASS}>llms.txt</span>
               </a>
             </DropdownMenuItem>
@@ -114,7 +116,7 @@ export function PageActions({ slug }: { readonly slug: string }): JSX.Element {
         </DropdownMenu>
       </ButtonGroup>
       <output aria-live="polite" className="sr-only">
-        {state === "copied" ? "Page copied as Markdown" : state === "failed" ? "Copying the page failed" : ""}
+        {state === "copied" ? actions.copiedStatus : state === "failed" ? actions.failedStatus : ""}
       </output>
     </div>
   );

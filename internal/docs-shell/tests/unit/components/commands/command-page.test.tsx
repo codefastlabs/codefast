@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { CommandPage } from "#components/commands/command-page";
 import { CommandsIndexPage } from "#components/commands/commands-index-page";
 import { commandNavGroups } from "#components/docs-nav";
+import { en } from "#messages/en";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-shell/commands", () => {
@@ -130,7 +131,7 @@ describe("CommandsIndexPage", () => {
 
 describe("commandNavGroups", () => {
   it("leads with the index, then each group's commands", () => {
-    expect(commandNavGroups()).toEqual([
+    expect(commandNavGroups(en)).toEqual([
       { links: [{ title: "All commands", url: "/commands" }] },
       { links: [{ title: "publish:prepare", url: "/commands/publish-prepare" }], title: "Write" },
       { links: [{ title: "audit:links", url: "/commands/audit-links" }], title: "Audit" },

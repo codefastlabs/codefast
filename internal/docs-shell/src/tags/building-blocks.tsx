@@ -1,4 +1,3 @@
-import { countWord } from "@internal/docs-content/count-word";
 import type { TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
@@ -6,6 +5,7 @@ import { API_PATH, apiCategoryId } from "#api-loader";
 import { BUILDING_BLOCKS_CATEGORY } from "#component-catalog";
 import { ArrowLink } from "#components/arrow-link";
 import { INLINE_CODE_CLASS } from "#components/code/code-styles";
+import { useMessages } from "#messages/context";
 import { camelName, spokenName, subpathNames } from "#package-facts";
 import { ownPackageFacts } from "#site-config";
 import { useSite } from "#site-context";
@@ -38,10 +38,6 @@ function Column({ children, title }: { readonly children: ReactNode; readonly ti
   );
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${String(count)} ${count === 1 ? one : many}`;
-}
-
 /**
  * The names a page lists in a comma-separated prop, each checked against the ones the package exports.
  *
@@ -64,15 +60,15 @@ export function pickNames(list: string, known: ReadonlyArray<string>, prop: stri
 }
 
 /**
- * What follows the hook at `index` of `shown`: a comma, " and " before the last when none are hidden, nothing after the
+ * What follows the hook at `index` of `shown`: a comma, `and` before the last when none are hidden, nothing after the
  * last.
  */
-function hookSeparator(index: number, shown: number, hidden: number): string {
+function hookSeparator(index: number, shown: number, hidden: number, and: string): string {
   if (index === shown - 1) {
     return "";
   }
 
-  return index === shown - 2 && hidden === 0 ? " and " : ", ";
+  return index === shown - 2 && hidden === 0 ? and : ", ";
 }
 
 /**
@@ -112,6 +108,7 @@ function BuildingBlocksBody({
   primitives: primitivePick,
 }: BuildingBlocksProps): JSX.Element | null {
   const { config } = useSite();
+  const { and, buildingBlocks } = useMessages();
   const own = ownPackageFacts(config.id);
   const exports = own?.exports ?? [];
   const hooks = subpathNames(exports, "hooks").map(camelName);
@@ -131,25 +128,24 @@ function BuildingBlocksBody({
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-6">
         {hooks.length === 0 ? null : (
-          <Column title={plural(hooks.length, "hook", "hooks")}>
+          <Column title={buildingBlocks.hooks(hooks.length)}>
             {shownHooks.map((hook, index) => (
               <span key={hook}>
                 <Code>{hook}</Code>
-                {hookSeparator(index, shownHooks.length, hiddenHooks)}
+                {hookSeparator(index, shownHooks.length, hiddenHooks, and)}
               </span>
             ))}
-            {hiddenHooks > 0 ? ` and ${countWord(hiddenHooks)} more.` : "."}
+            {hiddenHooks > 0 ? buildingBlocks.more(hiddenHooks) : "."}
           </Column>
         )}
         {variant === undefined ? null : (
-          <Column title={plural(variants.length, "variant function", "variant functions")}>
-            Style your own element like a component: <Code>{`${camelName(variant)}Variants()`}</Code>, merged through{" "}
-            <Code>cn()</Code>.
+          <Column title={buildingBlocks.variants(variants.length)}>
+            {buildingBlocks.style(<Code>{`${camelName(variant)}Variants()`}</Code>, <Code>cn()</Code>)}
           </Column>
         )}
         {primitives.length === 0 ? null : (
-          <Column title={plural(primitives.length, "primitive", "primitives")}>
-            Unstyled behaviour under the components: {primitives.join(", ")}.
+          <Column title={buildingBlocks.primitives(primitives.length)}>
+            {buildingBlocks.unstyled(primitives.join(", "))}
           </Column>
         )}
       </div>
@@ -167,12 +163,13 @@ function BuildingBlocksBody({
  */
 function BuildingBlocksLink(): JSX.Element | null {
   const { config } = useSite();
+  const { buildingBlocks } = useMessages();
   // The tab's own `url`, not `API_PATH`: a link typed as `/api` fails `tsc` in a site, like the hub, with no API route.
   const apiTab = config.tabs.find((tab) => tab.url === API_PATH);
 
   return apiTab === undefined ? null : (
     <ArrowLink className="text-sm" hash={apiCategoryId(BUILDING_BLOCKS_CATEGORY)} to={apiTab.url}>
-      {BUILDING_BLOCKS_CATEGORY}
+      {buildingBlocks.title}
     </ArrowLink>
   );
 }

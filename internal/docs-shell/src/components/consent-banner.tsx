@@ -10,17 +10,10 @@ import { buttonVariants } from "@codefast/ui/variants/button";
 import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { useMessages } from "#messages/context";
 import { setPrivacyChoicesOpen, usePrivacyChoicesOpen } from "#privacy-choices-store";
 import { siteOrigin } from "#site-config";
 import { useSiteConsent } from "#use-site-consent";
-
-/**
- * What the banner asks, before its link to the privacy policy.
- *
- * @since 0.0.1
- */
-export const CONSENT_QUESTION =
-  "We count page views with Google Analytics and Vercel Web Analytics. Whether counting waits for your choice depends on your region. Your choice applies to every codefastlabs.com site.";
 
 const STATUS_CLEAR_MS = 5000;
 
@@ -46,6 +39,7 @@ const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "hit-area min-w-
  */
 export function ConsentBanner(): JSX.Element | null {
   const { consent, isResolved } = useSiteConsent();
+  const { consent: messages } = useMessages();
   const reopened = usePrivacyChoicesOpen();
   const [saved, setSaved] = useState<"accepted" | "declined" | undefined>(undefined);
   const bannerRef = useRef<HTMLElement>(null);
@@ -96,17 +90,14 @@ export function ConsentBanner(): JSX.Element | null {
         {saved === undefined || open ? null : (
           <span className={`block ${CARD_CLASS}`}>
             <span>
-              {saved === "accepted"
-                ? "Page views are counted on every codefastlabs.com site."
-                : "Page views are not counted on any codefastlabs.com site."}{" "}
-              Change it any time from <span className="font-medium">Privacy choices</span> in the footer.
+              {messages[saved]} {messages.change(<span className="font-medium">{messages.title}</span>)}
             </span>
           </span>
         )}
       </output>
       {open ? (
         <ConsentBannerRoot
-          aria-label="Privacy choices"
+          aria-label={messages.title}
           className={cn(CARD_CLASS, "flex flex-wrap items-center gap-x-4 gap-y-3 max-md:flex-col max-md:items-stretch")}
           consent={consent}
           open
@@ -119,12 +110,12 @@ export function ConsentBanner(): JSX.Element | null {
           }}
         >
           <ConsentBannerDescription className="flex-[1_1_280px] max-md:flex-none">
-            {CONSENT_QUESTION}{" "}
+            {messages.question}{" "}
             <a
               className="font-medium text-primary underline underline-offset-4 hover:text-foreground"
               href={`${siteOrigin("hub")}/privacy`}
             >
-              Privacy policy
+              {messages.policy}
             </a>
           </ConsentBannerDescription>
           <ConsentBannerActions className="flex flex-none gap-2">
@@ -136,7 +127,7 @@ export function ConsentBanner(): JSX.Element | null {
                   setPrivacyChoicesOpen(false);
                 }}
               >
-                Close
+                {messages.close}
               </button>
             ) : null}
             <ConsentBannerReject
@@ -145,7 +136,7 @@ export function ConsentBanner(): JSX.Element | null {
                 decided(false);
               }}
             >
-              Decline
+              {messages.decline}
             </ConsentBannerReject>
             <ConsentBannerAccept
               className={ACTION_CLASS}
@@ -153,7 +144,7 @@ export function ConsentBanner(): JSX.Element | null {
                 decided(true);
               }}
             >
-              Accept
+              {messages.accept}
             </ConsentBannerAccept>
           </ConsentBannerActions>
         </ConsentBannerRoot>

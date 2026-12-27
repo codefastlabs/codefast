@@ -2,9 +2,9 @@ import { Badge } from "@codefast/ui/badge";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
-import { EXTERNAL_LINK_NOTE } from "#components/external-link-label";
 import { githubBlobUrl } from "#github";
-import { formatDay, latestRelease, listOf, newestFirst } from "#package-facts";
+import { useMessages } from "#messages/context";
+import { latestRelease, listOf, newestFirst } from "#package-facts";
 import { allPackageFacts } from "#site-config";
 import type { SectionParts } from "#tags/section";
 
@@ -17,6 +17,7 @@ const RELEASES_ID = "releases";
  * @since 0.0.1
  */
 export function LatestRelease(): JSX.Element | null {
+  const { day, releases } = useMessages();
   const latest = latestRelease(allPackageFacts());
 
   if (latest === undefined) {
@@ -25,18 +26,20 @@ export function LatestRelease(): JSX.Element | null {
 
   return (
     <Badge asChild className="hit-area self-start overflow-visible text-muted-foreground" variant="outline">
-      <a href={`#${RELEASES_ID}`}>Latest release · {formatDay(latest.day)}</a>
+      <a href={`#${RELEASES_ID}`}>{releases.latest(day(latest.day))}</a>
     </Badge>
   );
 }
 
 function ReleaseIntro(): JSX.Element {
+  const messages = useMessages();
+  const { releases } = messages;
   const latest = latestRelease(allPackageFacts());
 
   return (
     <p>
-      {latest === undefined ? null : `The latest, on ${formatDay(latest.day)}, moved ${listOf(latest.ids)}. `}
-      Each version opens that package’s changelog on GitHub.
+      {latest === undefined ? null : `${releases.intro(messages.day(latest.day), listOf(latest.ids, messages))} `}
+      {releases.opens}
     </p>
   );
 }
@@ -46,6 +49,7 @@ function ReleaseIntro(): JSX.Element {
  * GitHub; a version whose changelog entry marks a breaking change says so. The site never renders a changelog.
  */
 function ReleaseListBody(): JSX.Element {
+  const { day, externalLink, releases } = useMessages();
   const packages = newestFirst(allPackageFacts());
 
   return (
@@ -64,18 +68,16 @@ function ReleaseListBody(): JSX.Element {
               </span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-xs text-muted-foreground">
-                  {facts.release.date === undefined ? "Not yet tagged" : formatDay(facts.release.date, true)}
+                  {facts.release.date === undefined ? releases.untagged : day(facts.release.date, true)}
                 </span>
-                {facts.release.breaking ? <Badge variant="destructive">Breaking</Badge> : null}
+                {facts.release.breaking ? <Badge variant="destructive">{releases.breaking}</Badge> : null}
               </span>
-              <span className="sr-only">{`changelog on GitHub ${EXTERNAL_LINK_NOTE}`}</span>
+              <span className="sr-only">{`${releases.changelog} ${externalLink}`}</span>
             </a>
           </li>
         ))}
       </ul>
-      <p className="text-xs font-medium text-muted-foreground">
-        Version from package.json · release dates from the release tags
-      </p>
+      <p className="text-xs font-medium text-muted-foreground">{releases.source}</p>
     </div>
   );
 }

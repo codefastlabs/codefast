@@ -1,5 +1,6 @@
 import { packages } from "virtual:docs-shell/packages";
 
+import type { Messages } from "#messages/table";
 import { installPackages } from "#package-facts";
 import type { PackageId, PackageMetadata, SiteSection } from "#package-ids";
 import { PACKAGE_IDS } from "#package-ids";
@@ -12,8 +13,6 @@ import { productionOrigin, resolveSiteOrigin } from "#site-origin";
  * @since 0.0.1
  */
 export interface SiteEntry {
-  /** For a package, its `package.json#description`, verbatim. */
-  readonly description: string;
   readonly id: SiteId;
   /** Whether the site is deployed; links to a planned site go to its package on GitHub, and search skips it. */
   readonly live: boolean;
@@ -30,12 +29,25 @@ export interface SiteEntry {
 }
 
 /**
+ * A package's entry in the site directory.
+ */
+export interface PackageEntry extends SiteEntry {
+  /** `package.json#description`, verbatim. */
+  readonly description: string;
+}
+
+/**
+ * What a tab opens: a section of a package's site, a site's home, or the hub's brand page.
+ */
+export type TabId = SiteSection | "brand" | "home" | "overview";
+
+/**
  * A tab in a package site's package bar.
  *
  * @since 0.0.1
  */
 export interface SiteTab {
-  readonly label: string;
+  readonly id: TabId;
   /** The URL path the tab opens: a section's index, or `/` for the home. */
   readonly url: string;
 }
@@ -94,13 +106,6 @@ export const GITHUB_REPOSITORY = "https://github.com/codefastlabs/codefast";
  * @since 0.0.1
  */
 export const DAU_URL = "https://dau.codefastlabs.com";
-
-/**
- * What the package menu says Dấu is.
- *
- * @since 0.0.1
- */
-export const DAU_DESCRIPTION = "Vietnamese input for macOS";
 
 /**
  * The groups the hub sorts packages into, in its filter's order.
@@ -211,16 +216,6 @@ export function ownPackageFacts(id: SiteId): PackageFacts | undefined {
   return id === "hub" ? undefined : packageFacts(id);
 }
 
-/** What the tab of each section is called. */
-const SECTION_LABELS: Readonly<Record<SiteSection, string>> = {
-  api: "API",
-  commands: "Commands",
-  components: "Components",
-  examples: "Examples",
-  guides: "Guides",
-  presets: "Presets",
-};
-
 /**
  * The settings of a package's site, all of them from what the package's folder holds.
  *
@@ -235,15 +230,12 @@ export function packageSite(id: PackageId): SiteConfig {
     githubFiles: records.map((name) => `${folder}/${name}`),
     id,
     ref: import.meta.env.VITE_RELEASE_REF ?? "main",
-    tabs: [
-      { label: "Overview", url: "/" },
-      ...sections.map((section) => ({ label: SECTION_LABELS[section], url: `/${section}` })),
-    ],
+    tabs: [{ id: "overview", url: "/" }, ...sections.map((section) => ({ id: section, url: `/${section}` }))],
     version,
   };
 }
 
-function packageEntry(id: PackageId): SiteEntry {
+function packageEntry(id: PackageId): PackageEntry {
   const metadata = metadataOf(id);
 
   return {
@@ -259,27 +251,21 @@ function packageEntry(id: PackageId): SiteEntry {
 }
 
 /**
+ * The package sites, in the switcher's order.
+ *
+ * @since 0.0.1
+ */
+export const PACKAGE_ENTRIES: ReadonlyArray<PackageEntry> = PACKAGE_IDS.map(packageEntry);
+
+/**
  * Every Codefast site, hub first, then the packages in the switcher's order.
  *
  * @since 0.0.1
  */
 export const SITES: ReadonlyArray<SiteEntry> = [
-  {
-    description: "Open-source TypeScript packages from Codefast Labs.",
-    id: "hub",
-    live: true,
-    name: "codefastlabs.com",
-    url: productionOrigin("hub"),
-  },
-  ...PACKAGE_IDS.map(packageEntry),
+  { id: "hub", live: true, name: "codefastlabs.com", url: productionOrigin("hub") },
+  ...PACKAGE_ENTRIES,
 ];
-
-/**
- * The package sites, in the switcher's order.
- *
- * @since 0.0.1
- */
-export const PACKAGE_ENTRIES: ReadonlyArray<SiteEntry> = SITES.filter((site) => site.packageName !== undefined);
 
 /**
  * Finds a site in the directory.
@@ -329,10 +315,10 @@ export function siteHref(id: SiteId): string {
  *
  * @since 0.0.1
  */
-export function searchLabel(id: SiteId): string {
+export function searchLabel(id: SiteId, { search }: Messages): string {
   if (id === "hub") {
-    return "Search every package";
+    return search.hub;
   }
 
-  return id === "ui" ? "Search components" : `Search ${siteEntry(id).name} docs`;
+  return id === "ui" ? search.ui : search.site(siteEntry(id).name);
 }

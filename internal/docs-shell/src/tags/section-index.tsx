@@ -7,6 +7,7 @@ import { manifest } from "virtual:docs-content/pages";
 import { CAPTION_CODE_CLASS } from "#components/code/code-styles";
 import type { IndexGroup, IndexItem } from "#components/filtered-index";
 import { FilteredIndex } from "#components/filtered-index";
+import { useMessages } from "#messages/context";
 import { pageLabel } from "#page-kind";
 
 function findFolder(nodes: ReadonlyArray<NavNode>, url: string): NavFolder | undefined {
@@ -83,6 +84,7 @@ export function sectionGroups(folder: NavFolder, pages: ReadonlyArray<ManifestPa
  * @since 0.0.1
  */
 export function SectionIndex(): JSX.Element | null {
+  const { filter } = useMessages();
   const { pathname } = useLocation();
   const url = pathname === "/" ? "/" : pathname.replace(/\/$/, "");
   const folder = findFolder(manifest.tree, url);
@@ -93,20 +95,14 @@ export function SectionIndex(): JSX.Element | null {
 
   const groups = sectionGroups(folder, manifest.pages);
   const hasApis = groups.some((group) => group.items.some((item) => (item.chips ?? []).length > 0));
-  const plural = folder.title.toLowerCase();
-  const singular = plural.replace(/s$/, "");
 
   return (
     <FilteredIndex
-      caption={
-        <>
-          From each page’s front matter, in <code className={CAPTION_CODE_CLASS}>meta.json</code> order
-        </>
-      }
+      caption={filter.source(<code className={CAPTION_CODE_CLASS}>meta.json</code>)}
       groups={groups}
-      label={`Filter ${plural}`}
-      noun={[singular, plural]}
-      placeholder={hasApis ? "Title or API, like scoped" : "Title or word"}
+      label={filter.label(folder.title)}
+      noun={filter.noun(folder.title)}
+      placeholder={hasApis ? filter.placeholderWithApis : filter.placeholder}
     />
   );
 }

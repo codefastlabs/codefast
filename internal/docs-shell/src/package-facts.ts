@@ -1,3 +1,4 @@
+import type { Messages } from "#messages/table";
 import type { PackagePeer, Palette } from "#package-ids";
 import type { PackageFacts, PackageGroup } from "#site-config";
 
@@ -56,13 +57,21 @@ export function nodeFloor(packages: ReadonlyArray<Pick<PackageFacts, "node">>): 
   return highestFloor(packages.map((facts) => floorOf(facts.node)));
 }
 
+/** The browsers that share a floor, and the floor. */
+const BROWSER_FLOOR: ReadonlyArray<{ readonly names: ReadonlyArray<string>; readonly version: string }> = [
+  { names: ["Chrome", "Edge"], version: "136" },
+  { names: ["Firefox"], version: "136" },
+  { names: ["Safari"], version: "18.4" },
+];
+
 /**
- * The browsers every package's browser code supports, as [SUPPORT.md](../../../SUPPORT.md#browsers) states them. No
- * `package.json` field carries a browser floor, so this restates that page, and a unit test holds the two equal.
- *
- * @since 0.0.1
+ * The browsers every package's browser code supports, as [SUPPORT.md](../../../SUPPORT.md#browsers) states them:
+ * `Chrome and Edge 136, Firefox 136, Safari 18.4`. No `package.json` field carries it, so a unit test holds the two
+ * equal.
  */
-export const BROWSER_FLOOR: ReadonlyArray<string> = ["Chrome and Edge 136", "Firefox 136", "Safari 18.4"];
+export function browserFloor(messages: Messages): string {
+  return BROWSER_FLOOR.map(({ names, version }) => `${listOf(names, messages)} ${version}`).join(", ");
+}
 
 /**
  * The floor of a peer across packages: the highest range any package declares for `name`.
@@ -80,22 +89,8 @@ export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, 
  *
  * @since 0.0.1
  */
-export function listOf(names: ReadonlyArray<string>): string {
-  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
-}
-
-/**
- * A `YYYY-MM-DD` day in the reader-facing form: `6 December 2026`, or `6 Dec 2026` when `short`.
- *
- * @since 0.0.1
- */
-export function formatDay(day: string, short = false): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: short ? "short" : "long",
-    timeZone: "UTC",
-    year: "numeric",
-  }).format(new Date(`${day}T00:00:00Z`));
+export function listOf(names: ReadonlyArray<string>, messages: Messages): string {
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")}${messages.and}${names.at(-1) ?? ""}`;
 }
 
 /**
@@ -179,26 +174,24 @@ export function groupSentences(
   group: PackageGroup,
   packages: ReadonlyArray<Pick<PackageFacts, "group" | "id">>,
   edges: ReadonlyArray<PackageEdge>,
+  messages: Messages,
 ): Array<string> {
   const members = packages.filter((facts) => facts.group === group);
 
   return members.flatMap((facts) => {
-    const dependencies = edges.filter((edge) => edge.from === facts.id && edge.kind === "dependency");
-    const peers = edges.filter((edge) => edge.from === facts.id && edge.kind === "peer");
-    const touched = edges.some((edge) => edge.from === facts.id || edge.to === facts.id);
+    const related = (kind: PackageEdge["kind"]): string | undefined => {
+      const ids = edges.filter((edge) => edge.from === facts.id && edge.kind === kind).map((edge) => edge.to);
 
-    if (!touched) {
-      return [`${facts.id} stands alone.`];
+      return ids.length === 0 ? undefined : listOf(ids, messages);
+    };
+    const dependencies = related("dependency");
+    const peers = related("peer");
+
+    if (dependencies !== undefined || peers !== undefined) {
+      return [messages.packageMap.relation(facts.id, dependencies, peers)];
     }
 
-    const parts = [
-      ...(dependencies.length > 0
-        ? [`depends on ${listOf(dependencies.map((edge) => edge.to))}, installed with it`]
-        : []),
-      ...(peers.length > 0 ? [`takes ${listOf(peers.map((edge) => edge.to))} as a peer`] : []),
-    ];
-
-    return parts.length === 0 ? [] : [`${facts.id} ${parts.join(", and ")}.`];
+    return edges.some((edge) => edge.to === facts.id) ? [] : [messages.packageMap.alone(facts.id)];
   });
 }
 

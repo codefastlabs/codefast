@@ -5,6 +5,7 @@ import { createContext, isValidElement, use } from "react";
 import { CodePre } from "#components/code/code-pre";
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS } from "#components/code/code-styles";
 import { CopyButton } from "#components/code/copy-button";
+import { useMessages } from "#messages/context";
 
 /**
  * What a tag puts in the header of the code blocks inside it.
@@ -74,13 +75,10 @@ export function Pre({ children, className, ...props }: ComponentProps<"pre">): J
   const language = (props as Record<string, unknown>)["data-language"];
   const header = use(CodeBlockHeaderContext);
   const bare = use(BareCodeContext);
+  const messages = useMessages();
   const name = header?.name ?? (typeof header?.label === "string" ? header.label : undefined);
   const pre = (
-    <CodePre
-      {...props}
-      aria-label={name === undefined ? "Code, scrollable" : `${name}, scrollable code`}
-      className={className}
-    >
+    <CodePre {...props} aria-label={messages.code.scrolls(name)} className={className}>
       {children}
     </CodePre>
   );

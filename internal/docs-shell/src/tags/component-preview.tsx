@@ -7,6 +7,7 @@ import { createContext, use } from "react";
 import { CodeBlockHeaderContext } from "#components/code/code-block";
 import { HydrateOnView, RunningDemo } from "#components/running-demo";
 import { demoFrameUrl } from "#demo-frame";
+import { useMessages } from "#messages/context";
 
 /**
  * The fragment a component page's first preview takes, which opens the page's outline.
@@ -60,19 +61,16 @@ export function ComponentPreview({
   heading,
   name,
 }: ComponentPreviewProps): JSX.Element {
+  const { preview } = useMessages();
   const lead = use(LeadDemoContext) === name;
   const tabs = (
     <Tabs className="gap-0" defaultValue="preview">
-      <TabsList
-        aria-label={heading === undefined ? "Demo views" : `${heading} demo views`}
-        className="mb-2"
-        variant="line"
-      >
+      <TabsList aria-label={preview.views(heading)} className="mb-2" variant="line">
         <TabsTrigger className="hit-area" value="preview">
-          Preview
+          {preview.preview}
         </TabsTrigger>
         <TabsTrigger className="hit-area" value="code">
-          Code
+          {preview.code}
         </TabsTrigger>
       </TabsList>
       <TabsContent
@@ -98,7 +96,7 @@ export function ComponentPreview({
             className={cn("block w-full", FRAME_HEIGHT[frame])}
             loading="lazy"
             src={demoFrameUrl(name)}
-            title={`${heading ?? name} demo`}
+            title={preview.demo(heading ?? name)}
           />
         )}
       </TabsContent>
@@ -112,7 +110,7 @@ export function ComponentPreview({
     <div className="scroll-mt-[calc(var(--header-height)+1.5rem)]" id={LEAD_PREVIEW_ID}>
       {/* The page starts here for a screen reader's heading list, and a demo's own headings come under it. */}
       <h2 className="sr-only" data-pagefind-ignore="">
-        Preview
+        {preview.preview}
       </h2>
       {tabs}
     </div>

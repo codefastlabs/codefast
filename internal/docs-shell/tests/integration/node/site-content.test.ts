@@ -6,10 +6,11 @@ import { collectDocs } from "@internal/docs-content/collect";
 import { countWord } from "@internal/docs-content/count-word";
 import { docsMarkdown } from "@internal/docs-content/vite-plugin";
 
+import { en } from "#messages/en";
 import { siteContent } from "#node/site-content";
 import { PACKAGE_IDS } from "#package-ids";
 import { CONSENT_MAX_AGE_DAYS } from "#preferences";
-import { EXAMPLE_ITEMS, OPT_IN_REGIONS, STORED_ITEMS } from "#privacy-facts";
+import { EXAMPLE_ITEMS, listedItems, STORED_ITEMS } from "#privacy-facts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -38,14 +39,14 @@ describe("siteContent", () => {
 
     // One space between words, since a line of the file and a column of the table are as wide as they need to be.
     const markdown = (await docsMarkdown(page, pages, docs)).replaceAll(/\s+/g, " ").toLowerCase();
-    const cookies = STORED_ITEMS.filter(({ where }) => where === "Cookie").length;
-    const items = [...STORED_ITEMS, ...EXAMPLE_ITEMS];
+    const cookies = STORED_ITEMS.filter(({ where }) => where === "cookie").length;
+    const items = listedItems(en);
 
     expect(markdown).toContain(`${countWord(cookies)} cookies on`);
     expect(markdown).toContain(`${countWord(STORED_ITEMS.length - cookies)} keys in your browser's storage`);
     expect(markdown).toContain(`the last ${countWord(EXAMPLE_ITEMS.length)} rows are set by examples`);
     expect(markdown).toContain(`after ${CONSENT_MAX_AGE_DAYS} days you are asked again`);
-    expect(markdown).toContain(`opt-in: **${OPT_IN_REGIONS.toLowerCase()}**`);
+    expect(markdown).toContain(`opt-in: **${en.storedItems.optInRegions.toLowerCase()}**`);
     expect(markdown.match(/\| `[\w-]+` \|/g)).toHaveLength(items.length);
 
     for (const { lasts, name, purpose, where } of items) {

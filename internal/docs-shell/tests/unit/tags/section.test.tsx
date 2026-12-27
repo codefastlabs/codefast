@@ -2,9 +2,9 @@ import type { ManifestPage } from "@internal/docs-content/manifest";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-import { CONSENT_QUESTION } from "#components/consent-banner";
 import type { SectionLayout } from "#home-context";
 import { PageLayoutContext } from "#home-context";
+import { en } from "#messages/en";
 import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
 import { Section } from "#tags/section";
@@ -92,7 +92,7 @@ describe("Section", () => {
     const figure = screen.getByRole("figure", { name: "The consent banner, as a visitor sees it" });
 
     expect(section.firstElementChild?.lastElementChild?.contains(figure)).toBe(true);
-    expect(figure.textContent).toContain(CONSENT_QUESTION);
+    expect(figure.textContent).toContain(en.consent.question);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getAllByRole("region")).toEqual([section]);
   });
