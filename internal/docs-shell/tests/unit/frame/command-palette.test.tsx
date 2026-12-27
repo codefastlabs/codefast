@@ -34,7 +34,7 @@ vi.mock("virtual:docs-content/pages", () => ({
         description: "",
         section: ["Guides", "How-to guides"],
         slug: "guides/how-to/confirm-a-destructive-action",
-        sourcePath: "guides/how-to/confirm-a-destructive-action",
+        sourcePath: "en/guides/how-to/confirm-a-destructive-action",
         title: "Confirm a destructive action",
         url: "/guides/how-to/confirm-a-destructive-action",
       },

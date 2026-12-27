@@ -20,7 +20,7 @@ const { PAGES, summary } = vi.hoisted(() => {
       lead: `\`${title}\` it is.`,
       section: ["Components", category],
       slug,
-      sourcePath: path,
+      sourcePath: `en/${path}`,
       title,
       url: `/${path}`,
     };

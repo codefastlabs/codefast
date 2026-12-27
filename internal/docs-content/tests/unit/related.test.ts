@@ -9,7 +9,7 @@ import { literalProps } from "#literal-props";
 import { relatedPages, remarkRelated } from "#related";
 
 function related(body: string): { readonly file: VFile; readonly tag: MdxJsxFlowElement; readonly tree: Root } {
-  const file = new VFile({ path: "docs/index.mdx", value: `<Related>\n\n${body}\n\n</Related>\n` });
+  const file = new VFile({ path: "docs/en/index.mdx", value: `<Related>\n\n${body}\n\n</Related>\n` });
   const tree: Root = unified().use(remarkParse).use(remarkMdx).parse(file);
   const [tag] = tree.children;
 

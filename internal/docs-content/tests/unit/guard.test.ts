@@ -7,7 +7,7 @@ import { IN_BOTH } from "#tests/support/words";
 
 const FRONTMATTER = "---\ntitle: A page\ndescription: What it is for.\n---\n\n";
 
-async function guard(body: string, frontmatter = FRONTMATTER, page = "index.mdx"): Promise<void> {
+async function guard(body: string, frontmatter = FRONTMATTER, page = "en/index.mdx"): Promise<void> {
   const processor = unified().use(remarkDocsGuard, {
     demoNames: new Set(["button-demo"]),
     docsDir: "/docs",
@@ -106,14 +106,14 @@ describe("remarkDocsGuard", () => {
     );
   });
 
-  it.each(["index.mdx", "brand.mdx", "vi/index.mdx", "vi/brand.mdx"])(
+  it.each(["en/index.mdx", "en/brand.mdx", "vi/index.mdx", "vi/brand.mdx"])(
     "takes a home tag on %s, right in the folder of its language",
     async (page) => {
       await expect(guard("<Setup />", FRONTMATTER, page)).resolves.toBeUndefined();
     },
   );
 
-  it.each(["guides/first.mdx", "guides/index.mdx", "components/form/select.mdx", "vi/guides/first.mdx"])(
+  it.each(["en/guides/first.mdx", "en/guides/index.mdx", "en/components/form/select.mdx", "vi/guides/first.mdx"])(
     "rejects a home tag on %s with its line",
     async (page) => {
       await expect(guard("Some text.\n\n<Setup />", FRONTMATTER, page)).rejects.toMatchObject({

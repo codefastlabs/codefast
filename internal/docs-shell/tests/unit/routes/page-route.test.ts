@@ -14,7 +14,7 @@ const { BOX, FIRST, manifestOf } = vi.hoisted(() => {
     description: "What it is.",
     section: [],
     slug,
-    sourcePath: slug,
+    sourcePath: `en/${slug}`,
     title,
     url: `/${slug}`,
   });

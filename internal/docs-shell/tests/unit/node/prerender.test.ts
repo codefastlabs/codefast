@@ -10,7 +10,17 @@ function page(url: string, language: string): ReturnType<SitePages["pages"]>[num
   const slug = url.slice(1);
   const frontmatter = { description: "What it is.", title: "Page" };
 
-  return { demos: [], file: `${slug}.mdx`, frontmatter, language, section: [], slug, sourcePath: slug, toc: [], url };
+  return {
+    demos: [],
+    file: `en/${slug}.mdx`,
+    frontmatter,
+    language,
+    section: [],
+    slug,
+    sourcePath: `en/${slug}`,
+    toc: [],
+    url,
+  };
 }
 
 /** The pages of a site whose `/start` alone is translated, when it ships Vietnamese. */

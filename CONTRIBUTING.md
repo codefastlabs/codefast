@@ -47,6 +47,24 @@ and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and b
   `@codefast/tv` and the docs packages (`internal/docs-*`) list theirs by hand. In a docs package only a module that a
   site or another package imports has an entry; write `"./x": {}`, and the command fills it in.
 
+## Changing a docs site
+
+`docs/` below is the folder of the site's package, `packages/<pkg>/docs/`; the hub's is `apps/hub/docs/`.
+
+| To change                                 | Go to                                                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| A page                                    | `docs/en/`, and the same path in the folder of each language that has it                                                                        |
+| The order of pages, or a folder's title   | The `meta.json` beside them: the order in `docs/en/` alone, a title in each language                                                            |
+| A demo                                    | `docs/demos/`, which every language shares                                                                                                      |
+| The API reference                         | The TSDoc in the package's `src/`; `docs/api.json` groups the exports into pages                                                                |
+| A word of the header, a button or a label | `internal/docs-shell/src/messages/<language>.ts`                                                                                                |
+| How a page looks or works                 | `internal/docs-shell/src/`, [a folder for each subject](internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject)              |
+| A tag that pages are written with         | `internal/docs-content/src/vocabulary.ts` for what it takes, `internal/docs-shell/src/tags/` for how it is drawn                                |
+| The languages                             | `internal/docs-shell/src/messages/languages.ts`, which says what a language needs; a site ships it from its first page in `docs/<language>/` on |
+
+A missing word fails `pnpm check-types`, an import against the order of the folders `pnpm cli:audit:layers`, and a page
+or a translation in the wrong place the tests of `internal/docs-shell`. Each names the file.
+
 ## Tests
 
 Every test file lives under exactly one of `tests/{unit,integration,e2e,types}/`, mirroring its `src/` path; anywhere

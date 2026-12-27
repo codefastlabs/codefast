@@ -128,7 +128,7 @@ describe("remarkExampleSources", () => {
       return element.attributes.some((attribute) => "name" in attribute && attribute.name === "quoted");
     };
 
-    expect(quotedOn("/docs/examples/basics/02-layers.mdx")).toBe(false);
-    expect(quotedOn("/docs/guides/how-to/layers.mdx")).toBe(true);
+    expect(quotedOn("/docs/en/examples/basics/02-layers.mdx")).toBe(false);
+    expect(quotedOn("/docs/en/guides/how-to/layers.mdx")).toBe(true);
   });
 });

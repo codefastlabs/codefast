@@ -14,7 +14,7 @@ how to use it, what changed. Each layer derives from the one above it and never 
 | --------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
 | Source    | `DECISIONS.md` (charter, then decisions), `spec/`, `proposals/`     | Anyone, in the change that alters it; the owner reviews |
 | Derived   | `README.md`, `ARCHITECTURE.md`, `CONTRIBUTING.md`, examples, agents | Agents may edit, in the change that alters the subject  |
-| Site      | `packages/<pkg>/docs/` — site home, tutorials, how-to, explanation  | Agents may edit, in the change that alters the subject  |
+| Site      | `packages/<pkg>/docs/<language>/` — home, tutorials, how-to, why    | Agents may edit, in the change that alters the subject  |
 | Generated | `CHANGELOG.md`, any list a command can produce                      | A command, never by hand                                |
 | Research  | `docs/research/*.md`                                                | The `researcher` agent; the owner acts on the verdict   |
 | Scratch   | PR description, commit body                                         | Anyone; never rendered, never cited                     |

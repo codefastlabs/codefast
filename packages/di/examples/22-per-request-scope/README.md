@@ -144,7 +144,7 @@ operation on the children still open on it; tear it down only at shutdown.
 
 Server functions and server routes run per request on the server, so they are where the scope opens: a function
 middleware brackets a server function, and a route handler opens it in its first lines. The guide
-[Open a request scope](../../docs/guides/how-to/open-a-request-scope.mdx) has the code for both, type-checked against
+[Open a request scope](../../docs/en/guides/how-to/open-a-request-scope.mdx) has the code for both, type-checked against
 the framework, and says why a loader is the wrong hook.
 
 ---

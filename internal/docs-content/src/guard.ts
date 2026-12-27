@@ -146,7 +146,7 @@ function checkElement(
   // A page right in the folder of its language is a home or a standalone page; one in a folder of it is a docs page.
   if (definition.home === true && path.dirname(file.path) !== pagePlace(file.path, options).root) {
     return file.fail(
-      `<${name}> sits only on a home or a standalone page, right in the docs folder`,
+      `<${name}> sits only on a home or a standalone page, right in the folder of its language`,
       element,
       "docs-guard:home",
     );

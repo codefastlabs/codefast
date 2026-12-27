@@ -29,11 +29,11 @@ export interface DocPage {
   readonly frontmatter: Frontmatter;
   /** The language the page is written in, as a language tag. */
   readonly language: string;
-  /** The page's path relative to `docs/`, without `.mdx`, as GitHub shows it. */
+  /** The page's path relative to `docs/`, without `.mdx`, as GitHub shows it: its language's folder comes first. */
   readonly sourcePath: string;
   /** Titles of the folders above the page, outermost first. */
   readonly section: ReadonlyArray<string>;
-  /** The page's id: its path under `docs/` without `.mdx`, `index` dropped; `""` for the home page. */
+  /** The page's id: its path in its language's folder without `.mdx`, `index` dropped; `""` for the home page. */
   readonly slug: string;
   readonly toc: ReadonlyArray<TocEntry>;
   /** The page's URL path on its site, the same in every language; a site puts a language's prefix before it. */

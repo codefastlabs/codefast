@@ -60,18 +60,18 @@ describe("readSiteParts", () => {
   });
 
   it("adds a section with the data or the pages it is made of, and with nothing else", () => {
-    add("docs/index.mdx", "docs/guides/index.mdx");
+    add("docs/en/index.mdx", "docs/en/guides/index.mdx");
     expect(readSiteParts(dir).sections).toEqual(["guides"]);
 
     add("docs/api.json");
     expect(readSiteParts(dir).sections).toEqual(["guides", "api"]);
 
-    add("docs/presets.json", "docs/commands.json", "docs/components/form/select.mdx", "docs/examples/index.mdx");
+    add("docs/presets.json", "docs/commands.json", "docs/en/components/form/select.mdx", "docs/en/examples/index.mdx");
     expect(readSiteParts(dir).sections).toEqual(["guides", "examples", "components", "commands", "presets", "api"]);
   });
 
   it("gives a folder of pages no section without its index, which the section opens", () => {
-    add("docs/guides/first.mdx");
+    add("docs/en/guides/first.mdx");
 
     expect(readSiteParts(dir).sections).toEqual([]);
   });

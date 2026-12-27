@@ -27,9 +27,9 @@ export type DocsLanguages<Given extends DocsLanguage = DocsLanguage> = Readonly<
  * Where a site's pages are, and what they may name in each language.
  */
 export interface DocsPlaces {
-  /** Absolute path of a package's `docs/` folder. */
+  /** Absolute path of a package's `docs/` folder, which holds the pages of each language in `docs/<tag>/`. */
   readonly docsDir: string;
-  /** The languages the site ships; the pages of each beyond English are in `docs/<tag>/`. */
+  /** The languages the site ships. */
   readonly languages: DocsLanguages;
 }
 
@@ -41,7 +41,7 @@ export interface PagePlace {
   readonly facts: DocsFacts;
   /** The language the page is written in. */
   readonly language: string;
-  /** Absolute path of the folder the page's address counts from: `docs/`, or its language's folder in it. */
+  /** Absolute path of its language's folder, which the page's address counts from. */
   readonly root: string;
   /** Absolute path of the English page it translates; an English page has none. */
   readonly source?: string | undefined;
@@ -57,21 +57,25 @@ export function translationLanguages(languages: DocsLanguages): Array<string> {
 }
 
 /**
- * Finds the place of a page's file by its path alone: a page in the folder of a language translates the English page at
- * the same path.
+ * Finds the place of a page's file by its path alone: the first folder in `docs/` is its language, and a page beyond
+ * English translates the English one at the same path.
+ *
+ * @throws When the site ships no language by the name of that folder.
  */
 export function pagePlace(file: string, { docsDir, languages }: DocsPlaces): PagePlace {
-  const [folder = ""] = path.relative(docsDir, file).split(path.sep);
-  const translation = translationLanguages(languages).includes(folder) ? languages[folder] : undefined;
+  const [language = ""] = path.relative(docsDir, file).split(path.sep);
+  const given = Object.hasOwn(languages, language) ? languages[language] : undefined;
 
-  if (translation === undefined) {
-    const { facts = {}, words } = languages.en;
-
-    return { facts, language: SOURCE_LANGUAGE, root: docsDir, words };
+  if (given === undefined) {
+    throw new Error(
+      `${path.relative(docsDir, file)}: a page is in the folder of its language, one of ${Object.keys(languages).join(", ")}`,
+    );
   }
 
-  const { facts = {}, words } = translation;
-  const root = path.join(docsDir, folder);
+  const { facts = {}, words } = given;
+  const root = path.join(docsDir, language);
+  const source =
+    language === SOURCE_LANGUAGE ? undefined : path.join(docsDir, SOURCE_LANGUAGE, path.relative(root, file));
 
-  return { facts, language: folder, root, source: path.join(docsDir, path.relative(root, file)), words };
+  return { facts, language, root, source, words };
 }

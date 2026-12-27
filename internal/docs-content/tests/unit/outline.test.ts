@@ -54,7 +54,7 @@ afterEach(() => {
 
 /** The tree of a translated page after the plugin, beside the English page it translates. */
 async function outline(body: string, onDependency?: (source: string, file: string) => void): Promise<Root> {
-  fixture = writeDocsFixture({ "index.mdx": page("Home", ENGLISH) });
+  fixture = writeDocsFixture({ "en/index.mdx": page("Home", ENGLISH) });
 
   const { docsDir } = fixture;
   const file = new VFile({ path: path.join(docsDir, "vi/index.mdx"), value: page("Trang chủ", body) });
@@ -86,7 +86,7 @@ describe("remarkOutline", () => {
 
     expect(
       onDependency.mock.calls.map((files) => files.map((file) => path.relative(fixture?.docsDir ?? "", file))),
-    ).toEqual([["index.mdx", "vi/index.mdx"]]);
+    ).toEqual([["en/index.mdx", "vi/index.mdx"]]);
   });
 
   it.each([
@@ -141,7 +141,7 @@ describe("remarkOutline", () => {
   });
 
   it("fails a translation that names the exports it is about, which its English page does", async () => {
-    fixture = writeDocsFixture({ "index.mdx": page("Home") });
+    fixture = writeDocsFixture({ "en/index.mdx": page("Home") });
 
     const { docsDir } = fixture;
     const value = "---\ntitle: Trang chủ\ndescription: Về nó.\napis: [createThing]\n---\n";

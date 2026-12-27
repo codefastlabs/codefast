@@ -4,6 +4,7 @@ import path from "node:path";
 import type { ApiOutline } from "@internal/docs-api/outline";
 import { readOutline } from "@internal/docs-api/outline";
 import { readPresetReference } from "@internal/docs-capture/reference-files";
+import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 
 import {
   categoryId,
@@ -90,13 +91,13 @@ function apiPaths(docsDir: string): Array<string> {
 }
 
 /**
- * The component categories a gallery lists, for a package that writes a page per component under `docs/components/`;
- * `undefined` for any other.
+ * The component categories a gallery lists, for a package that writes a page per component under
+ * `docs/en/components/`; `undefined` for any other.
  */
 function galleryCategories(docsDir: string): ApiOutline["categories"] | undefined {
   const { apiOutline } = siteSources(docsDir);
 
-  return apiOutline === undefined || !existsSync(path.join(docsDir, COMPONENTS_FOLDER))
+  return apiOutline === undefined || !existsSync(path.join(docsDir, SOURCE_LANGUAGE, COMPONENTS_FOLDER))
     ? undefined
     : componentCategories(readOutline(apiOutline).categories);
 }
@@ -130,7 +131,7 @@ export function generatedPaths(docsDir: string): Array<string> {
 
 /**
  * What keeps a component gallery's pages in step with its API outline: each component has its page at
- * `docs/components/<category id>/<slug>.mdx` and its demo at `docs/demos/<slug>-demo.tsx`, and each category folder
+ * `docs/en/components/<category id>/<slug>.mdx` and its demo at `docs/demos/<slug>-demo.tsx`, and each category folder
  * holds only its own components' pages. Empty when they are in step, or for a package without a gallery.
  *
  * @since 0.0.1
@@ -142,12 +143,13 @@ export function componentPageProblems(docsDir: string): Array<string> {
     return [];
   }
 
+  const folder = path.join(SOURCE_LANGUAGE, COMPONENTS_FOLDER);
   const problems: Array<string> = [];
   const expected = new Set<string>();
 
   for (const category of categories) {
     for (const page of category.pages) {
-      const file = path.join(COMPONENTS_FOLDER, categoryId(category.title), `${page.slug}.mdx`);
+      const file = path.join(folder, categoryId(category.title), `${page.slug}.mdx`);
       const demo = path.join("demos", `${componentDemo(page.slug)}.tsx`);
 
       expected.add(file);
@@ -162,9 +164,9 @@ export function componentPageProblems(docsDir: string): Array<string> {
     }
   }
 
-  const found = readdirSync(path.join(docsDir, COMPONENTS_FOLDER), { recursive: true, encoding: "utf8" })
+  const found = readdirSync(path.join(docsDir, folder), { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".mdx"))
-    .map((file) => path.join(COMPONENTS_FOLDER, file));
+    .map((file) => path.join(folder, file));
 
   for (const file of found) {
     if (!expected.has(file)) {

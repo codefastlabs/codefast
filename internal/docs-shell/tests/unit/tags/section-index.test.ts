@@ -10,7 +10,7 @@ function page(url: string, title: string, apis?: ReadonlyArray<string>): Manifes
     description: `${title} summary`,
     section: [],
     slug: url.slice(1),
-    sourcePath: url.slice(1),
+    sourcePath: `en${url}`,
     title,
     url,
   };

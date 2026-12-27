@@ -70,10 +70,10 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
   it("compiles each page to its own chunk behind import(), with demo sources highlighted at build time", async () => {
     const chunks = await buildSite({
       "demos/button-demo.tsx": BUTTON_DEMO,
-      "guides/first.mdx": page("First", '<ComponentSource name="button-demo" />'),
-      "guides/meta.json": meta(["first"], "Guides"),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["guides"]),
+      "en/guides/first.mdx": page("First", '<ComponentSource name="button-demo" />'),
+      "en/guides/meta.json": meta(["first"], "Guides"),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["guides"]),
     });
     const entry = chunks.find((chunk) => chunk.isEntry);
     const pageChunks = chunks.filter((chunk) => chunk.facadeModuleId?.endsWith(".mdx") === true);
@@ -93,10 +93,10 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
   it("keeps the pages of another language out of the English chunks, and the English ones out of its own", async () => {
     const chunks = await buildSite(
       {
-        "guides/first.mdx": page("First"),
-        "guides/meta.json": meta(["first"], "Guides"),
-        "index.mdx": page("Home"),
-        "meta.json": meta(["guides"]),
+        "en/guides/first.mdx": page("First"),
+        "en/guides/meta.json": meta(["first"], "Guides"),
+        "en/index.mdx": page("Home"),
+        "en/meta.json": meta(["guides"]),
         "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
         "vi/index.mdx": page("Trang chủ"),
       },
@@ -110,7 +110,10 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
         .toSorted();
 
     expect(translation?.isEntry).toBe(false);
-    expect(files(chunks.find((chunk) => chunk.isEntry)?.dynamicImports)).toEqual(["guides/first.mdx", "index.mdx"]);
+    expect(files(chunks.find((chunk) => chunk.isEntry)?.dynamicImports)).toEqual([
+      "en/guides/first.mdx",
+      "en/index.mdx",
+    ]);
     expect(files(translation?.dynamicImports)).toEqual(["vi/index.mdx"]);
   });
 
@@ -118,9 +121,9 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     const chunks = await buildSite({
       "demos/button-demo.tsx": BUTTON_DEMO,
       "demos/server.ts": 'import "a-package-only-a-server-has";\n',
-      "index.mdx": page("Home", '<ComponentPreview name="button-demo" />\n\n<ComponentSource name="server" />'),
-      "meta.json": meta(["other"]),
-      "other.mdx": page("Other"),
+      "en/index.mdx": page("Home", '<ComponentPreview name="button-demo" />\n\n<ComponentSource name="server" />'),
+      "en/meta.json": meta(["other"]),
+      "en/other.mdx": page("Other"),
     });
     const modules = chunks.flatMap((chunk) => chunk.moduleIds.map((id) => path.basename(id)));
 
@@ -132,10 +135,10 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
     let description = "Before the edit.";
 
     fixture = writeDocsFixture({
-      "components/box.mdx": page("Box", '<Props pick="Box: label" />'),
-      "components/meta.json": meta(["box"], "Components"),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["components"]),
+      "en/components/box.mdx": page("Box", '<Props pick="Box: label" />'),
+      "en/components/meta.json": meta(["box"], "Components"),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["components"]),
     });
 
     const { docsDir, root } = fixture;
@@ -185,10 +188,10 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
       expect(await markdown("guide")).toBeUndefined();
 
       description = "After the edit.";
-      writeFileSync(path.join(docsDir, "guide.mdx"), page("Guide"));
-      writeFileSync(path.join(docsDir, "meta.json"), meta(["components", "guide"]));
+      writeFileSync(path.join(docsDir, "en/guide.mdx"), page("Guide"));
+      writeFileSync(path.join(docsDir, "en/meta.json"), meta(["components", "guide"]));
       // What the watcher says of a new file, said here so that the test does not wait for it to be found.
-      server.watcher.emit("all", "add", path.join(docsDir, "guide.mdx"));
+      server.watcher.emit("all", "add", path.join(docsDir, "en/guide.mdx"));
 
       expect(await markdown("components/box")).toContain("After the edit.");
       expect(await markdown("guide")).toBe("# Guide\n\nAbout Guide.\n\nBody.\n");
@@ -199,9 +202,9 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
   it("hands out the pages of each language, and writes a translation with what the site gives its language", async () => {
     fixture = writeDocsFixture({
-      "index.mdx": page("Home", '{{count}} pages.\n\n<PageLink href="/start" label="Start" />'),
-      "meta.json": meta(["start"]),
-      "start.mdx": page("Start", '<Reference description="Every one." />'),
+      "en/index.mdx": page("Home", '{{count}} pages.\n\n<PageLink href="/start" label="Start" />'),
+      "en/meta.json": meta(["start"]),
+      "en/start.mdx": page("Start", '<Reference description="Every one." />'),
       "vi/index.mdx": page("Trang chủ", '{{count}} trang.\n\n<PageLink href="/start" label="Bắt đầu" />'),
     });
 
@@ -238,9 +241,9 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
   it("compiles a translation again when its English page is edited, so its outline is held to the edit", async () => {
     fixture = writeDocsFixture({
-      "a.mdx": page("A"),
-      "index.mdx": page("Home", "## New"),
-      "meta.json": meta(["a"]),
+      "en/a.mdx": page("A"),
+      "en/index.mdx": page("Home", "## New"),
+      "en/meta.json": meta(["a"]),
       "vi/index.mdx": page("Trang chủ", "## Mới"),
     });
 
@@ -262,13 +265,13 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
       expect(await load(path.join(docsDir, "vi/index.mdx"))).toContain('id: "new"');
       expect(await load("virtual:docs-content/translations/vi")).toContain("Trang chủ");
 
-      edit("index.mdx", page("Home", "## Newer"));
+      edit("en/index.mdx", page("Home", "## Newer"));
       expect(await load(path.join(docsDir, "vi/index.mdx"))).toContain('id: "newer"');
 
       edit("vi/index.mdx", page("Trang nhà", "## Mới"));
       expect(await load("virtual:docs-content/translations/vi")).toContain("Trang nhà");
 
-      edit("index.mdx", page("Home", "No heading."));
+      edit("en/index.mdx", page("Home", "No heading."));
       await expect(load(path.join(docsDir, "vi/index.mdx"))).rejects.toThrow("The English page ends before");
     } finally {
       await server.close();
@@ -277,9 +280,9 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
 
   it("compiles a page again when any file of its example is edited, added or removed, in a subfolder too", async () => {
     fixture = writeDocsFixture({
-      "index.mdx": page("Home", '<Example name="01-shop" />'),
-      "meta.json": meta(["other"]),
-      "other.mdx": page("Other"),
+      "en/index.mdx": page("Home", '<Example name="01-shop" />'),
+      "en/meta.json": meta(["other"]),
+      "en/other.mdx": page("Other"),
     });
 
     const { docsDir, root } = fixture;
@@ -301,7 +304,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
       server: { middlewareMode: true, ws: false },
     });
     const compiled = async () => {
-      const result = await server.transformRequest(path.join(docsDir, "index.mdx"), { ssr: true });
+      const result = await server.transformRequest(path.join(docsDir, "en/index.mdx"), { ssr: true });
 
       return result?.code;
     };
@@ -328,8 +331,8 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
   it("runs the guard before demo sources are read, so a missing demo fails with the guard's message", async () => {
     await expect(
       buildSite({
-        "a.mdx": page("A", '<ComponentPreview name="nope-demo" />'),
-        "meta.json": meta(["a"]),
+        "en/a.mdx": page("A", '<ComponentPreview name="nope-demo" />'),
+        "en/meta.json": meta(["a"]),
       }),
     ).rejects.toThrow(/matches no demo file/);
   });

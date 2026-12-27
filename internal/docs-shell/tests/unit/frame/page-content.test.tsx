@@ -39,7 +39,7 @@ const PAGE: ManifestPage = {
   description: "About.",
   section: [],
   slug: "index",
-  sourcePath: "index",
+  sourcePath: "en/index",
   title: "Home",
   url: "/",
 };

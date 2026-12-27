@@ -3,12 +3,12 @@ import type { DocPage } from "#page";
 
 const FIRST: DocPage = {
   demos: ["button-demo"],
-  file: "/docs/guides/tutorials/first.mdx",
+  file: "/docs/en/guides/tutorials/first.mdx",
   frontmatter: { description: "How to start.", title: "First" },
   language: "en",
   section: ["Guides", "Tutorials"],
   slug: "guides/tutorials/first",
-  sourcePath: "guides/tutorials/first",
+  sourcePath: "en/guides/tutorials/first",
   toc: [{ depth: 2, id: "install", title: "Install" }],
   url: "/guides/tutorials/first",
 };
@@ -25,7 +25,7 @@ describe("buildManifest", () => {
           description: "How to start.",
           section: ["Guides", "Tutorials"],
           slug: "guides/tutorials/first",
-          sourcePath: "guides/tutorials/first",
+          sourcePath: "en/guides/tutorials/first",
           title: "First",
           url: "/guides/tutorials/first",
         },

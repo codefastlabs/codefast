@@ -1,7 +1,7 @@
 import type { Messages } from "#messages/table";
 import { SITE_SECTIONS } from "#site/package-ids";
 
-/** The folders under `docs/guides/`, each named for the Diátaxis kind of its pages. */
+/** The folders under `guides/`, each named for the Diátaxis kind of its pages. */
 const GUIDE_KINDS = ["explanation", "how-to", "tutorials"] as const;
 
 /**

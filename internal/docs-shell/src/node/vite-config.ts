@@ -39,7 +39,7 @@ export interface DocsSiteConfigOptions {
  *
  * @remarks
  * - The site's pages, and all they may name, come from {@link siteContent}, which no site can change.
- * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `docs/components/` a component
+ * - A package with `docs/api.json` gets an API tab built from its `dist/`, one with `docs/en/components/` a component
  *   gallery, one with `docs/commands.json` a Commands tab with its captured runs, and one with `docs/presets.json` a
  *   Presets tab; one with `examples/` may show them.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR, and

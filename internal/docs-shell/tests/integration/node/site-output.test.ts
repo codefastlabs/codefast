@@ -75,11 +75,11 @@ describe("writeSiteOutput", () => {
 
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), "docs-shell-site-output-"));
-    write("docs/meta.json", JSON.stringify({ pages: ["guides", "box"] }));
-    write("docs/index.mdx", '---\ntitle: "{{components}} components"\ndescription: The home page.\n---\n');
-    write("docs/box.mdx", '---\ntitle: Box\ndescription: A box.\n---\n\n<Props pick="Box: label" />\n');
-    write("docs/guides/meta.json", JSON.stringify({ pages: ["first"], title: "Guides" }));
-    write("docs/guides/first.mdx", "---\ntitle: First\ndescription: Where to start.\n---\n\nStart here.\n");
+    write("docs/en/meta.json", JSON.stringify({ pages: ["guides", "box"] }));
+    write("docs/en/index.mdx", '---\ntitle: "{{components}} components"\ndescription: The home page.\n---\n');
+    write("docs/en/box.mdx", '---\ntitle: Box\ndescription: A box.\n---\n\n<Props pick="Box: label" />\n');
+    write("docs/en/guides/meta.json", JSON.stringify({ pages: ["first"], title: "Guides" }));
+    write("docs/en/guides/first.mdx", "---\ntitle: First\ndescription: Where to start.\n---\n\nStart here.\n");
   });
 
   afterEach(() => {

@@ -6,12 +6,16 @@ import { IN_BOTH } from "#tests/support/words";
 
 /** Two guides under a folder with an index, and the words of that folder in Vietnamese. */
 const SITE = {
-  "guides/first.mdx": page("First", "## What's new?"),
-  "guides/index.mdx": page("Guides"),
-  "guides/meta.json": JSON.stringify({ description: "Where to start.", pages: ["second", "first"], title: "Guides" }),
-  "guides/second.mdx": page("Second"),
-  "index.mdx": page("Home"),
-  "meta.json": meta(["guides"]),
+  "en/guides/first.mdx": page("First", "## What's new?"),
+  "en/guides/index.mdx": page("Guides"),
+  "en/guides/meta.json": JSON.stringify({
+    description: "Where to start.",
+    pages: ["second", "first"],
+    title: "Guides",
+  }),
+  "en/guides/second.mdx": page("Second"),
+  "en/index.mdx": page("Home"),
+  "en/meta.json": meta(["guides"]),
   "vi/guides/meta.json": JSON.stringify({ description: "Bắt đầu từ đâu.", title: "Hướng dẫn" }),
 };
 
@@ -36,9 +40,9 @@ describe("collectTranslation", () => {
     expect(
       pages.map(({ frontmatter, language, sourcePath, url }) => [url, language, sourcePath, frontmatter.title]),
     ).toEqual([
-      ["/", "en", "index", "Home"],
-      ["/guides", "en", "guides/index", "Guides"],
-      ["/guides/second", "en", "guides/second", "Second"],
+      ["/", "en", "en/index", "Home"],
+      ["/guides", "en", "en/guides/index", "Guides"],
+      ["/guides/second", "en", "en/guides/second", "Second"],
       ["/guides/first", "vi", "vi/guides/first", "Trang đầu"],
     ]);
     // A page's address, and the ids a link to one of its sections names, are the same in every language.
@@ -72,7 +76,7 @@ describe("collectTranslation", () => {
   it("takes the exports a page is about from its English page, which alone names them", () => {
     const docs = collect({
       ...SITE,
-      "guides/first.mdx": "---\ntitle: First\ndescription: About it.\napis: [createThing]\n---\n",
+      "en/guides/first.mdx": "---\ntitle: First\ndescription: About it.\napis: [createThing]\n---\n",
       "vi/guides/first.mdx": page("Trang đầu", ""),
     });
 
@@ -83,17 +87,21 @@ describe("collectTranslation", () => {
     [
       "a translation of no page",
       { "vi/guides/third.mdx": page("Trang ba") },
-      "vi/guides/third.mdx: translates no page of docs/",
+      "vi/guides/third.mdx: translates no page of en/",
     ],
     [
       "a translation in a folder with no English page",
       { "vi/notes/first.mdx": page("Trang đầu") },
-      "vi/notes/first.mdx: translates no page of docs/",
+      "vi/notes/first.mdx: translates no page of en/",
     ],
-    ["an order of its own", { "vi/meta.json": meta(["guides"]) }, "vi/meta.json: translates no page of docs/"],
+    ["an order of its own", { "vi/meta.json": meta(["guides"]) }, "vi/meta.json: translates no page of en/"],
     [
       "a folder whose title is not translated",
-      { "how-to/a.mdx": page("A"), "how-to/meta.json": meta(["a"], "How-to"), "meta.json": meta(["guides", "how-to"]) },
+      {
+        "en/how-to/a.mdx": page("A"),
+        "en/how-to/meta.json": meta(["a"], "How-to"),
+        "en/meta.json": meta(["guides", "how-to"]),
+      },
       'vi/how-to/meta.json: a folder of vi pages has a meta.json with its "title"',
     ],
     [
@@ -120,9 +128,9 @@ describe("collectTranslation", () => {
 
   it("asks for no folder where a language has no translated page and no folder to title", () => {
     const docs = collect({
-      "a.mdx": page("A"),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["a"]),
+      "en/a.mdx": page("A"),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["a"]),
       "vi/index.mdx": page("Trang chủ"),
     });
 

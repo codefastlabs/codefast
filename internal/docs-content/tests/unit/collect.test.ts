@@ -21,11 +21,11 @@ describe("collectDocs", () => {
   it("lists the home page first, then pages in meta.json order, and the demo names", () => {
     const collection = collect({
       "demos/button-demo.tsx": "",
-      "guides/meta.json": meta(["second", "first"], "Guides"),
-      "guides/first.mdx": page("First"),
-      "guides/second.mdx": page("Second"),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["guides"]),
+      "en/guides/meta.json": meta(["second", "first"], "Guides"),
+      "en/guides/first.mdx": page("First"),
+      "en/guides/second.mdx": page("Second"),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["guides"]),
     });
 
     expect(collection.pages.map((entry) => entry.url)).toEqual(["/", "/guides/second", "/guides/first"]);
@@ -34,14 +34,14 @@ describe("collectDocs", () => {
 
   it("builds the nav tree from each folder's meta.json, and gives a page the titles of the folders above it", () => {
     const { pages, tree } = collect({
-      "components/form/meta.json": meta(["select"], "Form"),
-      "components/form/select.mdx": page("Select"),
-      "components/meta.json": meta(["form"], "Components"),
-      "guides/first.mdx": page("First"),
-      "guides/index.mdx": page("Guides"),
-      "guides/meta.json": JSON.stringify({ description: "Where to start.", pages: ["first"], title: "Guides" }),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["guides", "components"]),
+      "en/components/form/meta.json": meta(["select"], "Form"),
+      "en/components/form/select.mdx": page("Select"),
+      "en/components/meta.json": meta(["form"], "Components"),
+      "en/guides/first.mdx": page("First"),
+      "en/guides/index.mdx": page("Guides"),
+      "en/guides/meta.json": JSON.stringify({ description: "Where to start.", pages: ["first"], title: "Guides" }),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["guides", "components"]),
     });
 
     expect(tree).toEqual([
@@ -71,7 +71,11 @@ describe("collectDocs", () => {
   });
 
   it("fills the facts that a page's title and description name", () => {
-    const files = { "index.mdx": page("The {{components}} components"), "meta.json": meta(["a"]), "a.mdx": page("A") };
+    const files = {
+      "en/index.mdx": page("The {{components}} components"),
+      "en/meta.json": meta(["a"]),
+      "en/a.mdx": page("A"),
+    };
 
     expect(collect(files, { components: "68" }).pages[0]?.frontmatter).toEqual({
       description: "About The 68 components.",
@@ -82,10 +86,10 @@ describe("collectDocs", () => {
   it("keeps the code spans of a description in the lead, and the description itself plain", () => {
     const { frontmatter } =
       collect({
-        "index.mdx": '---\ntitle: Home\ndescription: "Run `track()` once."\n---\n',
-        "guides/a.mdx": page("A"),
-        "guides/meta.json": meta(["a"], "Guides"),
-        "meta.json": meta(["guides"]),
+        "en/index.mdx": '---\ntitle: Home\ndescription: "Run `track()` once."\n---\n',
+        "en/guides/a.mdx": page("A"),
+        "en/guides/meta.json": meta(["a"], "Guides"),
+        "en/meta.json": meta(["guides"]),
       }).pages[0] ?? {};
 
     expect(frontmatter).toMatchObject({ description: "Run track() once.", lead: "Run `track()` once." });
@@ -93,10 +97,10 @@ describe("collectDocs", () => {
 
   it("lists the first demo of each component a page's Related links, so its cards load with the page", () => {
     const collection = collect({
-      "index.mdx": page("Home", "<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>"),
-      "guides/a.mdx": page("A"),
-      "guides/meta.json": meta(["a"], "Guides"),
-      "meta.json": meta(["guides"]),
+      "en/index.mdx": page("Home", "<Related>\n\n- [Input](/components/form/input), for text.\n\n</Related>"),
+      "en/guides/a.mdx": page("A"),
+      "en/guides/meta.json": meta(["a"], "Guides"),
+      "en/meta.json": meta(["guides"]),
     });
 
     expect(collection.pages[0]?.demos).toEqual(["input-demo"]);
@@ -107,10 +111,10 @@ describe("collectDocs", () => {
       "demos/button-demo.tsx": "",
       "demos/button.ts": "",
       "demos/env.d.ts": "",
-      "guides/a.mdx": page("A"),
-      "guides/meta.json": meta(["a"], "Guides"),
-      "index.mdx": page("Home"),
-      "meta.json": meta(["guides"]),
+      "en/guides/a.mdx": page("A"),
+      "en/guides/meta.json": meta(["a"], "Guides"),
+      "en/index.mdx": page("Home"),
+      "en/meta.json": meta(["guides"]),
     });
 
     expect([...collection.demoNames].toSorted()).toEqual(["button", "button-demo"]);
@@ -121,13 +125,13 @@ describe("collectDocs", () => {
       "demos/button-demo.tsx": "",
       "demos/button.ts": "",
       "demos/card-demo.tsx": "",
-      "index.mdx": page(
+      "en/index.mdx": page(
         "Home",
         '<ComponentSource name="button" />\n\n<Demo name="card-demo" source="button" />\n\n<ComponentPreview name="button-demo" />',
       ),
-      "guides/a.mdx": page("A"),
-      "guides/meta.json": meta(["a"], "Guides"),
-      "meta.json": meta(["guides"]),
+      "en/guides/a.mdx": page("A"),
+      "en/guides/meta.json": meta(["a"], "Guides"),
+      "en/meta.json": meta(["guides"]),
     });
 
     expect(collection.pages[0]?.demos).toEqual(["card-demo", "button-demo"]);
@@ -135,14 +139,14 @@ describe("collectDocs", () => {
 
   it("gives a section index one TOC entry per group, after the headings above it", () => {
     const collection = collect({
-      "examples/basics/a.mdx": page("A"),
-      "examples/basics/meta.json": meta(["a"], "Basics"),
-      "examples/index.mdx": page("Examples", "## Before\n\n<SectionIndex />"),
-      "examples/lifecycle/b.mdx": page("B"),
-      "examples/lifecycle/meta.json": meta(["b"], "Lifecycle"),
-      "examples/loose.mdx": page("Loose"),
-      "examples/meta.json": meta(["loose", "lifecycle", "basics"], "Examples"),
-      "meta.json": meta(["examples"]),
+      "en/examples/basics/a.mdx": page("A"),
+      "en/examples/basics/meta.json": meta(["a"], "Basics"),
+      "en/examples/index.mdx": page("Examples", "## Before\n\n<SectionIndex />"),
+      "en/examples/lifecycle/b.mdx": page("B"),
+      "en/examples/lifecycle/meta.json": meta(["b"], "Lifecycle"),
+      "en/examples/loose.mdx": page("Loose"),
+      "en/examples/meta.json": meta(["loose", "lifecycle", "basics"], "Examples"),
+      "en/meta.json": meta(["examples"]),
     });
 
     expect(collection.pages.find((entry) => entry.url === "/examples")?.toc).toEqual([
@@ -154,12 +158,12 @@ describe("collectDocs", () => {
 
   it("adds no group entries for a SectionIndex outside a section's index page", () => {
     const collection = collect({
-      "examples/basics/a.mdx": page("A"),
-      "examples/basics/meta.json": meta(["a"], "Basics"),
-      "examples/index.mdx": page("Examples"),
-      "examples/meta.json": meta(["overview", "basics"], "Examples"),
-      "examples/overview.mdx": page("Overview", "## Before\n\n<SectionIndex />"),
-      "meta.json": meta(["examples"]),
+      "en/examples/basics/a.mdx": page("A"),
+      "en/examples/basics/meta.json": meta(["a"], "Basics"),
+      "en/examples/index.mdx": page("Examples"),
+      "en/examples/meta.json": meta(["overview", "basics"], "Examples"),
+      "en/examples/overview.mdx": page("Overview", "## Before\n\n<SectionIndex />"),
+      "en/meta.json": meta(["examples"]),
     });
 
     expect(collection.pages.find((entry) => entry.url === "/examples/overview")?.toc).toEqual([
@@ -170,44 +174,54 @@ describe("collectDocs", () => {
   it.each([
     [
       "a folder without meta.json",
-      { "guides/first.mdx": page("First"), "meta.json": meta(["guides"]) },
+      { "en/guides/first.mdx": page("First"), "en/meta.json": meta(["guides"]) },
       /has a meta\.json/,
     ],
     [
       "a page left out of pages",
-      { "a.mdx": page("A"), "extra.mdx": page("Extra"), "meta.json": meta(["a"]) },
+      { "en/a.mdx": page("A"), "en/extra.mdx": page("Extra"), "en/meta.json": meta(["a"]) },
       /page "extra\.mdx" is not listed/,
     ],
     [
       "a folder left out of pages",
       {
-        "a.mdx": page("A"),
-        "guides/a.mdx": page("A"),
-        "guides/meta.json": meta(["a"], "Guides"),
-        "meta.json": meta(["a"]),
+        "en/a.mdx": page("A"),
+        "en/guides/a.mdx": page("A"),
+        "en/guides/meta.json": meta(["a"], "Guides"),
+        "en/meta.json": meta(["a"]),
       },
       /folder "guides" is not listed/,
     ],
-    ["a name with no page or folder", { "meta.json": meta(["missing"]) }, /"missing" names no page or folder/],
+    ["a name with no page or folder", { "en/meta.json": meta(["missing"]) }, /"missing" names no page or folder/],
+    [
+      "a page outside the folders of the languages",
+      { "en/meta.json": meta([]), "guides/a.mdx": page("A") },
+      /^guides\/a\.mdx: a page is in the folder of its language, one of en$/,
+    ],
+    [
+      "a page in a language the site does not ship",
+      { "en/meta.json": meta([]), "vi/a.mdx": page("A") },
+      /^vi\/a\.mdx: a page is in the folder of its language, one of en$/,
+    ],
     [
       "index listed in pages",
-      { "index.mdx": page("Home"), "meta.json": meta(["index"]) },
+      { "en/index.mdx": page("Home"), "en/meta.json": meta(["index"]) },
       /"index" is the folder's own page/,
     ],
     [
       "a folder meta.json without a title",
-      { "guides/a.mdx": page("A"), "guides/meta.json": meta(["a"]), "meta.json": meta(["guides"]) },
+      { "en/guides/a.mdx": page("A"), "en/guides/meta.json": meta(["a"]), "en/meta.json": meta(["guides"]) },
       /a folder's meta\.json has a "title"/,
     ],
-    ["an invalid meta.json", { "meta.json": JSON.stringify({ pages: "nope" }) }, /meta\.json:/],
+    ["an invalid meta.json", { "en/meta.json": JSON.stringify({ pages: "nope" }) }, /meta\.json:/],
     [
       "frontmatter that fails its schema",
-      { "a.mdx": "---\ntitle: A\n---\n\nBody.\n", "meta.json": meta(["a"]) },
+      { "en/a.mdx": "---\ntitle: A\n---\n\nBody.\n", "en/meta.json": meta(["a"]) },
       /Frontmatter/,
     ],
     [
       "frontmatter that names a fact the site does not compute",
-      { "a.mdx": page("A"), "index.mdx": page('"{{components}} components"'), "meta.json": meta(["a"]) },
+      { "en/a.mdx": page("A"), "en/index.mdx": page('"{{components}} components"'), "en/meta.json": meta(["a"]) },
       /No fact "components"/,
     ],
   ])("rejects %s", (_case, files, message) => {
