@@ -389,6 +389,14 @@ function limitEnterToItem(event: KeyboardEvent<HTMLElement>): void {
   }
 }
 
+/** What was typed, and what the list has shown for it so far. */
+interface ShownSearch {
+  firstValue?: string | null | undefined;
+  /** Whether the first item is to have the highlight: after a letter, until a key or the pointer moves it on. */
+  isFirstDue: boolean;
+  readonly search: string;
+}
+
 /**
  * Names the highlighted item to the input and keeps it in view, both of which `cmdk` does before React has drawn it
  */
@@ -396,15 +404,18 @@ function useHighlightedItem(listRef: RefObject<HTMLElement | null>): void {
   const context = use(CommandHighlightContext);
   const search = useCommandState((state) => state.search);
   const value = useCommandState((state) => state.value);
+  const lastSearchRef = useRef<ShownSearch>({ isFirstDue: search !== "", search });
 
-  // Of several items that go at once, `cmdk` looks only at the last to see whether the highlighted one is gone.
-  const highlightFirst = useEffectEvent((list: Element): void => {
-    const nextValue = list.querySelector('[cmdk-item]:not([aria-disabled="true"])')?.getAttribute("data-value");
+  // `cmdk` highlights the first item as a letter is typed, which is one of the old list where the app shows the new one
+  // later. Of several items that go at once, it looks only at the last to see whether the highlighted one is gone.
+  const highlightFirst = useEffectEvent((list: Element, isDue: boolean): void => {
+    const nextValue = getFirstItem(list)?.getAttribute("data-value");
 
-    if (context && nextValue && value !== (context.defaultValue ?? "")) {
+    if (context && nextValue && (isDue || value !== (context.defaultValue ?? ""))) {
       context.highlight(nextValue);
     }
   });
+  const isLeftToApp = useEffectEvent(() => context === null);
 
   // The effects of the list run before those of `cmdk`'s root, which scroll the page on mount and after each letter.
   useLayoutEffect(() => {
@@ -415,18 +426,31 @@ function useHighlightedItem(listRef: RefObject<HTMLElement | null>): void {
       return;
     }
 
+    if (lastSearchRef.current.search !== search) {
+      lastSearchRef.current = { isFirstDue: true, search };
+    }
+
+    const shown = lastSearchRef.current;
     const release = holdScroll(list);
     let isScrollDue = true;
 
     const settle = (): void => {
       const item = list.isConnected ? getHighlightedItem(list) : null;
+      const first = getFirstItem(list);
+      const firstValue = first?.getAttribute("data-value");
+
+      // With the same first item as before, it was a key or the pointer that took the highlight from it.
+      shown.isFirstDue &&= item === first || firstValue !== shown.firstValue;
+      shown.firstValue = firstValue;
+
+      const isDue = shown.isFirstDue && item !== first && !isLeftToApp();
 
       setActiveDescendant(list, item);
       setActiveDescendant(root.querySelector("[cmdk-input]"), item);
 
-      if (item === null) {
+      if (item === null || isDue) {
         isScrollDue = true;
-        highlightFirst(list);
+        highlightFirst(list, isDue);
       } else {
         release();
 
@@ -467,6 +491,10 @@ function useHighlightedItem(listRef: RefObject<HTMLElement | null>): void {
 
 function getHighlightedItem(list: Element): HTMLElement | null {
   return list.querySelector<HTMLElement>('[cmdk-item][aria-selected="true"]');
+}
+
+function getFirstItem(list: Element): Element | null {
+  return list.querySelector('[cmdk-item]:not([aria-disabled="true"])');
 }
 
 /**

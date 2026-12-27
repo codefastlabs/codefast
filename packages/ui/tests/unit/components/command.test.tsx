@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
 import { createRef, useState } from "react";
@@ -448,6 +449,65 @@ describe("command", () => {
       });
     });
 
+    test.each([
+      { name: "after an empty list", old: [] },
+      { name: "in place of the old rows", old: undefined },
+    ])("is the first result of a search that comes late, $name", async ({ old }) => {
+      const user = userEvent.setup();
+
+      stubLayout();
+      stubScrollIntoView();
+
+      const { rerender } = render(<OwnRows defaultValue="Home" rows={["Home", "Guides", "API"]} />);
+
+      await user.click(screen.getByRole("combobox"));
+      await user.keyboard("{ArrowDown}");
+      await user.paste("scope");
+      expect(highlighted()).toHaveTextContent("Home");
+
+      if (old) {
+        rerender(<OwnRows defaultValue="Home" rows={old} />);
+        await act(async () => {});
+      }
+
+      rerender(<OwnRows defaultValue="Home" rows={["Scopes", "Guides", "Home"]} />);
+      await act(async () => {});
+      expect(highlighted()).toHaveTextContent("Scopes");
+      expect(pointedAt()).toBe(highlighted());
+
+      // The best result of all may come last.
+      rerender(<OwnRows defaultValue="Home" rows={["Choosing a scope", "Scopes", "Guides", "Home"]} />);
+      await act(async () => {});
+      expect(highlighted()).toHaveTextContent("Choosing a scope");
+
+      await user.clear(screen.getByRole("combobox"));
+      rerender(<OwnRows defaultValue="Home" rows={["Home", "Guides", "API", "Choosing a scope"]} />);
+      await act(async () => {});
+      expect(highlighted()).toHaveTextContent("Home");
+    });
+
+    test.each([
+      { name: "a key", move: (user: UserEvent) => user.keyboard("{ArrowDown}") },
+      { name: "the pointer", move: (user: UserEvent) => user.hover(screen.getByRole("option", { name: "Bindings" })) },
+    ])("stays with the item that $name moved it to as more results come", async ({ move }) => {
+      const user = userEvent.setup();
+
+      stubLayout();
+      stubScrollIntoView();
+
+      const { rerender } = render(<OwnRows rows={["Scopes", "Bindings"]} />);
+
+      await user.click(screen.getByRole("combobox"));
+      await user.keyboard("s");
+      await move(user);
+      expect(highlighted()).toHaveTextContent("Bindings");
+
+      rerender(<OwnRows rows={["Choosing a scope", "Scopes", "Bindings"]} />);
+      await act(async () => {});
+      expect(highlighted()).toHaveTextContent("Bindings");
+      expect(pointedAt()).toBe(highlighted());
+    });
+
     test("is left to an app that holds `value`, and to a `defaultValue` that no item has", async () => {
       const onValueChange = vi.fn();
 
@@ -463,6 +523,14 @@ describe("command", () => {
       await act(async () => {});
       expect(highlighted()).toBeNull();
       expect(onValueChange).not.toHaveBeenCalled();
+
+      await userEvent.type(screen.getByRole("combobox"), "i");
+      expect(onValueChange.mock.calls).toEqual([["Item 12"]]);
+      rerender(<OwnRows rows={["Item 11", "Item 12"]} value="Item 12" onValueChange={onValueChange} />);
+      await act(async () => {});
+      expect(highlighted()).toHaveTextContent("Item 12");
+      expect(pointedAt()).toBe(highlighted());
+      expect(onValueChange).toHaveBeenCalledTimes(1);
       unmount();
 
       render(<OwnRows defaultValue="-" rows={LONG_LIST} />);
