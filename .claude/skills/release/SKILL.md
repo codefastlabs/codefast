@@ -146,6 +146,8 @@ changeset bumps, so an unconfigured new member fails it.
 From then on CI releases it via OIDC like the rest. There is no org-level trusted publisher, so this repeats for every
 new published package.
 
+Its docs site is a change of its own: [Opening a site](../../../CONTRIBUTING.md#opening-a-site).
+
 ## Checklist before merging a release
 
 - `pnpm verify` is green.

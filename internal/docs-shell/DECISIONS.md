@@ -1546,3 +1546,23 @@ out the marks of the others. Taken for an English word, each lists the English p
 with marks. While most pages are in English alone, many a Vietnamese search finds nothing, so the empty list says which
 pages only an English word finds. A language added to the shell has to say how its words look without marks, or the type
 check fails; one whose words have no form of their own says that any word may be one.
+
+## What one site needs is a page first
+
+**Status:** Accepted
+
+**Context.** Most tags are on the pages of one site, and the Commands and Presets sections serve one site each. A page
+is one file. A tag is a schema, a form in Markdown and a component. A section is a reader for its data, two kinds of
+page and their routes. Each has tests, and words in every language. The docs packages grew by such parts, and nothing
+said when one is worth that.
+
+**Decision.** What one site needs is written as a page, with the tags there are. A new tag or section is made when one
+of these holds:
+
+- **It shows data.** The repository holds what it shows, such as an option, a version or what a program prints, and a
+  copy written by hand would go stale.
+- **A reader works it.** The reader picks, filters or runs something, which Markdown cannot do.
+- **A second site needs it.**
+
+**Consequences.** The question comes before a board is drawn for the part, and the pull request that adds the part says
+which of the three it is. The tags and sections there are stay.

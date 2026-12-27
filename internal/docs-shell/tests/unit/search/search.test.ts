@@ -1,6 +1,7 @@
 import type { SiteLanguage } from "#messages/languages";
 import type { LanguageIndex, MergeableIndex, PagefindResultData } from "#search/search";
 import { mergeLiveIndexes, pagePath, searchSites, toSearchHits } from "#search/search";
+import { PACKAGE_ENTRIES } from "#site/site-config";
 import type { SiteId } from "#site/site-origin";
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"] } }));
@@ -99,6 +100,9 @@ function recorder(): {
 }
 
 describe("mergeLiveIndexes", () => {
+  const packages = PACKAGE_ENTRIES.filter((entry) => entry.live).map((entry) => entry.id);
+  const besideUi = packages.filter((id) => id !== "ui");
+
   it("merges every other live site that answers, and skips one that does not", async () => {
     const { calls, index } = recorder();
     const probed: Array<string> = [];
@@ -109,17 +113,8 @@ describe("mergeLiveIndexes", () => {
       return url !== "https://ui.codefastlabs.com/pagefind/";
     });
 
-    expect(probed).toEqual([
-      "https://ui.codefastlabs.com/pagefind/",
-      "https://tv.codefastlabs.com/pagefind/",
-      "https://theme.codefastlabs.com/pagefind/",
-      "https://di.codefastlabs.com/pagefind/",
-      "https://di-testing.codefastlabs.com/pagefind/",
-      "https://tracking.codefastlabs.com/pagefind/",
-      "https://cli.codefastlabs.com/pagefind/",
-      "https://typescript-config.codefastlabs.com/pagefind/",
-    ]);
-    expect(sites).toEqual(["tv", "theme", "di", "di-testing", "tracking", "cli", "typescript-config"]);
+    expect(probed).toEqual(packages.map((id) => `https://${id}.codefastlabs.com/pagefind/`));
+    expect(sites).toEqual(besideUi);
     expect(calls.map(([url]) => url)).toEqual(probed.slice(1));
   });
 
@@ -135,16 +130,7 @@ describe("mergeLiveIndexes", () => {
   });
 
   it("never merges the site's own index", async () => {
-    expect(await mergeLiveIndexes(recorder().index, "ui", "en", async () => true)).toEqual([
-      "hub",
-      "tv",
-      "theme",
-      "di",
-      "di-testing",
-      "tracking",
-      "cli",
-      "typescript-config",
-    ]);
+    expect(await mergeLiveIndexes(recorder().index, "ui", "en", async () => true)).toEqual(["hub", ...besideUi]);
   });
 
   it("asks only the sites that ship a language for their index in it", async () => {
