@@ -209,7 +209,13 @@ export const vi: Messages = {
     tutorials: { eyebrow: "Bài hướng dẫn", short: "Bài hướng dẫn" },
   },
 
+  languages: {
+    current: (name, code) => `Ngôn ngữ: ${name} (${code})`,
+    title: "Ngôn ngữ",
+    untranslated: "Chưa có bản dịch",
+  },
   menu: {
+    back: "Quay lại menu",
     close: "Đóng menu",
     title: "Menu",
   },

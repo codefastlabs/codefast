@@ -48,6 +48,12 @@ export default defineConfig({
       name: "docs-shell-presets-stub",
       resolveId: (id) => (id === "virtual:docs-shell/presets" ? `\0${id}` : undefined),
     },
+    // And the languages of the sites: here every site is in English alone, whatever the repository holds.
+    {
+      load: (id) => (id === "\0virtual:docs-shell/languages" ? "export const languages = {};" : undefined),
+      name: "docs-shell-languages-stub",
+      resolveId: (id) => (id === "virtual:docs-shell/languages" ? `\0${id}` : undefined),
+    },
   ],
   // jsdom tests resolve through the client pipeline, so `#` is gated on the
   // `source` condition here (not `ssr.resolve`) to run against `src`, not `dist`.

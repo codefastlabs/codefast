@@ -206,7 +206,18 @@ export interface Messages {
   /** The kinds of guide: above a page's title, and in the short form a search result has room for. */
   readonly kinds: Readonly<Record<GuideKind, { readonly eyebrow: string; readonly short: string }>>;
 
+  /** The control that opens the page in another language. */
+  readonly languages: {
+    /** Names the control by the language of the page and its short code. */
+    readonly current: (name: string, code: string) => string;
+    readonly title: string;
+    /** Under a language the page is not translated into. */
+    readonly untranslated: string;
+  };
+
   readonly menu: {
+    /** Leaves the languages for the menu they were opened from. */
+    readonly back: string;
     readonly close: string;
     readonly title: string;
   };

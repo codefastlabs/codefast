@@ -18,6 +18,7 @@ import { useState } from "react";
 
 import { DocsNav } from "#components/docs-nav";
 import { ExternalLinkLabel } from "#components/external-link-label";
+import { LanguageList, LanguageRow } from "#components/language-control";
 import { SiteTabLink } from "#components/site-tab-link";
 import { useMessages } from "#messages/context";
 import { setPrivacyChoicesOpen } from "#privacy-choices-store";
@@ -28,123 +29,170 @@ import { useCurrentInView } from "#use-current-in-view";
 const LINK_CLASS =
   "flex min-h-8 items-center gap-2 rounded-md px-2 text-sm font-medium hover:bg-muted aria-[current]:bg-muted";
 
+interface SheetMenuProps {
+  /** Whether the reader comes back from the list of languages, whose row then takes the focus. */
+  readonly returned: boolean;
+  readonly onClose: () => void;
+  readonly onLanguages: () => void;
+}
+
+/** What the sheet opens on: the site's tabs, then the hub's packages or a docs page's tree, then the settings. */
+function SheetMenu({ returned, onClose, onLanguages }: SheetMenuProps): JSX.Element {
+  const { config } = useSite();
+  const messages = useMessages();
+  const { appearance, setAppearance } = useAppearance();
+  const { pathname } = useLocation();
+  const currentInView = useCurrentInView();
+  const isHub = config.id === "hub";
+
+  return (
+    <>
+      <SheetHeader className="h-14 flex-row items-center justify-between border-b border-border ps-4 pe-3">
+        <SheetTitle className="text-sm font-medium">
+          {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? messages.menu.title)}
+        </SheetTitle>
+        <SheetClose aria-label={messages.menu.close} className="hit-area" size="icon" variant="ghost">
+          <XIcon aria-hidden />
+        </SheetClose>
+      </SheetHeader>
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" ref={currentInView}>
+        <nav aria-label={messages.header.main} className="flex flex-col gap-1">
+          {config.tabs.map((tab) => (
+            <SiteTabLink key={tab.url} className={LINK_CLASS} tab={tab} onClick={onClose} />
+          ))}
+          {isHub ? (
+            <a className={LINK_CLASS} href={DAU_URL}>
+              <span lang="vi">Dấu</span>
+              <ExternalLinkLabel />
+            </a>
+          ) : null}
+        </nav>
+        {isHub ? (
+          <>
+            <Separator />
+            <nav aria-labelledby="menu-packages" className="flex flex-col gap-1">
+              <p className="px-2 pb-1 text-xs font-medium text-muted-foreground" id="menu-packages">
+                {messages.packages.title}
+              </p>
+              {PACKAGE_ENTRIES.map((entry) => (
+                <a key={entry.id} className={LINK_CLASS} href={siteHref(entry.id, messages.language)}>
+                  <span
+                    aria-hidden
+                    className="inline-flex size-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold ring-1 ring-foreground/10"
+                  >
+                    {entry.monogram}
+                  </span>
+                  {entry.name}
+                  <span className="ms-auto font-mono text-xs font-normal text-muted-foreground">v{entry.version}</span>
+                </a>
+              ))}
+            </nav>
+          </>
+        ) : pathname === "/" ? null : (
+          <>
+            <Separator />
+            <DocsNav onNavigate={onClose} />
+          </>
+        )}
+      </div>
+      <SheetFooter className="gap-3 border-t border-border px-4 pt-3 pb-4">
+        <LanguageRow focused={returned} onOpen={onLanguages} />
+        <ToggleGroup
+          aria-label={messages.appearance.title}
+          className="w-full"
+          type="single"
+          value={appearance}
+          onValueChange={(value) => {
+            if (isAppearance(value)) {
+              void setAppearance(value);
+            }
+          }}
+        >
+          {appearances.map((option) => (
+            <ToggleGroupItem key={option} className="hit-area flex-1" value={option}>
+              {messages.appearance.names[option]}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+        <div className="flex gap-2">
+          <Button asChild className="hit-area flex-1" variant="outline">
+            <a href={GITHUB_REPOSITORY}>GitHub</a>
+          </Button>
+          <Button
+            className="hit-area flex-1"
+            variant="outline"
+            onClick={() => {
+              onClose();
+              setPrivacyChoicesOpen(true);
+            }}
+          >
+            {messages.consent.title}
+          </Button>
+        </div>
+      </SheetFooter>
+    </>
+  );
+}
+
+/** What the sheet shows: its menu, the languages of the page, or the menu again, on the way back from them. */
+type SheetView = "languages" | "menu" | "returned";
+
 /**
- * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then
- * appearance, GitHub and Privacy choices. It opens with the current page in view.
+ * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then the
+ * language, appearance, GitHub and Privacy choices. It opens with the current page in view; the list of languages takes
+ * the menu's place in it.
  *
  * @since 0.0.1
  */
 export function MobileMenu(): JSX.Element {
-  const { config } = useSite();
-  const messages = useMessages();
-  const { appearance, setAppearance } = useAppearance();
+  const { menu } = useMessages();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
-  const currentInView = useCurrentInView();
-  const isHub = config.id === "hub";
+  const [view, setView] = useState<SheetView>("menu");
   const close = (): void => {
     setOpen(false);
   };
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet
+      open={open}
+      onOpenChange={(opens) => {
+        setOpen(opens);
+
+        // Set as the sheet opens: one that closes keeps what it shows while it slides away.
+        if (opens) {
+          setView("menu");
+        }
+      }}
+    >
       <SheetTrigger asChild>
-        <Button aria-label={messages.menu.title} className="hit-area lg:hidden" size="icon-sm" variant="ghost">
+        <Button aria-label={menu.title} className="hit-area lg:hidden" size="icon-sm" variant="ghost">
           <MenuIcon aria-hidden />
         </Button>
       </SheetTrigger>
       {/* Named for what it is, not by its visible title, which names the site. */}
       <SheetContent
-        aria-label={messages.menu.title}
+        aria-label={menu.title}
         aria-labelledby={undefined}
         className="w-[min(340px,88%)] gap-0 p-0"
         showCloseButton={false}
         side="right"
       >
-        <SheetHeader className="h-14 flex-row items-center justify-between border-b border-border ps-4 pe-3">
-          <SheetTitle className="text-sm font-medium">
-            {isHub ? "Codefast" : (siteEntry(config.id).packageName ?? messages.menu.title)}
-          </SheetTitle>
-          <SheetClose aria-label={messages.menu.close} className="hit-area" size="icon" variant="ghost">
-            <XIcon aria-hidden />
-          </SheetClose>
-        </SheetHeader>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" ref={currentInView}>
-          <nav aria-label={messages.header.main} className="flex flex-col gap-1">
-            {config.tabs.map((tab) => (
-              <SiteTabLink key={tab.url} className={LINK_CLASS} tab={tab} onClick={close} />
-            ))}
-            {isHub ? (
-              <a className={LINK_CLASS} href={DAU_URL}>
-                <span lang="vi">Dấu</span>
-                <ExternalLinkLabel />
-              </a>
-            ) : null}
-          </nav>
-          {isHub ? (
-            <>
-              <Separator />
-              <nav aria-labelledby="menu-packages" className="flex flex-col gap-1">
-                <p className="px-2 pb-1 text-xs font-medium text-muted-foreground" id="menu-packages">
-                  {messages.packages.title}
-                </p>
-                {PACKAGE_ENTRIES.map((entry) => (
-                  <a key={entry.id} className={LINK_CLASS} href={siteHref(entry.id)}>
-                    <span
-                      aria-hidden
-                      className="inline-flex size-6 shrink-0 items-center justify-center rounded-md font-mono text-xs font-semibold ring-1 ring-foreground/10"
-                    >
-                      {entry.monogram}
-                    </span>
-                    {entry.name}
-                    <span className="ms-auto font-mono text-xs font-normal text-muted-foreground">
-                      v{entry.version}
-                    </span>
-                  </a>
-                ))}
-              </nav>
-            </>
-          ) : pathname === "/" ? null : (
-            <>
-              <Separator />
-              <DocsNav onNavigate={close} />
-            </>
-          )}
-        </div>
-        <SheetFooter className="gap-3 border-t border-border px-4 pt-3 pb-4">
-          <ToggleGroup
-            aria-label={messages.appearance.title}
-            className="w-full"
-            type="single"
-            value={appearance}
-            onValueChange={(value) => {
-              if (isAppearance(value)) {
-                void setAppearance(value);
-              }
+        {view === "languages" ? (
+          <LanguageList
+            onBack={() => {
+              setView("returned");
             }}
-          >
-            {appearances.map((option) => (
-              <ToggleGroupItem key={option} className="hit-area flex-1" value={option}>
-                {messages.appearance.names[option]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-          <div className="flex gap-2">
-            <Button asChild className="hit-area flex-1" variant="outline">
-              <a href={GITHUB_REPOSITORY}>GitHub</a>
-            </Button>
-            <Button
-              className="hit-area flex-1"
-              variant="outline"
-              onClick={() => {
-                close();
-                setPrivacyChoicesOpen(true);
-              }}
-            >
-              {messages.consent.title}
-            </Button>
-          </div>
-        </SheetFooter>
+            onPick={close}
+          />
+        ) : (
+          <SheetMenu
+            returned={view === "returned"}
+            onClose={close}
+            onLanguages={() => {
+              setView("languages");
+            }}
+          />
+        )}
       </SheetContent>
     </Sheet>
   );

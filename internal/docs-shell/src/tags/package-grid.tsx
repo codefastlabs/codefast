@@ -61,7 +61,7 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
   const messages = useMessages();
   const englishLang = useEnglishLang();
   const entry = siteEntry(facts.id);
-  const href = siteHref(facts.id);
+  const href = siteHref(facts.id, messages.language);
   const where = entry.live ? new URL(href).host : messages.packageGrid.onGithub;
 
   return (
