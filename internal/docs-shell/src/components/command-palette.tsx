@@ -14,19 +14,23 @@ import {
 import { DialogClose } from "@codefast/ui/dialog";
 import { Kbd } from "@codefast/ui/kbd";
 import { Spinner } from "@codefast/ui/spinner";
+import type { DocsManifest } from "@internal/docs-content/manifest";
 import { useNavigate } from "@tanstack/react-router";
 import { BoxIcon, CircleAlertIcon, FileTextIcon, HashIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useDeferredValue, useEffect, useState } from "react";
-import { manifest } from "virtual:docs-content/pages";
 
 import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#command-palette-store";
 import { useSearchShortcut } from "#components/search-trigger";
+import { useDocs } from "#docs-context";
+import { englishLang } from "#languages";
 import { useMessages } from "#messages/context";
 import type { Messages } from "#messages/table";
-import { pageWhere } from "#page-kind";
+import { addressWhere, pageWhere } from "#page-kind";
+import { ENGLISH_DOCS } from "#page-loader";
 import type { SearchHit } from "#search";
 import { searchSites } from "#search";
+import { fold } from "#search-index";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site-config";
 import { useSite } from "#site-context";
 import type { SiteId } from "#site-origin";
@@ -43,8 +47,12 @@ type SearchState = SearchResult | { status: "idle" | "loading" };
 /** One row of the palette: a title, where it sits, and where it goes. */
 interface PaletteRow {
   readonly title: string;
+  /** The language of the title where it is not the reader's: English, on a page with no translation. */
+  readonly titleLang?: string | undefined;
   readonly url: string;
   readonly where: string;
+  /** The language of `where` where it is not the reader's. */
+  readonly whereLang?: string | undefined;
 }
 
 /**
@@ -58,77 +66,106 @@ export interface PaletteGroup {
   readonly title: string;
 }
 
+/** This site's pages, as rows. */
+function pageRows({ pages }: DocsManifest, messages: Messages): ReadonlyArray<PaletteRow> {
+  return pages.map((page) => ({
+    title: page.title,
+    titleLang: page.lang,
+    url: page.url,
+    where: pageWhere(page.url, page.section, messages),
+  }));
+}
+
+/** The headings of this site's pages, as rows. */
+function headingRows({ headings, pages }: DocsManifest): ReadonlyArray<PaletteRow> {
+  return pages.flatMap((page) =>
+    (headings[page.slug] ?? []).map((heading) => ({
+      title: heading.title,
+      titleLang: page.lang,
+      url: `${page.url}#${heading.id}`,
+      where: page.title,
+      whereLang: page.lang,
+    })),
+  );
+}
+
+/** The English title of each page and heading of this site, by its address, which is the same in every language. */
+const ENGLISH_TITLES: ReadonlyMap<string, string> = new Map(
+  ENGLISH_DOCS.manifest.pages.flatMap((page): Array<[address: string, title: string]> => [
+    [page.url, page.title],
+    ...(ENGLISH_DOCS.manifest.headings[page.slug] ?? []).map((heading): [address: string, title: string] => [
+      `${page.url}#${heading.id}`,
+      heading.title,
+    ]),
+  ]),
+);
+
+/**
+ * Options for {@link paletteGroups}.
+ *
+ * @since 0.0.1
+ */
+export interface PaletteGroupsOptions {
+  /** The full-text matches of every live site, best first. */
+  readonly hits: ReadonlyArray<SearchHit>;
+  /** This site's pages in the reader's language. */
+  readonly manifest: DocsManifest;
+  readonly messages: Messages;
+  readonly query: string;
+  readonly site: SiteId;
+}
+
 /**
  * What ⌘K lists for `query` before and as the full-text index answers.
  *
  * @remarks
- * A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
- * full-text matches grouped by the site they come from. The hub lists the packages first, matched on name and
- * `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
+ * - A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
+ *   full-text matches grouped by the site they come from. The hub lists the packages first, matched on name and
+ *   `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
+ * - A title is found with or without its marks, and a translated one by its English words too.
  *
  * @since 0.0.1
  */
-export function paletteGroups(
-  siteId: SiteId,
-  query: string,
-  hits: ReadonlyArray<SearchHit>,
-  messages: Messages,
-): Array<PaletteGroup> {
+export function paletteGroups({ hits, manifest, messages, query, site }: PaletteGroupsOptions): Array<PaletteGroup> {
   const titles = messages.search.groups;
-  const needle = query.trim().toLowerCase();
-  const matches = (text: string): boolean => needle === "" || text.toLowerCase().includes(needle);
+  const needle = fold(query.trim());
+  const matches = (text: string): boolean => fold(text).includes(needle);
+  const isFound = (row: PaletteRow): boolean => matches(row.title) || matches(ENGLISH_TITLES.get(row.url) ?? "");
   const groups: Array<PaletteGroup> = [];
 
-  if (siteId === "hub") {
+  if (site === "hub") {
     groups.push({
       kind: "package",
-      rows: PACKAGE_ENTRIES.filter((site) => matches(`${site.name} ${site.description}`)).map((site) => ({
-        title: site.name,
-        url: siteHref(site.id, messages.language),
-        where: site.description,
+      rows: PACKAGE_ENTRIES.filter((entry) => matches(`${entry.name} ${entry.description}`)).map((entry) => ({
+        title: entry.name,
+        url: siteHref(entry.id, messages.language),
+        where: entry.description,
+        whereLang: englishLang(messages.language),
       })),
       title: titles.package,
     });
   }
 
-  const pages = manifest.pages.filter((page) => matches(page.title));
-
-  groups.push({
-    kind: "page",
-    rows: pages.map((page) => ({
-      title: page.title,
-      url: page.url,
-      where: pageWhere(page.url, page.section, messages),
-    })),
-    title: titles.page,
-  });
+  groups.push({ kind: "page", rows: pageRows(manifest, messages).filter(isFound), title: titles.page });
 
   if (needle !== "") {
-    groups.push({
-      kind: "section",
-      rows: manifest.pages.flatMap((page) =>
-        (manifest.headings[page.slug] ?? [])
-          .filter((heading) => matches(heading.title))
-          .map((heading) => ({ title: heading.title, url: `${page.url}#${heading.id}`, where: page.title })),
-      ),
-      title: titles.section,
-    });
+    groups.push({ kind: "section", rows: headingRows(manifest).filter(isFound), title: titles.section });
   }
 
-  const listed = new Set(pages.map((page) => page.url));
+  const listed = new Set(groups.flatMap((group) => group.rows.map((row) => row.url)));
   const bySite = new Map<string, Array<PaletteRow>>();
 
-  for (const hit of hits) {
-    if (!listed.has(hit.url)) {
-      const rows = bySite.get(hit.site) ?? [];
+  for (const { path, site: name, title, titleLang, url } of hits) {
+    if (!listed.has(url)) {
+      const rows = bySite.get(name) ?? [];
 
-      rows.push({ title: hit.title, url: hit.url, where: hit.section });
-      bySite.set(hit.site, rows);
+      rows.push({ title, titleLang, url, where: addressWhere(path, messages) });
+      bySite.set(name, rows);
     }
   }
 
-  for (const [site, rows] of bySite) {
-    groups.push({ kind: "page", rows, title: site });
+  for (const [name, rows] of bySite) {
+    groups.push({ kind: "page", rows, title: name });
   }
 
   return groups.filter((group) => group.rows.length > 0);
@@ -149,8 +186,9 @@ function StateBlock({ children }: { readonly children: ReactNode }): JSX.Element
 export function CommandPalette(): JSX.Element {
   const open = useCommandPaletteOpen();
   const { config } = useSite();
+  const { manifest } = useDocs();
   const messages = useMessages();
-  const words = messages.search;
+  const { language, search: words } = messages;
   const navigate = useNavigate();
   const shortcut = useSearchShortcut();
   const [query, setQuery] = useState("");
@@ -188,7 +226,7 @@ export function CommandPalette(): JSX.Element {
 
     let cancelled = false;
 
-    searchSites(config.id, deferredQuery).then(
+    searchSites(config.id, language, deferredQuery).then(
       (hits) => {
         if (!cancelled && hits !== undefined) {
           setResult({ hits, query: deferredQuery, status: "done" });
@@ -204,9 +242,15 @@ export function CommandPalette(): JSX.Element {
     return () => {
       cancelled = true;
     };
-  }, [deferredQuery, config.id, attempt]);
+  }, [deferredQuery, config.id, language, attempt]);
 
-  const groups = paletteGroups(config.id, deferredQuery, search.status === "done" ? search.hits : [], messages);
+  const groups = paletteGroups({
+    hits: search.status === "done" ? search.hits : [],
+    manifest,
+    messages,
+    query: deferredQuery,
+    site: config.id,
+  });
   const count = groups.reduce((total, group) => total + group.rows.length, 0);
   const status =
     search.status === "loading"
@@ -286,7 +330,10 @@ export function CommandPalette(): JSX.Element {
                     }}
                   >
                     <Icon aria-hidden className="text-muted-foreground" />
-                    <span className={group.kind === "package" ? "min-w-0 shrink-0 font-mono" : "min-w-0"}>
+                    <span
+                      className={group.kind === "package" ? "min-w-0 shrink-0 font-mono" : "min-w-0"}
+                      lang={row.titleLang}
+                    >
                       {row.title}
                     </span>
                     <span
@@ -295,6 +342,7 @@ export function CommandPalette(): JSX.Element {
                           ? "ms-auto min-w-0 truncate ps-2 text-end text-xs text-muted-foreground"
                           : "ms-auto shrink-0 ps-2 text-end text-xs text-muted-foreground"
                       }
+                      lang={row.whereLang}
                     >
                       {row.where}
                     </span>

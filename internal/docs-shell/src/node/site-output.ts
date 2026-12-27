@@ -4,10 +4,11 @@ import path from "node:path";
 import { buildLlmsTxt } from "@internal/docs-content/markdown";
 import { languagePath, markdownPath, SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 import type { DocsContentPlugin } from "@internal/docs-content/vite-plugin";
-import * as pagefind from "pagefind";
 import type { Plugin } from "vite";
 
+import { escapeXml } from "#node/escape-xml";
 import type { DocsPrerender } from "#node/prerender";
+import { writeSearchIndexes } from "#node/search-indexes";
 import type { SiteId } from "#site-origin";
 import { resolveSiteOrigin } from "#site-origin";
 
@@ -21,7 +22,7 @@ export interface SiteOutputOptions {
   readonly content: DocsContentPlugin["api"];
   /** The folder the prerendered pages are in: the client environment's `build.outDir`. */
   readonly outputDir: string;
-  /** The URL path of every page, for the sitemap. */
+  /** The URL path of every page in the language it is written in, for the sitemap and the search indexes. */
   readonly paths: ReadonlyArray<string>;
   /** The site's origin, for `llms.txt`, the sitemap and `robots.txt`. */
   readonly siteUrl: string;
@@ -37,10 +38,6 @@ export interface SiteOutputReport {
   readonly searchRecords: number;
 }
 
-function escapeXml(value: string): string {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
 /** Every page a site has a file of: the English ones, then the translations into each other language. */
 function writtenPages(content: DocsContentPlugin["api"]): ReturnType<DocsContentPlugin["api"]["pages"]> {
   return [SOURCE_LANGUAGE, ...content.languages].flatMap((language) =>
@@ -50,7 +47,7 @@ function writtenPages(content: DocsContentPlugin["api"]): ReturnType<DocsContent
 
 /**
  * Writes beside the prerendered pages what Start cannot: `.md` twins, an `llms.txt` per language, the sitemap,
- * `robots.txt` and the Pagefind index, which reads the pages' HTML.
+ * `robots.txt` and a search index per language, which reads the pages' HTML.
  *
  * @since 0.0.1
  */
@@ -93,33 +90,10 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
 
   write("/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
 
-  return { markdownFiles: written.length, searchRecords: await writeSearchIndex(outputDir) };
-}
-
-async function writeSearchIndex(outputDir: string): Promise<number> {
-  const { errors, index } = await pagefind.createIndex({ includeCharacters: "@/-." });
-
-  if (!index) {
-    throw new Error(`Pagefind could not start: ${errors.join("; ")}`);
-  }
-
-  try {
-    const added = await index.addDirectory({ glob: "**/*.html", path: outputDir });
-
-    if (added.errors.length > 0) {
-      throw new Error(`Pagefind could not index the site: ${added.errors.join("; ")}`);
-    }
-
-    const written = await index.writeFiles({ outputPath: path.join(outputDir, "pagefind") });
-
-    if (written.errors.length > 0) {
-      throw new Error(`Pagefind could not write its index: ${written.errors.join("; ")}`);
-    }
-
-    return added.page_count;
-  } finally {
-    await pagefind.close();
-  }
+  return {
+    markdownFiles: written.length,
+    searchRecords: await writeSearchIndexes({ content, outputDir, paths: options.paths }),
+  };
 }
 
 /**

@@ -61,12 +61,17 @@ export interface PackagePeer {
 }
 
 /**
+ * Every section a package's site may have, each at the address of its name.
+ */
+export const SITE_SECTIONS = ["api", "commands", "components", "examples", "guides", "presets"] as const;
+
+/**
  * A section of a package's site: pages the package writes in a folder of its `docs/`, or pages the site builds from
  * data kept there.
  *
  * @since 0.0.1
  */
-export type SiteSection = "api" | "commands" | "components" | "examples" | "guides" | "presets";
+export type SiteSection = (typeof SITE_SECTIONS)[number];
 
 /**
  * What the shell shows of a package: its own `package.json`, the release its version came out in, and what its folder

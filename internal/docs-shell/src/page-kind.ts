@@ -1,4 +1,5 @@
 import type { Messages } from "#messages/table";
+import { SITE_SECTIONS } from "#package-ids";
 
 /** The folders under `docs/guides/`, each named for the Diátaxis kind of its pages. */
 const GUIDE_KINDS = ["explanation", "how-to", "tutorials"] as const;
@@ -83,4 +84,21 @@ export function pageWhere(url: string, section: ReadonlyArray<string>, messages:
   const kind = kindOf(url);
 
   return (kind === undefined ? section : [...section.slice(0, -1), messages.kinds[kind].short]).join(" · ");
+}
+
+/**
+ * Where a page of any site sits, as far as its address alone tells: the section it is in, and the kind of a guide;
+ * empty for a home, the index of a section and a page outside them.
+ */
+export function addressWhere(url: string, messages: Messages): string {
+  const section = SITE_SECTIONS.find((name) => url.startsWith(`/${name}/`));
+
+  if (section === undefined) {
+    return "";
+  }
+
+  const kind = kindOf(url);
+  const title = messages.tabs[section];
+
+  return kind === undefined ? title : `${title} · ${messages.kinds[kind].short}`;
 }

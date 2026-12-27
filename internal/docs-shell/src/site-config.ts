@@ -304,11 +304,17 @@ export function packageGithubUrl(id: PackageId): string {
 }
 
 /**
+ * Whether a site has pages in a language, as every site has in English.
+ */
+export function siteShips(id: SiteId, language: SiteLanguage): boolean {
+  return language === SOURCE_LANGUAGE || languages[id]?.includes(language) === true;
+}
+
+/**
  * The address of a page of a site: in the reader's language where the site ships it, in English where it does not.
  */
 export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): string {
-  const ships = languages[id]?.some((shipped) => shipped === language) === true;
-  const address = languagePath(ships ? language : SOURCE_LANGUAGE, path);
+  const address = languagePath(siteShips(id, language) ? language : SOURCE_LANGUAGE, path);
 
   return `${siteOrigin(id)}${address === "/" ? "" : address}`;
 }

@@ -117,8 +117,6 @@ export function DocsFrame({
             data-pagefind-body=""
             data-pagefind-meta={`site:${config.id}`}
           >
-            {/* Pagefind reads one literal `key:value` per attribute; a second pair after a comma joins the first's value. */}
-            {section[0] === undefined ? null : <span data-pagefind-meta={`section:${section[0]}`} hidden />}
             <div className={cn("flex w-full min-w-0 flex-col gap-5", wide ? "max-w-[780px]" : "max-w-[720px]")}>
               <div className="max-md:hidden" data-pagefind-ignore="">
                 <DocsBreadcrumb folderUrls={folderUrls} page={crumbs} />

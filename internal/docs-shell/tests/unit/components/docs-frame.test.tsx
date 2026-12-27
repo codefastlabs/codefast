@@ -16,12 +16,6 @@ function renderFrame(props: Partial<DocsFrameProps> = {}): HTMLElement {
   ).container;
 }
 
-function metaOf(section: ReadonlyArray<string>): Array<string | null> {
-  return [...renderFrame({ section }).querySelectorAll("[data-pagefind-meta]")].map((element) =>
-    element.getAttribute("data-pagefind-meta"),
-  );
-}
-
 describe("DocsFrame", () => {
   it("opens the article with its title and lead, and draws the code the lead names", () => {
     renderFrame({ lead: "Run `track()` once." });
@@ -51,12 +45,13 @@ describe("DocsFrame", () => {
     expect(screen.getByRole("navigation", { name: "Components" }).closest("main")).toBeNull();
   });
 
-  it("gives Pagefind one literal key:value per attribute, since a comma would fold the section into the site", () => {
-    expect(metaOf(["Guides", "How-to guides"])).toEqual(["site:ui", "section:Guides"]);
-  });
+  it("gives search its article, with the site a result of it is listed under", () => {
+    renderFrame();
 
-  it("names only the site for a page outside a section", () => {
-    expect(metaOf([])).toEqual(["site:ui"]);
+    const article = screen.getByRole("article");
+
+    expect(article.getAttribute("data-pagefind-body")).toBe("");
+    expect(article.getAttribute("data-pagefind-meta")).toBe("site:ui");
   });
 
   it("links the breadcrumb folders that have a page, and leaves the others as text", () => {

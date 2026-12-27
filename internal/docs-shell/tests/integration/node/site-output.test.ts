@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { gunzipSync } from "node:zlib";
 
 import type { ApiPage } from "@internal/docs-api/model";
 import { docsContent } from "@internal/docs-content/vite-plugin";
@@ -46,6 +47,28 @@ describe("writeSiteOutput", () => {
     writeFileSync(path.join(root, file), content);
   };
   const read = (file: string) => readFileSync(path.join(root, "output", file), "utf8");
+  const prerender = (address: string, title: string, { body = "", lang = "en" } = {}) => {
+    write(
+      path.join("output", address, "index.html"),
+      `<!doctype html><html lang="${lang}"><head><title>t</title></head><body><nav>Đi tới</nav><article class="[&amp;&gt;p]:m-0" data-pagefind-body="" data-pagefind-meta="site:ui"><h1>${title}</h1>${body}</article></body></html>`,
+    );
+  };
+  /** What each page of an index says of itself, by its address: Pagefind keeps a page in a file of packed JSON. */
+  const indexed = (folder: string): Record<string, { content: string; meta: Record<string, string> }> => {
+    const fragments = path.join(root, "output", folder, "fragment");
+
+    return Object.fromEntries(
+      readdirSync(fragments).map((file) => {
+        const page = JSON.parse(
+          gunzipSync(readFileSync(path.join(fragments, file)))
+            .toString("utf8")
+            .replace(/^pagefind_dcd/, ""),
+        );
+
+        return [page.url, { content: page.content, meta: page.meta }];
+      }),
+    );
+  };
 
   beforeEach(() => {
     root = mkdtempSync(path.join(tmpdir(), "docs-shell-site-output-"));
@@ -63,10 +86,9 @@ describe("writeSiteOutput", () => {
   it("writes the Markdown and the llms.txt of another language under its prefix, a page left in English once", async () => {
     write("docs/vi/guides/meta.json", JSON.stringify({ title: "Hướng dẫn" }));
     write("docs/vi/guides/first.mdx", "---\ntitle: Đầu tiên\ndescription: Bắt đầu ở đâu.\n---\n\nBắt đầu ở đây.\n");
-    write(
-      "output/index.html",
-      '<!doctype html><html lang="en"><title>t</title><h1 data-pagefind-body>Home</h1></html>',
-    );
+    prerender("/", "Home");
+    prerender("/guides/first", "First", { body: "<p>Start here.</p>" });
+    prerender("/vi/guides/first", "Đầu tiên", { body: "<p>Bắt đầu ở đâu.</p><p>Bắt đầu ở đây.</p>", lang: "vi" });
 
     const { api: content } = docsContent({
       apiPages: () => Promise.resolve([BOX]),
@@ -82,7 +104,7 @@ describe("writeSiteOutput", () => {
       siteUrl: "https://ui.codefastlabs.com/",
     });
 
-    expect(report.markdownFiles).toBe(4);
+    expect(report).toEqual({ markdownFiles: 4, searchRecords: 3 });
     expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
     expect(read("vi/guides/first.md")).toBe("# Đầu tiên\n\nBắt đầu ở đâu.\n\nBắt đầu ở đây.\n");
     expect(existsSync(path.join(root, "output/vi/box.md"))).toBe(false);
@@ -90,18 +112,32 @@ describe("writeSiteOutput", () => {
     expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/vi/guides/first.md)");
     expect(read("vi/llms.txt")).toContain("(https://ui.codefastlabs.com/box.md)");
     expect(read("sitemap.xml")).toContain("<loc>https://ui.codefastlabs.com/vi/guides/first</loc>");
+
+    // English pages name their translation, and a word with a đ is read as its readers type it, in the index alone.
+    expect(indexed("pagefind")).toEqual({
+      "/": { content: "Home.", meta: { site: "ui", title: "Home" } },
+      "/guides/first/": {
+        content: "First. Start here.",
+        meta: { site: "ui", title: "First", title_vi: "Đầu tiên" },
+      },
+    });
+    expect(indexed("pagefind/vi")).toEqual({
+      "/vi/guides/first/": {
+        content: "dau dau dau dau day. Đầu tiên. Bắt đầu ở đâu. Bắt đầu ở đây.",
+        meta: { site: "ui", title: "Đầu tiên" },
+      },
+    });
+    expect(read("vi/guides/first/index.html")).not.toContain("dau");
   });
 
   it(
     "writes each page's Markdown, llms.txt, the sitemap, robots.txt and the search index",
     { timeout: 30_000 },
     async () => {
-      for (const [page, title] of Object.entries({ "": "Home", "guides/first/": "First" })) {
-        write(
-          `output/${page}index.html`,
-          `<!doctype html><html lang="en"><head><title>t</title></head><body><article data-pagefind-body><h1>${title}</h1></article></body></html>`,
-        );
-      }
+      prerender("/", "Home");
+      prerender("/guides/first", "First");
+      // A page that marks nothing to search in is written, and is in no index.
+      write("output/box/index.html", "<!doctype html><title>Box</title><h1>Box</h1>");
 
       const { api: content } = docsContent({
         apiPages: () => Promise.resolve([BOX]),
@@ -112,11 +148,12 @@ describe("writeSiteOutput", () => {
       const report = await writeSiteOutput({
         content,
         outputDir: path.join(root, "output"),
-        paths: ["/", "/guides/first"],
+        paths: ["/", "/guides/first", "/box"],
         siteUrl: "https://ui.codefastlabs.com/",
       });
 
       expect(report).toEqual({ markdownFiles: 3, searchRecords: 2 });
+      expect(Object.keys(indexed("pagefind")).toSorted()).toEqual(["/", "/guides/first/"]);
       expect(read("index.md")).toBe("# 68 components\n\nThe home page.\n");
       expect(read("guides/first.md")).toBe("# First\n\nWhere to start.\n\nStart here.\n");
       // A component page's Markdown has the props table its page draws.
