@@ -1,4 +1,4 @@
-import type { DocPage } from "@internal/docs-content/collect";
+import type { ManifestPage } from "@internal/docs-content/manifest";
 
 import { COMPONENTS_PATH } from "#component-catalog";
 import { DEMO_FRAME_PATH } from "#demo-frame";
@@ -12,7 +12,7 @@ export interface DocsPrerenderOptions {
   /** The paths of the pages built from data, the same list that the authored pages may link to. */
   readonly generatedPages: ReadonlyArray<string>;
   /** The site's authored pages. */
-  readonly pages: ReadonlyArray<Pick<DocPage, "url">>;
+  readonly pages: ReadonlyArray<Pick<ManifestPage, "url">>;
 }
 
 /** The `pages` and `prerender` keys of `tanstackStart()`'s options. */

@@ -18,11 +18,11 @@ import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 
-import type { DocPage } from "#collect";
 import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import type { DocsFacts } from "#facts";
 import { literalProps } from "#literal-props";
+import type { DocPage } from "#page";
 import { parsePage } from "#parse-page";
 import { componentSlug, markdownPath } from "#paths";
 import { isTagName, vocabulary } from "#vocabulary";
@@ -40,7 +40,7 @@ export interface PageToMarkdownOptions {
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
   readonly examplesDir?: string | undefined;
-  /** The `{{name}}` values the page may name: {@link DocsFacts}. */
+  /** The `{{name}}` values the page may name in its language: {@link DocsFacts}. */
   readonly facts?: DocsFacts | undefined;
   /**
    * The packages an `<InstallCommand>` adds for its `package`, with the peers the site installs it with; the package
@@ -329,8 +329,11 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
  *
  * @since 0.0.1
  */
-export function pageToMarkdown(page: Pick<DocPage, "file" | "url">, options: PageToMarkdownOptions): string {
-  const { frontmatter, tree } = parsePage(page.file, options.facts);
+export function pageToMarkdown(
+  page: Pick<DocPage, "file" | "language" | "url">,
+  options: PageToMarkdownOptions,
+): string {
+  const { frontmatter, tree } = parsePage(page.file, { facts: options.facts ?? {}, language: page.language });
 
   try {
     const document: Root = {

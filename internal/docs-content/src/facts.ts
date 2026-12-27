@@ -4,6 +4,8 @@ import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
 import { countWord } from "#count-word";
+import type { DocsPlaces } from "#language";
+import { pagePlace, SOURCE_LANGUAGE } from "#language";
 
 /**
  * Values a site computes at build, such as how many components its package exports, that a page names as `{{name}}` in
@@ -72,9 +74,14 @@ function childTagCount(
  * Runs right after parsing, before the frontmatter is read, so the page header, `<title>`, search and `llms.txt` all
  * show the filled text.
  *
+ * @param tree - The page as parsed.
+ * @param file - The page's file, which a missing fact fails.
+ * @param facts - The site's facts.
+ * @param language - The language the page is written in, for the words of its own counts.
+ *
  * @since 0.0.1
  */
-export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
+export function applyFacts(tree: Root, file: VFile, facts: DocsFacts, language: string = SOURCE_LANGUAGE): void {
   let paths = 0;
 
   visit(tree, (node) => {
@@ -83,7 +90,7 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
     }
   });
 
-  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths) };
+  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths, language) };
   const fill = (text: string, node: Node, scope: DocsFacts): string => {
     const { missing, text: filled } = fillFacts(text, scope);
 
@@ -114,7 +121,9 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
 
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
       const scope: DocsFacts =
-        node.name === "Path" ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage")) } : pageFacts;
+        node.name === "Path"
+          ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage"), language) }
+          : pageFacts;
 
       for (const attribute of node.attributes) {
         if (attribute.type === "mdxJsxAttribute" && typeof attribute.value === "string") {
@@ -126,12 +135,15 @@ export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
 }
 
 /**
- * The remark plugin form of {@link applyFacts}, which the docs compiler runs before its guard.
+ * The remark plugin form of {@link applyFacts}, which the docs compiler runs before its guard, with the facts and the
+ * words of the page's language.
  *
  * @since 0.0.1
  */
-export function remarkFacts(options: { readonly facts: DocsFacts }) {
+export function remarkFacts(places: DocsPlaces) {
   return (tree: Root, file: VFile): void => {
-    applyFacts(tree, file, options.facts);
+    const { facts, language } = pagePlace(file.path, places);
+
+    applyFacts(tree, file, facts, language);
   };
 }

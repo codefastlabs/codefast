@@ -77,6 +77,35 @@ describe("checkDocs", () => {
     ]);
   });
 
+  it("holds a translation to the rules of a page and to the outline of its English one", async () => {
+    const files = {
+      "guides/first.mdx": page("First", "## One of {{count}}\n\n[Home](/)"),
+      "guides/meta.json": meta(["first"], "Guides"),
+      "index.mdx": page("Home", "<Setup />"),
+      "meta.json": meta(["guides"]),
+      "vi/guides/first.mdx": page("Trang đầu", "## Một trong {{count}}\n\n[Trang chủ](/)"),
+      "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
+      "vi/index.mdx": page("Trang chủ", "<Setup />"),
+    };
+    const options = { facts: { count: "two" }, languages: { vi: { facts: { count: "hai" } } } };
+
+    expect(await check(files, options)).toEqual([]);
+    fixture?.remove();
+    expect(
+      await check(
+        {
+          ...files,
+          "vi/guides/first.mdx": page("Trang đầu", "[Trang chủ](/nowhere)"),
+          "vi/index.mdx": page("Trang chủ", "<Setup />\n\n## Thêm"),
+        },
+        options,
+      ),
+    ).toEqual([
+      "vi/index.mdx:8:1-8:8: The English page ends before a level 2 heading",
+      "vi/guides/first.mdx:6:1-6:22: A link to `/nowhere` matches no page on this site",
+    ]);
+  });
+
   it("names a page whose props the API reference lacks", async () => {
     const problems = await check(
       {

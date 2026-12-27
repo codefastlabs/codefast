@@ -1,0 +1,126 @@
+import type { DocsCollection } from "#collect";
+import { collectDocs, docsIn } from "#collect";
+import type { DocsFixture } from "#tests/support/docs-fixture";
+import { meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
+
+/** Two guides under a folder with an index, and the words of that folder in Vietnamese. */
+const SITE = {
+  "guides/first.mdx": page("First", "## What's new?"),
+  "guides/index.mdx": page("Guides"),
+  "guides/meta.json": JSON.stringify({ description: "Where to start.", pages: ["second", "first"], title: "Guides" }),
+  "guides/second.mdx": page("Second"),
+  "index.mdx": page("Home"),
+  "meta.json": meta(["guides"]),
+  "vi/guides/meta.json": JSON.stringify({ description: "Bắt đầu từ đâu.", title: "Hướng dẫn" }),
+};
+
+let fixture: DocsFixture | undefined;
+
+function collect(files: Readonly<Record<string, string>>): DocsCollection {
+  fixture = writeDocsFixture(files);
+
+  return collectDocs({ docsDir: fixture.docsDir, languages: { vi: {} } });
+}
+
+afterEach(() => {
+  fixture?.remove();
+  fixture = undefined;
+});
+
+describe("collectTranslation", () => {
+  it("lists the pages of a language in the order of the English ones, each in English until it is translated", () => {
+    const docs = collect({ ...SITE, "vi/guides/first.mdx": page("Trang đầu", "## Có gì mới?") });
+    const { pages } = docsIn(docs, "vi");
+
+    expect(
+      pages.map(({ frontmatter, language, sourcePath, url }) => [url, language, sourcePath, frontmatter.title]),
+    ).toEqual([
+      ["/", "en", "index", "Home"],
+      ["/guides", "en", "guides/index", "Guides"],
+      ["/guides/second", "en", "guides/second", "Second"],
+      ["/guides/first", "vi", "vi/guides/first", "Trang đầu"],
+    ]);
+    // A page's address, and the ids a link to one of its sections names, are the same in every language.
+    expect(pages.at(-1)).toMatchObject({
+      section: ["Hướng dẫn"],
+      slug: "guides/first",
+      toc: [{ depth: 2, id: "whats-new", title: "Có gì mới?" }],
+    });
+    expect(docsIn(docs, "en").pages.map((entry) => entry.language)).toEqual(["en", "en", "en", "en"]);
+  });
+
+  it("titles the tree in the language, and marks the title of a page that is still in English", () => {
+    const docs = collect({ ...SITE, "vi/guides/first.mdx": page("Trang đầu", "## Có gì mới?") });
+
+    expect(docsIn(docs, "vi").tree).toEqual([
+      {
+        children: [
+          { lang: "en", title: "Second", type: "page", url: "/guides/second" },
+          { title: "Trang đầu", type: "page", url: "/guides/first" },
+        ],
+        description: "Bắt đầu từ đâu.",
+        name: "guides",
+        title: "Hướng dẫn",
+        type: "folder",
+        url: "/guides",
+      },
+    ]);
+    expect(docs.tree).toEqual([expect.objectContaining({ title: "Guides" })]);
+  });
+
+  it("takes the exports a page is about from its English page, which alone names them", () => {
+    const docs = collect({
+      ...SITE,
+      "guides/first.mdx": "---\ntitle: First\ndescription: About it.\napis: [createThing]\n---\n",
+      "vi/guides/first.mdx": page("Trang đầu", ""),
+    });
+
+    expect(docsIn(docs, "vi").pages.at(-1)?.frontmatter.apis).toEqual(["createThing"]);
+  });
+
+  it.each([
+    [
+      "a translation of no page",
+      { "vi/guides/third.mdx": page("Trang ba") },
+      "vi/guides/third.mdx: translates no page of docs/",
+    ],
+    [
+      "a translation in a folder with no English page",
+      { "vi/notes/first.mdx": page("Trang đầu") },
+      "vi/notes/first.mdx: translates no page of docs/",
+    ],
+    ["an order of its own", { "vi/meta.json": meta(["guides"]) }, "vi/meta.json: translates no page of docs/"],
+    [
+      "a folder whose title is not translated",
+      { "how-to/a.mdx": page("A"), "how-to/meta.json": meta(["a"], "How-to"), "meta.json": meta(["guides", "how-to"]) },
+      'vi/how-to/meta.json: a folder of vi pages has a meta.json with its "title"',
+    ],
+    [
+      "a folder whose line is not translated",
+      { "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }) },
+      'vi/guides/meta.json: a folder of vi pages has a meta.json with its "title" and "description"',
+    ],
+    [
+      "a folder that lists its pages again",
+      { "vi/guides/meta.json": meta(["first", "second"], "Hướng dẫn") },
+      "vi/guides/meta.json:",
+    ],
+  ])("rejects %s", (_case, files, message) => {
+    expect(() => collect({ ...SITE, ...files })).toThrow(message);
+  });
+
+  it("leaves out the hidden files a system puts in a folder", () => {
+    expect(() => collect({ ...SITE, "vi/.DS_Store": "" })).not.toThrow();
+  });
+
+  it("asks for no folder where a language has no translated page and no folder to title", () => {
+    const docs = collect({
+      "a.mdx": page("A"),
+      "index.mdx": page("Home"),
+      "meta.json": meta(["a"]),
+      "vi/index.mdx": page("Trang chủ"),
+    });
+
+    expect(docsIn(docs, "vi").pages.map((entry) => entry.frontmatter.title)).toEqual(["Trang chủ", "A"]);
+  });
+});

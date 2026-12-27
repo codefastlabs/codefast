@@ -5,7 +5,14 @@ import path from "node:path";
 
 import { countWord } from "@internal/docs-content/count-word";
 
-import { componentPageProblems, galleryPaths, generatedPaths, siteDocsDir, siteFacts } from "#node/site-sources";
+import {
+  componentPageProblems,
+  galleryPaths,
+  generatedPaths,
+  siteDocsDir,
+  siteFacts,
+  siteLanguages,
+} from "#node/site-sources";
 import { PACKAGE_IDS } from "#package-ids";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
@@ -47,10 +54,27 @@ describe("siteFacts", () => {
     expect(facts.presetFiles).toBe(countWord(presets.length));
     expect(facts.presets).toBe(countWord(presets.filter((preset) => preset.overlays === undefined).length));
     expect(facts.presets).not.toBe(facts.presetFiles);
+    expect(siteFacts(path.dirname(file), "vi").presetFiles).toBe(countWord(presets.length, "vi"));
   });
 
   it("holds no fact a package lacks", () => {
     expect(siteFacts(path.join(repoRoot, "packages/di/docs"))).not.toHaveProperty("palettes");
+  });
+});
+
+describe("siteLanguages", () => {
+  it("lists the languages the shell speaks that have a folder of pages, and no other folder", () => {
+    const docsDir = mkdtempSync(path.join(tmpdir(), "docs-shell-languages-"));
+
+    try {
+      expect(siteLanguages(docsDir)).toEqual([]);
+
+      mkdirSync(path.join(docsDir, "vi"));
+      mkdirSync(path.join(docsDir, "guides"));
+      expect(siteLanguages(docsDir)).toEqual(["vi"]);
+    } finally {
+      rmSync(docsDir, { force: true, recursive: true });
+    }
   });
 });
 

@@ -1,6 +1,5 @@
 import { cn } from "@codefast/ui/lib/utils";
-import type { TagProps } from "@internal/docs-content/vocabulary";
-import { slug } from "github-slugger";
+import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import type { ComponentType, JSX, ReactElement, ReactNode } from "react";
 import { Children, isValidElement } from "react";
 
@@ -10,12 +9,14 @@ import { ComponentSource } from "#tags/component-source";
 import { ConsentFigure } from "#tags/consent-figure";
 import { Example } from "#tags/example";
 
+type InjectedSectionProps = InjectedTagProps["Section"];
+
 /**
- * Props for {@link Section}.
+ * Props for {@link Section}; the docs compiler injects the `id` of its heading.
  *
  * @since 0.0.1
  */
-export interface SectionProps extends TagProps<"Section"> {
+export interface SectionProps extends InjectedSectionProps, TagProps<"Section"> {
   readonly children?: ReactNode;
 }
 
@@ -51,15 +52,6 @@ function partsOf(child: ReactNode): SectionParts<object> {
   }
 
   return { headerEnd: partOf(child, "headerEnd"), intro: partOf(child, "intro") };
-}
-
-/**
- * The id a section's heading takes: its title as GitHub slugs it, so a page links it as `#<slug>`.
- *
- * @since 0.0.1
- */
-export function sectionId(title: string): string {
-  return slug(title);
 }
 
 const CODE_TAGS: ReadonlyArray<unknown> = [ComponentSource, Example];
@@ -149,9 +141,8 @@ function SplitSection({
  *
  * @since 0.0.1
  */
-export function Section({ children, href, label, title }: SectionProps): JSX.Element {
+export function Section({ children, href, id, label, title }: SectionProps): JSX.Element {
   const { layout } = usePageLayout();
-  const id = sectionId(title);
   const items = Children.toArray(children);
   const first = items[0];
   const intro = isValidElement(first) && first.type === "p" ? first : undefined;

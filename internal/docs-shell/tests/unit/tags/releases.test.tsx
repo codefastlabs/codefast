@@ -46,7 +46,7 @@ describe("LatestRelease", () => {
     const { container } = render(
       <PageLayoutContext value={{ layout: "home", page: HOME }}>
         <LatestRelease />
-        <Section title="Releases">
+        <Section id="releases" title="Releases">
           <ReleaseList />
         </Section>
       </PageLayoutContext>,

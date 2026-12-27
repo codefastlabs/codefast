@@ -18,6 +18,8 @@ export interface TocEntry {
  * @since 0.0.1
  */
 export interface NavPage {
+  /** The language of the title where it is not the tree's own: that of a page with no translation yet. */
+  readonly lang?: string | undefined;
   readonly title: string;
   readonly type: "page";
   readonly url: string;
@@ -104,6 +106,8 @@ export interface ManifestPage {
   /** The demos the page names; a route loads them with the page. */
   readonly demos: ReadonlyArray<string>;
   readonly description: string;
+  /** The language the page is written in where it is not the manifest's own: that of a page with no translation yet. */
+  readonly lang?: string | undefined;
   /** The description with its `backtick` spans, when it names code; the page header shows it. */
   readonly lead?: string | undefined;
   readonly section: ReadonlyArray<string>;
@@ -139,3 +143,12 @@ export interface DocsManifest {
  * @since 0.0.1
  */
 export type ModuleLoader<Module> = () => Promise<Module>;
+
+/**
+ * A site's pages in one language beyond English: their manifest, and each page's chunk by its slug, a page with no
+ * translation yet being its English one.
+ */
+export interface TranslationModule {
+  readonly manifest: DocsManifest;
+  readonly pages: Readonly<Record<string, ModuleLoader<PageModule>>>;
+}

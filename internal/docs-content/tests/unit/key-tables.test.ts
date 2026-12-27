@@ -39,6 +39,12 @@ describe("remarkKeyTables", () => {
     expect(notes?.data?.hProperties).toEqual({ "data-notes": "" });
   });
 
+  it("knows the heading of a translated table of keys", () => {
+    const table = tableOf(parse("| Phím | Tác dụng |\n| - | - |\n| `Home` | Về đầu. |\n"));
+
+    expect(table.data?.hProperties).toEqual({ "data-keys": "" });
+  });
+
   it("leaves any other table, and the list after it, as written", () => {
     const tree = parse("| Prop | Type |\n| - | - |\n| `size` | `string` |\n\n- A note.\n");
 

@@ -6,7 +6,14 @@ import type { DocsContentOptions } from "@internal/docs-content/vite-plugin";
 import { highlightCode } from "@internal/docs-content/vite-plugin";
 
 import { readPackagePeers } from "#node/package-metadata";
-import { componentPageProblems, generatedPaths, siteDocsDir, siteFacts, siteSources } from "#node/site-sources";
+import {
+  componentPageProblems,
+  generatedPaths,
+  siteDocsDir,
+  siteFacts,
+  siteLanguages,
+  siteSources,
+} from "#node/site-sources";
 import { installPackages } from "#package-facts";
 import { PACKAGE_IDS } from "#package-ids";
 import { PRESET_REFERENCE_TITLE, PRESETS_PATH } from "#preset-paths";
@@ -79,6 +86,9 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       generatedPages,
       // The `.md` twins install a package as its `<InstallCommand>` does on the page.
       installPackages: (packageName, dev) => installPackages(packageName, peers.get(packageName) ?? [], dev),
+      languages: Object.fromEntries(
+        siteLanguages(docsDir).map((language) => [language, { facts: siteFacts(docsDir, language) }]),
+      ),
       reference: generatedPages.includes(PRESETS_PATH)
         ? { href: PRESETS_PATH, title: PRESET_REFERENCE_TITLE }
         : undefined,

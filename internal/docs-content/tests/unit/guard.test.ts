@@ -10,6 +10,7 @@ async function guard(body: string, frontmatter = FRONTMATTER, page = "index.mdx"
   const processor = unified().use(remarkDocsGuard, {
     demoNames: new Set(["button-demo"]),
     docsDir: "/docs",
+    languages: { vi: {} },
     pageUrls: new Set(["/", "/guides/first"]),
   });
   const file = new VFile({ path: `/docs/${page}`, value: `${frontmatter}${body}` });
@@ -104,11 +105,14 @@ describe("remarkDocsGuard", () => {
     );
   });
 
-  it.each(["index.mdx", "brand.mdx"])("takes a home tag on %s, right in the docs folder", async (page) => {
-    await expect(guard("<Setup />", FRONTMATTER, page)).resolves.toBeUndefined();
-  });
+  it.each(["index.mdx", "brand.mdx", "vi/index.mdx", "vi/brand.mdx"])(
+    "takes a home tag on %s, right in the folder of its language",
+    async (page) => {
+      await expect(guard("<Setup />", FRONTMATTER, page)).resolves.toBeUndefined();
+    },
+  );
 
-  it.each(["guides/first.mdx", "guides/index.mdx", "components/form/select.mdx"])(
+  it.each(["guides/first.mdx", "guides/index.mdx", "components/form/select.mdx", "vi/guides/first.mdx"])(
     "rejects a home tag on %s with its line",
     async (page) => {
       await expect(guard("Some text.\n\n<Setup />", FRONTMATTER, page)).rejects.toMatchObject({

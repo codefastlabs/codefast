@@ -529,7 +529,8 @@ several. An export that two entries share is named by the first one `docs/api.js
 
 ## A site can ship more languages, Vietnamese first
 
-**Status:** Accepted
+**Status:** Accepted; ⌘K in each language is decided in
+[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own)
 
 **Context.** Every site is English only, and the owner wants more languages, Vietnamese first. The canvas's Language
 boards draw the switcher and a page that has no translation yet. A translation needs an address, a place in the
@@ -1276,3 +1277,29 @@ every tag, so a guide loaded all that draws a home. A demo that names its packag
 **Consequences.** A test fails a page's module that exports anything but components. A new tag goes in the map of its
 kind, and `tsc` fails while it is in neither. The bundler cuts the scripts along these modules, which only a build
 shows, so a change of the cut is measured on a home, a guide and a component page.
+
+## Each language has a search index of its own
+
+**Status:** Accepted
+
+**Context.** [A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first) left
+⌘K to this step. Pagefind searches every index it has loaded by the rules of one language, the page's. It has none for
+Vietnamese, so an English word typed on a translated page would miss most of the pages that use it, and most pages are
+in English. It drops the marks of a letter, but a `đ` is a letter of its own, which readers type as `d`.
+
+**Decision.** English has one index and every other language its own.
+
+- **Index.** English keeps `/pagefind/`. Another language is at `/pagefind/<lang>/` and holds only the pages translated
+  into it; the pages left in English and the API reference are in the English index alone.
+- **Search.** On a translated site ⌘K asks two indexes, each through its own copy of Pagefind's client: the language's,
+  merged from the sites that ship it, and the English one, merged from every live site. Of what they add to the titles
+  and headings ⌘K lists itself, the language's results come first. A page with a translation is listed once, by its
+  translated title, whichever index found it.
+- **Address.** A result opens in the reader's language on every site that ships it, an untranslated page under its note,
+  and in English on the others.
+- **Letters.** Marks never count. A word with a `đ` is indexed with a `d` too, and ⌘K folds both on the titles and
+  headings it lists itself.
+
+**Consequences.** The languages of a site are the folders of its package's `docs/`, which every site's build reads, so
+⌘K asks only for an index that should exist. A probe still comes first, as
+[Search merges only live sites, probed first](#search-merges-only-live-sites-probed-first) asks.

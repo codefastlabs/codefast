@@ -1,19 +1,14 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-import type { MdxJsxFlowElement } from "mdast-util-mdx";
-import { visit } from "unist-util-visit";
-
-import type { DocsFacts } from "#facts";
 import type { FolderMeta } from "#folder-meta";
 import { readFolderMeta } from "#folder-meta";
-import type { Frontmatter } from "#frontmatter";
-import { collectHeadings } from "#headings";
-import { stringProp } from "#literal-props";
-import type { NavNode, TocEntry } from "#manifest";
-import { parsePage } from "#parse-page";
-import { relatedPages } from "#related";
-import { isTagName, RENDERED_DEMO_TAGS } from "#vocabulary";
+import type { DocsPlaces } from "#language";
+import type { NavNode } from "#manifest";
+import type { DocPage } from "#page";
+import { readPage } from "#page";
+import type { DocsPages } from "#translation";
+import { collectTranslation } from "#translation";
 
 /**
  * The folder under `docs/` that holds browser demos rather than pages.
@@ -36,63 +31,36 @@ export const CAPTURES_FOLDER = "captures";
 const DEMO_FILE = /^(?!.*\.d\.ts$)(.+)\.(?:tsx?|jsonc|css)$/;
 
 /**
- * One authored page under `docs/`.
- *
- * @since 0.0.1
- */
-export interface DocPage {
-  /** The demos the page names, so a route can load them with the page and prerender no pending boundary. */
-  readonly demos: ReadonlyArray<string>;
-  /** Absolute path of the `.mdx` file. */
-  readonly file: string;
-  readonly frontmatter: Frontmatter;
-  /** The page's path relative to `docs/`, without `.mdx`, as GitHub shows it. */
-  readonly sourcePath: string;
-  /** Titles of the folders above the page, outermost first. */
-  readonly section: ReadonlyArray<string>;
-  /** The page's id: its path under `docs/` without `.mdx`, `index` dropped; `""` for the home page. */
-  readonly slug: string;
-  readonly toc: ReadonlyArray<TocEntry>;
-  /** The page's URL path on its site. */
-  readonly url: string;
-}
-
-/**
  * What a site needs to know about its package's docs without compiling a page.
  *
  * @since 0.0.1
  */
-export interface DocsCollection {
+export interface DocsCollection extends DocsPages {
   readonly demoNames: ReadonlySet<string>;
-  readonly pages: ReadonlyArray<DocPage>;
-  readonly tree: ReadonlyArray<NavNode>;
+  /** The same pages in each language the site ships beyond English, by language tag. */
+  readonly translations: ReadonlyMap<string, DocsPages>;
 }
 
 /**
- * Options for {@link collectDocs}.
- *
- * @since 0.0.1
+ * The site's pages in one of its languages, English when it ships no other by that tag.
  */
-export interface CollectDocsOptions {
-  /** Absolute path of a package's `docs/` folder. */
-  readonly docsDir: string;
-  /** The `{{name}}` values a page's frontmatter and tag props may name: {@link DocsFacts}. */
-  readonly facts?: DocsFacts | undefined;
+export function docsIn(collection: DocsCollection, language: string): DocsPages {
+  return collection.translations.get(language) ?? collection;
 }
 
 /**
- * Reads every page's frontmatter and headings and every `meta.json` under `docs/`, and builds the nav tree.
+ * Reads every page's frontmatter and headings and every `meta.json` under `docs/`, and builds the nav tree, once in
+ * each of the site's languages.
  *
- * @throws When a page's frontmatter fails its schema, or a folder's `meta.json` is missing, invalid, lists a name with
- *   no page or folder, or leaves a page out.
+ * @throws When a page's frontmatter fails its schema, a folder's `meta.json` is missing, invalid, lists a name with no
+ *   page or folder, or leaves a page out, or a file of another language translates nothing.
  *
  * @since 0.0.1
  */
-export function collectDocs(options: CollectDocsOptions): DocsCollection {
-  const { docsDir } = options;
-  const facts = options.facts ?? {};
+export function collectDocs(places: DocsPlaces): DocsCollection {
+  const { docsDir, languages = {} } = places;
   const pages: Array<DocPage> = [];
-  const tree = readFolder(docsDir, docsDir, [], pages, facts);
+  const tree = readFolder(places, docsDir, [], pages);
   const demosDir = path.join(docsDir, DEMOS_FOLDER);
   const demoNames = new Set(
     existsSync(demosDir)
@@ -102,29 +70,29 @@ export function collectDocs(options: CollectDocsOptions): DocsCollection {
       : [],
   );
 
-  return { demoNames, pages, tree };
+  const translations = new Map(
+    Object.keys(languages).map((language) => [language, collectTranslation(language, { pages, tree }, places)]),
+  );
+
+  return { demoNames, pages, translations, tree };
 }
 
 function readFolder(
-  docsDir: string,
+  places: DocsPlaces,
   folder: string,
   section: ReadonlyArray<string>,
   pages: Array<DocPage>,
-  facts: DocsFacts,
 ): Array<NavNode> {
+  const { docsDir, languages = {} } = places;
   const meta = requireFolderMeta(docsDir, folder);
   const entries = readdirSync(folder, { withFileTypes: true });
   const pageNames = new Set(
     entries.filter((entry) => entry.isFile() && entry.name.endsWith(".mdx")).map((entry) => entry.name.slice(0, -4)),
   );
+  // Right in `docs/`, a folder may also hold demos, captured runs or the pages of another language.
+  const others = folder === docsDir ? [DEMOS_FOLDER, CAPTURES_FOLDER, ...Object.keys(languages)] : [];
   const folderNames = new Set(
-    entries
-      .filter(
-        (entry) =>
-          entry.isDirectory() &&
-          !(folder === docsDir && (entry.name === DEMOS_FOLDER || entry.name === CAPTURES_FOLDER)),
-      )
-      .map((entry) => entry.name),
+    entries.filter((entry) => entry.isDirectory() && !others.includes(entry.name)).map((entry) => entry.name),
   );
   const metaFile = path.relative(docsDir, path.join(folder, "meta.json"));
 
@@ -148,7 +116,7 @@ function readFolder(
 
   for (const name of meta.pages) {
     if (pageNames.has(name)) {
-      const page = readPage(docsDir, path.join(folder, `${name}.mdx`), section, facts);
+      const page = readPage(path.join(folder, `${name}.mdx`), section, places);
 
       pages.push(page);
       nodes.push({ title: page.frontmatter.title, type: "page", url: page.url });
@@ -161,14 +129,14 @@ function readFolder(
       }
 
       const indexFile = path.join(child, "index.mdx");
-      const index = existsSync(indexFile) ? readPage(docsDir, indexFile, section, facts) : undefined;
+      const index = existsSync(indexFile) ? readPage(indexFile, section, places) : undefined;
 
       if (index) {
         pages.push(index);
       }
 
       nodes.push({
-        children: readFolder(docsDir, child, [...section, childMeta.title], pages, facts),
+        children: readFolder(places, child, [...section, childMeta.title], pages),
         description: childMeta.description,
         name,
         title: childMeta.title,
@@ -181,7 +149,7 @@ function readFolder(
   }
 
   if (folder === docsDir && pageNames.has("index")) {
-    pages.unshift(readPage(docsDir, path.join(folder, "index.mdx"), section, facts));
+    pages.unshift(readPage(path.join(folder, "index.mdx"), section, places));
   }
 
   return nodes;
@@ -197,47 +165,4 @@ function requireFolderMeta(docsDir: string, folder: string): FolderMeta {
   }
 
   return meta;
-}
-
-/**
- * Parses one page's frontmatter and headings, failing with the page's position on invalid frontmatter.
- *
- * @since 0.0.1
- */
-export function readPage(
-  docsDir: string,
-  file: string,
-  section: ReadonlyArray<string>,
-  facts: DocsFacts = {},
-): DocPage {
-  const { frontmatter, tree } = parsePage(file, facts);
-  const sourcePath = path.relative(docsDir, file).split(path.sep).join("/").slice(0, -".mdx".length);
-  const slug = sourcePath === "index" ? "" : sourcePath.replace(/\/index$/, "");
-
-  const demos = new Set<string>();
-
-  visit(tree, "mdxJsxFlowElement", (element: MdxJsxFlowElement) => {
-    if (element.name === "Related") {
-      for (const page of relatedPages(element)) {
-        demos.add(page.demo);
-      }
-    }
-
-    const name = stringProp(element, "name");
-
-    if (name !== undefined && isTagName(element.name) && RENDERED_DEMO_TAGS.includes(element.name)) {
-      demos.add(name);
-    }
-  });
-
-  return {
-    demos: [...demos],
-    file,
-    frontmatter,
-    section,
-    slug,
-    sourcePath,
-    toc: collectHeadings(tree, file),
-    url: `/${slug}`,
-  };
 }

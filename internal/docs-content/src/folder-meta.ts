@@ -17,10 +17,23 @@ export interface FolderMeta {
   title?: string | undefined;
 }
 
+/**
+ * A folder's title and line in another language than English. The order of its pages is the English folder's.
+ */
+export interface FolderWords {
+  description?: string | undefined;
+  title: string;
+}
+
 const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
   description: z.string().min(1).optional(),
   pages: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "a page or folder name in kebab-case")).min(1),
   title: z.string().min(1).optional(),
+});
+
+const folderWordsSchema: z.ZodType<FolderWords> = z.strictObject({
+  description: z.string().min(1).optional(),
+  title: z.string().min(1),
 });
 
 /**
@@ -34,13 +47,29 @@ const folderMetaSchema: z.ZodType<FolderMeta> = z.strictObject({
  * @since 0.0.3
  */
 export function readFolderMeta(folder: string, docsDir?: string): FolderMeta | undefined {
+  return readMeta(folder, folderMetaSchema, docsDir);
+}
+
+/**
+ * Reads the `meta.json` of `folder`, a folder of a language beyond English; `undefined` when it has none.
+ *
+ * @param folder - Absolute path of a folder of translated pages.
+ * @param docsDir - The `docs/` folder, which an error names the file from; its whole path without it.
+ *
+ * @throws When the file does not fit its schema.
+ */
+export function readFolderWords(folder: string, docsDir?: string): FolderWords | undefined {
+  return readMeta(folder, folderWordsSchema, docsDir);
+}
+
+function readMeta<Meta>(folder: string, schema: z.ZodType<Meta>, docsDir: string | undefined): Meta | undefined {
   const file = path.join(folder, "meta.json");
 
   if (!existsSync(file)) {
     return undefined;
   }
 
-  const result = folderMetaSchema.safeParse(JSON.parse(readFileSync(file, "utf8")));
+  const result = schema.safeParse(JSON.parse(readFileSync(file, "utf8")));
 
   if (!result.success) {
     throw new Error(

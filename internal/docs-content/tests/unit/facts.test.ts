@@ -30,11 +30,11 @@ describe("capitalized facts", () => {
 });
 
 describe("applyFacts", () => {
-  function filled(markdown: string, facts: DocsFacts = {}): string {
+  function filled(markdown: string, facts: DocsFacts = {}, language?: string): string {
     const file = new VFile({ path: "index.mdx", value: markdown });
     const tree = unified().use(remarkParse).use(remarkMdx).parse(file);
 
-    applyFacts(tree, file, facts);
+    applyFacts(tree, file, facts, language);
 
     return unified().use(remarkMdx).use(remarkStringify).stringify(tree);
   }
@@ -58,6 +58,14 @@ describe("applyFacts", () => {
     expect(output).toContain('intro="22 examples. Two ways in:"');
     expect(output).toContain('description="Two programs."');
     expect(output).toContain('description="one more."');
+  });
+
+  it("counts the page's paths and steps in the words of its language", () => {
+    const steps = '<PathPage href="/a" />';
+
+    expect(
+      filled(`<Paths intro="{{Paths}} lối">\n<Path title="{{steps}}">\n${steps}\n</Path>\n</Paths>`, {}, "vi"),
+    ).toMatch(/intro="Một lối"[^]*title="một"/);
   });
 
   it("fails a page that names a fact neither the site nor the page holds", () => {
