@@ -210,7 +210,7 @@ export const en: Messages = {
   },
 
   languages: {
-    current: (name, code) => `Language: ${name} (${code})`,
+    current: (name, code) => `Language: ${name}, ${code}`,
     title: "Language",
     untranslated: "Not translated yet",
   },

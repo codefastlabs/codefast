@@ -1,16 +1,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@codefast/ui/alert";
 import { Badge } from "@codefast/ui/badge";
 import { Button } from "@codefast/ui/button";
-import {
-  Command,
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandLoading,
-} from "@codefast/ui/command";
+import { Command, CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList } from "@codefast/ui/command";
 import { DialogClose } from "@codefast/ui/dialog";
 import { Kbd } from "@codefast/ui/kbd";
 import { Spinner } from "@codefast/ui/spinner";
@@ -18,7 +9,7 @@ import type { DocsManifest } from "@internal/docs-content/manifest";
 import { useNavigate } from "@tanstack/react-router";
 import { BoxIcon, CircleAlertIcon, FileTextIcon, HashIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
-import { useDeferredValue, useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 
 import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#command-palette-store";
 import { useSearchShortcut } from "#components/search-trigger";
@@ -193,6 +184,7 @@ export function CommandPalette(): JSX.Element {
   const { language, search: words } = messages;
   const navigate = useNavigate();
   const shortcut = useSearchShortcut();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [attempt, setAttempt] = useState(0);
   const deferredQuery = useDeferredValue(query.trim());
@@ -265,6 +257,13 @@ export function CommandPalette(): JSX.Element {
             : words.none(deferredQuery)
           : words.results(count);
 
+  function retry(): void {
+    // With no result it is loading again, and says so. The button leaves with the failure, so the focus moves first.
+    inputRef.current?.focus();
+    setResult(undefined);
+    setAttempt((value) => value + 1);
+  }
+
   function go(url: string): void {
     setCommandPaletteOpen(false);
 
@@ -283,11 +282,11 @@ export function CommandPalette(): JSX.Element {
       title={label}
       onOpenChange={setCommandPaletteOpen}
     >
-      <Command className="max-md:rounded-none!" shouldFilter={false}>
+      <Command className="max-md:rounded-none!" label={label} shouldFilter={false}>
         {/* The space around the field is on the whole line, so its scope and the close button stand in its middle. */}
         <div className="flex items-center gap-2 p-1 pb-0 [&_[data-slot=command-input-wrapper]]:p-0">
           <div className="relative min-w-0 flex-1 max-md:[&_[data-slot=input-group]]:h-11! max-md:[&_input]:text-base">
-            <CommandInput className="pe-10" placeholder={label} value={query} onValueChange={setQuery} />
+            <CommandInput ref={inputRef} className="pe-10" placeholder={label} value={query} onValueChange={setQuery} />
             <Badge
               aria-hidden
               className="pointer-events-none absolute inset-e-2.5 top-1/2 -translate-y-1/2 font-normal"
@@ -302,18 +301,18 @@ export function CommandPalette(): JSX.Element {
             </Button>
           </DialogClose>
         </div>
+        {/* Nothing is "no results" until the index has answered. */}
+        {search.status === "done" && count === 0 ? (
+          <StateBlock>
+            <p className="font-medium">{words.none(deferredQuery)}</p>
+            <p className="text-muted-foreground">{isHub ? words.tryHub : words.trySite}</p>
+          </StateBlock>
+        ) : null}
         <CommandList
           aria-busy={search.status === "loading"}
-          className="max-h-90 max-md:max-h-none max-md:flex-1"
+          className="max-h-90 max-md:max-h-none"
           label={words.resultsList}
         >
-          {/* Nothing is "no results" until the index has answered. */}
-          {search.status === "done" ? (
-            <CommandEmpty className="flex flex-col items-center gap-1 px-4 py-6">
-              <p className="font-medium">{words.none(query.trim())}</p>
-              <p className="text-muted-foreground">{isHub ? words.tryHub : words.trySite}</p>
-            </CommandEmpty>
-          ) : null}
           {groups.map((group, index) => {
             const Icon = GROUP_ICONS[group.kind];
 
@@ -354,13 +353,14 @@ export function CommandPalette(): JSX.Element {
               </CommandGroup>
             );
           })}
+          {/* It scrolls with the rows but is not one of them, so only the status below says it to a screen reader. */}
           {search.status === "loading" ? (
-            <CommandLoading>
+            <div aria-hidden>
               <StateBlock>
-                <Spinner aria-hidden className="text-muted-foreground" />
+                <Spinner className="text-muted-foreground" />
                 <p className="text-muted-foreground">{words.loading}…</p>
               </StateBlock>
-            </CommandLoading>
+            </div>
           ) : null}
         </CommandList>
         {search.status === "error" ? (
@@ -370,14 +370,7 @@ export function CommandPalette(): JSX.Element {
               <AlertTitle>{words.failed}</AlertTitle>
               <AlertDescription className="flex flex-col items-start gap-2">
                 {words.failedHint}
-                <Button
-                  className="hit-area"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setAttempt((value) => value + 1);
-                  }}
-                >
+                <Button className="hit-area text-foreground" size="sm" variant="outline" onClick={retry}>
                   {words.again}
                 </Button>
               </AlertDescription>

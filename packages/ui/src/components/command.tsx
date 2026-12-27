@@ -88,7 +88,7 @@ function Command({ className, defaultValue, onKeyDown, ref, value, ...props }: C
         data-slot="command"
         {...props}
         // `cmdk` calls this before it takes the key itself.
-        onKeyDown={composeEventHandlers(onKeyDown, leaveEnterToControl)}
+        onKeyDown={composeEventHandlers(onKeyDown, limitEnterToItem)}
         {...(defaultValue !== undefined && { defaultValue })}
         {...(shownValue !== undefined && { value: shownValue })}
       />
@@ -144,7 +144,7 @@ function CommandDialog({
   return (
     <Dialog data-slot="command-dialog" {...props}>
       <DialogContent
-        className={cn("top-1/3 translate-y-0 overflow-hidden rounded-xl p-0", className)}
+        className={cn("top-1/3 max-h-[calc(200dvh/3-1rem)] translate-y-0 overflow-hidden rounded-xl p-0", className)}
         closeLabel={closeLabel}
         data-slot="command-dialog-content"
         showCloseButton={showCloseButton}
@@ -379,10 +379,11 @@ function CommandShortcut({ className, ...props }: CommandShortcutProps): JSX.Ele
 const PRESSED_BY_ENTER = 'a[href], button, input:is([type="button"], [type="reset"], [type="submit"]), summary';
 
 /**
- * Lets Enter press a button or a link in the `Command`, where `cmdk` would pick the highlighted item instead
+ * Keeps `cmdk` from picking the highlighted item with an Enter that presses a button or a link, or that is held down
  */
-function leaveEnterToControl(event: KeyboardEvent<HTMLElement>): void {
-  if (event.key === "Enter" && (event.target as Element).matches(PRESSED_BY_ENTER)) {
+function limitEnterToItem(event: KeyboardEvent<HTMLElement>): void {
+  // A press that moves the focus to the field, as a button beside it can, would go on there while the key is down.
+  if (event.key === "Enter" && (event.repeat || (event.target as Element).matches(PRESSED_BY_ENTER))) {
     // Said of React's event alone, which `cmdk` asks. The browser goes by its own, so it still presses the control.
     event.defaultPrevented = true;
   }

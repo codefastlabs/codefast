@@ -58,7 +58,7 @@ describe("LanguageMenu", () => {
 
   it("names the language of the page, and lists each language by its own name with English first", () => {
     open(<LanguageMenu />, "/guides/first", vietnamese);
-    const items = openMenu("Ngôn ngữ: Tiếng Việt (VI)");
+    const items = openMenu("Ngôn ngữ: Tiếng Việt, VI");
 
     expect(items.map((item) => [item.textContent, item.lang, item.getAttribute("aria-checked")])).toEqual([
       ["English", "en", "false"],
@@ -72,7 +72,7 @@ describe("LanguageMenu", () => {
     ["a page of the API reference, which no one translates", "/api/button", ["English", "Tiếng Việt"]],
   ])("says what waits for its translation on %s", (_page, at, names) => {
     open(<LanguageMenu />, at);
-    const items = openMenu("Language: English (EN)");
+    const items = openMenu("Language: English, EN");
 
     expect(items.map((item) => item.textContent)).toEqual(names);
     expect(screen.queryByText("Not translated yet")?.lang ?? "en").toBe("en");
@@ -81,7 +81,7 @@ describe("LanguageMenu", () => {
   it("leaves it to the note to say that the open language has no text of the page", () => {
     open(<LanguageMenu />, "/guides/second", vietnamese);
 
-    expect(openMenu("Ngôn ngữ: Tiếng Việt (VI)").map((item) => item.textContent)).toEqual(["English", "Tiếng Việt"]);
+    expect(openMenu("Ngôn ngữ: Tiếng Việt, VI").map((item) => item.textContent)).toEqual(["English", "Tiếng Việt"]);
   });
 
   it("opens the same section of the same page in the language that is picked, and nothing for the open one", () => {
@@ -89,10 +89,10 @@ describe("LanguageMenu", () => {
 
     vi.stubGlobal("location", { assign });
     open(<LanguageMenu />, "/guides/first?q=a#top");
-    fireEvent.click(openMenu("Language: English (EN)")[0] as HTMLElement);
+    fireEvent.click(openMenu("Language: English, EN")[0] as HTMLElement);
     expect(assign).not.toHaveBeenCalled();
 
-    fireEvent.click(openMenu("Language: English (EN)")[1] as HTMLElement);
+    fireEvent.click(openMenu("Language: English, EN")[1] as HTMLElement);
     expect(assign.mock.calls).toEqual([["/vi/guides/first?q=a#top"]]);
   });
 });

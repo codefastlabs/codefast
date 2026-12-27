@@ -208,7 +208,10 @@ export interface Messages {
 
   /** The control that opens the page in another language. */
   readonly languages: {
-    /** Names the control by the language of the page and its short code. */
+    /**
+     * Names the control by the language of the page and its short code. The code is the label a reader sees, so it
+     * stands outside brackets: speech control leaves out what a name has in them.
+     */
     readonly current: (name: string, code: string) => string;
     readonly title: string;
     /** Under a language the page is not translated into. */

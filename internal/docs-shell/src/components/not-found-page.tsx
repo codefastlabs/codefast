@@ -34,7 +34,7 @@ export function NotFoundPage(): JSX.Element {
         data-not-found=""
       >
         <p className="font-mono text-xs font-medium text-muted-foreground">404</p>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{notFound.title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{notFound.title}</h1>
         <p className="text-lg text-muted-foreground">
           {isHub ? notFound.onHub(site.name) : notFound.onSite(site.name)}
         </p>
