@@ -51,6 +51,13 @@ const pairs: Array<Pair> = [
   ...["--background", "--card", "--popover", "--muted"].map((ground) =>
     tokenPair("--muted-foreground", ground, textMinimum, "secondary text"),
   ),
+  ...["--background", "--card", "--popover"].map((ground): Pair => ({
+    // Mirrors `bg-input/30`, the fill of a CommandInput, and of every field in dark.
+    ground: (token) => tintOver(token("--input"), token("--input").alpha * 0.3, token(ground)),
+    ink: (token) => token("--muted-foreground"),
+    minimum: textMinimum,
+    name: `--muted-foreground on the fill of a field over ${ground} (placeholder)`,
+  })),
   tokenPair("--sidebar-primary-foreground", "--sidebar-primary", textMinimum, "sidebar primary"),
   ...["--background", "--card", "--popover", "--muted", "--sidebar"].map((ground) =>
     tokenPair("--ring", ground, graphicMinimum, "focus outline"),

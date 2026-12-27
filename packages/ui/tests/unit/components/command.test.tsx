@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
 import { createRef, useState } from "react";
+import type { Mock } from "vitest";
 
 import type { CommandProps } from "#components/command";
 import {
@@ -186,6 +187,78 @@ describe("command", () => {
     expect(dialog).toHaveAccessibleDescription("Find a command");
     expect(dialog).toContainElement(screen.getByText("Commands"));
     expect(dialog).toContainElement(screen.getByText("Find a command"));
+  });
+
+  describe("Enter", () => {
+    /** Puts the focus on a control of the app's own, which says "Own", in a `Command` with two items. */
+    function renderWithControl(control: JSX.Element, props: CommandProps = {}): Mock<(value: string) => void> {
+      const onSelect = vi.fn<(value: string) => void>();
+
+      stubLayout();
+      stubScrollIntoView();
+      render(
+        <Command label="Commands" {...props}>
+          <CommandInput />
+          {control}
+          <CommandList>
+            <CommandItem onSelect={onSelect}>Calendar</CommandItem>
+            <CommandItem onSelect={onSelect}>Profile</CommandItem>
+          </CommandList>
+        </Command>,
+      );
+      act(() => {
+        screen.getByLabelText("Own").focus();
+      });
+
+      return onSelect;
+    }
+
+    test.each<[string, JSX.Element]>([
+      ["button", <button key="button" aria-label="Own" type="button" />],
+      ["link", <a key="link" aria-label="Own" href="#own" />],
+      ["submit input", <input key="input" aria-label="Own" type="submit" />],
+    ])("presses a %s that has the focus, and picks no item", async (_, control) => {
+      const onPress = vi.fn();
+      const onSelect = renderWithControl(control);
+
+      screen.getByLabelText("Own").addEventListener("click", onPress);
+      await userEvent.keyboard("{Enter}");
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    test("in the field picks the item that the arrow keys highlighted from a button", async () => {
+      const onSelect = renderWithControl(<button aria-label="Own" type="button" />);
+
+      await userEvent.keyboard("{ArrowDown}");
+      expect(highlighted()).toHaveTextContent("Profile");
+
+      await userEvent.type(screen.getByRole("combobox"), "{Enter}");
+      expect(onSelect.mock.calls).toEqual([["Profile"]]);
+    });
+
+    test("in a field of the app's own picks the highlighted item", async () => {
+      const onSelect = renderWithControl(<input aria-label="Own" />);
+
+      await userEvent.keyboard("{Enter}");
+
+      expect(onSelect.mock.calls).toEqual([["Calendar"]]);
+    });
+
+    test("does nothing when the app prevents the key", async () => {
+      const onPress = vi.fn();
+      const onSelect = renderWithControl(<button aria-label="Own" type="button" onClick={onPress} />, {
+        onKeyDown: (event) => {
+          event.preventDefault();
+        },
+      });
+
+      await userEvent.keyboard("{Enter}");
+
+      expect(onPress).not.toHaveBeenCalled();
+      expect(onSelect).not.toHaveBeenCalled();
+    });
   });
 
   describe("the highlighted item", () => {
