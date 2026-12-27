@@ -16,7 +16,7 @@ export default defineConfig({
   // ── Plugins & categories ───────────────────────────────────────────────────────────────────────────────────────────
   // Built-in plugins relevant to this monorepo: TypeScript libraries (di,
   // tv, cli), React 19 UI packages (ui, theme),
-  // the TanStack Start app (apps/web), and vitest test suites.
+  // the TanStack Start sites (apps/*), and vitest test suites.
   plugins: ["import", "jsx-a11y", "node", "oxc", "promise", "react", "typescript", "unicorn", "vitest"],
   // Correctness only (oxlint's recommended default scope) — broader categories
   // (suspicious, pedantic) are too noisy for this codebase under denyWarnings.
@@ -91,7 +91,7 @@ export default defineConfig({
       // no semantic-equivalent HTML tag in these contexts — e.g. role="progressbar"
       // on <svg>, role="group" on layout divs, role="status" live regions. A site
       // demo passes such a role to a component, and people copy the demo as it is.
-      files: ["{apps/web,packages/ui}/src/**/*.{ts,tsx}", "packages/ui/{docs/demos,tests}/**/*.tsx"],
+      files: ["packages/ui/src/**/*.{ts,tsx}", "packages/ui/{docs/demos,tests}/**/*.tsx"],
       rules: {
         "jsx-a11y/prefer-tag-over-role": "off",
       },
@@ -106,10 +106,9 @@ export default defineConfig({
     },
     {
       // A docs site renders only the pages of its `docs/` folder, which `docsSiteConfig` compiles; README, DECISIONS and
-      // the other records stay on GitHub. `apps/web` renders those files until the hub replaces it. An override replaces
-      // the rule's options, so the ban on a default React import is stated again.
+      // the other records stay on GitHub. An override replaces the rule's options, so the ban on a default React import is
+      // stated again.
       files: ["apps/*/**/*.{ts,tsx}"],
-      excludeFiles: ["apps/web/**"],
       rules: {
         "no-restricted-imports": [
           "error",

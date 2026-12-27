@@ -253,7 +253,7 @@ them.
 
 ## Documentation
 
-- [codefastlabs.com/docs/theme](https://codefastlabs.com/docs/theme) — these docs, rendered.
+- [theme.codefastlabs.com](https://theme.codefastlabs.com) — guides, live demos and the API reference.
 - [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 

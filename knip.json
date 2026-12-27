@@ -46,10 +46,6 @@
       "ignoreDependencies": ["@codefast/ui"],
       "vite": false
     },
-    "apps/web": {
-      "entry": ["src/registry/**/usage.tsx", "src/features/home/demos/*.source.ts"],
-      "ignoreDependencies": ["@babel/plugin-proposal-decorators"]
-    },
     "benchmarks/di": {
       "entry": ["src/libraries/*.ts"]
     },

@@ -543,7 +543,7 @@ on the machine that runs it.
 
 ## Documentation
 
-- [Rendered docs on codefastlabs.com](https://codefastlabs.com/docs/di)
+- [di.codefastlabs.com](https://di.codefastlabs.com) — guides, examples with their output, and the API reference.
 - [`spec/`](./spec/README.md) — the behavioural contract: public API, semantics, and errors, one document per API area.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — the internal shape and the invariants the hot paths depend on.
 - [`DECISIONS.md`](./DECISIONS.md) — the charter, and why the API looks like this.

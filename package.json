@@ -44,7 +44,6 @@
     "lint": "oxlint --deny-warnings .",
     "lint:fix": "oxlint --fix --deny-warnings .",
     "prepare": "simple-git-hooks",
-    "preview": "turbo run preview",
     "publish-packages": "pnpm run codefast publish:prepare && changeset publish",
     "release": "changeset",
     "release:canary:enter": "changeset pre enter canary",
@@ -57,10 +56,7 @@
     "test:unit": "turbo run test:unit",
     "test:watch": "turbo run test:watch",
     "verify": "pnpm build:packages && turbo run lint:fix && turbo run format && turbo run check-types test:coverage knip docs-capture:check bench:check && pnpm cli:audit && pnpm cli:exports:generate --check",
-    "version-packages": "changeset version && pnpm run codefast since:stamp",
-    "web:build": "turbo run build --filter=@apps/web",
-    "web:dev": "turbo run dev --filter=@apps/web",
-    "web:preview": "turbo run preview --filter=@apps/web"
+    "version-packages": "changeset version && pnpm run codefast since:stamp"
   },
   "devDependencies": {
     "@changesets/cli": "catalog:",

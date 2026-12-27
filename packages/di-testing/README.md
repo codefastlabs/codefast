@@ -238,7 +238,7 @@ extending it ([why](./DECISIONS.md#testingerror-mirrors-dierror-without-extendin
 
 ## Documentation
 
-- [codefastlabs.com/docs/di-testing](https://codefastlabs.com/docs/di-testing) — these docs, rendered.
+- [di-testing.codefastlabs.com](https://di-testing.codefastlabs.com) — guides and the API reference.
 - [`@codefast/di`](../di/README.md) — the container this package builds on, including its specification under `spec/`.
 - [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.

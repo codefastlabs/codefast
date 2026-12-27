@@ -411,7 +411,7 @@ checkout before `changeset publish`.
 
 ## Documentation
 
-- [codefastlabs.com/docs/cli](https://codefastlabs.com/docs/cli) — this document, rendered.
+- [cli.codefastlabs.com](https://cli.codefastlabs.com) — guides, every command and the API reference.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — the command model, the finding model and the source layout.
 - [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release notes for every published version.

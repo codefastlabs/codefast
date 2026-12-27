@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 House rules for working in this repository, one line per rule with the command that enforces it. Nested `CLAUDE.md`
-files hold package-specific rules (`packages/di`, `packages/ui`, `apps/web`).
+files hold package-specific rules (`packages/di`, `packages/ui`).
 
 ## Overview
 
@@ -37,8 +37,7 @@ Before calling an API current, deprecated or missing, read sources that match th
 
 Library knowledge never goes in a hand-written skill: `.claude/skills/` holds this repo's own workflows and standards,
 plus a library's official skill copied from its repository when the package does not ship it. For TanStack Start
-(`apps/web`), also follow the verification steps in [.claude/rules/web.md](.claude/rules/web.md) and
-[apps/web/CLAUDE.md](apps/web/CLAUDE.md).
+(`apps/*`), also follow the verification steps in [.claude/rules/web.md](.claude/rules/web.md).
 
 Answer a "should we use X?" question about a library, tool or platform API from current sources, not recall. When the
 owner wants the answer kept, the `researcher` agent (`/research`) writes it as a
@@ -58,8 +57,8 @@ pnpm verify           # build:packages, lint:fix, format, then check-types, test
 ```
 
 Turbo's `build`, `check-types` and `test*` tasks (not `test:watch`) build their workspace dependencies first; a bare
-`pnpm lint` and `pnpm --filter <pkg> …` do not, and `apps/web`, `benchmarks/*`, every production build and type-aware
-lint read the built `dist/`. Every dev server runs from `src/`, its Vite config included
+`pnpm lint` and `pnpm --filter <pkg> …` do not, and `benchmarks/*`, every production build and type-aware lint read the
+built `dist/`. Every dev server runs from `src/`, its Vite config included
 ([decision](internal/docs-shell/DECISIONS.md#a-dev-server-runs-from-source)), and so does a docs site's type-check.
 
 ## Tests
@@ -98,7 +97,7 @@ matching rule explicitly when working from search output) and reload after `/com
 - [.claude/rules/ui-and-tv.md](.claude/rules/ui-and-tv.md) — Props, components, Tailwind RTL and `tv` hot paths
   (`packages/{ui,tv,theme}/**`).
 - [.claude/rules/web.md](.claude/rules/web.md) — TanStack Start checks, prerendering and `*.server.*` boundary
-  (`apps/web/**`).
+  (`apps/**`, `internal/docs-shell/**`).
 - [.claude/rules/benchmarks.md](.claude/rules/benchmarks.md) — The `internal/bench` method, `bench ab` verdicts and
   diagnosis (`benchmarks/**`).
 
@@ -124,9 +123,9 @@ Workflow helpers in `.claude/`:
 - **Root first, no symptom patching:** if a second fix on the same flow still fails or only fits observed symptoms, stop
   and trace the underlying mechanism (type inference, layer boundary, SSR/prerender split, or `dist/` staleness).
 - **Verify before replying, separate gaps:** never rely on cached builds, truncated output, or unverified recall — run
-  the matching checks (`pnpm check`, `pnpm cli:audit`, tests, or `pnpm --filter @apps/web build`) after the final edit,
-  confirm symbol/API claims against files on disk, and explicitly state what was not verified in the same response;
-  between fixes, lint and test only the files changed, and run the full set once, before the push.
+  the matching checks (`pnpm check`, `pnpm cli:audit`, tests, or `pnpm --filter @apps/<site> build`) after the final
+  edit, confirm symbol/API claims against files on disk, and explicitly state what was not verified in the same
+  response; between fixes, lint and test only the files changed, and run the full set once, before the push.
 - **Retract early when proven wrong:** if later evidence (files, logs, or tests) disproves an earlier claim,
   measurement, or proposal, open the very first sentence of the next reply with the error, its downstream impact, and
   the fix — never bury corrections or retract from guesswork alone.

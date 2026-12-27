@@ -6,6 +6,5 @@ coverage:
         threshold: 0%
 
 ignore:
-  - "apps/web/**"
   - ".changeset/**"
   - ".cursor/**"

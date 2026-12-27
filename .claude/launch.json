@@ -2,20 +2,6 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "preview",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/web", "run", "preview"],
-      "port": 3000,
-      "autoPort": true
-    },
-    {
-      "name": "web",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@apps/web", "run", "dev"],
-      "port": 3000,
-      "autoPort": true
-    },
-    {
       "name": "di",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@apps/di", "run", "dev"],

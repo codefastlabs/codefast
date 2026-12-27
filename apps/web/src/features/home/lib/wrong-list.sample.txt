@@ -1,6 +1,0 @@
-const ShopConfigToken = token<ShopConfig>("shop:ShopConfig");
-
-@injectable([ShopConfigToken])
-class OrderService {
-  constructor(private readonly logger: Logger) {}
-}

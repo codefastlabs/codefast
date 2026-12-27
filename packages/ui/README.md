@@ -147,9 +147,9 @@ file; shape tokens such as `--radius` come from the preset — so declare your o
 
 ## Documentation
 
-- [codefastlabs.com/ui](https://codefastlabs.com/ui) — live previews and copy-ready source for every component:
-  [getting started](https://codefastlabs.com/ui/about) and the
-  [component gallery](https://codefastlabs.com/ui/components).
+- [ui.codefastlabs.com](https://ui.codefastlabs.com) — live previews and copy-ready source for every component:
+  [getting started](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) and the
+  [component gallery](https://ui.codefastlabs.com/components).
 - [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the conventions its components follow.
 - [`CHANGELOG.md`](./CHANGELOG.md) — release history.
 

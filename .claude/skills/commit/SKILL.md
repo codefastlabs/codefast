@@ -51,7 +51,7 @@ per group.
    - `git commit -m "<message>"` following the repo's Conventional Commits style:
      - Format: `type(scope): short imperative description, in English, lowercase`.
      - `type`: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `build`, `ci`, `style`.
-     - `scope`: the related package/app, e.g. `web`, `ui` (omit when the change spans many).
+     - `scope`: the related package/app, e.g. `docs-shell`, `ui` (omit when the change spans many).
      - Check `git log --oneline -20` to match the existing tone.
    - Repeat until `git status` is clean (except files the user intentionally left out).
 
