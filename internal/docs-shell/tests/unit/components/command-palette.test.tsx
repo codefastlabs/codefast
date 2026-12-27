@@ -1,5 +1,5 @@
 import type { DocsManifest, ManifestPage } from "@internal/docs-content/manifest";
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { manifest as english } from "virtual:docs-content/pages";
 
@@ -12,8 +12,15 @@ import { en } from "#messages/en";
 import { vi as vietnamese } from "#messages/vi";
 import { translatedDocs } from "#page-loader";
 import type { SearchHit } from "#search";
+import { searchSites } from "#search";
 import { PACKAGE_ENTRIES } from "#site-config";
 import { renderInSite } from "#tests/unit/support/site";
+
+// An index that never answers, but where a test gives one.
+vi.mock(import("#search"), async (load) => ({
+  ...(await load()),
+  searchSites: vi.fn<typeof searchSites>(() => new Promise(() => undefined)),
+}));
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"], ui: ["vi"] } }));
 
@@ -173,6 +180,27 @@ describe("paletteGroups in another language", () => {
   });
 });
 
+/** Opens the palette of the ui site with `query` typed, and returns its field. */
+function openWith(query: string): HTMLElement {
+  renderInSite(<CommandPalette />);
+  act(() => {
+    setCommandPaletteOpen(true);
+  });
+
+  const field = screen.getByRole("combobox", { name: "Search components" });
+
+  fireEvent.change(field, { target: { value: query } });
+
+  return field;
+}
+
+/** Whether Enter on `button` is left to the browser, which then presses it. */
+function leavesEnterTo(button: HTMLElement): boolean {
+  button.focus();
+
+  return fireEvent.keyDown(button, { key: "Enter" });
+}
+
 describe("CommandPalette", () => {
   it("searches this site's docs, shows its scope and names the keys in a footer row", () => {
     renderInSite(<CommandPalette />);
@@ -182,12 +210,66 @@ describe("CommandPalette", () => {
 
     const dialog = screen.getByRole("dialog", { name: "Search components" });
 
-    expect(screen.getByPlaceholderText("Search components")).toBeDefined();
+    expect(screen.getByRole("combobox", { name: "Search components" })).toBeDefined();
     // jsdom is not an Apple platform, so the shortcut reads Ctrl K.
     expect(dialog.textContent).toContain("↑↓Move↵OpenEscCloseCtrl KOpen or close");
     expect(screen.getByRole("option", { name: /Confirm a destructive action/ }).textContent).toContain(
       "Guides · How-to",
     );
+  });
+
+  it("says beside its list, not in it, that the index loads and that nothing was found", async () => {
+    const index = Promise.withResolvers<Array<SearchHit>>();
+
+    vi.mocked(searchSites).mockReturnValueOnce(index.promise);
+    openWith("zzz");
+
+    const list = screen.getByRole("listbox");
+
+    expect(list.getAttribute("aria-busy")).toBe("true");
+    expect([...list.querySelectorAll("p")].every((line) => line.closest("[aria-hidden=true]"))).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe("Loading the search index");
+
+    await act(async () => {
+      index.resolve([]);
+      await index.promise;
+    });
+
+    expect(list.textContent).toBe("");
+    expect(screen.getByText("Try another word.")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe("No results for “zzz”");
+  });
+
+  it("closes by Enter on its close button, and opens no result", () => {
+    openWith("destructive");
+
+    const close = screen.getByRole("button", { name: "Close search" });
+
+    expect(leavesEnterTo(close)).toBe(true);
+    expect(screen.getByRole("dialog")).toBeDefined();
+
+    fireEvent.click(close);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("tries a failed index again by Enter, says so at once and gives the focus to the field", async () => {
+    const index = Promise.withResolvers<Array<SearchHit>>();
+
+    vi.mocked(searchSites).mockRejectedValueOnce(new Error("offline")).mockReturnValueOnce(index.promise);
+
+    const field = openWith("destructive");
+    const again = await screen.findByRole("button", { name: "Try again" });
+
+    expect(leavesEnterTo(again)).toBe(true);
+    fireEvent.click(again);
+    expect(screen.getByRole("status").textContent).toBe("Loading the search index");
+    expect(document.activeElement).toBe(field);
+
+    await act(async () => {
+      index.resolve([HIT]);
+      await index.promise;
+    });
+    expect(screen.getByRole("option", { name: /Bind a service/ })).toBeDefined();
   });
 
   it("lists the pages of the reader's language, an English title marked as such", () => {
