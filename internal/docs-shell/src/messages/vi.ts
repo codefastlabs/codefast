@@ -363,7 +363,7 @@ export const vi: Messages = {
     resultsList: "Kết quả",
     site: (site) => `Tìm trong tài liệu ${site}`,
     tryHub: "Hãy thử tên một gói hoặc từ khác.",
-    trySite: "Hãy thử từ khác.",
+    trySite: "Hãy thử từ khác. Trang chưa có bản tiếng Việt chỉ tìm được bằng từ tiếng Anh.",
     ui: "Tìm component",
   },
 

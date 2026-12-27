@@ -257,11 +257,42 @@ describe("searchSites", () => {
     expect(await searchDi("vi", "scope", { vi: withScope("một") })).toMatchObject({ titles: undefined });
   });
 
-  it("asks the English index only for the words typed without marks", async () => {
-    const answers = { en: withScope("one"), vi: withScope("một") };
+  describe("asks the English index", () => {
+    /** The words of a query the English index is asked for, or nothing where it is not asked at all. */
+    async function askedInEnglish(query: string, language: SiteLanguage = "vi"): Promise<string | undefined> {
+      return (await searchDi(language, query, { en: withScope("one"), vi: withScope("một") })).asked.en;
+    }
 
-    expect((await searchDi("vi", "Vòng đời scope", answers)).asked).toEqual({ en: "scope", vi: "Vòng đời scope" });
-    expect((await searchDi("vi", "vòng đời", answers)).asked).toEqual({ vi: "vòng đời" });
+    it("only for the words typed without marks", async () => {
+      expect(await askedInEnglish("Vòng đời scope")).toBe("scope");
+      expect(await askedInEnglish("vòng đời")).toBeUndefined();
+    });
+
+    it("for no word that Vietnamese writes without marks, beside one that has them", async () => {
+      for (const query of ["phạm vi", "so sánh", "an toàn", "cho phép", "Theo dõi", "in kết quả", "trang chủ"]) {
+        expect(await askedInEnglish(query)).toBeUndefined();
+        expect(await askedInEnglish(query, "en")).toBeUndefined();
+      }
+
+      expect(await askedInEnglish("cho mỗi request")).toBe("request");
+    });
+
+    it("for an English word that no Vietnamese one looks like, however short", async () => {
+      expect(await askedInEnglish("hàm get")).toBe("get");
+      expect(await askedInEnglish("hàm main là gì")).toBe("main");
+      expect(await askedInEnglish("gói tv")).toBe("tv");
+    });
+
+    it("for no sign that stands alone, and neither is the reader's own", async () => {
+      expect(await askedInEnglish("bật / tắt")).toBeUndefined();
+      expect(await askedInEnglish("scope - @codefast/di")).toBe("scope @codefast/di");
+      expect((await searchDi("vi", "bật / tắt", { vi: withScope("một") })).asked).toEqual({ vi: "bật tắt" });
+    });
+
+    it("for every word of a query without marks", async () => {
+      expect(await askedInEnglish("run in a scope")).toBe("run in a scope");
+      expect(await askedInEnglish("pham vi")).toBe("pham vi");
+    });
   });
 });
 
@@ -357,6 +388,13 @@ describe("the pages a search keeps", () => {
     return ((await searchDi("en", query, { en: [{ matched, title: "page" }] })).titles ?? []).length > 0;
   }
 
+  /** Whether a reader of Vietnamese is shown an English page whose words the query matched. */
+  async function keptForVietnamese(query: string, ...matched: ReadonlyArray<string>): Promise<boolean> {
+    const answers = { en: [{ matched, title: "page" }], vi: [] };
+
+    return ((await searchDi("vi", query, answers)).titles ?? []).length > 0;
+  }
+
   async function keptInVietnamese(query: string, ...matched: ReadonlyArray<string>): Promise<boolean> {
     const answers = { en: [], vi: [{ matched, title: "page" }] };
 
@@ -391,6 +429,25 @@ describe("the pages a search keeps", () => {
     for (const query of ["đường dẫn", "duong dan", "Đường D", "đườ"]) {
       expect(await keptInVietnamese(query, "đường", "dẫn,")).toBe(true);
     }
+  });
+
+  it("asks an English page for the whole of a word that may be Vietnamese without its marks", async () => {
+    expect(await keptForVietnamese("pham vi", "phase", "via")).toBe(false);
+    expect(await keptForVietnamese("in ra", "in", "trace")).toBe(false);
+    expect(await keptForVietnamese("lop", "developer")).toBe(false);
+    expect(await keptForVietnamese("run", "running")).toBe(false);
+    expect(await kept("run", "running")).toBe(true);
+  });
+
+  it("finds that whole word between signs and inside a line of code", async () => {
+    expect(await keptForVietnamese("run", "`run()`,")).toBe(true);
+    expect(await keptForVietnamese("get", "container.get(Token)")).toBe(true);
+  });
+
+  it("finds any other English word for a reader of Vietnamese as on an English page", async () => {
+    expect(await keptForVietnamese("contai", "container")).toBe(true);
+    expect(await keptForVietnamese("disposing", "disposed.")).toBe(true);
+    expect(await keptForVietnamese("test", "tests")).toBe(true);
   });
 
   it("asks a Vietnamese page for the whole of a word, which never changes its ending", async () => {
