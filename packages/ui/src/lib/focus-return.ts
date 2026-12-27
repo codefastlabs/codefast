@@ -1,17 +1,14 @@
 import { composeEventHandlers } from "radix-ui/internal";
 import type { FocusEvent, FocusEventHandler } from "react";
 
-type FocusableElement = HTMLElement | SVGElement;
+import type { FocusableElement } from "#lib/focusable";
+import { isFocusable } from "#lib/focusable";
 
 /** What holds the focus while it is open. A popover is a dialog too. */
 const POPUP_SELECTOR = "[role=menu], [role=dialog], [role=alertdialog]";
 
 /** For each open overlay, the elements to give the focus back to, in the order to try them. */
 const origins = new WeakMap<Element, Set<FocusableElement>>();
-
-function isFocusable(target: EventTarget | null): target is FocusableElement {
-  return target instanceof HTMLElement || target instanceof SVGElement;
-}
 
 /** Lists an element, then what stands in for it once the menu, popover or dialog it is in has closed. */
 function withStandIns(element: FocusableElement): ReadonlyArray<FocusableElement> {
@@ -22,7 +19,7 @@ function withStandIns(element: FocusableElement): ReadonlyArray<FocusableElement
   }
 
   // A menu is named by its button, which does not take the focus when a click opens the menu.
-  const name = document.getElementById(popup.getAttribute("aria-labelledby") ?? "");
+  const name = popup.ownerDocument.getElementById(popup.getAttribute("aria-labelledby") ?? "");
   const isButton = name !== null && popup.matches("[role=menu]") && !popup.contains(name);
 
   return [element, popup, ...(isButton ? withStandIns(name) : (origins.get(popup) ?? []))];
@@ -54,18 +51,20 @@ function noteFocusRefusal({ currentTarget: overlay, relatedTarget: next, target 
 /**
  * Gives the focus of a closed overlay back, unless something has it by then.
  */
-function giveFocusBack({ currentTarget: overlay }: Event): void {
-  const elements = origins.get(overlay as Element) ?? [];
+function giveFocusBack({ currentTarget }: Event): void {
+  const overlay = currentTarget as Element;
+  const elements = origins.get(overlay) ?? [];
+  const page = overlay.ownerDocument;
 
   // Radix gives it to the trigger part, if there is one, right after this handler.
   queueMicrotask(() => {
     // One that opened as this one was removed found nothing with the focus, so it gives it back in this one's place.
-    const nextOverlay = document.activeElement?.closest(POPUP_SELECTOR);
+    const nextOverlay = page.activeElement?.closest(POPUP_SELECTOR);
 
     for (const element of elements) {
       if (nextOverlay) {
         origins.get(nextOverlay)?.add(element);
-      } else if (document.activeElement === document.body) {
+      } else if (page.activeElement === page.body) {
         // One that is gone, hidden or disabled does not take it.
         element.focus({ preventScroll: true });
       }

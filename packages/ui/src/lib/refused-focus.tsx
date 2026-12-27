@@ -30,9 +30,9 @@ function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefine
   }
 
   const handleFocusIn = ({ target }: FocusEvent): void => {
-    const twin = control.nextElementSibling;
+    const twin = control.nextElementSibling as HTMLElement | null;
 
-    if (target !== twin || !(twin instanceof HTMLElement) || !twin.matches(TWIN_SELECTOR)) {
+    if (target !== twin || !twin?.matches(TWIN_SELECTOR)) {
       return;
     }
 

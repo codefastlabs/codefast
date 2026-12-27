@@ -45,7 +45,7 @@ function followTabs(list: HTMLElement | null): (() => void) | undefined {
   const changes = new MutationObserver(handleChange);
   // Focus alone leaves a tab that is partly in view where it is.
   const handleFocusIn = ({ target }: FocusEvent): void => {
-    showTab(list, target instanceof Element ? target.closest('[role="tab"]') : null);
+    showTab(list, (target as Element).closest('[role="tab"]'));
   };
 
   handleChange();

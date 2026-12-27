@@ -685,6 +685,24 @@ not, so its items do not get such a move at all.
 **Consequences.** It holds for every entry, the buttons that scroll a `Select` among them, and an app's own handlers
 still run. An event without `screenX` and `screenY`, as a test sends it, always counts as a move.
 
+## A part asks its element for the window it is in
+
+**Status:** Accepted
+
+**Context.** An app can draw a part into a frame or a second window with `createPortal`: a chat widget, a preview, a
+picture-in-picture window. The script stays in the first window, so its `document` is another page, and no element of
+the frame is an `instanceof` of its classes. What this package adds to its libraries asked for both. In a frame a
+refused form left the focus on a hidden field, a panel lost the name of a trigger with an `id` of its own, and a press
+on a field's label took the focus out of the field.
+
+**Decision.** A part asks its element: `ownerDocument` for the page, and `defaultView` of that for the window. It tells
+what an element is by `matches` or by what the element can do, never by `instanceof` a class of the browser. A `Sidebar`
+hears its shortcut in the window that it is in.
+
+**Consequences.** What has no element to ask goes by the window of the script: `useMediaQuery`, the breakpoint and the
+cookie of a `Sidebar`, and Sonner's own hotkey. Only `Drawer` takes a `container`, so a menu, a dialog, a popover, a
+`Select` and a tooltip open on the page of the script, also when their button is in a frame.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

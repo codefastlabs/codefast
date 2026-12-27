@@ -27,7 +27,8 @@ function joinTrigger(content: HTMLElement | null): void {
   const triggers = [part.id, nameId.replace("-trigger-", "-content-")].map(
     (contentId) => `[aria-controls=${JSON.stringify(contentId)}]`,
   );
-  const trigger = document.getElementById(nameId) ?? document.querySelector(triggers.join());
+  const page = part.ownerDocument;
+  const trigger = page.getElementById(nameId) ?? page.querySelector(triggers.join());
 
   if (trigger) {
     pointAt(part, "aria-labelledby", trigger);

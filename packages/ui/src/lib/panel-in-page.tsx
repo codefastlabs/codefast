@@ -19,7 +19,7 @@ function placeInPage(box: HTMLElement, width: number): void {
     return;
   }
 
-  const page = document.documentElement.clientWidth;
+  const page = box.ownerDocument.documentElement.clientWidth;
   const { left, right } = anchor.getBoundingClientRect();
   const isRtl = getComputedStyle(box).direction === "rtl";
   const [start, end] = isRtl ? [right - width, left] : [left, right - width];
@@ -42,7 +42,7 @@ function keepInPage(panel: HTMLElement | null): (() => void) | undefined {
   });
 
   sizes.observe(panel);
-  sizes.observe(document.documentElement);
+  sizes.observe(panel.ownerDocument.documentElement);
 
   return () => {
     sizes.disconnect();
