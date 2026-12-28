@@ -2,19 +2,22 @@
 
 import type { ModuleLoader, TranslationModule } from "@internal/docs-content/manifest";
 import { languagePath, SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
-import type { LocationRewrite } from "@tanstack/react-router";
+import type { ErrorComponentProps, LocationRewrite } from "@tanstack/react-router";
 import type { JSX, ReactNode } from "react";
 import { translations } from "virtual:docs-content/translations";
 
 import { DocsContext } from "#data/docs-context";
 import type { LanguageDocs } from "#data/page-loader";
 import { ENGLISH_DOCS, translatedDocs } from "#data/page-loader";
+import type { SplitModule } from "#lib/module-cache";
 import { moduleCache } from "#lib/module-cache";
+import { patiently } from "#lib/patiently";
 import { MessagesContext } from "#messages/context";
 import { en } from "#messages/en";
 import type { TranslationLanguage } from "#messages/languages";
 import { TRANSLATION_LANGUAGES } from "#messages/languages";
 import type { Messages } from "#messages/table";
+import { ErrorPage } from "#pages/error-page";
 import { requestAddress } from "#routes/request-address";
 
 /**
@@ -30,11 +33,23 @@ export interface DocsRouterContext {
  */
 export interface DocsRouterOptions {
   readonly context: DocsRouterContext;
+  readonly defaultErrorComponent: (props: ErrorComponentProps) => JSX.Element;
+  readonly defaultGcTime: 0;
   readonly defaultPreload: "intent";
   readonly rewrite?: LocationRewrite;
   readonly scrollRestoration: true;
   readonly Wrap?: (props: { readonly children: ReactNode }) => JSX.Element;
 }
+
+/** The options every page has alike. */
+const OPTIONS = {
+  defaultErrorComponent: ErrorPage,
+  // The router keeps no page left behind, so opening one again waits for its loader. Shown from what the router kept, a
+  // page whose script has not come would be blank until the loader has asked for it again.
+  defaultGcTime: 0,
+  defaultPreload: "intent",
+  scrollRestoration: true,
+} as const;
 
 /** The shell's words in each language beyond English. */
 const TABLES: Readonly<Record<TranslationLanguage, () => Promise<Messages>>> = {
@@ -54,7 +69,7 @@ async function loadContext(
 }
 
 /** The pages and the words of each language, loaded once however many requests ask for them. */
-const contextIn: (language: string) => Promise<DocsRouterContext> = moduleCache(
+const contextIn: (language: string) => SplitModule<DocsRouterContext> = moduleCache(
   Object.fromEntries(
     TRANSLATION_LANGUAGES.map((language) => {
       const loadPages = translations[language];
@@ -66,7 +81,24 @@ const contextIn: (language: string) => Promise<DocsRouterContext> = moduleCache(
 );
 
 /**
- * Makes the options of a site's router for the page that was asked for.
+ * Waits for the scripts the server named for the page, which the router needs to draw it.
+ *
+ * @remarks
+ * A router that takes the page over without one of them throws, and React takes away all that the server drew. Until
+ * they have come, the page stays as it is: its text is there, and its links open documents.
+ */
+async function pageScripts(): Promise<void> {
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"]');
+
+  await Promise.all(Array.from(links, ({ href }) => patiently(() => import(/* @vite-ignore */ href))));
+}
+
+/**
+ * Makes the options of a site's router for the page that was asked for, once the page's scripts have come.
  *
  * @remarks
  * The address alone decides the language. The router's own paths are the English ones: it takes the language off the
@@ -75,16 +107,18 @@ const contextIn: (language: string) => Promise<DocsRouterContext> = moduleCache(
  */
 export async function docsRouterOptions(): Promise<DocsRouterOptions> {
   const { language } = splitAddress(new URL(requestAddress()).pathname, LANGUAGES);
-  const options = { defaultPreload: "intent", scrollRestoration: true } as const;
+  const scripts = pageScripts();
 
   if (language === SOURCE_LANGUAGE) {
-    return { ...options, context: { docs: ENGLISH_DOCS, messages: en } };
+    await scripts;
+
+    return { ...OPTIONS, context: { docs: ENGLISH_DOCS, messages: en } };
   }
 
-  const context = await contextIn(language);
+  const [context] = await Promise.all([patiently(contextIn(language).load), scripts]);
 
   return {
-    ...options,
+    ...OPTIONS,
     context,
     rewrite: {
       input: ({ url }) => {

@@ -7,6 +7,7 @@ import { API_PATH, apiPageList, apiPageModule } from "#data/api-loader";
 import { componentPageUrl } from "#data/component-catalog";
 import { useDocs } from "#data/docs-context";
 import { DocsFrame } from "#frame/docs-frame";
+import { PageBoundary } from "#frame/page-boundary";
 import { Pager } from "#frame/pager";
 import { ApiSymbolSection } from "#parts/api/api-symbol";
 import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
@@ -25,19 +26,16 @@ const LISTED_IMPORT_PATHS = 5;
 const PATH_LIST = new Intl.ListFormat("en-GB");
 
 /**
- * An API page: one area of the package's exports, generated from its `dist/` declarations at build. A component's leads
- * to the page with its examples.
- *
- * @remarks
- * The route loader has already awaited the page chunk, so `use()` reads it without suspending and the prerendered HTML
- * holds every export. The page has no Markdown twin, so it carries no "Copy page" actions.
- *
- * @since 0.0.1
+ * Props for {@link ApiPageView}.
  */
-export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
+export interface ApiPageViewProps {
+  readonly slug: string;
+}
+
+function ApiPageContent({ slug }: ApiPageViewProps): JSX.Element {
   const { config } = useSite();
   const { manifest } = useDocs();
-  const page = use(apiPageModule(slug)).default;
+  const page = use(apiPageModule(slug).arrival()).default;
   const importPaths = [...new Set(page.symbols.map((symbol) => symbol.importPath))];
   const anchors = apiAnchors(page.symbols.map((symbol) => symbol.name));
   const toc = page.symbols.map((symbol) => ({
@@ -104,5 +102,23 @@ export function ApiPageView({ slug }: { readonly slug: string }): JSX.Element {
         />
       </DocsFrame>
     </EnglishContent>
+  );
+}
+
+/**
+ * An API page: one area of the package's exports, generated from its `dist/` declarations at build. A component's leads
+ * to the page with its examples.
+ *
+ * @remarks
+ * The route loader has already awaited the page's script, so `use()` reads it without suspending and the prerendered
+ * HTML holds every export. The page has no Markdown twin, so it carries no "Copy page" actions.
+ *
+ * @since 0.0.1
+ */
+export function ApiPageView({ slug }: ApiPageViewProps): JSX.Element {
+  return (
+    <PageBoundary slug={slug}>
+      <ApiPageContent slug={slug} />
+    </PageBoundary>
   );
 }

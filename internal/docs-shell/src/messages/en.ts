@@ -233,8 +233,6 @@ export const en: Messages = {
 
   notFound: {
     document: (site) => `Page not found — ${site}`,
-    goHome: "Go to the home page",
-    goOverview: "Go to the overview",
     onHub: (site) => `${site} has no page here. Search every package, or start from the home page.`,
     onSite: (site) => `The ${site} docs have no page here. Search them, or start from the overview.`,
     otherPackages: "Looking for another package?",
@@ -277,6 +275,8 @@ export const en: Messages = {
     breadcrumb: "breadcrumb",
     concepts: "Concepts",
     edit: "Edit on GitHub",
+    goHome: "Go to the home page",
+    goOverview: "Go to the overview",
     next: "Next",
     onGithub: "On GitHub",
     onThisPage: "On this page",
@@ -288,6 +288,12 @@ export const en: Messages = {
       text: "The text below is in English.",
       title: "This page is not translated yet",
     },
+  },
+
+  pageError: {
+    lead: "Something went wrong while opening it. Check your connection, then reload the page.",
+    reload: "Reload the page",
+    title: "This page did not open",
   },
 
   preview: {

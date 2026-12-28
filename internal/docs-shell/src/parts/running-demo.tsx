@@ -16,12 +16,12 @@ export interface RunningDemoProps extends DemoComponentProps {
 }
 
 /**
- * The component a demo exports, read from its chunk, which the route's loader or the caller has started.
+ * The component a demo exports. A demo whose script does not come stays as the server drew it.
  *
  * @since 0.0.3
  */
 export function RunningDemo({ name, ...props }: RunningDemoProps): JSX.Element {
-  const { default: Component } = use(demoModule(name));
+  const { default: Component } = use(demoModule(name).arrival());
 
   return <Component {...props} />;
 }

@@ -7,15 +7,15 @@ import type {
 } from "@internal/docs-content/manifest";
 import { demos, manifest, pages } from "virtual:docs-content/pages";
 
+import type { SplitModule } from "#lib/module-cache";
 import { moduleCache } from "#lib/module-cache";
 
 /**
- * A site's pages in one language: what lists them, and the chunk of each.
+ * A site's pages in one language: what lists them, and the module of each.
  */
 export interface LanguageDocs {
   readonly manifest: DocsManifest;
-  /** Starts loading a page's chunk, once. */
-  readonly pageModule: (slug: string) => Promise<PageModule>;
+  readonly pageModule: (slug: string) => SplitModule<PageModule>;
 }
 
 /**
@@ -46,11 +46,11 @@ export interface DocsPageData {
 }
 
 /**
- * Starts loading a demo's chunk, once.
+ * The module of a demo.
  *
  * @since 0.0.1
  */
-export const demoModule: (name: string) => Promise<DemoModule> = moduleCache(demos, "demo");
+export const demoModule: (name: string) => SplitModule<DemoModule> = moduleCache(demos, "demo");
 
 /**
  * Loads a page and every demo it names, for a route loader.
@@ -62,7 +62,7 @@ export const demoModule: (name: string) => Promise<DemoModule> = moduleCache(dem
  * @since 0.0.1
  */
 export async function loadDocsPage(page: ManifestPage, docs: LanguageDocs): Promise<DocsPageData> {
-  await Promise.all([docs.pageModule(page.slug), ...page.demos.map((name) => demoModule(name))]);
+  await Promise.all([docs.pageModule(page.slug).load(), ...page.demos.map((name) => demoModule(name).load())]);
 
   return { page };
 }

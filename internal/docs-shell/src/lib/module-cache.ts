@@ -1,49 +1,93 @@
+import { patiently } from "#lib/patiently";
+
 /**
- * A promise that also carries React's `status`/`value` fields, so `use()` reads it synchronously once it has settled.
- *
- * @remarks
- * React sets the same fields itself on a promise it has seen; setting them on load means a page that a loader already
- * awaited never suspends on first render, during prerender or hydration.
+ * Says that the script of a module did not come, or broke as it ran.
  */
-function track<Value>(promise: Promise<Value>): Promise<Value> {
-  const fields: { status: "fulfilled" | "pending"; value?: Value } = Object.assign(promise, {
-    status: "pending" as const,
-  });
-
-  void promise.then((value) => {
-    fields.status = "fulfilled";
-    fields.value = value;
-  });
-
-  return promise;
+export class ModuleLoadError extends Error {
+  override readonly name = "ModuleLoadError";
 }
 
 /**
- * The function that starts loading a chunk of `loaders`, once each, and hands back a promise that React's `use()` reads
- * synchronously once it has settled. It throws for a name `loaders` lacks: `No <what> "<name>"`.
+ * A module the build puts in a script of its own. A route's loader and a render both ask for it, and each needs another
+ * answer where the script does not come.
+ */
+export interface SplitModule<Module> {
+  /** What a render hands to `use()`: it waits until the script has come, and in the browser it never rejects. */
+  readonly arrival: () => Promise<Module>;
+  /** What a loader awaits: it rejects with a {@link ModuleLoadError}, and the next call asks for the script again. */
+  readonly load: () => Promise<Module>;
+}
+
+/** A promise with the fields React reads, so that `use()` finds what has come without waiting. */
+interface ReadablePromise<Value> extends Promise<Value> {
+  status?: "fulfilled";
+  value?: Value;
+}
+
+function splitModule<Module>(start: () => Promise<Module>, label: string): SplitModule<Module> {
+  const { promise, reject, resolve } = Promise.withResolvers<Module>();
+  const readable: ReadablePromise<Module> = promise;
+  let request: Promise<Module> | undefined;
+  let isAwaited = false;
+
+  function load(): Promise<Module> {
+    request ??= start().then(
+      (module) => {
+        readable.status = "fulfilled";
+        readable.value = module;
+        resolve(module);
+
+        return module;
+      },
+      (cause: unknown) => {
+        request = undefined;
+
+        throw new ModuleLoadError(`The ${label} did not load`, { cause });
+      },
+    );
+
+    return request;
+  }
+
+  function arrival(): Promise<Module> {
+    if (!isAwaited) {
+      isAwaited = true;
+      // `load` settles the promise; this only asks until it does.
+      patiently(load).catch(reject);
+    }
+
+    return promise;
+  }
+
+  return { arrival, load };
+}
+
+/**
+ * The function that finds a module of `loaders`, the same one for a name each time. It throws for a name `loaders`
+ * lacks: `No <what> "<name>"`.
  *
- * @param loaders - The loader of each chunk, by name.
- * @param what - What a chunk is, for the error.
+ * @param loaders - What loads each module, by name.
+ * @param what - What a module is, for the errors.
  *
  * @since 0.0.3
  */
 export function moduleCache<Module>(
   loaders: Readonly<Record<string, (() => Promise<Module>) | undefined>>,
   what: string,
-): (name: string) => Promise<Module> {
-  const modules = new Map<string, Promise<Module>>();
+): (name: string) => SplitModule<Module> {
+  const modules = new Map<string, SplitModule<Module>>();
 
   return (name) => {
     let module = modules.get(name);
 
     if (!module) {
-      const load = loaders[name];
+      const start = loaders[name];
 
-      if (!load) {
+      if (!start) {
         throw new Error(`No ${what} "${name}"`);
       }
 
-      module = track(load());
+      module = splitModule(start, `${what} "${name}"`);
       modules.set(name, module);
     }
 

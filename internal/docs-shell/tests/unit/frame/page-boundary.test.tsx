@@ -5,9 +5,8 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { demoModule, ENGLISH_DOCS } from "#data/page-loader";
-import { PageContent } from "#frame/page-content";
+import { HomePage } from "#pages/home-page";
 import { Demo } from "#tags/demo";
-import { homeComponents } from "#tags/home-components";
 import { Section } from "#tags/section";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
@@ -49,13 +48,13 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("PageContent", () => {
+describe("PageBoundary", () => {
   it("keeps a waiting demo's server HTML when the route hands the same page over again", async () => {
-    await Promise.all([ENGLISH_DOCS.pageModule("index"), demoModule("tall-demo")]);
+    await Promise.all([ENGLISH_DOCS.pageModule("index").load(), demoModule("tall-demo").load()]);
     const consent = createTestRuntime(createMemoryConsentStorage());
     const pageInSite = (page: ManifestPage): JSX.Element => (
       <TestSite consent={consent}>
-        <PageContent components={homeComponents} layout="home" page={page} />
+        <HomePage page={page} />
       </TestSite>
     );
 
@@ -73,7 +72,7 @@ describe("PageContent", () => {
 
     const demo = screen.getByText("The demo");
 
-    // What the loader does on a `#fragment` navigation: the same page, as a new object.
+    // A second press on the link of the open page runs its loader again, which hands the page over as a new object.
     await act(async () => {
       root.render(pageInSite({ ...PAGE }));
     });
@@ -82,10 +81,10 @@ describe("PageContent", () => {
   });
 
   it("keeps a waiting demo's server HTML when the document around it renders again", async () => {
-    await Promise.all([ENGLISH_DOCS.pageModule("index"), demoModule("tall-demo")]);
+    await Promise.all([ENGLISH_DOCS.pageModule("index").load(), demoModule("tall-demo").load()]);
     const consent = createTestRuntime(createMemoryConsentStorage());
     // The page is one element, as the router's outlet is: only the site around it renders again.
-    const page = <PageContent components={homeComponents} layout="home" page={PAGE} />;
+    const page = <HomePage page={PAGE} />;
 
     vi.stubGlobal("window", undefined);
     const html = renderToString(<TestSite consent={consent}>{page}</TestSite>);

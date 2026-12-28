@@ -1,7 +1,7 @@
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { MDXComponents } from "mdx/types";
-import type { ComponentType, JSX } from "react";
-import { memo, use, useMemo } from "react";
+import type { JSX } from "react";
+import { use } from "react";
 
 import { useDocs } from "#data/docs-context";
 import type { SectionLayout } from "#tags/home-context";
@@ -21,26 +21,17 @@ export interface PageContentProps {
 }
 
 /**
- * A page's compiled MDX, rendered once per page.
- *
- * @remarks
- * A click on a `#fragment` link runs the route loader again, which hands the page over as a new object. Rendering the
- * content again for it would make React drop the server HTML of every demo that has not hydrated yet, so the page would
- * lose their height just as it scrolls to the target. One page's content never changes in a build, so the slug decides.
+ * A page's compiled MDX, with the layout its sections read.
  *
  * @since 0.0.1
  */
-export const PageContent: ComponentType<PageContentProps> = memo(
-  function PageContent({ components, layout, page }: PageContentProps): JSX.Element {
-    const { pageModule } = useDocs();
-    const Content = use(pageModule(page.slug)).default;
-    const value = useMemo(() => (layout === undefined ? undefined : { layout, page }), [layout, page]);
+export function PageContent({ components, layout, page }: PageContentProps): JSX.Element {
+  const { pageModule } = useDocs();
+  const Content = use(pageModule(page.slug).arrival()).default;
 
-    return (
-      <PageLayoutContext value={value}>
-        <Content components={components} />
-      </PageLayoutContext>
-    );
-  },
-  (before, after) => before.page.slug === after.page.slug && before.layout === after.layout,
-);
+  return (
+    <PageLayoutContext value={layout === undefined ? undefined : { layout, page }}>
+      <Content components={components} />
+    </PageLayoutContext>
+  );
+}

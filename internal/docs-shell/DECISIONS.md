@@ -816,7 +816,7 @@ page actions and no `llms.txt` entry. A typescript-config site has no API tab.
 
 ## A page's content renders once per page
 
-**Status:** Accepted
+**Status:** Superseded by [A page outlives its scripts](#a-page-outlives-its-scripts)
 
 **Context.** A click on a `#fragment` link runs the route loader again, which hands the same page over as a new object.
 A home then rendered its sections again, and React answers an update to a `<Hydrate>` that is still waiting by dropping
@@ -1588,3 +1588,37 @@ English. What a build reads is named, however many sites an edit to it then depl
 **Consequences.** Every site links and searches a new language from the next deploy hour on. An edit to an English page
 still deploys its own site alone. A language added to the shell has to be named by every site, and a test fails for each
 one that does not.
+
+## A page outlives its scripts
+
+**Status:** Accepted; supersedes [A page's content renders once per page](#a-pages-content-renders-once-per-page)
+
+**Context.** Every page is prerendered, so it can be read before any script has run. A script may not come: the
+connection drops for a moment, or something blocks it. React takes away what the server drew as soon as a part of it
+throws, and the router takes a page over without knowing whether each of its scripts has come. The router also draws the
+open page again at a press on a `#fragment` link, and React answers an update to a part that still waits, for its script
+or to scroll into view, by dropping its HTML.
+
+**Decision.** What the server drew stays on the screen until the scripts that bring it to life have come, and what does
+not need them works meanwhile.
+
+- **The router starts once each script the server named has come.** Until then the page is a document: its text is
+  there, and its links open documents. The words and the page list of a translated page count as such a script.
+- **A render waits where a loader fails.** `moduleCache` gives each module both ways in. A render reads `arrival()`,
+  which never rejects in the browser. A loader awaits `load()`, which rejects, and the next call asks for the script
+  again.
+- **A script is asked for a few times,** each after a longer pause, and then left.
+- **A page whose content has a script of its own draws inside `PageBoundary`,** which draws again only for another page.
+- **A followed link whose script does not come opens the document of its page,** which needs no script. Offline that
+  document would not come either, so a page whose content is missing gets a message in the site's frame, as any other
+  error does. The script of a route is the router's own to load, and it opens the document even then.
+- **The router keeps no page it has left,** so Back leaves the open page on the screen until the other one can be drawn.
+- **A build asks once.** A script that breaks as it loads fails the build, whose log names it.
+
+`tests/integration/late-scripts.test.tsx` draws each such page on the server and in the browser without its scripts, and
+`tests/unit/routes/router-options.test.tsx` holds the router back.
+
+**Consequences.** This keeps [Demos hydrate when they scroll into view](#demos-hydrate-when-they-scroll-into-view) true
+after a navigation within the page. While a script that every page of its kind needs is missing, a page has no menu and
+no ⌘K. A tag may not rely on a new render to read something that changes while the page is open; it subscribes to it. A
+new page type that splits off its content does so through `moduleCache` and goes inside `PageBoundary`.

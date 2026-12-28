@@ -233,8 +233,6 @@ export const vi: Messages = {
 
   notFound: {
     document: (site) => `Không tìm thấy trang — ${site}`,
-    goHome: "Về trang chủ",
-    goOverview: "Về trang tổng quan",
     onHub: (site) => `${site} không có trang nào ở đây. Hãy tìm trong mọi gói, hoặc bắt đầu từ trang chủ.`,
     onSite: (site) =>
       `Tài liệu ${site} không có trang nào ở đây. Hãy tìm trong tài liệu, hoặc bắt đầu từ trang tổng quan.`,
@@ -278,6 +276,8 @@ export const vi: Messages = {
     breadcrumb: "Đường dẫn",
     concepts: "Khái niệm",
     edit: "Sửa trên GitHub",
+    goHome: "Về trang chủ",
+    goOverview: "Về trang tổng quan",
     next: "Tiếp",
     onGithub: "Trên GitHub",
     onThisPage: "Trên trang này",
@@ -289,6 +289,12 @@ export const vi: Messages = {
       text: "Nội dung bên dưới là bản tiếng Anh.",
       title: "Trang này chưa có bản tiếng Việt",
     },
+  },
+
+  pageError: {
+    lead: "Đã có lỗi khi mở trang. Hãy kiểm tra kết nối mạng rồi tải lại trang.",
+    reload: "Tải lại trang",
+    title: "Trang này chưa mở được",
   },
 
   preview: {

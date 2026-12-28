@@ -49,7 +49,7 @@ vi.mock("virtual:docs-content/pages", () => ({
 
 async function renderFrame(search: string): Promise<void> {
   window.history.replaceState(null, "", `/demo-frame${search}`);
-  await Promise.all([demoModule("open-demo"), demoModule("quiet-demo")]);
+  await Promise.all([demoModule("open-demo").load(), demoModule("quiet-demo").load()]);
   await act(async () => {
     render(<DemoFramePage />);
   });

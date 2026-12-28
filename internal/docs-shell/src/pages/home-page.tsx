@@ -2,6 +2,7 @@ import { cn } from "@codefast/ui/lib/utils";
 import type { ManifestPage } from "@internal/docs-content/manifest";
 import type { JSX } from "react";
 
+import { PageBoundary } from "#frame/page-boundary";
 import { PageContent } from "#frame/page-content";
 import { PageMain } from "#frame/page-main";
 import { UntranslatedNote } from "#frame/untranslated-note";
@@ -42,18 +43,20 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
   const { config } = useSite();
 
   return (
-    <PageMain>
-      <Note className="max-w-[1440px]" page={page} />
-      <PageBody page={page}>
-        <article
-          className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
-          data-pagefind-body=""
-          data-pagefind-meta={`site:${config.id}`}
-        >
-          <PageContent components={homeComponents} layout="home" page={page} />
-        </article>
-      </PageBody>
-    </PageMain>
+    <PageBoundary slug={page.slug}>
+      <PageMain>
+        <Note className="max-w-[1440px]" page={page} />
+        <PageBody page={page}>
+          <article
+            className="mx-auto flex w-full max-w-[1440px] flex-col px-6 max-md:px-4 [&>section:last-child]:pb-24"
+            data-pagefind-body=""
+            data-pagefind-meta={`site:${config.id}`}
+          >
+            <PageContent components={homeComponents} layout="home" page={page} />
+          </article>
+        </PageBody>
+      </PageMain>
+    </PageBoundary>
   );
 }
 
@@ -78,26 +81,28 @@ export function StandalonePage({ aside = false, page }: StandalonePageProps): JS
   const content = <PageContent components={homeComponents} layout="page" page={page} />;
 
   return (
-    <PageMain>
-      <Note className="max-w-[1120px]" page={page} />
-      <PageBody page={page}>
-        <article
-          className={cn(
-            "mx-auto flex w-full max-w-[1120px] flex-col px-6 pt-16 pb-24 max-md:px-4",
-            aside ? "@container gap-6 max-md:gap-12" : "gap-16",
-          )}
-          data-pagefind-body=""
-          data-pagefind-meta={`site:${config.id}`}
-        >
-          <header className="flex flex-col gap-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
-            <p className={cn("text-lg text-pretty text-muted-foreground", aside ? "max-w-[640px]" : "max-w-[600px]")}>
-              {page.description}
-            </p>
-          </header>
-          {aside ? <div className="docs-prose docs-prose-aside">{content}</div> : content}
-        </article>
-      </PageBody>
-    </PageMain>
+    <PageBoundary slug={page.slug}>
+      <PageMain>
+        <Note className="max-w-[1120px]" page={page} />
+        <PageBody page={page}>
+          <article
+            className={cn(
+              "mx-auto flex w-full max-w-[1120px] flex-col px-6 pt-16 pb-24 max-md:px-4",
+              aside ? "@container gap-6 max-md:gap-12" : "gap-16",
+            )}
+            data-pagefind-body=""
+            data-pagefind-meta={`site:${config.id}`}
+          >
+            <header className="flex flex-col gap-4">
+              <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
+              <p className={cn("text-lg text-pretty text-muted-foreground", aside ? "max-w-[640px]" : "max-w-[600px]")}>
+                {page.description}
+              </p>
+            </header>
+            {aside ? <div className="docs-prose docs-prose-aside">{content}</div> : content}
+          </article>
+        </PageBody>
+      </PageMain>
+    </PageBoundary>
   );
 }

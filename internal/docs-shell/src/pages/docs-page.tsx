@@ -6,6 +6,7 @@ import { useDocs } from "#data/docs-context";
 import { pageEyebrow, pageLabel } from "#data/page-kind";
 import { DocsFrame } from "#frame/docs-frame";
 import { PageActions } from "#frame/page-actions";
+import { PageBoundary } from "#frame/page-boundary";
 import { PageContent } from "#frame/page-content";
 import { Pager } from "#frame/pager";
 import { useMessages } from "#messages/context";
@@ -16,20 +17,17 @@ import { useSite } from "#site/site-context";
 import { docsComponents } from "#tags/docs-components";
 
 /**
- * A docs page in its {@link DocsFrame}: the actions and the compiled MDX, then the pager; a section's index has neither
- * actions nor pager.
- *
- * @remarks
- * The route loader has already awaited the page chunk (see `loadDocsPage`), so `use()` reads it without suspending and
- * the prerendered HTML holds the whole article.
- *
- * @since 0.0.1
+ * Props for {@link DocsPage}.
  */
-export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element {
+export interface DocsPageProps {
+  readonly page: ManifestPage;
+}
+
+function DocsPageView({ page }: DocsPageProps): JSX.Element {
   const { config } = useSite();
   const messages = useMessages();
   const { manifest, pageModule } = useDocs();
-  const module = use(pageModule(page.slug));
+  const module = use(pageModule(page.slug).arrival());
   const sourceFile = `${config.contentPath}/${page.sourcePath}.mdx`;
   const isSectionIndex = page.sourcePath.endsWith("/index");
   // A section's index lists its pages in `meta.json` order, so its edit opens that list, as the API overview's opens
@@ -65,5 +63,23 @@ export function DocsPage({ page }: { readonly page: ManifestPage }): JSX.Element
         />
       )}
     </DocsFrame>
+  );
+}
+
+/**
+ * A docs page in its {@link DocsFrame}: the actions and the compiled MDX, then the pager; a section's index has neither
+ * actions nor pager.
+ *
+ * @remarks
+ * The route loader has already awaited the page's script (see `loadDocsPage`), so `use()` reads it without suspending
+ * and the prerendered HTML holds the whole article.
+ *
+ * @since 0.0.1
+ */
+export function DocsPage({ page }: DocsPageProps): JSX.Element {
+  return (
+    <PageBoundary slug={page.slug}>
+      <DocsPageView page={page} />
+    </PageBoundary>
   );
 }
