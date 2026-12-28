@@ -36,6 +36,7 @@ __unconfig*
 
 # ── Testing & coverage ────────────────────────────────────────────────────────────────────────────────────────────────
 coverage
+.site-check
 .vitest
 codecov
 codecov.*

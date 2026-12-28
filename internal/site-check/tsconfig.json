@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@codefast/typescript-config/library.json",
+  "compilerOptions": {
+    // Node runs the command from its source and strips the types, so it accepts only syntax it can erase.
+    "erasableSyntaxOnly": true,
+    // The modules of `src/in-page` run in the page.
+    "lib": ["ES2025", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", ".turbo", "coverage"]
+}

@@ -114,13 +114,13 @@ Feedback is welcome at any stage: if a name is confusing, a prop feels awkward, 
 
 The workspace is laid out by audience: who consumes a directory decides where it lives.
 
-| Path                        | Role                                                                                                                               |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [`apps/`](apps)             | The deployed sites (TanStack Start): the hub at codefastlabs.com and one docs site per package                                     |
-| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                                    |
-| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness, the docs-site pipeline `docs-*`); never published |
-| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                                 |
-| [`docs/`](docs)             | Repo-level documents that belong to no package                                                                                     |
+| Path                        | Role                                                                                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/`](apps)             | The deployed sites (TanStack Start): the hub at codefastlabs.com and one docs site per package                                                                               |
+| [`packages/`](packages)     | The published `@codefast/*` libraries — nothing else lives here                                                                                                              |
+| [`internal/`](internal)     | Private workspace packages consumed only inside the repo (the benchmark harness, the docs-site pipeline `docs-*`, the check that opens the sites in Chrome); never published |
+| [`benchmarks/`](benchmarks) | Benchmark suites comparing `@codefast/*` against upstream libraries (`pnpm bench`)                                                                                           |
+| [`docs/`](docs)             | Repo-level documents that belong to no package                                                                                                                               |
 
 A new package starts in `internal/` and moves to `packages/` when it is published.
 

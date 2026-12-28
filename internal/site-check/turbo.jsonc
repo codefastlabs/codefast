@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/turbo/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // A site needs this package for its `site-check` alone. Its build waits for the `build` of every package it depends
+    // on, and one without that script still counts with its files: a changed rule would build and deploy every site.
+    "build": {
+      "inputs": ["package.json"],
+    },
+  },
+}

@@ -1,52 +1,44 @@
 ---
 name: site-check
 description:
-  Measure the production build of a docs site in a headless browser (sideways overflow at ten widths, WCAG faults in
-  light and dark, console errors, failed requests, dead anchors, repeated ids) and list only the faults the live site
-  does not have. Use after changing a page, a part or the shell of a docs site, before its pull request opens, and as
-  the first step of a gate 2 review.
+  Open the pages of a docs site's production build in Chrome and fail for each fault a script can tell (sideways
+  overflow at ten widths, WCAG faults in light and dark, a focus that does not show, a link that misses its heading, a
+  demo that does not start, errors and failed requests), with pictures when asked. Use after changing a page, a part or
+  the shell of a docs site, before its pull request opens, and as the first step of a gate 2 review.
 ---
 
-# Measure a docs site
+# Check a docs site
 
-A design review should find judgement calls, not what a script can find. [check.js](check.js) serves the build from its
-own folder, so there is no server to start or stop and no doubt about which checkout it measured.
+A design review should find judgement calls, not what a script can find. CI opens every page of each site that a pull
+request reaches; the same command here opens those you name, before the push.
 
 ## Run it
 
 ```bash
-pnpm build:packages && pnpm --filter @apps/ui build
-node .claude/skills/site-check/check.js ui /components/form/select /api/chart
+pnpm site-check --filter=@apps/ui -- /components/form/select /api/chart
 ```
 
-Name the site, then the pages the change touches and one page of each other kind that draws the changed part. With no
-page it measures every page of the sitemap, which a small change does not need. It drives the installed Google Chrome.
+Turbo builds the site first, so the check never meets an old build. Name the pages the change touches and one page of
+each other kind that draws the changed part. With no page it opens every page of the sitemap, which a small change does
+not need. It drives the installed Google Chrome.
 
-`--shoot "#related"` also takes a picture of each page with that element in view, at 1440 and 390px, in light and dark;
-`--shoot page` takes the whole page. `--out <folder>` says where they go.
+`--shoot page` leaves a picture of each page at 1440 and 390px, in light and dark, in `apps/<site>/.site-check`.
+`--shoot "#related"` shows the window with that element in view instead. In a review it saves scrolling by hand.
 
 ## Read the result
 
-- **A listed fault** is one the build has twice and the live site does not have. Fix it before the review; the script
-  exits 1 while there is one.
-- **Not measured, so not passed** names pages that broke the measurement itself, or that the build does not have. Run
-  them again by name.
-- **It has too** counts the faults that are already live, and `report.json` names them. An accessibility fault counts as
-  live once any live page of the run has it on the same element. They are not this change's, so they go to an issue at
-  most.
-- **Build again** means a commit is newer than the build.
+- **A fault** is told once, with what was measured and the pages that have it. It was there twice. `main` has none, so
+  it is the change's: fix it before the review.
+- **"The page could not be checked"** says why the look at it broke off. Run it again by name.
 
-| Check             | A page fails when                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| Sideways overflow | it is wider than its window at any of ten widths, 320 to 1440px; the element is named |
-| Accessibility     | axe finds a WCAG 2.2 A or AA fault, at 1440 or 390px, in light or dark                |
-| Errors            | the page throws, logs an error, or a request fails                                    |
-| Anchors and ids   | a link names a place the page does not have, or two elements share an id              |
+The rules are in [`internal/site-check/src/in-page`](../../../internal/site-check/src/in-page), one module for each
+subject, and [its decisions](../../../internal/site-check/DECISIONS.md) say what may pass and why. A fault that a person
+found and a rule could have gets its rule there, with a page in `tests/e2e/site-check.test.ts` that breaks it.
 
 ## What it leaves to you
 
-It measures each page as it loads, in Chrome. It does not open a menu, walk the page by keyboard, compare a part with
-its board, read the words, or run a server function, which a static server does not have.
+It looks at each page as it loads, in Chrome, and presses only the links to a heading and the choices of a tab list or a
+radio group. It does not open a menu or a dialog, compare a part with its board or read the words.
 
 For a question it does not ask, write a script of your own and mind two things it handles: a demo sleeps until it is
 seen, so scroll to it and wait for React before measuring it; and a color scheme needs its own page load, since a switch

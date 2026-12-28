@@ -77,6 +77,7 @@ const config = {
     "@internal/docs-capture": { preserve: true },
     "@internal/docs-content": { preserve: true },
     "@internal/docs-shell": { preserve: true },
+    "@internal/site-check": false,
     "@apps/*": false,
     "@codefast/cli": false,
     "@benchmark/tv": false,

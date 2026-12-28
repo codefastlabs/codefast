@@ -49,6 +49,10 @@
       // Why it is never cached: internal/docs-capture/DECISIONS.md, "The check is never cached".
       "cache": false,
     },
+    "site-check": {
+      "dependsOn": ["build", "^site-check"],
+      "outputs": [".site-check/**"],
+    },
     "test": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "vitest.config.*", "vitest.setup.*"],

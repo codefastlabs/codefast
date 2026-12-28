@@ -11,11 +11,12 @@ run, and nothing reports it. Placement is the only guard.
 | --------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------- |
 | **Unit**        | `tests/unit/**`        | Fast, isolated tests of one module, function or component. Mocks allowed. Most tests live here.              | `node` / `jsdom` |
 | **Integration** | `tests/integration/**` | Several modules wired together in one process, with in-memory or temp I/O. No subprocesses, no real network. | `node` / `jsdom` |
-| **E2E**         | `tests/e2e/**`         | Subprocesses, the built CLI binary or `dist`, real network and cross-process behaviour.                      | `node`           |
+| **E2E**         | `tests/e2e/**`         | Subprocesses, the built CLI binary or `dist`, a real browser, real network and cross-process behaviour.      | `node`           |
 | **Type**        | `tests/types/**`       | Static tests with `expectTypeOf` that pin the public type surface; any runtime assertion is incidental.      | `node`           |
 
-E2E is Node-only Vitest driving subprocesses and built binaries. There is no browser runner in the repo — no Playwright,
-no browser-mode Vitest — so a test that needs a real browser needs that runner added first.
+E2E is Vitest on Node, driving subprocesses and built binaries. The tests of `internal/site-check` also drive the
+installed Google Chrome, through `playwright-core`. No package tests in Vitest's browser mode; what only a browser shows
+of a component is met on its page, by [the check of the sites](#ci).
 
 ## Placement and naming
 
@@ -62,8 +63,19 @@ change to that file breaks it, and fails later on a pull request that did not ca
 
 The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds `packages/*` and `internal/*`, runs their
 `test:coverage`, and type-checks every workspace. The tests of `apps/*` run through the root scripts and `pnpm verify`,
-not in CI. No site is built before the merge either: a test of `internal/docs-shell`
-[checks every page](internal/docs-shell/DECISIONS.md#every-page-is-checked-before-the-merge) instead.
+not in CI.
+
+The pages of the sites are checked twice before the merge:
+
+- A test of `internal/docs-shell`
+  [compiles every page](internal/docs-shell/DECISIONS.md#every-page-is-checked-before-the-merge), and takes seconds.
+- The "Site check" job of `.github/workflows/ci.yml` builds the sites that a pull request reaches and
+  [opens every page of them in Chrome](internal/site-check/DECISIONS.md#every-page-is-opened-before-the-merge), at ten
+  widths, in light and dark. It fails for text that is too faint, a page that scrolls sideways, a link that misses its
+  heading, a focus that does not show and the like: a rule for each is in `internal/site-check/src/in-page`. It does not
+  judge a design, and it opens no menu or dialog.
+
+`pnpm site-check --filter=@apps/<site> -- /a/page` does the same here for the pages it names, or for every page.
 
 ## Adding a test
 
