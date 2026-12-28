@@ -4,6 +4,7 @@ import path from "node:path";
 import { build, createServer } from "vite";
 import type { Rolldown } from "vite";
 
+import { NO_COMMENT } from "#tests/support/api";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, meta, page, writeDocsFixture } from "#tests/support/docs-fixture";
 import { ENGLISH, IN_BOTH, IN_ENGLISH, VIETNAMESE } from "#tests/support/words";
@@ -11,7 +12,7 @@ import { docsContent, highlightCode } from "#vite-plugin";
 import type { DocsContentOptions } from "#vite-plugin";
 
 const SYMBOL = {
-  comment: { examples: [], params: [], see: [], summary: [], throws: [] },
+  comment: NO_COMMENT,
   declaredIn: "dist/box.d.ts",
   importPath: "@fixture/box",
   kinds: ["function" as const],
@@ -154,6 +155,7 @@ describe("docsContent", { timeout: BUILD_TIMEOUT_MS }, () => {
               ...SYMBOL,
               members: [
                 {
+                  ...NO_COMMENT,
                   kind: "property" as const,
                   name: "label",
                   optional: true,

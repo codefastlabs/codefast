@@ -4,24 +4,29 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 import { SyntaxKind } from "typescript/ast";
-import type { Node, SourceFile } from "typescript/ast";
-import { isTypeAliasDeclaration, isTypeLiteralNode } from "typescript/ast/is";
+import type { Node, NodeArray, SourceFile } from "typescript/ast";
+import {
+  isClassDeclaration,
+  isInterfaceDeclaration,
+  isTypeAliasDeclaration,
+  isTypeLiteralNode,
+} from "typescript/ast/is";
 import { createFileSystemLayer } from "typescript/fs";
 import { API, ModuleKind, ModuleResolutionKind, ScriptTarget, SymbolFlags } from "typescript/sync";
 import type { Checker, Project, Symbol as TypeSymbol } from "typescript/sync";
 
-import { EMPTY_COMMENT, isInternalComment, leadingDocComment, parseComment, stripComments } from "#comment";
+import { EMPTY_COMMENT, isInternalComment, leadingDocComment, parseComment } from "#comment";
+import type { KeepsComment } from "#comment";
 import { emitDeclarations } from "#declarations";
 import type { FileOverlay } from "#declarations";
-import { MemberReader } from "#members";
+import { isHidden, MemberReader, memberShape } from "#members";
 import type { TypeMembers } from "#members";
-import type { ApiKind, ApiSymbol } from "#model";
+import type { ApiKind, ApiMember, ApiSymbol } from "#model";
+import { fillComments, indentLines, printDeclaration, printHead } from "#signature";
 import { loadDeclarationMap } from "#source-map";
 import type { LineMapper } from "#source-map";
 
-/**
- * An interface, class or object type with more members than this shows `{ … }` in its signature; the member table lists them.
- */
+/** A body of properties with no more than these is short enough to repeat above the table that lists them. */
 const COLLAPSE_MEMBERS = 4;
 
 /**
@@ -224,7 +229,7 @@ const DECLARATION_KINDS: ReadonlyMap<SyntaxKind, ApiKind> = new Map([
 /** The kinds of declaration whose type can have members. */
 const TYPE_KINDS: ReadonlySet<ApiKind> = new Set(["class", "interface", "type"]);
 
-const NO_MEMBERS: TypeMembers = { declared: [], fromLibraries: [], libraries: [] };
+const NO_MEMBERS: TypeMembers = { comments: new Set(), declared: [], fromLibraries: [], libraries: [] };
 
 interface Declaration {
   readonly kind: ApiKind;
@@ -296,16 +301,22 @@ class SymbolReader {
     }
 
     const file = first.statement.getSourceFile();
-    const comment =
-      declarations
-        .map((declaration) => parseComment(leadingDocComment(declaration.statement)))
-        .find((parsed) => parsed.summary.length > 0 || parsed.since !== undefined) ?? EMPTY_COMMENT;
-    const { declared, fromLibraries, libraries } = declarations.some(({ kind }) => TYPE_KINDS.has(kind))
+    const statementComments = declarations.map(({ statement }) => leadingDocComment(statement));
+    const comments = statementComments.map(parseComment);
+    const members = declarations.some(({ kind }) => TYPE_KINDS.has(kind))
       ? this.#members.read(name, symbol)
       : NO_MEMBERS;
+    const { declared, fromLibraries, libraries } = members;
+    // A comment that the section's prose or a row does not show stays in the block, above what it is about.
+    const shown = new Set([...statementComments, ...members.comments]);
+    const keeps: KeepsComment = (comment) => !shown.has(comment);
 
     return {
-      comment,
+      comment: {
+        ...(comments.find(({ since, summary }) => summary.length > 0 || since !== undefined) ?? EMPTY_COMMENT),
+        // Each overload says what it is for, as does the constant beside an interface of its name.
+        summary: comments.flatMap(({ summary }) => summary),
+      },
       declaredIn: this.#members.libraryOf(file)?.name ?? toPosix(path.relative(this.#packageDir, file.fileName)),
       importPath,
       kinds: [...new Set(declarations.map((declaration) => declaration.kind))],
@@ -313,9 +324,7 @@ class SymbolReader {
       members: [...declared, ...fromLibraries],
       module: toPosix(path.relative(this.#declarationRoot, file.fileName)).replace(/\.d\.ts$/, ""),
       name,
-      signature: declarations
-        .map((declaration) => signatureOf(declaration, hasBody(declaration) && declared.length > COLLAPSE_MEMBERS))
-        .join("\n"),
+      signature: declarations.map(({ statement }) => fillComments(signatureOf(statement, declared, keeps))).join("\n"),
       source: this.#sourceOf(first.statement),
     };
   }
@@ -337,13 +346,6 @@ class SymbolReader {
   }
 }
 
-/** Whether a declaration's own text holds its members: an interface, a class, or an alias of an object type. */
-function hasBody({ kind, statement }: Declaration): boolean {
-  return (
-    kind === "interface" || kind === "class" || (isTypeAliasDeclaration(statement) && isTypeLiteralNode(statement.type))
-  );
-}
-
 function toDeclaration(node: Node): Declaration | undefined {
   const kind = DECLARATION_KINDS.get(node.kind);
 
@@ -355,19 +357,54 @@ function toDeclaration(node: Node): Declaration | undefined {
   return { kind, statement: kind === "const" ? node.parent.parent : node };
 }
 
-function signatureOf(declaration: Declaration, collapse: boolean): string {
-  const text = stripComments(declaration.statement.getText(declaration.statement.getSourceFile())).replace(
-    /^export\s+/,
-    "",
-  );
+/**
+ * What the block above an export's members shows. A body whose members have rows below it, with all their comments say,
+ * shows only what no row lists, and `…` for the rest.
+ */
+function signatureOf(statement: Node, listed: ReadonlyArray<ApiMember>, keeps: KeepsComment): string {
+  const members = bodyOf(statement);
 
-  if (!collapse) {
-    return text;
+  if (members === undefined || (listed.length <= COLLAPSE_MEMBERS && !listed.some(({ kind }) => kind === "method"))) {
+    return withoutExport(printDeclaration(statement, keeps));
   }
 
-  const bodyStart = text.indexOf(" {\n");
+  const names = new Set(listed.map(({ name }) => name));
+  const shown = members.flatMap((member) => {
+    const text = printDeclaration(member, keeps);
 
-  return bodyStart === -1 ? text : `${text.slice(0, bodyStart)} { … }`;
+    // A row gives the type of a property without the comments inside it.
+    return isUnlisted(member, names) || text.includes("/**") ? [text] : [];
+  });
+  const head = withoutExport(printHead(statement, members));
+
+  if (shown.length === 0) {
+    return `${head} ${members.length === 0 ? "{}" : "{ … }"}`;
+  }
+
+  const rest = shown.length < members.length ? ["…"] : [];
+
+  return `${head} {\n${[...shown, ...rest].map(indentLines).join("\n")}\n}`;
+}
+
+function withoutExport(text: string): string {
+  return text.replace(/^export\s+/, "");
+}
+
+/** The members in a declaration's own text: those of an interface, a class, or an alias of an object type. */
+function bodyOf(statement: Node): NodeArray<Node> | undefined {
+  if (isInterfaceDeclaration(statement) || isClassDeclaration(statement)) {
+    return statement.members;
+  }
+
+  return isTypeAliasDeclaration(statement) && isTypeLiteralNode(statement.type) ? statement.type.members : undefined;
+}
+
+/** Whether no row lists a member a caller may use: a call signature, a constructor, a static, or a prop of an element. */
+function isUnlisted(member: Node, listed: ReadonlySet<string>): boolean {
+  const text = printDeclaration(member);
+  const name = memberShape(member)?.name;
+
+  return !isHidden(text) && (name === undefined || !listed.has(name) || /^(?:public\s+)?static\b/.test(text));
 }
 
 function lineOf(file: SourceFile, position: number): number {

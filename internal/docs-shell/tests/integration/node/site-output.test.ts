@@ -11,7 +11,7 @@ import { appIconPng, faviconIco, linkPreviewPng } from "#node/brand-pictures";
 import { contentWords } from "#node/content-words";
 import { writeSiteOutput } from "#node/site-output";
 
-const COMMENT = { examples: [], params: [], see: [], summary: [], throws: [] };
+const COMMENT = { examples: [], params: [], see: [], summary: [], throws: [], typeParams: [] };
 const SYMBOL = { comment: COMMENT, declaredIn: "dist/box.d.ts", importPath: "@fixture/box", signature: "" };
 
 const BOX: ApiPage = {
@@ -25,6 +25,7 @@ const BOX: ApiPage = {
       kinds: ["interface"],
       members: [
         {
+          ...COMMENT,
           kind: "property",
           name: "label",
           optional: false,

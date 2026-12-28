@@ -5,13 +5,7 @@ import { useMessages } from "#messages/context";
 import { ScrollRegion } from "#parts/scroll-region";
 
 const TABLE_CLASS =
-  "w-full text-sm [&_code]:bg-transparent [&_code]:p-0 [&_tbody_tr]:hover:bg-muted/50 [&_td]:border-t [&_td]:border-border [&_td]:p-2 [&_td]:align-top [&_th]:h-10 [&_th]:border-b [&_th]:border-border [&_th]:px-2 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap [&_thead+tbody_tr:first-child_td]:border-t-0 max-md:[&_tr]:block max-md:[&_tr]:px-3 max-md:[&_tr]:py-2.5 max-md:[&_tbody_tr]:border-t max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr:first-child]:border-t-0 max-md:[&_td]:flow-root max-md:[&_td]:border-t-0 max-md:[&_td]:py-0.5 max-md:[&_td]:ps-[131px] max-md:[&_td]:pe-0 max-md:[&_td:first-child]:p-0 max-md:[&_td:first-child]:pb-1 max-md:[&_td:first-child]:font-medium max-md:[&_td[data-empty]]:hidden";
-
-/**
- * On a phone, the header row of a titled table: its first heading alone, as a line above the cards.
- */
-const TITLED_HEAD_CLASS =
-  "max-md:[&_thead]:block max-md:[&_thead]:border-b max-md:[&_thead]:border-border max-md:[&_th]:h-auto max-md:[&_th]:border-b-0 max-md:[&_th]:p-0 max-md:[&_th]:whitespace-normal max-md:[&_th]:wrap-anywhere max-md:[&_th:first-child]:block max-md:[&_th:not(:first-child)]:hidden";
+  "w-full text-sm [&_code]:bg-transparent [&_code]:p-0 [&_tbody_tr]:hover:bg-muted/50 [&_td]:border-t [&_td]:border-border [&_td]:p-2 [&_td]:align-top [&_th]:h-10 [&_th]:border-b [&_th]:border-border [&_th]:px-2 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap [&_thead+tbody_tr:first-child_td]:border-t-0 max-md:[&_thead]:hidden max-md:[&_tr]:block max-md:[&_tr]:px-3 max-md:[&_tr]:py-2.5 max-md:[&_tbody_tr]:border-t max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr:first-child]:border-t-0 max-md:[&_td]:flow-root max-md:[&_td]:border-t-0 max-md:[&_td]:py-0.5 max-md:[&_td]:ps-[131px] max-md:[&_td]:pe-0 max-md:[&_td:first-child]:p-0 max-md:[&_td:first-child]:pb-1 max-md:[&_td:first-child]:font-medium max-md:[&_td[data-empty]]:hidden";
 
 /**
  * The row that names a group: a muted band under the header row, and on a phone the title of the cards after it.
@@ -70,19 +64,16 @@ export function TableGroup({
 /**
  * A reference table that scrolls sideways on a wide screen and stacks each row into a card below 768px: the first cell
  * titles the card, every other cell sets its {@link MobileLabel} beside its value, and a cell marked `data-empty` is
- * left out. The header row is hidden there, unless the table is `titled`.
+ * left out. The header row is hidden there.
  *
  * @since 0.0.1
  */
 export function StackedTable({
   children,
   label,
-  titled = false,
 }: {
   readonly children: ReactNode;
   readonly label: string;
-  /** Whether the first heading names what the rows belong to, so a phone keeps it above the cards. */
-  readonly titled?: boolean | undefined;
 }): JSX.Element {
   const { table } = useMessages();
 
@@ -92,9 +83,7 @@ export function StackedTable({
       aria-label={table.scrolls(label)}
       className="overflow-x-auto rounded-lg border border-border"
     >
-      <table className={cn(TABLE_CLASS, GROUP_CLASS, titled ? TITLED_HEAD_CLASS : "max-md:[&_thead]:hidden")}>
-        {children}
-      </table>
+      <table className={cn(TABLE_CLASS, GROUP_CLASS)}>{children}</table>
     </ScrollRegion>
   );
 }

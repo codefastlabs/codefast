@@ -40,7 +40,25 @@ export function RequiredMark(): JSX.Element {
 }
 
 /**
- * The cell of a member's default: a dash without one, whose line a phone's card leaves out.
+ * A cell with nothing to say: a dash, read out as "None", whose line a phone's card leaves out.
+ *
+ * @since 0.0.0
+ */
+export function EmptyCell(): JSX.Element {
+  const { props } = useMessages();
+
+  return (
+    <td data-empty="">
+      <span aria-hidden className="text-muted-foreground">
+        —
+      </span>
+      <span className="sr-only">{props.none}</span>
+    </td>
+  );
+}
+
+/**
+ * The cell of a member's default, empty without one.
  *
  * @since 0.0.1
  */
@@ -55,12 +73,7 @@ export function DefaultCell({
   const { props } = useMessages();
 
   return member.defaultValue === undefined ? (
-    <td data-empty="">
-      <span aria-hidden className="text-muted-foreground">
-        —
-      </span>
-      <span className="sr-only">{props.none}</span>
-    </td>
+    <EmptyCell />
   ) : (
     <td>
       <MobileLabel>{props.default}</MobileLabel>

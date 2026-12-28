@@ -40,7 +40,7 @@ export function ApiIndexPage(): JSX.Element | null {
     <EnglishContent>
       <DocsFrame
         editUrl={githubEditUrl(`${config.contentPath}/api.json`)}
-        lead={`Everything \`${apiIndex.packageName}\` exports, one page per area. Signatures, summaries and remarks come from the published declarations.`}
+        lead={`Everything \`${apiIndex.packageName}\` exports, one page per area. Signatures and descriptions come from the published declarations.`}
         section={[]}
         title="API"
         toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}

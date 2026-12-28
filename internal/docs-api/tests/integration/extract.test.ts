@@ -7,6 +7,8 @@ const packageDir = path.join(import.meta.dirname, "fixtures/shapes");
 const extracted = extractPackage({ packageDir, repoRoot: packageDir });
 const wrappedDir = path.join(import.meta.dirname, "fixtures/wrapped");
 const wrapped = extractPackage({ packageDir: wrappedDir, repoRoot: wrappedDir });
+const cratesDir = path.join(import.meta.dirname, "fixtures/crates");
+const crates = extractPackage({ packageDir: cratesDir, repoRoot: cratesDir });
 
 function symbolNamed(name: string) {
   const symbol = extracted.symbols.find((candidate) => candidate.name === name);
@@ -42,12 +44,17 @@ describe("extractPackage", () => {
         kind: "paragraph",
       },
     ]);
-    expect(comment.throws).toHaveLength(1);
+    expect(comment.throws).toEqual([
+      {
+        content: [{ content: [{ kind: "text", text: "when the side is negative." }], kind: "paragraph" }],
+        name: "RangeError",
+      },
+    ]);
     expect(comment.examples[0]).toEqual([{ code: 'area({ name: "a", side: 2 });', kind: "code", language: "ts" }]);
     expect(symbolNamed("Square").comment).toMatchObject({ since: "1.1.0" });
   });
 
-  it("lists own members first, then inherited ones the package declares, and collapses a large interface", () => {
+  it("lists own members first, then inherited ones the package declares", () => {
     const square = symbolNamed("Square");
 
     expect(square.members.map((member) => [member.name, member.inheritedFrom ?? null])).toEqual([
@@ -64,7 +71,7 @@ describe("extractPackage", () => {
     });
     expect(square.members.find((member) => member.name === "scale")).toMatchObject({
       kind: "method",
-      parameters: "factor",
+      signature: "scale(factor: number): Square",
       type: "Square",
     });
     expect(square.members.find((member) => member.name === "name")).toMatchObject({
@@ -118,6 +125,131 @@ describe("extractPackage", () => {
     expect(() => extractPackage({ entries: ["./missing"], packageDir, repoRoot: packageDir })).toThrow(
       /no "types" target for the ".\/missing" export/,
     );
+  });
+});
+
+describe("extractPackage on what a declaration says", () => {
+  const crateNamed = (name: string) => crates.symbols.find((symbol) => symbol.name === name);
+  const sentence = (text: string) => [{ content: [{ kind: "text", text }], kind: "paragraph" }];
+
+  it("reads what the comment of a member says, each overload's own", () => {
+    const crate = crateNamed("Crate");
+
+    expect(crate?.comment.typeParams).toEqual([{ content: sentence("What it holds."), name: "Value" }]);
+    expect(crate?.members.map(({ inheritedFrom, name }) => [name, inheritedFrom ?? null])).toEqual([
+      ["size", null],
+      ["put", null],
+      ["put", null],
+      ["open", "Lid"],
+    ]);
+    expect(crate?.members[1]).toMatchObject({
+      params: [{ content: sentence("What to put in."), name: "value" }],
+      remarks: sentence("It lands on top."),
+      returns: sentence("The crate, for the next call."),
+      signature: "put(value: Value): Crate<Value>",
+      summary: sentence("Puts one thing in."),
+      throws: [{ content: sentence("when nothing more fits."), name: "FullError" }],
+    });
+    expect(crate?.members[2]).toMatchObject({
+      params: [],
+      summary: sentence(
+        "Puts several things in, in the order they are given and with the space between them that was asked for.",
+      ),
+    });
+    expect(crate?.members[3]).toMatchObject({ summary: sentence("Lifts the lid.") });
+  });
+
+  it("gives a signature a parameter a line when it is too long for one, without a comma after a rest parameter", () => {
+    expect(crateNamed("Crate")?.members[2]?.signature).toBe(
+      [
+        "put(",
+        "  values: ReadonlyArray<Value>,",
+        "  options: PutOptions<Value>,",
+        "  ...labels: ReadonlyArray<string>",
+        "): Crate<Value>",
+      ].join("\n"),
+    );
+    expect(crateNamed("pack")?.signature).toBe(
+      [
+        "declare function pack(value: string): Crate<string>;",
+        "declare function pack(",
+        "  values: ReadonlyArray<string>,",
+        "  options?: PutOptions<string>,",
+        "): Crate<string>;",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps a component's signature on one line, whose only parameter is its props", () => {
+    expect(crateNamed("CrateView")?.signature).toBe(
+      "declare function CrateView({ places, ...props }: PutOptions<string> & { readonly crate: Crate<string> }): string;",
+    );
+  });
+
+  it("shows above the members only what none of them lists, with its comment", () => {
+    expect(crateNamed("Crate")?.signature).toBe(
+      [
+        "interface Crate<Value> extends Lid {",
+        "  /** Builds a crate of the same kind. */",
+        "  new (size: number): Crate<Value>;",
+        "  /** Takes everything out. */",
+        "  (): ReadonlyArray<Value>;",
+        "  …",
+        "}",
+      ].join("\n"),
+    );
+    // More than four properties, a constructor and a static; what a class keeps to itself is on no page.
+    expect(crateNamed("FullError")?.signature).toBe(
+      [
+        "declare class FullError extends Error {",
+        "  constructor(",
+        "    message: string,",
+        "    options: {",
+        "      crate: string;",
+        "      size: number;",
+        "    },",
+        "  );",
+        "  static is(error: unknown): error is FullError;",
+        "  …",
+        "}",
+      ].join("\n"),
+    );
+    expect(crateNamed("Lid")?.signature).toBe("interface Lid { … }");
+    expect(crateNamed("Empty")?.signature).toBe("interface Empty {\n}");
+  });
+
+  it("gives a property declared by its value alone that value as its type", () => {
+    expect(crateNamed("FullError")?.members.find(({ name }) => name === "code")).toMatchObject({
+      readonly: true,
+      signature: 'readonly code = "FULL"',
+      type: '"FULL"',
+    });
+  });
+
+  it("keeps a comment that nothing else shows, above what it is about and filled to the width of the block", () => {
+    expect(crateNamed("PutOptions")?.signature).toBe(
+      [
+        "interface PutOptions<Value> {",
+        "  readonly places?: {",
+        "    /**",
+        "     * The part at the bottom, which carries all the others and so should be the",
+        "     * heaviest one of them, if any is.",
+        "     */",
+        "    readonly bottom?: Value;",
+        "    readonly top?: Value;",
+        "  };",
+        "}",
+      ].join("\n"),
+    );
+    expect(crateNamed("PutOptions")?.members[0]?.signature).not.toContain("/**");
+    expect(crateNamed("sizes")?.signature).toContain("  /** Fits under a bed. */\n  flat: number;");
+  });
+
+  it("joins the descriptions of an export declared more than once", () => {
+    expect(crateNamed("pack")?.comment.summary).toEqual([
+      ...sentence("Packs one thing."),
+      ...sentence("Packs several things."),
+    ]);
   });
 });
 

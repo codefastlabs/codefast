@@ -1,4 +1,6 @@
-import { isInternalComment, lastDocComment, parseComment, plainText } from "#comment";
+import { StandardTags, TSDocTagSyntaxKind } from "@microsoft/tsdoc";
+
+import { isInternalComment, lastDocComment, parseComment, plainText, stripComments } from "#comment";
 
 describe("lastDocComment", () => {
   it("takes the comment nearest the declaration", () => {
@@ -10,9 +12,84 @@ describe("lastDocComment", () => {
   });
 });
 
+describe("stripComments", () => {
+  const TEXT = "/** Of the box. */\nbox: {\n  /** Of the lid. */\n  lid: string;\n}";
+
+  it("removes each doc comment with its line", () => {
+    expect(stripComments(TEXT)).toBe("box: {\n  lid: string;\n}");
+  });
+
+  it("leaves the ones it is told to keep", () => {
+    expect(stripComments(TEXT, (comment) => comment === "/** Of the lid. */")).toBe(
+      "box: {\n  /** Of the lid. */\n  lid: string;\n}",
+    );
+  });
+});
+
 describe("parseComment", () => {
   it("returns an empty comment for no text", () => {
-    expect(parseComment(undefined)).toEqual({ examples: [], params: [], see: [], summary: [], throws: [] });
+    expect(parseComment(undefined)).toEqual({
+      examples: [],
+      params: [],
+      see: [],
+      summary: [],
+      throws: [],
+      typeParams: [],
+    });
+  });
+
+  it("reads every block tag TSDoc has, but for notes to the maintainer and what only the compiler reads", () => {
+    const unread = StandardTags.allDefinitions
+      .filter(({ syntaxKind }) => syntaxKind === TSDocTagSyntaxKind.BlockTag)
+      .map(({ tagName }) => tagName)
+      .filter(
+        (tag) =>
+          !JSON.stringify(parseComment(`/**\n * A box.\n *\n * ${tag} lid - Said here.\n */`)).includes("Said here."),
+      );
+
+    expect(unread).toEqual(["@decorator", "@privateRemarks", "@jsx", "@jsxRuntime", "@jsxFrag", "@jsxImportSource"]);
+  });
+
+  it.each([
+    ["a word", "RangeError when it is full.", "RangeError", "when it is full."],
+    ["code", "`RangeError` when it is full.", "RangeError", "when it is full."],
+    ["a link", "{@link RangeError} when it is full.", "RangeError", "when it is full."],
+    ["no name", "An error when it is full.", undefined, "An error when it is full."],
+    ["several names", "`RangeError`, `TypeError` or another.", undefined, "RangeError, TypeError or another."],
+  ])("tells the error of a @throws from what is said of it: %s", (_form, text, name, said) => {
+    const [thrown] = parseComment(`/**\n * Fills the box.\n *\n * @throws ${text}\n */`).throws;
+
+    expect(thrown?.name).toBe(name);
+    expect(plainText(thrown?.content ?? [])).toBe(said);
+  });
+
+  it("takes a @throws that is only a name", () => {
+    expect(parseComment("/** @throws RangeError */").throws).toEqual([{ content: [], name: "RangeError" }]);
+  });
+
+  it("reads JSDoc's form of a link, whose text follows the target", () => {
+    expect(parseComment("/** See {@link https://example.com the\n * guide}. */").summary).toEqual([
+      {
+        content: [
+          { kind: "text", text: "See " },
+          { kind: "link", target: "https://example.com", text: "the guide" },
+          { kind: "text", text: "." },
+        ],
+        kind: "paragraph",
+      },
+    ]);
+  });
+
+  it("shows what it has no form for as it is written", () => {
+    expect(plainText(parseComment("/** Draws a <b>box</b> of {@size large}. */").summary)).toBe(
+      "Draws a <b>box</b> of {@size large}.",
+    );
+  });
+
+  it("reads an @example without a fence as code", () => {
+    expect(parseComment("/**\n * Draws a box.\n *\n * @example\n * <Box\n *   size={2}\n * />\n */").examples).toEqual([
+      [{ code: "<Box\n  size={2}\n/>", kind: "code", language: "tsx" }],
+    ]);
   });
 
   it("reads links, code spans, remarks, deprecation, see and since", () => {

@@ -38,7 +38,7 @@ describe("extractPackage with fromSource", () => {
         {
           declaredIn: "dist/box.d.ts",
           name: "Box",
-          signature: "interface Box {\n    readonly label: string;\n}",
+          signature: "interface Box {\n  readonly label: string;\n}",
           source: { line: 2, path: "src/box.ts" },
         },
         {

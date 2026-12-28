@@ -8,6 +8,30 @@ import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { SiteLink } from "#parts/site-link";
 
+/**
+ * A name from the package, as a link to its section, or as code when it is no export.
+ *
+ * @since 0.0.0
+ */
+export function ApiReference({
+  label,
+  name,
+}: {
+  /** What to show for the name, which it is without one. */
+  readonly label?: string | undefined;
+  readonly name: string;
+}): JSX.Element {
+  const href = apiHref(name);
+
+  return href === undefined ? (
+    <code className={INLINE_CODE_CLASS}>{label ?? name}</code>
+  ) : (
+    <SiteLink className="font-medium text-primary underline underline-offset-4" to={href}>
+      <code className="font-mono text-[0.875em]">{label ?? name}</code>
+    </SiteLink>
+  );
+}
+
 /** One run of comment text: plain, stressed, `code`, or a `{@link}` to an export's heading or to another site. */
 function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Element | string {
   if (inline.kind === "text") {
@@ -42,15 +66,7 @@ function ApiInlineContent({ inline }: { readonly inline: ApiInline }): JSX.Eleme
     );
   }
 
-  const href = apiHref(inline.target);
-
-  return href === undefined ? (
-    <code className={INLINE_CODE_CLASS}>{inline.text}</code>
-  ) : (
-    <SiteLink className="font-medium text-primary underline underline-offset-4" to={href}>
-      <code className="font-mono text-[0.875em]">{inline.text}</code>
-    </SiteLink>
-  );
+  return <ApiReference label={inline.text} name={inline.target} />;
 }
 
 /**

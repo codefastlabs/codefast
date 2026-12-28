@@ -21,6 +21,7 @@ import type { Checker, NodeHandle, Project, Symbol as TypeSymbol, Type } from "t
 
 import { isInternalComment, leadingDocComment, parseComment, stripComments } from "#comment";
 import type { ApiCondition, ApiLibrary, ApiMember } from "#model";
+import { printDeclaration } from "#signature";
 
 /** A library that declares more of a type's members than this is named with their number instead of listed. */
 const LIBRARY_MEMBER_LIMIT = 30;
@@ -31,6 +32,8 @@ const LIBRARY_MEMBER_LIMIT = 30;
  * @since 0.0.0
  */
 export interface TypeMembers {
+  /** The doc comments of the members the package declares, as they are written. */
+  readonly comments: ReadonlySet<string>;
   /** The members the package declares: the type's own, then those of its other types. */
   readonly declared: ReadonlyArray<ApiMember>;
   /** The members of each library that is within {@link LIBRARY_MEMBER_LIMIT}. */
@@ -104,6 +107,7 @@ export class MemberReader {
    * @since 0.0.0
    */
   read(owner: string, symbol: TypeSymbol): TypeMembers {
+    const comments = new Set<string>();
     const own: Array<ApiMember> = [];
     const inherited: Array<ApiMember> = [];
     const byLibrary = new Map<PackageInfo, Array<ApiMember>>();
@@ -127,6 +131,11 @@ export class MemberReader {
           parent === undefined || parent === owner || parent === OBJECT_TYPE_NAME ? undefined : parent;
 
         (inheritedFrom === undefined ? own : inherited).push(...this.#ownMembers(property, ownNodes, inheritedFrom));
+
+        for (const comment of ownNodes.map(leadingDocComment)) {
+          comments.add(comment ?? "");
+        }
+
         continue;
       }
 
@@ -151,6 +160,7 @@ export class MemberReader {
     const libraries = [...byLibrary];
 
     return {
+      comments,
       declared: [...own, ...inherited],
       fromLibraries: libraries.flatMap(([, members]) => (members.length > LIBRARY_MEMBER_LIMIT ? [] : members)),
       libraries: libraries.flatMap(([library, members]) =>
@@ -241,26 +251,25 @@ export class MemberReader {
     inheritedFrom: string | undefined,
   ): ReadonlyArray<ApiMember> {
     const members = nodes.flatMap((node) => {
-      const signature = stripComments(node.getText(node.getSourceFile())).replace(/;$/, "");
+      const signature = printDeclaration(node).replace(/;$/, "");
       const shape = memberShape(node);
 
-      if (shape === undefined || /^(?:private|protected)\b/.test(signature) || signature.startsWith("#")) {
+      if (shape === undefined || isHidden(signature)) {
         return [];
       }
 
-      const { defaultValue, remarks, summary } = parseComment(leadingDocComment(node));
+      const comment = parseComment(leadingDocComment(node));
 
       return [
         {
+          ...comment,
           ...shape,
           condition: property.condition,
-          defaultValue: this.#defaultOf(property, defaultValue),
+          defaultValue: this.#defaultOf(property, comment.defaultValue),
           inheritedFrom,
           optional: property.optional,
           readonly: /^(?:(?:public|static|abstract|declare)\s+)*readonly\b/.test(signature),
-          remarks,
           signature,
-          summary,
         },
       ];
     });
@@ -331,20 +340,19 @@ export class MemberReader {
 
   /** A library's member, always a property: a callback prop is often declared as a method, `onOpenChange?(open): void`. */
   #libraryMember(property: Property, comment: string | undefined, library: string): ApiMember {
-    const { defaultValue, remarks, summary } = parseComment(comment);
+    const parsed = parseComment(comment);
     const type = this.#typeOf(property);
 
     return {
+      ...parsed,
       condition: property.condition,
-      defaultValue: this.#defaultOf(property, defaultValue),
+      defaultValue: this.#defaultOf(property, parsed.defaultValue),
       kind: "property",
       library,
       name: property.name,
       optional: property.optional,
       readonly: false,
-      remarks,
       signature: `${property.name}${property.optional ? "?" : ""}: ${type}`,
-      summary,
       type,
     };
   }
@@ -575,25 +583,35 @@ function conditionOf(
   return undefined;
 }
 
-function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "parameters" | "type"> | undefined {
+/**
+ * What a member of a type is, or `undefined` for one without a row: a call signature, a constructor or an index signature.
+ *
+ * @since 0.0.0
+ */
+export function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "type"> | undefined {
   if (isMethodSignatureDeclaration(node) || isMethodDeclaration(node)) {
-    const parameters = node.parameters
-      .map(
-        (parameter) =>
-          `${parameter.dotDotDotToken === undefined ? "" : "..."}${nameOf(parameter.name)}${
-            parameter.questionToken === undefined && parameter.initializer === undefined ? "" : "?"
-          }`,
-      )
-      .join(", ");
-
-    return { kind: "method", name: nameOf(node.name), parameters, type: writtenType(node.type) };
+    return { kind: "method", name: nameOf(node.name), type: writtenType(node.type) };
   }
 
-  if (isPropertySignatureDeclaration(node) || isPropertyDeclaration(node) || isGetAccessorDeclaration(node)) {
+  if (isPropertySignatureDeclaration(node) || isGetAccessorDeclaration(node)) {
     return { kind: "property", name: nameOf(node.name), type: writtenType(node.type) };
   }
 
+  if (isPropertyDeclaration(node)) {
+    // The compiler declares a readonly literal by its value alone, as in `readonly code = "FULL"`.
+    return { kind: "property", name: nameOf(node.name), type: writtenType(node.type ?? node.initializer) };
+  }
+
   return undefined;
+}
+
+/**
+ * Whether a class keeps a member to itself, by its declaration as printed.
+ *
+ * @since 0.0.0
+ */
+export function isHidden(signature: string): boolean {
+  return /^(?:#|(?:private|protected)\b)/.test(signature);
 }
 
 /** A name without the quotes one such as `"aria-label"` is declared in. */

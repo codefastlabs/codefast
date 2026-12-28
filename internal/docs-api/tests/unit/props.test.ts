@@ -1,3 +1,4 @@
+import { EMPTY_COMMENT } from "#comment";
 import type { ApiBlock, ApiMember, ApiPage, ApiSymbol } from "#model";
 import { hasDefaults, pickProps } from "#props";
 
@@ -7,6 +8,7 @@ function paragraph(text: string): ApiBlock {
 
 function member(name: string, overrides: Partial<ApiMember> = {}): ApiMember {
   return {
+    ...EMPTY_COMMENT,
     kind: "property",
     name,
     optional: true,
@@ -20,7 +22,7 @@ function member(name: string, overrides: Partial<ApiMember> = {}): ApiMember {
 
 function symbol(name: string, members: ReadonlyArray<ApiMember> = []): ApiSymbol {
   return {
-    comment: { examples: [], params: [], see: [], summary: [], throws: [] },
+    comment: EMPTY_COMMENT,
     declaredIn: "dist/accordion.d.ts",
     importPath: "@codefast/ui/accordion",
     kinds: [name.endsWith("Props") ? "type" : "function"],
