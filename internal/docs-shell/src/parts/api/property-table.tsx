@@ -27,10 +27,13 @@ function Aside({ children }: { readonly children: ReactNode }): JSX.Element {
  * @since 0.0.0
  */
 export function PropertyTable({
+  children,
   members,
   name,
   owner,
 }: {
+  /** What is said of the table as a whole, right under it. */
+  readonly children?: ReactNode | undefined;
   readonly members: ReadonlyArray<ApiMember>;
   /** The type's name. */
   readonly name: string;
@@ -83,6 +86,7 @@ export function PropertyTable({
           })}
         </tbody>
       </StackedTable>
+      {children}
       {members.map((member) => (
         <Fragment key={member.name}>
           <Deprecation comment={member} property={member.name} />

@@ -21,7 +21,7 @@ import type { Checker, NodeHandle, Project, Symbol as TypeSymbol, Type } from "t
 
 import { isInternalComment, leadingDocComment, parseComment, stripComments } from "#comment";
 import type { ApiCondition, ApiLibrary, ApiMember } from "#model";
-import { printDeclaration } from "#signature";
+import { isHidden, printDeclaration } from "#signature";
 
 /** A library that declares more of a type's members than this is named with their number instead of listed. */
 const LIBRARY_MEMBER_LIMIT = 30;
@@ -254,7 +254,7 @@ export class MemberReader {
       const signature = printDeclaration(node).replace(/;$/, "");
       const shape = memberShape(node);
 
-      if (shape === undefined || isHidden(signature)) {
+      if (shape === undefined || isHidden(node)) {
         return [];
       }
 
@@ -603,15 +603,6 @@ export function memberShape(node: Node): Pick<ApiMember, "kind" | "name" | "type
   }
 
   return undefined;
-}
-
-/**
- * Whether a class keeps a member to itself, by its declaration as printed.
- *
- * @since 0.0.0
- */
-export function isHidden(signature: string): boolean {
-  return /^(?:#|(?:private|protected)\b)/.test(signature);
 }
 
 /** A name without the quotes one such as `"aria-label"` is declared in. */

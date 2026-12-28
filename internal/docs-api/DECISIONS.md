@@ -217,9 +217,9 @@ comment says. A comment on anything else stays in the block, right above what it
 - **The block above a list of members** has the first line of the type, then what no row lists, then `…`. No row lists a
   call signature, a constructor, a static member or a prop of the element under a part, and a row gives a type without
   the comments inside it. Up to `COLLAPSE_MEMBERS` properties are few enough to stand in the block as well.
-- **A declaration is printed for the column it stands in.** Its lines and its comments keep to `LINE_LENGTH`, and a
-  signature that would pass it has a parameter a line. A component that takes its props apart keeps their names on one
-  line, because its table lists them.
+- **A declaration is printed for the column it stands in.** Its comments keep to `LINE_LENGTH`, and a signature that
+  would pass it has a parameter a line, wherever in the declaration it stands. Where a function takes its only parameter
+  apart, each name has a line; a component keeps them on one, because its table lists them.
 - **What is not for a caller is left out:** a private or protected member, `@privateRemarks`, `@decorator` and the
   compiler's JSX tags.
 

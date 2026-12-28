@@ -19,10 +19,10 @@ import { EMPTY_COMMENT, isInternalComment, leadingDocComment, parseComment } fro
 import type { KeepsComment } from "#comment";
 import { emitDeclarations } from "#declarations";
 import type { FileOverlay } from "#declarations";
-import { isHidden, MemberReader, memberShape } from "#members";
+import { MemberReader, memberShape } from "#members";
 import type { TypeMembers } from "#members";
 import type { ApiKind, ApiMember, ApiSymbol } from "#model";
-import { fillComments, indentLines, printDeclaration, printHead } from "#signature";
+import { fillComments, indentLines, isHidden, printDeclaration, printHead, printMember } from "#signature";
 import { loadDeclarationMap } from "#source-map";
 import type { LineMapper } from "#source-map";
 
@@ -365,29 +365,25 @@ function signatureOf(statement: Node, listed: ReadonlyArray<ApiMember>, keeps: K
   const members = bodyOf(statement);
 
   if (members === undefined || (listed.length <= COLLAPSE_MEMBERS && !listed.some(({ kind }) => kind === "method"))) {
-    return withoutExport(printDeclaration(statement, keeps));
+    return printDeclaration(statement, keeps);
   }
 
   const names = new Set(listed.map(({ name }) => name));
   const shown = members.flatMap((member) => {
-    const text = printDeclaration(member, keeps);
+    const text = printMember(member, keeps);
 
     // A row gives the type of a property without the comments inside it.
     return isUnlisted(member, names) || text.includes("/**") ? [text] : [];
   });
-  const head = withoutExport(printHead(statement, members));
+  const head = printHead(statement, members);
 
   if (shown.length === 0) {
     return `${head} ${members.length === 0 ? "{}" : "{ … }"}`;
   }
 
-  const rest = shown.length < members.length ? ["…"] : [];
+  const rest = shown.length < members.length ? [indentLines("…")] : [];
 
-  return `${head} {\n${[...shown, ...rest].map(indentLines).join("\n")}\n}`;
-}
-
-function withoutExport(text: string): string {
-  return text.replace(/^export\s+/, "");
+  return `${head} {\n${[...shown, ...rest].join("\n")}\n}`;
 }
 
 /** The members in a declaration's own text: those of an interface, a class, or an alias of an object type. */
@@ -401,10 +397,12 @@ function bodyOf(statement: Node): NodeArray<Node> | undefined {
 
 /** Whether no row lists a member a caller may use: a call signature, a constructor, a static, or a prop of an element. */
 function isUnlisted(member: Node, listed: ReadonlySet<string>): boolean {
-  const text = printDeclaration(member);
   const name = memberShape(member)?.name;
 
-  return !isHidden(text) && (name === undefined || !listed.has(name) || /^(?:public\s+)?static\b/.test(text));
+  return (
+    !isHidden(member) &&
+    (name === undefined || !listed.has(name) || /^(?:public\s+)?static\b/.test(printDeclaration(member)))
+  );
 }
 
 function lineOf(file: SourceFile, position: number): number {

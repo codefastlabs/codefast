@@ -72,9 +72,11 @@ describe("ApiSymbolSection", () => {
     expect(extended.textContent).toContain("type and the rows after it are declared by @radix-ui/react-accordion.");
     cleanup();
 
-    const last = renderSymbol({ ...BASE, members: [apiMember("tone"), ...fromLibraries.slice(2)] });
+    const tone = apiMember("tone", { remarks: [paragraph("Only a card has one.")] });
+    const last = renderSymbol({ ...BASE, members: [tone, ...fromLibraries.slice(2)] });
 
-    expect(last.textContent).toContain("asChild is declared by @radix-ui/react-primitive.");
+    // Right under the table, before what the table has no column for.
+    expect(last.textContent).toMatch(/asChild is declared by @radix-ui\/react-primitive\..*Only a card has one\./);
     cleanup();
 
     expect(renderSymbol({ ...BASE, members: [apiMember("tone")] }).textContent).not.toContain("declared by");

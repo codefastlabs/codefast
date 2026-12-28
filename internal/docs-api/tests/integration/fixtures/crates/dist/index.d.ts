@@ -67,3 +67,23 @@ export declare const sizes: {
     flat: number;
     tall: number;
 };
+/** Says that a crate is gone. */
+export declare class LostError extends Error {
+    #private;
+    readonly crate: string;
+    private readonly seal;
+    constructor(crate: string);
+}
+/** What lifts crates. */
+export interface Crane {
+    (crates: ReadonlyArray<string>, to: string, onDone?: () => void): Array<string>;
+    readonly onSwing: (degrees: number, crate: Crate<string>, wind?: number) => boolean | undefined;
+}
+/** How a crate is lifted. */
+export type Lift<Value> = (crates: ReadonlyArray<Crate<Value>>, onDone?: () => void) => Promise<void>;
+/** Moves a crate. */
+export declare function useCrate({ crate, places, ...options }: PutOptions<string> & Record<"crate", Crate<string>>): {
+    readonly moves: {
+        readonly moveTo: (place: string, crate: Crate<string>, onDone?: () => void) => Promise<string>;
+    };
+};

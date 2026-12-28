@@ -180,6 +180,52 @@ describe("extractPackage on what a declaration says", () => {
     );
   });
 
+  it("does so wherever the signature stands: in a body, as a type, and in what a function returns", () => {
+    // The call is 80 characters long, and in the body its line is 82.
+    expect(crateNamed("Crane")?.signature).toBe(
+      [
+        "interface Crane {",
+        "  (",
+        "    crates: ReadonlyArray<string>,",
+        "    to: string,",
+        "    onDone?: () => void,",
+        "  ): Array<string>;",
+        "  readonly onSwing: (",
+        "    degrees: number,",
+        "    crate: Crate<string>,",
+        "    wind?: number,",
+        "  ) => boolean | undefined;",
+        "}",
+      ].join("\n"),
+    );
+    expect(crateNamed("Lift")?.signature).toBe(
+      [
+        "type Lift<Value> = (",
+        "  crates: ReadonlyArray<Crate<Value>>,",
+        "  onDone?: () => void,",
+        ") => Promise<void>;",
+      ].join("\n"),
+    );
+    // Of a parameter taken apart, the names have a line each.
+    expect(crateNamed("useCrate")?.signature).toBe(
+      [
+        "declare function useCrate({",
+        "  crate,",
+        "  places,",
+        "  ...options",
+        '}: PutOptions<string> & Record<"crate", Crate<string>>): {',
+        "  readonly moves: {",
+        "    readonly moveTo: (",
+        "      place: string,",
+        "      crate: Crate<string>,",
+        "      onDone?: () => void,",
+        "    ) => Promise<string>;",
+        "  };",
+        "};",
+      ].join("\n"),
+    );
+  });
+
   it("keeps a component's signature on one line, whose only parameter is its props", () => {
     expect(crateNamed("CrateView")?.signature).toBe(
       "declare function CrateView({ places, ...props }: PutOptions<string> & { readonly crate: Crate<string> }): string;",
@@ -211,6 +257,14 @@ describe("extractPackage on what a declaration says", () => {
         "  );",
         "  static is(error: unknown): error is FullError;",
         "  …",
+        "}",
+      ].join("\n"),
+    );
+    expect(crateNamed("LostError")?.signature).toBe(
+      [
+        "declare class LostError extends Error {",
+        "  readonly crate: string;",
+        "  constructor(crate: string);",
         "}",
       ].join("\n"),
     );

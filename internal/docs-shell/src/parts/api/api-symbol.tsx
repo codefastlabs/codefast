@@ -1,7 +1,7 @@
 import { Badge } from "@codefast/ui/badge";
 import type { ApiSymbol } from "@internal/docs-api/model";
 import { Fragment } from "react";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { ApiBlocks, ApiReference } from "#parts/api/api-blocks";
 import { CommentDetails, Deprecation, TypeParameters } from "#parts/api/comment-details";
@@ -82,17 +82,25 @@ function declarationKind({ kinds }: ApiSymbol): "class" | "interface" | "type" {
   return kinds.includes("interface") ? "interface" : "type";
 }
 
-function Members({ symbol }: { readonly symbol: ApiSymbol }): JSX.Element | null {
+/**
+ * The members of a type, with what says where they come from right under them.
+ */
+function Members({ children, symbol }: { readonly children: ReactNode; readonly symbol: ApiSymbol }): JSX.Element {
   const { members, name } = symbol;
 
   if (members.length === 0) {
-    return null;
+    return <>{children}</>;
   }
 
   return members.some(({ kind }) => kind === "method") ? (
-    <MemberList members={members} />
+    <>
+      <MemberList members={members} />
+      {children}
+    </>
   ) : (
-    <PropertyTable members={members} name={name} owner={`${declarationKind(symbol)} ${name}`} />
+    <PropertyTable members={members} name={name} owner={`${declarationKind(symbol)} ${name}`}>
+      {children}
+    </PropertyTable>
   );
 }
 
@@ -159,9 +167,10 @@ export function ApiSymbolSection({
         </CodePre>
       </CodeBlock>
       <TypeParameters comment={comment} />
-      <Members symbol={symbol} />
-      <LibraryNote symbol={symbol} />
-      <UnlistedLibraries symbol={symbol} />
+      <Members symbol={symbol}>
+        <LibraryNote symbol={symbol} />
+        <UnlistedLibraries symbol={symbol} />
+      </Members>
       <CommentDetails comment={comment} />
       <CompanionNote symbol={symbol} />
       <p className="text-xs text-muted-foreground">
