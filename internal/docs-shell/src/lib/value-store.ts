@@ -13,13 +13,15 @@ export interface ValueStore<Value> {
 }
 
 /**
- * Creates a store that starts with `initial`.
+ * Creates a store that starts with `initial`. `follow` runs while a part of the page reads the value, for one that also
+ * changes with something outside the page's own code; what it returns ends that.
  *
  * @since 0.0.3
  */
-export function createValueStore<Value>(initial: Value): ValueStore<Value> {
+export function createValueStore<Value>(initial: Value, follow?: () => () => void): ValueStore<Value> {
   const listeners = new Set<() => void>();
   let current = initial;
+  let unfollow: (() => void) | undefined;
 
   function get(): Value {
     return current;
@@ -44,8 +46,16 @@ export function createValueStore<Value>(initial: Value): ValueStore<Value> {
   function subscribe(listener: () => void): () => void {
     listeners.add(listener);
 
+    if (listeners.size === 1) {
+      unfollow = follow?.();
+    }
+
     return () => {
       listeners.delete(listener);
+
+      if (listeners.size === 0) {
+        unfollow?.();
+      }
     };
   }
 

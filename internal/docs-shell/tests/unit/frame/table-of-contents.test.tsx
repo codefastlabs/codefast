@@ -102,6 +102,26 @@ describe("TableOfContentsPopover", () => {
     },
   );
 
+  it("keeps the page still and out of reach, so that the list cannot scroll away with its button", async () => {
+    await openOutline();
+
+    expect(screen.queryByRole("main")).toBeNull();
+    expect(document.body.hasAttribute("data-scroll-locked")).toBe(true);
+  });
+
+  it("closes on a heading that is open already, too", async () => {
+    const trigger = await openOutline();
+
+    fireEvent.click(screen.getByRole("link", { name: "Injection" }));
+    await closed();
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("link", { name: "Injection" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
   it("returns focus to the button when the reader closes it without following a link", async () => {
     const trigger = await openOutline();
 

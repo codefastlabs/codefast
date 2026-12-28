@@ -7,6 +7,7 @@ import type { JSX } from "react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { MAIN_ID } from "#frame/page-main";
+import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { OnGithub } from "#parts/on-github";
@@ -239,15 +240,16 @@ export function TableOfContentsPopover({ editUrl, lang, toc: pageToc }: TableOfC
   const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
   const current = useCurrentHeading(toc);
-  const [open, setOpen] = useState(false);
+  const { onOpenChange, open } = useOverlay("contents");
   const followedLink = useRef(false);
   const follow = (): void => {
     followedLink.current = true;
-    setOpen(false);
+    onOpenChange(false);
   };
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    // The page stays where it is while the list is open, or the list would scroll out of the window with its button.
+    <Popover modal open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger asChild>
         <Button className="hit-area" size="sm" variant="ghost">
           {page.onThisPage}
@@ -256,7 +258,7 @@ export function TableOfContentsPopover({ editUrl, lang, toc: pageToc }: TableOfC
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-[min(20rem,calc(100vw-1rem))] gap-0 p-2"
+        className="max-h-(--radix-popover-content-available-height) w-[min(20rem,calc(100vw-1rem))] gap-0 overflow-y-auto p-2"
         collisionPadding={8}
         onCloseAutoFocus={(event) => {
           // Focus back on the button would scroll the page to it, away from the heading the link just led to.

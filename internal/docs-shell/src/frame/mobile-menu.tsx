@@ -14,12 +14,13 @@ import { ToggleGroup, ToggleGroupItem } from "@codefast/ui/toggle-group";
 import { useLocation } from "@tanstack/react-router";
 import { MenuIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { DocsNav } from "#frame/docs-nav";
 import { LanguageList, LanguageRow } from "#frame/language-control";
 import { SiteTabLink } from "#frame/site-tab-link";
 import { useCurrentInView } from "#frame/use-current-in-view";
+import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
@@ -34,10 +35,11 @@ interface SheetMenuProps {
   readonly returned: boolean;
   readonly onClose: () => void;
   readonly onLanguages: () => void;
+  readonly onPrivacyChoices: () => void;
 }
 
 /** What the sheet opens on: the site's tabs, then the hub's packages or a docs page's tree, then the settings. */
-function SheetMenu({ returned, onClose, onLanguages }: SheetMenuProps): JSX.Element {
+function SheetMenu({ returned, onClose, onLanguages, onPrivacyChoices }: SheetMenuProps): JSX.Element {
   const { config } = useSite();
   const messages = useMessages();
   const { appearance, setAppearance } = useAppearance();
@@ -118,14 +120,7 @@ function SheetMenu({ returned, onClose, onLanguages }: SheetMenuProps): JSX.Elem
           <Button asChild className="hit-area flex-1 [--hit-area-reach:0.25rem]" variant="outline">
             <a href={GITHUB_REPOSITORY}>GitHub</a>
           </Button>
-          <Button
-            className="hit-area flex-1 [--hit-area-reach:0.25rem]"
-            variant="outline"
-            onClick={() => {
-              onClose();
-              setPrivacyChoicesOpen(true);
-            }}
-          >
+          <Button className="hit-area flex-1 [--hit-area-reach:0.25rem]" variant="outline" onClick={onPrivacyChoices}>
             {messages.consent.title}
           </Button>
         </div>
@@ -146,17 +141,18 @@ type SheetView = "languages" | "menu" | "returned";
  */
 export function MobileMenu(): JSX.Element {
   const { menu } = useMessages();
-  const [open, setOpen] = useState(false);
+  const { onOpenChange, open } = useOverlay("menu");
   const [view, setView] = useState<SheetView>("menu");
+  const asksPrivacyChoices = useRef(false);
   const close = (): void => {
-    setOpen(false);
+    onOpenChange(false);
   };
 
   return (
     <Sheet
       open={open}
       onOpenChange={(opens) => {
-        setOpen(opens);
+        onOpenChange(opens);
 
         // Set as the sheet opens: one that closes keeps what it shows while it slides away.
         if (opens) {
@@ -176,6 +172,13 @@ export function MobileMenu(): JSX.Element {
         className="w-[min(340px,88%)] gap-0 p-0"
         showCloseButton={false}
         side="right"
+        onCloseAutoFocus={() => {
+          // The menu's button takes the focus next. The banner would lose it to the button if it opened any sooner.
+          if (asksPrivacyChoices.current) {
+            asksPrivacyChoices.current = false;
+            setPrivacyChoicesOpen(true);
+          }
+        }}
       >
         {view === "languages" ? (
           <LanguageList
@@ -190,6 +193,10 @@ export function MobileMenu(): JSX.Element {
             onClose={close}
             onLanguages={() => {
               setView("languages");
+            }}
+            onPrivacyChoices={() => {
+              asksPrivacyChoices.current = true;
+              close();
             }}
           />
         )}

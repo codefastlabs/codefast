@@ -132,6 +132,8 @@ export interface RenderInSiteOptions {
   readonly at?: string | undefined;
   /** The site; the ui one with an API tab without one. */
   readonly config?: SiteConfig | undefined;
+  /** What the visitor has decided; nothing without one. */
+  readonly consent?: ConsentRuntime | undefined;
 }
 
 /**
@@ -140,12 +142,12 @@ export interface RenderInSiteOptions {
  */
 export function renderInSite(
   children: ReactNode,
-  { at = "/", config = UI_SITE }: RenderInSiteOptions = {},
+  { at = "/", config = UI_SITE, consent = createTestRuntime(createMemoryConsentStorage()) }: RenderInSiteOptions = {},
 ): RenderResult {
   return render(
     atPath(
       at,
-      <TestSite config={config} consent={createTestRuntime(createMemoryConsentStorage())}>
+      <TestSite config={config} consent={consent}>
         {children}
       </TestSite>,
     ),

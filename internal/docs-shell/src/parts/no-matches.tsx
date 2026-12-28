@@ -2,9 +2,9 @@ import { Button } from "@codefast/ui/button";
 import { Kbd } from "@codefast/ui/kbd";
 import type { JSX } from "react";
 
+import { openOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { useSearchShortcut } from "#parts/search-trigger";
-import { setCommandPaletteOpen } from "#search/command-palette-store";
 import { searchLabel } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
@@ -45,7 +45,7 @@ export function NoMatches({
           size="sm"
           variant="ghost"
           onClick={() => {
-            setCommandPaletteOpen(true);
+            openOverlay("search");
           }}
         >
           {searchLabel(config.id, messages)}

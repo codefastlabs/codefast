@@ -12,6 +12,7 @@ import { languagePath, markdownPath } from "@internal/docs-content/paths";
 import { CheckIcon, ChevronDownIcon, CopyIcon, XIcon } from "lucide-react";
 import type { JSX } from "react";
 
+import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { useCopy } from "#parts/code/use-copy";
 import { ExternalLinkNote } from "#parts/external-link-label";
@@ -66,6 +67,7 @@ export function PageActions({ page }: PageActionsProps): JSX.Element {
   const { config } = useSite();
   const { actions, language } = useMessages();
   const { copy, state } = useCopy();
+  const overlay = useOverlay("page-actions");
   const markdownHref = markdownPath(page.slug, page.lang ?? language);
   const assistants = assistantUrls(actions.prompt(`${siteOrigin(config.id)}${markdownHref}`));
 
@@ -89,7 +91,7 @@ export function PageActions({ page }: PageActionsProps): JSX.Element {
           )}
           {state === "copied" ? actions.copied : state === "failed" ? actions.failed : actions.copy}
         </Button>
-        <DropdownMenu>
+        <DropdownMenu {...overlay}>
           <DropdownMenuTrigger asChild>
             <Button aria-label={actions.more} className="hit-area" size="icon-sm" variant="outline">
               <ChevronDownIcon aria-hidden />

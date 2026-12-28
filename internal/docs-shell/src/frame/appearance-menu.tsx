@@ -14,6 +14,7 @@ import { Spinner } from "@codefast/ui/spinner";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import type { JSX } from "react";
 
+import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 
 const ICONS: Readonly<Record<Appearance, typeof SunIcon>> = {
@@ -36,12 +37,13 @@ const ICON_VISIBILITY: Readonly<Record<Appearance, string>> = {
 export function AppearanceMenu(): JSX.Element {
   const { appearance: messages } = useMessages();
   const { appearance, isPending, setAppearance } = useAppearance();
+  const overlay = useOverlay("appearance");
   // Hydration never patches a mismatched attribute, so the label keeps the server's default until hydration is done.
   const hydrated = useHasHydrated();
   const current = messages.names[hydrated ? appearance : DEFAULT_APPEARANCE];
 
   return (
-    <DropdownMenu>
+    <DropdownMenu {...overlay}>
       <DropdownMenuTrigger asChild>
         <Button aria-label={messages.current(current)} className="max-md:hidden" size="icon-sm" variant="ghost">
           {/* All three icons render; `<html data-appearance>`, set before first paint, shows the stored one. */}

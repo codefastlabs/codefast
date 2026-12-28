@@ -13,6 +13,7 @@ import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import { BrandMark } from "#frame/brand-mark";
+import { useOverlay } from "#lib/overlay";
 import { useEnglishLang, useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { DAU_URL, PACKAGE_ENTRIES, siteHref } from "#site/site-config";
@@ -53,9 +54,10 @@ export function PackageSwitcher(): JSX.Element {
   const englishLang = useEnglishLang();
   const { pathname } = useLocation();
   const hub = siteHref("hub", language);
+  const overlay = useOverlay("packages");
 
   return (
-    <DropdownMenu>
+    <DropdownMenu {...overlay}>
       <DropdownMenuTrigger asChild>
         <Button className="hit-area text-muted-foreground" size="sm" variant="ghost">
           {packages.title}

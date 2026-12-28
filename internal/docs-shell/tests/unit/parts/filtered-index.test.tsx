@@ -1,15 +1,13 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import type { JSX } from "react";
 
+import { useOverlay } from "#lib/overlay";
 import type { IndexGroup } from "#parts/filtered-index";
 import { FilteredIndex } from "#parts/filtered-index";
-import { setCommandPaletteOpen, useCommandPaletteOpen } from "#search/command-palette-store";
 import { renderInSite } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
-  // The palette store is module state; a test that opens it must not leave it open for the next one.
-  setCommandPaletteOpen(false);
 });
 
 const GROUPS: ReadonlyArray<IndexGroup> = [
@@ -63,7 +61,7 @@ const GROUPS: ReadonlyArray<IndexGroup> = [
 ];
 
 function PaletteState(): JSX.Element {
-  return <span data-testid="palette">{useCommandPaletteOpen() ? "open" : "closed"}</span>;
+  return <span data-testid="palette">{useOverlay("search").open ? "open" : "closed"}</span>;
 }
 
 function renderIndex(explain?: string): HTMLElement {
