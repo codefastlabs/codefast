@@ -2,9 +2,10 @@
 name: site-check
 description:
   Open the pages of a docs site's production build in Chrome and fail for each fault a script can tell (sideways
-  overflow at ten widths, WCAG faults in light and dark, a focus that does not show, a link that misses its heading, a
-  demo that does not start, errors and failed requests), with pictures when asked. Use after changing a page, a part or
-  the shell of a docs site, before its pull request opens, and as the first step of a gate 2 review.
+  overflow at ten widths, WCAG faults in light and dark, a focus that does not show, a link that misses its heading, an
+  outline that marks another section than the one pressed, a demo that does not start, errors and failed requests), with
+  pictures when asked. Use after changing a page, a part or the shell of a docs site, before its pull request opens, and
+  as the first step of a gate 2 review.
 ---
 
 # Check a docs site

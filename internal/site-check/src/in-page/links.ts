@@ -1,7 +1,7 @@
 /** Where a link to a place in the page leaves the visitor. */
 
 import type { Fault } from "#fault";
-import { SAMPLE, until } from "#in-page/dom";
+import { drawn, SAMPLE, until, wordsOf } from "#in-page/dom";
 import { targetOf } from "#in-page/structure";
 
 /** How long a page has to lie still before it counts as at rest: a font or a picture may still move it. */
@@ -10,6 +10,9 @@ const REST_LIMIT_MS = 3000;
 
 /** The room a heading may have under the header. */
 const ROOM = 40;
+
+/** How long an outline may take to mark the entry that was pressed. */
+const MARK_LIMIT_MS = 1000;
 
 function isInWindow(element: Element): boolean {
   const { bottom, top, width } = element.getBoundingClientRect();
@@ -37,17 +40,49 @@ export function farthestTarget(): string | undefined {
     .at(-1)?.id;
 }
 
+/** The links of an outline that lead to a place in the page. */
+function entriesOf(outline: Element): ReadonlyArray<HTMLAnchorElement> {
+  return [...outline.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].filter((link) => placeOf(link) !== undefined);
+}
+
+/** The outline beside the page, when it has one. */
+function outlineOfPage(): Element | undefined {
+  return [...document.querySelectorAll("aside nav[aria-label]")].find((navigation) => entriesOf(navigation).length > 0);
+}
+
 /**
  * What the outline of the page is called, when it has one. A phone has a button of that name in its place.
  *
  * @since 0.0.0
  */
 export function outlineName(): string | undefined {
-  const outline = [...document.querySelectorAll("aside nav[aria-label]")].find((navigation) =>
-    [...navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].some((link) => placeOf(link) !== undefined),
-  );
+  return outlineOfPage()?.getAttribute("aria-label") ?? undefined;
+}
 
-  return outline?.getAttribute("aria-label") ?? undefined;
+/**
+ * Presses the entries of the outline one after another, up to the first that does not end up as the marked one. That is
+ * mostly one near the end of the page, whose heading cannot come up to the header.
+ */
+export async function misplacedMark(): Promise<ReadonlyArray<Fault>> {
+  const outline = outlineOfPage();
+
+  for (const link of outline === undefined ? [] : entriesOf(outline)) {
+    link.click();
+    await drawn();
+
+    if (!(await until(() => link.ariaCurrent === "location", MARK_LIMIT_MS))) {
+      const marked = outline?.querySelector("[aria-current=location]");
+
+      return [
+        {
+          detail: `${wordsOf(link)} leaves the mark on ${marked ? wordsOf(marked) : "none"}`,
+          name: "the outline does not mark the entry that was pressed",
+        },
+      ];
+    }
+  }
+
+  return [];
 }
 
 /**
