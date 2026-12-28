@@ -1,4 +1,8 @@
 // @vitest-environment node
+import type { ComponentType } from "react";
+import { createElement, Suspense, use } from "react";
+import { renderToReadableStream } from "react-dom/server";
+
 import type { DocsPrerenderOptions } from "#node/prerender";
 import { docsPrerender } from "#node/prerender";
 
@@ -26,6 +30,27 @@ function page(url: string, language: string): ReturnType<SitePages["pages"]>[num
 /** The pages of a site whose `/start` alone is translated, when it ships Vietnamese. */
 function content(languages: ReadonlyArray<string> = []): SitePages {
   return { languages: [...languages], pages: (language = "en") => [page("/", "en"), page("/start", language)] };
+}
+
+interface PartProps {
+  /** Settles once the page around the part is on its way. */
+  readonly sent: Promise<void>;
+}
+
+/** The HTML React sends for a page with one part. */
+async function drawPage(Part: ComponentType<PartProps>): Promise<string> {
+  const { promise: sent, resolve: markSent } = Promise.withResolvers<void>();
+  const part = createElement(Suspense, null, createElement(Part, { sent }));
+  const stream = await renderToReadableStream(createElement("main", null, part), { onError: () => {} });
+  const decoder = new TextDecoder();
+  let html = "";
+
+  for await (const chunk of stream) {
+    html += decoder.decode(chunk, { stream: true });
+    markSent();
+  }
+
+  return html;
 }
 
 describe("docsPrerender", () => {
@@ -58,23 +83,49 @@ describe("docsPrerender", () => {
       { path: "/demo-frame" },
     ]);
     expect(plan.paths).not.toContain("/demo-frame");
-    expect(plan.unrendered()).toContain("/demo-frame");
+    expect(() => plan.assertWritten()).toThrow("/demo-frame");
     expect(docsPrerender({ content: content(), generatedPages: GENERATED }).startOptions.pages).not.toContainEqual({
       path: "/demo-frame",
     });
   });
 
-  it("reports every planned page Start has not written", () => {
+  it("names every planned page Start has not written", () => {
     const plan = docsPrerender({ content: content(["vi"]), generatedPages: GENERATED });
-    const planned = plan.startOptions.pages.map(({ path }) => path);
-    const [first, ...rest] = planned;
+    const [first, ...rest] = plan.startOptions.pages.map(({ path }) => path);
 
-    expect(plan.unrendered()).toEqual(planned);
-
-    for (const url of rest) {
-      plan.startOptions.prerender.onSuccess({ page: { path: url } });
+    for (const path of rest) {
+      plan.startOptions.prerender.onSuccess({ html: "<main></main>", page: { path } });
     }
 
-    expect(plan.unrendered()).toEqual([first]);
+    expect(() => plan.assertWritten()).toThrow(`docs-shell: these pages were not prerendered:\n  ${String(first)}`);
+
+    plan.startOptions.prerender.onSuccess({ html: "<main></main>", page: { path: String(first) } });
+    expect(() => plan.assertWritten()).not.toThrow();
+  });
+
+  it("names every page a part of which threw, before the page was sent or after", async () => {
+    const plan = docsPrerender({ content: content(["vi"]), generatedPages: [] });
+    const Whole = () => "A demo";
+    const WholeLater = ({ sent }: PartProps) => {
+      use(sent);
+
+      return "A demo";
+    };
+    const Throws = () => {
+      throw new Error("a demo that throws");
+    };
+    const ThrowsLater = ({ sent }: PartProps) => {
+      use(sent);
+      throw new Error("a demo that throws");
+    };
+    const parts = { "/": Whole, "/start": Throws, "/vi": WholeLater, "/vi/start": ThrowsLater };
+
+    for (const [path, Part] of Object.entries(parts)) {
+      plan.startOptions.prerender.onSuccess({ html: await drawPage(Part), page: { path } });
+    }
+
+    expect(() => plan.assertWritten()).toThrow(
+      /^docs-shell: a part of these pages threw [^\n]+:\n {2}\/start\n {2}\/vi\/start$/,
+    );
   });
 });

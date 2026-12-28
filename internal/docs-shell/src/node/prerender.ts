@@ -5,6 +5,12 @@ import { COMPONENTS_PATH } from "#data/component-catalog";
 import { DEMO_FRAME_PATH } from "#data/demo-frame";
 
 /**
+ * What React leaves in a page's HTML for a part that threw as the server drew it: a mark in its place, or a call further
+ * down when that place was already sent. The HTML goes on without the part.
+ */
+const FAILED_PART_MARKS = ["<!--$!-->", '$RX("'];
+
+/**
  * Options for {@link docsPrerender}.
  *
  * @since 0.0.1
@@ -24,12 +30,12 @@ interface DocsPrerenderStartOptions {
     crawlLinks: boolean;
     enabled: boolean;
     failOnError: boolean;
-    onSuccess: (result: { page: { path: string } }) => void;
+    onSuccess: (result: { html: string; page: { path: string } }) => void;
   };
 }
 
 /**
- * A site's prerender plan: what Start is told to render, and which of those pages it has written so far.
+ * A site's prerender plan: what Start is told to render, and whether it has.
  *
  * @since 0.0.1
  */
@@ -41,19 +47,21 @@ export interface DocsPrerender {
   readonly paths: ReadonlyArray<string>;
   /** Spread into `tanstackStart()`'s options. */
   readonly startOptions: DocsPrerenderStartOptions;
-  /** The paths Start has not written yet; after its build, the ones it failed to. */
-  unrendered(): Array<string>;
+  /** Throws unless Start has written every page of the plan, each of them whole; it names the pages that are not. */
+  assertWritten(): void;
 }
 
 /**
- * The prerender plan every docs site uses: every authored page, listed rather than crawled, each one confirmed.
+ * The prerender plan every docs site uses: every page, listed rather than crawled, each one confirmed.
  *
  * @remarks
  * - The list holds the authored pages and the generated ones, each at its address in every language, so it is complete;
  *   crawling and Start's own path discovery are off, since crawling would follow links into other sites' paths.
  * - A page Start renders reports back through `onSuccess`. Start's queue does not propagate a failed page: the error
  *   reaches the build only as an unhandled rejection, which some Nitro presets trap, and a non-zero `retryCount` drops
- *   the page without any error. {@link DocsPrerender.unrendered} lets the build fail on the list itself instead.
+ *   the page without any error. {@link DocsPrerender.assertWritten} lets the build fail on the list itself instead.
+ * - A part of a page that throws, such as a demo, fails nothing by itself: React logs the error and writes the page
+ *   without that part. The page reports its HTML, where the mark React leaves tells.
  * - Start's sitemap stays off (no `sitemap` key); the site build writes it from {@link DocsPrerender.paths}.
  *
  * @since 0.0.1
@@ -73,6 +81,7 @@ export function docsPrerender({ content, generatedPages }: DocsPrerenderOptions)
     ...(english.includes(COMPONENTS_PATH) ? [DEMO_FRAME_PATH] : []),
   ];
   const rendered = new Set<string>();
+  const incomplete: Array<string> = [];
 
   return {
     paths: [...english, ...translated],
@@ -83,11 +92,24 @@ export function docsPrerender({ content, generatedPages }: DocsPrerenderOptions)
         crawlLinks: false,
         enabled: true,
         failOnError: true,
-        onSuccess: ({ page }) => {
+        onSuccess: ({ html, page }) => {
           rendered.add(page.path);
+
+          if (FAILED_PART_MARKS.some((mark) => html.includes(mark))) {
+            incomplete.push(page.path);
+          }
         },
       },
     },
-    unrendered: () => written.filter((path) => !rendered.has(path)),
+    assertWritten: () => {
+      const faults = [
+        { pages: written.filter((path) => !rendered.has(path)), what: "these pages were not prerendered" },
+        { pages: incomplete, what: "a part of these pages threw as it was drawn, as the log above says" },
+      ].filter(({ pages }) => pages.length > 0);
+
+      if (faults.length > 0) {
+        throw new Error(faults.map(({ pages, what }) => `docs-shell: ${what}:\n  ${pages.join("\n  ")}`).join("\n"));
+      }
+    },
   };
 }

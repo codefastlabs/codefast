@@ -11,7 +11,7 @@ generated content to reach a site only through the generator that owns it.
 - One command, `pnpm docs:capture`, that runs every generator whose output is committed and writes that output beside
   its source.
 - A `--check` mode that writes nothing and fails on output that is missing, stale, orphaned or different between two
-  runs, run by `pnpm check`.
+  runs, run by `pnpm check` and by CI.
 - The one reader a docs site uses for captured output, so the file layout has one owner.
 
 **Non-goals.**
