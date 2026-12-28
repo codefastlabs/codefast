@@ -1,7 +1,5 @@
 /** The search index of one site in one language, in an instance of Pagefind that holds no other. */
 
-import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
-
 import type { SiteLanguage } from "#messages/languages";
 import { searchIndexPath } from "#search/search-index";
 import { siteOrigin } from "#site/site-config";
@@ -49,18 +47,23 @@ export interface IndexAddress {
 export interface SiteIndexes {
   /** Lets go of an index that failed, so that it is loaded anew when it is opened again. */
   readonly close: (address: IndexAddress) => void;
-  /** Whether an index was opened: it may still be loading. */
-  readonly isOpen: (address: IndexAddress) => boolean;
-  /** Gives an index, which it loads first unless it is open. */
+  /** Gives an index once it has loaded. */
   readonly open: (address: IndexAddress) => Promise<SiteIndex>;
 }
 
 /** The part of Pagefind's client that is used here. */
 interface PagefindClient {
+  /** Starts a search of the index in a folder. */
   readonly createInstance: (options: { readonly basePath: string }) => {
-    /** Rejects where the index did not load. */
+    /** Answers once the index has loaded, and rejects where it did not. */
+    readonly filters: () => Promise<unknown>;
     readonly search: (query: string) => Promise<{ readonly results: ReadonlyArray<IndexMatch> }>;
   };
+}
+
+/** An index and the client that searches it. */
+interface LoadedIndex extends SiteIndex {
+  readonly client: PagefindClient;
 }
 
 /** What the entry file of an index says of it. */
@@ -91,40 +94,66 @@ async function readEntry(folder: string): Promise<IndexEntry> {
   return entry;
 }
 
-/**
- * Loads an index.
- *
- * @remarks
- * All instances share one worker. The first one starts it from its own folder, and a page may start a worker from its
- * own site alone. So the first index a page opens is one of its site, and none is ever destroyed, which would end the
- * worker with the last of them.
- */
-async function loadIndex(folder: string): Promise<SiteIndex> {
-  const client = (await import(/* @vite-ignore */ `${searchIndexPath(SOURCE_LANGUAGE)}pagefind.js`)) as PagefindClient;
-  const index = client.createInstance({ basePath: folder });
-  const { hash, page_count: pages } = await readEntry(folder);
+/** How many times the client of each language was started. */
+const starts = new Map<SiteLanguage, number>();
 
-  return {
-    isServed: async () => (await readEntry(folder)).hash === hash,
-    pages,
-    search: async (query) => (await index.search(query)).results,
-  };
+/** Starts a client, under an address of its own: for the same one a browser gives the client that it has loaded. */
+async function startClient(language: SiteLanguage): Promise<PagefindClient> {
+  const start = (starts.get(language) ?? 0) + 1;
+  const address = `${searchIndexPath(language)}pagefind.js${start === 1 ? "" : `?start=${start}`}`;
+
+  starts.set(language, start);
+
+  return (await import(/* @vite-ignore */ address)) as PagefindClient;
 }
 
-const opened = new Map<string, Promise<SiteIndex>>();
+/**
+ * Loads an index. That of this site starts a client, and those of the other sites join the client once it has loaded.
+ *
+ * @remarks
+ * A client has one worker, which runs all its indexes on one engine, a WebAssembly module.
+ *
+ * - The engine knows the endings of the words of one language, so each language has a client of its own.
+ * - Every index starts the engine where none runs. Of two that start it together the later would take the memory of the
+ *   earlier from under it, so the first index of a client loads alone.
+ * - The worker is loaded from the folder of the first index, and a page may start one from its own site alone.
+ */
+async function loadIndex({ currentSite, language, site }: IndexAddress): Promise<LoadedIndex> {
+  const folder = indexFolder({ currentSite, language, site });
+
+  async function start(): Promise<Pick<LoadedIndex, "client" | "search">> {
+    const client =
+      site === currentSite
+        ? await startClient(language)
+        : (await openIndex({ currentSite, language, site: currentSite })).client;
+    const instance = client.createInstance({ basePath: folder });
+
+    await instance.filters();
+
+    return { client, search: async (query) => (await instance.search(query)).results };
+  }
+
+  // The entry file is read at once, so that another site is connected to by the time its index may start.
+  const [{ hash, page_count: pages }, started] = await Promise.all([readEntry(folder), start()]);
+
+  return { ...started, isServed: async () => (await readEntry(folder)).hash === hash, pages };
+}
+
+const opened = new Map<string, Promise<LoadedIndex>>();
+
+function openIndex(address: IndexAddress): Promise<LoadedIndex> {
+  const folder = indexFolder(address);
+  const index = opened.get(folder) ?? loadIndex(address);
+
+  opened.set(folder, index);
+
+  return index;
+}
 
 /** The indexes that ⌘K searches. */
 export const siteIndexes: SiteIndexes = {
   close: (address) => {
     opened.delete(indexFolder(address));
   },
-  isOpen: (address) => opened.has(indexFolder(address)),
-  open: (address) => {
-    const folder = indexFolder(address);
-    const index = opened.get(folder) ?? loadIndex(folder);
-
-    opened.set(folder, index);
-
-    return index;
-  },
+  open: openIndex,
 };

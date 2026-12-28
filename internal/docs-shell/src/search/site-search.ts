@@ -18,7 +18,7 @@ export interface FoundPage {
 }
 
 /** What an index is asked for. */
-export interface IndexQuestion {
+interface IndexQuestion {
   readonly address: IndexAddress;
   readonly words: string;
 }
@@ -38,8 +38,6 @@ export interface SiteSearch {
   readonly rest: Promise<unknown>;
   /** Aborted once a newer query takes the place of this one. */
   readonly signal: AbortSignal;
-  /** When an index that is not open yet may load. */
-  readonly start: Promise<unknown>;
 }
 
 /** The words of a page that a query matched, as the page writes them. */
@@ -110,22 +108,16 @@ async function bestPages(
 }
 
 async function askSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage>> {
-  const { indexes, isSought, questions, signal, start } = search;
-
-  if (!questions.every(({ address }) => indexes.isOpen(address))) {
-    await start;
-  }
-
-  // Of the queries of a reader who types, the last one alone opens an index that has to wait.
-  if (signal.aborted) {
-    return [];
-  }
-
+  const { indexes, isSought, questions, rest, signal } = search;
   const opened = await Promise.all(
     questions.map(async (question) => ({ index: await indexes.open(question.address), question })),
   );
   const read = async (): Promise<ReadonlyArray<FoundPage>> =>
     (await Promise.all(opened.map(({ index, question }) => bestPages(index, question, search)))).flat();
+  const areServed = async (): Promise<boolean> =>
+    (await Promise.all(opened.map(({ index }) => index.isServed()))).every(Boolean);
+  // Asked beside the pages, so that to find none takes no longer.
+  const check = rest.then(() => !isSought || signal.aborted || areServed()).catch(() => false);
   const found = await read();
 
   if (found.length > 0 || !isSought || signal.aborted) {
@@ -133,10 +125,8 @@ async function askSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage>> {
   }
 
   // To an index, words whose file did not load are words that no page has.
-  const served = await Promise.all(opened.map(({ index }) => index.isServed()));
-
-  if (served.includes(false)) {
-    throw new Error("A later deploy has taken the place of an index");
+  if (!(await check)) {
+    throw new Error("A later deploy may have taken the place of an index");
   }
 
   return read();
@@ -147,9 +137,10 @@ async function askSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage>> {
  * fails both times or does not answer in time.
  */
 export async function searchSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage> | undefined> {
-  const { indexes, questions, start } = search;
+  const { indexes, questions, signal } = search;
+  // A query that no longer stands lets go of nothing: the newer one may have loaded the index anew.
   const close = (): void => {
-    for (const { address } of questions) {
+    for (const { address } of signal.aborted ? [] : questions) {
       indexes.close(address);
     }
   };
@@ -158,10 +149,7 @@ export async function searchSite(search: SiteSearch): Promise<ReadonlyArray<Foun
 
     return askSite(search);
   });
-  const found = await Promise.race([
-    answer.catch(() => undefined),
-    start.then(() => pause(ANSWER_LIMIT_MS)).then(() => undefined),
-  ]);
+  const found = await Promise.race([answer.catch(() => undefined), pause(ANSWER_LIMIT_MS).then(() => undefined)]);
 
   if (found === undefined) {
     close();

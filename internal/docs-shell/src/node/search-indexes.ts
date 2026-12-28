@@ -1,6 +1,6 @@
 /** The search indexes of a site, one for each of its languages, which Pagefind builds from the prerendered pages. */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
@@ -62,6 +62,33 @@ async function strokelessWords(
   return words.length === 0 ? "" : `<p>${words.map(fold).join(" ")}</p>`;
 }
 
+/**
+ * Has Pagefind's worker ask for its engine once. Every index comes with a copy of that WebAssembly module, all the same,
+ * and Pagefind loads the one of each index that ⌘K searches, only to run the first.
+ *
+ * @remarks
+ * It is put before the worker's own script as text, so it uses nothing from outside itself. The engine of an index is
+ * known by the name of its file, which says what language it is for.
+ */
+function shareEngine(): void {
+  const load = globalThis.fetch;
+  const engines = new Map<string, Promise<Response>>();
+
+  globalThis.fetch = async (input, init) => {
+    const name = typeof input === "string" ? /\/wasm\.[^/]+$/.exec(input)?.[0] : undefined;
+
+    if (name === undefined) {
+      return load(input, init);
+    }
+
+    const engine = engines.get(name) ?? load(input, init);
+
+    engines.set(name, engine);
+
+    return (await engine).clone();
+  };
+}
+
 /** Writes the index of one language and returns how many pages it holds. */
 async function writeSearchIndex(
   language: string,
@@ -96,9 +123,14 @@ async function writeSearchIndex(
     }
   }
 
-  const written = await index.writeFiles({ outputPath: path.join(outputDir, searchIndexPath(language)) });
+  const outputPath = path.join(outputDir, searchIndexPath(language));
+  const written = await index.writeFiles({ outputPath });
 
   failOn(written.errors, "write its index");
+
+  const worker = path.join(outputPath, "pagefind-worker.js");
+
+  writeFileSync(worker, `(${shareEngine.toString()})();\n${readFileSync(worker, "utf8")}`);
 
   return records;
 }

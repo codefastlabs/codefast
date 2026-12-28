@@ -4,9 +4,6 @@ import { pagePath, prepareSearch, searchSites, toSearchHits } from "#search/sear
 import type { IndexAddress, SiteIndex, SiteIndexes } from "#search/site-index";
 import type { SiteId } from "#site/site-origin";
 
-// React connects to a site only where its client is loaded, as on every page.
-import "react-dom/client";
-
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"] } }));
 
 describe("pagePath", () => {
@@ -122,7 +119,6 @@ function pages(...titles: ReadonlyArray<string>): SiteFinds {
 function indexesOf(finds: Finds): SiteIndexes {
   return {
     close: () => undefined,
-    isOpen: () => false,
     open: async ({ language, site }) => {
       const { after = 0, found, of = 100 } = finds[language]?.[site] ?? { found: [] };
 
@@ -189,7 +185,7 @@ afterEach(() => {
 });
 
 describe("prepareSearch", () => {
-  it("loads this site's own indexes, whether they answer or not, and connects to the other sites", () => {
+  it("loads the indexes of this site and no other, whether they answer or not", () => {
     const open = vi.fn((_address: IndexAddress) => Promise.reject<SiteIndex>(new Error("offline")));
 
     prepareSearch("di", "vi", { open });
@@ -198,12 +194,6 @@ describe("prepareSearch", () => {
       [{ currentSite: "di", language: "vi", site: "di" }],
       [{ currentSite: "di", language: "en", site: "di" }],
     ]);
-
-    const links = [...document.head.querySelectorAll<HTMLLinkElement>("link[rel=preconnect][crossorigin]")];
-    const origins = links.map((link) => new URL(link.href).origin);
-
-    expect(origins).toContain("https://ui.codefastlabs.com");
-    expect(origins).not.toContain("https://di.codefastlabs.com");
   });
 
   it("loads the English index alone where the site has no other", () => {
@@ -217,7 +207,7 @@ describe("prepareSearch", () => {
 
 describe("the answers of searchSites", () => {
   it("begin with this site's pages once the typing rests, and add those of the others to their end", async () => {
-    const finds = { en: { di: pages("Container"), ui: { ...pages("Table"), after: 200 } } };
+    const finds = { en: { di: pages("Container"), ui: { ...pages("Table"), after: 500 } } };
 
     expect(await answersFrom("di", finds)).toEqual([
       { at: 300, status: "loading", titles: ["Container"] },
@@ -225,11 +215,10 @@ describe("the answers of searchSites", () => {
     ]);
   });
 
-  it("tell nothing before a site has answered, not even that nothing was found", async () => {
-    expect(await answersFrom("di", { en: { di: { found: [], after: 900 } } })).toEqual([
-      { at: 900, status: "loading", titles: [] },
-      { at: 900, status: "done", titles: [] },
-    ]);
+  it("do not say that nothing was found before every site has answered", async () => {
+    const answers = await answersFrom("di", { en: { di: { found: [], after: 900 } } });
+
+    expect(answers.filter(({ status }) => status !== "loading")).toEqual([{ at: 900, status: "done", titles: [] }]);
   });
 
   it("leave out what a slow site finds until it answers, and move no page for it", async () => {
@@ -249,7 +238,7 @@ describe("the answers of searchSites", () => {
     const finds: Finds = { en: { di: pages("Container"), tracking: { found: [], after: "never" } } };
 
     expect((await answersFrom("di", finds)).at(-1)).toEqual({
-      at: 10_300,
+      at: 10_000,
       status: "done",
       titles: ["Container"],
     });
@@ -259,8 +248,8 @@ describe("the answers of searchSites", () => {
     const finds = { en: { di: { ...pages("Container"), after: 6000 }, ui: pages("Table") } };
 
     expect(await answersFrom("di", finds)).toEqual([
-      { at: 3300, status: "loading", titles: [] },
-      { at: 3300, status: "loading", titles: ["Table"] },
+      { at: 600, status: "loading", titles: [] },
+      { at: 600, status: "loading", titles: ["Table"] },
       { at: 6000, status: "done", titles: ["Table", "Container"] },
     ]);
   });

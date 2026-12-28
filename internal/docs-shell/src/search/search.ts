@@ -1,7 +1,6 @@
 /** What ⌘K finds in the text of the pages of every site, as the sites answer. */
 
 import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
-import { preconnect } from "react-dom";
 
 import { pause } from "#lib/pause";
 import type { SiteLanguage } from "#messages/languages";
@@ -69,9 +68,6 @@ const PAGES_PER_SITE = 5;
 /** How long the typing rests before the pages found are read, each with a request of its own. */
 const TYPING_REST_MS = 300;
 
-/** How long the indexes of the other sites wait for the pages of this one before they load too. */
-const HEAD_START_MS = 3000;
-
 /** How long pages wait for others that belong above them, once they are found. */
 const ORDER_WAIT_MS = 300;
 
@@ -123,14 +119,8 @@ function shownLanguages(language: SiteLanguage): ReadonlyArray<SiteLanguage> {
   return [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])];
 }
 
-/** The other sites that are live. */
-function otherSites(currentSite: SiteId): ReadonlyArray<SiteId> {
-  return SITES.filter(({ id, live }) => live && id !== currentSite).map(({ id }) => id);
-}
-
 /**
- * Does what a first search would wait for, while the reader still types: it loads the indexes of this site, and connects
- * to the others.
+ * Loads the indexes of this site, which the first search would wait for, while the reader has yet to type.
  *
  * @since 0.0.1
  */
@@ -145,10 +135,6 @@ export function prepareSearch(
       indexes.open({ currentSite, language: written, site: currentSite }).catch(() => undefined);
     }
   }
-
-  for (const site of otherSites(currentSite)) {
-    preconnect(siteOrigin(site), { crossOrigin: "anonymous" });
-  }
 }
 
 /**
@@ -158,7 +144,8 @@ export function prepareSearch(
  * - The pages of this site come first, as soon as it answers. Those of the others follow, ranked together, and on the hub
  *   its own few pages are among them. In each part, pages in the reader's language stand before the English ones, which
  *   hold what is not translated.
- * - A site that is slow holds back its own pages alone, and one that fails is left out until the next search.
+ * - A site that is slow holds back its own pages alone, and one that fails is left out until the next search. Only this
+ *   site takes the others with it when its index does not load, as theirs run in the same client.
  *
  * @since 0.0.1
  */
@@ -167,7 +154,7 @@ export async function* searchSites(
   indexes: SiteIndexes = siteIndexes,
 ): AsyncGenerator<SearchAnswer, void> {
   const isHub = currentSite === "hub";
-  const others = otherSites(currentSite);
+  const others = SITES.filter(({ id, live }) => live && id !== currentSite).map(({ id }) => id);
   const ranked = isHub ? [currentSite, ...others] : others;
   /** The sites whose pages a reader looks for here. */
   const sought = isHub ? ranked : [currentSite];
@@ -178,7 +165,7 @@ export async function* searchSites(
   const answers = new Map<SiteId, ReadonlyArray<FoundPage> | undefined>();
   const listed = new Set<FoundPage>();
 
-  async function ask(site: SiteId, start: Promise<unknown>): Promise<void> {
+  async function ask(site: SiteId): Promise<void> {
     const found = await searchSite({
       indexes,
       isSought: sought.includes(site),
@@ -190,7 +177,6 @@ export async function* searchSites(
       reader: language,
       rest,
       signal,
-      start,
     });
 
     answers.set(site, found);
@@ -224,9 +210,8 @@ export async function* searchSites(
     };
   }
 
-  const own = ask(currentSite, Promise.resolve());
-  const start = isHub ? Promise.resolve() : Promise.race([own, pause(HEAD_START_MS)]);
-  const theirs = others.map((site) => ({ answer: ask(site, start), site }));
+  const own = ask(currentSite);
+  const theirs = others.map((site) => ({ answer: ask(site), site }));
   const asked = [{ answer: own, site: currentSite }, ...theirs];
   const ranking = Promise.race([
     Promise.all((isHub ? asked : theirs).map(({ answer }) => answer)),
