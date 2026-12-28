@@ -42,6 +42,20 @@ describe("auto-register registry", () => {
     expect(container.resolve(Late)).toBeInstanceOf(Late);
   });
 
+  it("binds a class registered after the load once the registry was unloaded and loaded again", () => {
+    class Late {}
+    const registry = createAutoRegisterRegistry("ar:LateLoad");
+    const container = Container.fromModules(registry);
+
+    registry.register(Late, "singleton");
+    container.load(registry);
+    expect(container.has(Late)).toBe(false);
+
+    container.unload(registry, registry);
+    container.load(registry);
+    expect(container.has(Late)).toBe(true);
+  });
+
   it("is deduplicated and ref-counted like any module, and unload deactivates what it bound", () => {
     const closed: Array<string> = [];
     const registry = createAutoRegisterRegistry("ar:Counted");

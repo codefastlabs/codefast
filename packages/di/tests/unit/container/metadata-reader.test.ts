@@ -10,7 +10,8 @@ import { Container } from "#container/container";
 import { generateDependencyGraph, validate } from "#container/introspect";
 import { token } from "#core/token";
 import type { Constructor } from "#core/types";
-import { InvalidMetadataError, MissingMetadataError } from "#errors";
+import { inject } from "#decorators/inject";
+import { InvalidMetadataError, MissingContainerContextError, MissingMetadataError } from "#errors";
 import { MetadataReaderToken } from "#metadata/reader-token";
 import type { ConstructorMetadata, LifecycleMetadata, MetadataReader } from "#metadata/types";
 
@@ -237,6 +238,22 @@ describe("MetadataReaderToken binding", () => {
     child.bind(Pool).toSelf().singleton();
 
     expect(child.resolve(Pool).dsn).toBe("postgres://localhost/child");
+  });
+});
+
+describe("a reader without getAccessorMetadata", () => {
+  it("builds a class, but not one with an @inject accessor", () => {
+    class Report {
+      @inject(dsnToken) accessor dsn!: string;
+    }
+    class Plain {}
+    const container = Container.create({ metadataReader: tableReader() });
+    container.bind(dsnToken).toConstantValue("postgres://localhost/app");
+    container.bind(Report).toSelf();
+    container.bind(Plain).toSelf();
+
+    expect(container.resolve(Plain)).toBeInstanceOf(Plain);
+    expect(() => container.resolve(Report)).toThrow(MissingContainerContextError);
   });
 });
 

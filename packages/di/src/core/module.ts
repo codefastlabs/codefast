@@ -45,6 +45,7 @@ export interface AsyncModule {
  * @since 0.3.16-canary.0
  */
 export interface ModuleBuilder extends Binder {
+  /** Loads modules this one needs, as `load()` does. Unloading this one releases them. */
   import(...modules: Array<SyncModule>): void;
 }
 
@@ -54,6 +55,10 @@ export interface ModuleBuilder extends Binder {
  * @since 0.3.16-canary.0
  */
 export interface AsyncModuleBuilder extends Binder {
+  /**
+   * Loads modules this one needs, async ones too. It returns before an async one is done: the load of this module waits
+   * for that, once its own setup has ended. Unloading this one releases them.
+   */
   import(...modules: Array<SyncModule | AsyncModule>): void;
 }
 
@@ -65,6 +70,7 @@ export interface AsyncModuleBuilder extends Binder {
  * @since 0.3.16-canary.0
  */
 export const Module = {
+  /** Creates a module from a setup that adds its bindings, which a container runs when it loads the module. */
   create(name: string, setup: (builder: ModuleBuilder) => void): SyncModule {
     return {
       name,
@@ -72,6 +78,11 @@ export const Module = {
       [MODULE_SETUP]: setup,
     };
   },
+  /**
+   * Creates a module from a list of `binding()` declarations, each of which was checked where it was written.
+   *
+   * @throws `InvalidBindingDeclarationError` for an entry that `binding()` did not create.
+   */
   fromBindings(name: string, declarations: ReadonlyArray<BindingDeclaration>): SyncModule {
     // Copied, so a later write to the caller's list cannot change what the module loads. Not frozen:
     // every load walks this list, and V8 reads a frozen array's elements on a slower path.
@@ -82,6 +93,7 @@ export const Module = {
       [MODULE_SETUP]: declared,
     };
   },
+  /** Creates a module whose setup is async, so that it takes `loadAsync()` to load. */
   createAsync(name: string, setup: (builder: AsyncModuleBuilder) => Promise<void>): AsyncModule {
     return {
       name,

@@ -305,6 +305,23 @@ describe("async singletons", () => {
     expect(() => container.resolve(asyncToken)).toThrow(AsyncResolutionError);
   });
 
+  it("reads an async singleton in a sync resolve once it was created, and never an async transient", async () => {
+    const singletonToken = token<number>("async-singleton-read");
+    const transientToken = token<number>("async-transient-read");
+    const container = Container.create();
+    container
+      .bind(singletonToken)
+      .toDynamicAsync(async () => 1)
+      .singleton();
+    container.bind(transientToken).toDynamicAsync(async () => 2);
+
+    await container.resolveAsync(singletonToken);
+    await container.resolveAsync(transientToken);
+
+    expect(container.resolve(singletonToken)).toBe(1);
+    expect(() => container.resolve(transientToken)).toThrow(AsyncResolutionError);
+  });
+
   it("resolveAsync returns a cached async singleton without re-running the factory", async () => {
     let factoryCalls = 0;
     const configToken = token<number>("config");

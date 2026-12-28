@@ -114,6 +114,19 @@ describe("a root-level collection is memoized against the chain", () => {
     expect(child.resolveAll(strategyToken)).toEqual([1, 2, 3]);
   });
 
+  it("gathers named and tagged bindings too, the nearest container's first", () => {
+    const root = Container.create();
+    const parent = root.createChild();
+    const child = parent.createChild();
+    root.bind(strategyToken).toConstantValue(1);
+    root.bind(strategyToken).whenNamed("a").toConstantValue(2);
+    parent.bind(strategyToken).whenTagged(KIND_TAG.of("extra")).toConstantValue(3);
+    child.bind(strategyToken).toConstantValue(4);
+
+    expect(child.resolveAll(strategyToken)).toEqual([4, 3, 1, 2]);
+    expect(child.resolveAll(strategyToken, { name: "a" })).toEqual([2]);
+  });
+
   it("memoizes candidates but not values when a member is not a constant", () => {
     const container = Container.create();
     let calls = 0;

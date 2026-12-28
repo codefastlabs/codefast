@@ -12,7 +12,7 @@ import { Module } from "#core/module";
 import type { ModuleBuilder } from "#core/module";
 import { tag } from "#core/tag";
 import { token } from "#core/token";
-import { AsyncModuleLoadError, DisposedContainerError } from "#errors";
+import { AsyncModuleLoadError, DisposedContainerError, RebindUnboundTokenError } from "#errors";
 
 describe("unbinding", () => {
   it("removes the binding and runs deactivation on the cached singleton", () => {
@@ -113,6 +113,61 @@ describe("unbinding", () => {
     await container.unbindAllAsync();
 
     expect(deactivated).toEqual(["only"]);
+  });
+});
+
+describe("what unbinding leaves alone", () => {
+  it("leaves the bindings of a parent, which the child falls back on", () => {
+    const serviceToken = token<string>("unbind-child-only");
+    const parent = Container.create();
+    parent.bind(serviceToken).toConstantValue("parent");
+    const child = parent.createChild();
+    child.bind(serviceToken).toConstantValue("child");
+
+    child.unbind(serviceToken);
+    expect(child.resolve(serviceToken)).toBe("parent");
+
+    child.unbindAll();
+    expect(child.resolve(serviceToken)).toBe("parent");
+  });
+
+  it("keeps the container's hooks for what is bound later", () => {
+    const serviceToken = token<string>("unbind-keeps-hooks");
+    const container = Container.create();
+    container.onActivation(serviceToken, (_ctx, instance) => `${instance}!`);
+    container.bind(serviceToken).toConstantValue("first");
+    expect(container.resolve(serviceToken)).toBe("first!");
+
+    container.unbindAll();
+    container.bind(serviceToken).toConstantValue("second");
+
+    expect(container.resolve(serviceToken)).toBe("second!");
+  });
+});
+
+describe("rebinding", () => {
+  it("replaces every binding of the token, the named ones too", () => {
+    const serviceToken = token<string>("rebind-every");
+    const container = Container.create();
+    container.bind(serviceToken).toConstantValue("default");
+    container.bind(serviceToken).whenNamed("a").toConstantValue("named");
+
+    container.rebind(serviceToken).toConstantValue("replacement");
+
+    expect(container.resolveAll(serviceToken)).toEqual(["replacement"]);
+  });
+
+  it("refuses a token that only a parent binds, which bind() overrides", () => {
+    const serviceToken = token<string>("rebind-parent-only");
+    const parent = Container.create();
+    parent.bind(serviceToken).toConstantValue("parent");
+    const child = parent.createChild();
+
+    expect(() => child.rebind(serviceToken)).toThrow(RebindUnboundTokenError);
+
+    child.bind(serviceToken).toConstantValue("child");
+    expect(child.resolve(serviceToken)).toBe("child");
+    expect(parent.resolve(serviceToken)).toBe("parent");
   });
 });
 
@@ -435,6 +490,37 @@ describe("async modules", () => {
     expect(container.resolve(asyncToken)).toBe("from-async-module");
   });
 
+  it("starts the setup of a module when that of the one before it has ended", async () => {
+    const order: Array<string> = [];
+    const [first, second] = ["first", "second"].map((name) =>
+      Module.createAsync(`async-order-${name}`, async () => {
+        order.push(`${name} starts`);
+        await Promise.resolve();
+        order.push(`${name} ends`);
+      }),
+    );
+
+    await Container.create().loadAsync(first!, second!);
+
+    expect(order).toEqual(["first starts", "first ends", "second starts", "second ends"]);
+  });
+
+  it("has an async import bound when the load ends, not when the setup goes on", async () => {
+    const boundInSetup: Array<boolean> = [];
+    const container = Container.create();
+    const importing = Module.createAsync("async-importing", async (builder) => {
+      builder.import(asyncModule);
+      boundInSetup.push(container.has(asyncToken));
+    });
+
+    await container.loadAsync(importing);
+    expect(boundInSetup).toEqual([false]);
+    expect(container.resolve(asyncToken)).toBe("from-async-module");
+
+    await container.unloadAsync(importing);
+    expect(container.has(asyncToken)).toBe(false);
+  });
+
   it("rejects an async module passed to the synchronous load", () => {
     const container = Container.create();
     // @ts-expect-error — load() only accepts sync modules; the runtime guard is what is under test.
@@ -513,6 +599,26 @@ describe("initializeAsync", () => {
     expect(built.toSorted()).toEqual(["async", "sync"]);
   });
 
+  it("leaves a singleton with a predicate to its first resolve", async () => {
+    const guardedToken = token<string>("eager-guarded");
+    let built = 0;
+    const container = Container.create();
+    container
+      .bind(guardedToken)
+      .when(() => true)
+      .toDynamic(() => {
+        built += 1;
+        return "guarded";
+      })
+      .singleton();
+
+    await container.initializeAsync();
+    expect(built).toBe(0);
+
+    expect(container.resolve(guardedToken)).toBe("guarded");
+    expect(built).toBe(1);
+  });
+
   it("skips constants that have no activation handler", async () => {
     const constantToken = token<string>("eager-constant");
     const container = Container.create();
@@ -561,6 +667,47 @@ describe("disposed container", () => {
     const container = Container.create();
     await container.disposeAsync();
     await expect(container.disposeAsync()).resolves.toBeUndefined();
+  });
+});
+
+describe("disposed container, sync methods", () => {
+  const serviceToken = token<string>("disposed-sync-guard");
+  const module = Module.create("disposed-sync-module", (builder) => {
+    builder.bind(token<string>("disposed-sync-module-value")).toConstantValue("module");
+  });
+  const syncMethods: ReadonlyArray<readonly [string, (container: Container) => unknown]> = [
+    ["resolve", (container) => container.resolve(serviceToken)],
+    ["resolveOptional", (container) => container.resolveOptional(serviceToken)],
+    ["resolveAll", (container) => container.resolveAll(serviceToken)],
+    ["bind", (container) => container.bind(serviceToken)],
+    ["rebind", (container) => container.rebind(serviceToken)],
+    ["unbind", (container) => container.unbind(serviceToken)],
+    ["unbindAll", (container) => container.unbindAll()],
+    ["load", (container) => container.load(module)],
+    ["unload", (container) => container.unload(module)],
+    ["onActivation", (container) => container.onActivation(serviceToken, (_ctx, instance) => instance)],
+    ["onDeactivation", (container) => container.onDeactivation(serviceToken, () => {})],
+    ["createChild", (container) => container.createChild()],
+    ["has", (container) => container.has(serviceToken)],
+    ["hasOwn", (container) => container.hasOwn(serviceToken)],
+  ];
+
+  it.each(syncMethods)("%s throws on a disposed container", async (_method, call) => {
+    const container = Container.create();
+    container.bind(serviceToken).toConstantValue("value");
+    await container.disposeAsync();
+
+    expect(() => call(container)).toThrow(DisposedContainerError);
+  });
+
+  it.each(syncMethods)("%s throws on a child whose parent was disposed", async (_method, call) => {
+    const parent = Container.create();
+    const child = parent.createChild();
+    child.bind(serviceToken).toConstantValue("value");
+    await parent.disposeAsync();
+
+    expect(child.isDisposed).toBe(true);
+    expect(() => call(child)).toThrow(DisposedContainerError);
   });
 });
 

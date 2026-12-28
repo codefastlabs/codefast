@@ -49,8 +49,14 @@ export interface MutableLifecycleMetadata {
  * @since 0.3.16-canary.0
  */
 export interface MetadataReader {
+  /** Returns the dependencies of a class's constructor, or `undefined` when the class itself declares none. */
   getConstructorMetadata(target: Constructor): ConstructorMetadata | undefined;
+  /** Returns the names of the methods to run on a created instance and at its deactivation, inherited ones too. */
   getLifecycleMetadata(target: Constructor): LifecycleMetadata | undefined;
+  /**
+   * Returns the accessors to inject into a new instance. Under a reader without this method, an `@inject` accessor finds
+   * no container and throws `MissingContainerContextError`.
+   */
   getAccessorMetadata?(
     target: Constructor,
   ): ReadonlyArray<{ readonly key: string | symbol; readonly descriptor: InjectionDescriptor }> | undefined;
