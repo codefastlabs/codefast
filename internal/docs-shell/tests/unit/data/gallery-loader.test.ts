@@ -64,10 +64,11 @@ describe("galleryModel", () => {
 describe("matchesEntry", () => {
   const dialog = { ...page("Dialog", "A modal window.", ["Dialog", "DialogContent"]), category: "Overlay" };
 
-  it("matches the name, the description or an export, case and marks aside", () => {
+  it("matches the name, the description or an export, by its words and case and marks aside", () => {
     expect(matchesEntry(dialog, "dia")).toBe(true);
     expect(matchesEntry(dialog, "MODAL")).toBe(true);
     expect(matchesEntry(dialog, "dialogcontent")).toBe(true);
+    expect(matchesEntry(dialog, "content-dialog")).toBe(true);
     expect(matchesEntry(dialog, "  ")).toBe(true);
     expect(matchesEntry(dialog, "slider")).toBe(false);
     expect(matchesEntry({ ...dialog, title: "Hộp thoại" }, "hop thoai")).toBe(true);

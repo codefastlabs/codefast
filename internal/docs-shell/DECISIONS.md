@@ -95,7 +95,8 @@ static routing; Nitro's node-server preset does not serve them.
 
 ## Search merges only live sites, probed first
 
-**Status:** Accepted
+**Status:** Accepted; that ⌘K merges the indexes and probes each first is superseded by
+[⌘K searches each site on its own](#k-searches-each-site-on-its-own)
 
 **Context.** Pagefind loads a merged index at the first search, and one that fails rejects every search after.
 
@@ -1291,7 +1292,8 @@ shows, so a change of the cut is measured on a home, a guide and a component pag
 
 ## Each language has a search index of its own
 
-**Status:** Accepted
+**Status:** Accepted; that the indexes of a language are merged is superseded by
+[⌘K searches each site on its own](#k-searches-each-site-on-its-own)
 
 **Context.** [A site can ship more languages, Vietnamese first](#a-site-can-ship-more-languages-vietnamese-first) left
 ⌘K to this step. Pagefind searches every index it has loaded by the rules of one language, the page's. It has none for
@@ -1383,7 +1385,9 @@ from their next deploy on, and its English pages until then.
 
 **Status:** Accepted; how far ⌘K reads is decided in
 [⌘K lists a site's own pages first](#k-lists-a-sites-own-pages-first), and which words the English index is asked for in
-[A word without marks may be Vietnamese](#a-word-without-marks-may-be-vietnamese)
+[A word without marks may be Vietnamese](#a-word-without-marks-may-be-vietnamese); that half of an English word is
+enough is superseded by
+[A page has the word typed, or its index has a form of it](#a-page-has-the-word-typed-or-its-index-has-a-form-of-it)
 
 **Context.** Pagefind answers any query. Where no page has a word, it takes the longest word of some page that the typed
 one starts with, be that a single letter, so a word nobody wrote lists a dozen pages. On a translated site a query also
@@ -1406,7 +1410,8 @@ change their endings, or the type check fails.
 
 ## ⌘K lists a site's own pages first
 
-**Status:** Accepted
+**Status:** Accepted; where the pages of a site that answers late go is decided in
+[⌘K searches each site on its own](#k-searches-each-site-on-its-own)
 
 **Context.** Pagefind scores a page within the index of its own site, where a word weighs the more, the fewer pages have
 it. In one list of all sites that puts the site which is about a word last: for `container`, `di` would list pages of
@@ -1529,7 +1534,9 @@ another format, or when Paraglide can build TanStack Start for one language at a
 ## A word without marks may be Vietnamese
 
 **Status:** Accepted; supersedes the bullet on marks in
-[A search result holds the words typed](#a-search-result-holds-the-words-typed)
+[A search result holds the words typed](#a-search-result-holds-the-words-typed); how a word without the form of a
+Vietnamese one is found is superseded by
+[A page has the word typed, or its index has a form of it](#a-page-has-the-word-typed-or-its-index-has-a-form-of-it)
 
 **Context.** Vietnamese writes many of its words without marks, such as `vi`, `so` and `theo`, and many readers leave
 out the marks of the others. Taken for an English word, each lists the English pages that have a word starting like it:
@@ -1668,3 +1675,59 @@ It fails when the words of a comment, or of a method's signature, are missing fr
 
 **Consequences.** A comment that says something in a place or with a tag that no part shows fails the test, so the part
 is added or the comment changed. A list is longer than the table it stands for.
+
+## ⌘K searches each site on its own
+
+**Status:** Accepted; supersedes how ⌘K reads the indexes in
+[Search merges only live sites, probed first](#search-merges-only-live-sites-probed-first) and
+[Each language has a search index of its own](#each-language-has-a-search-index-of-its-own)
+
+**Context.** Pagefind answers from merged indexes once all of them have. The slowest site then holds back the pages of
+the one a reader is on, and a site that never answers holds them back for good. Pagefind also keeps a start that failed,
+so another try asks for nothing.
+
+**Decision.** ⌘K has one index for each site and language, and lists what each finds as it answers.
+
+- **This site first.** Its index loads when ⌘K opens, and those of the others with the first letter typed. Its pages are
+  listed as soon as it answers.
+- **The list only grows.** Sites that answer at about the same time are ranked together. The pages of a later one go to
+  the end, however well they match, so no row moves away from a reader who is about to pick it.
+- **A site that fails is asked once more,** its index loaded anew. One that fails again, or is silent for as long as
+  `ANSWER_LIMIT_MS` in `search/site-search.ts`, is left out until the next search. Where a reader looks for the pages of
+  that site, which is every site on the hub, ⌘K says that the index did not load and offers another try.
+- **Nothing found is checked.** To Pagefind, a file of words that did not load holds words that no page has. So a site
+  whose pages a reader looks for is asked again before ⌘K says "No results", with its index loaded anew where a deploy
+  has replaced it.
+- **A client for each language.** A client of Pagefind runs all its indexes in one worker, on one engine, a WebAssembly
+  module. The engine knows the endings of one language, and of two that start together one breaks the other. So the
+  index of this site loads alone in the client of its language, and then the others join.
+- **One copy of the engine.** The index of every site comes with the same file, and Pagefind loads each of them to run
+  the first. The build puts a few lines before Pagefind's worker that have it ask for the file once.
+
+**Consequences.** Where the index of a site does not load, its ⌘K lists no page of another either, since those run in
+its client. `tests/integration/node/search-indexes.test.ts` runs the worker as the build writes it, so an upgrade of
+Pagefind that loads its engine another way fails there. The tests of ⌘K stand in for Pagefind: an upgrade is also
+checked in a browser, on a translated page, with an English word in another form than the pages have.
+
+## A page has the word typed, or its index has a form of it
+
+**Status:** Accepted; supersedes how a page holds an English word in
+[A search result holds the words typed](#a-search-result-holds-the-words-typed) and
+[A word without marks may be Vietnamese](#a-word-without-marks-may-be-vietnamese)
+
+**Context.** An English word may have another ending on a page, so half of it was enough. Half of a word says little:
+`them` has half of `theme`, and `but` half of `button`. A word that a site never uses lists the pages with its first
+letters.
+
+**Decision.** A page holds an English word in one of two ways.
+
+- **It has the word as typed,** at least inside a longer one: `contai` in `container`.
+- **The index has the word in some form,** and Pagefind took the page for it: `disposing` where the page has `disposed`.
+  Only the index knows which words are forms of one. For a word in quotes, Pagefind finds the pages with a form of it
+  and no others, so ⌘K asks for each word that way too.
+
+A title is found by the same words. ⌘K looks for every word of a query in the titles and headings it lists itself, in
+any order and whatever sign stands between two, and so do the filters of the index pages: `alert-dialog`, as a path has
+it, finds "Alert Dialog".
+
+**Consequences.** A word with a slip in it finds no page, even where its first letters are right.

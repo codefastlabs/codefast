@@ -163,9 +163,9 @@ host-only fallback on preview hosts.
 
 ## Search
 
-Pagefind indexes each site's built HTML, and every site's ⌘K merges the indexes of the other live sites, so a search
-from any site reaches all packages ([docs-content-pipeline.md](../research/docs-content-pipeline.md)). Merging across
-subdomains needs each index served with CORS for every site's origin.
+Pagefind indexes each site's built HTML, and every site's ⌘K asks the index of each live site, so a search from any site
+reaches all packages ([docs-content-pipeline.md](../research/docs-content-pipeline.md)). A site reads the index of
+another subdomain only where that is served with CORS for its origin.
 
 ## Deploy
 

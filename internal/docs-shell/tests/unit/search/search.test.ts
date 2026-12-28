@@ -1,7 +1,7 @@
 import type { SiteLanguage } from "#messages/languages";
-import type { LanguageIndex, MergeableIndex, PagefindResultData } from "#search/search";
-import { mergeLiveIndexes, pagePath, searchSites, toSearchHits } from "#search/search";
-import { PACKAGE_ENTRIES } from "#site/site-config";
+import type { SearchAnswer } from "#search/search";
+import { pagePath, prepareSearch, searchSites, toSearchHits } from "#search/search";
+import type { IndexAddress, SiteIndex, SiteIndexes } from "#search/site-index";
 import type { SiteId } from "#site/site-origin";
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"] } }));
@@ -21,19 +21,14 @@ describe("pagePath", () => {
   });
 });
 
-/** What the index of a site holds of a page, for the tests that never look at its words. */
-function indexed(meta: PagefindResultData["meta"], url: string): PagefindResultData {
-  return { content: "", locations: [], meta, url };
-}
-
 describe("toSearchHits", () => {
   it("lists a page once whatever its trailing slash, labelled with its site's short name", () => {
     const hits = toSearchHits(
       [
-        indexed({ site: "ui", title: "First" }, "/guides/first/"),
-        indexed({ site: "ui", title: "First" }, "/guides/first"),
-        indexed({ site: "hub", title: "Privacy" }, "https://codefastlabs.com/privacy/"),
-        indexed({}, "/untitled/"),
+        { meta: { site: "ui", title: "First" }, url: "/guides/first/" },
+        { meta: { site: "ui", title: "First" }, url: "/guides/first" },
+        { meta: { site: "hub", title: "Privacy" }, url: "https://codefastlabs.com/privacy/" },
+        { meta: {}, url: "/untitled/" },
       ],
       "ui",
       "en",
@@ -47,8 +42,11 @@ describe("toSearchHits", () => {
   });
 
   it("lists a translated page once, by its translated title, whichever index found it", () => {
-    const translated = indexed({ site: "di", title: "Container đầu tiên" }, "/vi/guides/first/");
-    const english = indexed({ site: "di", title: "First container", title_vi: "Container đầu tiên" }, "/guides/first/");
+    const translated = { meta: { site: "di", title: "Container đầu tiên" }, url: "/vi/guides/first/" };
+    const english = {
+      meta: { site: "di", title: "First container", title_vi: "Container đầu tiên" },
+      url: "/guides/first/",
+    };
     const hit = { path: "/guides/first", site: "di", title: "Container đầu tiên", url: "/guides/first" };
 
     expect(toSearchHits([translated, english], "di", "vi")).toEqual([hit]);
@@ -56,7 +54,7 @@ describe("toSearchHits", () => {
   });
 
   it("marks the title of a page that is still in English", () => {
-    expect(toSearchHits([indexed({ site: "di", title: "Scopes" }, "/guides/scopes/")], "di", "vi")).toEqual([
+    expect(toSearchHits([{ meta: { site: "di", title: "Scopes" }, url: "/guides/scopes/" }], "di", "vi")).toEqual([
       { path: "/guides/scopes", site: "di", title: "Scopes", titleLang: "en", url: "/guides/scopes" },
     ]);
   });
@@ -64,10 +62,10 @@ describe("toSearchHits", () => {
   it("opens a page of another site in the reader's language where that site ships it", () => {
     const urls = toSearchHits(
       [
-        indexed({ site: "di", title: "Scopes" }, "https://di.codefastlabs.com/guides/scopes/"),
-        indexed({ site: "hub", title: "Quyền riêng tư" }, "https://codefastlabs.com/vi/privacy/"),
-        indexed({ site: "hub", title: "Codefast" }, "https://codefastlabs.com/"),
-        indexed({ site: "ui", title: "Select" }, "https://ui.codefastlabs.com/api/select/"),
+        { meta: { site: "di", title: "Scopes" }, url: "https://di.codefastlabs.com/guides/scopes/" },
+        { meta: { site: "hub", title: "Quyền riêng tư" }, url: "https://codefastlabs.com/vi/privacy/" },
+        { meta: { site: "hub", title: "Codefast" }, url: "https://codefastlabs.com/" },
+        { meta: { site: "ui", title: "Select" }, url: "https://ui.codefastlabs.com/api/select/" },
       ],
       "tv",
       "vi",
@@ -82,85 +80,29 @@ describe("toSearchHits", () => {
   });
 });
 
-/** An index that keeps what is merged into it. */
-function recorder(): {
-  readonly calls: Array<[url: string, baseUrl: string, site: SiteId]>;
-  readonly index: MergeableIndex;
-} {
-  const calls: Array<[url: string, baseUrl: string, site: SiteId]> = [];
-
-  return {
-    calls,
-    index: {
-      mergeIndex: async (url, { baseUrl, mergeFilter }) => {
-        calls.push([url, baseUrl, mergeFilter.site]);
-      },
-    },
-  };
-}
-
-describe("mergeLiveIndexes", () => {
-  const packages = PACKAGE_ENTRIES.filter((entry) => entry.live).map((entry) => entry.id);
-  const besideUi = packages.filter((id) => id !== "ui");
-
-  it("merges every other live site that answers, and skips one that does not", async () => {
-    const { calls, index } = recorder();
-    const probed: Array<string> = [];
-
-    const sites = await mergeLiveIndexes(index, "hub", "en", async (url) => {
-      probed.push(url);
-
-      return url !== "https://ui.codefastlabs.com/pagefind/";
-    });
-
-    expect(probed).toEqual(packages.map((id) => `https://${id}.codefastlabs.com/pagefind/`));
-    expect(sites).toEqual(besideUi);
-    expect(calls.map(([url]) => url)).toEqual(probed.slice(1));
-  });
-
-  it("merges a reachable site's bundle with its own origin as the base URL, marked as that site's", async () => {
-    const { calls, index } = recorder();
-
-    await mergeLiveIndexes(index, "hub", "en", async () => true);
-
-    expect(calls.slice(0, 2)).toEqual([
-      ["https://ui.codefastlabs.com/pagefind/", "https://ui.codefastlabs.com/", "ui"],
-      ["https://tv.codefastlabs.com/pagefind/", "https://tv.codefastlabs.com/", "tv"],
-    ]);
-  });
-
-  it("never merges the site's own index", async () => {
-    expect(await mergeLiveIndexes(recorder().index, "ui", "en", async () => true)).toEqual(["hub", ...besideUi]);
-  });
-
-  it("asks only the sites that ship a language for their index in it", async () => {
-    const { calls, index } = recorder();
-    const probe = vi.fn(async () => true);
-
-    expect(await mergeLiveIndexes(index, "hub", "vi", probe)).toEqual(["di"]);
-    expect(probe.mock.calls).toEqual([["https://di.codefastlabs.com/pagefind/vi/"]]);
-    expect(calls).toEqual([["https://di.codefastlabs.com/pagefind/vi/", "https://di.codefastlabs.com/", "di"]]);
-  });
-});
-
-/** One page as an index answers with it: its title, and the words the query matched among those of the page. */
-interface FoundPage {
-  readonly matched: ReadonlyArray<string>;
+/** A page of an index: its title, how well it matches, and the word it has that the query matched. */
+interface PageFound {
+  readonly matched?: string;
   readonly score?: number;
   readonly title: string;
 }
 
-/** What the index of a site finds, and how many pages the site has. */
-interface SiteAnswer {
-  readonly found: ReadonlyArray<FoundPage>;
-  readonly of: number;
+/** What the index of a site finds for any query. */
+interface SiteFinds {
+  /** How long the site takes to answer; it answers at once where a test says nothing. */
+  readonly after?: number | "fails" | "never";
+  readonly found: ReadonlyArray<PageFound>;
+  /** How many pages the site has. */
+  readonly of?: number;
 }
 
-type SiteAnswers = Partial<Record<SiteId, SiteAnswer>>;
+type Finds = Partial<Record<SiteLanguage, Partial<Record<SiteId, SiteFinds>>>>;
 
-/** Pages that hold the word every test asks for unless it says otherwise. */
-function withScope(...titles: ReadonlyArray<string>): ReadonlyArray<FoundPage> {
-  return titles.map((title) => ({ matched: ["scope"], title }));
+/** An answer of a search, by the titles it lists and how long after the query it came. */
+interface TimedAnswer {
+  readonly at: number;
+  readonly status: SearchAnswer["status"];
+  readonly titles: ReadonlyArray<string>;
 }
 
 /** Titles of pages, numbered from the best down. */
@@ -168,130 +110,195 @@ function numbered(name: string, count: number): ReadonlyArray<string> {
   return Array.from({ length: count }, (_, position) => `${name}-${String(position)}`);
 }
 
-/** The indexes of a language that answer any query alike, or with nothing, as they do for a superseded one. */
-function answering(answers: SiteAnswers | undefined, onQuery: (query: string) => void): LanguageIndex {
-  return {
-    index: {
-      debouncedSearch: async (query) => {
-        onQuery(query);
+/** Pages that hold the word every test asks for. */
+function pages(...titles: ReadonlyArray<string>): SiteFinds {
+  return { found: titles.map((title) => ({ title })) };
+}
 
-        return answers === undefined ? null : {};
-      },
-      search: async (_query, { filters: { site } }) => ({
-        results: (answers?.[site]?.found ?? []).map(({ matched, score = 1, title }) => ({
-          data: async (): Promise<PagefindResultData> => ({
-            content: `Every page ${matched.join(" ")}`,
-            locations: matched.map((_, position) => position + 2),
-            meta: { site, title },
-            url: `/${title}/`,
-          }),
-          score,
-        })),
-      }),
+/** The indexes of sites that find these pages. A site without any here answers at once that it has none. */
+function indexesOf(finds: Finds): SiteIndexes {
+  return {
+    close: () => undefined,
+    open: async ({ language, site }) => {
+      const { after = 0, found, of = 100 } = finds[language]?.[site] ?? { found: [] };
+
+      await new Promise<void>((resolve, reject) => {
+        if (after === "fails") {
+          reject(new Error("offline"));
+        } else if (after !== "never") {
+          setTimeout(resolve, after);
+        }
+      });
+
+      return {
+        isServed: async () => true,
+        pages: of,
+        search: async (query) =>
+          query.startsWith('"')
+            ? []
+            : found.map(({ matched = "container", score = 1, title }) => ({
+                data: async () => ({ content: matched, locations: [0], meta: { site, title }, url: `/${title}/` }),
+                score,
+              })),
+      };
     },
-    pages: Object.fromEntries(Object.entries(answers ?? {}).map(([site, answer]) => [site, answer.of])),
   };
 }
 
-async function searchFrom(
-  site: SiteId,
-  language: SiteLanguage,
-  query: string,
-  answers: Partial<Record<SiteLanguage, SiteAnswers>>,
-): Promise<{ readonly asked: Partial<Record<SiteLanguage, string>>; readonly titles: Array<string> | undefined }> {
-  const asked: Partial<Record<SiteLanguage, string>> = {};
-  const hits = await searchSites(site, language, query, async (_site, searched) =>
-    answering(answers[searched], (typed) => {
-      asked[searched] = typed;
-    }),
-  );
+/** Searches for `container` from a site, and gives every answer in the order they come. */
+async function answersFrom(
+  currentSite: SiteId,
+  finds: Finds,
+  { language = "en", query = "container" }: { language?: SiteLanguage | undefined; query?: string } = {},
+): Promise<ReadonlyArray<TimedAnswer>> {
+  const began = Date.now();
+  const answers: Array<TimedAnswer> = [];
+  const { signal } = new AbortController();
 
-  return { asked, titles: hits?.map((hit) => hit.title) };
-}
-
-/** Searches `di`, whose pages alone answer. */
-function searchDi(
-  language: SiteLanguage,
-  query: string,
-  found: Partial<Record<SiteLanguage, ReadonlyArray<FoundPage>>>,
-): ReturnType<typeof searchFrom> {
-  const answers = Object.fromEntries(
-    Object.entries(found).map(([searched, pages]) => [searched, { di: { found: pages, of: 100 } }]),
-  );
-
-  return searchFrom("di", language, query, answers);
-}
-
-describe("searchSites", () => {
-  it("asks the English index alone on an English page", async () => {
-    expect(await searchDi("en", "scope", { en: withScope("one", "two") })).toEqual({
-      asked: { en: "scope" },
-      titles: ["one", "two"],
-    });
-  });
-
-  it("puts what the reader's language finds before the English pages, the best of each", async () => {
-    const many = numbered("en", 20);
-    const { asked, titles } = await searchDi("vi", "scope", { en: withScope(...many), vi: withScope("một", "hai") });
-
-    expect(asked).toEqual({ en: "scope", vi: "scope" });
-    expect(titles).toEqual(["một", "hai", ...many.slice(0, 12)]);
-  });
-
-  it("answers nothing once a newer query superseded this one in either index", async () => {
-    expect(await searchDi("vi", "scope", { en: withScope("one") })).toMatchObject({ titles: undefined });
-    expect(await searchDi("vi", "scope", { vi: withScope("một") })).toMatchObject({ titles: undefined });
-  });
-
-  describe("asks the English index", () => {
-    /** The words of a query the English index is asked for, or nothing where it is not asked at all. */
-    async function askedInEnglish(query: string, language: SiteLanguage = "vi"): Promise<string | undefined> {
-      return (await searchDi(language, query, { en: withScope("one"), vi: withScope("một") })).asked.en;
+  async function search(): Promise<void> {
+    for await (const { hits, status } of searchSites({ currentSite, language, query, signal }, indexesOf(finds))) {
+      answers.push({ at: Date.now() - began, status, titles: hits.map((hit) => hit.title) });
     }
+  }
 
-    it("only for the words typed without marks", async () => {
-      expect(await askedInEnglish("Vòng đời scope")).toBe("scope");
-      expect(await askedInEnglish("vòng đời")).toBeUndefined();
+  const done = search();
+
+  await vi.runAllTimersAsync();
+  await done;
+
+  return answers;
+}
+
+/** The titles a search for `container` lists in the end. */
+async function titlesFrom(currentSite: SiteId, finds: Finds, language?: SiteLanguage): Promise<ReadonlyArray<string>> {
+  const answers = await answersFrom(currentSite, finds, { language });
+
+  return answers.at(-1)?.titles ?? [];
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("prepareSearch", () => {
+  it("loads the indexes of this site and no other, whether they answer or not", () => {
+    const open = vi.fn((_address: IndexAddress) => Promise.reject<SiteIndex>(new Error("offline")));
+
+    prepareSearch("di", "vi", { open });
+
+    expect(open.mock.calls).toEqual([
+      [{ currentSite: "di", language: "vi", site: "di" }],
+      [{ currentSite: "di", language: "en", site: "di" }],
+    ]);
+  });
+
+  it("loads the English index alone where the site has no other", () => {
+    const open = vi.fn((_address: IndexAddress) => new Promise<SiteIndex>(() => undefined));
+
+    prepareSearch("ui", "vi", { open });
+
+    expect(open.mock.calls).toEqual([[{ currentSite: "ui", language: "en", site: "ui" }]]);
+  });
+});
+
+describe("the answers of searchSites", () => {
+  it("begin with this site's pages once the typing rests, and add those of the others to their end", async () => {
+    const finds = { en: { di: pages("Container"), ui: { ...pages("Table"), after: 500 } } };
+
+    expect(await answersFrom("di", finds)).toEqual([
+      { at: 300, status: "loading", titles: ["Container"] },
+      { at: 500, status: "done", titles: ["Container", "Table"] },
+    ]);
+  });
+
+  it("do not say that nothing was found before every site has answered", async () => {
+    const answers = await answersFrom("di", { en: { di: { found: [], after: 900 } } });
+
+    expect(answers.filter(({ status }) => status !== "loading")).toEqual([{ at: 900, status: "done", titles: [] }]);
+  });
+
+  it("leave out what a slow site finds until it answers, and move no page for it", async () => {
+    const tracking = { found: [{ score: 9, title: "Consent" }], after: 5000 };
+    const answers = await answersFrom("di", { en: { di: pages("Container"), tracking, ui: pages("Table", "Chart") } });
+
+    expect(answers.map(({ titles }) => titles)).toEqual([
+      ["Container"],
+      ["Container", "Table", "Chart"],
+      ["Container", "Table", "Chart", "Consent"],
+    ]);
+    expect(answers.map(({ status }) => status)).toEqual(["loading", "loading", "done"]);
+    expect(answers[1]?.at).toBe(600);
+  });
+
+  it("go on without a site that never answers", async () => {
+    const finds: Finds = { en: { di: pages("Container"), tracking: { found: [], after: "never" } } };
+
+    expect((await answersFrom("di", finds)).at(-1)).toEqual({
+      at: 10_000,
+      status: "done",
+      titles: ["Container"],
     });
+  });
 
-    it("for no word that Vietnamese writes without marks, beside one that has them", async () => {
-      for (const query of ["phạm vi", "so sánh", "an toàn", "cho phép", "Theo dõi", "in kết quả", "trang chủ"]) {
-        expect(await askedInEnglish(query)).toBeUndefined();
-        expect(await askedInEnglish(query, "en")).toBeUndefined();
-      }
+  it("list what the others find where this site is slow, once it had time to lead", async () => {
+    const finds = { en: { di: { ...pages("Container"), after: 6000 }, ui: pages("Table") } };
 
-      expect(await askedInEnglish("cho mỗi request")).toBe("request");
-    });
+    expect(await answersFrom("di", finds)).toEqual([
+      { at: 600, status: "loading", titles: [] },
+      { at: 600, status: "loading", titles: ["Table"] },
+      { at: 6000, status: "done", titles: ["Table", "Container"] },
+    ]);
+  });
 
-    it("for an English word that no Vietnamese one looks like, however short", async () => {
-      expect(await askedInEnglish("hàm get")).toBe("get");
-      expect(await askedInEnglish("hàm main là gì")).toBe("main");
-      expect(await askedInEnglish("gói tv")).toBe("tv");
-    });
+  it("say that a search failed where this site's own index does, and still list the others", async () => {
+    const finds: Finds = { en: { di: { found: [], after: "fails" }, ui: pages("Table") } };
 
-    it("for no sign that stands alone, and neither is the reader's own", async () => {
-      expect(await askedInEnglish("bật / tắt")).toBeUndefined();
-      expect(await askedInEnglish("scope - @codefast/di")).toBe("scope @codefast/di");
-      expect((await searchDi("vi", "bật / tắt", { vi: withScope("một") })).asked).toEqual({ vi: "bật tắt" });
-    });
+    expect((await answersFrom("di", finds)).at(-1)).toMatchObject({ status: "failed", titles: ["Table"] });
+  });
 
-    it("for every word of a query without marks", async () => {
-      expect(await askedInEnglish("run in a scope")).toBe("run in a scope");
-      expect(await askedInEnglish("pham vi")).toBe("pham vi");
-    });
+  it("say nothing of another site that fails, except on the hub, whose readers search them all", async () => {
+    const finds: Finds = { en: { di: pages("Container"), ui: { found: [], after: "fails" } } };
+
+    expect((await answersFrom("di", finds)).at(-1)).toMatchObject({ status: "done", titles: ["Container"] });
+    expect((await answersFrom("hub", finds)).at(-1)).toMatchObject({ status: "failed", titles: ["Container"] });
+  });
+
+  it("wait a moment on the hub for the sites that answer at about the same time, and rank them together", async () => {
+    const di = { found: [{ score: 2, title: "Container" }], after: 400 };
+
+    expect(await answersFrom("hub", { en: { di, tracking: { found: [], after: 2000 }, ui: pages("Table") } })).toEqual([
+      { at: 600, status: "loading", titles: ["Container", "Table"] },
+      { at: 2000, status: "done", titles: ["Container", "Table"] },
+    ]);
+  });
+
+  it("list the pages in the reader's language before the English ones, and ask each index for its own words", async () => {
+    const finds = { en: { di: pages(...numbered("en", 20)) }, vi: { di: pages("một", "hai") } };
+
+    expect(await titlesFrom("di", finds, "vi")).toEqual(["một", "hai", ...numbered("en", 12)]);
+
+    // The English index is not asked for a word with marks.
+    const marked = { language: "vi", query: "vòng" } as const;
+    const found = { en: { di: pages("en") }, vi: { di: { found: [{ matched: "vòng", title: "một" }] } } };
+
+    expect((await answersFrom("di", found, marked)).at(-1)?.titles).toEqual(["một"]);
   });
 });
 
 describe("the order of the pages of several sites", () => {
   /** A site where some pages hold "container": the best of them with their scores, then the rest, which score little. */
-  function site(of: number, holding: number, best: Readonly<Record<string, number>>, rest: string): SiteAnswer {
+  function site(of: number, holding: number, best: Readonly<Record<string, number>>, rest: string): SiteFinds {
     const titles = Object.entries(best);
     const found = [
       ...titles.map(([title, score]) => ({ score, title })),
       ...numbered(rest, holding - titles.length).map((title) => ({ score: 0.001, title })),
     ];
 
-    return { found: found.map((page) => ({ ...page, matched: ["container"] })), of };
+    return { found, of };
   }
 
   // As the indexes of the live sites answered: nearly every page of `di` has the word, so it weighs little there.
@@ -305,16 +312,16 @@ describe("the order of the pages of several sites", () => {
   };
 
   it("starts with the best pages of the site itself, whatever those of the others score", async () => {
-    const { titles } = await searchFrom("di", "en", "container", answers);
+    const titles = await titlesFrom("di", answers);
 
-    expect(titles?.slice(0, 12)).toEqual(["Your first container", "Container", ...numbered("di", 10)]);
-    expect(titles?.slice(12)).toEqual(["Table", "Chart", "Consent banner", "Home", ...numbered("ui", 2)]);
+    expect(titles.slice(0, 12)).toEqual(["Your first container", "Container", ...numbered("di", 10)]);
+    expect(titles.slice(12)).toEqual(["Table", "Chart", "Consent banner", "Home", ...numbered("ui", 2)]);
   });
 
   it("puts the site that is about a word before those that only use it", async () => {
-    const { titles } = await searchFrom("ui", "en", "container", answers);
+    const titles = await titlesFrom("ui", answers);
 
-    expect(titles?.slice(12)).toEqual([
+    expect(titles.slice(12)).toEqual([
       "Your first container",
       "Container",
       "Consent banner",
@@ -324,10 +331,10 @@ describe("the order of the pages of several sites", () => {
   });
 
   it("ranks the hub's few pages among those of every site", async () => {
-    const { titles } = await searchFrom("hub", "en", "container", answers);
+    const titles = await titlesFrom("hub", answers);
 
     expect(titles).toHaveLength(12);
-    expect(titles?.slice(0, 6)).toEqual([
+    expect(titles.slice(0, 6)).toEqual([
       "Your first container",
       "Container",
       "Table",
@@ -338,106 +345,24 @@ describe("the order of the pages of several sites", () => {
   });
 
   it("keeps a translated site's own pages together, before every other site", async () => {
-    const { titles } = await searchFrom("di", "vi", "container", {
-      ...answers,
-      vi: { di: site(4, 2, { "Container đầu tiên": 3 }, "vi"), hub: site(2, 1, { "Trang chủ": 1 }, "vi-hub") },
-    });
+    const vi = { di: site(4, 2, { "Container đầu tiên": 3 }, "vi"), hub: site(2, 1, { "Trang chủ": 1 }, "vi-hub") };
+    const titles = await titlesFrom("di", { ...answers, vi }, "vi");
 
-    expect(titles?.slice(0, 4)).toEqual(["Container đầu tiên", "vi-0", "Your first container", "Container"]);
-    expect(titles?.slice(14, 17)).toEqual(["Trang chủ", "Table", "Chart"]);
+    expect(titles.slice(0, 4)).toEqual(["Container đầu tiên", "vi-0", "Your first container", "Container"]);
+    expect(titles.slice(14, 17)).toEqual(["Trang chủ", "Table", "Chart"]);
   });
 
   it("takes a few pages of each other site", async () => {
     const { ui } = answers.en;
-    const empty = { found: [], of: 16 };
 
-    expect((await searchFrom("tv", "en", "container", { en: { tv: empty, ui } })).titles).toEqual([
-      "Table",
-      "Chart",
-      ...numbered("ui", 3),
-    ]);
+    expect(await titlesFrom("tv", { en: { ui } })).toEqual(["Table", "Chart", ...numbered("ui", 3)]);
   });
 
   it("lists nothing of a site that has only the first letters of the word", async () => {
-    const letters = numbered("di", 53).map((title) => ({ matched: ["a"], score: 0.02, title }));
-    const pages = [{ matched: ["aria-label"], score: 1.2, title: "Button" }];
-    const found = { en: { di: { found: letters, of: 53 }, hub: { found: [], of: 3 }, ui: { found: pages, of: 158 } } };
+    const found = numbered("di", 53).map((title) => ({ matched: "c", score: 9, title }));
+    const finds = { en: { di: { found, of: 53 }, ui: pages("Table") } };
 
-    expect((await searchFrom("hub", "en", "aria", found)).titles).toEqual(["Button"]);
-    expect((await searchFrom("di", "en", "aria", found)).titles).toEqual(["Button"]);
-  });
-});
-
-describe("the pages a search keeps", () => {
-  /** Whether a page whose words the query matched is listed, from the English index or the Vietnamese one. */
-  async function kept(query: string, ...matched: ReadonlyArray<string>): Promise<boolean> {
-    return ((await searchDi("en", query, { en: [{ matched, title: "page" }] })).titles ?? []).length > 0;
-  }
-
-  /** Whether a reader of Vietnamese is shown an English page whose words the query matched. */
-  async function keptForVietnamese(query: string, ...matched: ReadonlyArray<string>): Promise<boolean> {
-    const answers = { en: [{ matched, title: "page" }], vi: [] };
-
-    return ((await searchDi("vi", query, answers)).titles ?? []).length > 0;
-  }
-
-  async function keptInVietnamese(query: string, ...matched: ReadonlyArray<string>): Promise<boolean> {
-    const answers = { en: [], vi: [{ matched, title: "page" }] };
-
-    return ((await searchDi("vi", query, answers)).titles ?? []).length > 0;
-  }
-
-  it("leaves out a page that shares no more than the first letters of a word", async () => {
-    expect(await kept("banana", "be", "b")).toBe(false);
-    expect(await kept("solitary", "so")).toBe(false);
-    expect(await kept("openAccount", "open")).toBe(false);
-  });
-
-  it("asks a page for every word", async () => {
-    expect(await kept("test bed", "test")).toBe(false);
-    expect(await kept("test bed", "tests", "bed")).toBe(true);
-  });
-
-  it("finds a word that ends another way, inside a longer one or between signs", async () => {
-    expect(await kept("disposing", "disposed.")).toBe(true);
-    expect(await kept("named", "container.whenNamed(")).toBe(true);
-    expect(await kept("@codefast/di", '"@codefast/di";')).toBe(true);
-    expect(await kept("per-request", "perRequest")).toBe(true);
-    expect(await kept("scope +", "scope")).toBe(true);
-  });
-
-  it("finds a short word whole", async () => {
-    expect(await kept("di", "di")).toBe(true);
-    expect(await kept("di", "d")).toBe(false);
-  });
-
-  it("finds a Vietnamese word typed with its marks, without them, or in part", async () => {
-    for (const query of ["đường dẫn", "duong dan", "Đường D", "đườ"]) {
-      expect(await keptInVietnamese(query, "đường", "dẫn,")).toBe(true);
-    }
-  });
-
-  it("asks an English page for the whole of a word that may be Vietnamese without its marks", async () => {
-    expect(await keptForVietnamese("pham vi", "phase", "via")).toBe(false);
-    expect(await keptForVietnamese("in ra", "in", "trace")).toBe(false);
-    expect(await keptForVietnamese("lop", "developer")).toBe(false);
-    expect(await keptForVietnamese("run", "running")).toBe(false);
-    expect(await kept("run", "running")).toBe(true);
-  });
-
-  it("finds that whole word between signs and inside a line of code", async () => {
-    expect(await keptForVietnamese("run", "`run()`,")).toBe(true);
-    expect(await keptForVietnamese("get", "container.get(Token)")).toBe(true);
-  });
-
-  it("finds any other English word for a reader of Vietnamese as on an English page", async () => {
-    expect(await keptForVietnamese("contai", "container")).toBe(true);
-    expect(await keptForVietnamese("disposing", "disposed.")).toBe(true);
-    expect(await keptForVietnamese("test", "tests")).toBe(true);
-  });
-
-  it("asks a Vietnamese page for the whole of a word, which never changes its ending", async () => {
-    expect(await keptInVietnamese("thuộc", "thử")).toBe(false);
-    expect(await keptInVietnamese("banana", "bạn")).toBe(false);
+    expect(await titlesFrom("hub", finds)).toEqual(["Table"]);
+    expect(await titlesFrom("di", finds)).toEqual(["Table"]);
   });
 });

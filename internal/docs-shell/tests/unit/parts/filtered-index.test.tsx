@@ -123,6 +123,9 @@ describe("FilteredIndex", () => {
     fireEvent.change(input, { target: { value: "per request" } });
     expect(shownUrls()).toEqual(["/guides/how-to/request-scope"]);
 
+    fireEvent.change(input, { target: { value: "scope-request" } });
+    expect(shownUrls()).toEqual(["/guides/how-to/request-scope"]);
+
     fireEvent.change(input, { target: { value: "  scope " } });
     expect(shownUrls()).toEqual(["/guides/how-to/request-scope", "/guides/how-to/scope"]);
   });

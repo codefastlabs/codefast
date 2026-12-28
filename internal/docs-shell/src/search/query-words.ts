@@ -1,4 +1,4 @@
-/** The words of a query: which of them an index is asked for, and whether a page it finds holds them. */
+/** The words of a query: which of them an index is asked for, and whether a page or a title holds them. */
 
 import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 
@@ -37,19 +37,43 @@ export function askedWords(query: string, written: SiteLanguage): string {
 }
 
 /**
- * Whether a page written in one language holds each word that a reader of `reader` typed, by the words of the page that
- * Pagefind `matched`.
+ * Whether texts that are read together, as a title and its summary, hold every word of a query, each at least inside a
+ * longer word. The order of the words and the signs between them do not count, so `alert-dialog` finds "Alert Dialog".
+ */
+export function textsHoldWords(texts: ReadonlyArray<string>, query: string): boolean {
+  // Signs alone are looked for as they are, or `@` would find every text.
+  const words = bareWord(query) === "" ? [query.trim()] : fold(query).split(SIGNS);
+  const folded = texts.map(fold);
+
+  return words.every((word) => folded.some((text) => text.includes(word)));
+}
+
+/** What tells whether a page holds a word that it writes in another way. */
+interface WordForms {
+  /** The words of the query that the page's index has in any form: `disposing` where a page has `disposed`. */
+  readonly known: ReadonlySet<string>;
+  /** The language of the reader who typed the query. */
+  readonly reader: SiteLanguage;
+  /** The language the page is written in. */
+  readonly written: SiteLanguage;
+}
+
+/**
+ * Whether a page holds each word of a query, by the words of the page that Pagefind `matched`.
  *
  * @remarks
- * - Pagefind finds pages for any word: where no page has it, those with the longest word it starts with, be that one
- *   letter. Half of an English word is enough, as its ending may be another on the page: `disposing` finds `disposed`.
- * - A word that may be one of the reader's own language, typed without its marks, has to stand whole on an English page:
+ * Pagefind finds pages for any word: where no page has it, those with the longest word it starts with, be that one
+ * letter. So of each word it is asked whether the page has it, at least inside a longer one, as `contai` in `container`.
+ *
+ * - An English word may have another ending on the page. Whether two words are forms of one, as `disposing` and `disposed`
+ *   are and `theme` and `them` are not, only the index knows.
+ * - A word that may be one of the reader's own language, typed without its marks, has to stand alone on an English page:
  *   `pham vi` does not find one with `phase` and `via`.
  */
 export function holdsWords(
   matched: ReadonlyArray<string>,
   query: string,
-  { reader, written }: { readonly reader: SiteLanguage; readonly written: SiteLanguage },
+  { known, reader, written }: WordForms,
 ): boolean {
   return query.split(/\s+/).every((typed) => {
     const word = bareWord(typed);
@@ -58,9 +82,9 @@ export function holdsWords(
       return matched.some((found) => fold(found).split(SIGNS).includes(word));
     }
 
-    const { wordsChangeEndings } = LANGUAGES[written];
-    const asked = wordsChangeEndings ? word.slice(0, Math.max(3, Math.floor(word.length / 2))) : word;
-
-    return matched.some((found) => bareWord(found).includes(asked));
+    return (
+      matched.some((found) => bareWord(found).includes(word)) ||
+      (LANGUAGES[written].wordsChangeEndings && known.has(typed))
+    );
   });
 }
