@@ -469,8 +469,13 @@ describe("what is open over a page, on a touch screen", () => {
     await back();
     expect(onPopState).toHaveBeenCalledOnce();
 
+    // A slow machine takes longer for the step than for a timer.
+    const stepped = new Promise((resolve) => {
+      globalThis.addEventListener("popstate", resolve, { once: true });
+    });
+
     globalThis.history.forward();
-    await turn();
+    await stepped;
 
     const { length } = globalThis.history;
 
