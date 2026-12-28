@@ -119,6 +119,7 @@ async function followOutline(page: Page, note: Note): Promise<void> {
 
   await button.click();
   await page.locator(`${OPEN_OUTLINE} a`).first().waitFor();
+  note(await inPage(page, "outlinePastWindow", OPEN_OUTLINE), `${String(PHONE)}px`);
 
   const heading = await inPage(page, "lastTargetIn", OPEN_OUTLINE);
 
