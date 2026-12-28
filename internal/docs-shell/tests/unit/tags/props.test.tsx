@@ -2,32 +2,16 @@ import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
 import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { ApiPageContext, Props } from "#tags/props";
+import { apiMember, apiSymbol, paragraph } from "#tests/unit/support/api";
 
 vi.mock("virtual:docs-api/index", () => ({ apiIndex: null, apiPages: {} }));
 
-function member(name: string, overrides: Partial<ApiMember> = {}): ApiMember {
-  return {
-    kind: "property",
-    name,
-    optional: true,
-    readonly: false,
-    signature: "",
-    summary: [{ content: [{ kind: "text", text: `About ${name}.` }], kind: "paragraph" }],
-    type: "string",
-    ...overrides,
-  };
+function member(name: string, parts: Partial<ApiMember> = {}): ApiMember {
+  return apiMember(name, { optional: true, summary: [paragraph(`About ${name}.`)], ...parts });
 }
 
 function symbol(name: string, members: ReadonlyArray<ApiMember> = []): ApiSymbol {
-  return {
-    comment: { examples: [], params: [], see: [], summary: [], throws: [] },
-    declaredIn: "dist/accordion.d.ts",
-    importPath: "@codefast/ui/accordion",
-    kinds: ["function"],
-    members,
-    name,
-    signature: "",
-  };
+  return apiSymbol(name, { kinds: ["function"], members });
 }
 
 const ACCORDION: ApiPage = {

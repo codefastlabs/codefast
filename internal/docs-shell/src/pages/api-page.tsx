@@ -83,8 +83,7 @@ function ApiPageContent({ slug }: ApiPageViewProps): JSX.Element {
           ) : null}
         </SourceFileRow>
         <SourceCaption>
-          Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · summaries and remarks from
-          TSDoc
+          Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · descriptions from TSDoc
         </SourceCaption>
         <div className="flex flex-col gap-5">
           {page.symbols.map((symbol) => (

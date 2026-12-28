@@ -52,7 +52,8 @@ the build until the outline places it.
 
 ## Large interfaces show a collapsed signature
 
-**Status:** Accepted; which members the table lists is superseded by
+**Status:** Superseded by [What no row says stays in the block](#what-no-row-says-stays-in-the-block), and which members
+are listed by
 [The member table lists a wrapped library's props, never an element's](#the-member-table-lists-a-wrapped-librarys-props-never-an-elements)
 
 **Context.** An interface with many members repeats its member table in its signature block, which then pushes the table
@@ -200,3 +201,28 @@ declared. A line that no prop needs fails the build.
 **Consequences.** An editor still shows nothing for these props, whose type is the library's. When a library starts to
 describe one on every part, the build asks for its line to go. Nothing finds a part where a line is wrong: whoever wraps
 a part reads its props once.
+
+## What no row says stays in the block
+
+**Status:** Accepted; supersedes
+[Large interfaces show a collapsed signature](#large-interfaces-show-a-collapsed-signature)
+
+**Context.** The reference kept the description of a member's comment and dropped the rest. It took every comment off
+the block above the members, and the whole body off the block of a large type. What a declaration said anywhere else was
+on no page: of an overload after the first, of a call signature, or of a property inside an inline type.
+
+**Decision.** An export and each of its members, every overload among them, carry their own signature and all that their
+comment says. A comment on anything else stays in the block, right above what it is about.
+
+- **The block above a list of members** has the first line of the type, then what no row lists, then `…`. No row lists a
+  call signature, a constructor, a static member or a prop of the element under a part, and a row gives a type without
+  the comments inside it. Up to `COLLAPSE_MEMBERS` properties are few enough to stand in the block as well.
+- **A declaration is printed for the column it stands in.** Its comments keep to `LINE_LENGTH`, and a signature that
+  would pass it has a parameter a line, wherever in the declaration it stands. Where a function takes its only parameter
+  apart, each name has a line; a component keeps them on one, because its table lists them.
+- **What is not for a caller is left out:** a private or protected member, `@privateRemarks`, `@decorator` and the
+  compiler's JSX tags.
+
+**Consequences.** A property whose type has comments inside stands in its row and in the block. A new kind of
+declaration has to be given a row or left in the block, and
+[the shell's test](../docs-shell/DECISIONS.md#an-api-page-shows-all-that-the-declarations-say) fails until one is done.

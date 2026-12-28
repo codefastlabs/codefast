@@ -2,12 +2,12 @@
 
 import {
   DocCodeSpan,
-  DocErrorText,
   DocEscapedText,
+  DocExcerpt,
   DocFencedCode,
+  DocInlineTag,
   DocLinkTag,
   DocParagraph,
-  DocPlainText,
   DocSoftBreak,
   StandardTags,
   TSDocConfiguration,
@@ -15,10 +15,10 @@ import {
   TSDocTagDefinition,
   TSDocTagSyntaxKind,
 } from "@microsoft/tsdoc";
-import type { DocBlock, DocNode, DocSection } from "@microsoft/tsdoc";
+import type { DocBlock, DocNode, DocParamBlock, DocSection } from "@microsoft/tsdoc";
 import type { Node } from "typescript/ast";
 
-import type { ApiBlock, ApiComment, ApiInline } from "#model";
+import type { ApiBlock, ApiComment, ApiInline, ApiNamed } from "#model";
 
 const SINCE_TAG = new TSDocTagDefinition({ syntaxKind: TSDocTagSyntaxKind.BlockTag, tagName: "@since" });
 
@@ -41,7 +41,7 @@ const parser = createParser();
  *
  * @since 0.0.0
  */
-export const EMPTY_COMMENT: ApiComment = { examples: [], params: [], see: [], summary: [], throws: [] };
+export const EMPTY_COMMENT: ApiComment = { examples: [], params: [], see: [], summary: [], throws: [], typeParams: [] };
 
 /**
  * Finds the last `/** … *\/` comment in the trivia before a declaration.
@@ -74,12 +74,24 @@ export function leadingDocComment(node: Node): string | undefined {
 }
 
 /**
- * Removes the doc comments a declaration's text carries for its members, with the lines they sat on.
+ * Whether a doc comment stays in the text of a declaration, by its own text.
  *
  * @since 0.0.0
  */
-export function stripComments(text: string): string {
-  return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, "").replace(/\/\*\*[\s\S]*?\*\/\s*/g, "");
+export type KeepsComment = (comment: string) => boolean;
+
+/**
+ * Removes the doc comments in a declaration, with the lines they sat on.
+ *
+ * @param text - The declaration's text.
+ * @param keeps - Which of them stay; none do when it is left out.
+ *
+ * @since 0.0.0
+ */
+export function stripComments(text: string, keeps: KeepsComment = () => false): string {
+  const strip = (match: string): string => (keeps(match.trim()) ? match : "");
+
+  return text.replace(/^[ \t]*\/\*\*[\s\S]*?\*\/[ \t]*\r?\n/gm, strip).replace(/\/\*\*[\s\S]*?\*\/\s*/g, strip);
 }
 
 /**
@@ -93,24 +105,57 @@ export function parseComment(text: string | undefined): ApiComment {
   }
 
   const { docComment } = parser.parseString(text);
-  const blocksTagged = (tag: TSDocTagDefinition) =>
-    docComment.customBlocks
-      .filter((block) => block.blockTag.tagNameWithUpperCase === tag.tagNameWithUpperCase)
-      .map((block) => toBlocks(block.content));
-  const textTagged = (tag: TSDocTagDefinition) => plainText(blocksTagged(tag)[0] ?? []) || undefined;
+  const tagged = (tag: TSDocTagDefinition) =>
+    docComment.customBlocks.filter((block) => block.blockTag.tagNameWithUpperCase === tag.tagNameWithUpperCase);
+  const textTagged = (tag: TSDocTagDefinition) =>
+    plainText(
+      tagged(tag)
+        .slice(0, 1)
+        .flatMap((block) => toBlocks(block.content)),
+    ) || undefined;
 
   return {
     defaultValue: textTagged(StandardTags.defaultValue) ?? textTagged(DEFAULT_TAG),
     deprecated: optionalBlocks(docComment.deprecatedBlock),
-    examples: blocksTagged(StandardTags.example),
-    params: docComment.params.blocks.map((block) => ({ content: toBlocks(block.content), name: block.parameterName })),
+    examples: tagged(StandardTags.example).map(toExample),
+    params: docComment.params.blocks.map(toParam),
     remarks: optionalBlocks(docComment.remarksBlock),
     returns: optionalBlocks(docComment.returnsBlock),
     see: docComment.seeBlocks.map((block) => toBlocks(block.content)),
     since: textTagged(SINCE_TAG),
     summary: toBlocks(docComment.summarySection),
-    throws: blocksTagged(StandardTags.throws),
+    throws: tagged(StandardTags.throws).map(toThrown),
+    typeParams: docComment.typeParams.blocks.map(toParam),
   };
+}
+
+function toParam(block: DocParamBlock): ApiNamed {
+  return { content: toBlocks(block.content), name: block.parameterName };
+}
+
+/** TSDoc has no place for the error a `@throws` is about, so its name leads the text: a word, a code span or a link. */
+function toThrown(block: DocBlock): ApiNamed {
+  const content = toBlocks(block.content);
+  const [first, ...rest] = content;
+  const [lead, ...inlines] = first?.kind === "paragraph" ? first.content : [];
+  const name = lead === undefined ? undefined : /^\w*(?:Error|Exception)(?!\S)/.exec(textOf([lead, ...inlines]))?.[0];
+
+  if (lead === undefined || name === undefined) {
+    return { content };
+  }
+
+  const prose = toProse([{ kind: "text", text: lead.text.slice(name.length) }, ...inlines]);
+
+  return { content: prose.length === 0 ? rest : [{ content: prose, kind: "paragraph" }, ...rest], name };
+}
+
+/** An example without a fence is JSDoc's form of one, which is all code. */
+function toExample(block: DocBlock): ReadonlyArray<ApiBlock> {
+  const blocks = toBlocks(block.content);
+
+  return blocks.some(({ kind }) => kind === "code")
+    ? blocks
+    : [{ code: sourceOf(block.content).trim(), kind: "code", language: "tsx" }];
 }
 
 /**
@@ -263,17 +308,12 @@ function toMarks(inline: ApiInline): ReadonlyArray<ApiInline> {
   return inlines.filter((part) => part.text !== "");
 }
 
-function toInlines(node: DocNode): ReadonlyArray<ApiInline> {
-  if (node instanceof DocPlainText) {
-    return [{ kind: "text", text: node.text }];
-  }
+/** JSDoc's form of a link, which has no `|` between the target and the text. */
+const JSDOC_LINK = /^(\S+)\s+(\S[\s\S]*)$/;
 
+function toInlines(node: DocNode): ReadonlyArray<ApiInline> {
   if (node instanceof DocEscapedText) {
     return [{ kind: "text", text: node.decodedText }];
-  }
-
-  if (node instanceof DocErrorText) {
-    return [{ kind: "text", text: node.text }];
   }
 
   if (node instanceof DocCodeSpan) {
@@ -292,7 +332,19 @@ function toInlines(node: DocNode): ReadonlyArray<ApiInline> {
     return [{ kind: "link", target, text: node.linkText?.trim() || target }];
   }
 
-  return [];
+  const [, target, text] =
+    node instanceof DocInlineTag && node.tagNameWithUpperCase === "@LINK"
+      ? (JSDOC_LINK.exec(node.tagContent) ?? [])
+      : [];
+
+  // Anything else is shown as it is written, such as an HTML tag or a tag no parser knows, so that no word is lost.
+  return target === undefined || text === undefined
+    ? [{ kind: "text", text: sourceOf(node) }]
+    : [{ kind: "link", target, text: text.replaceAll(/\s+/g, " ").trim() }];
+}
+
+function sourceOf(node: DocNode): string {
+  return node instanceof DocExcerpt ? node.content.toString() : node.getChildNodes().map(sourceOf).join("");
 }
 
 function mergeText(inlines: ReadonlyArray<ApiInline>): Array<ApiInline> {

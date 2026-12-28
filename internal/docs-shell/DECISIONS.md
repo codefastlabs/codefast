@@ -1641,3 +1641,29 @@ changes a mark fails the test.
 
 **Consequences.** A demo that needs the browser waits for it, with an effect for example. It cannot leave its drawing to
 the browser by throwing on the server, which React allows elsewhere.
+
+## An API page shows all that the declarations say
+
+**Status:** Accepted
+
+**Context.** The table of a type with methods had a column for what a method returns and none for what it takes. It
+showed the first of a method's overloads, and of the tags in a comment only the remarks. A visitor had to open the
+source to learn what to pass or which error to expect, and no check told what a page left out.
+
+**Decision.** Each export and each of its members is on the page with all that its declaration and its comment say, as
+the "ApiSymbol" board draws it.
+
+- **A type with methods lists its members,** each under its signature as declared, because what a method takes fits no
+  column. The overloads of a method share an item, each with its own comment. What another type declares comes last,
+  under that type's name.
+- **A type of properties alone has a table.** What a comment says beyond the description comes below it, under the name
+  of the property.
+- **A comment has the same parts everywhere,** on an export, a method or a property: why not to use it, the description,
+  the type parameters, then what is passed, returned and thrown, the remarks, the examples and what to see also.
+
+`tests/integration/api-reference.test.tsx` reads the source of every package with a parser the reference does not use.
+It fails when the words of a comment, or of a method's signature, are missing from the section of their export.
+[What is not for a caller](../docs-api/DECISIONS.md#what-no-row-says-stays-in-the-block) is on no page.
+
+**Consequences.** A comment that says something in a place or with a tag that no part shows fails the test, so the part
+is added or the comment changed. A list is longer than the table it stands for.

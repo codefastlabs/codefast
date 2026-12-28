@@ -4,6 +4,7 @@ import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
 
 import { buildLlmsTxt, pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
+import { NO_COMMENT } from "#tests/support/api";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
 import { ENGLISH, VIETNAMESE } from "#tests/support/words";
@@ -47,6 +48,7 @@ const ACCORDION: ApiPage = {
 
 function member(name: string, type: string, overrides: Partial<ApiMember> = {}): ApiMember {
   return {
+    ...NO_COMMENT,
     kind: "property",
     name,
     optional: true,
@@ -60,7 +62,7 @@ function member(name: string, type: string, overrides: Partial<ApiMember> = {}):
 
 function symbol(name: string, members: ReadonlyArray<ApiMember> = []): ApiSymbol {
   return {
-    comment: { examples: [], params: [], see: [], summary: [], throws: [] },
+    comment: NO_COMMENT,
     declaredIn: "dist/accordion.d.ts",
     importPath: "@codefast/ui/accordion",
     kinds: ["type"],
