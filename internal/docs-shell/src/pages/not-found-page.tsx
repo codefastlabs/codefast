@@ -2,11 +2,11 @@ import { Button } from "@codefast/ui/button";
 import { Kbd } from "@codefast/ui/kbd";
 import type { JSX } from "react";
 
+import { openOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { MessagePage, StartButton } from "#pages/message-page";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { useSearchShortcut } from "#parts/search-trigger";
-import { setCommandPaletteOpen } from "#search/command-palette-store";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
@@ -36,7 +36,7 @@ export function NotFoundPage(): JSX.Element {
             className="hit-area"
             variant="outline"
             onClick={() => {
-              setCommandPaletteOpen(true);
+              openOverlay("search");
             }}
           >
             {searchLabel(config.id, messages)}

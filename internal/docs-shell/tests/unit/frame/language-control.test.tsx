@@ -11,6 +11,7 @@ import type { Messages } from "#messages/table";
 import { vi as vietnamese } from "#messages/vi";
 import { APPEARANCE_STORAGE } from "#privacy/preferences";
 import type { SiteConfig } from "#site/site-config";
+import { stubPointer } from "#tests/unit/support/pointer";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { ui: ["vi"] } }));
@@ -94,6 +95,18 @@ describe("LanguageMenu", () => {
 
     fireEvent.click(openMenu("Language: English, EN")[1] as HTMLElement);
     expect(assign.mock.calls).toEqual([["/vi/guides/first?q=a#top"]]);
+  });
+
+  it("gives its step in the history to that page, on a touch screen", () => {
+    const { href } = globalThis.location;
+    const replace = vi.fn<(address: string) => void>();
+
+    stubPointer("finger");
+    vi.stubGlobal("location", { href, replace });
+    open(<LanguageMenu />, "/guides/first");
+    fireEvent.click(openMenu("Language: English, EN")[1] as HTMLElement);
+
+    expect(replace.mock.calls).toEqual([[new URL("/vi/guides/first", href).href]]);
   });
 });
 

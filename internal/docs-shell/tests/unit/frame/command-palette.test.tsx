@@ -7,14 +7,15 @@ import { DocsContext } from "#data/docs-context";
 import { translatedDocs } from "#data/page-loader";
 import type { PaletteGroupsOptions } from "#frame/command-palette";
 import { CommandPalette, paletteGroups } from "#frame/command-palette";
+import { openOverlay } from "#lib/overlay";
 import { MessagesContext } from "#messages/context";
 import { en } from "#messages/en";
 import { vi as vietnamese } from "#messages/vi";
-import { setCommandPaletteOpen } from "#search/command-palette-store";
 import type { SearchAnswer, SearchHit } from "#search/search";
 import { prepareSearch, searchSites } from "#search/search";
 import type { SiteConfig } from "#site/site-config";
 import { PACKAGE_ENTRIES } from "#site/site-config";
+import { stubPointer } from "#tests/unit/support/pointer";
 import type { RenderInSiteOptions } from "#tests/unit/support/site";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
@@ -98,10 +99,8 @@ beforeAll(() => {
 });
 
 afterEach(() => {
-  act(() => {
-    setCommandPaletteOpen(false);
-  });
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 describe("paletteGroups", () => {
@@ -205,7 +204,7 @@ describe("paletteGroups in another language", () => {
 function openWith(query: string, options: RenderInSiteOptions = {}): HTMLElement {
   renderInSite(<CommandPalette />, { config: UI_SITE, ...options });
   act(() => {
-    setCommandPaletteOpen(true);
+    openOverlay("search");
   });
 
   const field = screen.getByRole("combobox");
@@ -239,7 +238,7 @@ describe("CommandPalette", () => {
   it("searches this site's docs, shows its scope and names the keys in a footer row", () => {
     renderInSite(<CommandPalette />);
     act(() => {
-      setCommandPaletteOpen(true);
+      openOverlay("search");
     });
 
     const dialog = screen.getByRole("dialog", { name: "Search components" });
@@ -258,7 +257,7 @@ describe("CommandPalette", () => {
     expect(prepareSearch).not.toHaveBeenCalled();
 
     act(() => {
-      setCommandPaletteOpen(true);
+      openOverlay("search");
     });
     expect(vi.mocked(prepareSearch).mock.calls).toEqual([["ui", "en"]]);
   });
@@ -334,13 +333,54 @@ describe("CommandPalette", () => {
     ]);
   });
 
-  it("leaves a heading of the open page to the browser, since the router goes to an address only once", () => {
-    openWith("trigger", { at: CONFIRM });
-    fireEvent.click(screen.getByRole("option", { name: /Wrap the trigger/ }));
+  // The router goes to an address only once.
+  it.each(["mouse", "finger"] as const)(
+    "leaves a heading of the open page to the browser, as one step in the history, picked with a %s",
+    async (pointer) => {
+      const { length } = globalThis.history;
 
-    expect(globalThis.location.hash).toBe("#wrap-the-trigger");
+      stubPointer(pointer);
+      openWith("trigger", { at: CONFIRM });
+
+      const { promise: arrival, resolve: arrive } = Promise.withResolvers<void>();
+
+      globalThis.addEventListener("popstate", () => arrive(), { once: true });
+      fireEvent.click(screen.getByRole("option", { name: /Wrap the trigger/ }));
+
+      expect(globalThis.location.hash).toBe("#wrap-the-trigger");
+      expect(globalThis.history).toHaveLength(length + 1);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      // It closes what is open, which would be the palette of the next test.
+      await arrival;
+      globalThis.history.replaceState(null, "", "/");
+    },
+  );
+
+  it.each([
+    ["mouse", "assign"],
+    ["finger", "replace"],
+  ] as const)("opens a page of another site as one step too, picked with a %s", async (pointer, method) => {
+    const answer = answerNextSearch();
+    const load = vi.fn<(address: string) => void>();
+
+    stubPointer(pointer);
+    vi.stubGlobal("location", { href: globalThis.location.href, [method]: load });
+    openWith("destructive");
+    await answer({ hits: [HIT], status: "done" });
+    fireEvent.click(screen.getByRole("option", { name: /Bind a service/ }));
+
+    expect(load.mock.calls).toEqual([[HIT.url]]);
+  });
+
+  it("opens and closes by its key", () => {
+    renderInSite(<CommandPalette />);
+
+    const press = (): boolean => fireEvent.keyDown(document.body, { ctrlKey: true, key: "k" });
+
+    press();
+    expect(screen.getByRole("dialog")).toBeDefined();
+    press();
     expect(screen.queryByRole("dialog")).toBeNull();
-    globalThis.history.replaceState(null, "", "/");
   });
 
   it("closes by Enter on its close button, and opens no result", () => {
@@ -388,7 +428,7 @@ describe("CommandPalette", () => {
     const { unmount } = renderInSite(inLanguage(TRANSLATED));
 
     act(() => {
-      setCommandPaletteOpen(true);
+      openOverlay("search");
     });
 
     const title = screen.getByText("Xác nhận một hành động phá hủy");
@@ -398,6 +438,9 @@ describe("CommandPalette", () => {
 
     unmount();
     renderInSite(inLanguage(inVietnamese({ lang: "en" })));
+    act(() => {
+      openOverlay("search");
+    });
 
     expect(screen.getByText("Confirm a destructive action").lang).toBe("en");
     expect(screen.getByText("Hướng dẫn · Cách làm").lang).toBe("");

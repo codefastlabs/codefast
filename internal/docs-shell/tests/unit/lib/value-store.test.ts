@@ -31,6 +31,27 @@ describe("createValueStore", () => {
     expect(renders).toBe(2);
   });
 
+  it("follows what else changes it from its first reader to its last, and again for the next one", () => {
+    const unfollow = vi.fn<() => void>();
+    const follow = vi.fn<() => () => void>(() => unfollow);
+    const store = createValueStore("a", follow);
+
+    store.set("b");
+    expect(follow).not.toHaveBeenCalled();
+
+    const first = renderHook(() => store.useValue());
+    const second = renderHook(() => store.useValue());
+
+    first.unmount();
+    expect([follow, unfollow].map(({ mock }) => mock.calls.length)).toEqual([1, 0]);
+
+    second.unmount();
+    expect([follow, unfollow].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
+
+    renderHook(() => store.useValue());
+    expect(follow).toHaveBeenCalledTimes(2);
+  });
+
   it("renders on the server with the value it started with", () => {
     const store = createValueStore("a");
 

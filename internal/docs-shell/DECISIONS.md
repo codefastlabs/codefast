@@ -1731,3 +1731,37 @@ any order and whatever sign stands between two, and so do the filters of the ind
 it, finds "Alert Dialog".
 
 **Consequences.** A word with a slip in it finds no page, even where its first letters are right.
+
+## Back closes what is open over a page
+
+**Status:** Accepted
+
+**Context.** A phone has no Escape. Its visitors close things with Back, and the menu, the search and the list of
+contents cover most of a page there. The browser knows nothing of these parts, so Back opens the page before, or leaves
+the site. The parts know nothing of each other or of the page either: one stays open when another opens over it, or when
+the page under it changes.
+
+**Decision.** One part of the shell is open at a time, `lib/overlay.ts` knows which, and it closes when the page
+changes.
+
+- **On a touch screen an open part has an entry in the history, over that of its page.** Back closes the part, and the
+  next Back opens the page before. The router and what counts the page views do not see this entry.
+- **With a mouse it has none.** Escape closes a part there, and an entry for each menu that opens would take away the
+  pages that Forward leads to.
+- **What a part leads to takes the place of its entry,** within the tap: a page, a heading or another site. Back passes
+  over an entry that a script adds without a tap, so it could skip a page that opened any later.
+- **A part that closes in another way takes its entry along.**
+- **The page keeps still under the list of contents,** which is as tall as the window allows and would scroll away with
+  its button.
+- **The privacy banner is no such part,** since it stays from page to page. Opened from the menu, it waits for the menu
+  to close. The focus then moves to it, and from there back to the button of the menu.
+
+`CloseWatcher` is made for this, but the browsers the sites support do not all have it, and the HTML Standard names Back
+as a way to close things on Android, not on an iPhone. The router can hold Back only where the page before is one of its
+own, so not on the first page of a visit.
+
+**Consequences.** A new part that opens over a page takes a name in `Overlay` and spreads `useOverlay` on its root, and
+what it opens past the router goes through `openAddress`. Chrome and Safari load a page anew when Back leads there from
+a site that was opened from one of its parts. Where a link led to a heading and the page is loaded again with a part
+open, one Back shows nothing. jsdom has no Back button, and `page.goBack()` of Playwright passes over no entry, so a
+change to `lib/overlay.ts` is also checked with the Back of each browser itself.

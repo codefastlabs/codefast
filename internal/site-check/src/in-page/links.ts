@@ -51,6 +51,27 @@ export function outlineName(): string | undefined {
 }
 
 /**
+ * Whether an open outline runs past the window, where no one can reach its links.
+ *
+ * @since 0.0.0
+ */
+export async function outlinePastWindow(outline: string): Promise<ReadonlyArray<Fault>> {
+  const box = document.querySelector(outline);
+
+  if (box === null) {
+    return [];
+  }
+
+  // It grows as it opens.
+  await Promise.allSettled(box.getAnimations().map(({ finished }) => finished));
+
+  const { bottom, top } = box.getBoundingClientRect();
+  const by = Math.round(Math.max(-top, bottom - innerHeight));
+
+  return by > 0 ? [{ detail: `by ${String(by)}px`, name: "the open outline runs past the window" }] : [];
+}
+
+/**
  * The target of the last link of an open outline that a visitor sees.
  *
  * @since 0.0.0

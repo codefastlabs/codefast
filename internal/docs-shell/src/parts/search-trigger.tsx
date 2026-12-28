@@ -4,7 +4,7 @@ import { SearchIcon } from "lucide-react";
 import type { JSX } from "react";
 import { useSyncExternalStore } from "react";
 
-import { setCommandPaletteOpen } from "#search/command-palette-store";
+import { openOverlay } from "#lib/overlay";
 
 function isApple(): boolean {
   return /Mac|iPhone|iPad/.test(globalThis.navigator.platform || globalThis.navigator.userAgent);
@@ -44,7 +44,7 @@ export function SearchTrigger({ label }: { readonly label: string }): JSX.Elemen
         size="sm"
         variant="outline"
         onClick={() => {
-          setCommandPaletteOpen(true);
+          openOverlay("search");
         }}
       >
         <SearchIcon aria-hidden />
@@ -58,7 +58,7 @@ export function SearchTrigger({ label }: { readonly label: string }): JSX.Elemen
         size="icon-sm"
         variant="ghost"
         onClick={() => {
-          setCommandPaletteOpen(true);
+          openOverlay("search");
         }}
       >
         <SearchIcon aria-hidden />

@@ -96,6 +96,17 @@ const FAULTY: Readonly<Record<string, FaultyPage>> = {
     change: ['<a href="/other">a link</a>', '<a href="/other" aria-label="The other page">a link</a>'],
     faults: ['label-content-name-mismatch: <a href="/other" aria-label="The other page">a link</a>'],
   },
+  "/outline-above-the-window": {
+    change: ["</head>", "<style>[data-slot=popover-content] { inset-block: -9px auto !important; }</style></head>"],
+    faults: ["the open outline runs past the window"],
+  },
+  "/outline-below-the-window": {
+    change: [
+      "</head>",
+      "<style>[data-slot=popover-content] { inset-block: 0 auto !important; height: 1000px; }</style></head>",
+    ],
+    faults: ["the open outline runs past the window"],
+  },
   "/outline-without-a-button": {
     change: ['<button class="phone" type="button">On this page</button>', ""],
     faults: [`a phone has no button for the outline, "On this page"`],

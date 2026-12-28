@@ -15,6 +15,7 @@ import type { JSX } from "react";
 
 import type { LanguageChoice } from "#frame/use-language-choices";
 import { useLanguageChoices } from "#frame/use-language-choices";
+import { openAddress, useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { LANGUAGES } from "#messages/languages";
 
@@ -45,9 +46,10 @@ export function LanguageMenu(): JSX.Element | null {
   const { language, languages } = useMessages();
   const choices = useLanguageChoices();
   const code = language.toUpperCase();
+  const overlay = useOverlay("language");
 
   return choices.length === 0 ? null : (
-    <DropdownMenu>
+    <DropdownMenu {...overlay}>
       <DropdownMenuTrigger asChild>
         <Button
           aria-label={languages.current(LANGUAGES[language].name, code)}
@@ -70,7 +72,7 @@ export function LanguageMenu(): JSX.Element | null {
 
             // The menu also reports a pick of the language that is open, which only closes it.
             if (choice?.current === false) {
-              globalThis.location.assign(choice.href);
+              openAddress(choice.href);
             }
           }}
         >

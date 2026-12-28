@@ -14,11 +14,11 @@ import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { useDocs } from "#data/docs-context";
 import { addressWhere, pageWhere } from "#data/page-kind";
 import { ENGLISH_DOCS } from "#data/page-loader";
+import { openAddress, toggleOverlay, useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { englishLang } from "#messages/languages";
 import type { Messages } from "#messages/table";
 import { useSearchShortcut } from "#parts/search-trigger";
-import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#search/command-palette-store";
 import { textsHoldWords } from "#search/query-words";
 import type { SearchAnswer, SearchHit } from "#search/search";
 import { prepareSearch, searchSites } from "#search/search";
@@ -172,7 +172,7 @@ function StateBlock({ children }: { readonly children: ReactNode }): JSX.Element
  * @since 0.0.1
  */
 export function CommandPalette(): JSX.Element {
-  const open = useCommandPaletteOpen();
+  const { onOpenChange, open } = useOverlay("search");
   const { config } = useSite();
   const { manifest } = useDocs();
   const messages = useMessages();
@@ -198,7 +198,7 @@ export function CommandPalette(): JSX.Element {
 
       if (key?.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        toggleCommandPalette();
+        toggleOverlay("search");
       }
     }
 
@@ -268,15 +268,15 @@ export function CommandPalette(): JSX.Element {
   }
 
   function go(url: string): void {
-    setCommandPaletteOpen(false);
+    onOpenChange(false);
 
     if (url.startsWith(`${pathname}#`)) {
       // The router does nothing for an address that is open, where the browser goes to the heading once more.
-      globalThis.location.assign(url.slice(pathname.length));
+      openAddress(url.slice(pathname.length));
     } else if (url.startsWith("/")) {
       void navigate({ to: url });
     } else {
-      globalThis.location.assign(url);
+      openAddress(url);
     }
   }
 
@@ -286,7 +286,7 @@ export function CommandPalette(): JSX.Element {
       description={words.describe}
       open={open}
       title={label}
-      onOpenChange={setCommandPaletteOpen}
+      onOpenChange={onOpenChange}
     >
       <Command className="max-md:rounded-none!" label={label} shouldFilter={false}>
         {/* The space around the field is on the whole line, so its scope and the close button stand in its middle. */}

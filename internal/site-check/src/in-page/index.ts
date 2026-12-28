@@ -3,7 +3,7 @@
 export { axeFaults, contrastFaults } from "#in-page/axe";
 export { dropFocus, toTop } from "#in-page/dom";
 export { boxFaults, focusFaults } from "#in-page/focus";
-export { farthestTarget, lastTargetIn, missedTarget, outlineName } from "#in-page/links";
+export { farthestTarget, lastTargetIn, missedTarget, outlineName, outlinePastWindow } from "#in-page/links";
 export { demosStart, pageStarts } from "#in-page/react";
 export { structureFaults } from "#in-page/structure";
 export { movingChoices, sidewaysScroll, wideCards } from "#in-page/width";
