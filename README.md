@@ -142,21 +142,22 @@ pnpm dev              # start every app's dev server, from package source
 
 ### Scripts
 
-| Command                | Description                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`             | Start every app's dev server from package source; no build needed                                                               |
-| `pnpm build:packages`  | Build every library workspace, `packages/*` and `internal/*` (run after editing any package source)                             |
-| `pnpm check-types`     | Type-check the whole repo with native `tsc --noEmit`                                                                            |
-| `pnpm check`           | Type check + format check + knip + docs capture check, then lint once the builds it reads exist (no fixes)                      |
-| `pnpm check:fix`       | Build the packages, then lint with `--fix` + format write                                                                       |
-| `pnpm test`            | Run every test category across the monorepo                                                                                     |
-| `pnpm test:unit`       | Run only the unit category (`test:integration`, `test:e2e`, `test:type` too)                                                    |
-| `pnpm test:coverage`   | Run tests with coverage reports                                                                                                 |
-| `pnpm verify`          | Full gate: build, lint, format, type check, tests with coverage, knip, docs capture and benchmark checks, audits, exports check |
-| `pnpm bench`           | Run the benchmark suites                                                                                                        |
-| `pnpm cli:audit`       | Run every source audit (links, comments, imports, layers, …) in one report — what CI runs                                       |
-| `pnpm cli:audit:links` | Check every Markdown link and anchor in the repo                                                                                |
-| `pnpm release`         | Add a changeset for a package change                                                                                            |
+| Command                | Description                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | Start every app's dev server from package source; no build needed                                                                      |
+| `pnpm build:packages`  | Build every library workspace, `packages/*` and `internal/*` (run after editing any package source)                                    |
+| `pnpm check-types`     | Type-check the whole repo with native `tsc --noEmit`                                                                                   |
+| `pnpm check`           | Type check + format check + knip + docs capture check, then lint once the builds it reads exist (no fixes)                             |
+| `pnpm check:fix`       | Build the packages, then lint with `--fix` + format write                                                                              |
+| `pnpm test`            | Run every test category across the monorepo                                                                                            |
+| `pnpm test:unit`       | Run only the unit category (`test:integration`, `test:e2e`, `test:type` too)                                                           |
+| `pnpm test:coverage`   | Run tests with coverage reports                                                                                                        |
+| `pnpm verify`          | Full gate: build, lint, format, type check, tests with coverage, knip, docs capture and benchmark checks, audits, exports check        |
+| `pnpm bench`           | Run the benchmark suites                                                                                                               |
+| `pnpm cli:audit`       | Run every source audit (links, comments, imports, layers, …) in one report — what CI runs                                              |
+| `pnpm site-check`      | Build the docs sites and open every page in Chrome, failing for a fault that a visitor would meet; add `--filter=@apps/<site>` for one |
+| `pnpm cli:audit:links` | Check every Markdown link and anchor in the repo                                                                                       |
+| `pnpm release`         | Add a changeset for a package change                                                                                                   |
 
 Linting and formatting run on [Oxc](https://oxc.rs) (Oxlint + Oxfmt). Native
 [TypeScript 7](https://www.typescriptlang.org) (`tsc`) handles both type checking and library builds, emitting `.js` and
