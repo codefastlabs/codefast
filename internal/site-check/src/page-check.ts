@@ -70,7 +70,7 @@ function linkTo(id: string): string {
   return `:is(a[href=${JSON.stringify(`#${id}`)}], a[href=${JSON.stringify(`#${encodeURIComponent(id)}`)}])`;
 }
 
-/** Follows a link, then looks at the page at every width. Gives the heading that the link leads to. */
+/** Follows links, then looks at the page at every width. Gives the heading that the first link leads to. */
 async function lookOnLaptop(page: Page, check: PageCheck, note: Note): Promise<string | undefined> {
   const heading = await inPage(page, "farthestTarget");
 
@@ -80,7 +80,7 @@ async function lookOnLaptop(page: Page, check: PageCheck, note: Note): Promise<s
   }
 
   await wake(page, note);
-  note(await inPage(page, "structureFaults"));
+  note([...(await inPage(page, "structureFaults")), ...(await inPage(page, "misplacedMark"))]);
 
   for (const width of WIDTHS) {
     await resize(page, width);

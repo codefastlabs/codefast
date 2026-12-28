@@ -1765,3 +1765,25 @@ what it opens past the router goes through `openAddress`. Chrome and Safari load
 a site that was opened from one of its parts. Where a link led to a heading and the page is loaded again with a part
 open, one Back shows nothing. jsdom has no Back button, and `page.goBack()` of Playwright passes over no entry, so a
 change to `lib/overlay.ts` is also checked with the Back of each browser itself.
+
+## The outline marks every section in its turn
+
+**Status:** Accepted
+
+**Context.** "On this page" marks the section the reader is at, and a screen reader is told the same. The plain rule is
+that a section is reached once its heading stands where its own link puts it, under the header. A page ends before its
+last headings can come up that far, so by that rule they are never marked, not even after a press on one of them.
+
+**Decision.**
+
+- **The section that a link leads to is the marked one,** until the reader scrolls on. The link may be an entry of the
+  outline, stand in the text, or be the address of the page.
+- **Otherwise the mark follows the scrolling and passes no section over.** Over the last stretch of a page it moves
+  ahead of the headings, by as much as it takes to be on the last one at the end of the page.
+
+Room under the last section would let its heading come up, and leave an empty screen at the end of every page. A mark on
+every section in view would tell a screen reader that the page is at several places.
+
+**Consequences.** Near the end of a page the mark moves on while the heading before still has text in view. A page that
+does not scroll keeps its first section marked until a link is followed. Only a browser knows where a heading stands, so
+`site-check` presses every entry of an outline.

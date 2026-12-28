@@ -107,6 +107,13 @@ const FAULTY: Readonly<Record<string, FaultyPage>> = {
     ],
     faults: ["the open outline runs past the window"],
   },
+  "/outline-that-marks-another": {
+    change: [
+      "</body>",
+      `<script>const [first, last] = document.querySelectorAll("aside a"); addEventListener("hashchange", () => { first.ariaCurrent = "location"; last.ariaCurrent = null; });</script></body>`,
+    ],
+    faults: ["the outline does not mark the entry that was pressed"],
+  },
   "/outline-without-a-button": {
     change: ['<button class="phone" type="button">On this page</button>', ""],
     faults: [`a phone has no button for the outline, "On this page"`],

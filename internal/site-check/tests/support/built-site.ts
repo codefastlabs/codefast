@@ -29,7 +29,7 @@ label, a, button { min-height: 24px; }
 }
 `;
 
-/** Takes the page over as React does, asks a newcomer the question, and opens the outline on a phone. */
+/** Takes the page over as React does, asks a newcomer the question, marks the outline, and opens it on a phone. */
 const SCRIPT = `
 for (const element of document.querySelectorAll("body *")) {
   element.__reactFiber$fake = {};
@@ -42,6 +42,12 @@ if (!document.cookie.includes("answer=")) {
     event.target.closest("section").remove();
   });
 }
+
+addEventListener("hashchange", () => {
+  for (const link of document.querySelectorAll("aside nav a")) {
+    link.ariaCurrent = link.hash === location.hash ? "location" : null;
+  }
+});
 
 document.querySelector(".phone")?.addEventListener("click", () => {
   const outline = document.createElement("div");

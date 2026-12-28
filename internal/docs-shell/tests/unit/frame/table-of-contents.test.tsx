@@ -4,7 +4,8 @@ import type { JSX } from "react";
 
 import { MAIN_ID } from "#frame/page-main";
 import { TableOfContentsPopover, TableOfContentsRail } from "#frame/table-of-contents";
-import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
+import { atPath } from "#tests/unit/support/router";
+import { createMemoryConsentStorage, createTestRuntime, renderInSite, TestSite } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
@@ -17,14 +18,15 @@ const TOC: ReadonlyArray<TocEntry> = [
 ];
 
 function Page({ shown }: { readonly shown: boolean }): JSX.Element {
-  return (
+  return atPath(
+    "/",
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
       <main id={MAIN_ID}>
         <h2 id="core">Core</h2>
         {shown ? <h2 id="injection">Injection</h2> : null}
       </main>
       <TableOfContentsRail editUrl="https://example.com" toc={TOC} />
-    </TestSite>
+    </TestSite>,
   );
 }
 
@@ -47,28 +49,18 @@ describe("TableOfContentsRail", () => {
       expect(outline()).toEqual(["#core"]);
     });
   });
-
-  it("marks the heading its own link scrolled to, which stops 24px under the header", () => {
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-      return new DOMRect(0, this.id === "core" ? -300 : 24);
-    });
-
-    render(<Page shown />);
-
-    expect(screen.getByRole("link", { current: "location" }).getAttribute("href")).toBe("#injection");
-  });
 });
 
 describe("TableOfContentsPopover", () => {
   async function openOutline(): Promise<HTMLElement> {
-    render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+    renderInSite(
+      <>
         <TableOfContentsPopover editUrl="https://example.com" toc={TOC} />
         <main id={MAIN_ID}>
           <h2 id="core">Core</h2>
           <h2 id="injection">Injection</h2>
         </main>
-      </TestSite>,
+      </>,
     );
 
     const trigger = screen.getByRole("button", { name: "On this page" });
