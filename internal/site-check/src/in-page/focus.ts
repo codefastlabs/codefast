@@ -1,7 +1,7 @@
 /** What a visitor with a keyboard meets: where Tab stops, and whether each stop shows that it has the focus. */
 
 import type { Fault } from "#fault";
-import { nameOf, SAMPLE, wordsOf } from "#in-page/dom";
+import { dropFocus, nameOf, SAMPLE, wordsOf } from "#in-page/dom";
 
 const CONTROL = "a[href], button, input, select, textarea, summary";
 
@@ -156,9 +156,7 @@ export function focusFaults(): ReadonlyArray<Fault> {
   );
   const faults = stops.flatMap((stop) => {
     // A list of tabs hands a focus on to the tab that is open.
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
+    dropFocus();
 
     const holders = holdersOf(stop).map((holder) => ({ holder, look: lookOf(holder), ring: ringOf(holder) }));
 

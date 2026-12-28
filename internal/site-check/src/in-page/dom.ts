@@ -73,3 +73,14 @@ export async function toTop(): Promise<void> {
   scrollTo({ behavior: "instant", left: 0, top: 0 });
   await drawn();
 }
+
+/**
+ * Takes the focus from whatever control has it.
+ *
+ * @since 0.0.0
+ */
+export function dropFocus(): void {
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+}

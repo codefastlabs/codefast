@@ -39,10 +39,14 @@ export interface PageCheck {
   readonly state: Answer["state"];
 }
 
+/** Takes the picture of a view as a visitor finds the page: nothing under the pointer, and no control in focus. */
 async function takePicture(page: Page, { pathname, pictures }: PageCheck, view: string): Promise<void> {
   if (pictures === undefined) {
     return;
   }
+
+  await page.mouse.move(-1, -1);
+  await inPage(page, "dropFocus");
 
   const name = pathname === "/" ? "home" : pathname.slice(1).replaceAll("/", "_");
   const file = path.join(pictures.folder, `${name}-${view.replaceAll(" ", "-")}.png`);

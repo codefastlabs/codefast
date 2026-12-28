@@ -1,6 +1,6 @@
 /** Opens a small built site in Chrome: a sound page, and for each rule a page that breaks it by one change. */
 
-import { rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import type { PageReport } from "#page-report";
@@ -229,6 +229,24 @@ describe.concurrent("a site", () => {
       { detail: "", name: "the page could not be checked: React has not taken it over" },
     ]);
     expect(report?.isComplete).toBe(false);
+  }, 60_000);
+
+  test("is drawn as nobody has touched it", async () => {
+    // The last stop of the Tab key keeps the focus, at the width of a phone as well.
+    const plain = SOUND_PAGE.replace("</aside>", '</aside><footer><button type="button">Choices</button></footer>');
+    const touched = plain.replace("</head>", "<style>:root:has(a:hover, :focus) * { background: red }</style></head>");
+    const output = outputOf({ pages: { "/plain": plain, "/touched": touched } });
+    const folder = path.join(output, "pictures");
+
+    mkdirSync(folder);
+    await checkSite({ output, pages: ["/plain", "/touched"], pictures: { folder, of: "page" } });
+
+    const pictureOf = (name: string, view: string): Buffer => readFileSync(path.join(folder, `${name}-${view}.png`));
+    const unlike = ["1440px-light", "390px-light", "390px-dark", "1440px-dark"].filter(
+      (view) => !pictureOf("touched", view).equals(pictureOf("plain", view)),
+    );
+
+    expect(unlike).toEqual([]);
   }, 60_000);
 
   test("fails for the question it asks newcomers, on the home page", async () => {
