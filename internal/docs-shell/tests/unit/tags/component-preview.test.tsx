@@ -73,7 +73,7 @@ function Page(): JSX.Element {
 }
 
 async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyArray<unknown>> {
-  await demoModule("counter-demo");
+  await demoModule("counter-demo").load();
 
   // `<Hydrate>` takes its server branch where `window` is undefined, as during prerendering.
   vi.stubGlobal("window", undefined);
@@ -150,7 +150,7 @@ describe("ComponentPreview", () => {
   );
 
   it("gives the page's lead demo a heading its outline can link, and leaves every other preview alone", async () => {
-    await demoModule("counter-demo");
+    await demoModule("counter-demo").load();
 
     render(
       <LeadDemoContext value="counter-demo">
@@ -172,7 +172,7 @@ describe("ComponentPreview", () => {
 
   // jsdom lays nothing out, so this holds the classes the width comes from.
   it("gives its demo the box's whole width, centred unless it aligns to the start", async () => {
-    await demoModule("counter-demo");
+    await demoModule("counter-demo").load();
 
     render(
       <>
@@ -188,7 +188,7 @@ describe("ComponentPreview", () => {
   });
 
   it("names its tab list after the heading it sits under, so two previews on a page differ", async () => {
-    await demoModule("counter-demo");
+    await demoModule("counter-demo").load();
 
     render(
       <>
@@ -204,7 +204,7 @@ describe("ComponentPreview", () => {
   });
 
   it("gives its tabs the tap area of a phone control", async () => {
-    await demoModule("counter-demo");
+    await demoModule("counter-demo").load();
     render(<ComponentPreview code="" name="counter-demo" />);
 
     expect(screen.getAllByRole("tab").map((tab) => tab.classList.contains("hit-area"))).toEqual([true, true]);

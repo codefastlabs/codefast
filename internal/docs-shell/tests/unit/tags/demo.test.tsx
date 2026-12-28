@@ -71,7 +71,7 @@ afterEach(() => {
 
 describe("Demo", () => {
   it("hands its component the site's code block, with a copy button and the file's name on the region", async () => {
-    await demoModule("config-demo");
+    await demoModule("config-demo").load();
     const { container } = await act(async () => renderInSite(<Demo name="config-demo" />));
 
     expect(screen.getByRole("button", { name: "Copy code" })).toBeTruthy();
@@ -79,7 +79,7 @@ describe("Demo", () => {
   });
 
   it("hands its component the version of the site's package", async () => {
-    await demoModule("version-demo");
+    await demoModule("version-demo").load();
     await act(async () => renderInSite(<Demo name="version-demo" />));
 
     expect(screen.getByText("Runs 1.2.3")).toBeTruthy();
@@ -92,7 +92,7 @@ describe("Demo", () => {
       revealed.push(this.textContent);
     };
 
-    await demoModule("choice-demo");
+    await demoModule("choice-demo").load();
     await act(async () => renderInSite(<Demo name="choice-demo" />));
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("radio"));

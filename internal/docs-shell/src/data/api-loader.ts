@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { apiIndex, apiPages } from "virtual:docs-api/index";
 
 import { categoryId } from "#data/component-catalog";
+import type { SplitModule } from "#lib/module-cache";
 import { moduleCache } from "#lib/module-cache";
 
 /**
@@ -33,11 +34,11 @@ export interface ApiPageData {
 }
 
 /**
- * Starts loading an API page's chunk, once.
+ * The module of an API page.
  *
  * @since 0.0.1
  */
-export const apiPageModule: (slug: string) => Promise<{ default: ApiPage }> = moduleCache(apiPages, "API page");
+export const apiPageModule: (slug: string) => SplitModule<{ default: ApiPage }> = moduleCache(apiPages, "API page");
 
 /**
  * An API page route's loader body: the page's chunk, loaded before render, or the 404.
@@ -51,7 +52,7 @@ export async function loadApiPage(slug: string): Promise<ApiPageData> {
     throw notFound();
   }
 
-  await apiPageModule(slug);
+  await apiPageModule(slug).load();
 
   return { description: summary.description, slug, title: summary.title };
 }

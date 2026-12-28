@@ -174,7 +174,7 @@ function Swatch({ checked, palette }: { readonly checked: boolean; readonly pale
  */
 function SpecimenTitle({ name }: { readonly name: string }): JSX.Element {
   const { specimen, tabs } = useMessages();
-  const { shows } = use(demoModule(name));
+  const { shows } = use(demoModule(name).arrival());
   const total = apiIndex === null ? 0 : componentCount(apiIndex.categories);
 
   return <>{shows === undefined || total === 0 ? tabs.components : specimen.shows(shows.length, total)}</>;

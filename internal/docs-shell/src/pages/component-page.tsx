@@ -11,6 +11,7 @@ import { galleryModel } from "#data/gallery-loader";
 import { ComponentNav } from "#frame/component-nav";
 import { DocsFrame } from "#frame/docs-frame";
 import { PageActions } from "#frame/page-actions";
+import { PageBoundary } from "#frame/page-boundary";
 import { PageContent } from "#frame/page-content";
 import { Pager } from "#frame/pager";
 import { useMessages } from "#messages/context";
@@ -25,26 +26,21 @@ import { INSTALL_ID } from "#tags/home-context";
 import { ApiPageContext } from "#tags/props";
 
 /**
- * A component's page beside the components of its category: the page's actions, how many parts the module exports, its
- * import path and the way to the install command on the home page, then the compiled MDX, which opens with the
- * component's first demo, and the previous and next components.
- *
- * @remarks
- * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no
- * edit to the page. The route loader has already awaited the page, its demos and its API page (see
- * `loadComponentPage`).
- *
- * @since 0.0.1
+ * Props for {@link ComponentPage}.
  */
-export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.Element {
+export interface ComponentPageProps {
+  readonly page: ManifestPage;
+}
+
+function ComponentPageView({ page }: ComponentPageProps): JSX.Element {
   const { config } = useSite();
   const messages = useMessages();
   const { component } = messages;
   const { preview } = page.lang === undefined ? messages : en;
   const { manifest, pageModule } = useDocs();
   const slug = componentSlug(page.url);
-  const module = use(pageModule(page.slug));
-  const reference = use(apiPageModule(slug)).default;
+  const module = use(pageModule(page.slug).arrival());
+  const reference = use(apiPageModule(slug).arrival()).default;
   const parts = componentParts(reference.symbols).length;
   const importPath = `${apiIndex?.packageName ?? ""}/${slug}`;
   const { categories } = galleryModel(apiIndex?.categories ?? []);
@@ -94,5 +90,25 @@ export function ComponentPage({ page }: { readonly page: ManifestPage }): JSX.El
         url={page.url}
       />
     </DocsFrame>
+  );
+}
+
+/**
+ * A component's page beside the components of its category: the page's actions, how many parts the module exports, its
+ * import path and the way to the install command on the home page, then the compiled MDX, which opens with the
+ * component's first demo, and the previous and next components.
+ *
+ * @remarks
+ * The part count, the import path and a `<Props>` table come from the API reference, so they follow the package with no
+ * edit to the page. The route loader has already awaited the page, its demos and its API page (see
+ * `loadComponentPage`).
+ *
+ * @since 0.0.1
+ */
+export function ComponentPage({ page }: ComponentPageProps): JSX.Element {
+  return (
+    <PageBoundary slug={page.slug}>
+      <ComponentPageView page={page} />
+    </PageBoundary>
   );
 }

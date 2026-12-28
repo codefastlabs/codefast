@@ -50,7 +50,7 @@ vi.mock("virtual:docs-content/pages", () => ({
 }));
 
 async function renderPage(page: ManifestPage): Promise<void> {
-  await ENGLISH_DOCS.pageModule("page");
+  await ENGLISH_DOCS.pageModule("page").load();
   await act(async () => {
     renderInSite(<DocsPage page={page} />);
   });
@@ -114,7 +114,7 @@ describe("DocsPage with no translation yet", () => {
       pages: {},
     });
 
-    await docs.pageModule("page");
+    await docs.pageModule("page").load();
     await act(async () => {
       renderInSite(
         <MessagesContext value={vietnamese}>

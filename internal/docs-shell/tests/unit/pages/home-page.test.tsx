@@ -41,7 +41,7 @@ describe("StandalonePage", () => {
   it("keeps an aside ahead of the text it stands beside, so the Tab key meets it first", async () => {
     const runtime = createTestRuntime(createMemoryConsentStorage());
 
-    await Promise.all([resolveRegion(runtime), ENGLISH_DOCS.pageModule("privacy")]);
+    await Promise.all([resolveRegion(runtime), ENGLISH_DOCS.pageModule("privacy").load()]);
     await act(async () => {
       render(
         <TestSite consent={runtime}>

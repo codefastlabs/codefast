@@ -28,13 +28,15 @@ vi.mock("virtual:docs-api/index", () => ({
   apiPages: {},
 }));
 
-// Every load is recorded: `demoModule` starts one once, and its own cache answers the next call.
+// Every load is recorded: the cache behind `demoModule` would start one once and answer the next call itself.
 vi.mock("#data/page-loader", () => ({
-  demoModule: (name: string) => {
-    loaded.push(name);
+  demoModule: (name: string) => ({
+    load: () => {
+      loaded.push(name);
 
-    return Promise.resolve();
-  },
+      return Promise.resolve();
+    },
+  }),
 }));
 
 beforeEach(() => {

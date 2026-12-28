@@ -100,7 +100,7 @@ async function renderButton(): Promise<void> {
     throw new Error("The Button page is missing");
   }
 
-  await Promise.all([ENGLISH_DOCS.pageModule("button"), apiPageModule("button")]);
+  await Promise.all([ENGLISH_DOCS.pageModule("button").load(), apiPageModule("button").load()]);
   await act(async () => {
     renderInSite(<ComponentPage page={BUTTON} />, { at: BUTTON.url });
   });

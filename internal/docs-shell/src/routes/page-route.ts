@@ -50,7 +50,7 @@ export async function loadComponentPage(given: PageLoaderContext): Promise<DocsP
     throw notFound();
   }
 
-  const [data] = await Promise.all([loadPage(given), apiPageModule(slug)]);
+  const [data] = await Promise.all([loadPage(given), apiPageModule(slug).load()]);
 
   return data;
 }

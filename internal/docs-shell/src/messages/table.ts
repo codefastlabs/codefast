@@ -242,8 +242,6 @@ export interface Messages {
   readonly notFound: {
     /** The title of the browser's tab. */
     readonly document: (site: string) => string;
-    readonly goHome: string;
-    readonly goOverview: string;
     readonly onHub: (site: string) => string;
     readonly onSite: (site: string) => string;
     readonly otherPackages: string;
@@ -283,6 +281,8 @@ export interface Messages {
     readonly breadcrumb: string;
     readonly concepts: string;
     readonly edit: string;
+    readonly goHome: string;
+    readonly goOverview: string;
     readonly next: string;
     readonly onGithub: string;
     readonly onThisPage: string;
@@ -291,6 +291,12 @@ export interface Messages {
     readonly skip: string;
     /** The note over a page with no translation yet, whose text is the English one. */
     readonly untranslated: { readonly link: string; readonly text: string; readonly title: string };
+  };
+
+  readonly pageError: {
+    readonly lead: string;
+    readonly reload: string;
+    readonly title: string;
   };
 
   readonly preview: {

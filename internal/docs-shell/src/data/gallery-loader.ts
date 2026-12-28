@@ -78,7 +78,7 @@ export function galleryModel(
  * rest load when "Show all" or a filter reveals them.
  */
 async function loadFirstDemos(entries: ReadonlyArray<GalleryEntry>): Promise<void> {
-  await Promise.all(entries.slice(0, GALLERY_FIRST_CARDS).map((entry) => demoModule(componentDemo(entry.slug))));
+  await Promise.all(entries.slice(0, GALLERY_FIRST_CARDS).map((entry) => demoModule(componentDemo(entry.slug)).load()));
 }
 
 /**
