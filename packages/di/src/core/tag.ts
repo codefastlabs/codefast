@@ -52,9 +52,11 @@ export interface BindingTag<Value = unknown> {
  * @since 0.6.0
  */
 export interface TagKey<Value = unknown> {
+  /** The name that error messages show. Two keys of the same name are still two keys. */
   readonly name: string;
   /** Process-monotonic, so a key set is a mask and the registry can index on a number. */
   readonly id: number;
+  /** The key's bit in the mask of a slot or a request, which rules a slot out before any value is compared. */
   readonly mask: TagKeyMask;
   /** The criterion for one value, interned: the same value always yields the same object. */
   of(value: Value): BindingTag<Value>;

@@ -67,6 +67,81 @@ describe("slot steps before to*()", () => {
   });
 });
 
+describe("a second hook on one chain", () => {
+  const serviceToken = token<string>("chain.second-hook");
+  const replaced = (): never => {
+    throw new Error("the first hook ran");
+  };
+
+  it.each([
+    ["a constant", (container: Container) => container.bind(serviceToken).toConstantValue("value")],
+    [
+      "a singleton",
+      (container: Container) =>
+        container
+          .bind(serviceToken)
+          .toDynamic(() => "value")
+          .singleton(),
+    ],
+    [
+      "a transient",
+      (container: Container) =>
+        container
+          .bind(serviceToken)
+          .toDynamic(() => "value")
+          .transient(),
+    ],
+    [
+      "a scoped binding",
+      (container: Container) =>
+        container
+          .bind(serviceToken)
+          .toDynamic(() => "value")
+          .scoped(),
+    ],
+  ])("replaces the first onActivation() of %s", (_kind, bindTo) => {
+    const container = Container.create().createChild();
+    bindTo(container)
+      .onActivation(replaced)
+      .onActivation((_ctx, instance) => `${instance}!`);
+
+    expect(container.resolve(serviceToken)).toBe("value!");
+  });
+
+  it.each([
+    ["a constant", (container: Container) => container.bind(serviceToken).toConstantValue("value")],
+    [
+      "a singleton",
+      (container: Container) =>
+        container
+          .bind(serviceToken)
+          .toDynamic(() => "value")
+          .singleton(),
+    ],
+    [
+      "a scoped binding",
+      (container: Container) =>
+        container
+          .bind(serviceToken)
+          .toDynamic(() => "value")
+          .scoped(),
+    ],
+  ])("replaces the first onDeactivation() of %s", (_kind, bindTo) => {
+    const ended: Array<string> = [];
+    const container = Container.create().createChild();
+    bindTo(container)
+      .onDeactivation(replaced)
+      .onDeactivation((instance) => {
+        ended.push(instance);
+      });
+    container.resolve(serviceToken);
+
+    container.unbind(serviceToken);
+
+    expect(ended).toEqual(["value"]);
+  });
+});
+
 describe("scope refinement vs the cached instance", () => {
   it("discards the cached singleton when the scope changes, and does not resurrect it later", () => {
     const serviceToken = token<{ n: number }>("scope.flip");

@@ -14,8 +14,9 @@ Package source rules enforced by `pnpm cli:audit:comments`, `pnpm cli:audit:sinc
   `ARCHITECTURE.md` or the PR.
 - No numbers (benchmark figures, percentages, byte counts) and no history (`used to`, `previously`) in a source comment.
 - A source comment never points at a document (`see ARCHITECTURE.md`, a section number); it states the invariant.
-- Every export in `packages/*/src` has a doc comment whose summary is a third-person fragment ending in a period
-  (`Creates a …`), or a noun phrase for a non-function — never an imperative.
+- Every export in `packages/*/src`, and every method of one, has a doc comment whose summary is a third-person fragment
+  ending in a period (`Creates a …`), or a noun phrase for a non-function — never an imperative.
+  `pnpm --filter @internal/docs-shell test:integration` fails on a public method without a comment.
 - Say **appearance** for the user's preference (Light/Dark/Auto) and **color scheme** for the resolved value, not
   "theme".
 - TSDoc is parsed: put code-ish text and a loose `@`, `{`, `}` or `>` in backticks, never backslash-escaped, and never

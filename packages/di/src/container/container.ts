@@ -41,37 +41,112 @@ import { DependencyResolver } from "#resolution/resolver";
  * @since 0.3.16-canary.0
  */
 export interface Container extends Resolver, Binder {
+  /** Whether this container or a parent of it was disposed, after which every method but `disposeAsync()` fails. */
   readonly isDisposed: boolean;
 
+  /**
+   * Removes every binding this container has for a token, or the one an identifier names, and runs the deactivation
+   * hooks of the instances it keeps of them. Does nothing when there is none.
+   *
+   * @throws `AsyncDeactivationError` when a hook returns a promise, which only `unbindAsync()` waits for. The binding
+   * is removed all the same, and every hook has run.
+   */
   unbind(tokenOrId: Token<unknown> | Constructor | BindingIdentifier): void;
+  /** Does what `unbind()` does, and waits for the hooks that return a promise. */
   unbindAsync(tokenOrId: Token<unknown> | Constructor | BindingIdentifier): Promise<void>;
+  /**
+   * Removes every binding of this container, as `unbind()` does, and forgets the modules it loaded, so that each can be
+   * loaded again. The bindings of a parent stay.
+   *
+   * @throws `AsyncDeactivationError` when a hook returns a promise, which only `unbindAllAsync()` waits for.
+   */
   unbindAll(): void;
+  /** Does what `unbindAll()` does, and waits for the hooks that return a promise. */
   unbindAllAsync(): Promise<void>;
+  /**
+   * Removes every binding this container has for a class, as `unbind()` does, and starts the one that replaces them.
+   *
+   * @throws `RebindUnboundTokenError` when this container has none, even if a parent does: use `bind()`.
+   * @throws `AsyncDeactivationError` when a hook of an old one returns a promise: use `unbindAsync()`, then `bind()`.
+   */
   rebind<Value>(type: Constructor<Value>): ClassBindToBuilder<Value>;
+  /**
+   * Removes every binding this container has for a token, as `unbind()` does, and starts the one that replaces them.
+   *
+   * @throws `RebindUnboundTokenError` when this container has none, even if a parent does: use `bind()`.
+   * @throws `AsyncDeactivationError` when a hook of an old one returns a promise: use `unbindAsync()`, then `bind()`.
+   */
   rebind<Value, Names extends string = string>(token: Token<Value, Names>): BindToBuilder<Value, Names>;
+  /**
+   * Removes every binding this container has for a key typed as a token or a class, as `unbind()` does, and starts the
+   * one that replaces them.
+   *
+   * @throws `RebindUnboundTokenError` when this container has none, even if a parent does: use `bind()`.
+   * @throws `AsyncDeactivationError` when a hook of an old one returns a promise: use `unbindAsync()`, then `bind()`.
+   */
   rebind<Value, Names extends string = string>(
     key: Token<Value, Names> | Constructor<Value>,
   ): BindToBuilder<Value, Names>;
 
+  /**
+   * Adds the bindings of each module, in order. One that an earlier call loaded is only counted, and stays until it was
+   * unloaded as often. One whose setup throws leaves none of its bindings behind.
+   */
   load(...modules: Array<SyncModule>): void;
+  /** Does what `load()` does, for async modules too, and waits for the setup of each before the next one starts. */
   loadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void>;
+  /**
+   * Takes back one `load()` of each module. The last one removes the module's bindings, as `unbind()` does, and unloads
+   * what the module imported. Does nothing for a module that is not loaded.
+   *
+   * @throws `AsyncDeactivationError` when a hook returns a promise, which only `unloadAsync()` waits for.
+   */
   unload(...modules: Array<SyncModule>): void;
+  /** Does what `unload()` does, for async modules too, and waits for the hooks that return a promise. */
   unloadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void>;
 
+  /**
+   * Adds a hook for every binding this container has or gets for a token. It runs on each new instance, after the
+   * binding's own hook, and what it returns is handed out instead. Nothing removes it.
+   */
   onActivation<Value>(token: Token<Value> | Constructor<Value>, handler: ActivationHandler<Value>): void;
+  /**
+   * Adds a hook for every binding this container has or gets for a token. It runs on an instance when the binding is
+   * removed or the container disposed, before the binding's own hook. Nothing removes it.
+   */
   onDeactivation<Value>(token: Token<Value> | Constructor<Value>, handler: DeactivationHandler<Value>): void;
 
+  /**
+   * Creates a container that sees every binding of this one, can add or override its own, and keeps its own instance of
+   * a scoped one. Dispose each child: disposing this container makes them fail, but runs none of their hooks.
+   */
   createChild(): Container;
 
+  /**
+   * Runs the deactivation hooks of every instance this container holds, the latest first, and makes every other method
+   * fail from then on. Another call returns the same promise.
+   *
+   * @throws The error of a hook that threw, once all have run, or an `AggregateError` of several.
+   */
   disposeAsync(): Promise<void>;
+  /** Does what `disposeAsync()` does, for `await using` to call at the end of its block. */
   [Symbol.asyncDispose](): Promise<void>;
 
+  /**
+   * Creates every singleton of this container that does not exist yet, so that a fault in one shows at startup. A
+   * binding with a `when()` predicate is left to its first resolve.
+   */
   initializeAsync(): Promise<void>;
 
+  /**
+   * Returns whether this container or a parent has a binding for a token, or one that matches `options`. A token with
+   * nothing but named or tagged bindings counts too, though a `resolve()` without `options` finds none of them.
+   */
   has<Names extends string = string>(
     token: Token<unknown, Names> | Constructor,
     options?: NoInfer<ResolveOptions<Names>>,
   ): boolean;
+  /** Returns whether this container itself has a binding for a token, or one that matches `options`. */
   hasOwn<Names extends string = string>(
     token: Token<unknown, Names> | Constructor,
     options?: NoInfer<ResolveOptions<Names>>,
@@ -100,8 +175,11 @@ export interface ContainerOptions {
  * @since 0.3.16-canary.0
  */
 export interface ContainerStatic {
+  /** Creates an empty container. */
   create(options?: ContainerOptions): Container;
+  /** Creates a container and loads modules into it. For one with options too, call `create()` and then `load()`. */
   fromModules(...modules: Array<SyncModule>): Container;
+  /** Does what `fromModules()` does, for async modules too, and waits for their setup. */
   fromModulesAsync(...modules: Array<SyncModule | AsyncModule>): Promise<Container>;
 }
 

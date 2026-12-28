@@ -48,6 +48,7 @@ export class SymbolMetadataReader implements MetadataReader {
     return buckets;
   }
 
+  /** Returns what `@injectable` recorded on this very class, since a base class does not speak for its subclasses. */
   getConstructorMetadata(target: Constructor): ConstructorMetadata | undefined {
     return this.#read(target, INJECTABLE_KEY) as ConstructorMetadata | undefined;
   }

@@ -64,9 +64,38 @@ function hiddenIn(program: ESTree.Program): ReadonlyArray<ESTree.Span> {
     },
     MethodDefinition: addMember,
     PropertyDefinition: addMember,
+    TSAbstractMethodDefinition: addMember,
   }).visit(program);
 
   return hidden;
+}
+
+/**
+ * The methods that types, classes and objects declare. An object of a named type is left out, because a caller sees what
+ * the type says of its methods.
+ */
+function methodsIn(program: ESTree.Program): ReadonlyArray<ESTree.Span> {
+  const methods: Array<ESTree.Span> = [];
+  const add = (method: ESTree.Span): void => {
+    methods.push(method);
+  };
+
+  new Visitor({
+    MethodDefinition: (method) => {
+      if (method.kind === "method") {
+        add(method);
+      }
+    },
+    TSAbstractMethodDefinition: add,
+    TSMethodSignature: add,
+    VariableDeclarator: ({ id, init }) => {
+      if (init?.type === "ObjectExpression" && id.type === "Identifier" && !id.typeAnnotation) {
+        methods.push(...init.properties.filter((property) => property.type === "Property" && property.method));
+      }
+    },
+  }).visit(program);
+
+  return methods;
 }
 
 /** The methods, calls and constructors that types declare. */
@@ -95,16 +124,28 @@ function namesOf(declaration: ESTree.Statement | null): ReadonlyArray<string> {
     : [];
 }
 
-/**
- * What a file says of each name it exports, read by a parser the reference has no part in: the parts of every comment, and
- * every method, call and constructor.
- */
-function saidIn(file: string): ReadonlyMap<string, ReadonlyArray<string>> {
+/** What a file says of an export. */
+interface Said {
+  /** The parts of every comment, and every method, call and constructor. */
+  readonly parts: ReadonlyArray<string>;
+  /** The first line of each method that has no comment. */
+  readonly silentMethods: ReadonlyArray<string>;
+}
+
+/** What a file says of each name it exports, read by a parser the reference has no part in. */
+function saidIn(file: string): ReadonlyMap<string, Said> {
   const text = readFileSync(file, "utf8");
   const { comments, program } = parseSync(file, text);
   const hidden = hiddenIn(program);
+  const isHidden = (position: number): boolean => hidden.some((span) => position >= span.start && position < span.end);
+  const docComments = comments
+    .filter((comment) => comment.value.startsWith("*"))
+    // The subject of a comment is what follows it.
+    .map((comment) => ({ ...comment, subject: comment.end + text.slice(comment.end).search(/\S/) }));
+  const subjects = new Set(docComments.map((comment) => comment.subject));
   const signatures = signaturesIn(program);
-  const said = new Map<string, ReadonlyArray<string>>();
+  const silentMethods = methodsIn(program).filter(({ start }) => !isHidden(start) && !subjects.has(start));
+  const said = new Map<string, Said>();
   let start = 0;
 
   for (const statement of program.body) {
@@ -112,24 +153,28 @@ function saidIn(file: string): ReadonlyMap<string, ReadonlyArray<string>> {
     const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
     const isWithin = (span: ESTree.Span): boolean => span.start >= start && span.end <= end;
     const parts = [
-      ...comments.filter(isWithin).flatMap((comment) => {
-        const next = comment.end + text.slice(comment.end).search(/\S/);
+      ...docComments
+        .filter(isWithin)
         // Of the comments above a statement, only the one right above it is on it.
-        const isOn = comment.end > statement.start || next === statement.start;
-
-        return comment.value.startsWith("*") && isOn && !hidden.some((span) => next >= span.start && next < span.end)
-          ? partsOf(comment.value)
-          : [];
-      }),
+        .filter((comment) => comment.end > statement.start || comment.subject === statement.start)
+        .flatMap((comment) => (isHidden(comment.subject) ? [] : partsOf(comment.value))),
       ...signatures
         .filter(isWithin)
         .map((signature) => text.slice(signature.start, signature.end).replaceAll(/\/\*[^]*?\*\/|\/\/.*/g, "")),
     ];
+    const silent = silentMethods
+      .filter(isWithin)
+      .map((method) => text.slice(method.start, method.end).replace(/\n[^]*/, ""));
 
     for (const name of namesOf(declaration)) {
+      const earlier = said.get(name);
+
       // The function behind a set of overloads is declared to no caller.
-      if (declaration?.type !== "FunctionDeclaration" || !said.has(name)) {
-        said.set(name, [...(said.get(name) ?? []), ...parts]);
+      if (declaration?.type !== "FunctionDeclaration" || earlier === undefined) {
+        said.set(name, {
+          parts: [...(earlier?.parts ?? []), ...parts],
+          silentMethods: [...(earlier?.silentMethods ?? []), ...silent],
+        });
       }
     }
 
@@ -138,8 +183,10 @@ function saidIn(file: string): ReadonlyMap<string, ReadonlyArray<string>> {
 
   for (const statement of program.body) {
     for (const { exported, local } of statement.type === "ExportNamedDeclaration" ? statement.specifiers : []) {
-      if ("name" in exported && "name" in local) {
-        said.set(exported.name, said.get(local.name) ?? []);
+      const renamed = "name" in local ? said.get(local.name) : undefined;
+
+      if ("name" in exported && renamed !== undefined) {
+        said.set(exported.name, renamed);
       }
     }
   }
@@ -147,33 +194,44 @@ function saidIn(file: string): ReadonlyMap<string, ReadonlyArray<string>> {
   return said;
 }
 
-describe("the API reference", () => {
-  it.each(PACKAGES)(
-    "shows all that %s says of its exports: every comment, and every overload with its types",
-    { timeout: READ_TIMEOUT_MS },
-    async (id) => {
-      const { apiOutline = "", packageDir } = siteSources(siteDocsDir(repoRoot, id));
-      const pages = await docsApi({ fromSource: true, outline: apiOutline, packageDir, repoRoot }).api.pages();
-      const symbols = pages.flatMap((page) => page.symbols);
-      const lost: Array<string> = [];
+describe.each(PACKAGES)("the API reference of %s", (id) => {
+  const read: Array<{ readonly said: Said; readonly symbol: ApiSymbol }> = [];
 
-      for (const [file, exported] of Map.groupBy(symbols, ({ source }) => source?.path)) {
-        // An export passed on from a library has no source here.
-        if (file === undefined) {
-          continue;
-        }
+  beforeAll(async () => {
+    const { apiOutline = "", packageDir } = siteSources(siteDocsDir(repoRoot, id));
+    const pages = await docsApi({ fromSource: true, outline: apiOutline, packageDir, repoRoot }).api.pages();
+    const symbols = pages.flatMap((page) => page.symbols);
 
+    for (const [file, exported] of Map.groupBy(symbols, ({ source }) => source?.path)) {
+      // An export passed on from a library has no source here.
+      if (file !== undefined) {
         const said = saidIn(path.join(repoRoot, file));
 
-        for (const symbol of exported) {
-          const shown = shownWords(symbol);
-          const missing = said.get(symbol.name)?.filter((part) => !shown.includes(wordsOf(part))) ?? [`not in ${file}`];
-
-          lost.push(...missing.map((part) => `${symbol.name}: ${part.trim()}`));
-        }
+        read.push(
+          ...exported.map((symbol) => ({
+            said: said.get(symbol.name) ?? { parts: [`not in ${file}`], silentMethods: [] },
+            symbol,
+          })),
+        );
       }
+    }
+  }, READ_TIMEOUT_MS);
 
-      expect(lost).toEqual([]);
-    },
-  );
+  it("shows all that the source says of an export: every comment, and every overload with its types", () => {
+    const lost = read.flatMap(({ said, symbol }) => {
+      const shown = shownWords(symbol);
+
+      return said.parts
+        .filter((part) => !shown.includes(wordsOf(part)))
+        .map((part) => `${symbol.name}: ${part.trim()}`);
+    });
+
+    expect(lost).toEqual([]);
+  });
+
+  it("finds a comment on every method of an export", () => {
+    const silent = read.flatMap(({ said, symbol }) => said.silentMethods.map((method) => `${symbol.name}: ${method}`));
+
+    expect(silent).toEqual([]);
+  });
 });

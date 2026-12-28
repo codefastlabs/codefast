@@ -8,6 +8,7 @@ import { Container } from "#container/container";
 import { lookupBindings } from "#container/introspect";
 import { tag } from "#core/tag";
 import { token } from "#core/token";
+import { NoMatchingBindingError } from "#errors";
 
 describe("has and hasOwn as existence probes", () => {
   it("answers true when several bindings match instead of throwing AmbiguousBindingError", () => {
@@ -24,6 +25,31 @@ describe("has and hasOwn as existence probes", () => {
 
     expect(container.has(serviceToken, {})).toBe(true);
     expect(container.hasOwn(serviceToken, {})).toBe(true);
+  });
+
+  it("counts a token that has nothing but named or tagged bindings, which a plain resolve() refuses", () => {
+    const regionTag = tag<string>("inspector.region");
+    const namedToken = token<string>("inspector.only-named");
+    const taggedToken = token<string>("inspector.only-tagged");
+    const container = Container.create();
+    container.bind(namedToken).whenNamed("a").toConstantValue("named");
+    container.bind(taggedToken).whenTagged(regionTag.of("eu")).toConstantValue("tagged");
+
+    for (const onlyNarrowed of [namedToken, taggedToken]) {
+      expect(container.has(onlyNarrowed)).toBe(true);
+      expect(container.hasOwn(onlyNarrowed)).toBe(true);
+      expect(() => container.resolve(onlyNarrowed)).toThrow(NoMatchingBindingError);
+    }
+  });
+
+  it("looks at the parents in has(), and at the container alone in hasOwn()", () => {
+    const serviceToken = token<string>("inspector.parent-only");
+    const parent = Container.create();
+    parent.bind(serviceToken).whenNamed("a").toConstantValue("parent");
+    const child = parent.createChild();
+
+    expect(child.has(serviceToken, { name: "a" })).toBe(true);
+    expect(child.hasOwn(serviceToken, { name: "a" })).toBe(false);
   });
 
   it("still answers false when nothing matches the options", () => {

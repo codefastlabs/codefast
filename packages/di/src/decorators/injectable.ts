@@ -19,7 +19,12 @@ import type { ParamMetadata } from "#metadata/types";
  * @since 0.3.16-canary.0
  */
 export interface AutoRegisterRegistry extends SyncModule {
+  /**
+   * Adds a class, as `@injectable` does with its `autoRegister` option. A container that has loaded the registry binds
+   * the class only after it unloaded the registry and loaded it again.
+   */
   register(target: Constructor, scope: BindingScope): void;
+  /** Returns every class registered so far, with its scope. */
   entries(): ReadonlyArray<{ target: Constructor; scope: BindingScope }>;
 }
 

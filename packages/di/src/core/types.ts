@@ -139,26 +139,47 @@ export type BindingConstraint = (ctx: ConstraintContext) => boolean;
  * @since 0.14.0
  */
 export interface Resolver {
+  /**
+   * Returns the value of a token, creating it when its scope holds none. Without `options`, a binding with a name or a
+   * tag is not considered.
+   *
+   * @throws `TokenNotBoundError` when nothing is bound to the token, here or in a parent.
+   * @throws `NoMatchingBindingError` when something is, but none of it matches `options`.
+   * @throws `AmbiguousBindingError` when several bindings match and none is more specific.
+   * @throws `AsyncResolutionError` when an async factory has to run for it: use `resolveAsync()`.
+   * @throws `AsyncActivationError` when a hook that has to run returns a promise: use `resolveAsync()`.
+   */
   resolve<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,
   ): Value;
+  /**
+   * Does what `resolve()` does, and waits for the async factories and hooks that have to run. Calls that ask for a
+   * singleton while it is being created share it.
+   */
   resolveAsync<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,
   ): Promise<Value>;
+  /** Does what `resolve()` does, but returns `undefined` when nothing is bound or nothing matches `options`. */
   resolveOptional<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,
   ): Value | undefined;
+  /** Does what `resolveOptional()` does, and waits for the async factories and hooks that have to run. */
   resolveOptionalAsync<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,
   ): Promise<Value | undefined>;
+  /**
+   * Returns the values of all bindings of a token, the nearest container's first: with `options` those that match, and
+   * without them the named and tagged ones too. The array is empty when there is none.
+   */
   resolveAll<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,
   ): ReadonlyArray<Value>;
+  /** Does what `resolveAll()` does, and waits for the async factories and hooks that have to run. */
   resolveAllAsync<Value, Names extends string = string>(
     token: Token<Value, Names> | Constructor<Value>,
     options?: NoInfer<ResolveOptions<Names>>,

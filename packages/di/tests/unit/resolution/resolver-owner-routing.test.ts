@@ -156,6 +156,19 @@ describe("container-level hooks belong to the binding's owner", () => {
     expect(child.resolve(serviceToken).tags).toEqual([]);
   });
 
+  it("does not fire the parent's hook for a binding of the child's own", () => {
+    const serviceToken = token<{ tags: Array<string> }>("hooks.child-owned");
+    const parent = Container.create();
+    parent.onActivation(serviceToken, (_ctx, instance) => {
+      instance.tags.push("parent");
+      return instance;
+    });
+    const child = parent.createChild();
+    child.bind(serviceToken).toDynamic(() => ({ tags: [] }));
+
+    expect(child.resolve(serviceToken).tags).toEqual([]);
+  });
+
   it("fires the parent's hook for a parent-owned constant resolved through a child", () => {
     const serviceToken = token<{ decorated: boolean }>("hooks.constant");
     const parent = Container.create();

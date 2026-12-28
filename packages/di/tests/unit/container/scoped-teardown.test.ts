@@ -185,6 +185,26 @@ describe("unbinding a scoped binding", () => {
 
     expect(closed).toEqual([transaction.id]);
   });
+
+  it("leaves the instance a child keeps of a parent's binding to the child's dispose", async () => {
+    const closed: Array<number> = [];
+    const root = Container.create();
+    root
+      .bind(TransactionToken)
+      .to(Transaction)
+      .scoped()
+      .onDeactivation((transaction) => {
+        closed.push(transaction.id);
+      });
+    const request = root.createChild();
+    const transaction = request.resolve(TransactionToken);
+
+    root.unbind(TransactionToken);
+    expect(closed).toEqual([]);
+
+    await request.disposeAsync();
+    expect(closed).toEqual([transaction.id]);
+  });
 });
 
 describe("a scoped declaration's onDeactivation", () => {

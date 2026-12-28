@@ -36,6 +36,23 @@ describe("dispose with throwing hooks", () => {
     expect(ran).toEqual(["survivor"]);
   });
 
+  it("reports the failures of several hooks as one AggregateError", async () => {
+    const container = Container.create();
+    for (const name of ["first", "second"]) {
+      container
+        .bind(token<string>(`teardown.failing-${name}`))
+        .toConstantValue(name)
+        .onDeactivation(() => {
+          throw new Error(`boom in ${name}`);
+        });
+    }
+
+    await expect(container.disposeAsync()).rejects.toMatchObject({
+      errors: [new Error("boom in first"), new Error("boom in second")],
+      name: "AggregateError",
+    });
+  });
+
   it("hands every disposeAsync() caller the same teardown run", async () => {
     const serviceToken = token<string>("teardown.same-run");
     const container = Container.create();
@@ -374,6 +391,25 @@ describe("a container with a disposed ancestor is itself disposed", () => {
     await parent.disposeAsync();
 
     expect(() => child.resolve(own)).toThrow(DisposedContainerError);
+  });
+
+  it("leaves the hooks of a child to the child's own dispose", async () => {
+    const serviceToken = token<string>("teardown.child-hooks");
+    const ran: Array<string> = [];
+    const parent = Container.create();
+    const child = parent.createChild();
+    child
+      .bind(serviceToken)
+      .toConstantValue("child")
+      .onDeactivation((value) => {
+        ran.push(value);
+      });
+
+    await parent.disposeAsync();
+    expect(ran).toEqual([]);
+
+    await child.disposeAsync();
+    expect(ran).toEqual(["child"]);
   });
 
   it("lets a child dispose after its parent is disposed", async () => {
