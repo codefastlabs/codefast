@@ -50,7 +50,7 @@
       "cache": false,
     },
     "site-check": {
-      "dependsOn": ["build", "^site-check"],
+      "dependsOn": ["build", "@internal/site-check#site-check"],
       "outputs": [".site-check/**"],
     },
     "test": {

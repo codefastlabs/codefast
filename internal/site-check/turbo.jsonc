@@ -7,5 +7,10 @@
     "build": {
       "inputs": ["package.json"],
     },
+    // Runs nothing here. What a site's `site-check` goes by, beside the build of the site, is this package's code.
+    "site-check": {
+      "dependsOn": [],
+      "inputs": ["src/**"],
+    },
   },
 }
