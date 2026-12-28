@@ -35,7 +35,7 @@ h1:lang(vi) {
 
 /* Anchored headings land below the sticky header, which sets --header-height on <html>. */
 :target,
-.docs-prose :is(h2, h3) {
+.docs-prose :is(h2, h3):not([data-demo] *) {
   scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }
 

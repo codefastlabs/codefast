@@ -8,7 +8,7 @@ const pill = tv({
     tone: {
       neutral: "bg-muted text-foreground",
       success: "bg-success text-success-foreground",
-      danger: "bg-destructive text-white",
+      danger: "bg-destructive text-background",
     },
   },
 });
