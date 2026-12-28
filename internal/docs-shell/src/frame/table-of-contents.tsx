@@ -7,6 +7,7 @@ import type { JSX } from "react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { MAIN_ID } from "#frame/page-main";
+import { useCurrentHeading } from "#frame/use-current-heading";
 import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
@@ -48,48 +49,6 @@ function usePresentEntries(toc: ReadonlyArray<TocEntry>): ReadonlyArray<TocEntry
   }, [toc]);
 
   return present;
-}
-
-/**
- * Tracks the heading the reader is in: the last one whose top has passed the sticky header.
- */
-function useCurrentHeading(toc: ReadonlyArray<TocEntry>): string | undefined {
-  const [current, setCurrent] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    const headings = toc
-      .map((entry) => document.getElementById(entry.id))
-      .filter((element): element is HTMLElement => element !== null);
-
-    if (headings.length === 0) {
-      return;
-    }
-
-    const update = (): void => {
-      // A heading counts once it reaches where its own link scrolls it to: 24px under the sticky header (its
-      // `scroll-margin-top`), plus a pixel for rounding.
-      const header = document.querySelector("[data-site-header]");
-      const offset = (header?.getBoundingClientRect().bottom ?? 0) + 25;
-      let active = headings[0]?.id;
-
-      for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= offset) {
-          active = heading.id;
-        }
-      }
-
-      setCurrent(active);
-    };
-
-    update();
-    globalThis.addEventListener("scroll", update, { passive: true });
-
-    return () => {
-      globalThis.removeEventListener("scroll", update);
-    };
-  }, [toc]);
-
-  return current;
 }
 
 /**
@@ -137,7 +96,7 @@ function TocList({
 }: {
   readonly current: string | undefined;
   readonly lang: string | undefined;
-  readonly onNavigate?: (() => void) | undefined;
+  readonly onNavigate: () => void;
   readonly toc: ReadonlyArray<TocEntry>;
   readonly variant: keyof typeof TOC_VARIANTS;
 }): JSX.Element {
@@ -210,7 +169,7 @@ export interface TableOfContentsProps {
 export function TableOfContentsRail({ editUrl, lang, toc: pageToc }: TableOfContentsProps): JSX.Element {
   const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
-  const current = useCurrentHeading(toc);
+  const { current, onFollow } = useCurrentHeading(toc);
 
   return (
     <aside className="sticky top-(--header-height) hidden max-h-[calc(100dvh-var(--header-height))] w-58 shrink-0 flex-col gap-3 self-start overflow-y-auto ps-2 pe-6 pt-8 pb-12 xl:flex">
@@ -218,7 +177,7 @@ export function TableOfContentsRail({ editUrl, lang, toc: pageToc }: TableOfCont
         {toc.length > 0 ? (
           <>
             <p className="text-xs font-medium text-muted-foreground">{page.onThisPage}</p>
-            <TocList current={current} lang={lang} toc={toc} variant="rail" />
+            <TocList current={current} lang={lang} toc={toc} variant="rail" onNavigate={onFollow} />
             <Separator />
           </>
         ) : null}
@@ -239,10 +198,11 @@ export function TableOfContentsPopover({ editUrl, lang, toc: pageToc }: TableOfC
   const { config } = useSite();
   const { page } = useMessages();
   const toc = usePresentEntries(pageToc);
-  const current = useCurrentHeading(toc);
+  const { current, onFollow } = useCurrentHeading(toc);
   const { onOpenChange, open } = useOverlay("contents");
   const followedLink = useRef(false);
   const follow = (): void => {
+    onFollow();
     followedLink.current = true;
     onOpenChange(false);
   };
