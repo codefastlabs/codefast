@@ -1044,7 +1044,8 @@ reach the site.
 
 ## Every page is checked before the merge
 
-**Status:** Accepted
+**Status:** Accepted; what a site's build does with a demo that throws is set by
+[A page is written whole or the build fails](#a-page-is-written-whole-or-the-build-fails)
 
 **Context.** A site is built for the first time in its deploy, after the merge. The guard that stops an unknown tag, a
 dead link or a missing demo runs in that build, so a wrong page of eight sites could reach `main` and stop a deploy.
@@ -1622,3 +1623,21 @@ not need them works meanwhile.
 after a navigation within the page. While a script that every page of its kind needs is missing, a page has no menu and
 no ⌘K. A tag may not rely on a new render to read something that changes while the page is open; it subscribes to it. A
 new page type that splits off its content does so through `moduleCache` and goes inside `PageBoundary`.
+
+## A page is written whole or the build fails
+
+**Status:** Accepted; supersedes what a site's build does with a demo that throws in
+[Every page is checked before the merge](#every-page-is-checked-before-the-merge)
+
+**Context.** React does not stop at a part that throws while the server draws a page. It logs the error, marks the place
+in the HTML and writes the rest. A site's build then ended well with a demo missing, or with a page that had nothing
+between its header and its footer, and the log was the only sign of it.
+
+**Decision.** `docsPrerender` reads the HTML of every page Start writes. The build fails on a page that holds a mark of
+React's for such a part, and names each one; the errors are in the log above. React has two: one for a part that throws
+before the page is sent, one for a part that throws after. Start waits for the whole page today, but only because it
+takes the requests of a build for a bot's. `tests/unit/node/prerender.test.ts` has React draw both, so an upgrade that
+changes a mark fails the test.
+
+**Consequences.** A demo that needs the browser waits for it, with an effect for example. It cannot leave its drawing to
+the browser by throwing on the server, which React allows elsewhere.

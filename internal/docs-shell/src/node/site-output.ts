@@ -113,15 +113,15 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
 export interface DocsSiteOutputOptions {
   /** The site's pages and their Markdown, as `docsContent` hands them out. */
   readonly content: DocsContentPlugin["api"];
-  /** The plan Start prerendered from, whose pages must all have been written. */
+  /** The plan Start prerendered from, whose pages must all have been written whole. */
   readonly prerender: DocsPrerender;
   readonly site: SiteId;
 }
 
 /**
  * Serves what a docs site has beside its pages. A build, once Start has prerendered, fails unless every planned page was
- * written, then writes {@link writeSiteOutput}'s files into the same folder. A dev server writes no file; it answers the
- * address of a page's Markdown with the same text.
+ * written whole, then writes {@link writeSiteOutput}'s files into the same folder. A dev server writes no file; it
+ * answers the address of a page's Markdown with the same text.
  *
  * @remarks
  * - The build runs in `buildApp` after Start's own post-build hook, which is where prerendering happens: both are
@@ -144,11 +144,7 @@ export function docsSiteOutput(options: DocsSiteOutputOptions): Plugin {
           throw new Error('docs-shell: Vite has no "client" environment; is tanstackStart() loaded?');
         }
 
-        const unrendered = prerender.unrendered();
-
-        if (unrendered.length > 0) {
-          throw new Error(`docs-shell: these pages were not prerendered:\n  ${unrendered.join("\n  ")}`);
-        }
+        prerender.assertWritten();
 
         const outputDir = path.resolve(client.config.root, client.config.build.outDir);
         const siteUrl = resolveSiteOrigin(site, builder.config.env);
