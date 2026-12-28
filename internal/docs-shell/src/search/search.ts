@@ -1,9 +1,17 @@
-import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
+/** What ⌘K finds in the text of the pages of every site, as the sites answer. */
 
+import { SOURCE_LANGUAGE, splitAddress } from "@internal/docs-content/paths";
+import { preconnect } from "react-dom";
+
+import { pause } from "#lib/pause";
 import type { SiteLanguage } from "#messages/languages";
 import { englishLang, TRANSLATION_LANGUAGES } from "#messages/languages";
-import { askedWords, holdsWords } from "#search/query-words";
-import { searchIndexPath, translatedTitleKey } from "#search/search-index";
+import { askedWords } from "#search/query-words";
+import { translatedTitleKey } from "#search/search-index";
+import type { IndexedPage, SiteIndexes } from "#search/site-index";
+import { siteIndexes } from "#search/site-index";
+import type { FoundPage } from "#search/site-search";
+import { searchSite } from "#search/site-search";
 import { SITES, siteEntry, siteOrigin, sitePageUrl, siteShips } from "#site/site-config";
 import type { SiteId } from "#site/site-origin";
 
@@ -12,7 +20,7 @@ function isSiteId(value: string | undefined): value is SiteId {
 }
 
 /**
- * One full-text match, from this site's index or another site's merged into it.
+ * One full-text match, on this site or another.
  *
  * @since 0.0.1
  */
@@ -28,66 +36,22 @@ export interface SearchHit {
   readonly url: string;
 }
 
-/**
- * What Pagefind returns for one result once its data has loaded.
- *
- * @since 0.0.1
- */
-export interface PagefindResultData {
-  /** The page's text, its words separated by spaces. */
-  readonly content: string;
-  /** Which of those words the query matched, by position. */
-  readonly locations: ReadonlyArray<number>;
-  readonly meta: Readonly<Record<string, string | undefined>>;
-  readonly url: string;
+/** A query as a reader typed it. */
+export interface SearchRequest {
+  readonly currentSite: SiteId;
+  /** The reader's language. */
+  readonly language: SiteLanguage;
+  readonly query: string;
+  /** Aborted once a newer query takes the place of this one, so that no page is read for it. */
+  readonly signal: AbortSignal;
 }
 
-/**
- * The part of a Pagefind bundle that merging touches.
- *
- * @since 0.0.1
- */
-export interface MergeableIndex {
-  readonly mergeIndex: (url: string, options: IndexOptions) => Promise<void>;
-}
-
-/** What a site's index is loaded with: where its pages are, and the filter that finds them among those of all sites. */
-interface IndexOptions {
-  readonly baseUrl: string;
-  readonly mergeFilter: SiteFilter;
-}
-
-interface SiteFilter {
-  readonly site: SiteId;
-}
-
-/** The pages found for a query. A score compares only those of one site. */
-interface PagefindResponse {
-  readonly results: ReadonlyArray<{ readonly data: () => Promise<PagefindResultData>; readonly score: number }>;
-}
-
-/** The part of a Pagefind bundle that answers a query. */
-interface SearchableIndex {
-  /** Answers once the typing stops, and with nothing if a newer query came first. */
-  readonly debouncedSearch: (query: string) => Promise<object | null>;
-  readonly search: (query: string, options: { readonly filters: SiteFilter }) => Promise<PagefindResponse>;
-}
-
-/** How many pages the index of each site holds. */
-type SitePages = Readonly<Partial<Record<SiteId, number>>>;
-
-interface Pagefind extends MergeableIndex, SearchableIndex {
-  filters: () => Promise<{ readonly site: SitePages }>;
-  init: () => Promise<void>;
-  options: (options: IndexOptions) => Promise<void>;
-}
-
-/**
- * The indexes of one language: this site's, and those of the other sites merged into it.
- */
-export interface LanguageIndex {
-  readonly index: SearchableIndex;
-  readonly pages: SitePages;
+/** What is known of a query so far. */
+export interface SearchAnswer {
+  /** The pages found, best first. A later answer adds to the end of them and moves none. */
+  readonly hits: ReadonlyArray<SearchHit>;
+  /** It ends with `done`, or with `failed` where a site did not answer whose pages a reader looks for here. */
+  readonly status: "done" | "failed" | "loading";
 }
 
 /** How many of its own pages a site lists in each language, best first. */
@@ -102,49 +66,14 @@ const HUB_PAGES_LISTED = 12;
 /** How many of its best pages each site gives where several are listed together. */
 const PAGES_PER_SITE = 5;
 
-/** The index of each language this page has asked for. */
-const indexes = new Map<SiteLanguage, Promise<LanguageIndex>>();
+/** How long the typing rests before the pages found are read, each with a request of its own. */
+const TYPING_REST_MS = 300;
 
-/** Whether a site answers for the entry file of its index at `url`. */
-async function hasIndex(url: string): Promise<boolean> {
-  try {
-    const response = await fetch(`${url}pagefind-entry.json`, { mode: "cors" });
+/** How long the indexes of the other sites wait for the pages of this one before they load too. */
+const HEAD_START_MS = 3000;
 
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Merges into a language's `index` that of every other live site that ships the language and whose entry file answers;
- * returns the sites merged.
- *
- * @remarks
- * Pagefind loads a merged index lazily, at the first search, and one that fails rejects every search after; probing
- * first is what keeps a site that is down from breaking search on the others.
- *
- * @since 0.0.1
- */
-export async function mergeLiveIndexes(
-  index: MergeableIndex,
-  currentSite: SiteId,
-  language: SiteLanguage,
-  probe: (url: string) => Promise<boolean> = hasIndex,
-): Promise<ReadonlyArray<SiteId>> {
-  const indexUrl = (id: SiteId): string => `${siteOrigin(id)}${searchIndexPath(language)}`;
-  const candidates = SITES.filter(({ id, live }) => live && id !== currentSite && siteShips(id, language)).map(
-    (site) => site.id,
-  );
-  const reachable = await Promise.all(candidates.map(async (id) => ((await probe(indexUrl(id))) ? id : undefined)));
-  const merged = reachable.filter((id): id is SiteId => id !== undefined);
-
-  await Promise.all(
-    merged.map((id) => index.mergeIndex(indexUrl(id), { baseUrl: `${siteOrigin(id)}/`, mergeFilter: { site: id } })),
-  );
-
-  return merged;
-}
+/** How long pages wait for others that belong above them, once they are found. */
+const ORDER_WAIT_MS = 300;
 
 /**
  * The path of a page on its site, as the manifest writes it: Pagefind indexes `…/index.html`, so its URLs end in `/`.
@@ -156,19 +85,19 @@ export function pagePath(url: string): string {
 }
 
 /**
- * Turns loaded Pagefind results into hits: each page once, whichever index found it, by its title in the reader's
- * language where it is translated, and labelled with the site it belongs to.
+ * Turns the pages found into hits: each page once, whichever index found it, by its title in the reader's language where
+ * it is translated, and labelled with the site it belongs to.
  *
  * @since 0.0.1
  */
 export function toSearchHits(
-  entries: ReadonlyArray<PagefindResultData>,
+  pages: Iterable<Pick<IndexedPage, "meta" | "url">>,
   currentSite: SiteId,
   language: SiteLanguage,
 ): Array<SearchHit> {
   const hits = new Map<string, SearchHit>();
 
-  for (const { meta, url } of entries) {
+  for (const { meta, url } of pages) {
     const site = isSiteId(meta["site"]) ? meta["site"] : currentSite;
     const { language: written, path } = splitAddress(pagePath(url), TRANSLATION_LANGUAGES);
     const key = `${site}${path}`;
@@ -189,134 +118,135 @@ export function toSearchHits(
   return [...hits.values()];
 }
 
-/**
- * Loads this site's index of a language once and merges every other live site's into it.
- *
- * @remarks
- * - Each index is static and served with `Access-Control-Allow-Origin: *`, so merging needs no server. A site whose
- *   index does not answer is left out, so one missing index never breaks search on the others.
- * - Each language has its own copy of Pagefind's client, since a copy searches all it has loaded by the rules of one
- *   language.
- */
-function loadIndex(currentSite: SiteId, language: SiteLanguage): Promise<LanguageIndex> {
-  const loaded = indexes.get(language);
-
-  if (loaded !== undefined) {
-    return loaded;
-  }
-
-  const loading = (async (): Promise<LanguageIndex> => {
-    const module = (await import(/* @vite-ignore */ `${searchIndexPath(language)}pagefind.js`)) as Pagefind;
-
-    await module.options({ baseUrl: "/", mergeFilter: { site: currentSite } });
-    await module.init();
-    await mergeLiveIndexes(module, currentSite, language);
-
-    const { site: pages } = await module.filters();
-
-    return { index: module, pages };
-  })();
-
-  indexes.set(language, loading);
-  // A failed load is forgotten, so the next search tries again.
-  loading.catch(() => {
-    indexes.delete(language);
-  });
-
-  return loading;
+/** The languages of the pages a reader is shown: their own, then English, which has what is not translated. */
+function shownLanguages(language: SiteLanguage): ReadonlyArray<SiteLanguage> {
+  return [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])];
 }
 
-/** The words of a page that a query matched, as the page writes them. */
-function matchedWords({ content, locations }: PagefindResultData): ReadonlyArray<string> {
-  const words = content.split(/\s+/);
-
-  return locations.map((location) => words[location] ?? "");
+/** The other sites that are live. */
+function otherSites(currentSite: SiteId): ReadonlyArray<SiteId> {
+  return SITES.filter(({ id, live }) => live && id !== currentSite).map(({ id }) => id);
 }
 
 /**
- * How much the words of a query weigh in Pagefind's score of a page, where `found` of a site's `pages` hold them.
- *
- * @remarks
- * It is the weight of BM25: the fewer the pages, the more. So the site that is about a word scores the lowest for it,
- * and scores of two sites compare only without it.
- */
-function wordWeight(found: number, pages: number): number {
-  return Math.log(1 + (pages - found + 0.5) / (found + 0.5));
-}
-
-/** A page that holds the words of a query, and how much of it is about them, on one scale for every site. */
-interface FoundPage {
-  readonly page: PagefindResultData;
-  readonly relevance: number;
-}
-
-/** What is listed of one language: the site's own pages, then the others. The hub's, which are few, count as others. */
-interface LanguagePages {
-  readonly others: ReadonlyArray<PagefindResultData>;
-  readonly own: ReadonlyArray<PagefindResultData>;
-}
-
-/** The best pages of one index that hold the words of a query, or `undefined` once a newer query came. */
-async function searchIndex(
-  { index, pages }: LanguageIndex,
-  currentSite: SiteId,
-  query: string,
-  holds: (matched: ReadonlyArray<string>) => boolean,
-): Promise<LanguagePages | undefined> {
-  if ((await index.debouncedSearch(query)) === null) {
-    return undefined;
-  }
-
-  const search = async (site: SiteId, length: number): Promise<ReadonlyArray<FoundPage>> => {
-    const { results } = await index.search(query, { filters: { site } });
-    const weight = wordWeight(results.length, pages[site] ?? 0);
-    const best = await Promise.all(
-      results.slice(0, length).map(async ({ data, score }) => ({ page: await data(), relevance: score / weight })),
-    );
-
-    return best.filter(({ page }) => holds(matchedWords(page)));
-  };
-  const isHub = currentSite === "hub";
-  const others = SITES.map(({ id }) => id).filter((id) => pages[id] !== undefined && (isHub || id !== currentSite));
-  const [own, ...found] = await Promise.all([
-    isHub ? [] : search(currentSite, OWN_PAGES_LISTED),
-    ...others.map((site) => search(site, PAGES_PER_SITE)),
-  ]);
-
-  const ranked = found.flat().toSorted((one, other) => other.relevance - one.relevance);
-  const listed = ranked.slice(0, isHub ? HUB_PAGES_LISTED : OTHER_PAGES_LISTED);
-
-  return { others: listed.map(({ page }) => page), own: own.map(({ page }) => page) };
-}
-
-/**
- * Searches every live site; resolves `undefined` when a newer query superseded this one.
- *
- * @remarks
- * This site's pages come first, and in each part those in the reader's language before the English ones, which hold what
- * is not translated.
+ * Does what a first search would wait for, while the reader still types: it loads the indexes of this site, and connects
+ * to the others.
  *
  * @since 0.0.1
  */
-export async function searchSites(
+export function prepareSearch(
   currentSite: SiteId,
   language: SiteLanguage,
-  query: string,
-  load: (currentSite: SiteId, language: SiteLanguage) => Promise<LanguageIndex> = loadIndex,
-): Promise<Array<SearchHit> | undefined> {
-  const answers = await Promise.all(
-    [...new Set<SiteLanguage>([language, SOURCE_LANGUAGE])].map(async (written) => {
-      const words = askedWords(query, written);
+  indexes: Pick<SiteIndexes, "open"> = siteIndexes,
+): void {
+  for (const written of shownLanguages(language)) {
+    if (siteShips(currentSite, written)) {
+      // The search that needs an index tells that it failed, and loads it anew.
+      indexes.open({ currentSite, language: written, site: currentSite }).catch(() => undefined);
+    }
+  }
 
-      return words === ""
-        ? { others: [], own: [] }
-        : searchIndex(await load(currentSite, written), currentSite, words, (matched) =>
-            holdsWords(matched, words, { reader: language, written }),
-          );
-    }),
-  );
-  const found = answers.filter((answer) => answer !== undefined);
-  const pages = [...found.flatMap(({ own }) => own), ...found.flatMap(({ others }) => others)];
+  for (const site of otherSites(currentSite)) {
+    preconnect(siteOrigin(site), { crossOrigin: "anonymous" });
+  }
+}
 
-  return found.length < answers.length ? undefined : toSearchHits(pages, currentSite, language);
+/**
+ * Searches every live site, each in an index of its own, and tells what is found as the sites answer.
+ *
+ * @remarks
+ * - The pages of this site come first, as soon as it answers. Those of the others follow, ranked together, and on the hub
+ *   its own few pages are among them. In each part, pages in the reader's language stand before the English ones, which
+ *   hold what is not translated.
+ * - A site that is slow holds back its own pages alone, and one that fails is left out until the next search.
+ *
+ * @since 0.0.1
+ */
+export async function* searchSites(
+  { currentSite, language, query, signal }: SearchRequest,
+  indexes: SiteIndexes = siteIndexes,
+): AsyncGenerator<SearchAnswer, void> {
+  const isHub = currentSite === "hub";
+  const others = otherSites(currentSite);
+  const ranked = isHub ? [currentSite, ...others] : others;
+  /** The sites whose pages a reader looks for here. */
+  const sought = isHub ? ranked : [currentSite];
+  const languages = shownLanguages(language);
+  const rest = pause(TYPING_REST_MS);
+  const { promise: firstRanked, resolve: startRanking } = Promise.withResolvers<void>();
+  /** What each site found, or `undefined` where it failed. */
+  const answers = new Map<SiteId, ReadonlyArray<FoundPage> | undefined>();
+  const listed = new Set<FoundPage>();
+
+  async function ask(site: SiteId, start: Promise<unknown>): Promise<void> {
+    const found = await searchSite({
+      indexes,
+      isSought: sought.includes(site),
+      length: isHub || site !== currentSite ? PAGES_PER_SITE : OWN_PAGES_LISTED,
+      questions: languages
+        .filter((written) => siteShips(site, written))
+        .map((written) => ({ address: { currentSite, language: written, site }, words: askedWords(query, written) }))
+        .filter(({ words }) => words !== ""),
+      reader: language,
+      rest,
+      signal,
+      start,
+    });
+
+    answers.set(site, found);
+
+    if (ranked.includes(site) && found !== undefined && found.length > 0) {
+      startRanking();
+    }
+  }
+
+  /** Adds what was found since to the list: of this site all, and of those that are ranked the best. */
+  function list(rankedPages: ReadonlyArray<FoundPage>, status: SearchAnswer["status"]): SearchAnswer {
+    const own = isHub ? [] : (answers.get(currentSite) ?? []);
+    const best = languages.flatMap((written) =>
+      rankedPages
+        .filter((page) => page.written === written)
+        .toSorted((one, other) => other.relevance - one.relevance)
+        .slice(0, isHub ? HUB_PAGES_LISTED : OTHER_PAGES_LISTED),
+    );
+
+    for (const page of [...own, ...best]) {
+      listed.add(page);
+    }
+
+    return {
+      hits: toSearchHits(
+        Array.from(listed, ({ page }) => page),
+        currentSite,
+        language,
+      ),
+      status,
+    };
+  }
+
+  const own = ask(currentSite, Promise.resolve());
+  const start = isHub ? Promise.resolve() : Promise.race([own, pause(HEAD_START_MS)]);
+  const theirs = others.map((site) => ({ answer: ask(site, start), site }));
+  const asked = [{ answer: own, site: currentSite }, ...theirs];
+  const ranking = Promise.race([
+    Promise.all((isHub ? asked : theirs).map(({ answer }) => answer)),
+    firstRanked.then(() => pause(ORDER_WAIT_MS)),
+  ]);
+  const late = (): ReadonlyArray<Promise<void>> =>
+    asked.filter(({ site }) => !answers.has(site)).map(({ answer }) => answer);
+  const rankedPages = (): ReadonlyArray<FoundPage> => ranked.flatMap((site) => answers.get(site) ?? []);
+
+  if (!isHub) {
+    await Promise.race([own, ranking.then(() => pause(ORDER_WAIT_MS))]);
+    yield list([], "loading");
+  }
+
+  await ranking;
+
+  for (let waiting = late(); waiting.length > 0; waiting = late()) {
+    yield list(rankedPages(), "loading");
+    await Promise.race(waiting);
+  }
+
+  yield list(rankedPages(), sought.every((site) => answers.get(site) !== undefined) ? "done" : "failed");
 }

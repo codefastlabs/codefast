@@ -11,16 +11,28 @@ import { MessagesContext } from "#messages/context";
 import { en } from "#messages/en";
 import { vi as vietnamese } from "#messages/vi";
 import { setCommandPaletteOpen } from "#search/command-palette-store";
-import type { SearchHit } from "#search/search";
-import { searchSites } from "#search/search";
+import type { SearchAnswer, SearchHit } from "#search/search";
+import { prepareSearch, searchSites } from "#search/search";
 import type { SiteConfig } from "#site/site-config";
 import { PACKAGE_ENTRIES } from "#site/site-config";
+import type { RenderInSiteOptions } from "#tests/unit/support/site";
 import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
-// An index that never answers, but where a test gives one.
+/** A search that gives these answers one after the other, each when it is there. */
+const answering = vi.hoisted(
+  () =>
+    async function* (...answers: ReadonlyArray<Promise<SearchAnswer>>): AsyncGenerator<SearchAnswer, void> {
+      for (const answer of answers) {
+        yield await answer;
+      }
+    },
+);
+
+// Sites that never answer, but where a test says what they do.
 vi.mock(import("#search/search"), async (load) => ({
   ...(await load()),
-  searchSites: vi.fn<typeof searchSites>(() => new Promise(() => undefined)),
+  prepareSearch: vi.fn<typeof prepareSearch>(),
+  searchSites: vi.fn<typeof searchSites>(() => answering(new Promise(() => undefined))),
 }));
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"], ui: ["vi"] } }));
@@ -183,9 +195,9 @@ describe("paletteGroups in another language", () => {
   });
 });
 
-/** Opens the palette of a site, the ui one without `config`, with `query` typed, and returns its field. */
-function openWith(query: string, config: SiteConfig = UI_SITE): HTMLElement {
-  renderInSite(<CommandPalette />, { config });
+/** Opens the palette of a site, the ui one unless a test names another, with `query` typed, and returns its field. */
+function openWith(query: string, options: RenderInSiteOptions = {}): HTMLElement {
+  renderInSite(<CommandPalette />, { config: UI_SITE, ...options });
   act(() => {
     setCommandPaletteOpen(true);
   });
@@ -195,6 +207,19 @@ function openWith(query: string, config: SiteConfig = UI_SITE): HTMLElement {
   fireEvent.change(field, { target: { value: query } });
 
   return field;
+}
+
+/** Lets the next search give answers when the test does: the function returned gives the next one. */
+function answerNextSearch(count = 1): (answer: SearchAnswer) => Promise<void> {
+  const answers = Array.from({ length: count }, () => Promise.withResolvers<SearchAnswer>());
+  const due = answers.values();
+
+  vi.mocked(searchSites).mockReturnValueOnce(answering(...answers.map(({ promise }) => promise)));
+
+  return (answer) =>
+    act(async () => {
+      due.next().value?.resolve(answer);
+    });
 }
 
 /** Whether Enter on `button` is left to the browser, which then presses it. */
@@ -221,42 +246,95 @@ describe("CommandPalette", () => {
     );
   });
 
-  it("says beside its list, not in it, that the index loads and that nothing was found", async () => {
-    const index = Promise.withResolvers<Array<SearchHit>>();
+  it("prepares the search as soon as it opens, before anything is typed", () => {
+    vi.mocked(prepareSearch).mockClear();
+    renderInSite(<CommandPalette />, { config: UI_SITE });
+    expect(prepareSearch).not.toHaveBeenCalled();
 
-    vi.mocked(searchSites).mockReturnValueOnce(index.promise);
+    act(() => {
+      setCommandPaletteOpen(true);
+    });
+    expect(vi.mocked(prepareSearch).mock.calls).toEqual([["ui", "en"]]);
+  });
+
+  it("says beside its list, not in it, that the index loads and that nothing was found", async () => {
+    const answer = answerNextSearch(2);
+
     openWith("zzz");
 
     const list = screen.getByRole("listbox");
+    const loading = "Loading the search index";
 
     expect(list.getAttribute("aria-busy")).toBe("true");
     expect([...list.querySelectorAll("p")].every((line) => line.closest("[aria-hidden=true]"))).toBe(true);
-    expect(screen.getByRole("status").textContent).toBe("Loading the search index");
+    expect(screen.getByRole("status").textContent).toBe(loading);
 
-    await act(async () => {
-      index.resolve([]);
-      await index.promise;
-    });
+    // This site has nothing, but the others may.
+    await answer({ hits: [], status: "loading" });
+    expect(screen.getByRole("status").textContent).toBe(loading);
+    expect(screen.queryByText("Try another word.")).toBeNull();
 
+    await answer({ hits: [], status: "done" });
     expect(list.textContent).toBe("");
     expect(screen.getByText("Try another word.")).toBeDefined();
     expect(screen.getByRole("status").textContent).toBe("No results for “zzz”");
   });
 
-  it("highlights the first result of a pasted word, not the row that led the list before it", async () => {
-    const index = Promise.withResolvers<Array<SearchHit>>();
+  it("lists what one site found while the others still search, and keeps the row that is chosen", async () => {
+    const answer = answerNextSearch(2);
+    const field = openWith("zzz");
+    const list = screen.getByRole("listbox");
+    const second = { ...HIT, path: "/guides/how-to/scope", title: "Pick a scope" };
+    const third = { ...HIT, path: "/", site: "tv", title: "Variants", url: "https://tv.codefastlabs.com" };
+    const hits = [HIT, { ...second, url: "https://di.codefastlabs.com/guides/how-to/scope" }];
 
-    vi.mocked(searchSites).mockReturnValueOnce(index.promise);
-    openWith("zzz", HUB_SITE);
+    await answer({ hits, status: "loading" });
+    expect(list.getAttribute("aria-busy")).toBe("false");
+    expect(list.textContent).toContain("Loading the search index");
+    expect(screen.getByRole("status").textContent).toBe("2 results");
+
+    fireEvent.keyDown(field, { key: "ArrowDown" });
+    await answer({ hits: [...hits, third], status: "done" });
+    expect(list.textContent).not.toContain("Loading the search index");
+    expect(screen.getByRole("status").textContent).toBe("3 results");
+    expect(screen.getByRole("option", { selected: true }).textContent).toContain("Pick a scope");
+  });
+
+  it("highlights the first result of a pasted word, not the row that led the list before it", async () => {
+    const answer = answerNextSearch();
+
+    openWith("zzz", { config: HUB_SITE });
     expect(screen.queryByRole("option")).toBeNull();
 
-    await act(async () => {
-      index.resolve([HIT, { ...HIT, path: "/", site: "ui", title: "Components", url: "https://ui.codefastlabs.com" }]);
-      await index.promise;
-    });
+    const other = { ...HIT, path: "/", site: "ui", title: "Components", url: "https://ui.codefastlabs.com" };
 
+    await answer({ hits: [HIT, other], status: "done" });
     expect(screen.getAllByRole("option")).toHaveLength(2);
     expect(screen.getByRole("option", { selected: true }).textContent).toContain("Bind a service");
+  });
+
+  it("ends the search of a query that another takes the place of", () => {
+    vi.mocked(searchSites).mockClear();
+
+    const field = openWith("scop");
+
+    fireEvent.change(field, { target: { value: "scope" } });
+
+    const searches = vi.mocked(searchSites).mock.calls.map(([{ query, signal }]) => [query, signal.aborted]);
+
+    expect(searches).toEqual([
+      ["scop", true],
+      ["scope", false],
+    ]);
+  });
+
+  it("leaves a heading of the open page to the browser, since the router goes to an address only once", () => {
+    openWith("trigger", { at: CONFIRM });
+    fireEvent.click(screen.getByRole("option", { name: /Wrap the trigger/ }));
+
+    expect(globalThis.location.hash).toBe("#wrap-the-trigger");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    globalThis.history.replaceState(null, "", "/");
   });
 
   it("closes by Enter on its close button, and opens no result", () => {
@@ -272,22 +350,23 @@ describe("CommandPalette", () => {
   });
 
   it("tries a failed index again by Enter, says so at once and gives the focus to the field", async () => {
-    const index = Promise.withResolvers<Array<SearchHit>>();
-
-    vi.mocked(searchSites).mockRejectedValueOnce(new Error("offline")).mockReturnValueOnce(index.promise);
-
+    const fail = answerNextSearch();
     const field = openWith("destructive");
-    const again = await screen.findByRole("button", { name: "Try again" });
+
+    await fail({ hits: [HIT], status: "failed" });
+    expect(screen.getByRole("status").textContent).toBe("The search index did not load");
+    expect(screen.getByRole("option", { name: /Bind a service/ })).toBeDefined();
+
+    const answer = answerNextSearch();
+    const again = screen.getByRole("button", { name: "Try again" });
 
     expect(leavesEnterTo(again)).toBe(true);
     fireEvent.click(again);
     expect(screen.getByRole("status").textContent).toBe("Loading the search index");
     expect(document.activeElement).toBe(field);
 
-    await act(async () => {
-      index.resolve([HIT]);
-      await index.promise;
-    });
+    await answer({ hits: [HIT], status: "done" });
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("option", { name: /Bind a service/ })).toBeDefined();
   });
 

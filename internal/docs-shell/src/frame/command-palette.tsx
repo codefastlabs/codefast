@@ -6,7 +6,7 @@ import { DialogClose } from "@codefast/ui/dialog";
 import { Kbd } from "@codefast/ui/kbd";
 import { Spinner } from "@codefast/ui/spinner";
 import type { DocsManifest } from "@internal/docs-content/manifest";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { BoxIcon, CircleAlertIcon, FileTextIcon, HashIcon, XIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
@@ -19,21 +19,17 @@ import { englishLang } from "#messages/languages";
 import type { Messages } from "#messages/table";
 import { useSearchShortcut } from "#parts/search-trigger";
 import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#search/command-palette-store";
-import type { SearchHit } from "#search/search";
-import { searchSites } from "#search/search";
+import type { SearchAnswer, SearchHit } from "#search/search";
+import { prepareSearch, searchSites } from "#search/search";
 import { fold } from "#search/search-index";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";
 import type { SiteId } from "#site/site-origin";
 
-/**
- * The last answer from the full-text index, for the query it answers.
- */
-type SearchResult =
-  | { hits: ReadonlyArray<SearchHit>; query: string; status: "done" }
-  | { query: string; status: "error" };
-
-type SearchState = SearchResult | { status: "idle" | "loading" };
+/** The last answer of the sites, and the query it is for. */
+interface SearchResult extends SearchAnswer {
+  readonly query: string;
+}
 
 /** One row of the palette: a title, where it sits, and where it goes. */
 interface PaletteRow {
@@ -182,6 +178,7 @@ export function CommandPalette(): JSX.Element {
   const { manifest } = useDocs();
   const messages = useMessages();
   const { language, search: words } = messages;
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const shortcut = useSearchShortcut();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -189,9 +186,9 @@ export function CommandPalette(): JSX.Element {
   const [attempt, setAttempt] = useState(0);
   const deferredQuery = useDeferredValue(query.trim());
   const [result, setResult] = useState<SearchResult | undefined>(undefined);
-  // Derived, not stored: an empty query is idle, and a result for an older query means the new one is loading.
-  const search: SearchState =
-    deferredQuery === "" ? { status: "idle" } : result?.query === deferredQuery ? result : { status: "loading" };
+  // Derived, not stored: while the last answer is for an older query, there is none for the new one.
+  const answer = result?.query === deferredQuery ? result : undefined;
+  const isLoading = deferredQuery !== "" && (answer === undefined || answer.status === "loading");
   const label = searchLabel(config.id, messages);
   const isHub = config.id === "hub";
 
@@ -214,51 +211,58 @@ export function CommandPalette(): JSX.Element {
   }, []);
 
   useEffect(() => {
+    if (open) {
+      prepareSearch(config.id, language);
+    }
+  }, [open, config.id, language]);
+
+  useEffect(() => {
     if (deferredQuery === "") {
       return;
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
 
-    searchSites(config.id, language, deferredQuery).then(
-      (hits) => {
-        if (!cancelled && hits !== undefined) {
-          setResult({ hits, query: deferredQuery, status: "done" });
+    async function search(): Promise<void> {
+      for await (const next of searchSites({ currentSite: config.id, language, query: deferredQuery, signal })) {
+        if (signal.aborted) {
+          return;
         }
-      },
-      () => {
-        if (!cancelled) {
-          setResult({ query: deferredQuery, status: "error" });
-        }
-      },
-    );
+
+        setResult({ ...next, query: deferredQuery });
+      }
+    }
+
+    void search();
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
   }, [deferredQuery, config.id, language, attempt]);
 
   const groups = paletteGroups({
-    hits: search.status === "done" ? search.hits : [],
+    hits: answer?.hits ?? [],
     manifest,
     messages,
     query: deferredQuery,
     site: config.id,
   });
   const count = groups.reduce((total, group) => total + group.rows.length, 0);
-  const status =
-    search.status === "loading"
-      ? words.loading
-      : search.status === "error"
-        ? words.failed
-        : count === 0
-          ? deferredQuery === ""
-            ? ""
-            : words.none(deferredQuery)
-          : words.results(count);
+  // Pages are found by their titles at once, so their number is told only when that of the matches in the text is known.
+  const isWaiting = isLoading && (answer === undefined || count === 0);
+  const status = isWaiting
+    ? words.loading
+    : answer?.status === "failed"
+      ? words.failed
+      : count === 0
+        ? deferredQuery === ""
+          ? ""
+          : words.none(deferredQuery)
+        : words.results(count);
 
   function retry(): void {
-    // With no result it is loading again, and says so. The button leaves with the failure, so the focus moves first.
+    // With no answer it is loading again, and says so. The button leaves with the failure, so the focus moves first.
     inputRef.current?.focus();
     setResult(undefined);
     setAttempt((value) => value + 1);
@@ -267,7 +271,10 @@ export function CommandPalette(): JSX.Element {
   function go(url: string): void {
     setCommandPaletteOpen(false);
 
-    if (url.startsWith("/")) {
+    if (url.startsWith(`${pathname}#`)) {
+      // The router does nothing for an address that is open, where the browser goes to the heading once more.
+      globalThis.location.assign(url.slice(pathname.length));
+    } else if (url.startsWith("/")) {
       void navigate({ to: url });
     } else {
       globalThis.location.assign(url);
@@ -301,18 +308,14 @@ export function CommandPalette(): JSX.Element {
             </Button>
           </DialogClose>
         </div>
-        {/* Nothing is "no results" until the index has answered. */}
-        {search.status === "done" && count === 0 ? (
+        {/* Nothing is "no results" until every site has answered. */}
+        {answer?.status === "done" && count === 0 ? (
           <StateBlock>
             <p className="font-medium">{words.none(deferredQuery)}</p>
             <p className="text-muted-foreground">{isHub ? words.tryHub : words.trySite}</p>
           </StateBlock>
         ) : null}
-        <CommandList
-          aria-busy={search.status === "loading"}
-          className="max-h-90 max-md:max-h-none"
-          label={words.resultsList}
-        >
+        <CommandList aria-busy={isWaiting} className="max-h-90 max-md:max-h-none" label={words.resultsList}>
           {groups.map((group, index) => {
             const Icon = GROUP_ICONS[group.kind];
 
@@ -354,7 +357,7 @@ export function CommandPalette(): JSX.Element {
             );
           })}
           {/* It scrolls with the rows but is not one of them, so only the status below says it to a screen reader. */}
-          {search.status === "loading" ? (
+          {isLoading ? (
             <div aria-hidden>
               <StateBlock>
                 <Spinner className="text-muted-foreground" />
@@ -363,7 +366,7 @@ export function CommandPalette(): JSX.Element {
             </div>
           ) : null}
         </CommandList>
-        {search.status === "error" ? (
+        {answer?.status === "failed" ? (
           <div className="p-2">
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden />
