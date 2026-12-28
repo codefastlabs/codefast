@@ -1,4 +1,4 @@
-/** The words of a query: which of them an index is asked for, and whether a page it finds holds them. */
+/** The words of a query: which of them an index is asked for, and whether a page or a title holds them. */
 
 import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 
@@ -34,6 +34,18 @@ export function askedWords(query: string, written: SiteLanguage): string {
   return written !== SOURCE_LANGUAGE || unmarked.length === words.length
     ? words.join(" ")
     : unmarked.filter((word) => !isPlainElsewhere(word)).join(" ");
+}
+
+/**
+ * Whether texts that are read together, as a title and its summary, hold every word of a query, each at least inside a
+ * longer word. The order of the words and the signs between them do not count, so `alert-dialog` finds "Alert Dialog".
+ */
+export function textsHoldWords(texts: ReadonlyArray<string>, query: string): boolean {
+  // Signs alone are looked for as they are, or `@` would find every text.
+  const words = bareWord(query) === "" ? [query.trim()] : fold(query).split(SIGNS);
+  const folded = texts.map(fold);
+
+  return words.every((word) => folded.some((text) => text.includes(word)));
 }
 
 /** What tells whether a page holds a word that it writes in another way. */

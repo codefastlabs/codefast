@@ -8,7 +8,7 @@ import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
 import { NoMatches } from "#parts/no-matches";
 import { SourceCaption } from "#parts/reference-parts";
 import { SiteLink } from "#parts/site-link";
-import { fold } from "#search/search-index";
+import { textsHoldWords } from "#search/query-words";
 
 /**
  * One row of an index: a page, its one-line summary, and the exports it names.
@@ -72,12 +72,6 @@ export interface FilteredIndexProps {
   readonly placeholder: string;
 }
 
-function matches(item: IndexItem, query: string): boolean {
-  const needle = fold(query.trim());
-
-  return needle === "" || [item.title, item.summaryText, ...item.chips].some((text) => fold(text).includes(needle));
-}
-
 /**
  * An index page's body: the source caption, a filter with a live count, and the groups of rows it narrows; with no
  * match, a way to clear the filter or search the whole site.
@@ -103,7 +97,12 @@ export function FilteredIndex({
   const inputId = useId();
   const countId = useId();
   const shown = groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => matches(item, query)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(({ chips, summaryText, title }) =>
+        textsHoldWords([title, summaryText, ...chips], query),
+      ),
+    }))
     .filter((group) => group.items.length > 0);
   const count = shown.reduce((total, group) => total + group.items.length, 0);
   // With no chips on any row, the empty state does not claim the filter reads APIs.

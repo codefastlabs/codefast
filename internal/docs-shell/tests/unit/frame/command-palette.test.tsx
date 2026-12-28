@@ -125,6 +125,12 @@ describe("paletteGroups", () => {
     expect(groups[1]?.rows[0]?.where).toBe("Guides · How-to");
   });
 
+  it("finds a title by its words in any order, as the name of a file joins them too", () => {
+    for (const query of ["destructive-action", "action confirm"]) {
+      expect(groupsOf({ query }).flatMap((group) => group.rows.map((row) => row.url))).toEqual([CONFIRM]);
+    }
+  });
+
   it("lists a page of this site the same whether its title or its text was found", () => {
     const [byTitle] = groupsOf({ query: "destructive" });
     const [byText] = groupsOf({

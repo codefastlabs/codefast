@@ -19,9 +19,9 @@ import { englishLang } from "#messages/languages";
 import type { Messages } from "#messages/table";
 import { useSearchShortcut } from "#parts/search-trigger";
 import { setCommandPaletteOpen, toggleCommandPalette, useCommandPaletteOpen } from "#search/command-palette-store";
+import { textsHoldWords } from "#search/query-words";
 import type { SearchAnswer, SearchHit } from "#search/search";
 import { prepareSearch, searchSites } from "#search/search";
-import { fold } from "#search/search-index";
 import { PACKAGE_ENTRIES, searchLabel, siteEntry, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";
 import type { SiteId } from "#site/site-origin";
@@ -109,22 +109,21 @@ export interface PaletteGroupsOptions {
  * - A package site lists its own pages by title (with where each sits, "Guides · How-to"), then its headings, then
  *   full-text matches grouped by the site they come from, its own group first. The hub lists the packages first, matched
  *   on name and `package.json` description, as its own pages are few and the packages are what a visitor looks for there.
- * - A title is found with or without its marks, and a translated one by its English words too.
+ * - A title is found by its words in any order, with or without their marks, and a translated one by its English words too.
  *
  * @since 0.0.1
  */
 export function paletteGroups({ hits, manifest, messages, query, site }: PaletteGroupsOptions): Array<PaletteGroup> {
   const titles = messages.search.groups;
-  const needle = fold(query.trim());
-  const matches = (text: string): boolean => fold(text).includes(needle);
-  const isFound = (row: PaletteRow): boolean => matches(row.title) || matches(ENGLISH_TITLES.get(row.url) ?? "");
+  const isFound = ({ title, url }: PaletteRow): boolean =>
+    textsHoldWords([title, ENGLISH_TITLES.get(url) ?? ""], query);
   const groups: Array<PaletteGroup> = [];
   const pages = pageRows(manifest, messages);
 
   if (site === "hub") {
     groups.push({
       kind: "package",
-      rows: PACKAGE_ENTRIES.filter((entry) => matches(`${entry.name} ${entry.description}`)).map((entry) => ({
+      rows: PACKAGE_ENTRIES.filter((entry) => textsHoldWords([entry.name, entry.description], query)).map((entry) => ({
         title: entry.name,
         url: siteHref(entry.id, messages.language),
         where: entry.description,
@@ -136,7 +135,7 @@ export function paletteGroups({ hits, manifest, messages, query, site }: Palette
 
   groups.push({ kind: "page", rows: pages.filter(isFound), title: titles.page });
 
-  if (needle !== "") {
+  if (query !== "") {
     groups.push({ kind: "section", rows: headingRows(manifest).filter(isFound), title: titles.section });
   }
 

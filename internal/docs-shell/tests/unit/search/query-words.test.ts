@@ -1,4 +1,4 @@
-import { askedWords, holdsWords } from "#search/query-words";
+import { askedWords, holdsWords, textsHoldWords } from "#search/query-words";
 
 describe("askedWords", () => {
   it("asks the English index only for the words typed without marks", () => {
@@ -96,5 +96,31 @@ describe("holdsWords", () => {
   it("finds any other English word for a reader of Vietnamese as on an English page", () => {
     expect(holds("contai", ["container"], { reader: "vi" })).toBe(true);
     expect(holds("disposing", ["disposed."], { known: new Set(["disposing"]), reader: "vi" })).toBe(true);
+  });
+});
+
+describe("textsHoldWords", () => {
+  const alertDialog = ["Alert Dialog", "Asks before something is lost.", "AlertDialogAction"];
+
+  it("finds a name however its words are joined, and in any order", () => {
+    for (const query of ["alert dialog", "alert-dialog", "AlertDialogAction", "dialog alert", " Alert  Dialog "]) {
+      expect(textsHoldWords(alertDialog, query)).toBe(true);
+    }
+  });
+
+  it("asks for every word, in one text or another", () => {
+    expect(textsHoldWords(alertDialog, "dialog lost")).toBe(true);
+    expect(textsHoldWords(alertDialog, "dialog menu")).toBe(false);
+  });
+
+  it("reads a word typed without its marks, and one that is not finished", () => {
+    expect(textsHoldWords(["Phạm vi đầu tiên"], "pham dau")).toBe(true);
+    expect(textsHoldWords(alertDialog, "ale dia")).toBe(true);
+  });
+
+  it("finds everything for no query, and only what has them for signs alone", () => {
+    expect(textsHoldWords(alertDialog, "  ")).toBe(true);
+    expect(textsHoldWords(alertDialog, "@")).toBe(false);
+    expect(textsHoldWords(["@codefast/ui"], "@")).toBe(true);
   });
 });

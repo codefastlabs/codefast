@@ -11,7 +11,7 @@ import {
   componentPageUrl,
 } from "#data/component-catalog";
 import { demoModule } from "#data/page-loader";
-import { fold } from "#search/search-index";
+import { textsHoldWords } from "#search/query-words";
 
 /**
  * How many cards a category shows before "Show all".
@@ -120,14 +120,10 @@ export async function loadGalleryCategory(id: string): Promise<GalleryCategoryDa
 }
 
 /**
- * Whether an entry matches the filter: its title, its description or one of its exports, as search compares them.
+ * Whether an entry matches the filter, which reads its title, its description and the names of its exports.
  *
  * @since 0.0.1
  */
 export function matchesEntry(entry: GalleryEntry, query: string): boolean {
-  const needle = fold(query.trim());
-
-  return (
-    needle === "" || [entry.title, entry.description, ...entry.exports].some((text) => fold(text).includes(needle))
-  );
+  return textsHoldWords([entry.title, entry.description, ...entry.exports], query);
 }
