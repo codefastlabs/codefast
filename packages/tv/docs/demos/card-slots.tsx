@@ -11,6 +11,12 @@ const SIZES: ReadonlyArray<Size> = ["md", "sm"];
 
 const OVERRIDE = "pt-2";
 
+function callOf(size: Size, elevated: boolean): string {
+  const args = [...(size === "md" ? [] : [`size: "${size}"`]), ...(elevated ? ["elevated: true"] : [])];
+
+  return `const { base, header, title, body } = card(${args.length === 0 ? "" : `{ ${args.join(", ")} }`});`;
+}
+
 /**
  * The card's slot functions, called live: each prop's effect on every part, and a caller's class winning in one.
  */
@@ -25,7 +31,6 @@ export default function CardSlots({
   const [elevated, setElevated] = useState(true);
   const [override, setOverride] = useState(false);
   const slots = card({ elevated, size });
-  const args = [...(size === "md" ? [] : [`size: "${size}"`]), ...(elevated ? ["elevated: true"] : [])];
   const rows = [
     ["base", slots.base()],
     ["header", slots.header()],
@@ -43,7 +48,13 @@ export default function CardSlots({
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex min-w-0 flex-col gap-2 p-6">
           {source}
-          <code className="font-mono text-sm">{`const { base, header, title, body } = card(${args.length === 0 ? "" : `{ ${args.join(", ")} }`});`}</code>
+          <code className="grid font-mono text-sm *:col-start-1 *:row-start-1">
+            {/* The longest call, unseen: the line keeps its height, so the controls below it on a phone stay in place. */}
+            <span aria-hidden className="invisible">
+              {callOf("sm", true)}
+            </span>
+            <span>{callOf(size, elevated)}</span>
+          </code>
         </div>
         <div className="flex min-w-0 flex-col gap-4 border-border p-6 md:border-s">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

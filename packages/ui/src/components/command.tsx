@@ -271,6 +271,7 @@ type CommandSeparatorProps = ComponentProps<typeof CommandPrimitive.Separator>;
 function CommandSeparator({ className, ...props }: CommandSeparatorProps): JSX.Element {
   return (
     <CommandPrimitive.Separator
+      aria-hidden
       className={cn("-mx-1 h-px w-auto bg-border", className)}
       data-slot="command-separator"
       {...props}

@@ -15,7 +15,8 @@
   "scripts": {
     "build": "vite build",
     "check-types": "tsc --noEmit",
-    "dev": "node --watch --watch-preserve-output --conditions=source node_modules/vite/bin/vite.js dev --configLoader native --port 3014"
+    "dev": "node --watch --watch-preserve-output --conditions=source node_modules/vite/bin/vite.js dev --configLoader native --port 3014",
+    "site-check": "site-check"
   },
   "dependencies": {
     "@codefast/di-testing": "workspace:*",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@codefast/typescript-config": "workspace:*",
+    "@internal/site-check": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

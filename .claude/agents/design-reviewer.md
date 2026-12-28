@@ -101,9 +101,9 @@ dark, and exercise every control on it. Read the rendered page; do not judge fro
 opened against the sites in scope; a site you did not open is listed as not verified, never passed.
 
 **Measure first.** Run the [site-check](../skills/site-check/SKILL.md) skill on the pages in scope, with `--shoot` for
-the pictures you compare with the boards. It covers overflow, accessibility, errors, anchors and ids at every width and
-theme, so spend the review on what it cannot judge: the boards, the words, the states a click or a key opens. Write a
-script of your own only for a question it does not ask.
+the pictures you compare with the boards. It covers overflow, accessibility, errors, links to a heading, the keyboard's
+stops and the demos, so spend the review on what it cannot judge: the boards, the words, the states a click or a key
+opens. Write a script of your own only for a question it does not ask.
 
 Parallel sessions share the configured ports, so a preview moves to a free port when its own is taken. Open the URL
 `preview_start` returns, never a remembered `localhost` port, and before reading a page confirm the server runs from the

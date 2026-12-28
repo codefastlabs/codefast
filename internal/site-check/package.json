@@ -1,0 +1,45 @@
+{
+  "name": "@internal/site-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Opens every page of a built docs site in Chrome and fails on each fault a script can tell",
+  "license": "MIT",
+  "author": "Vuong Phan <mr.thevuong@gmail.com> (https://github.com/thevuong)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codefastlabs/codefast.git",
+    "directory": "internal/site-check"
+  },
+  "bin": {
+    "site-check": "./src/cli.ts"
+  },
+  "type": "module",
+  "imports": {
+    "#tests/*": "./tests/*.ts",
+    "#*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "vitest run tests/e2e",
+    "test:integration": "vitest run tests/integration",
+    "test:unit": "vitest run tests/unit",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "axe-core": "catalog:",
+    "playwright-core": "catalog:"
+  },
+  "devDependencies": {
+    "@codefast/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}

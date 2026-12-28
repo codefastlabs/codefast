@@ -5,7 +5,7 @@ export const badge = tv({
   variants: {
     tone: {
       neutral: "bg-muted text-foreground",
-      danger: "bg-destructive text-white",
+      danger: "bg-destructive text-background",
     },
     outline: { true: "border bg-transparent" },
   },

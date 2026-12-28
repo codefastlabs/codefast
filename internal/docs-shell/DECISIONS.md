@@ -1045,7 +1045,8 @@ reach the site.
 ## Every page is checked before the merge
 
 **Status:** Accepted; what a site's build does with a demo that throws is set by
-[A page is written whole or the build fails](#a-page-is-written-whole-or-the-build-fails)
+[A page is written whole or the build fails](#a-page-is-written-whole-or-the-build-fails), and that CI builds the sites
+as well by [Every page is opened before the merge](../site-check/DECISIONS.md#every-page-is-opened-before-the-merge)
 
 **Context.** A site is built for the first time in its deploy, after the merge. The guard that stops an unknown tag, a
 dead link or a missing demo runs in that build, so a wrong page of eight sites could reach `main` and stop a deploy.

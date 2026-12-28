@@ -52,6 +52,7 @@ pnpm check-types      # tsc --noEmit across the repo
 pnpm check            # check-types + format:check + knip + docs-capture:check, then lint; fixes nothing
 pnpm check:fix        # build:packages, then lint:fix + format
 pnpm cli:audit        # run all 12 static/docs/comment/import/layer/props/publish audits
+pnpm --filter @apps/ui site-check /api   # build a site and open the named pages in Chrome, or every page of it
 pnpm verify           # build:packages, lint:fix, format, then check-types, test:coverage, knip, docs-capture:check,
                       # bench:check, audits, exports
 ```

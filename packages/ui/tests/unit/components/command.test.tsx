@@ -158,6 +158,15 @@ describe("command", () => {
     expect(screen.getByRole("button", { name: "Đóng" })).toBeInTheDocument();
   });
 
+  test("keeps the line between groups from screen readers, since a listbox may not own a separator", () => {
+    stubLayout();
+
+    const { container } = render(<Commands />);
+
+    expect(container.querySelector('[data-slot="command-separator"]')).toBeInTheDocument();
+    expect(screen.queryByRole("separator")).not.toBeInTheDocument();
+  });
+
   test("accepts an undefined className, as its host element does", () => {
     render(
       <CommandDialog className={undefined} open title="Commands">
