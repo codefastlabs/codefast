@@ -41,7 +41,25 @@ an id is used twice: x
     on /guides
 
 site-check: a fault on 2 of 3 pages of @apps/tv. To check one again, with pictures:
-    pnpm site-check --filter=@apps/tv -- /api --shoot page`);
+    pnpm --filter @apps/tv site-check /api --shoot page`);
+  });
+
+  test("tells apart what only one of two looks found", () => {
+    const report = tell(
+      [
+        { ...SOUND, pathname: "/api", seenOnce: [{ detail: "1440px light", name: "the focus does not show: a" }] },
+        { ...SOUND, pathname: "/" },
+      ],
+      "@apps/tv",
+    );
+
+    expect(report).toBe(`site-check: seen once and not at a second look, so not counted:
+
+the focus does not show: a
+    1440px light
+    on /api
+
+site-check: no fault on 2 pages of @apps/tv`);
   });
 
   test("counts the pages after the fifth", () => {

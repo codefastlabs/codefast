@@ -74,7 +74,7 @@ jobs:
       id-token: write
     strategy:
       fail-fast: false
-      # Each has about as much to do, so that none ends after the other checks. A new site is one of the others.
+      # Each job has about as much to do, so that none ends after the other checks. A new site is one of the others.
       matrix:
         include:
           - sites: ui, part 1
@@ -86,16 +86,23 @@ jobs:
           - sites: ui, part 3
             filter: --filter=@apps/ui
             part: 3/3
-          - sites: di and tracking
-            filter: --filter=@apps/di --filter=@apps/tracking
+          - sites: di and di-testing
+            filter: --filter=@apps/di --filter=@apps/di-testing
+            part: 1/1
+          - sites: tracking and cli
+            filter: --filter=@apps/tracking --filter=@apps/cli
             part: 1/1
           - sites: the others
-            filter: --filter=./apps/* --filter=!@apps/ui --filter=!@apps/di --filter=!@apps/tracking
+            filter: >-
+              --filter=./apps/* --filter=!@apps/ui --filter=!@apps/di --filter=!@apps/di-testing
+              --filter=!@apps/tracking --filter=!@apps/cli
             part: 1/1
     env:
+      # A run by hand checks every site.
       AFFECTED: ${{ github.event_name == 'pull_request' && '--affected' || '' }}
       FILTER: ${{ matrix.filter }}
       NODE_ENV: production
+      SITE_CHECK_PART: ${{ matrix.part }}
       TURBO_SCM_BASE: HEAD^1
       TURBO_TEAM: ${{ vars.TURBO_TEAM }}
     steps:
@@ -113,4 +120,4 @@ jobs:
 
       # One site at a time, because each keeps every core busy.
       - name: Open Every Page
-        run: npx turbo run site-check $AFFECTED $FILTER --concurrency=1 -- --part ${{ matrix.part }}
+        run: npx turbo run site-check $AFFECTED $FILTER --concurrency=1

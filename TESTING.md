@@ -69,13 +69,14 @@ The pages of the sites are checked twice before the merge:
 
 - A test of `internal/docs-shell`
   [compiles every page](internal/docs-shell/DECISIONS.md#every-page-is-checked-before-the-merge), and takes seconds.
-- The "Site check" job of `.github/workflows/ci.yml` builds the sites that a pull request reaches and
-  [opens every page of them in Chrome](internal/site-check/DECISIONS.md#every-page-is-opened-before-the-merge), at ten
-  widths, in light and dark. It fails for text that is too faint, a page that scrolls sideways, a link that misses its
-  heading, a focus that does not show and the like: a rule for each is in `internal/site-check/src/in-page`. It does not
-  judge a design, and it opens no menu or dialog.
+- The "Site Check" jobs of `.github/workflows/ci.yml` build the sites that a pull request reaches and
+  [open every page of them in Chrome](internal/site-check/DECISIONS.md#every-page-is-opened-before-the-merge), at ten
+  widths, in light and dark. They fail for text that is too faint, a page that scrolls sideways, a link that misses its
+  heading, a focus that does not show and the like: a rule for each is in `internal/site-check/src/in-page`. They judge
+  no design, and open no menu or dialog.
 
-`pnpm site-check --filter=@apps/<site> -- /a/page` does the same here for the pages it names, or for every page.
+`pnpm --filter @apps/<site> site-check /a/page` does the same here for the pages it names, or for every page of the
+site.
 
 ## Adding a test
 

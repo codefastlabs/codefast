@@ -1,12 +1,14 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning
 /**
- * Checks the built site of the folder it runs in: `site-check [page…] [--part 1/2] [--shoot page|<selector>]`.
+ * Builds the site of the folder it runs in and opens its pages: `site-check [page…] [--shoot page|<selector>]`.
  *
- * With no page it opens each one that the site lists. `--part` leaves the others to the runs that have the other parts.
- * `--shoot` leaves a picture of each view in `.site-check`: of the page, or of the window at an element.
+ * With no page it opens each one that the site lists. `--shoot` leaves a picture of each view in `.site-check`: of the
+ * page, or of the window at an element. With `SITE_CHECK_PART=2/3` it opens the second third of the pages, and leaves
+ * the others to runs of their own. That is no argument, because Turbo would build every site again for another one.
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 
@@ -18,37 +20,43 @@ function refuse(reason: string): never {
   process.exit(2);
 }
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: { part: { default: "1/1", type: "string" }, shoot: { type: "string" } },
-});
-const output = path.resolve(".vercel/output");
-const folder = path.resolve(".site-check");
+const { positionals, values } = parseArgs({ allowPositionals: true, options: { shoot: { type: "string" } } });
+const { SITE_CHECK_PART: share = "1/1", TURBO_HASH: turboTask } = process.env;
 const { name } = JSON.parse(readFileSync("package.json", "utf8")) as { readonly name: string };
+const [part = Number.NaN, parts = Number.NaN] = share.split("/").map(Number);
 const wrong = positionals.find((page) => !page.startsWith("/"));
-const [part = Number.NaN, parts = Number.NaN] = values.part.split("/").map(Number);
 
 if (wrong !== undefined) {
   refuse(`a page is named by its address, such as /api, not ${wrong}`);
 }
 
 if (!(part >= 1 && part <= parts)) {
-  refuse(`a part is named by its number and how many there are, such as 1/2, not ${values.part}`);
+  refuse(`SITE_CHECK_PART is the number of a part and how many there are, such as 1/2, not ${share}`);
 }
 
-if (!existsSync(output)) {
-  refuse(`${name} is not built. Turbo builds it first: pnpm site-check --filter=${name}`);
+// Turbo has built the site when the command is a task of its own. Anyone else would open an old build, or find none.
+if (turboTask === undefined) {
+  const { status } = spawnSync("turbo", ["run", "build", `--filter=${name}`, "--output-logs=errors-only"], {
+    stdio: "inherit",
+  });
+
+  if (status !== 0) {
+    refuse(`${name} does not build`);
+  }
 }
+
+const output = path.resolve(".vercel/output");
+const folder = path.resolve(".site-check");
 
 if (values.shoot !== undefined) {
   rmSync(folder, { force: true, recursive: true });
   mkdirSync(folder);
 }
 
-const all = positionals.length === 0 ? listPages(output) : positionals;
+const pages = positionals.length === 0 ? listPages(output) : positionals;
 const reports = await checkSite({
   output,
-  pages: all.filter((_, index) => index % parts === part - 1),
+  pages: pages.filter((_, index) => index % parts === part - 1),
   pictures: values.shoot === undefined ? undefined : { folder, of: values.shoot },
 });
 

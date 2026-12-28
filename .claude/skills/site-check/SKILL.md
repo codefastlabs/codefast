@@ -15,20 +15,22 @@ request reaches; the same command here opens those you name, before the push.
 ## Run it
 
 ```bash
-pnpm site-check --filter=@apps/ui -- /components/form/select /api/chart
+pnpm --filter @apps/ui site-check /components/form/select /api/chart
 ```
 
-Turbo builds the site first, so the check never meets an old build. Name the pages the change touches and one page of
-each other kind that draws the changed part. With no page it opens every page of the sitemap, which a small change does
-not need. It drives the installed Google Chrome.
+It builds the site first, so it never opens an old build. Name the pages the change touches and one page of each other
+kind that draws the changed part. With no page it opens every page of the sitemap, which a small change does not need.
+It drives the installed Google Chrome.
 
 `--shoot page` leaves a picture of each page at 1440 and 390px, in light and dark, in `apps/<site>/.site-check`.
 `--shoot "#related"` shows the window with that element in view instead. In a review it saves scrolling by hand.
 
 ## Read the result
 
-- **A fault** is told once, with what was measured and the pages that have it. It was there twice. `main` has none, so
-  it is the change's: fix it before the review.
+- **A fault** is told once, with what was measured and the pages that have it. It was there at two looks. `main` has
+  none, so it is the change's: fix it before the review.
+- **"Seen once"** heads what only one of the two looks found. It does not count, but one that keeps coming back is a
+  race on the page or in the rule.
 - **"The page could not be checked"** says why the look at it broke off. Run it again by name.
 
 The rules are in [`internal/site-check/src/in-page`](../../../internal/site-check/src/in-page), one module for each

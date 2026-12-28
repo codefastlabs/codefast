@@ -12,8 +12,11 @@ declare global {
 /** WCAG 2.2, levels A and AA. */
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** Rules for the page alone: a demo's headings are no part of its outline, and a component's names are its package's. */
-const PAGE_RULES = ["heading-order", "label-content-name-mismatch"];
+/** Best practice for axe, not WCAG. A page is walked by its headings, those of its demos among them. */
+const OUTLINE_RULE = "heading-order";
+
+/** Holds for the page, not for its demos: what a component calls its parts is a matter of its package. */
+const NAME_RULE = "label-content-name-mismatch";
 
 /** What axe reports and no visitor meets, each with why it passes. */
 const LET_PASS: ReadonlyArray<{ readonly passes: (element: Element) => boolean; readonly rule: string }> = [
@@ -68,7 +71,7 @@ function faultsOf({ violations }: AxeResults): ReadonlyArray<Fault> {
 export async function axeFaults(only?: string): Promise<ReadonlyArray<Fault>> {
   const everywhere = await globalThis.axe.run(only ?? document, {
     resultTypes: ["violations"],
-    rules: { "label-content-name-mismatch": { enabled: false } },
+    rules: { [NAME_RULE]: { enabled: false }, [OUTLINE_RULE]: { enabled: only === undefined } },
     runOnly: { type: "tag", values: WCAG_TAGS },
   });
 
@@ -78,7 +81,7 @@ export async function axeFaults(only?: string): Promise<ReadonlyArray<Fault>> {
 
   const outsideDemos = await globalThis.axe.run(
     { exclude: [["[data-demo]"], ["[data-specimen]"]] },
-    { resultTypes: ["violations"], runOnly: { type: "rule", values: PAGE_RULES } },
+    { resultTypes: ["violations"], runOnly: { type: "rule", values: [NAME_RULE] } },
   );
 
   return [...faultsOf(everywhere), ...faultsOf(outsideDemos)];

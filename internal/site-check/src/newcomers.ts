@@ -37,25 +37,28 @@ export async function answerQuestion(browser: Browser, origin: string): Promise<
   let state: BrowserState = { cookies: [], origins: [] };
 
   const report = await reportOn("/", async (note) => {
-    for (const { country, scheme } of NEWCOMERS) {
-      const context = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": country } });
+    const states = await Promise.all(
+      NEWCOMERS.map(async ({ country, scheme }) => {
+        const context = await browser.newContext({ extraHTTPHeaders: { "x-vercel-ip-country": country } });
 
-      await visit({ address: origin, context, scheme, width: LAPTOP }, note, async (page) => {
-        await page.locator(QUESTION).waitFor();
-        await wake(page, note);
+        await visit({ address: origin, context, scheme, width: LAPTOP }, note, async (page) => {
+          await page.locator(QUESTION).waitFor();
+          await wake(page, note);
 
-        for (const width of [LAPTOP, PHONE]) {
-          await resize(page, width);
-          note(await inPage(page, "axeFaults", QUESTION), `${String(width)}px ${scheme}, a newcomer from ${country}`);
-        }
+          for (const width of [LAPTOP, PHONE]) {
+            await resize(page, width);
+            note(await inPage(page, "axeFaults", QUESTION), `${String(width)}px ${scheme}, a newcomer from ${country}`);
+          }
 
-        await page.locator(DECLINE).click();
-        await page.locator(QUESTION).waitFor({ state: "detached" });
-      });
+          await page.locator(DECLINE).click();
+          await page.locator(QUESTION).waitFor({ state: "detached" });
+        });
 
-      state = await context.storageState();
-      await context.close();
-    }
+        return context.storageState();
+      }),
+    );
+
+    [state = state] = states;
   });
 
   return { report, state };

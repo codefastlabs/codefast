@@ -78,15 +78,26 @@ async function checkAll(
   return reports;
 }
 
-/** What a second look finds again. A look that broke off says nothing for or against the other one. */
-function confirm(first: PageReport | undefined, second: PageReport): PageReport {
-  if (first?.isComplete !== true || !second.isComplete) {
+/** What both looks at a page found counts. One that broke off says nothing for or against the other. */
+function confirm(first: PageReport, second: PageReport): PageReport {
+  if (!second.isComplete) {
     return second;
   }
 
-  const names = new Set(first.faults.map(({ name }) => name));
+  if (!first.isComplete) {
+    return { ...second, seenOnce: first.faults };
+  }
 
-  return { ...second, faults: second.faults.filter(({ name }) => names.has(name)) };
+  const isIn = ({ faults }: PageReport, name: string): boolean => faults.some((fault) => fault.name === name);
+
+  return {
+    ...second,
+    faults: second.faults.filter(({ name }) => isIn(first, name)),
+    seenOnce: [
+      ...first.faults.filter(({ name }) => !isIn(second, name)),
+      ...second.faults.filter(({ name }) => !isIn(first, name)),
+    ],
+  };
 }
 
 function isUnsound({ faults }: PageReport): boolean {
@@ -117,25 +128,26 @@ export async function checkSite({
 
     const reports = await checkAll(browser, pages, windowsFor(WINDOWS_PER_CORE), { origin, pictures, state });
     const unsound = reports.filter(isUnsound);
-    const again =
-      unsound.length > SECOND_LOOKS
-        ? unsound
-        : await checkAll(
-            browser,
-            unsound.map(({ pathname }) => pathname),
-            windowsFor(WINDOWS_PER_CORE_AGAIN),
-            { origin, state },
-          );
+    const others = [...(isUnsound(home) ? [home] : []), ...reports.filter((report) => !isUnsound(report))];
+
+    if (unsound.length > SECOND_LOOKS) {
+      return [...others, ...unsound];
+    }
+
+    const seconds = await checkAll(
+      browser,
+      unsound.map(({ pathname }) => pathname),
+      windowsFor(WINDOWS_PER_CORE_AGAIN),
+      { origin, state },
+    );
 
     return [
-      ...(isUnsound(home) ? [home] : []),
-      ...reports.filter((report) => !isUnsound(report)),
-      ...again.map((second) =>
-        confirm(
-          unsound.find(({ pathname }) => pathname === second.pathname),
-          second,
-        ),
-      ),
+      ...others,
+      ...unsound.map((first) => {
+        const second = seconds.find(({ pathname }) => pathname === first.pathname);
+
+        return second === undefined ? first : confirm(first, second);
+      }),
     ];
   } finally {
     await browser.close();

@@ -195,7 +195,7 @@ describe("a page", () => {
   });
 });
 
-describe("a site", () => {
+describe.concurrent("a site", () => {
   test("fails for a fault that was there twice, and not for one that a second look does not find", async () => {
     // The first look opens the page twice.
     const output = outputOf({
@@ -212,8 +212,11 @@ describe("a site", () => {
 
     rmSync(path.join(output, "static/gone"), { recursive: true });
 
-    expect(namesOf(await checkSite({ output, pages: ["/busy", "/gone"] }))).toEqual(
-      new Set(["the page answers 404, not 200"]),
+    const found = await checkSite({ output, pages: ["/busy", "/gone"] });
+
+    expect(namesOf(found)).toEqual(new Set(["the page answers 404, not 200"]));
+    expect(found.flatMap(({ seenOnce = [] }) => seenOnce.map(({ name }) => name))).toContain(
+      "a request fails: 503 for /busy.js",
     );
   }, 60_000);
 

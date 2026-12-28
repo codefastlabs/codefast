@@ -33,10 +33,12 @@ change to a part can break a page that nobody thought of.
 
 **Decision.** A job of CI builds each site that a pull request reaches, by what Turbo says is affected, and opens every
 page of its sitemap and the one for an address it does not have. No page stands for the others. The job is split so that
-it does not end after the other checks: `--part` gives a run its share of the pages of a large site.
+it does not end after the other checks, and `SITE_CHECK_PART` gives a run its share of the pages of a large site. That
+is a variable, which Turbo reads for this task alone: an argument after `--` changes the hash of every build in the run.
 
-The package has no `build`, and its `turbo.jsonc` keeps its rules out of the build of the sites. A changed rule checks
-every site again and builds none.
+`pnpm --filter @apps/<site> site-check` is the same check by hand. It has Turbo build the site first, so it never opens
+an old build. The package itself has no `build`, and its `turbo.jsonc` keeps its rules out of the build of the sites: a
+changed rule checks every site again and builds none.
 
 **Consequences.** A change to the shell builds and opens all the sites, and one to a package opens its own. A pull
 request that reaches no site opens nothing. Chrome has to be installed where the check, or a test of it, runs.
@@ -49,8 +51,9 @@ request that reaches no site opens nothing. Chrome has to be installed where the
 hours, so it is behind `main`, and a fault that it had stayed for good: each run counted it and passed.
 
 **Decision.** `main` has no fault that a rule can tell, so nothing is compared and no list of known faults is kept. A
-page with a fault is opened once more with little else running, and the fault counts when it is there again. A new rule
-comes with the fixes for all that it finds.
+page with a fault is opened once more with little else running, and the fault counts when it is there again. The report
+also tells what only one of the two looks found, since a fault that comes and goes is one too. A new rule comes with the
+fixes for all that it finds.
 
 **Consequences.** What the check reports is the pull request's, except after an upgrade of Chrome or axe, whose new
 findings are fixed where they show up.

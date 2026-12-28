@@ -51,7 +51,7 @@
     },
     "site-check": {
       "dependsOn": ["build", "@internal/site-check#site-check"],
-      "outputs": [".site-check/**"],
+      "env": ["SITE_CHECK_PART"],
     },
     "test": {
       "dependsOn": ["^build"],

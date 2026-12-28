@@ -17,6 +17,8 @@ export interface PageReport {
   /** False when the look at the page broke off. The last of `faults` says why. */
   readonly isComplete: boolean;
   readonly pathname: string;
+  /** What only one of two looks at the page found. It does not count, but it is told. */
+  readonly seenOnce?: ReadonlyArray<Fault> | undefined;
 }
 
 /**
