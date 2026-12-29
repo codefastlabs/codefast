@@ -59,6 +59,16 @@ change to that file breaks it, and fails later on a pull request that did not ca
 - Where no list can be complete, it sets `cache: false` on those tasks, as `internal/docs-shell` does. Its `test:unit`
   still names what it can, because the pre-push hook goes by the `inputs` to run the unit tests a change affects.
 
+## Time
+
+- A test that waits for a delay or a limit in the code runs on a virtual clock: `vi.useFakeTimers()`, then
+  `vi.advanceTimersByTimeAsync()`. The wait costs nothing, and a busy machine does not change how it ends.
+- A test that works, such as one that reads a whole site or starts a program, gets no shorter that way. It sets a limit
+  of its own with `it(name, { timeout }, …)`, because on a loaded CI runner it can pass the 5 seconds that Vitest gives
+  it.
+- A test of the order in which a browser does things keeps the real clock. On a virtual one, a timer never comes between
+  two other tasks.
+
 ## CI
 
 The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds `packages/*` and `internal/*`, runs their
