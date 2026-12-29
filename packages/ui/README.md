@@ -11,158 +11,116 @@ in plain CSS.
 [guides](https://ui.codefastlabs.com/guides) and
 [every component, live, with its source](https://ui.codefastlabs.com/components).
 
-Keyboard, focus and ARIA behavior come from Radix; every component, its prop types and the variants behind it are their
-own subpath export, themed in plain CSS, and you bring the Tailwind pipeline that compiles the stylesheets
-([why](./DECISIONS.md#charter)).
+![A settings card with a text field, a switch and two buttons, in light on the left and in dark on the right](./docs/settings-card.png)
+
+These are the parts of a product's screens, drawn as one set: buttons and forms, menus and dialogs, tables and charts, a
+sidebar, a chat.
+
+- **Accessible from the start.** Roles, keys and focus come from Radix UI, and every control shows where the keyboard
+  is. A guide says
+  [what is left to you](https://ui.codefastlabs.com/guides/explanation/what-accessibility-leaves-to-you).
+- **Themed in one place.** Colors, corners and fonts are CSS custom properties. Pick one of the palettes in the package
+  or write your own. Each has its dark colors, and one class on `<html>` turns them on.
+- **One import path each.** `@codefast/ui/button` brings the button, its types and what it needs, and nothing else. The
+  hooks, variant functions and primitives behind the components have paths of their own.
+- **Restyled, not copied.** Your classes win over a component's own. You change one without taking its code into your
+  project, so its fixes still arrive with an update.
+
+It is not for every project. The styles are written for Tailwind CSS 4, and your own build compiles them, so without
+Tailwind there are none.
 
 ## Installation
 
 ```bash
 pnpm add @codefast/ui @codefast/theme
 # npm install @codefast/ui @codefast/theme
-# yarn add @codefast/ui @codefast/theme
 ```
 
-`@codefast/theme` is a required peer, because `Toaster` takes its color scheme from the enclosing `AppearanceProvider`.
-The other peers and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
-`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). Tailwind CSS 4 is
-needed at build time — the stylesheets are Tailwind source, compiled by your pipeline. While the package is on `0.x`,
-breaking changes ship as minor versions. The default caret range stays inside the minor you install, so none arrives
-unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
+You need React 19.2 or later and Tailwind CSS 4, which
+[the tutorial](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) sets up. `@codefast/theme` is a
+peer, because the toasts ask it for light or dark. The package runs in [current browsers](../../SUPPORT.md#browsers) and
+on Node.js 26 or later, and its types need TypeScript 7 or later.
 
 ## Quick start
 
-Import Tailwind, a palette, and the preset — in that order — in your global stylesheet:
+Import Tailwind, a palette and the preset in your stylesheet, in this order:
 
 ```css
 @import "tailwindcss";
-@import "@codefast/ui/css/themes/neutral.css";
+@import "@codefast/ui/css/themes/sky.css";
 @import "@codefast/ui/css/preset.css";
 ```
 
-Then use any component:
+Then put a screen together:
 
 ```tsx
 import { Button } from "@codefast/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@codefast/ui/card";
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@codefast/ui/field";
+import { Input } from "@codefast/ui/input";
+import { Switch } from "@codefast/ui/switch";
+import { useId } from "react";
 
-export function MyPage() {
-  return <Button variant="outline">Click me</Button>;
-}
-```
+export default function SettingsCard() {
+  const id = useId();
 
-`@codefast/ui/css/style.css` bundles those three imports into one entry. Use it when the neutral palette is the one you
-want:
-
-```css
-@import "@codefast/ui/css/style.css";
-```
-
-## Per-component imports
-
-Every component ships as its own subpath export, named after the component, so your bundle carries only what you use:
-
-```tsx
-import { Button } from "@codefast/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@codefast/ui/dialog";
-```
-
-Prop types travel with their component:
-
-```tsx
-import type { ButtonProps } from "@codefast/ui/button";
-
-export function SubmitButton(props: ButtonProps) {
-  return <Button type="submit" {...props} />;
-}
-```
-
-All components, prop types, hooks, and variants are also re-exported from the root entry, `@codefast/ui`.
-
-Beyond the components, the package exposes:
-
-- `@codefast/ui/hooks/*` — standalone hooks such as `useMediaQuery` (`@codefast/ui/hooks/use-media-query`),
-  `useIsMobile`, `useCopyToClipboard`, `useMutationObserver`, `usePagination`, `useHasHydrated`, `useLatest`, and
-  `useScrollTabStop`.
-- `@codefast/ui/variants/*` — the variant functions behind the styled components, such as `buttonVariants` from
-  `@codefast/ui/variants/button`, for styling an element that isn't the component itself.
-- `@codefast/ui/primitives/*` — unstyled building blocks the styled components are composed from.
-- `@codefast/ui/lib/utils` — `cn()` for merging class names and `tv()` for declaring variants, plus the `VariantProps`
-  type.
-
-For example, to style a link like a button:
-
-```tsx
-import { cn } from "@codefast/ui/lib/utils";
-import { buttonVariants } from "@codefast/ui/variants/button";
-
-export function DocsLink() {
   return (
-    <a className={cn(buttonVariants({ variant: "outline", size: "sm" }), "no-underline")} href="/docs">
-      Read the docs
-    </a>
+    <Card className="w-96 max-w-full">
+      <CardHeader>
+        <CardTitle>Workspace</CardTitle>
+        <CardDescription>What your team sees, and what we send you.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
+            <Input defaultValue="Acme" id={`${id}-name`} />
+          </Field>
+          <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel htmlFor={`${id}-digest`}>Weekly digest</FieldLabel>
+              <FieldDescription id={`${id}-digest-description`}>One email, every Monday.</FieldDescription>
+            </FieldContent>
+            <Switch aria-describedby={`${id}-digest-description`} defaultChecked id={`${id}-digest`} />
+          </Field>
+        </FieldGroup>
+      </CardContent>
+      <CardFooter className="justify-end gap-2">
+        <Button variant="outline">Cancel</Button>
+        <Button>Save changes</Button>
+      </CardFooter>
+    </Card>
   );
 }
 ```
 
-## Slots and `asChild`
+That is the card in the picture. With the class `dark` on `<html>` it looks like the half on the right.
 
-Every element a component renders carries a `data-slot` naming the component that styles it, and components select each
-other by it — `AvatarGroup` rings its children through `[data-slot=avatar]`. A part that adds behavior but no styling —
-a dialog, popover, hover-card or tooltip trigger, a close, an anchor — lends no slot when it composes onto its child
-with `asChild`, so the child keeps its own:
+## Guides
 
-```tsx
-<HoverCardTrigger asChild>
-  <Avatar /> {/* data-slot="avatar", still ringed by AvatarGroup */}
-</HoverCardTrigger>
-```
+- [Build your first screen](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen), from an empty project
+- [Make it look like your product](https://ui.codefastlabs.com/guides/how-to/make-it-look-like-your-product), or
+  [restyle one component](https://ui.codefastlabs.com/guides/how-to/restyle-one-component)
+- [Add light and dark mode](https://ui.codefastlabs.com/guides/how-to/add-light-and-dark-mode)
+- [Build a form that validates](https://ui.codefastlabs.com/guides/how-to/build-a-form-that-validates), or
+  [a data table](https://ui.codefastlabs.com/guides/how-to/build-a-data-table)
+- [Lay out an app with a sidebar](https://ui.codefastlabs.com/guides/how-to/lay-out-an-app-with-a-sidebar), with
+  [your router's links](https://ui.codefastlabs.com/guides/how-to/use-your-routers-links)
+- [Move from shadcn/ui](https://ui.codefastlabs.com/guides/how-to/move-from-shadcn-ui), one component at a time
+- [Find out why the styles are missing](https://ui.codefastlabs.com/guides/how-to/find-out-why-the-styles-are-missing)
 
-A behavior wrapper of your own does the same with `behaviorSlot` from `@codefast/ui/lib/slot`
-([why](./DECISIONS.md#data-slot-names-the-component-that-styles-the-element)).
+A coding agent can start from [`llms.txt`](https://ui.codefastlabs.com/llms.txt), which lists every guide as Markdown.
 
-## Theming
+## Versions
 
-Theme tokens live in plain CSS files. Swap `themes/neutral.css` in the imports above for any palette under
-`@codefast/ui/css/themes/` — one file per palette, listed in [`src/css/themes/`](./src/css/themes).
+While the package is on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor
+you install, so none arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
-Each palette defines light tokens on `:root` and dark tokens under `.dark`. Toggle the dark color scheme by adding the
-`dark` class to `<html>`, or any ancestor:
+## Behind the package
 
-```ts
-document.documentElement.classList.toggle("dark", isDark);
-```
-
-To customize, override CSS custom properties after the imports. Palette tokens such as `--primary` come from the theme
-file; shape tokens such as `--radius` come from the preset — so declare your overrides after both:
-
-```css
-@import "tailwindcss";
-@import "@codefast/ui/css/themes/neutral.css";
-@import "@codefast/ui/css/preset.css";
-
-:root {
-  --radius: 0.5rem;
-  --primary: oklch(0.4 0.2 260);
-}
-
-.dark {
-  --primary: oklch(0.72 0.18 260);
-}
-```
-
-## Documentation
-
-- [ui.codefastlabs.com](https://ui.codefastlabs.com) — live previews and copy-ready source for every component:
-  [getting started](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) and the
-  [component gallery](https://ui.codefastlabs.com/components).
-- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the conventions its components follow.
-- [`CHANGELOG.md`](./CHANGELOG.md) — release history.
-
-## Contributing
-
-The package is developed in the [codefast monorepo](https://github.com/codefastlabs/codefast); the repo-wide
-[contributing guide](../../CONTRIBUTING.md) covers setup, the test taxonomy, and the release flow.
+- [Decisions](./DECISIONS.md): why the package exists, and why its parts behave as they do
+- [Contributing](../../CONTRIBUTING.md): how to set up the repository, test and propose a change
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT](./LICENSE)

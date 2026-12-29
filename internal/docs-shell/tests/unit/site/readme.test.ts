@@ -1,5 +1,6 @@
 /**
- * The README of each package, which npm and GitHub show to someone who has yet to open its site.
+ * The READMEs that npm and GitHub show to someone who has yet to open a site: one for each package, and one that lists
+ * them all.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -10,10 +11,8 @@ import { PACKAGE_IDS } from "#site/package-ids";
 import { packageFacts } from "#site/site-config";
 import { productionOrigin } from "#site/site-origin";
 
-const PACKAGES_DIR = path.resolve(import.meta.dirname, "../../../../../packages");
-
-/** The packages whose README is down to one example. That of `ui` still shows code of its own. */
-const WITH_ONE_EXAMPLE = PACKAGE_IDS.filter((id) => id !== "ui");
+const ROOT = path.resolve(import.meta.dirname, "../../../../..");
+const PACKAGES_DIR = path.join(ROOT, "packages");
 
 function read(id: PackageId, file: string): string {
   return readFileSync(path.join(PACKAGES_DIR, id, file), "utf8");
@@ -68,16 +67,25 @@ describe.each(PACKAGE_IDS)("the README of %s", (id) => {
 
     expect(dead).toEqual([]);
   });
-});
 
-describe.each(WITH_ONE_EXAMPLE)("the example in the README of %s", (id) => {
-  it("is the code of a demo, which the type check compiles", () => {
+  it("shows the code of a demo, which the type check compiles", () => {
     const demos = readdirSync(path.join(PACKAGES_DIR, id, "docs/demos")).map((file) => read(id, `docs/demos/${file}`));
-    const parts = [...read(id, "README.md").matchAll(/^```(?!bash)\w+\n(.*?)^```$/gms)].flatMap(([, code = ""]) =>
+    const parts = [...readme.matchAll(/^```(?!bash)\w+\n(.*?)^```$/gms)].flatMap(([, code = ""]) =>
       code.trim().split(/\n{2,}/),
     );
 
     expect(parts).not.toEqual([]);
     expect(parts.filter((part) => !demos.some((demo) => demo.includes(part)))).toEqual([]);
+  });
+});
+
+describe("the README of the repository", () => {
+  const readme = readFileSync(path.join(ROOT, "README.md"), "utf8");
+
+  it.each(PACKAGE_IDS)("leads to %s and its site, in the words of npm", (id) => {
+    const row = readme.split("\n").find((line) => line.startsWith(`| [\`@codefast/${id}\`](packages/${id}) `)) ?? "";
+
+    expect(row).toContain(`](${productionOrigin(id)})`);
+    expect(wordsOf(row)).toContain(packageFacts(id).description);
   });
 });
