@@ -24,6 +24,26 @@ const GUIDES: Readonly<Record<"config" | "exitCodes", { readonly label: string; 
   exitCodes: { label: "Read JSON output and exit codes", url: "/guides/how-to/read-json-output-and-exit-codes" },
 };
 
+const RELEASE = { label: "Prepare a package for publishing", url: "/guides/how-to/prepare-a-release" };
+
+/** The guide that each writing command is part of. */
+const WRITING_GUIDES: Readonly<Record<string, { readonly label: string; readonly url: string } | undefined>> = {
+  "exports:generate": { label: "Keep exports in step with the build", url: "/guides/how-to/generate-exports" },
+  "publish:prepare": RELEASE,
+  "since:stamp": RELEASE,
+};
+
+/** The guide that says what a command is for; an audit has a section of its own on the page of them all. */
+function guideOf(command: string): { readonly label: string; readonly url: string } | undefined {
+  if (!command.startsWith("audit")) {
+    return WRITING_GUIDES[command];
+  }
+
+  const section = command.includes(":") ? `#${command.replace(":", "")}` : "";
+
+  return { label: "What each audit looks for", url: `/guides/explanation/what-each-audit-looks-for${section}` };
+}
+
 const TOC = [
   { depth: 2 as const, id: "usage", title: "Usage" },
   { depth: 2 as const, id: "output", title: "Output" },
@@ -170,6 +190,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
   }
 
   const group = commandGroupTitle(command.group);
+  const guide = guideOf(command.name);
   const usage = `codefast ${command.name} [options] [target]`;
 
   return (
@@ -262,6 +283,16 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
               <code className={INLINE_CODE_CLASS}>{command.configKey}</code>:{" "}
               <SiteLink className="text-primary underline underline-offset-4" to={GUIDES.config.url}>
                 {GUIDES.config.label}
+              </SiteLink>
+              .
+            </>
+          )}
+          {guide === undefined ? null : (
+            <>
+              {" "}
+              Its guide is{" "}
+              <SiteLink className="text-primary underline underline-offset-4" to={guide.url}>
+                {guide.label}
               </SiteLink>
               .
             </>

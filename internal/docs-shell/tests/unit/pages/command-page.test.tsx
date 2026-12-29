@@ -115,7 +115,23 @@ describe("CommandPage", () => {
 
     const exitCodes = screen.getByRole("heading", { name: "Exit codes and config" }).nextElementSibling;
 
-    expect(exitCodes?.textContent).toBe("Every command shares the same exit codes: Read JSON output and exit codes.");
+    expect(exitCodes?.textContent).toBe(
+      "Every command shares the same exit codes: Read JSON output and exit codes. " +
+        "Its guide is Prepare a package for publishing.",
+    );
+  });
+
+  it.each([
+    {
+      command: "audit:links",
+      guide: "What each audit looks for",
+      url: "/explanation/what-each-audit-looks-for#auditlinks",
+    },
+    { command: "publish:prepare", guide: "Prepare a package for publishing", url: "/how-to/prepare-a-release" },
+  ])("leads from $command to the guide that says what it is for", ({ command, guide, url }) => {
+    renderInSite(<CommandPage name={command} />);
+
+    expect(screen.getByRole("link", { name: guide }).getAttribute("href")).toBe(`/guides${url}`);
   });
 
   it("leaves out the Output section when the command has no captured run", () => {
