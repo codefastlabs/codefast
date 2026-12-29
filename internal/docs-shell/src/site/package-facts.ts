@@ -433,7 +433,7 @@ const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
 
 /**
  * The packages an install command adds: a dev dependency alone, since its peers are the project's own; anything else
- * with its required peers, apart from React's: `@codefast/ui` → `@codefast/ui @codefast/theme`.
+ * with its required peers, apart from React's.
  *
  * @since 0.0.1
  */

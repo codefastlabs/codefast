@@ -870,6 +870,24 @@ page run.
 that a form is gathered. So does an app that reads `form.elements`. `name` on `InputNumberField` sends the text on
 purpose.
 
+## The toasts take light or dark from the class
+
+**Status:** Accepted
+
+**Context.** Sonner keeps its dark colors for an attribute that only a script can set, so `Toaster` has to know what the
+page shows. It asked the provider of `@codefast/theme`. That made every app install the package, for the toasts alone,
+and stopped a page without the provider. An app that sets the class itself, as `next-themes` does, had to add the
+provider all the same, and it took the class away.
+
+**Decision.** `Toaster` asks what the variant `dark:` asks, whether the class `dark` is on an element around it, and
+watches those elements for a change. An app still switches with the class alone, and no toast shows before the scripts
+run, so none is in the wrong colors at first. The package has no peer for dark mode. Written out again as `dark:`
+classes, the colors of Sonner would need no script here either, but they would be a copy to keep in step, and with the
+`!important` that they need they would beat the `style` of an app.
+
+**Consequences.** The toasts follow whoever sets the class, on `<html>` or on a part of the page. `theme` on `Toaster`
+goes to Sonner as it is, and changes only the colors that are Sonner's own.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

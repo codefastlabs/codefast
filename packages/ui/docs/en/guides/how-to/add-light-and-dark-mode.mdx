@@ -4,8 +4,8 @@ description: Put one class on the page, let the theme package manage it, and giv
 ---
 
 The components need one thing for dark mode: the class `dark` on `<html>`. Every palette has its dark colors in it
-already. The class can come from anywhere, and `@codefast/theme`, which you installed with this package, takes care of
-it for you.
+already. The class can come from anywhere, such as `next-themes` or a script of your own. This guide takes
+`@codefast/theme`, which keeps what a person chose and puts the class there before the page shows.
 
 This switch changes this whole site, just as it will change yours:
 
@@ -22,10 +22,11 @@ light, whatever the system prefers.
 </Callout>
 
 If your app is always dark, write that into your document, `<html className="dark" style={{ colorScheme: "dark" }}>`,
-and stop here. The one exception is [Toaster](/components/feedback/sonner): it always needs the provider below, so give
-that `appearance="dark"`. That is only the starting value: a choice the browser saved earlier still wins.
+and stop here.
 
 ## Let the theme package set it
+
+<InstallCommand package="@codefast/theme" />
 
 In `src/routes/__root.tsx`, add these imports and replace `RootDocument`:
 
@@ -34,7 +35,6 @@ In `src/routes/__root.tsx`, add these imports and replace `RootDocument`:
 - **The provider** keeps what the person chose: light, dark, or automatic, which follows their system. It puts the class
   on `<html>`, and sets the browser's own `color-scheme` with it.
 - **The script** sets the same class before the first paint, so a page that comes from the server does not flash.
-- **`Toaster`** follows the provider, so it has to be inside it.
 
 The values on `<html>` are what the server sends before it knows anything about the visitor.
 [Render without a flash](https://theme.codefastlabs.com/guides/how-to/render-without-a-flash) explains why they are

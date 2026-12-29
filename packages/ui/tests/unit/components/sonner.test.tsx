@@ -1,5 +1,3 @@
-import type { AppearanceState, AppearanceStore, ColorScheme } from "@codefast/theme";
-import { AppearanceContext } from "@codefast/theme/appearance-context";
 import type { RenderResult } from "@testing-library/react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -11,35 +9,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "#components/popover";
 import { toast, Toaster } from "#components/sonner";
 import { OVERLAYS, RenameDialog } from "#tests/unit/support/overlays";
 
-/** A store whose color scheme the test sets, standing in for `AppearanceProvider`. */
-function appearanceStore(colorScheme: ColorScheme): AppearanceStore & { setColorScheme: (next: ColorScheme) => void } {
-  const listeners = new Set<() => void>();
-  let state: AppearanceState = {
-    appearance: "automatic",
-    colorScheme,
-    isPending: false,
-    setAppearance: async () => {},
-  };
-
-  return {
-    getServerSnapshot: () => state,
-    getSnapshot: () => state,
-    setColorScheme: (next) => {
-      state = { ...state, colorScheme: next };
-      listeners.forEach((listener) => {
-        listener();
-      });
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-}
-
 function toasterOf(container: HTMLElement): HTMLElement {
   const toaster = container.querySelector<HTMLElement>("[data-sonner-toaster]");
   if (toaster === null) {
@@ -50,10 +19,10 @@ function toasterOf(container: HTMLElement): HTMLElement {
 
 function renderWithToaster(page: ReactNode): RenderResult {
   return render(
-    <AppearanceContext value={appearanceStore("light")}>
+    <>
       {page}
       <Toaster />
-    </AppearanceContext>,
+    </>,
   );
 }
 
@@ -64,6 +33,14 @@ async function showToast(title: string, onAction: () => void = () => {}): Promis
   });
 
   return screen.findByRole("button", { name: `Undo ${title}` });
+}
+
+/** Puts the class `dark` on the page or takes it off, and waits until who watches it has heard. */
+async function setDarkPage(isDark: boolean): Promise<void> {
+  await act(async () => {
+    document.documentElement.classList.toggle("dark", isDark);
+    await Promise.resolve();
+  });
 }
 
 /** Waits for the timers in which Sonner drops a toast, and Radix hands the focus trap back. */
@@ -80,56 +57,52 @@ describe("toaster", () => {
     act(() => {
       toast.dismiss();
     });
-    vi.restoreAllMocks();
+    document.documentElement.classList.remove("dark");
   });
 
-  test.each<ColorScheme>(["light", "dark"])(
-    "renders toasts in the %s color scheme from @codefast/theme",
-    async (scheme) => {
-      const { container } = render(
-        <AppearanceContext value={appearanceStore(scheme)}>
-          <Toaster />
-        </AppearanceContext>,
-      );
+  test("is light on a page without the class `dark`", async () => {
+    const { container } = renderWithToaster(null);
 
-      act(() => {
-        toast("Saved");
-      });
-      await screen.findByText("Saved");
+    await showToast("Saved");
+    expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "light");
+  });
 
-      expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", scheme);
-    },
-  );
-
-  test("follows a color scheme change without remounting", async () => {
-    const store = appearanceStore("light");
+  test("is dark in a part of the page that has the class `dark`", async () => {
     const { container } = render(
-      <AppearanceContext value={store}>
+      <section className="dark">
         <Toaster />
-      </AppearanceContext>,
+      </section>,
     );
 
-    act(() => {
-      toast("Saved");
-    });
-    await screen.findByText("Saved");
-    expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "light");
-
-    act(() => {
-      store.setColorScheme("dark");
-    });
-
+    await showToast("Saved");
     expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "dark");
+  });
+
+  test("follows the class on the page while a toast is open", async () => {
+    const { container } = renderWithToaster(null);
+
+    await showToast("Saved");
+    await setDarkPage(true);
+    expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "dark");
+
+    await setDarkPage(false);
+    expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "light");
+  });
+
+  test("leaves the class out when it is given a `theme`", async () => {
+    const { container } = render(<Toaster theme="light" />);
+
+    await setDarkPage(true);
+    await showToast("Saved");
+    expect(toasterOf(container)).toHaveAttribute("data-sonner-theme", "light");
   });
 
   test("adds a style and an icon to its own, and lets each key be replaced", async () => {
     const { container } = render(
-      <AppearanceContext value={appearanceStore("light")}>
-        <Toaster
-          icons={{ success: <svg data-testid="own-icon" /> }}
-          style={{ "--normal-border": "red", zIndex: 40 } as CSSProperties}
-        />
-      </AppearanceContext>,
+      <Toaster
+        icons={{ success: <svg data-testid="own-icon" /> }}
+        style={{ "--normal-border": "red", zIndex: 40 } as CSSProperties}
+      />,
     );
 
     act(() => {
@@ -152,22 +125,20 @@ describe("toaster", () => {
 
   test("adds a class and the classes of `toastOptions` to its own", async () => {
     const { container } = render(
-      <AppearanceContext value={appearanceStore("light")}>
-        <Toaster
-          closeButton
-          className="own-toaster"
-          toastOptions={{
-            className: "own-item",
-            classNames: {
-              actionButton: "own-action",
-              cancelButton: "own-cancel",
-              closeButton: "own-close",
-              title: "own-title",
-              toast: "own-toast",
-            },
-          }}
-        />
-      </AppearanceContext>,
+      <Toaster
+        closeButton
+        className="own-toaster"
+        toastOptions={{
+          className: "own-item",
+          classNames: {
+            actionButton: "own-action",
+            cancelButton: "own-cancel",
+            closeButton: "own-close",
+            title: "own-title",
+            toast: "own-toast",
+          },
+        }}
+      />,
     );
     const button = { onClick: () => {} };
 
@@ -184,12 +155,6 @@ describe("toaster", () => {
     expect(screen.getByRole("button", { name: "Undo" })).toHaveClass(ring, "own-action");
     expect(screen.getByRole("button", { name: "Keep" })).toHaveClass(ring, "own-cancel");
     expect(screen.getByRole("button", { name: "Close toast" })).toHaveClass(ring, "own-close");
-  });
-
-  test("requires an AppearanceProvider", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-
-    expect(() => render(<Toaster />)).toThrow("useAppearance must be used within an AppearanceProvider");
   });
 
   test("holds the stack open after a right click only while the mouse is there", async () => {

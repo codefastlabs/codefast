@@ -37,7 +37,8 @@ Then add the preset to your stylesheet, after its other imports:
 <ComponentSource name="preset-beside" title="src/styles.css" />
 
 Do not import a palette yet. The colors and corners you have now apply to the new components too, so the two fit
-together. The old ones keep their look.
+together. The old ones keep their look. What sets the class `dark` today, such as `next-themes`, stays: the new
+components follow it as well.
 
 What the preset changes in the whole app:
 
@@ -72,8 +73,6 @@ These compile and then behave differently:
 - **A button in a form stops sending it.** `Button` is `type="button"` here. Add `type="submit"` to the one that sends.
 - **`SheetClose` and `DrawerClose` are buttons already.** Around an outline `Button` they mix the two looks, and in dark
   mode the text can hardly be read. Write `<SheetClose variant="outline">Cancel</SheetClose>` instead.
-- **`Toaster` stops the page** when it has no `AppearanceProvider` around it.
-  [Add light and dark mode](/guides/how-to/add-light-and-dark-mode) shows where that goes.
 - **`Spinner` is silent.** It has no "Loading" for a screen reader, so say what is loading in text next to it.
 - **`Slider` without a value** has one thumb, where shadcn/ui draws two. Pass `defaultValue={[20, 80]}` for a range.
 - **An arrow key picks** in a `ToggleGroup` with `type="single"`, as it does in a radio group. It does not only move.
