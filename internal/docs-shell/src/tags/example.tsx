@@ -122,7 +122,7 @@ function FileTreeList({
   readonly selected: number;
 }): JSX.Element {
   return (
-    <ul className="flex flex-col gap-px">
+    <ul className="flex flex-col gap-px" role="list">
       {folder.files.map((file) => (
         <li key={file.name}>
           <button

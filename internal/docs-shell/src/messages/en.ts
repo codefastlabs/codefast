@@ -97,6 +97,10 @@ export const en: Messages = {
     variants: (count) => plural(count, "variant function", "variant functions"),
   },
 
+  callout: {
+    warning: "Warning: ",
+  },
+
   chain: {
     fault: "At fault: ",
     picked: "Picked: ",
@@ -277,6 +281,7 @@ export const en: Messages = {
     edit: "Edit on GitHub",
     goHome: "Go to the home page",
     goOverview: "Go to the overview",
+    loading: "Loading",
     next: "Next",
     onGithub: "On GitHub",
     onThisPage: "On this page",

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 
 import { PACKAGE_MANAGER_STORAGE_KEY } from "#privacy/preferences";
 import { InstallCommand } from "#tags/install-command";
+import { stubContentWidth } from "#tests/unit/support/layout";
 
 afterEach(() => {
   cleanup();
@@ -15,6 +16,7 @@ function commands(): Array<string | null> {
 
 describe("InstallCommand", () => {
   it("shows one package manager's command, and takes a pick over to every block and the next page", () => {
+    stubContentWidth(900);
     render(
       <>
         <InstallCommand package="left-pad" />

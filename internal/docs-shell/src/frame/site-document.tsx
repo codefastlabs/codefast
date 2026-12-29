@@ -9,6 +9,7 @@ import { isDemoFramePath } from "#data/demo-frame";
 import { Analytics } from "#frame/analytics";
 import { CommandPalette } from "#frame/command-palette";
 import { ConsentBanner } from "#frame/consent-banner";
+import { NavigationStatus } from "#frame/navigation-status";
 import { MAIN_ID } from "#frame/page-main";
 import { SiteFooter } from "#frame/site-footer";
 import { SiteHeader } from "#frame/site-header";
@@ -87,6 +88,7 @@ export function SiteDocument({ children, config, consent }: SiteDocumentProps): 
                   {/* Each page frame renders its own <main>, so its navigation stays outside the landmark. */}
                   <div className="flex flex-1 flex-col">{children}</div>
                   <SiteFooter />
+                  <NavigationStatus />
                   <CommandPalette />
                   <ConsentBanner />
                   <Analytics />

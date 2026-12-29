@@ -66,11 +66,7 @@ function Options({ preset }: { readonly preset: Preset }): JSX.Element {
 export default function PresetTable(): JSX.Element {
   return (
     <div className="flex flex-col gap-2">
-      <ScrollRegion
-        aria-label="Presets, scrolls sideways"
-        as="section"
-        className="overflow-x-auto rounded-lg border border-border"
-      >
+      <ScrollRegion aria-label="Presets" as="section" className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm max-md:block">
           <caption className="sr-only">Presets, what each extends and how it differs from base</caption>
           <thead className="max-md:sr-only">

@@ -165,7 +165,7 @@ function LoggerAnswer({ asker }: { readonly asker: Asker }): JSX.Element | null 
     <>
       <figure className="m-0 overflow-hidden rounded-xl border border-border bg-muted/50">
         <ScrollRegion
-          aria-label="explain() call and its result, scrollable"
+          aria-label="explain() call and its result"
           as="pre"
           className="m-0 overflow-x-auto rounded-[inherit] p-4 font-mono text-sm leading-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
         >

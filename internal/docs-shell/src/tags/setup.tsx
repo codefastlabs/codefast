@@ -52,7 +52,7 @@ export function Setup(): JSX.Element | null {
   const steps = own === undefined ? [] : setupSteps(own, picked, messages);
 
   return steps.length === 0 ? null : (
-    <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0">
+    <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0" role="list">
       {steps.map((step) => (
         <Step key={step.label} label={step.label}>
           {step.code}

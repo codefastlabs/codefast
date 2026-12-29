@@ -75,19 +75,23 @@ interface TableProps extends ComponentProps<"table"> {
   readonly "data-keys"?: string;
 }
 
-function Table(props: TableProps): JSX.Element {
+function Table({ children, ...props }: TableProps): JSX.Element {
   const { table } = useMessages();
+  const isOfKeys = props["data-keys"] !== undefined;
 
   return (
     <ScrollRegion
       as="section"
-      aria-label={table.scrolls(props["data-keys"] === undefined ? table.table : table.keys)}
+      aria-label={table.scrolls(isOfKeys ? table.keys : table.table)}
       className="overflow-x-auto rounded-xl border border-border"
     >
       <table
         className="w-full text-sm [&_td]:min-w-35 [&_td]:border-t [&_td]:border-border [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_td_code]:whitespace-nowrap [&_td:has(>kbd)]:whitespace-nowrap [&_th]:min-w-35 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-start [&_th]:font-medium [&_th]:whitespace-nowrap"
         {...props}
-      />
+      >
+        {isOfKeys ? <caption className="sr-only">{table.keys}</caption> : null}
+        {children}
+      </table>
     </ScrollRegion>
   );
 }

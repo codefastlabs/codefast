@@ -43,7 +43,7 @@ function TitleBlock({ concepts, eyebrow, lang, lead, title, wide }: TitleBlockPr
         {withInlineCode(lead)}
       </p>
       {concepts === undefined ? null : (
-        <ul aria-label={messages.page.concepts} className="flex flex-wrap gap-1.5">
+        <ul aria-label={messages.page.concepts} className="flex flex-wrap gap-1.5" role="list">
           {concepts.map((concept) => (
             <li key={concept}>
               <Badge className="font-mono" variant="outline">

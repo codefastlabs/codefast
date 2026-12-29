@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { CodePre } from "#parts/code/code-pre";
 import { CodeTabs } from "#parts/code/code-tabs";
+import { stubContentWidth } from "#tests/unit/support/layout";
 
 const originalClipboard = navigator.clipboard;
 const writeText = vi.fn<(text: string) => Promise<void>>();
@@ -38,6 +39,7 @@ function Panel(): JSX.Element {
 }
 
 beforeEach(() => {
+  stubContentWidth(900);
   writeText.mockReset();
   writeText.mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });

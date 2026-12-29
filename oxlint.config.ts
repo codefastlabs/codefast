@@ -69,6 +69,9 @@ export default defineConfig({
     "import/no-cycle": "error",
     "import/no-self-import": "error",
 
+    // Safari takes the role from a list that shows no bullets, and only the attribute gives it back.
+    "jsx-a11y/no-redundant-roles": ["error", { ol: ["list"], ul: ["list"] }],
+
     // Always-braced control flow.
     curly: ["error", "all"],
   },

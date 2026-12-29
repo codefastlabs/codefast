@@ -235,6 +235,7 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
             <ul
               ref={listRef}
               className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4 p-0"
+              role="list"
             >
               {shown.map((entry) => (
                 <ComponentCard entry={entry} key={entry.slug} />

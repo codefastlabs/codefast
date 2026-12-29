@@ -5,6 +5,7 @@ import { DownloadIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
 import { useMessages } from "#messages/context";
+import { EmptyCell } from "#parts/api/member-cells";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#parts/stacked-table";
 import type { MarkTone } from "#site/brand";
 import { MARK_BACKGROUNDS, MARK_COLOR_LIST, MARK_COLORS, MARK_TONES, TYPE_WEIGHTS, readThemeTokens } from "#site/brand";
@@ -118,18 +119,22 @@ export function MarkColors(): JSX.Element {
 
 const tokenValues = readThemeTokens(themeCss);
 
-function Swatch({ value }: { readonly value: string | undefined }): JSX.Element {
+/** The cell of a token's value in one color scheme, empty where the theme file gives none. */
+function SwatchCell({ label, value }: { readonly label: string; readonly value: string | undefined }): JSX.Element {
   return value === undefined ? (
-    <span className="text-muted-foreground">—</span>
+    <EmptyCell />
   ) : (
-    <span className="flex items-start gap-2">
-      <span
-        aria-hidden
-        className="mt-0.5 size-4 shrink-0 rounded-sm ring-1 ring-foreground/10"
-        style={{ background: value }}
-      />
-      <code className={cn(CELL_CODE_CLASS, "leading-5 md:whitespace-nowrap")}>{value}</code>
-    </span>
+    <td>
+      <MobileLabel>{label}</MobileLabel>
+      <span className="flex items-start gap-2">
+        <span
+          aria-hidden
+          className="mt-0.5 size-4 shrink-0 rounded-sm ring-1 ring-foreground/10"
+          style={{ background: value }}
+        />
+        <code className={cn(CELL_CODE_CLASS, "leading-5 md:whitespace-nowrap")}>{value}</code>
+      </span>
+    </td>
   );
 }
 
@@ -159,14 +164,8 @@ export function ThemeToken({ name, role }: ThemeTokenProps): JSX.Element {
         <MobileLabel>{brand.role}</MobileLabel>
         {role}
       </td>
-      <td>
-        <MobileLabel>{brand.light}</MobileLabel>
-        <Swatch value={values.light} />
-      </td>
-      <td>
-        <MobileLabel>{brand.dark}</MobileLabel>
-        <Swatch value={values.dark} />
-      </td>
+      <SwatchCell label={brand.light} value={values.light} />
+      <SwatchCell label={brand.dark} value={values.dark} />
     </tr>
   );
 }
@@ -273,5 +272,9 @@ export function Download({ file, label, note }: DownloadProps): JSX.Element {
  * @since 0.0.1
  */
 export function Downloads({ children }: { readonly children?: ReactNode }): JSX.Element {
-  return <ul className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">{children}</ul>;
+  return (
+    <ul className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10" role="list">
+      {children}
+    </ul>
+  );
 }

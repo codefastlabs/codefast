@@ -134,13 +134,13 @@ describe("pageToMarkdown", () => {
   it("reads props written as expressions the way the guard does", () => {
     const markdown = markdownOf(
       [
-        "<Callout type={'tip'} title={'Hi'}>\n  Inside.\n</Callout>",
+        "<Callout type={'warning'} title={'Hi'}>\n  Inside.\n</Callout>",
         '<ComponentPreview name={"button-demo"} />',
         "<InstallCommand package={'@codefast/ui'} dev={true} />",
       ].join("\n\n"),
     );
 
-    expect(markdown).toContain("> [!TIP]\n>\n> **Hi**\n>\n> Inside.");
+    expect(markdown).toContain("> [!WARNING]\n>\n> **Hi**\n>\n> Inside.");
     expect(markdown).toContain('```tsx\nexport default function ButtonDemo() {\n  return "demo";\n}\n```');
     expect(markdown).toContain("```bash\npnpm add -D @codefast/ui\n```");
   });

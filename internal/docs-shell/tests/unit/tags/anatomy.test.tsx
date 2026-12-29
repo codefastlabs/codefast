@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { Anatomy } from "#tags/anatomy";
+import { stubContentWidth } from "#tests/unit/support/layout";
 
 afterEach(() => {
   cleanup();
@@ -12,6 +13,7 @@ function terms(container: HTMLElement): Array<string> {
 
 describe("Anatomy", () => {
   it("sets the list of parts beside what a reader writes and what the component renders", () => {
+    stubContentWidth(900);
     const { container } = render(
       <Anatomy renders="The chevron." write="Every part.">
         <ul>

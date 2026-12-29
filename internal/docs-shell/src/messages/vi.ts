@@ -97,6 +97,10 @@ export const vi: Messages = {
     variants: (count) => `${String(count)} hàm biến thể`,
   },
 
+  callout: {
+    warning: "Cảnh báo: ",
+  },
+
   chain: {
     fault: "Có lỗi: ",
     picked: "Được chọn: ",
@@ -278,6 +282,7 @@ export const vi: Messages = {
     edit: "Sửa trên GitHub",
     goHome: "Về trang chủ",
     goOverview: "Về trang tổng quan",
+    loading: "Đang tải",
     next: "Tiếp",
     onGithub: "Trên GitHub",
     onThisPage: "Trên trang này",

@@ -61,7 +61,7 @@ const propsPick: z.ZodString = z
  */
 export interface DocsTagPropsMap {
   Anatomy: { renders?: string | undefined; write: string };
-  Callout: { title?: string | undefined; type?: "danger" | "note" | "tip" | "warning" | undefined };
+  Callout: { title?: string | undefined; type?: "note" | "warning" | undefined };
   Chain: { caption: string };
   ChainLink: { name: string; note: string; tone?: "fault" | "picked" | undefined };
   ComponentPreview: {
@@ -274,7 +274,7 @@ export const vocabulary: Vocabulary = sameAsTypes({
     children: "markdown",
     props: z.strictObject({
       title: z.string().min(1).optional(),
-      type: z.enum(["note", "tip", "warning", "danger"]).optional(),
+      type: z.enum(["note", "warning"]).optional(),
     }),
     words: ["title"],
   },

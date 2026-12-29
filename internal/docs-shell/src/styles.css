@@ -17,6 +17,18 @@
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-heading: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* The line over a page that loads fills from the start and leaves at the end. With less motion it stands still. */
+  --animate-page-loading: page-loading 1.4s var(--ease-gentle) infinite;
+
+  @keyframes page-loading {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
 }
 
 /* A long name or URL in running text breaks instead of widening the page on a phone. */

@@ -41,10 +41,11 @@ export function Anatomy({ children, renders, write }: AnatomyProps): JSX.Element
     >
       {/* Two halves, or two rows when the tree needs more than one. The card cuts the border the notes do not share. */}
       <div className="flex flex-wrap">
+        {/* The lists have an empty marker, not none, which would cost them their role in Safari. */}
         <ScrollRegion
           as="section"
           aria-label={table.scrolls(anatomy.parts)}
-          className="max-w-full min-w-full shrink-0 grow basis-[max-content] overflow-x-auto rounded-xl p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground @min-[600px]:min-w-1/2 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-none [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
+          className="max-w-full min-w-full shrink-0 grow basis-[max-content] overflow-x-auto rounded-xl p-4 font-mono text-sm leading-6 whitespace-nowrap text-muted-foreground @min-[600px]:min-w-1/2 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-sm [&_li>code:first-child]:text-foreground [&_ul]:list-[''] [&_ul]:gap-0 [&_ul]:p-0 [&_ul_ul]:ms-1.5 [&_ul_ul]:border-s [&_ul_ul]:border-border [&_ul_ul]:ps-6"
         >
           {children}
         </ScrollRegion>

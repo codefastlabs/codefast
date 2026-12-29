@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 
 import { BareCodeContext, CodeBlockHeaderContext, Pre } from "#parts/code/code-block";
+import { stubContentWidth } from "#tests/unit/support/layout";
 
 afterEach(() => {
   cleanup();
@@ -8,6 +9,7 @@ afterEach(() => {
 
 describe("Pre", () => {
   it("draws a page's code in a block that names its language and copies its text", () => {
+    stubContentWidth(900);
     render(
       <Pre {...{ "data-language": "ts" }}>
         <code>const a = 1;</code>
@@ -22,6 +24,7 @@ describe("Pre", () => {
   });
 
   it("takes the label and the name a tag gives it, and draws the code alone inside a tag's own panel", () => {
+    stubContentWidth(900);
     render(
       <CodeBlockHeaderContext value={{ label: "card.tsx", name: "demos/card.tsx, region usage" }}>
         <Pre>

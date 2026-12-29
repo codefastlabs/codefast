@@ -107,7 +107,7 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4" role="list">
         {categories.map((category) => {
           const named = picks.get(category.title) ?? category.pages.slice(0, NAMED_PAGES).map((page) => page.title);
 
