@@ -10,6 +10,7 @@ import * as root from "#index";
 const internalHooks = new Set([
   "use-fieldset-disabled",
   "use-form-reset",
+  "use-form-value",
   "use-message-scroller-commands",
   "use-message-scroller-controller",
   "use-message-scroller-refs",
