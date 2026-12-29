@@ -1,11 +1,15 @@
 /**
  * The language every page is written in first, which a page with no translation yet is shown in.
+ *
+ * @since 0.0.4
  */
 export const SOURCE_LANGUAGE = "en";
 
 /**
  * The address of a path in one of a site's languages: English keeps the path, another language goes before it, `/vi` for
  * the home and `/vi/guides` for a page. The path may end in a query or a fragment.
+ *
+ * @since 0.0.4
  */
 export function languagePath(language: string, path: string): string {
   return language === SOURCE_LANGUAGE ? path : `/${language}${path.replace(/^\/(?=$|[?#])/, "")}`;
@@ -14,6 +18,8 @@ export function languagePath(language: string, path: string): string {
 /**
  * What an address names: one of `languages`, English when it starts with none of them, and the path in it, the same in
  * every language.
+ *
+ * @since 0.0.4
  */
 export function splitAddress<Language extends string>(
   address: string,

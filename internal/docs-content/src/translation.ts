@@ -12,6 +12,8 @@ import { SOURCE_LANGUAGE } from "#paths";
 
 /**
  * Every page of a site in one language, in nav order, and the nav tree with that language's titles.
+ *
+ * @since 0.0.4
  */
 export interface DocsPages {
   readonly pages: ReadonlyArray<DocPage>;
@@ -37,6 +39,8 @@ function filesIn(folder: string): Set<string> {
  *
  * @throws When a folder's title is not translated, a file in the language's folder translates nothing, or no page is
  *   translated at all.
+ *
+ * @since 0.0.4
  */
 export function collectTranslation(language: string, source: DocsPages, places: DocsPlaces): DocsPages {
   const root = path.join(places.docsDir, language);

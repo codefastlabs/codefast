@@ -6,6 +6,8 @@ import type { BuildMessages, Messages } from "#messages/table";
  *
  * @remarks
  * The names readers of code know in English keep it: component, preset, hook, prop, tab, demo.
+ *
+ * @since 0.0.4
  */
 export const vi: Messages = {
   language: "vi",
@@ -441,6 +443,8 @@ export const vi: Messages = {
 
 /**
  * What only the site build says or looks for in Vietnamese.
+ *
+ * @since 0.0.4
  */
 export const viBuild: BuildMessages = {
   categories: "Component, theo nhóm",

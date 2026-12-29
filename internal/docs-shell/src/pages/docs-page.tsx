@@ -18,6 +18,8 @@ import { docsComponents } from "#tags/docs-components";
 
 /**
  * Props for {@link DocsPage}.
+ *
+ * @since 0.0.4
  */
 export interface DocsPageProps {
   readonly page: ManifestPage;

@@ -27,6 +27,8 @@ import { ApiPageContext } from "#tags/props";
 
 /**
  * Props for {@link ComponentPage}.
+ *
+ * @since 0.0.4
  */
 export interface ComponentPageProps {
   readonly page: ManifestPage;

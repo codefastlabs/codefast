@@ -149,7 +149,7 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@codefast/di": ">=0.17.0"
+    "@codefast/di": ">=0.18.0"
   },
   "engines": {
     "node": ">=26.0.0"

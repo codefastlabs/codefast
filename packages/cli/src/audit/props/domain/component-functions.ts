@@ -53,6 +53,8 @@ function componentsOfStatement(statement: OxcNode): Array<OxcNode> {
 
 /**
  * Returns the functions of every module-level component in a parsed program.
+ *
+ * @since 0.21.0
  */
 export function componentsOf(program: unknown): Array<OxcNode> {
   return programStatements(program).flatMap(componentsOfStatement);
@@ -60,6 +62,8 @@ export function componentsOf(program: unknown): Array<OxcNode> {
 
 /**
  * Returns whether a node is a function, declared or written as an expression.
+ *
+ * @since 0.21.0
  */
 export function isFunctionNode(node: OxcNode): boolean {
   return FUNCTION_DECLARATION_TYPES.has(node.type) || FUNCTION_EXPRESSION_TYPES.has(node.type);
@@ -67,6 +71,8 @@ export function isFunctionNode(node: OxcNode): boolean {
 
 /**
  * Returns the binding of a function's first parameter, past a `this` parameter and a default value.
+ *
+ * @since 0.21.0
  */
 export function firstParameterOf(fn: OxcNode): OxcNode | undefined {
   const params = Array.isArray(fn.params) ? fn.params.filter(isOxcNode) : [];
@@ -76,6 +82,8 @@ export function firstParameterOf(fn: OxcNode): OxcNode | undefined {
 
 /**
  * Returns the nodes directly under a node, in the order of its fields.
+ *
+ * @since 0.21.0
  */
 export function childNodes(node: OxcNode): Array<OxcNode> {
   return Object.values(node)

@@ -73,6 +73,8 @@ function readTheme(repoRoot: string): ReturnType<typeof readThemeTokens> {
 
 /**
  * The packages as the hub's `llms.txt` lists them, each with the address of its own.
+ *
+ * @since 0.0.4
  */
 export function packageLinks(options: DataTagsOptions): Array<LlmsTxtPackage> {
   return readPackageFacts(options.repoRoot).map(({ description, id }) => ({
@@ -88,6 +90,8 @@ export function packageLinks(options: DataTagsOptions): Array<LlmsTxtPackage> {
  * @remarks
  * A caption that only says which file a fact is from is left out. The theme that `Setup` names is the package's default
  * one, which the page shows before a pick.
+ *
+ * @since 0.0.4
  */
 export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
   const messages = MESSAGES[options.language];

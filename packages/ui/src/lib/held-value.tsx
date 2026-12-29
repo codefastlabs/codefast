@@ -59,6 +59,8 @@ interface FollowsEventsProps {
 
 /**
  * Follows the events for a {@link KeepsHeldValue} that has no element on the page, as around the root of a select.
+ *
+ * @since 0.20.0
  */
 function FollowsEvents({ children, ref }: FollowsEventsProps): JSX.Element {
   const composedRef = useComposedRefs(ref, followEvents);
@@ -81,6 +83,8 @@ interface KeepsHeldValueProps<Value> {
  *
  * @remarks
  * Radix puts a control back after the app's own `onReset`, and would undo what the app has set there.
+ *
+ * @since 0.20.0
  */
 function KeepsHeldValue<Value>({
   children,

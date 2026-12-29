@@ -20,6 +20,8 @@ function dropKeyPress(event: MouseEvent): void {
  * @remarks
  * A button, where Radix draws a `span`: a label can name it and lead to it, and a disabled fieldset takes it out of use.
  * It belongs to no form, which would find it beside the hidden field under the same name.
+ *
+ * @since 0.20.0
  */
 function ThumbButton({ onClick, onKeyDown, ...props }: ComponentProps<"button">): JSX.Element {
   return (
@@ -44,6 +46,8 @@ interface KeepsPressedThumbProps {
 
 /**
  * Keeps the focus on the thumb that a press has moved, where a label around the slider gives it to the first one.
+ *
+ * @since 0.20.0
  */
 function KeepsPressedThumb({ children, ...props }: KeepsPressedThumbProps): JSX.Element {
   return (

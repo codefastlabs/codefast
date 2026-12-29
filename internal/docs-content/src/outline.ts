@@ -53,6 +53,8 @@ function isSameCode(left: OutlineEntry["node"], right: OutlineEntry["node"]): bo
 
 /**
  * The first place where a translation leaves the outline of its English page.
+ *
+ * @since 0.0.4
  */
 export interface OutlineFault {
   readonly message: string;
@@ -69,6 +71,8 @@ export interface OutlineFault {
  * @param file - Absolute path of the translated page.
  * @param places - Where the site's pages are.
  * @returns The first fault; `undefined` for a page with the outline of its English page, or with no English page.
+ *
+ * @since 0.0.4
  */
 export function pairPage(tree: Root, file: string, places: DocsPlaces): OutlineFault | undefined {
   const { source } = pagePlace(file, places);
@@ -116,6 +120,8 @@ export function pairPage(tree: Root, file: string, places: DocsPlaces): OutlineF
 
 /**
  * Options for {@link remarkOutline}.
+ *
+ * @since 0.0.4
  */
 export interface OutlineOptions extends DocsPlaces {
   /** Called with the English page of each translation, so a dev server can recompile both when it changes. */
@@ -128,6 +134,8 @@ export interface OutlineOptions extends DocsPlaces {
  *
  * @remarks
  * Runs right after the guard, so it compares what the two authors wrote, before any plugin adds to a tag.
+ *
+ * @since 0.0.4
  */
 export function remarkOutline({ onDependency, ...places }: OutlineOptions) {
   return (tree: Root, file: VFile): void => {

@@ -10,6 +10,8 @@ import { firstLineOf, lineOfOffset } from "#core/source-position";
 
 /**
  * A spread of a caller's props: its UTF-16 source span and the name it is bound to.
+ *
+ * @since 0.21.0
  */
 export interface PropsSpread {
   readonly start: number;
@@ -19,6 +21,8 @@ export interface PropsSpread {
 
 /**
  * A handler or a `ref` that a component sets beside a spread that may hold the caller's.
+ *
+ * @since 0.21.0
  */
 export interface ContestedProp {
   readonly line: number;
@@ -183,6 +187,8 @@ function contestedPropsOfComponent(sourceText: string, component: OxcNode): Arra
  *
  * @remarks Syntax alone decides the candidates: the last of the two on the element stays and the other is lost. Whether
  * a caller can pass one at all is for the type checker, through {@link judgeContestedProp}.
+ *
+ * @since 0.21.0
  */
 export function findContestedProps(filePath: string, sourceText: string): Array<ContestedProp> {
   if (!filePath.endsWith(".tsx") || !SPREAD_AND_HANDLER_OR_REF.test(sourceText)) {
@@ -198,6 +204,8 @@ export function findContestedProps(filePath: string, sourceText: string): Array<
  *
  * @param contested - The handler or `ref`, with the spread it shares an element with.
  * @param canHold - What the type checker found, `undefined` when the spread's type did not resolve.
+ *
+ * @since 0.21.0
  */
 export function judgeContestedProp(contested: ContestedProp, canHold: boolean | undefined): Detection | undefined {
   const { line, raw, name, spread, keepsCallers } = contested;

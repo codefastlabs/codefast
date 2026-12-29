@@ -19,6 +19,8 @@ function reloadPage(): void {
  * A page whose script did not come opens as a document instead: the server drew it whole, so it needs no script. A
  * visitor who is offline would only get the browser's own error that way, so they get the message, as they do for any
  * other error.
+ *
+ * @since 0.0.4
  */
 export function ErrorPage({ error }: ErrorComponentProps): JSX.Element {
   const { pageError } = useMessages();

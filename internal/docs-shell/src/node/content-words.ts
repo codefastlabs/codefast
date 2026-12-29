@@ -11,6 +11,8 @@ function uncapitalized(words: string): string {
 /**
  * What docs-content says in a language, in the words the page has for the same things, so a page and its Markdown
  * agree.
+ *
+ * @since 0.0.4
  */
 export function contentWords(language: SiteLanguage): DocsWords {
   const { anatomy, chain, consent, countWord, packages, props, reference, storedItems } = MESSAGES[language];

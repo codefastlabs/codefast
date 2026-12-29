@@ -41,6 +41,8 @@ function LanguageName({ choice: { current, name, untranslated } }: { readonly ch
  *
  * @remarks
  * It loads a new document, since a router speaks the one language of its address.
+ *
+ * @since 0.0.4
  */
 export function LanguageMenu(): JSX.Element | null {
   const { language, languages } = useMessages();
@@ -94,6 +96,8 @@ function focusOnMount(element: HTMLElement | null): void {
 
 /**
  * Props for {@link LanguageRow}.
+ *
+ * @since 0.0.4
  */
 export interface LanguageRowProps {
   /** Whether the row takes the focus as it appears: when the reader comes back from {@link LanguageList}. */
@@ -104,6 +108,8 @@ export interface LanguageRowProps {
 /**
  * The menu sheet's row that names the language of the page and opens {@link LanguageList}, on a site in several
  * languages.
+ *
+ * @since 0.0.4
  */
 export function LanguageRow({ focused, onOpen }: LanguageRowProps): JSX.Element | null {
   const { language, languages } = useMessages();
@@ -128,6 +134,8 @@ export function LanguageRow({ focused, onOpen }: LanguageRowProps): JSX.Element 
 
 /**
  * Props for {@link LanguageList}.
+ *
+ * @since 0.0.4
  */
 export interface LanguageListProps {
   /** Puts the menu back in the sheet. */
@@ -139,6 +147,8 @@ export interface LanguageListProps {
 /**
  * The languages of the page as links, which take the menu's place in the sheet. The heading takes the focus, so a screen
  * reader says what is open now.
+ *
+ * @since 0.0.4
  */
 export function LanguageList({ onBack, onPick }: LanguageListProps): JSX.Element {
   const { languages, menu } = useMessages();

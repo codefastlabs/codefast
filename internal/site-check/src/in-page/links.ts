@@ -62,6 +62,8 @@ export function outlineName(): string | undefined {
 /**
  * Presses the entries of the outline one after another, up to the first that does not end up as the marked one. That is
  * mostly one near the end of the page, whose heading cannot come up to the header.
+ *
+ * @since 0.0.0
  */
 export async function misplacedMark(): Promise<ReadonlyArray<Fault>> {
   const outline = outlineOfPage();

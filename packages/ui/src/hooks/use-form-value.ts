@@ -48,6 +48,8 @@ function putValues(event: Event): void {
  *
  * @param fieldRef - The field
  * @param getValue - Returns the value for the text as the form gathers what it sends, or `undefined` to send the text
+ *
+ * @since 0.20.0
  */
 function useFormValue(
   fieldRef: RefObject<HTMLInputElement | null>,

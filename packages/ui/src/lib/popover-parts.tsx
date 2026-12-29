@@ -17,6 +17,8 @@ const PartIdSettersContext = createContext<PartIdSetters | null>(null);
  *
  * @remarks
  * Radix points its popover at the ids it makes, whatever the parts carry, though its dialog follows theirs.
+ *
+ * @since 0.20.0
  */
 function NamedByParts({ children, ...props }: ComponentProps<typeof Slot.Root>): JSX.Element {
   const [descriptionId, setDescriptionId] = useState<string>();
@@ -42,7 +44,11 @@ interface PartIdProps {
   readonly part: PopoverPart;
 }
 
-/** Tells the popover around it the `id` that one of its parts brings. */
+/**
+ * Tells the popover around it the `id` that one of its parts brings.
+ *
+ * @since 0.20.0
+ */
 function PartId({ id, part }: PartIdProps): null {
   const setId = use(PartIdSettersContext)?.[part];
 

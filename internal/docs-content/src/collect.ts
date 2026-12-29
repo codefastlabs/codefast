@@ -38,6 +38,8 @@ export interface DocsCollection extends DocsPages {
 
 /**
  * The site's pages in one of its languages, English when it ships no other by that tag.
+ *
+ * @since 0.0.4
  */
 export function docsIn(
   collection: Pick<DocsCollection, "pages" | "translations" | "tree">,

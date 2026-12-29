@@ -13,6 +13,8 @@ const MOST_DIGITS = 12;
 
 /**
  * Both ways between a number and its text in a field.
+ *
+ * @since 0.20.0
  */
 interface NumberText extends NumberReader {
   /**
@@ -32,6 +34,8 @@ interface NumberText extends NumberReader {
  * @remarks
  * `Intl` cuts a number to three decimals and a percentage to none when the options do not say how many. That would hide
  * what someone typed, so the text then has every decimal of a number, unless that is a long fraction.
+ *
+ * @since 0.20.0
  */
 function createNumberText(locale: string | undefined, options: Intl.NumberFormatOptions): NumberText {
   const { maximumFractionDigits, maximumSignificantDigits, minimumSignificantDigits, notation, style } = options;

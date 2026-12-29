@@ -98,6 +98,8 @@ interface OpenOnTapProps extends Omit<ButtonProps, "onClick"> {
  * @remarks
  * Radix opens a menu as a pointer comes down, or as it enters the button of another menu in the bar. A finger does both
  * when it starts to scroll the page.
+ *
+ * @since 0.20.0
  */
 function OpenOnTap({ handlers, onPointerDown, onPointerEnter, ...props }: OpenOnTapProps): JSX.Element {
   const { handleClick, handlePointerDown } = useMenuPress(props["aria-expanded"] === true, onPointerDown);

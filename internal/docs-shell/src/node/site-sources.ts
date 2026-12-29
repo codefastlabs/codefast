@@ -72,6 +72,8 @@ export function siteSources(docsDir: string): SiteSources {
 
 /**
  * The languages a site ships beyond English: those the shell speaks that have a folder of pages in its `docs/`.
+ *
+ * @since 0.0.4
  */
 export function siteLanguages(docsDir: string): Array<TranslationLanguage> {
   return TRANSLATION_LANGUAGES.filter((language) => existsSync(path.join(docsDir, language)));

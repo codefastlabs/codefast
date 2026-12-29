@@ -2,6 +2,8 @@
 
 /**
  * The fixed words of the Markdown a site serves, in one language.
+ *
+ * @since 0.0.4
  */
 export interface MarkdownWords {
   /** Names the API reference a page links. */
@@ -34,6 +36,8 @@ export interface MarkdownWords {
 
 /**
  * All that docs-content says in one language.
+ *
+ * @since 0.0.4
  */
 export interface DocsWords {
   /** Writes a count as prose does, for what a page counts of itself: its `{{paths}}`, and the `{{steps}}` of each. */

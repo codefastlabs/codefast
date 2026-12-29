@@ -10,6 +10,8 @@ const RESOLVED_ID = `\0${LANGUAGES_MODULE_ID}`;
 
 /**
  * Reads the languages each docs site ships beyond English from the folders of its pages.
+ *
+ * @since 0.0.4
  */
 export function readShippedLanguages(repoRoot: string): ShippedLanguages {
   return Object.fromEntries(
@@ -22,6 +24,8 @@ export function readShippedLanguages(repoRoot: string): ShippedLanguages {
 /**
  * Serves `virtual:docs-shell/languages`: the languages each docs site ships beyond English, read from the folders of its
  * pages, so a link to another site can open it in the reader's language where it has that language.
+ *
+ * @since 0.0.4
  */
 export function shippedLanguages(options: { readonly repoRoot: string }): Plugin {
   return {

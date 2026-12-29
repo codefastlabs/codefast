@@ -12,6 +12,8 @@ import { useMessages } from "#messages/context";
  * @remarks
  * A plain link to the router's own path, which is the English address: a router link would put the reader's language
  * back on it.
+ *
+ * @since 0.0.4
  */
 export function UntranslatedNote(): JSX.Element {
   const { page } = useMessages();

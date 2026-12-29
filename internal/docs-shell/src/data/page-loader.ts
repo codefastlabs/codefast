@@ -12,6 +12,8 @@ import { moduleCache } from "#lib/module-cache";
 
 /**
  * A site's pages in one language: what lists them, and the module of each.
+ *
+ * @since 0.0.4
  */
 export interface LanguageDocs {
   readonly manifest: DocsManifest;
@@ -20,12 +22,16 @@ export interface LanguageDocs {
 
 /**
  * The site's pages in English, which every page of the site loads with.
+ *
+ * @since 0.0.4
  */
 export const ENGLISH_DOCS: LanguageDocs = { manifest, pageModule: moduleCache(pages, "docs page") };
 
 /**
  * The site's pages in a language beyond English, from the module that lists them; a page with no translation yet is the
  * English one.
+ *
+ * @since 0.0.4
  */
 export function translatedDocs({ manifest, pages }: TranslationModule): LanguageDocs {
   const translation = moduleCache(pages, "docs page");

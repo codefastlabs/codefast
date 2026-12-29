@@ -19,6 +19,8 @@ export interface FolderMeta {
 
 /**
  * A folder's title and line in another language than English. The order of its pages is the English folder's.
+ *
+ * @since 0.0.4
  */
 export interface FolderWords {
   description?: string | undefined;
@@ -57,6 +59,8 @@ export function readFolderMeta(folder: string, docsDir?: string): FolderMeta | u
  * @param docsDir - The `docs/` folder, which an error names the file from; its whole path without it.
  *
  * @throws When the file does not fit its schema.
+ *
+ * @since 0.0.4
  */
 export function readFolderWords(folder: string, docsDir?: string): FolderWords | undefined {
   return readMeta(folder, folderWordsSchema, docsDir);

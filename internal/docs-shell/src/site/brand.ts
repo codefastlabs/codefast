@@ -10,6 +10,8 @@ export interface MarkTone {
 
 /**
  * A color of the mark, by its step in Tailwind's palette.
+ *
+ * @since 0.0.4
  */
 export type MarkColorId = "neutral50" | "neutral900" | "sky400" | "sky500" | "sky600";
 
@@ -63,6 +65,8 @@ export const MARK_BACKGROUNDS = { dark: "#0a0a0a", light: "#f5f5f5", white: "#ff
 /**
  * The picture a chat or a social network shows beside a link: the address each site has it at, in each of its
  * languages, and its size in pixels.
+ *
+ * @since 0.0.4
  */
 export const LINK_PREVIEW = { height: 630, path: "/og.png", width: 1200 } as const;
 

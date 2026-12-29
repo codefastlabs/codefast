@@ -36,6 +36,8 @@ export function resolveSiteOrigin(id: SiteId, env: Readonly<Record<string, unkno
 
 /**
  * The address of a page of a site at `origin`, in one of the languages that the site ships.
+ *
+ * @since 0.0.4
  */
 export function pageAddress(origin: string, path: string, language: string): string {
   const address = languagePath(language, path);

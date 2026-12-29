@@ -11,6 +11,8 @@ import type {
 
 /**
  * Reports whether the view has a size. Without one the list is hidden or not on the page yet, and no row has a place.
+ *
+ * @since 0.20.0
  */
 function isLaidOut<Viewport extends HTMLElement>(viewport: Viewport | null): viewport is Viewport {
   return viewport !== null && viewport.clientHeight > 0;
@@ -186,6 +188,8 @@ function getMessageScrollerItems(content: HTMLElement, spacer: HTMLElement | nul
  * Reports whether a content change brings the messages that the list opens with. A row without an id, such as
  * "Loading…", only stands in for them. One message or one turn below a row that stays has just come in, and so has a
  * turn that comes alone.
+ *
+ * @since 0.20.0
  */
 function hasFirstMessages({
   items,
@@ -443,6 +447,8 @@ function getMaxScrollTop(viewport: HTMLElement) {
 /**
  * Reads where the view stands at the end of the list. A message that slides in hangs out below it, which the browser
  * counts as more to scroll to and takes back bit by bit, as if the reader were scrolling up.
+ *
+ * @since 0.20.0
  */
 function getEndScrollTop({
   content,
@@ -518,6 +524,8 @@ function isScrollAnchor(item: HTMLElement) {
 /**
  * Reads how much larger than laid out the view is drawn. Its own height, known in whole pixels, leaves that off by a
  * fraction, which is many pixels at the far end of a list, so the list is asked too, unless it has a `zoom` of its own.
+ *
+ * @since 0.20.0
  */
 function getListScale(viewport: HTMLElement, list: HTMLElement | null): number {
   const viewportScale = getScale(viewport);

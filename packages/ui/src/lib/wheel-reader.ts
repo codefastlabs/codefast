@@ -5,6 +5,8 @@ type WheelMove = Pick<WheelEvent, "deltaMode" | "deltaY" | "timeStamp">;
 
 /**
  * Returns what a move does to a number: raises it by one step, lowers it by one, or leaves it.
+ *
+ * @since 0.20.0
  */
 type WheelReader = (move: WheelMove) => -1 | 0 | 1;
 
@@ -26,6 +28,8 @@ const NOTCH_PAUSE_MS = 50;
 /**
  * Creates a reader that turns the moves of a wheel into steps: one for each notch, however far and in however many
  * parts it comes. The moves of a trackpad, which has no notches, add up to one.
+ *
+ * @since 0.20.0
  */
 function createWheelReader(): WheelReader {
   let direction = 0;

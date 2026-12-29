@@ -2,6 +2,8 @@ import { patiently } from "#lib/patiently";
 
 /**
  * Says that the script of a module did not come, or broke as it ran.
+ *
+ * @since 0.0.4
  */
 export class ModuleLoadError extends Error {
   override readonly name = "ModuleLoadError";
@@ -10,6 +12,8 @@ export class ModuleLoadError extends Error {
 /**
  * A module the build puts in a script of its own. A route's loader and a render both ask for it, and each needs another
  * answer where the script does not come.
+ *
+ * @since 0.0.4
  */
 export interface SplitModule<Module> {
   /** What a render hands to `use()`: it waits until the script has come, and in the browser it never rejects. */

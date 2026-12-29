@@ -62,6 +62,8 @@ export interface PackagePeer {
 
 /**
  * Every section a package's site may have, each at the address of its name.
+ *
+ * @since 0.0.4
  */
 export const SITE_SECTIONS = ["api", "commands", "components", "examples", "guides", "presets"] as const;
 

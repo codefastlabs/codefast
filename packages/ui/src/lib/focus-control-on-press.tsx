@@ -22,6 +22,8 @@ function findControl(addon: HTMLElement): HTMLElement | null | undefined {
 
 /**
  * Gives the control of an input group the focus when the addon beside it is pressed.
+ *
+ * @since 0.20.0
  */
 function FocusControlOnPress({ children }: FocusControlOnPressProps): JSX.Element {
   const { handleMouseDown, handlePointerDown } = usePressBeside(findControl);

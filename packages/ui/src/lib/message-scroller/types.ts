@@ -51,16 +51,22 @@ const LANDING_FRAMES = 10;
 /**
  * Animation frames the list stands still after the last sign of a gesture. A browser takes some of them to start a
  * smooth scroll.
+ *
+ * @since 0.20.0
  */
 const GESTURE_FRAMES = 10;
 
 /**
  * Which end of the list a gesture makes for.
+ *
+ * @since 0.20.0
  */
 type MessageScrollerHeading = "start" | "end";
 
 /**
  * Where each key that scrolls makes for. Space makes for the start with Shift.
+ *
+ * @since 0.20.0
  */
 const SCROLL_KEY_HEADINGS: ReadonlyMap<string, MessageScrollerHeading> = new Map([
   ["ArrowDown", "end"],
@@ -165,6 +171,8 @@ type MessageScrollerLanding = {
 /**
  * What a reader has opened in the list: how high it was before and when last seen, and where the view stood and how much
  * room there was below the list when they opened it.
+ *
+ * @since 0.20.0
  */
 type MessageScrollerFold = {
   closedHeight: number;

@@ -13,6 +13,8 @@ import {
 
 /**
  * One cookie or key the sites set: its name, where it is kept, and which of the table's words say how long and what for.
+ *
+ * @since 0.0.4
  */
 export interface StoredEntry {
   readonly lasts: (lasts: Messages["storedItems"]["lasts"]) => string;

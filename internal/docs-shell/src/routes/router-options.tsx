@@ -22,6 +22,8 @@ import { requestAddress } from "#routes/request-address";
 
 /**
  * What the loaders and heads of a site's routes read of its router: the pages and the shell's words, in one language.
+ *
+ * @since 0.0.4
  */
 export interface DocsRouterContext {
   readonly docs: LanguageDocs;
@@ -30,6 +32,8 @@ export interface DocsRouterContext {
 
 /**
  * The options a docs site makes its router with, beside its route tree.
+ *
+ * @since 0.0.4
  */
 export interface DocsRouterOptions {
   readonly context: DocsRouterContext;
@@ -104,6 +108,8 @@ async function pageScripts(): Promise<void> {
  * The address alone decides the language. The router's own paths are the English ones: it takes the language off the
  * address it reads and puts it on every address it writes, so a route or a link never names one. An English page takes
  * none of this, and its links are written as they are.
+ *
+ * @since 0.0.4
  */
 export async function docsRouterOptions(): Promise<DocsRouterOptions> {
   const { language } = splitAddress(new URL(requestAddress()).pathname, LANGUAGES);

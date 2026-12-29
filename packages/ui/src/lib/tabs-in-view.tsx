@@ -65,6 +65,8 @@ function followTabs(list: HTMLElement | null): (() => void) | undefined {
  *
  * @remarks
  * A list that always scrolled would cut off what an app draws past its edges, such as a bar or a larger target.
+ *
+ * @since 0.20.0
  */
 function TabsInView({ children }: TabsInViewProps): JSX.Element {
   return <Slot.Root ref={followTabs}>{children}</Slot.Root>;

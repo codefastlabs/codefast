@@ -18,6 +18,8 @@ function takeFocus(event: MouseEvent<HTMLElement>): void {
  *
  * @remarks
  * With the focus nowhere, Radix sends Tab to the last link of the panel that a trigger opens.
+ *
+ * @since 0.20.0
  */
 function FocusOnPress({ children }: FocusOnPressProps): JSX.Element {
   return <Slot.Root onClick={takeFocus}>{children}</Slot.Root>;

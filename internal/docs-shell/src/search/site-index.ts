@@ -5,7 +5,11 @@ import { searchIndexPath } from "#search/search-index";
 import { siteOrigin } from "#site/site-config";
 import type { SiteId } from "#site/site-origin";
 
-/** What an index holds of a page. */
+/**
+ * What an index holds of a page.
+ *
+ * @since 0.0.4
+ */
 export interface IndexedPage {
   /** The page's text, its words separated by spaces. */
   readonly content: string;
@@ -23,7 +27,11 @@ interface IndexMatch {
   readonly score: number;
 }
 
-/** The index of a site in one language. */
+/**
+ * The index of a site in one language.
+ *
+ * @since 0.0.4
+ */
 export interface SiteIndex {
   /** Whether it is the one the site serves now. After a later deploy it is not, and the files of its words are gone. */
   readonly isServed: () => Promise<boolean>;
@@ -36,14 +44,22 @@ export interface SiteIndex {
   readonly search: (query: string) => Promise<ReadonlyArray<IndexMatch>>;
 }
 
-/** Which index: that of `site` in `language`, as a page of `currentSite` reaches it. */
+/**
+ * Which index: that of `site` in `language`, as a page of `currentSite` reaches it.
+ *
+ * @since 0.0.4
+ */
 export interface IndexAddress {
   readonly currentSite: SiteId;
   readonly language: SiteLanguage;
   readonly site: SiteId;
 }
 
-/** The indexes a page searches, each loaded once. */
+/**
+ * The indexes a page searches, each loaded once.
+ *
+ * @since 0.0.4
+ */
 export interface SiteIndexes {
   /** Lets go of an index that failed, so that it is loaded anew when it is opened again. */
   readonly close: (address: IndexAddress) => void;
@@ -150,7 +166,11 @@ function openIndex(address: IndexAddress): Promise<LoadedIndex> {
   return index;
 }
 
-/** The indexes that ⌘K searches. */
+/**
+ * The indexes that ⌘K searches.
+ *
+ * @since 0.0.4
+ */
 export const siteIndexes: SiteIndexes = {
   close: (address) => {
     opened.delete(indexFolder(address));

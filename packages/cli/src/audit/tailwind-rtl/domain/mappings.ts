@@ -90,6 +90,8 @@ export const DIRECTION_RESOLVED_VARIANT: RegExp = /data-\[motion[=^]/;
 
 /**
  * Slide animations that come from one side: each needs an rtl: companion from the other.
+ *
+ * @since 0.21.0
  */
 export const RTL_SLIDE_MAPPINGS: ReadonlyArray<readonly [string, string]> = [
   ["slide-in-from-left", "slide-in-from-right"],

@@ -26,6 +26,8 @@ function isPlainElsewhere(word: string): boolean {
  * @remarks
  * Marks say that the query is in another language, which writes some of its words without any: `vi` in `phạm vi`. So
  * beside them a word of such a form is not asked for in English either, whatever it means there.
+ *
+ * @since 0.0.4
  */
 export function askedWords(query: string, written: SiteLanguage): string {
   const words = query.split(/\s+/).filter((word) => bareWord(word) !== "");
@@ -39,6 +41,8 @@ export function askedWords(query: string, written: SiteLanguage): string {
 /**
  * Whether texts that are read together, as a title and its summary, hold every word of a query, each at least inside a
  * longer word. The order of the words and the signs between them do not count, so `alert-dialog` finds "Alert Dialog".
+ *
+ * @since 0.0.4
  */
 export function textsHoldWords(texts: ReadonlyArray<string>, query: string): boolean {
   // Signs alone are looked for as they are, or `@` would find every text.
@@ -69,6 +73,8 @@ interface WordForms {
  *   are and `theme` and `them` are not, only the index knows.
  * - A word that may be one of the reader's own language, typed without its marks, has to stand alone on an English page:
  *   `pham vi` does not find one with `phase` and `via`.
+ *
+ * @since 0.0.4
  */
 export function holdsWords(
   matched: ReadonlyArray<string>,

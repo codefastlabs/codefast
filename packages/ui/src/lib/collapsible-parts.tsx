@@ -18,7 +18,11 @@ interface CollapsiblePartProps {
   readonly children: ReactElement;
 }
 
-/** Keeps the `id` of the content for the trigger, which comes before it. */
+/**
+ * Keeps the `id` of the content for the trigger, which comes before it.
+ *
+ * @since 0.20.0
+ */
 function ContentIdProvider({ children }: CollapsiblePartProps): JSX.Element {
   const [contentId, setContentId] = useState<string>();
   const context = useMemo(() => ({ contentId, setContentId }), [contentId]);
@@ -28,6 +32,8 @@ function ContentIdProvider({ children }: CollapsiblePartProps): JSX.Element {
 
 /**
  * Tells the trigger which `id` the content has in the page, where `asChild` may have put it on another element.
+ *
+ * @since 0.20.0
  */
 function SharesContentId({ children }: CollapsiblePartProps): JSX.Element {
   const setContentId = use(ContentIdContext)?.setContentId;
@@ -50,6 +56,8 @@ function SharesContentId({ children }: CollapsiblePartProps): JSX.Element {
  *
  * @remarks
  * Radix points it at the one it makes, also when the content has another.
+ *
+ * @since 0.20.0
  */
 function ControlsContent({ children }: CollapsiblePartProps): JSX.Element {
   const contentId = use(ContentIdContext)?.contentId;

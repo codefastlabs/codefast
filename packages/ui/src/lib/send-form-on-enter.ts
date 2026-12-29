@@ -71,6 +71,8 @@ function handleKeyPress(event: Event): void {
  * @remarks
  * The control is a button, which the browser presses with Enter once every listener has had the key. That press is the
  * one to take, since it does not come when an app prevents the key, wherever and however it does.
+ *
+ * @since 0.20.0
  */
 function sendFormOnEnter(event: ReactKeyboardEvent<HTMLElement>): void {
   // The rest is left to shortcuts. Firefox presses a button with some of them, and tells the page nothing of the key.

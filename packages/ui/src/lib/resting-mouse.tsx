@@ -63,6 +63,8 @@ function keepHighlight(list: HTMLElement | null): (() => void) | undefined {
  *
  * @remarks
  * As a list scrolls, the browser tells the entry that comes under the mouse of it as if the mouse had moved there.
+ *
+ * @since 0.20.0
  */
 function KeepsHighlight({ ref, ...props }: ComponentProps<typeof Slot.Root>): JSX.Element {
   const composedRef = useComposedRefs(ref, keepHighlight);
@@ -72,6 +74,8 @@ function KeepsHighlight({ ref, ...props }: ComponentProps<typeof Slot.Root>): JS
 
 /**
  * Does the same for a command, as a ref. `cmdk` follows a prevented event too, so its items do not get it.
+ *
+ * @since 0.20.0
  */
 function keepCommandHighlight(command: HTMLElement | null): (() => void) | undefined {
   return command
