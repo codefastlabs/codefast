@@ -830,6 +830,25 @@ field never reports. An app can answer a press late, or with another control, so
 answers is a guess, and a wrong one loses what a person did. An app that must not hear of its own changes listens to the
 control instead of the form.
 
+## An input number reads what someone types, and holds what it shows
+
+**Status:** Accepted
+
+**Context.** One language writes `1,234.5` and another `1.234,5`. People type a number their own way, and the number pad
+of an iPhone has the separator of its region only. `InputNumber` dropped each separator that groups in its locale, so
+`1,5` was 15 in an `en-US` field. It also held decimals that it did not show: the field said 13% and the app had 0.125.
+
+**Decision.** A point or a comma counts for what it can be. One or two digits after the last separator are decimals, and
+three digits after each of several are groups. Anything else, such as `1,500`, is read the way of the locale, and in a
+format that writes no decimals three digits are always a group. In a text that the format wrote, only a separator that
+someone typed can be a decimal one, since `1,24` is what one key leaves of `1,249`. A typed number is rounded to the
+decimals that `formatOptions` allows, and that is the number the app gets. When the options set no limit, the field
+shows every decimal, but only the start of a long fraction, which an app has worked out.
+
+**Consequences.** Someone who types `1,500` for one and a half into an `en-US` field gets 1500. An app that wants fewer
+decimals than people type sets `maximumFractionDigits`. A number that the app gives can be shown rounded, and stays as
+it is until someone changes it.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

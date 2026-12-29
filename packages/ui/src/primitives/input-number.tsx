@@ -14,8 +14,8 @@ import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo
 
 import { useFormReset } from "#hooks/use-form-reset";
 import { useLatest } from "#hooks/use-latest";
-import type { NumberReader } from "#lib/number-reader";
-import { createNumberReader } from "#lib/number-reader";
+import type { NumberText } from "#lib/number-text";
+import { createNumberText } from "#lib/number-text";
 import type { WheelReader } from "#lib/wheel-reader";
 import { createWheelReader } from "#lib/wheel-reader";
 import * as InputPrimitive from "#primitives/input";
@@ -51,6 +51,12 @@ const useInputScope = createInputScope();
  * What the component last wrote into the field: a text, and the number behind it, which the text may round.
  */
 interface WrittenNumber {
+  /**
+   * Whether someone has typed a separator since, which can be the decimal one of their language. They may also have
+   * while the page loaded, before anything was written.
+   */
+  hasTypedSeparator: boolean;
+
   /**
    * The text, or `undefined` once someone has typed
    */
@@ -92,11 +98,6 @@ interface OpenChange {
  */
 interface InputNumberContextValue {
   /**
-   * Formatting options for displaying the number value
-   */
-  formatOptions: Intl.NumberFormatOptions;
-
-  /**
    * Function to format a number value as a string
    */
   formatValue: (value?: number) => string;
@@ -117,9 +118,9 @@ interface InputNumberContextValue {
   lastChange: NumberChange;
 
   /**
-   * Reader of the text that the format writes
+   * Writer and reader of the text in the field
    */
-  numberReader: NumberReader;
+  numberText: NumberText;
 
   /**
    * Handler to take what someone typed as the value
@@ -251,8 +252,8 @@ interface InputNumberProps extends Omit<ComponentProps<typeof InputPrimitive.Roo
   defaultValue?: number;
 
   /**
-   * How `Intl.NumberFormat` writes the number: as a currency, with a unit, or as a percentage of a fraction. Without
-   * it, a plain decimal.
+   * How `Intl.NumberFormat` writes the number: as a currency, with a unit, or as a percentage of a fraction. A number
+   * that someone types is rounded to the decimals it allows, and keeps them all when it sets no limit.
    */
   formatOptions?: Intl.NumberFormatOptions;
 
@@ -280,7 +281,7 @@ interface InputNumberProps extends Omit<ComponentProps<typeof InputPrimitive.Roo
   max?: number;
 
   /**
-   * The lowest number.
+   * The lowest number. When it is below zero, a phone shows a keyboard with a minus sign and not its number pad.
    */
   min?: number;
 
@@ -314,7 +315,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     "aria-invalid": invalid,
     decrementLabel,
     defaultValue,
-    formatOptions = { minimumFractionDigits: 0, style: "decimal" },
+    formatOptions = {},
     id: idProperty,
     incrementLabel,
     locale,
@@ -361,7 +362,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   /**
    * What was last written into the field, so that a number nobody typed is never read back from its rounded text
    */
-  const writtenRef = useRef<WrittenNumber>({ text: undefined, value });
+  const writtenRef = useRef<WrittenNumber>({ hasTypedSeparator: true, text: undefined, value });
 
   /**
    * The change of someone that the app has not answered, so that the form hears of the answer and of nothing else
@@ -376,10 +377,9 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   );
 
   /**
-   * Format that writes the text in the field, and the reader that turns such a text into a number again
+   * What writes the text in the field, and turns such a text into a number again
    */
-  const numberFormat = useMemo(() => new Intl.NumberFormat(locale, stableFormatOptions), [locale, stableFormatOptions]);
-  const numberReader = useMemo(() => createNumberReader(numberFormat), [numberFormat]);
+  const numberText = useMemo(() => createNumberText(locale, stableFormatOptions), [locale, stableFormatOptions]);
 
   /**
    * Formats a number value into a string representation
@@ -392,25 +392,20 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
         return "";
       }
 
-      return numberFormat.format(inputValue);
+      return numberText.write(inputValue);
     },
-    [numberFormat],
+    [numberText],
   );
 
   /**
-   * Parses a string or number input into a normalized number value
-   * @param inputValue - The value to parse
-   * @returns The parsed number value, clamped between min and max
+   * Reads what someone typed
+   * @param text - The text in the field
+   * @returns The number that the field shows for it, clamped between min and max, or `NaN` for none
    */
-  const parseValue = useCallback(
-    (inputValue: number | ReadonlyArray<string> | string | undefined): number => {
-      if (typeof inputValue === "number") {
-        return clamp(inputValue, min, max);
-      }
-
-      return typeof inputValue === "string" ? clamp(numberReader.read(inputValue), min, max) : Number.NaN;
-    },
-    [max, min, numberReader],
+  const readTyped = useCallback(
+    (text: string): number =>
+      clamp(numberText.round(numberText.read(text, writtenRef.current.hasTypedSeparator)), min, max),
+    [max, min, numberText],
   );
 
   /**
@@ -428,7 +423,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       const text = formatValue(nextValue);
 
       inputElement.value = text;
-      writtenRef.current = { text, value: nextValue };
+      writtenRef.current = { hasTypedSeparator: false, text, value: nextValue };
     },
     [formatValue],
   );
@@ -474,10 +469,10 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       return;
     }
 
-    const typedValue = parseValue(inputElement.value);
+    const typedValue = readTyped(inputElement.value);
 
     changeForSomeone(Number.isNaN(typedValue) ? undefined : typedValue);
-  }, [changeForSomeone, parseValue]);
+  }, [changeForSomeone, readTyped]);
 
   /**
    * Drops what was typed, and goes back to the default value unless an app holds the number, which is then its to reset
@@ -486,9 +481,9 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     if (isControlled) {
       writeValue(valueProperty);
     } else {
-      changeValue(defaultValue === undefined ? undefined : parseValue(defaultValue));
+      changeValue(defaultValue === undefined ? undefined : clamp(defaultValue, min, max));
     }
-  }, [changeValue, defaultValue, isControlled, parseValue, valueProperty, writeValue]);
+  }, [changeValue, defaultValue, isControlled, max, min, valueProperty, writeValue]);
 
   /**
    * Changes the current value based on a provided operation
@@ -502,13 +497,12 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
         return;
       }
 
-      const { text, value: writtenValue } = writtenRef.current;
-      const parsedValue = parseValue(inputElement.value === text ? writtenValue : inputElement.value);
-      const currentValue = Number.isNaN(parsedValue) ? 0 : parsedValue;
+      const { text, value: writtenValue = Number.NaN } = writtenRef.current;
+      const currentValue = inputElement.value === text ? clamp(writtenValue, min, max) : readTyped(inputElement.value);
 
-      changeForSomeone(clamp(operation(currentValue), min, max));
+      changeForSomeone(clamp(operation(Number.isNaN(currentValue) ? 0 : currentValue), min, max));
     },
-    [changeForSomeone, props.disabled, max, min, parseValue, props.readOnly],
+    [changeForSomeone, props.disabled, max, min, props.readOnly, readTyped],
   );
 
   /**
@@ -544,7 +538,6 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       decrementLabel={decrementLabel}
       describedBy={describedBy}
       disabled={props.disabled}
-      formatOptions={stableFormatOptions}
       formatValue={formatValue}
       id={id}
       incrementLabel={incrementLabel}
@@ -553,7 +546,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       lastChange={lastChange}
       max={max}
       min={min}
-      numberReader={numberReader}
+      numberText={numberText}
       openChangeRef={openChangeRef}
       readOnly={props.readOnly}
       scope={__scopeInputNumber}
@@ -612,7 +605,7 @@ function InputNumberField({
     lastChange,
     max,
     min,
-    numberReader,
+    numberText,
     onCommit,
     onDecrement,
     onDecrementToMin,
@@ -635,7 +628,19 @@ function InputNumberField({
   const handleInput = useCallback<InputEventHandler<HTMLInputElement>>(
     (event) => {
       onInput?.(event);
-      writtenRef.current = { ...writtenRef.current, text: undefined };
+
+      const { value: text } = event.currentTarget;
+      const { data, inputType = "" } = event.nativeEvent as Partial<InputEvent>;
+      // A deletion adds nothing, and a browser that fills the field in does not say what it adds.
+      const added = data ?? (/^(?:delete|history)/.test(inputType) ? "" : text);
+      const { hasTypedSeparator, value: writtenValue } = writtenRef.current;
+
+      writtenRef.current = {
+        // One before three digits is a group, also once someone deletes some of them.
+        hasTypedSeparator: !numberText.isGrouped(text) && (hasTypedSeparator || /[.,]/.test(added)),
+        text: undefined,
+        value: writtenValue,
+      };
 
       // Nobody leaves a field that a browser fills in, so its text counts at once.
       if (!isFocused(event.currentTarget)) {
@@ -645,7 +650,7 @@ function InputNumberField({
       // The form hears of this text by the same event.
       openChangeRef.current = undefined;
     },
-    [onCommit, onInput, openChangeRef, writtenRef],
+    [numberText, onCommit, onInput, openChangeRef, writtenRef],
   );
 
   /**
@@ -733,13 +738,13 @@ function InputNumberField({
           const before = text.slice(0, selectionStart ?? text.length);
           const after = text.slice(selectionEnd ?? text.length);
 
-          if (!numberReader.canType(event.key, before, after)) {
+          if (!numberText.canType(event.key, before, after)) {
             event.preventDefault();
           }
         }
       }
     },
-    [numberReader],
+    [numberText],
   );
 
   /**
@@ -849,7 +854,7 @@ function InputNumberField({
     if (isUntouched || !isFocused(inputElement)) {
       writeValue(value);
     } else {
-      writtenRef.current = { text: undefined, value };
+      writtenRef.current = { ...writtenRef.current, text: undefined, value };
     }
   }, [inputRef, lastChange, value, writeValue, writtenRef]);
 
@@ -892,7 +897,8 @@ function InputNumberField({
       defaultValue={formatValue(value)}
       disabled={disabled}
       id={id}
-      inputMode="decimal"
+      // The number pad of an iPhone has no minus sign.
+      inputMode={min !== undefined && min < 0 ? "text" : "decimal"}
       max={max}
       min={min}
       readOnly={readOnly}

@@ -31,6 +31,7 @@ const config = {
         "./lib/media-query",
         // The input number primitive's own.
         "./lib/number-reader",
+        "./lib/number-text",
         "./lib/wheel-reader",
         // Shared by the parts that a trigger or a label names.
         "./lib/own-ids",
