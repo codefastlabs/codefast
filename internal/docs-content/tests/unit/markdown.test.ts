@@ -3,7 +3,7 @@ import path from "node:path";
 import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
 
 import { buildLlmsTxt, pageToMarkdown } from "#markdown";
-import type { PageToMarkdownOptions } from "#markdown";
+import type { DataTags, PageToMarkdownOptions } from "#markdown";
 import { paragraph, text } from "#nodes";
 import { NO_COMMENT } from "#tests/support/api";
 import type { DocsFixture } from "#tests/support/docs-fixture";
@@ -121,13 +121,13 @@ describe("pageToMarkdown", () => {
   it("keeps what a container holds, and leaves out what is only seen", () => {
     const body = [
       "<Steps>\n\n### Install it\n\nOnce.\n\n</Steps>",
-      '<BuildingBlocks hooks="use-media-query">\n\nA closing note.\n\n</BuildingBlocks>',
       '<ApiCategories examples="button, input" />',
-      '<Specimen name="button-demo" />',
+      "<MarkSpecimen />",
+      "<ConsentFigure />",
     ].join("\n\n");
 
     expect(markdownOf(body)).toBe(
-      "# Home\n\nAbout Home.\n\n### Install it\n\nOnce.\n\nA closing note.\n\n[Components, by category](/components)\n",
+      "# Home\n\nAbout Home.\n\n### Install it\n\nOnce.\n\n[Components, by category](/components)\n",
     );
   });
 
@@ -286,8 +286,9 @@ describe("pageToMarkdown", () => {
 
   it("asks the site for what a tag that draws facts says, and fails without an answer", () => {
     const say = (words: string) => () => [paragraph([text(words)])];
-    const dataTags = {
+    const dataTags: DataTags = {
       Baseline: say("The floors."),
+      BuildingBlocks: ({ hooks }) => [paragraph([text(`The hooks: ${hooks ?? "all"}.`)])],
       LatestRelease: say("The newest release."),
       MarkColors: say("The colors."),
       PackageGrid: say("The packages."),
@@ -295,11 +296,22 @@ describe("pageToMarkdown", () => {
       ReleaseList: say("The releases."),
       Requirements: say("The needs."),
       Setup: say("The steps."),
+      Specimen: say("The palettes."),
+      ThemeToken: ({ name }) => [text(`The token ${name}.`)],
+      TypeSpecimen: say("The weights."),
     };
-
-    expect(markdownOf('<Section title="Packages">\n  <PackageGrid />\n</Section>', { dataTags })).toContain(
-      "## Packages\n\nThe packages.",
+    const markdown = markdownOf(
+      [
+        '<Section title="Packages">\n  <PackageGrid />\n</Section>',
+        '<BuildingBlocks hooks="useOne">\n  A note of the page.\n</BuildingBlocks>',
+        '<ThemeTokens>\n  <ThemeToken name="primary" role="Actions" />\n</ThemeTokens>',
+      ].join("\n\n"),
+      { dataTags },
     );
+
+    expect(markdown).toContain("## Packages\n\nThe packages.");
+    expect(markdown).toContain("The hooks: useOne.\n\nA note of the page.");
+    expect(markdown).toContain("- The token primary.");
     fixture?.remove();
     expect(() => markdownOf("<Baseline />")).toThrow("<Baseline> needs the facts that it draws");
   });

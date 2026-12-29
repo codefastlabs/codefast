@@ -312,8 +312,9 @@ preset does not serve them.
 
 **Status:** Accepted; its Components tab placeholder is superseded by
 [Each component has a page and a demo](#each-component-has-a-page-and-a-demo), how **On GitHub** links a record by
-[A package's folder sets up its site](#a-packages-folder-sets-up-its-site), and where a page may name a fact is extended
-by [The privacy page is one Markdown file](#the-privacy-page-is-one-markdown-file)
+[A package's folder sets up its site](#a-packages-folder-sets-up-its-site), what its data tags have in Markdown by
+[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too), and where a
+page may name a fact is extended by [The privacy page is one Markdown file](#the-privacy-page-is-one-markdown-file)
 
 **Context.** The "UiHome" board draws a component specimen with every palette and a reading-direction switch, the setup
 after the install, what the components are built from and the component categories; the "UiComponentsIndex" board draws
@@ -1810,19 +1811,20 @@ needs the card's container query to match it. The package map test checks them t
 ## The tags that draw facts say them in the text too
 
 **Status:** Accepted; supersedes that the data tags have no Markdown form in
-[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts),
-and what the hub's home says in Markdown in
+[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts)
+and in [The ui home follows its board from package facts](#the-ui-home-follows-its-board-from-package-facts), and what
+the hub's home says in Markdown in
 [The hub lists the packages in text and draws their map where it fits](#the-hub-lists-the-packages-in-text-and-draws-their-map-where-it-fits)
 
 **Context.** A page's Markdown is what an assistant reads and what "Copy page" copies. The tags that draw what a site
 knows of the packages left little or nothing in it. The home of `ui` announced two steps and gave neither, no home page
 named what its package needs, and the list of releases had no day and no mark on what breaks.
 
-**Decision.** The package grid, the map, the releases, the baseline, the requirements, the setup steps and the colors of
-the mark write in Markdown what they draw, in the language of the page and from the functions that the page draws them
-with. docs-content does not know the site it runs in, so it asks the site for the text of these tags and refuses a page
-that has one without it. A tag that shows a picture or runs a demo writes nothing, and one that leads to an index of the
-site writes the link.
+**Decision.** A tag that draws what a site knows of the packages, the theme or the mark writes it in Markdown too, in
+the language of the page and from the functions that the page draws it with. docs-content does not know the site it runs
+in, so it asks the site for the text of these tags and refuses a page that has one without it. A tag that shows a
+picture writes nothing, one that runs a demo writes the source that it names, if any, and one that leads to an index of
+the site writes the link.
 
 A package is linked in a text as its card links it: its site in the reader's language where that site has it, in English
 where it does not, and the package's folder on GitHub until the site is live. The hub's `llms.txt` leads to the
@@ -1830,4 +1832,4 @@ where it does not, and the package's folder on GitHub until the site is live. Th
 
 **Consequences.** A new tag of this kind fails `tsc` until it has its text. A preview of a site links the live sites of
 the packages in its text, where its pages link the preview's own. The setup steps name the package's default theme,
-which the page shows before a pick.
+which the page shows before a pick, and the specimen names the others.

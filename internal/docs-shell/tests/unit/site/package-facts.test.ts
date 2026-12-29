@@ -6,6 +6,7 @@ import { vi as vietnamese } from "#messages/vi";
 import type { PackageFacts } from "#site/package-facts";
 import {
   baselineFloors,
+  blockGroups,
   browserFloor,
   camelName,
   floorOf,
@@ -346,6 +347,41 @@ describe("requirementParts", () => {
   it("leaves the browsers out for a package that runs in none, and names the highest floor for the hub", () => {
     expect(requirementParts(cli, [ui, cli], en)).toEqual([en.requirements.node("26"), en.requirements.typescript("7")]);
     expect(requirementParts(undefined, [ui, cli], en)).toContain(en.requirements.node("26"));
+  });
+});
+
+describe("blockGroups", () => {
+  const exports = ["a", "b", "c", "d", "e"].map((name) => `./hooks/use-${name}`);
+  const primitives = ["./primitives/input", "./primitives/checkbox-group"];
+  const textsOf = (...args: Parameters<typeof blockGroups>): Array<string> =>
+    blockGroups(...args).map(({ text, title }) => `${title}: ${text}`);
+
+  it("counts and names what a package exports, a few hooks and the rest by their number", () => {
+    expect(textsOf({ exports: [...exports, "./variants/badge", ...primitives] }, {}, en)).toEqual([
+      "5 hooks: `useA`, `useB`, `useC`, `useD` and one more.",
+      "1 variant function: Style your own element like a component: `badgeVariants()`, merged through `cn()`.",
+      "2 primitives: Unstyled behaviour under the components: input, checkbox group.",
+    ]);
+    expect(blockGroups({ exports: ["./button"] }, {}, en)).toEqual([]);
+  });
+
+  it("names the hooks that a page picks, and the primitives in its order", () => {
+    const picks = { hooks: "useB, useA", primitives: "checkbox-group, input" };
+
+    expect(textsOf({ exports: [...exports.slice(0, 2), ...primitives] }, picks, en)).toEqual([
+      "2 hooks: `useB` and `useA`.",
+      "2 primitives: Unstyled behaviour under the components: checkbox group, input.",
+    ]);
+  });
+
+  it("refuses a pick that the package does not export, and an order that is not whole", () => {
+    expect(() => blockGroups({ exports }, { hooks: "useZ" }, en)).toThrow(
+      'BuildingBlocks hooks: the package exports no "useZ"',
+    );
+    expect(() => blockGroups({ exports: primitives }, { primitives: "input" }, en)).toThrow(
+      /name each of input, checkbox-group once/,
+    );
+    expect(() => blockGroups({ exports: primitives }, { primitives: "input, input" }, en)).toThrow(/once/);
   });
 });
 

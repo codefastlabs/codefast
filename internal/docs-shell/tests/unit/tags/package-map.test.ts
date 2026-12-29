@@ -27,7 +27,9 @@ describe("PackageMap", () => {
     expect(card.classList).toContain("@container");
     expect([...(drawing.parentElement?.classList ?? [])]).toEqual(expect.arrayContaining(["hidden", `${fits}:block`]));
     expect([...(key?.classList ?? [])]).toEqual(expect.arrayContaining(["hidden", `${fits}:flex`]));
-    expect(card.querySelector("dl")?.classList).toContain(`${fits}:hidden`);
+    // Until then the sentences stand in the card alone.
+    expect([...(card.querySelector("dl")?.classList ?? [])]).toContain(`${fits}:hidden`);
+    expect([...(card.querySelector("dl")?.classList ?? [])]).not.toContain("hidden");
   });
 });
 

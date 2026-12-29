@@ -1,7 +1,19 @@
 /** What the tags that draw facts say in the Markdown of a page, from the functions that the page draws them with. */
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import type { DataTags, LlmsTxtPackage } from "@internal/docs-content/markdown";
-import { bulletList, codeBlock, inlineCodeOf, link, paragraph, strong, text } from "@internal/docs-content/nodes";
+import {
+  bulletList,
+  codeBlock,
+  inlineCodeOf,
+  link,
+  paragraph,
+  strong,
+  text,
+  textWithCode,
+} from "@internal/docs-content/nodes";
 import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 
 import type { SiteLanguage } from "#messages/languages";
@@ -9,11 +21,12 @@ import { shipsLanguage } from "#messages/languages";
 import { MESSAGES } from "#node/messages";
 import { readPackageMetadata } from "#node/package-metadata";
 import { readShippedLanguages } from "#node/shipped-languages";
-import { MARK_COLOR_LIST, MARK_COLORS } from "#site/brand";
+import { MARK_COLOR_LIST, MARK_COLORS, readThemeTokens, TYPE_WEIGHTS } from "#site/brand";
 import { githubBlobUrl, packageGithubUrl } from "#site/github";
 import type { PackageFacts } from "#site/package-facts";
 import {
   baselineFloors,
+  blockGroups,
   factsOf,
   latestRelease,
   mapSentences,
@@ -38,11 +51,11 @@ interface DataTagsOptions {
 }
 
 /** The address of a page that every package's site has; the package's folder on GitHub until the site is live. */
-function packageAddress(id: PackageId, path: string, { language, repoRoot }: DataTagsOptions): string {
+function packageAddress(id: PackageId, page: string, { language, repoRoot }: DataTagsOptions): string {
   const shipped = shipsLanguage(readShippedLanguages(repoRoot), id, language);
 
   return PACKAGE_SITES[id].live
-    ? pageAddress(productionOrigin(id), path, shipped ? language : SOURCE_LANGUAGE)
+    ? pageAddress(productionOrigin(id), page, shipped ? language : SOURCE_LANGUAGE)
     : packageGithubUrl(id);
 }
 
@@ -51,6 +64,11 @@ function readPackageFacts(repoRoot: string): Array<PackageFacts> {
   const metadata = readPackageMetadata(repoRoot, PACKAGE_IDS);
 
   return PACKAGE_IDS.map((id) => factsOf(id, metadata[id]));
+}
+
+/** The tokens of the theme that the sites load. */
+function readTheme(repoRoot: string): ReturnType<typeof readThemeTokens> {
+  return readThemeTokens(readFileSync(path.join(repoRoot, "packages/ui/src/css/themes/sky.css"), "utf8"));
 }
 
 /**
@@ -73,8 +91,9 @@ export function packageLinks(options: DataTagsOptions): Array<LlmsTxtPackage> {
  */
 export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
   const messages = MESSAGES[options.language];
-  const { brand, day, packages: words, releases } = messages;
+  const { brand, day, packages: words, releases, specimen } = messages;
   const facts = (): Array<PackageFacts> => readPackageFacts(options.repoRoot);
+  const ownFacts = (): PackageFacts | undefined => facts().find(({ id }) => id === site);
 
   return {
     Baseline: () => [
@@ -85,6 +104,21 @@ export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
         ]),
       ),
     ],
+    BuildingBlocks: (picks) => {
+      const own = ownFacts();
+
+      return own === undefined
+        ? []
+        : [
+            bulletList(
+              blockGroups(own, picks, messages).map((group) => [
+                strong(group.title),
+                text(" — "),
+                ...textWithCode(group.text),
+              ]),
+            ),
+          ];
+    },
     LatestRelease: () => {
       const latest = latestRelease(facts());
 
@@ -143,7 +177,7 @@ export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
       return [paragraph([text(requirementParts(own, packages, messages).join(" · "))])];
     },
     Setup: () => {
-      const own = facts().find(({ id }) => id === site);
+      const own = ownFacts();
 
       return own === undefined
         ? []
@@ -152,5 +186,28 @@ export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
             codeBlock(lang, code),
           ]);
     },
+    Specimen: () => {
+      const palettes = ownFacts()?.palettes ?? [];
+
+      return palettes.length === 0
+        ? []
+        : [paragraph([text(`${specimen.palette}: ${palettes.map(({ id }) => id).join(", ")}`)])];
+    },
+    ThemeToken: ({ name, role }) => {
+      const { dark, light } = readTheme(options.repoRoot)(name);
+
+      return [
+        inlineCodeOf(`--${name}`),
+        text(` — ${role}`),
+        ...(light === undefined ? [] : [text(` · ${brand.light} `), inlineCodeOf(light)]),
+        ...(dark === undefined ? [] : [text(` · ${brand.dark} `), inlineCodeOf(dark)]),
+      ];
+    },
+    TypeSpecimen: ({ family }) => [
+      paragraph([
+        strong(family),
+        text(` — ${TYPE_WEIGHTS.map(({ name, weight }) => `${name} ${String(weight)}`).join(", ")}`),
+      ]),
+    ],
   };
 }

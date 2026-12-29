@@ -91,7 +91,7 @@ export const en: Messages = {
     hooks: (count) => plural(count, "hook", "hooks"),
     more: (count) => ` and ${en.countWord(count)} more.`,
     primitives: (count) => plural(count, "primitive", "primitives"),
-    style: (variant, merge) => rich`Style your own element like a component: ${variant}, merged through ${merge}.`,
+    style: (variant, merge) => `Style your own element like a component: \`${variant}\`, merged through \`${merge}\`.`,
     title: "Building blocks",
     unstyled: (names) => `Unstyled behaviour under the components: ${names}.`,
     variants: (count) => plural(count, "variant function", "variant functions"),

@@ -17,6 +17,15 @@ export function inlineCodeOf(value: string): InlineCode {
   return { type: "inlineCode", value };
 }
 
+/** Text with each `backtick` span as code, the way a page shows the description of a `Feature`. */
+export function textWithCode(value: string): Array<PhrasingContent> {
+  return value
+    .split("`")
+    .flatMap((part, index): Array<PhrasingContent> =>
+      part === "" ? [] : [index % 2 === 1 ? inlineCodeOf(part) : text(part)],
+    );
+}
+
 /** A link around what it names. */
 export function link(url: string, children: Array<PhrasingContent>): Link {
   return { children, type: "link", url };

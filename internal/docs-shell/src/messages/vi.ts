@@ -91,7 +91,7 @@ export const vi: Messages = {
     hooks: (count) => `${String(count)} hook`,
     more: (count) => ` và ${vi.countWord(count)} hook khác.`,
     primitives: (count) => `${String(count)} primitive`,
-    style: (variant, merge) => rich`Tạo style cho phần tử của bạn như một component: ${variant}, gộp qua ${merge}.`,
+    style: (variant, merge) => `Tạo style cho phần tử của bạn như một component: \`${variant}\`, gộp qua \`${merge}\`.`,
     title: "Khối dựng",
     unstyled: (names) => `Phần hành vi chưa có style nằm dưới các component: ${names}.`,
     variants: (count) => `${String(count)} hàm biến thể`,

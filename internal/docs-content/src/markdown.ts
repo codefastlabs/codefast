@@ -11,7 +11,18 @@ import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import type { DocsFacts } from "#facts";
 import { literalProps } from "#literal-props";
-import { bulletList, codeBlock, heading, inlineCodeOf, link, orderedList, paragraph, strong, text } from "#nodes";
+import {
+  bulletList,
+  codeBlock,
+  heading,
+  inlineCodeOf,
+  link,
+  orderedList,
+  paragraph,
+  strong,
+  text,
+  textWithCode,
+} from "#nodes";
 import type { DocPage } from "#page";
 import { parsePage } from "#parse-page";
 import { componentSlug, languagePath, markdownPath } from "#paths";
@@ -19,27 +30,27 @@ import { isTagName, vocabulary } from "#vocabulary";
 import type { StoredItem, TagName, TagProps } from "#vocabulary";
 import type { DocsWords, MarkdownWords } from "#words";
 
-/**
- * The tags that draw facts which only the site has, such as the packages it leads to.
- *
- * @since 0.0.1
- */
-export type DataTagName =
+/** The tags that draw facts which only the site has, such as the packages it leads to. */
+type DataTagName =
   | "Baseline"
+  | "BuildingBlocks"
   | "LatestRelease"
   | "MarkColors"
   | "PackageGrid"
   | "PackageMap"
   | "ReleaseList"
   | "Requirements"
-  | "Setup";
+  | "Setup"
+  | "Specimen"
+  | "TypeSpecimen";
 
-/**
- * What each tag that draws facts says in Markdown: the facts that the page draws.
- *
- * @since 0.0.1
- */
-export type DataTags = { readonly [Name in DataTagName]: () => Array<RootContent> };
+type DataTagText = { readonly [Name in DataTagName]: (props: TagProps<Name>) => Array<RootContent> };
+
+/** What each tag that draws facts says in Markdown, before the words that a page puts in it. */
+export interface DataTags extends DataTagText {
+  /** One line of the list that its `ThemeTokens` writes. */
+  readonly ThemeToken: (props: TagProps<"ThemeToken">) => Array<PhrasingContent>;
+}
 
 /**
  * Options for {@link pageToMarkdown}.
@@ -102,13 +113,20 @@ const ALERT_BY_CALLOUT: Readonly<Record<NonNullable<TagProps<"Callout">["type"]>
   warning: "WARNING",
 };
 
-function dataTag(name: DataTagName) {
-  return (_element: MdxJsxFlowElement, { dataTags }: PageContext): Array<RootContent> => {
-    if (dataTags === undefined) {
-      throw new Error(`<${name}> needs the facts that it draws`);
-    }
+/** What the site says for its tags. */
+function siteTags(name: TagName, { dataTags }: PageContext): DataTags {
+  if (dataTags === undefined) {
+    throw new Error(`<${name}> needs the facts that it draws`);
+  }
 
-    return dataTags[name]();
+  return dataTags;
+}
+
+function dataTag<Name extends DataTagName>(name: Name): TagHandler<Name> {
+  return (element, context) => {
+    const tags: DataTagText = siteTags(name, context);
+
+    return [...tags[name](context.props), ...(element.children as Array<RootContent>)];
   };
 }
 
@@ -127,7 +145,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     paragraph([link(address("/components"), [text(words.categories)])]),
   ],
   Baseline: dataTag("Baseline"),
-  BuildingBlocks: (element) => element.children,
+  BuildingBlocks: dataTag("BuildingBlocks"),
   Callout: (element, { props }) => [
     {
       children: [
@@ -199,14 +217,14 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   FeatureGrid: (element, { address }) => [
     bulletList(
       childTags(element, "Feature").map(({ description, eyebrow, href, problem, title }) => {
-        const name: PhrasingContent = { children: inlineCode(title), type: "strong" };
+        const name: PhrasingContent = { children: textWithCode(title), type: "strong" };
 
         return [
           ...(eyebrow === undefined ? [] : [text(`${eyebrow}: `)]),
-          ...(problem === undefined ? [] : [...inlineCode(problem), text(": ")]),
+          ...(problem === undefined ? [] : [...textWithCode(problem), text(": ")]),
           href === undefined ? name : link(address(href), [name]),
           text(" — "),
-          ...inlineCode(description),
+          ...textWithCode(description),
         ];
       }),
     ),
@@ -300,7 +318,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     ];
   },
   Setup: dataTag("Setup"),
-  Specimen: () => [],
+  Specimen: dataTag("Specimen"),
   Steps: (element) => element.children,
   StoredItems: (element, { storedItems, words }) => {
     if (storedItems === undefined) {
@@ -321,15 +339,10 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   ThemeToken: () => {
     throw new Error("<ThemeToken> is serialized by its <ThemeTokens>");
   },
-  ThemeTokens: (element) => [
-    bulletList(
-      childTags(element, "ThemeToken").map(({ name, role }) => [inlineCodeOf(`--${name}`), text(` — ${role}`)]),
-    ),
+  ThemeTokens: (element, context) => [
+    bulletList(childTags(element, "ThemeToken").map((token) => siteTags("ThemeTokens", context).ThemeToken(token))),
   ],
-  TypeSpecimen: (element, { props }) => [
-    paragraph([{ children: [text(props.family)], type: "strong" }]),
-    ...(element.children as Array<RootContent>),
-  ],
+  TypeSpecimen: dataTag("TypeSpecimen"),
 };
 
 /**
@@ -364,7 +377,7 @@ export function pageToMarkdown(
     const document: Root = {
       children: [
         { children: [{ type: "text", value: frontmatter.title }], depth: 1, type: "heading" },
-        { children: inlineCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
+        { children: textWithCode(frontmatter.lead ?? frontmatter.description), type: "paragraph" },
         ...transform(tree.children, context),
       ],
       type: "root",
@@ -490,15 +503,6 @@ function childTags<Name extends TagName>(element: MdxJsxFlowElement, name: Name)
   return childElements(element, name).map((child) => propsOf<Name>(child));
 }
 
-/** Text with each `backtick` span as inline code, the way a Feature's description shows it. */
-function inlineCode(value: string): Array<PhrasingContent> {
-  return value
-    .split("`")
-    .flatMap((part, index): Array<PhrasingContent> =>
-      part === "" ? [] : [index % 2 === 1 ? inlineCodeOf(part) : text(part)],
-    );
-}
-
 function calloutTitle(title: string | undefined): Array<Paragraph> {
   return title === undefined ? [] : [paragraph([strong(title)])];
 }
@@ -509,8 +513,6 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
 
 /**
  * A package that a site leads to from its `llms.txt`.
- *
- * @since 0.0.1
  */
 export interface LlmsTxtPackage {
   readonly description: string;
@@ -557,10 +559,10 @@ export function buildLlmsTxt(options: LlmsTxtOptions): string {
     "",
     `> ${description}`,
     "",
-    ...(packageLinks.length === 0 ? [] : [`## ${words.packages}`, "", ...packageLinks, ""]),
     `## ${words.pages}`,
     "",
     ...links,
     "",
+    ...(packageLinks.length === 0 ? [] : [`## ${words.packages}`, "", ...packageLinks, ""]),
   ].join("\n");
 }

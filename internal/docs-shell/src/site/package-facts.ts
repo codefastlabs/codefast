@@ -1,3 +1,5 @@
+import type { TagProps } from "@internal/docs-content/vocabulary";
+
 import type { Messages } from "#messages/table";
 import type { PackageId, PackageMetadata, PackagePeer, Palette } from "#site/package-ids";
 
@@ -321,6 +323,93 @@ export function defaultPalette(palettes: ReadonlyArray<Palette>): Palette | unde
  */
 export function spokenName(name: string): string {
   return name.replaceAll("-", " ");
+}
+
+/**
+ * The names a page lists in a comma-separated prop, each checked against the ones the package exports.
+ *
+ * @throws Error naming the prop and the first name the package does not export.
+ */
+function pickNames(list: string, known: ReadonlyArray<string>, prop: string): Array<string> {
+  const names = list
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
+  const unknown = names.find((name) => !known.includes(name));
+
+  if (unknown !== undefined) {
+    throw new Error(`BuildingBlocks ${prop}: the package exports no "${unknown}"`);
+  }
+
+  return names;
+}
+
+/**
+ * The primitives in the order a page names them, which must name each one the package exports exactly once; the
+ * package's order without a pick.
+ *
+ * @throws Error when the pick leaves a primitive out or names one twice.
+ */
+function orderPrimitives(primitives: ReadonlyArray<string>, pick: string | undefined): Array<string> {
+  if (pick === undefined) {
+    return [...primitives];
+  }
+
+  const ordered = pickNames(pick, primitives, "primitives");
+
+  if (new Set(ordered).size !== primitives.length || ordered.length !== primitives.length) {
+    throw new Error(`BuildingBlocks primitives: name each of ${primitives.join(", ")} once`);
+  }
+
+  return ordered;
+}
+
+/** How many hooks a page names that picks none, before it counts the rest. */
+const NAMED_HOOKS = 4;
+
+/** One kind of building block: how many a package exports, and what they are. */
+export interface BlockGroup {
+  /** Names in backticks are code. */
+  readonly text: string;
+  readonly title: string;
+}
+
+/**
+ * The building blocks a package exports beside its components: its hooks, its variant functions and its primitives,
+ * counted and named from its exports.
+ *
+ * @throws Error when the page picks a name that the package does not export.
+ */
+export function blockGroups(
+  { exports }: Pick<PackageFacts, "exports">,
+  picks: TagProps<"BuildingBlocks">,
+  messages: Messages,
+): Array<BlockGroup> {
+  const { buildingBlocks: words } = messages;
+  const hooks = subpathNames(exports, "hooks").map(camelName);
+  const shown = picks.hooks === undefined ? hooks.slice(0, NAMED_HOOKS) : pickNames(picks.hooks, hooks, "hooks");
+  const hidden = hooks.length - shown.length;
+  const names = shown.map((hook) => `\`${hook}\``);
+  const variants = subpathNames(exports, "variants");
+  const variant = variants.includes("button") ? "button" : variants[0];
+  const primitives = orderPrimitives(subpathNames(exports, "primitives"), picks.primitives).map(spokenName);
+
+  return [
+    ...(hooks.length === 0
+      ? []
+      : [
+          {
+            text: hidden > 0 ? `${names.join(", ")}${words.more(hidden)}` : `${listOf(names, messages)}.`,
+            title: words.hooks(hooks.length),
+          },
+        ]),
+    ...(variant === undefined
+      ? []
+      : [{ text: words.style(`${camelName(variant)}Variants()`, "cn()"), title: words.variants(variants.length) }]),
+    ...(primitives.length === 0
+      ? []
+      : [{ text: words.unstyled(primitives.join(", ")), title: words.primitives(primitives.length) }]),
+  ];
 }
 
 /** Peers every React project already has, so an install command never lists them. */
