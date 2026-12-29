@@ -29,6 +29,14 @@ import { isTagName, vocabulary } from "#vocabulary";
 import type { StoredItem, TagName, TagProps } from "#vocabulary";
 import type { DocsWords, MarkdownWords } from "#words";
 
+/** What the hub lists for a package in its Markdown and its directory of sites. */
+interface ListedPackage {
+  readonly description: string;
+  readonly name: string;
+  readonly url: string;
+  readonly version: string;
+}
+
 /**
  * Options for {@link pageToMarkdown}.
  *
@@ -48,6 +56,8 @@ export interface PageToMarkdownOptions {
    * alone without this.
    */
   readonly installPackages?: ((packageName: string, dev: boolean) => ReadonlyArray<string>) | undefined;
+  /** What the hub's `<PackageGrid>` and `<ReleaseList>` draw. */
+  readonly packages?: ReadonlyArray<ListedPackage> | undefined;
   /** Every page of the site, for a `<SectionIndex>`. */
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
   /** The generated reference a `<Reference>` opens; the API reference without this. */
@@ -210,7 +220,14 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   LatestRelease: () => [],
   MarkColors: () => [],
   MarkSpecimen: () => [],
-  PackageGrid: () => [],
+  PackageGrid: (_element, { packages = [] }) =>
+    packages.length === 0
+      ? []
+      : [
+          bulletList(
+            packages.map(({ description, name, url }) => [link(url, [text(name)]), text(` — ${description}`)]),
+          ),
+        ],
   PackageMap: () => [],
   PageLink: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
   Path: () => {
@@ -264,7 +281,10 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     return [paragraph([link(address(href), [text(title)]), text(` — ${props.description}`)])];
   },
   Related: (element) => element.children,
-  ReleaseList: () => [],
+  ReleaseList: (_element, { packages = [] }) =>
+    packages.length === 0
+      ? []
+      : [bulletList(packages.map(({ name, version }) => [inlineCodeOf(`${name}@${version}`)]))],
   Requirements: () => [],
   Section: (element, { address, props }) => [
     heading(2, props.title),
@@ -544,12 +564,14 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
  */
 export interface LlmsTxtOptions {
   readonly description: string;
+  /** The hub also points to the Markdown index on each package's site. */
+  readonly packages?: ReadonlyArray<ListedPackage> | undefined;
   readonly pages: ReadonlyArray<Pick<DocPage, "frontmatter" | "language" | "slug">>;
   /** The site's origin, such as `https://ui.codefastlabs.com`. */
   readonly siteUrl: string;
   readonly title: string;
   /** The words of the language the list is in. */
-  readonly words: Pick<MarkdownWords, "pages">;
+  readonly words: Pick<MarkdownWords, "packages" | "pages">;
 }
 
 /**
@@ -559,12 +581,23 @@ export interface LlmsTxtOptions {
  * @since 0.0.1
  */
 export function buildLlmsTxt(options: LlmsTxtOptions): string {
-  const { description, pages, siteUrl, title, words } = options;
+  const { description, packages = [], pages, siteUrl, title, words } = options;
   const links = pages.map(({ frontmatter, language, slug }) => {
     const address = `${siteUrl}${markdownPath(slug, language)}`;
 
     return `- [${frontmatter.title}](${address}): ${frontmatter.description}`;
   });
 
-  return [`# ${title}`, "", `> ${description}`, "", `## ${words.pages}`, "", ...links, ""].join("\n");
+  const lines = [`# ${title}`, "", `> ${description}`, "", `## ${words.pages}`, "", ...links, ""];
+
+  if (packages.length > 0) {
+    lines.push(
+      `## ${words.packages}`,
+      "",
+      ...packages.map((pkg) => `- [${pkg.name}](${pkg.url}/llms.txt): ${pkg.description}`),
+      "",
+    );
+  }
+
+  return lines.join("\n");
 }

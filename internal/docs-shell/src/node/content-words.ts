@@ -13,7 +13,7 @@ function uncapitalized(words: string): string {
  * agree.
  */
 export function contentWords(language: SiteLanguage): DocsWords {
-  const { anatomy, chain, consent, countWord, props, reference, storedItems } = MESSAGES[language];
+  const { anatomy, chain, consent, countWord, packages, props, reference, storedItems } = MESSAGES[language];
   const { categories, key, pages, privacyChoices } = BUILD_MESSAGES[language];
   const [before, page, between, after] = privacyChoices;
 
@@ -24,6 +24,7 @@ export function contentWords(language: SiteLanguage): DocsWords {
       api: reference.api,
       categories,
       chain: { fault: uncapitalized(chain.fault), picked: uncapitalized(chain.picked) },
+      packages: packages.title,
       pages,
       parts: { renders: `${anatomy.renders}: `, write: `${anatomy.write}: ` },
       privacyChoices: [before, page, between, consent.title, after],

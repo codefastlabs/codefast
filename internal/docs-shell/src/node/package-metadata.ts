@@ -246,7 +246,10 @@ export function readPackagePeers(
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog, and what its folder holds for its site.
  */
-function readPackageMetadata(repoRoot: string, ids: ReadonlyArray<PackageId>): Record<PackageId, PackageMetadata> {
+export function readPackageMetadata(
+  repoRoot: string,
+  ids: ReadonlyArray<PackageId>,
+): Record<PackageId, PackageMetadata> {
   const entries = ids.map((id): [PackageId, PackageMetadata] => {
     const { fields, file } = readFields(repoRoot, id);
     const { description, license, version } = fields;

@@ -93,6 +93,8 @@ export interface DocsContentPlugin extends Plugin {
     readonly languages: ReadonlyArray<string>;
     /** Writes a page as Markdown, from its file as it is now. */
     readonly markdown: (page: DocPage) => Promise<string>;
+    /** The same packages as the hub home, for its `llms.txt`. */
+    readonly packages?: PageToMarkdownOptions["packages"];
     /** Every page of the site in one of its languages, or in English; after an edit, a dev server has read them again. */
     readonly pages: (language?: string) => ReadonlyArray<DocPage>;
     /** The fixed words of the site's Markdown in one of its languages, or in English. */
@@ -210,6 +212,7 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     api: {
       languages,
       markdown: (page) => docsMarkdown(page, docsIn(collection, page.language).pages, options),
+      packages: options.packages,
       pages: (language = SOURCE_LANGUAGE) => docsIn(collection, language).pages,
       words: (language = SOURCE_LANGUAGE) => (options.languages[language] ?? options.languages.en).words.markdown,
     },

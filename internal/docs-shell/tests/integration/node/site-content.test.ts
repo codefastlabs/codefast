@@ -10,6 +10,8 @@ import { siteContent } from "#node/site-content";
 import { CONSENT_MAX_AGE_DAYS } from "#privacy/preferences";
 import { EXAMPLE_ITEMS, listedItems, STORED_ITEMS } from "#privacy/privacy-facts";
 import { PACKAGE_IDS } from "#site/package-ids";
+import { allPackageFacts } from "#site/site-config";
+import { productionOrigin } from "#site/site-origin";
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
@@ -26,6 +28,24 @@ describe("siteContent", () => {
       await expect(checkDocs(docs)).resolves.toEqual([]);
     },
   );
+
+  it("names each package and its release in the Markdown of the hub home", async () => {
+    const { docs } = siteContent({ fromSource: true, repoRoot, site: "hub" });
+    const { pages } = collectDocs(docs);
+    const home = pages.find(({ url }) => url === "/");
+
+    if (home === undefined) {
+      throw new Error("The hub has no home page");
+    }
+
+    const markdown = await docsMarkdown(home, pages, docs);
+
+    for (const { description, id, version } of allPackageFacts()) {
+      expect(markdown).toContain(`[@codefast/${id}](${productionOrigin(id)})`);
+      expect(markdown).toContain(description);
+      expect(markdown).toContain(`@codefast/${id}@${version}`);
+    }
+  });
 
   it("fills the privacy page from what the sites store, so a new cookie needs no edit to the page", async () => {
     const { docs } = siteContent({ fromSource: true, repoRoot, site: "hub" });
