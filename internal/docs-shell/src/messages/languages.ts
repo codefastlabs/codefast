@@ -17,6 +17,8 @@ const LANGUAGE_FACTS = {
 
 /**
  * A language a page can be read in, by its language tag.
+ *
+ * @since 0.0.4
  */
 export type SiteLanguage = keyof typeof LANGUAGE_FACTS;
 
@@ -28,16 +30,22 @@ export type SiteLanguage = keyof typeof LANGUAGE_FACTS;
  * A language is an entry here and the file of its words in `messages/`, which `router-options` loads for a page and
  * `node/messages` for the build; the type check names what is missing. The `turbo.jsonc` of every site names the folder
  * of its pages, and a test fails for each site that does not.
+ *
+ * @since 0.0.4
  */
 export const LANGUAGES: Readonly<Record<SiteLanguage, LanguageFacts>> = LANGUAGE_FACTS;
 
 /**
  * A language beyond English, by its language tag.
+ *
+ * @since 0.0.4
  */
 export type TranslationLanguage = Exclude<SiteLanguage, "en">;
 
 /**
  * The languages the shell speaks beyond English, by language tag.
+ *
+ * @since 0.0.4
  */
 export const TRANSLATION_LANGUAGES: ReadonlyArray<TranslationLanguage> = (
   Object.keys(LANGUAGES) as Array<SiteLanguage>
@@ -60,6 +68,8 @@ const VIETNAMESE_START = "(?:[bcdghklmnprstvx]|[cgknpt]h|gi|ngh?|qu|tr)?";
  * @remarks
  * A Vietnamese word is one syllable: a start, one to three vowels and at most one ending. Some vowels side by side, and
  * the endings `c`, `ch`, `p` and `t`, always come with a mark, so a plain word has none of them.
+ *
+ * @since 0.0.4
  */
 export const BARE_WORDS: Readonly<Record<TranslationLanguage, BareWords>> = {
   vi: {
@@ -72,11 +82,15 @@ export const BARE_WORDS: Readonly<Record<TranslationLanguage, BareWords>> = {
 
 /**
  * The languages each docs site ships beyond English, by the site's id; a site in English alone may be left out.
+ *
+ * @since 0.0.4
  */
 export type ShippedLanguages = Readonly<Partial<Record<SiteId, ReadonlyArray<TranslationLanguage>>>>;
 
 /**
  * Whether a site has pages in a language, as every site has in English.
+ *
+ * @since 0.0.4
  */
 export function shipsLanguage(shipped: ShippedLanguages, id: SiteId, language: SiteLanguage): boolean {
   return language === "en" || shipped[id]?.includes(language) === true;
@@ -84,6 +98,8 @@ export function shipsLanguage(shipped: ShippedLanguages, id: SiteId, language: S
 
 /**
  * The tag that marks English text on a page in `language`; nothing on an English page, whose text is all English.
+ *
+ * @since 0.0.4
  */
 export function englishLang(language: SiteLanguage): "en" | undefined {
   return language === "en" ? undefined : "en";

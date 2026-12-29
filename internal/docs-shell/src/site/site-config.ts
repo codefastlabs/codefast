@@ -36,6 +36,8 @@ export interface SiteEntry {
 
 /**
  * A package's entry in the site directory.
+ *
+ * @since 0.0.4
  */
 export interface PackageEntry extends SiteEntry {
   /** `package.json#description`, verbatim. */
@@ -44,6 +46,8 @@ export interface PackageEntry extends SiteEntry {
 
 /**
  * What a tab opens: a section of a package's site, a site's home, or the hub's brand page.
+ *
+ * @since 0.0.4
  */
 export type TabId = SiteSection | "brand" | "home" | "overview";
 
@@ -220,6 +224,8 @@ export function siteOrigin(id: SiteId): string {
 
 /**
  * Whether a site has pages in a language, as every site has in English.
+ *
+ * @since 0.0.4
  */
 export function siteShips(id: SiteId, language: SiteLanguage): boolean {
   return shipsLanguage(languages, id, language);
@@ -227,6 +233,8 @@ export function siteShips(id: SiteId, language: SiteLanguage): boolean {
 
 /**
  * The address of a page of a site: in the reader's language where the site ships it, in English where it does not.
+ *
+ * @since 0.0.4
  */
 export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): string {
   return pageAddress(siteOrigin(id), path, siteShips(id, language) ? language : SOURCE_LANGUAGE);

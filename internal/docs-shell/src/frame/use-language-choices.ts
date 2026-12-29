@@ -10,6 +10,8 @@ import { useSite } from "#site/site-context";
 
 /**
  * A language of the site, as the reader of a page picks it.
+ *
+ * @since 0.0.4
  */
 export interface LanguageChoice {
   /** Whether the page is open in it. */
@@ -29,6 +31,8 @@ export interface LanguageChoice {
  * @remarks
  * A page built from the package's data, such as the API reference, is English in every language by design, so it never
  * counts as untranslated.
+ *
+ * @since 0.0.4
  */
 export function useLanguageChoices(): ReadonlyArray<LanguageChoice> {
   const { config } = useSite();

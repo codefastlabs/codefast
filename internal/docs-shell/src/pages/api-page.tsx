@@ -27,6 +27,8 @@ const PATH_LIST = new Intl.ListFormat("en-GB");
 
 /**
  * Props for {@link ApiPageView}.
+ *
+ * @since 0.0.4
  */
 export interface ApiPageViewProps {
   readonly slug: string;

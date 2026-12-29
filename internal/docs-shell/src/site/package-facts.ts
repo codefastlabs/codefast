@@ -30,6 +30,8 @@ interface PackageSite {
 /**
  * The shell's own facts about each package site: its menu tile, its group, how it is installed and whether it is
  * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
+ *
+ * @since 0.0.4
  */
 export const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
   cli: { dev: true, group: "Tooling", live: true, monogram: ">_", runsInBrowser: false },
@@ -68,6 +70,8 @@ export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "p
 
 /**
  * The hub's facts about one package, from what its folder holds.
+ *
+ * @since 0.0.4
  */
 export function factsOf(id: PackageId, metadata: PackageMetadata): PackageFacts {
   const { dev, group, runsInBrowser } = PACKAGE_SITES[id];
@@ -141,6 +145,8 @@ const BROWSER_FLOOR: ReadonlyArray<{ readonly names: ReadonlyArray<string>; read
  * The browsers every package's browser code supports, as [SUPPORT.md](../../../../SUPPORT.md#browsers) states them:
  * `Chrome and Edge 136, Firefox 136, Safari 18.4`. No `package.json` field carries it, so a unit test holds the two
  * equal.
+ *
+ * @since 0.0.4
  */
 export function browserFloor(messages: Messages): string {
   return BROWSER_FLOOR.map(({ names, version }) => `${listOf(names, messages)} ${version}`).join(", ");
@@ -176,7 +182,11 @@ export interface LatestRelease {
   readonly ids: ReadonlyArray<string>;
 }
 
-/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English. */
+/**
+ * The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English.
+ *
+ * @since 0.0.4
+ */
 export const RELEASES_ID = "releases";
 
 /**
@@ -367,7 +377,11 @@ function orderPrimitives(primitives: ReadonlyArray<string>, pick: string | undef
 /** How many hooks a page names that picks none, before it counts the rest. */
 const NAMED_HOOKS = 4;
 
-/** One kind of building block: how many a package exports, and what they are. */
+/**
+ * One kind of building block: how many a package exports, and what they are.
+ *
+ * @since 0.0.4
+ */
 export interface BlockGroup {
   /** Names in backticks are code. */
   readonly text: string;
@@ -379,6 +393,8 @@ export interface BlockGroup {
  * counted and named from its exports.
  *
  * @throws Error when the page picks a name that the package does not export.
+ *
+ * @since 0.0.4
  */
 export function blockGroups(
   { exports }: Pick<PackageFacts, "exports">,
@@ -442,11 +458,17 @@ export function peerNames(peers: ReadonlyArray<PackagePeer>): Array<string> {
   return [...react, ...named.filter((peer) => peer.name !== "react").map((peer) => peer.name)];
 }
 
-/** The tooling group: every package is built with it, so the map draws it under the others and says it last. */
+/**
+ * The tooling group: every package is built with it, so the map draws it under the others and says it last.
+ *
+ * @since 0.0.4
+ */
 export const TOOLING: PackageGroup = "Tooling";
 
 /**
  * How the packages relate, in the words of the map: one entry per group, the tooling last.
+ *
+ * @since 0.0.4
  */
 export function mapSentences(
   packages: ReadonlyArray<PackageFacts>,
@@ -469,6 +491,8 @@ export function mapSentences(
 
 /**
  * The day of the newest release and the packages it moved, and what each version in the list opens.
+ *
+ * @since 0.0.4
  */
 export function releaseIntro(packages: ReadonlyArray<PackageFacts>, messages: Messages): string {
   const { day, releases } = messages;
@@ -481,6 +505,8 @@ export function releaseIntro(packages: ReadonlyArray<PackageFacts>, messages: Me
  * What a reader needs beside a package: the peers it takes (React by its floor, another package by name), its Node.js,
  * the browsers its browser code supports when it has any, and the TypeScript that every package is built and checked
  * with. The hub, which has no package of its own, names what the packages share.
+ *
+ * @since 0.0.4
  */
 export function requirementParts(
   own: PackageFacts | undefined,
@@ -505,6 +531,8 @@ const FIRST_COMPONENT = "button";
 
 /**
  * One step after the install of a styled package: what to do, and its code.
+ *
+ * @since 0.0.4
  */
 export interface SetupStep {
   readonly code: string;
@@ -515,6 +543,8 @@ export interface SetupStep {
 /**
  * The steps after installing a styled package: import Tailwind, a theme and the preset in that order, then import a
  * component; nothing for a package that ships no themes.
+ *
+ * @since 0.0.4
  */
 export function setupSteps(
   { exports, id, palettes }: Pick<PackageFacts, "exports" | "id" | "palettes">,

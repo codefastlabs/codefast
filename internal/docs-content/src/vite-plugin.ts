@@ -33,6 +33,8 @@ export const PAGES_MODULE_ID = "virtual:docs-content/pages";
 /**
  * The module that lists the languages a site ships beyond English, each with a loader of its pages, which the module at
  * this id with `/<language>` after it holds.
+ *
+ * @since 0.0.4
  */
 export const TRANSLATIONS_MODULE_ID = "virtual:docs-content/translations";
 

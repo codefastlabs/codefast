@@ -149,6 +149,8 @@ export type ModuleLoader<Module> = () => Promise<Module>;
 /**
  * A site's pages in one language beyond English: the manifest of them all, and the chunk of each translated one by its
  * slug. A page with no translation yet has none, since its chunk is the English one.
+ *
+ * @since 0.0.4
  */
 export interface TranslationModule {
   readonly manifest: DocsManifest;

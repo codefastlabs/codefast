@@ -38,6 +38,8 @@ function isTitledTag(node: MdxJsxFlowElement): boolean {
 /**
  * The id a heading, or a tag that draws one, was given; `undefined` before {@link collectHeadings}, and for anything
  * else.
+ *
+ * @since 0.0.4
  */
 export function headingId(node: Code | Heading | MdxJsxFlowElement): string | undefined {
   if (node.type === "mdxJsxFlowElement") {
@@ -51,6 +53,8 @@ export function headingId(node: Code | Heading | MdxJsxFlowElement): string | un
 
 /**
  * Gives a heading, or a tag that draws one, its id.
+ *
+ * @since 0.0.4
  */
 export function setHeadingId(node: Code | Heading | MdxJsxFlowElement, id: string): void {
   if (node.type === "mdxJsxFlowElement") {

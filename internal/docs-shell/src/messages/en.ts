@@ -7,6 +7,8 @@ function plural(count: number, one: string, many: string): string {
 
 /**
  * The shell's words in English.
+ *
+ * @since 0.0.4
  */
 export const en: Messages = {
   language: "en",
@@ -440,6 +442,8 @@ export const en: Messages = {
 
 /**
  * What only the site build says or looks for in English.
+ *
+ * @since 0.0.4
  */
 export const enBuild: BuildMessages = {
   categories: "Components, by category",

@@ -8,6 +8,8 @@ import { useSite } from "#site/site-context";
 
 /**
  * The button to where the site starts: the hub's home page, or a package's overview.
+ *
+ * @since 0.0.4
  */
 export function StartButton(props: Pick<ComponentProps<typeof Button>, "variant">): JSX.Element {
   const { config } = useSite();
@@ -22,6 +24,8 @@ export function StartButton(props: Pick<ComponentProps<typeof Button>, "variant"
 
 /**
  * Props for {@link MessagePage}.
+ *
+ * @since 0.0.4
  */
 export interface MessagePageProps {
   /** The buttons that lead on, the first one leading. */
@@ -36,6 +40,8 @@ export interface MessagePageProps {
 
 /**
  * A page that stands in for the one asked for, centred: what happened, and the ways on.
+ *
+ * @since 0.0.4
  */
 export function MessagePage({ actions, children, lead, mark, title }: MessagePageProps): JSX.Element {
   return (

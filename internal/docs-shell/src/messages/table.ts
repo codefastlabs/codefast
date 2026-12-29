@@ -15,6 +15,8 @@ import type { TabId } from "#site/site-config";
  * @remarks
  * A page's own words are the page's, and a name stays as it is in every language: a product, a package, a file, code.
  * A sentence with an element in it, such as code or a link, takes the element as a `ReactNode` and says where it goes.
+ *
+ * @since 0.0.4
  */
 export interface Messages {
   /** The language of the table, as the language tag `<html lang>` takes. */
@@ -447,6 +449,8 @@ export interface Messages {
 /**
  * What only the site build says or looks for in one language, which no page loads. The rest of the words of a page's
  * Markdown are those of the page.
+ *
+ * @since 0.0.4
  */
 export interface BuildMessages {
   /** Names the link to the gallery of components in a page's Markdown. */

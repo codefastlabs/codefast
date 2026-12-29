@@ -34,6 +34,8 @@ function readPage(address: string): OpenedPage | undefined {
 /**
  * Says the title of a page that opens in place, of which the browser says nothing, and shows and says that a page loads
  * once it takes longer than a moment.
+ *
+ * @since 0.0.4
  */
 export function NavigationStatus(): JSX.Element {
   const router = useRouter();

@@ -68,6 +68,8 @@ function wordmark(tone: MarkTone, { anchor = "start", fontSize, x, y }: Wordmark
 
 /**
  * The mark as `favicon.ico`, at 16, 32 and 48 px: what a reader that knows no SVG icon shows.
+ *
+ * @since 0.0.4
  */
 export function faviconIco(): Buffer {
   const images = [16, 32, 48].map((size) => ({
@@ -99,6 +101,8 @@ export function faviconIco(): Buffer {
 
 /**
  * The mark on a dark square of `size` pixels, for a phone's home screen: no round or square mask cuts it.
+ *
+ * @since 0.0.4
  */
 export function appIconPng(size: number): Buffer {
   const mark = 2 * Math.round(size * 0.28125);
@@ -115,6 +119,8 @@ export function appIconPng(size: number): Buffer {
 
 /**
  * The mark with its wordmark on no background, in a row or stacked, for a light or a dark page.
+ *
+ * @since 0.0.4
  */
 export function lockupPng(layout: "horizontal" | "stacked", background: keyof typeof MARK_TONES): Buffer {
   const tone = MARK_TONES[background];
@@ -140,6 +146,8 @@ export function lockupPng(layout: "horizontal" | "stacked", background: keyof ty
 
 /**
  * The banner over the repository's README.
+ *
+ * @since 0.0.4
  */
 export function readmeBannerPng(): Buffer {
   const { ink } = MARK_TONES.dark;
@@ -221,6 +229,8 @@ function packageText(name: string, title: string): string {
 
 /**
  * What {@link linkPreviewPng} draws.
+ *
+ * @since 0.0.4
  */
 export interface LinkPreviewOptions {
   readonly site: SiteId;
@@ -230,6 +240,8 @@ export interface LinkPreviewOptions {
 
 /**
  * The picture shown beside a link to any page of a site: whose site it is, and what its home opens with.
+ *
+ * @since 0.0.4
  */
 export function linkPreviewPng({ site, title }: LinkPreviewOptions): Buffer {
   const { height, width } = LINK_PREVIEW;

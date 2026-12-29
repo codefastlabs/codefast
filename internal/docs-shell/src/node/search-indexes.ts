@@ -12,6 +12,8 @@ import { fold, searchIndexPath, translatedTitleKey } from "#search/search-index"
 
 /**
  * Options for {@link writeSearchIndexes}.
+ *
+ * @since 0.0.4
  */
 export interface SearchIndexesOptions {
   /** The site's pages in each of its languages and their Markdown, as `docsContent` hands them out. */
@@ -140,6 +142,8 @@ async function writeSearchIndex(
  * marks nothing to search in, such as a list of components, is in none.
  *
  * @throws When Pagefind cannot read a page or write an index.
+ *
+ * @since 0.0.4
  */
 export async function writeSearchIndexes(options: SearchIndexesOptions): Promise<number> {
   let records = 0;

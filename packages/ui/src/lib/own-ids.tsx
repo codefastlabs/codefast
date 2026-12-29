@@ -42,6 +42,8 @@ function joinTrigger(content: HTMLElement | null): void {
  *
  * @remarks
  * Radix joins them by the ids it makes, also when the app gives one of its own, though its dialog follows that.
+ *
+ * @since 0.20.0
  */
 function JoinsTrigger({ ref, ...props }: ComponentProps<typeof Slot.Root>): JSX.Element {
   const composedRef = useComposedRefs(ref, joinTrigger);
@@ -64,6 +66,8 @@ interface NamesGroupProps {
 
 /**
  * Names a group by the `id` that the label in it has.
+ *
+ * @since 0.20.0
  */
 function NamesGroup({ children }: NamesGroupProps): JSX.Element {
   return <Slot.Root ref={nameGroup}>{children}</Slot.Root>;

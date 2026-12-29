@@ -8,6 +8,8 @@ const PAUSES_MS: ReadonlyArray<number> = [1000, 4000, 16_000];
  * In the browser the promise never rejects: after the last try it stays pending. A render that waits for it leaves the
  * page as the server drew it, where one that throws takes that page away. On the server there is nothing to keep, so it
  * asks once and rejects, and the build fails.
+ *
+ * @since 0.0.4
  */
 export async function patiently<Value>(load: () => Promise<Value>): Promise<Value> {
   if (typeof window === "undefined") {

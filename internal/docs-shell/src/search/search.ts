@@ -35,7 +35,11 @@ export interface SearchHit {
   readonly url: string;
 }
 
-/** A query as a reader typed it. */
+/**
+ * A query as a reader typed it.
+ *
+ * @since 0.0.4
+ */
 export interface SearchRequest {
   readonly currentSite: SiteId;
   /** The reader's language. */
@@ -45,7 +49,11 @@ export interface SearchRequest {
   readonly signal: AbortSignal;
 }
 
-/** What is known of a query so far. */
+/**
+ * What is known of a query so far.
+ *
+ * @since 0.0.4
+ */
 export interface SearchAnswer {
   /** The pages found, best first. A later answer adds to the end of them and moves none. */
   readonly hits: ReadonlyArray<SearchHit>;

@@ -23,6 +23,8 @@ export interface PageHeadOptions {
 
 /**
  * What {@link pageHead} gives a route.
+ *
+ * @since 0.0.4
  */
 export interface PageHead {
   links: Array<{ href: string; hrefLang?: string; rel: string }>;

@@ -6,6 +6,8 @@ const GUIDE_KINDS = ["explanation", "how-to", "tutorials"] as const;
 
 /**
  * The kind of a guide, by the folder it sits in.
+ *
+ * @since 0.0.4
  */
 export type GuideKind = (typeof GUIDE_KINDS)[number];
 
@@ -89,6 +91,8 @@ export function pageWhere(url: string, section: ReadonlyArray<string>, messages:
 /**
  * Where a page of any site sits, as far as its address alone tells: the section it is in, and the kind of a guide;
  * empty for a home, the index of a section and a page outside them.
+ *
+ * @since 0.0.4
  */
 export function addressWhere(url: string, messages: Messages): string {
   const section = SITE_SECTIONS.find((name) => url.startsWith(`/${name}/`));

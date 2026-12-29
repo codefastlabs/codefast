@@ -8,6 +8,8 @@ import type { DocsWords } from "#words";
 
 /**
  * What a site gives the pages of one language.
+ *
+ * @since 0.0.4
  */
 export interface DocsLanguage {
   /** The `{{name}}` values its pages may name: {@link DocsFacts}. */
@@ -18,6 +20,8 @@ export interface DocsLanguage {
 
 /**
  * The languages a site ships, by language tag, each with what it gives its pages; English is always one of them.
+ *
+ * @since 0.0.4
  */
 export type DocsLanguages<Given extends DocsLanguage = DocsLanguage> = Readonly<Record<string, Given>> & {
   readonly en: Given;
@@ -25,6 +29,8 @@ export type DocsLanguages<Given extends DocsLanguage = DocsLanguage> = Readonly<
 
 /**
  * Where a site's pages are, and what they may name in each language.
+ *
+ * @since 0.0.4
  */
 export interface DocsPlaces {
   /** Absolute path of a package's `docs/` folder, which holds the pages of each language in `docs/<tag>/`. */
@@ -35,6 +41,8 @@ export interface DocsPlaces {
 
 /**
  * Where one page's file sits.
+ *
+ * @since 0.0.4
  */
 export interface PagePlace {
   /** The `{{name}}` values the page may name. */
@@ -51,6 +59,8 @@ export interface PagePlace {
 
 /**
  * The languages a site ships beyond English, as language tags.
+ *
+ * @since 0.0.4
  */
 export function translationLanguages(languages: DocsLanguages): Array<string> {
   return Object.keys(languages).filter((language) => language !== SOURCE_LANGUAGE);
@@ -61,6 +71,8 @@ export function translationLanguages(languages: DocsLanguages): Array<string> {
  * English translates the English one at the same path.
  *
  * @throws When the site ships no language by the name of that folder.
+ *
+ * @since 0.0.4
  */
 export function pagePlace(file: string, { docsDir, languages }: DocsPlaces): PagePlace {
   const [language = ""] = path.relative(docsDir, file).split(path.sep);

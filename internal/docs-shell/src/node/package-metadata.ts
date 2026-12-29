@@ -245,6 +245,8 @@ export function readPackagePeers(
 /**
  * Reads what the shell shows of each package in `ids`: its `package.json` fields, the date and breaking mark of the
  * release its version came out in, from the release tag and the changelog, and what its folder holds for its site.
+ *
+ * @since 0.0.4
  */
 export function readPackageMetadata(
   repoRoot: string,

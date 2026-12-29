@@ -51,6 +51,8 @@ function keepInPage(panel: HTMLElement | null): (() => void) | undefined {
 
 /**
  * Lines a panel up with the end of its menu when the page has no room for it from the start.
+ *
+ * @since 0.20.0
  */
 function PanelInPage({ children }: PanelInPageProps): JSX.Element {
   return <Slot.Root ref={keepInPage}>{children}</Slot.Root>;

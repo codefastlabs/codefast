@@ -14,6 +14,8 @@ import type { SiteId } from "#site/site-origin";
 
 /**
  * What a page route's loader reads of what the router hands it.
+ *
+ * @since 0.0.4
  */
 export interface PageLoaderContext {
   readonly context: Pick<DocsRouterContext, "docs">;
@@ -27,6 +29,8 @@ function pathOf({ pathname }: PageLoaderContext["location"]): string {
 
 /**
  * A docs route's loader: the page at the route's path in the language of the address, with its demos, or the 404.
+ *
+ * @since 0.0.4
  */
 export async function loadPage({ context: { docs }, location }: PageLoaderContext): Promise<DocsPageData> {
   const path = pathOf(location);
@@ -42,6 +46,8 @@ export async function loadPage({ context: { docs }, location }: PageLoaderContex
 /**
  * A component page route's loader: {@link loadPage}, and the API page it shares its slug with, whose exports give its
  * part count; the 404 when either is missing.
+ *
+ * @since 0.0.4
  */
 export async function loadComponentPage(given: PageLoaderContext): Promise<DocsPageData> {
   const slug = componentSlug(pathOf(given.location));
@@ -57,6 +63,8 @@ export async function loadComponentPage(given: PageLoaderContext): Promise<DocsP
 
 /**
  * What a page route's head reads of what the router hands it.
+ *
+ * @since 0.0.4
  */
 export interface PageHeadContext {
   readonly loaderData?: DocsPageData | undefined;
@@ -65,6 +73,8 @@ export interface PageHeadContext {
 
 /**
  * Makes the `head()` of a site's page routes, from the page their loader found; a 404 has none.
+ *
+ * @since 0.0.4
  */
 export function pageRouteHead(site: SiteId): (given: PageHeadContext) => Partial<PageHead> {
   return ({ loaderData, match }) => {

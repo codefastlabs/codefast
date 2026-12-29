@@ -8,7 +8,11 @@ import type { IndexAddress, IndexedPage, SiteIndex, SiteIndexes } from "#search/
 /** How long a site has to answer before the search goes on without it. */
 const ANSWER_LIMIT_MS = 10_000;
 
-/** A page that holds the words of a query. */
+/**
+ * A page that holds the words of a query.
+ *
+ * @since 0.0.4
+ */
 export interface FoundPage {
   readonly page: IndexedPage;
   /** How much of the page is about the words, on one scale for every index. */
@@ -23,7 +27,11 @@ interface IndexQuestion {
   readonly words: string;
 }
 
-/** Options for {@link searchSite}. */
+/**
+ * Options for {@link searchSite}.
+ *
+ * @since 0.0.4
+ */
 export interface SiteSearch {
   readonly indexes: SiteIndexes;
   /** Whether a reader looks for the pages of this site, so that to find none has to be certain. */
@@ -135,6 +143,8 @@ async function askSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage>> {
 /**
  * Searches one site. It asks twice, the second time with its indexes loaded anew, and gives `undefined` where the site
  * fails both times or does not answer in time.
+ *
+ * @since 0.0.4
  */
 export async function searchSite(search: SiteSearch): Promise<ReadonlyArray<FoundPage> | undefined> {
   const { indexes, questions, signal } = search;

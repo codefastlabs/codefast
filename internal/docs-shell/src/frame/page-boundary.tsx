@@ -3,6 +3,8 @@ import { memo, Suspense } from "react";
 
 /**
  * Props for {@link PageBoundary}.
+ *
+ * @since 0.0.4
  */
 export interface PageBoundaryProps {
   readonly children: ReactNode;
@@ -18,6 +20,8 @@ export interface PageBoundaryProps {
  * The router draws the open page again at a press on a `#fragment` link. React answers an update to a part of the page
  * that still waits, for its script or to scroll into view, by dropping what the server drew of it. One page's content
  * never changes in a build, so the slug decides.
+ *
+ * @since 0.0.4
  */
 export const PageBoundary: ComponentType<PageBoundaryProps> = memo(
   function PageBoundary({ children }: PageBoundaryProps): JSX.Element {

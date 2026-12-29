@@ -1,5 +1,193 @@
 # @codefast/ui
 
+## 0.20.0
+
+### Minor Changes
+
+- [#1758](https://github.com/codefastlabs/codefast/pull/1758) A form reset leaves what the app holds.
+
+  - **Breaking:** in every control, a form reset leaves a value that the app passes as `checked` or `value`, and calls no
+    handler. To reset it → set it in the form's `onReset`.
+  - An app that prevents the reset in `onReset` keeps every value.
+  - A `CheckboxGroup` goes back to the `defaultValue` that it has by then.
+  - A finger closes a menu or a `Select` as it is lifted beside it, not as it comes down.
+  - The package takes `radix-ui` 1.10.1.
+
+- [#1685](https://github.com/codefastlabs/codefast/pull/1685) `MessageScroller` keeps its place when its size, or that of a message, changes.
+
+  - **Breaking:** the scrollbar stays while text comes in, and `data-autoscrolling` is gone. A style of your own with
+    `data-autoscrolling:` → remove it.
+  - With `autoScroll`, what a reader opens in a message stays where they opened it.
+  - A question near the top stands still while its answer slides in, grows or gets shorter.
+  - The newest message stays in view when the list gets narrower or lower.
+  - The list is right in a frame, under a `zoom`, in a dialog that grows in, after "Loading…" and after it was hidden.
+
+- [#1765](https://github.com/codefastlabs/codefast/pull/1765) Enter on a box, a radio or a `Slider` sends the form, and a label goes to its `Slider`, as with native fields.
+
+  - **Breaking:** Enter on `Checkbox`, on the items and cards of the checkbox and radio groups and on the thumb of a
+    `Slider` presses the first submit button of the form. An app that sends the form itself on Enter → call
+    `preventDefault()` there.
+  - **Breaking:** the `id` of a `Slider` with one thumb is on the thumb, which is a `button`. A style or a script for that
+    `id` → use a `className` or a `data-` attribute.
+  - A `Label` with `htmlFor` names the `Slider`, and a press on it focuses the thumb.
+
+- [#1769](https://github.com/codefastlabs/codefast/pull/1769) `InputNumber` takes a `name`, and its form then gets the number, such as `1249.5` for `$1,249.50`. A press on a step
+  button with the mouse leaves the focus in the field. A step button in a disabled `fieldset` no longer steps.
+
+  - **Breaking:** the step buttons are no stop of the Tab key, since the arrow keys do the same in the field. For a stop
+    on each → use `InputNumberDecrement` and `InputNumberIncrement` with `tabIndex={0}`.
+
+- [#1768](https://github.com/codefastlabs/codefast/pull/1768) `InputNumber` takes a number typed the way of another language: in an `en-US` field `1,5` is 1.5, not 15, and
+  `1.500.000` is 1,500,000. `1,500` stays 1,500. With a `min` below zero, a phone shows a keyboard with a minus sign.
+
+  - **Breaking:** the field shows every decimal when `formatOptions` sets no limit, so 0.125 is 12.5% and not 13%. For
+    fewer → set `maximumFractionDigits`.
+  - **Breaking:** `onChange` gets a typed number rounded to the decimals that the format allows, so 10.005 typed in
+    dollars is 10.01. An app that needs more → set `maximumFractionDigits`.
+
+- [#1671](https://github.com/codefastlabs/codefast/pull/1671) `InputNumber` shows the number your app holds, and steps for a screen reader and by the distance of the wheel.
+
+  - **Breaking:** when your app does not take a number from `onChange`, the field goes back to `value`. A `value` that
+    only sets the start → `defaultValue`.
+  - **Breaking:** your own handler on a step button runs before the step, not in its place. To stop the step → call
+    `event.preventDefault()` in it. A `ref` on `InputNumberField` leaves the wheel and the form reset working.
+  - **Breaking:** each button of `InputNumberStepper` takes a press 24px tall, past the edge of the field, so
+    `InputNumber` does not clip its content. Your own child with a background in a corner → add `rounded-e-[inherit]`.
+  - One notch of the wheel is one step, as is the same distance on a trackpad. A number typed before the page is ready is
+    kept.
+
+- [#1667](https://github.com/codefastlabs/codefast/pull/1667) A name and an `id` reach the control they are for.
+
+  - **Breaking:** `Field` has the `group` role only with an `aria-label` or `aria-labelledby`, so the text of a card names
+    its control in Chrome too. A style or a test that looks for `[role=group]` looks for `[data-slot=field]` instead.
+  - A press on `FormLabel` reaches a control that has an `id` of its own.
+  - `PopoverTitle` and `PopoverDescription` keep naming and describing the popover when you give them an `id`.
+  - `ProgressCircle` takes `role="meter"`, for a level such as how full a disk is.
+
+- [#1680](https://github.com/codefastlabs/codefast/pull/1680) `InputNumber` keeps the focus at a bound, and lets a finger scroll the page from its buttons.
+
+  - **Breaking:** a step button with nothing to do, at its bound or in a read-only field, has `aria-disabled` and not
+    `disabled`. A style of your own with `disabled:` → `aria-disabled:`.
+  - **Breaking:** a form reset leaves the number of an app that passes `value`, and does not call `onChange`. To reset it
+    → set it in the form's `onReset`.
+  - A finger steps with a tap or by resting on a button.
+  - `InputNumber` takes `style`, `ref` and the other props of a `div`.
+
+### Patch Changes
+
+- [#1766](https://github.com/codefastlabs/codefast/pull/1766) The `onChange` of a `form` hears of each step in an `InputNumber`, by a key, a button or the wheel, and of the text that
+  a typed number becomes. Of a pick in a `RadioGroup` or `RadioCards` it hears once, with the value: before, it first
+  heard of a group without one.
+
+- [#1762](https://github.com/codefastlabs/codefast/pull/1762) `Checkbox`, `Switch` and the items of the radio and checkbox groups send what they show after Back, and after a reload
+  in Firefox. On a page from a server, the browser put the earlier pick into their hidden field alone, so the form sent a
+  value that nobody saw.
+
+- [#1764](https://github.com/codefastlabs/codefast/pull/1764) In a disabled `fieldset`, Tab passes over `CheckboxGroup`, `CheckboxCards` and `ToggleGroup`, where it stopped with
+  nothing to press. A screen reader is told that a disabled `Slider` is out of use.
+
+- [#1675](https://github.com/codefastlabs/codefast/pull/1675) A `Calendar` with several months shows a day in one of them only; `showOutsideDays` brings the others back.
+  `defaultMonth`, `month` and `endMonth` take `undefined`, and the days of a calendar without a `mode` have their full
+  size.
+
+- [#1678](https://github.com/codefastlabs/codefast/pull/1678) Every part of a chart that has no color of its own takes one of the palette, in light and dark.
+
+  - Labels, the brush, error bars and reference lines can be read in both modes, and a `fill-*` class on a `Label` works.
+  - An `Area` with a `fill` and no `stroke` has no blue line of Recharts' own.
+
+- [#1669](https://github.com/codefastlabs/codefast/pull/1669) The heading of a chart's tooltip is the value on the axis, also a number or a date, and the tooltip follows the last to
+  act, keys or mouse.
+
+  - `labelFormatter` gets that number or `Date`, not the series' name.
+  - The tooltip shows again when the focus comes back.
+  - The arrow keys work while the mouse rests on the chart.
+
+- [#1677](https://github.com/codefastlabs/codefast/pull/1677) A chart's tooltip says each thing once.
+
+  - The heading is the value on the axis with `shared={false}`, in radial bars and over a hidden axis too. It is gone
+    where it repeated the only row's name.
+  - A number has the `unit` of its series.
+  - A year on a scatter chart's axis reads 2021, not 2,021.
+
+- [#1677](https://github.com/codefastlabs/codefast/pull/1677) A `MessageScroller` with `autoScroll` goes on following after a gesture that moves nothing, such as a wheel at the end
+  or a space typed in a field of a message. A reader who scrolls up while text comes in fast stays where they went.
+
+- [#1688](https://github.com/codefastlabs/codefast/pull/1688) The trigger of a `Collapsible` points at the content by the `id` you give that, also through `asChild`. Such a content
+  stays where a reader opens it in a `MessageScroller` with `autoScroll`.
+
+- [#1701](https://github.com/codefastlabs/codefast/pull/1701) `Enter` on a button or a link in a `Command`, such as a close button beside the field, presses it. It selected the
+  highlighted item instead. An `Enter` that is held down selects an item once, and a `CommandDialog` stays inside a low
+  window.
+
+- [#1715](https://github.com/codefastlabs/codefast/pull/1715) After a search, `Command` highlights the first result also when your app shows the results later, as one that asks a
+  server does. The highlight could stay on an item of the old list, so Enter picked the wrong one.
+
+- [#1700](https://github.com/codefastlabs/codefast/pull/1700) The placeholder of `CommandInput` has the color it has in every other field. In light it was half of the text's, too
+  faint for the 4.5:1 contrast that WCAG asks for.
+
+- [#1741](https://github.com/codefastlabs/codefast/pull/1741) A screen reader passes over `CommandSeparator`. Its line stood in the list of results as a `separator`, which a
+  `listbox` may not hold.
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) On a phone a `Drawer` stays above the on-screen keyboard, from every side and at every snap point: the title, the field
+  with the focus and the footer are in view.
+
+- [#1673](https://github.com/codefastlabs/codefast/pull/1673) A part goes on working when the app listens to the same event or asks for its `ref`: `InputGroupAddon`, `SidebarRail`,
+  `MessageScroller` and `InputField` lost their own. The app's handler runs first, and `event.preventDefault()` in it
+  stops the part's own, on `SidebarTrigger` and `MessageScrollerViewport` too. `Carousel` leaves an arrow pressed with a
+  modifier key to the browser.
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) A menu, a panel and a `SelectGroup` keep their name when what names them has an `id` of your own, also through
+  `asChild`, and a tab points at a panel that has one. This holds for `Tabs`, `Accordion`, `NavigationMenu` and all menus.
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) The keyboard goes on from where a press or a toast left it.
+
+  - A dialog that a toast's action opens gets the focus.
+  - Toasts wait while the keyboard is on them, then go.
+  - Arrow keys move a chart's tooltip after a tap or a click.
+  - In Safari, `Tab` goes from a pressed `NavigationMenuTrigger` to the first link.
+
+- [#1690](https://github.com/codefastlabs/codefast/pull/1690) In a long menu, `Select` or `Command`, the highlight stays where the keys put it while the mouse rests on the list. In
+  Safari it went to the entry under the mouse, so Enter could pick the wrong one, and in a `Menubar` every browser lost
+  it.
+
+- [#1674](https://github.com/codefastlabs/codefast/pull/1674) A `MessageScroller` from the server is at its newest message, or at its last turn with
+  `defaultScrollPosition="last-anchor"`, from the first paint and without JavaScript. Before, it showed its top and then
+  jumped. `last-anchor` now keeps the peek of `scrollPreviousItemPeek` above a last turn that only just fits the view.
+
+- [#1677](https://github.com/codefastlabs/codefast/pull/1677) A menu with more items than fit in the window scrolls: `MenubarContent`, and the content of a sub menu in `Menubar`,
+  `DropdownMenu` and `ContextMenu`. Before, it ran past the edge, where the mouse could not reach the last items.
+
+- [#1683](https://github.com/codefastlabs/codefast/pull/1683) Menus and a finger get along.
+
+  - A finger that scrolls the page from the trigger of a `DropdownMenu` or a `Menubar` leaves the menu shut.
+  - A tap that closes a menu or a `Select` does not press what lies under the finger.
+  - A `click` alone, which is what VoiceOver sends in Safari and Firefox, opens these menus.
+
+- [#1702](https://github.com/codefastlabs/codefast/pull/1702) Parts that an app draws into a frame or a second window work there as on the page: the focus after a refused form, a
+  closed `Drawer` or a toast, the keys of a `Chart` and a `Sidebar`, tabs out of view, and panels whose trigger has an
+  `id` of its own.
+
+- [#1680](https://github.com/codefastlabs/codefast/pull/1680) Small faults of fields are gone.
+
+  - A finger that scrolls from an `InputGroupAddon` or a prefix does not open the keyboard; its tap does.
+  - A press on the text of a popover opened from a prefix leaves it open.
+  - `InputNumber` and `InputOTP` keep their value when your app prevents the form's reset.
+  - A server component can draw `Radio` and `InputGroupAddon`.
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) On a Mac, toasts close by themselves also after a right click on one of them.
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) A `Sheet` in a page with `dir="rtl"` slides in from the side it stands on, whatever the page's `lang`.
+
+- [#1675](https://github.com/codefastlabs/codefast/pull/1675) Small faults of look are gone.
+
+  - A checkbox or a card keeps its strength beside a disabled button.
+  - A disabled `MenubarTrigger` and an `aria-disabled` `Button` look turned off.
+  - A spinner is as large as the icons around it.
+  - The focus ring of a table, or of a control in a dialog's body, is whole.
+
+- [#1675](https://github.com/codefastlabs/codefast/pull/1675) A `TabsList` with more tabs than fit scrolls by itself and keeps the active tab in view, and a wide `NavigationMenu`
+  panel stays inside the page. A plain class such as `sm:max-w-md` sets the width of a `DrawerContent` from a side.
+
 ## 0.19.0
 
 ### Minor Changes

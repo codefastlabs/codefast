@@ -25,6 +25,8 @@ function getFieldsets(element: Element | null): Array<HTMLFieldSetElement> {
  * A browser disables the native controls in it by itself, and tells nobody else.
  *
  * @param element - The element, or `null` until it is on the page
+ *
+ * @since 0.20.0
  */
 function useFieldsetDisabled(element: Element | null): boolean {
   const subscribe = useCallback(

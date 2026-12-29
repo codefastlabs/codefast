@@ -46,7 +46,11 @@ type DataTagName =
 
 type DataTagText = { readonly [Name in DataTagName]: (props: TagProps<Name>) => Array<RootContent> };
 
-/** What each tag that draws facts says in Markdown, before the words that a page puts in it. */
+/**
+ * What each tag that draws facts says in Markdown, before the words that a page puts in it.
+ *
+ * @since 0.0.4
+ */
 export interface DataTags extends DataTagText {
   /** One line of the list that its `ThemeTokens` writes. */
   readonly ThemeToken: (props: TagProps<"ThemeToken">) => Array<PhrasingContent>;
@@ -511,6 +515,8 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
 
 /**
  * A package that a site leads to from its `llms.txt`.
+ *
+ * @since 0.0.4
  */
 export interface LlmsTxtPackage {
   readonly description: string;

@@ -11,6 +11,8 @@ function formOf(field: HTMLElement | null): HTMLFormElement | null | undefined {
  *
  * @remarks
  * The app can prevent it in any listener of its own, so only the end of the event is late enough to ask.
+ *
+ * @since 0.20.0
  */
 function useFormReset(fieldRef: RefObject<HTMLElement | null>, onReset: () => void): void {
   const handleReset = useEffectEvent(onReset);

@@ -57,6 +57,8 @@ interface CurrentHeading {
 /**
  * Tracks the heading the reader is at. The one that a link has led to stays current until the reader scrolls on, even
  * where the page ends before it has come up to its place.
+ *
+ * @since 0.0.4
  */
 export function useCurrentHeading(toc: ReadonlyArray<TocEntry>): CurrentHeading {
   const hash = useLocation({ select: (location) => location.hash });

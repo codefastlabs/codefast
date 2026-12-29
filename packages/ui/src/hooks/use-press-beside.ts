@@ -46,6 +46,8 @@ interface UsePressBesideResult {
  * @param findControl - Finds the control from the element that has the handlers
  * @param activate - What a press does for the control, when that is not the focus
  * @returns The handlers for that element
+ *
+ * @since 0.20.0
  */
 function usePressBeside<Control extends HTMLElement>(
   findControl: (surroundings: HTMLElement) => Control | null | undefined,

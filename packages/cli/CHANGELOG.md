@@ -1,5 +1,19 @@
 # @codefast/cli
 
+## 0.21.0
+
+### Minor Changes
+
+- [#1673](https://github.com/codefastlabs/codefast/pull/1673) `audit:props` also reports a handler (`on…`) or a `ref` that a component sets beside a spread of its own props, when a
+  caller can pass one too, since one of the two is lost. A project can get new findings: compose the two, or `Omit` the
+  prop from the props type.
+
+### Patch Changes
+
+- [#1679](https://github.com/codefastlabs/codefast/pull/1679) `audit:tailwind-rtl` takes a slide that has its `rtl:` companion, such as
+  `slide-in-from-left-10 rtl:slide-in-from-right-10`, as it does a `translate-x`. A finding names the companion that is
+  missing.
+
 ## 0.20.0
 
 ### Minor Changes

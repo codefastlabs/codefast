@@ -52,6 +52,8 @@ const HINT_CLASS = "ms-auto font-mono text-xs text-muted-foreground";
 
 /**
  * Props for {@link PageActions}.
+ *
+ * @since 0.0.4
  */
 export interface PageActionsProps {
   readonly page: Pick<ManifestPage, "lang" | "slug">;
