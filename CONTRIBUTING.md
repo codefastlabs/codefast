@@ -82,7 +82,9 @@ folder under `packages/`, and the name of its site everywhere.
 4. **List the site.** Add it to `PACKAGE_IDS` and `PACKAGE_SITES` in `internal/docs-shell/src/site/`, to `knip.json` and
    to `.claude/launch.json`, as the other sites are. `.github/sites.json` takes the project's ID and the site's address.
    Then run `pnpm install`.
-5. **Link it** from the package's `README.md`.
+5. **Link it** from the package's `README.md`, which
+   [leads to the site](internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site), and from `homepage` in its
+   `package.json`.
 
 Once merged, the site goes live at [the next set hour](internal/docs-shell/DECISIONS.md#sites-deploy-at-set-hours). The
 type check, Knip and the tests of `internal/docs-shell` name each list the site is missing from, but for

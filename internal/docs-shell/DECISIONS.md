@@ -1890,3 +1890,22 @@ no Safari. The lists in the tree of `Anatomy` come from a page's Markdown, which
 have an empty marker, which keeps the role as well.
 
 **Consequences.** The lists inside a demo are the demo's own, and the rule passes over them.
+
+## A README leads to its site
+
+**Status:** Accepted
+
+**Context.** Each package had two manuals. Its README held the whole API, written by hand, and went on growing after the
+site had opened. All that named the site was a link in the last section, many screens down on npm. Nothing read the code
+in a README, so a wrong example stayed wrong.
+
+**Decision.** A README is what someone reads on npm or GitHub before they open the site. It says what the package is, in
+the words of its `description`, and names the site right after. Then come what the package gives and when to do without
+it, how to install it, one example, the guides by what a reader wants to do, and the package's versions and records.
+What a guide or the reference says is said there alone, and the README links to it. The example is the code of a demo,
+which the type check compiles.
+
+**Consequences.** A test fails a README that opens in other words, names the site only after its first section, installs
+something else than the site does, links to a page that no site has, or shows code that is in no demo. A fact that only
+the README has moves to the site before it is cut. `homepage` in `package.json` is the site, so npm links to it beside
+the README.

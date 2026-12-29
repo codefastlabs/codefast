@@ -23,6 +23,9 @@ how to use it, what changed. Each layer derives from the one above it and never 
   output) only through the generator that owns it; they show no benchmark results. `README.md`, `CHANGELOG.md`,
   `DECISIONS.md`, `ARCHITECTURE.md` and `spec/` stay on GitHub, and a site or `docs/` page links to them there, never
   copies them.
+- A package's `README.md` is what a reader sees before its site: what the package is, the site, what it gives, how to
+  install it, one example, the guides by task, its versions and records. A fact goes on a page of the site, and the
+  README links to it ([decision](../../internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site)).
 - One fact, one home: link to it, never restate it. A finding from a session goes in the PR, not a doc — unless it
   answers an adoption question, which is a [research note](#research-notes).
 - No history in a living doc (`used to`, `no longer`, `previously`, dated notes) — git keeps it.
