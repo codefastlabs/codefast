@@ -1,7 +1,6 @@
 import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
-import { ScrollRegion } from "#parts/scroll-region";
 import type { PackageEdge } from "#site/package-facts";
 import { groupSentences, listOf, packageEdges } from "#site/package-facts";
 import type { PackageFacts, PackageGroup } from "#site/site-config";
@@ -145,7 +144,7 @@ function legendLine(dashed: boolean): JSX.Element {
 
 /**
  * How the packages relate, from each `package.json`: a dependency installs with its package, a peer is the reader's to
- * pin. Drawn from 768px as one panel per group with the tooling strip under them; on a phone, one sentence per group.
+ * pin. A card too narrow for the drawing at its own scale gives the same relationships in sentences.
  *
  * @since 0.0.1
  */
@@ -169,11 +168,11 @@ export function PackageMap(): JSX.Element {
   ];
 
   return (
-    <figure className="m-0 flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-xs ring-1 ring-foreground/10">
-      <ScrollRegion as="section" aria-label={messages.table.scrolls(label)} className="overflow-x-auto max-md:hidden">
+    <figure className="@container m-0 flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-xs ring-1 ring-foreground/10">
+      <div className="hidden @min-[1174px]:block">
         <svg
           aria-label={`${label}. ${sentences.map((sentence) => sentence.text).join(" ")}`}
-          className="block h-auto w-full min-w-[760px]"
+          className="block h-auto w-full"
           role="img"
           viewBox={`0 0 ${width} ${stripY + STRIP_HEIGHT}`}
         >
@@ -271,8 +270,8 @@ export function PackageMap(): JSX.Element {
             </g>
           )}
         </svg>
-      </ScrollRegion>
-      <dl className="m-0 flex flex-col gap-4 md:hidden">
+      </div>
+      <dl className="m-0 flex flex-col gap-4 @min-[1174px]:hidden">
         {sentences.map((sentence) => (
           <div key={sentence.group} className="flex flex-col gap-1">
             <dt className="text-xs font-medium text-muted-foreground">{groups[sentence.group]}</dt>
@@ -280,7 +279,7 @@ export function PackageMap(): JSX.Element {
           </div>
         ))}
       </dl>
-      <figcaption className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground max-md:hidden">
+      <figcaption className="hidden flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground @min-[1174px]:flex">
         <span className="inline-flex items-center gap-2">
           {legendLine(false)}
           {dependency}
