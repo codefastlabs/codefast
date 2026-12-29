@@ -1,15 +1,20 @@
 # @codefast/cli
 
-`codefast` is a small, dependency-light CLI for TypeScript projects — a **pnpm workspace** or a **single package**. It
-generates `package.json#exports` from a package's built `dist/`, prepares the npm tarball at publish time, stamps
-`@since` on your public API, and audits source and documentation conventions so a repo's rules fail a build instead of a
-review ([why it exists](./DECISIONS.md#charter)).
-
-Nothing here is codefast-only. A few audits encode an opinionated house style (called out below) that you can adopt,
-turn off, or narrow with an allowlist.
+CLI for TypeScript packages: generates `exports`, slims the tarball at publish, stamps `@since` and audits conventions.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/cli)](https://www.npmjs.com/package/@codefast/cli)
 [![license](https://img.shields.io/npm/l/@codefast/cli)](./LICENSE)
+
+**Documentation:** [cli.codefastlabs.com](https://cli.codefastlabs.com) —
+[your first run](https://cli.codefastlabs.com/guides/tutorials/first-run), [guides](https://cli.codefastlabs.com/guides)
+and [every command and flag](https://cli.codefastlabs.com/commands).
+
+`codefast` works in a **pnpm workspace** or a **single package**. It writes `package.json#exports` from a package's
+built `dist/`, prepares the npm tarball, and has a repo's rules fail a build instead of a review
+([why it exists](./DECISIONS.md#charter)).
+
+Nothing here is codefast-only. A few audits encode an opinionated house style (called out below) that you can adopt,
+turn off, or narrow with an allowlist.
 
 ## One command model
 
@@ -43,7 +48,8 @@ pnpm exec codefast
 ```
 
 Or run it once without installing, with `pnpm dlx @codefast/cli` or `npx @codefast/cli`. While the package is on `0.x`,
-**breaking changes ship as minor versions**, so pin a tilde range on the minor you install when you need stability.
+breaking changes ship as minor versions. The default caret range stays inside the minor you install, so none arrives
+unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ## Commands
 
@@ -339,7 +345,9 @@ export default defineConfig({
     props: false,
   },
   // Called after any command wrote files — exports:generate, publish:prepare, since:stamp, an audit's --fix.
-  afterWrite: ({ files }) => execSync(`oxfmt ${files.join(" ")}`, { stdio: "inherit" }),
+  afterWrite: ({ files }) => {
+    execSync(`oxfmt ${files.join(" ")}`, { stdio: "inherit" });
+  },
 });
 ```
 

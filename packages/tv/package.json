@@ -1,7 +1,7 @@
 {
   "name": "@codefast/tv",
   "version": "0.14.0",
-  "description": "Tailwind CSS variants utilities with enhanced functionality and advanced type safety",
+  "description": "Typed variant styling for Tailwind CSS: a faster drop-in replacement for tailwind-variants",
   "keywords": [
     "composition",
     "css",
@@ -14,7 +14,7 @@
     "utilities",
     "variants"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/tv#readme",
+  "homepage": "https://tv.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

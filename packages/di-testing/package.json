@@ -1,7 +1,7 @@
 {
   "name": "@codefast/di-testing",
   "version": "0.6.0",
-  "description": "Solitary and sociable auto-mocking test beds for @codefast/di",
+  "description": "Auto-mocking for @codefast/di: unit-test a class with every collaborator mocked, or keep the ones you choose real",
   "keywords": [
     "auto-mock",
     "codefast",
@@ -13,7 +13,7 @@
     "testing",
     "typescript"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/di-testing#readme",
+  "homepage": "https://di-testing.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

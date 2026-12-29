@@ -1,10 +1,13 @@
 # @codefast/theme
 
-Appearance management for React 19 apps — a light / dark / automatic preference with optimistic updates, cross-tab sync,
-and a FOUC-free server render.
+Dark mode for React 19: light, dark or automatic, with no flash on load and in sync across tabs.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/theme)](https://www.npmjs.com/package/@codefast/theme)
 [![license](https://img.shields.io/npm/l/@codefast/theme)](./LICENSE)
+
+**Documentation:** [theme.codefastlabs.com](https://theme.codefastlabs.com) —
+[your first switch](https://theme.codefastlabs.com/guides/tutorials/first-switch),
+[guides](https://theme.codefastlabs.com/guides) and the [API reference](https://theme.codefastlabs.com/api).
 
 The preference lives in `localStorage`, or in a cookie shared across subdomains, and an inline script applies it before
 first paint, so the right colors show on statically prerendered, CDN-served pages with no loaders or server functions
@@ -20,7 +23,8 @@ pnpm add @codefast/theme
 
 The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
 `engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). While the package is
-on `0.x`, breaking changes ship as minor versions, so pin the minor version when you need stability.
+on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor you install, so none
+arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 

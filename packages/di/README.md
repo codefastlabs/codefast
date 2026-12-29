@@ -1,10 +1,15 @@
 # @codefast/di
 
-Type-safe dependency injection for TypeScript applications, with zero dependencies, built on standard decorators with no
-`reflect-metadata` and no `experimentalDecorators`.
+Type-safe, zero-dependency dependency injection for TypeScript, on standard decorators. No `reflect-metadata`, no
+`experimentalDecorators`.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/di)](https://www.npmjs.com/package/@codefast/di)
 [![license](https://img.shields.io/npm/l/@codefast/di)](./LICENSE)
+
+**Documentation:** [di.codefastlabs.com](https://di.codefastlabs.com) —
+[your first container](https://di.codefastlabs.com/guides/tutorials/first-container),
+[guides](https://di.codefastlabs.com/guides), [runnable examples](https://di.codefastlabs.com/examples) and the
+[API reference](https://di.codefastlabs.com/api).
 
 ## Overview
 
@@ -39,8 +44,8 @@ pnpm add @codefast/di
 7 or later, with standard decorators. Leave `experimentalDecorators` off — it's off by default. A browser program also
 needs the [disposal types](#explicit-resource-management-types).
 
-The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
-minor version when you need stability.
+While the package is on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor
+you install, so none arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ### Toolchain
 

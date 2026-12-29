@@ -1,10 +1,14 @@
 # @codefast/typescript-config
 
-Shared TypeScript configuration presets for projects that want one strict, bundler-first baseline and small, focused
-variants for libraries, React, and Next.js.
+Strict, bundler-first tsconfig presets for libraries, React and Next.js.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/typescript-config)](https://www.npmjs.com/package/@codefast/typescript-config)
 [![license](https://img.shields.io/npm/l/@codefast/typescript-config)](./LICENSE)
+
+**Documentation:** [typescript-config.codefastlabs.com](https://typescript-config.codefastlabs.com) —
+[get started](https://typescript-config.codefastlabs.com/guides/tutorials/get-started),
+[guides](https://typescript-config.codefastlabs.com/guides) and
+[every option of every preset](https://typescript-config.codefastlabs.com/presets).
 
 Extend the preset that fits your project, then override anything you need locally. The presets are plain JSON `tsconfig`
 files that hold one strict baseline to the runtimes the code ships to ([why](./DECISIONS.md#charter)).
@@ -31,7 +35,8 @@ pnpm add -D @codefast/typescript-config
 The `typescript` peer and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
 `engines.node`); the TypeScript floor is the compiler the presets are checked against
 ([why](./DECISIONS.md#typescript-7-is-every-packages-consumer-floor)). While the package is on `0.x`, breaking changes
-ship as minor versions, so pin the minor version when you need stability.
+ship as minor versions. The default caret range stays inside the minor you install, so none arrives unasked; read the
+[changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 

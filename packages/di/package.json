@@ -9,7 +9,7 @@
     "inversion-of-control",
     "typescript"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/di#readme",
+  "homepage": "https://di.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

@@ -1,7 +1,7 @@
 {
   "name": "@codefast/cli",
   "version": "0.21.0",
-  "description": "Developer CLI for a pnpm workspace or a single TypeScript package (audit, exports:generate, publish:prepare, since:stamp)",
+  "description": "CLI for TypeScript packages: generates exports, slims the tarball at publish, stamps @since and audits conventions",
   "keywords": [
     "cli",
     "codefast",
@@ -10,7 +10,7 @@
     "tailwindcss",
     "typescript"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/cli#readme",
+  "homepage": "https://cli.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

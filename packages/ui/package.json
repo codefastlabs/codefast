@@ -1,7 +1,7 @@
 {
   "name": "@codefast/ui",
   "version": "0.20.0",
-  "description": "Core UI components library built with React and Tailwind CSS",
+  "description": "Accessible React components on Radix UI and Tailwind CSS 4, imported one by one and themed in plain CSS",
   "keywords": [
     "components",
     "design-system",
@@ -13,7 +13,7 @@
     "typescript",
     "ui"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/ui#readme",
+  "homepage": "https://ui.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },
