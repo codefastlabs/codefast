@@ -31,5 +31,6 @@ A browser package leaves the list empty, and a Node global in its source fails t
 
 ## Annotate what you export
 
-`isolatedDeclarations` needs an explicit type on every export, so each declaration file can be made from its source file
-alone. Where `tsc` reports a missing annotation, write the return type or the type of the constant.
+`isolatedDeclarations` wants the type of an export written down wherever its own line does not show it, such as what a
+function returns. Each declaration file can then be made from its source file alone. Where `tsc` reports a missing
+annotation, write the return type or the type of the constant.

@@ -21,8 +21,9 @@ and neither are links in a code block.
 A promise about Node that does not hold. Every published package has to state one in `engines.node`, written `>=X.Y.Z`,
 and all of them the same one, since they are installed together. What the package needs must then keep it:
 
-- A dependency has to run on every release from that version on. A dev dependency has to run on that version and on the
-  one in `.node-version`.
+- A dependency has to run on every release from that version on, except the odd majors between it and the one in
+  `.node-version`, which never become LTS. A dev dependency has to run on that version and on the one in
+  `.node-version`.
 - `@types/node` has to be of the same major and no newer, or it offers you what the oldest Node lacks.
 
 `engines.node` at the root of a workspace is for the people who work there, and every dependency has to run on it. The
@@ -71,8 +72,8 @@ checked where you write it, and `&` fails only where someone uses the component.
 The other is a handler or a `ref` that a component sets beside a spread of its own props. When a caller passes one too,
 the later of the two replaces the other, and nothing says so. Call both, or leave it out of the props with `Omit`.
 
-It asks the TypeScript compiler. So `typescript` has to be installed, a `tsconfig.json` has to include each file, and
-packages that import each other have to be built.
+It asks the TypeScript compiler. So `typescript` 7.1 or later has to be installed, a `tsconfig.json` has to include each
+file, and packages that import each other have to be built.
 
 ## For a rule of your own
 
@@ -113,10 +114,11 @@ the dividers. The rest is for you to change.
 
 Markdown that tells its own history, quotes a measurement or cites a section by its number, and a `CLAUDE.md` or a
 changeset that has grown past its cap. To keep a line, put `<!-- codefast-allow-docs: <reason> -->` on it or above it.
+MDX has no such comment, so there it is `{/* codefast-allow-docs: <reason> */}`.
 
 `--base <ref>` also fails when the documents that derive from others have grown by more than `growthBudgetLines` since
-then. Set `CODEFAST_DOCS_GROWTH_APPROVED=1` to let it pass once. The caps are under `audit.docs` in the
-[config reference](/api/config).
+then. Set `CODEFAST_DOCS_GROWTH_APPROVED=1` to let it pass once. That budget and the caps of a `CLAUDE.md` are under
+`audit.docs` in the [config reference](/api/config). A changeset may have 60 words, or 150 with a breaking change.
 
 ## Next
 

@@ -55,9 +55,9 @@ export function resolveInitialConsentFromRequest(options: InitialConsentFromRequ
 /**
  * Persists (or prolongs) a client-minted anonymous id via the framework's `setCookie` (which
  * appends, so it never clobbers another `Set-Cookie` on the response) — the server re-issue
- * that escapes Safari ITP's 7-day cap on script-written cookies. Validation lives in
- * `resolveAnonymousIdCookie`: a non-UUID id throws, so this can safely back a public server
- * function without echoing attacker input into a header.
+ * that Safari keeps, where it deletes a script-written cookie after seven days without
+ * interaction. Validation lives in `resolveAnonymousIdCookie`: a non-UUID id throws, so this
+ * can safely back a public server function without echoing attacker input into a header.
  *
  * @since 0.5.0-canary.6
  */

@@ -50,7 +50,7 @@ A CSP that requires nonces passes one: `<AppearanceScript nonce={cspNonce} />`.
     />
     <Feature
       title="Read before paint, never on the server"
-      description="The head script reads the stored value, and no route reads it to render, so every page stays prerendered. Open tabs on other subdomains follow when they become visible again."
+      description="The head script reads the stored value, and no route reads it to render, so every page stays prerendered. Open tabs on other subdomains follow at once where the browser has the Cookie Store API, and elsewhere when they become visible again."
     />
     <Feature
       title="Brand themes are yours"

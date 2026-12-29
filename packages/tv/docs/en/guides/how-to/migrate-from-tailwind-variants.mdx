@@ -41,16 +41,18 @@ destructure it.
 
 These are the others. Search your code for what is on the left. No match means nothing to change.
 
-| In your code                                        | Here                                                                                                                         |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `twMergeConfig`                                     | `twMerge: extendTailwindMerge(…)`, as in [Teach the merge your own classes](/guides/how-to/teach-the-merge-your-own-classes) |
-| `cnMerge`, `defaultConfig`                          | `createTV`, with the options you want everywhere                                                                             |
-| `clsx`, `twJoin`, `twMerge`                         | The same, from `cn`. A default import is `clsx`                                                                              |
-| `"tailwind-variants/`, such as `/lite` or `/config` | `"@codefast/tv"` for all of them. What `/lite` does is `twMerge: false`                                                      |
-| `defineVariants({ … })`                             | The object `as const`, which you pass to `tv`                                                                                |
-| `button.variants`, `button.slots` and the like      | `button.config.variants`. Only `button.variantKeys` stays                                                                    |
-| `debug`                                             | Nothing reads it. See [Find out why a class is missing](/guides/how-to/find-out-why-a-class-is-missing)                      |
-| `class` and `className` in one call                 | Only `className` counts                                                                                                      |
+| In your code                                   | Here                                                                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `twMergeConfig`                                | `twMerge: extendTailwindMerge(…)`, as in [Teach the merge your own classes](/guides/how-to/teach-the-merge-your-own-classes)                                   |
+| `cnMerge`, `defaultConfig`                     | `createTV`, with the options you want everywhere                                                                                                               |
+| `clsx`, `twJoin`, `twMerge`                    | The same names, from `cn`. What upstream exports as its default is `clsx`                                                                                      |
+| `"tailwind-variants/lite"`                     | `"@codefast/tv"`, with `twMerge: false`                                                                                                                        |
+| `"tailwind-variants/config"`                   | `tv`, `createTV`, `cn` and `cx` from `"@codefast/tv"`; `extendTailwindMerge`, `createTwMerge`, `fromTheme`, `mergeConfigs` and `validators` from `"cn/config"` |
+| `"tailwind-variants/utils"`                    | Nothing. Its helpers have no counterpart                                                                                                                       |
+| `defineVariants({ … })`                        | The object `as const`, which you pass to `tv`                                                                                                                  |
+| `button.variants`, `button.slots` and the like | `button.config.variants`. Only `button.variantKeys` stays                                                                                                      |
+| `debug`                                        | Nothing reads it. See [Find out why a class is missing](/guides/how-to/find-out-why-a-class-is-missing)                                                        |
+| `class` and `className` in one call            | Only `className` counts                                                                                                                                        |
 
 With `extend`, one result differs. When a value has a class for each part, and the new component gives the same value a
 list, the list goes to the part `base`. Upstream writes the names of the parts out as classes.

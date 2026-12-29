@@ -10,14 +10,15 @@ Typed analytics events for TanStack Start that are sent only when the visitor's 
 [guides](https://tracking.codefastlabs.com/guides) and the [API reference](https://tracking.codefastlabs.com/api).
 
 You list the events that your app may send. `track()` takes one of them, checks its properties, and hands it to Google
-Analytics, Vercel, an ad platform or a function of your own, each only if the visitor's consent allows.
+Analytics, Vercel, an ad platform or a function of your own, each only if the visitor's consent allows or you declare it
+exempt.
 
 - **Typed from one list.** The names and properties come from your schemas, and are checked again in the browser. Any
   [Standard Schema](https://standardschema.dev) library works, so you keep the one you have.
 - **Made for cached pages.** A page in a CDN cache is the same for everyone, so it starts from the strictest default.
   What the visitor's region allows comes after, on one private request.
-- **Consent by purpose.** `analytics` and `ads` are allowed apart, and an ad platform never opens on a grant for
-  analytics. Global Privacy Control turns ads off.
+- **Consent by purpose.** `analytics` and `ads` are allowed apart, and an ad platform waits for `ads`. Global Privacy
+  Control turns ads off.
 - **Destinations fail alone.** `track()` does not wait for them, and one that fails holds up neither the others nor the
   page.
 
@@ -32,9 +33,9 @@ pnpm add @codefast/tracking
 ```
 
 Add a schema library too, such as `zod`. The other peers are optional, and each belongs to one part: React 19 to the
-hooks and the banner, `@tanstack/react-start` to the server adapter, `@vercel/analytics` to that destination. The
-package runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its types need TypeScript
-7 or later.
+hooks, the banner and the root entry, which exports them (without React, import from the deeper paths),
+`@tanstack/react-start` to the server adapter, `@vercel/analytics` to that destination. The package runs in
+[current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its types need TypeScript 7 or later.
 
 ## Quick start
 

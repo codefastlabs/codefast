@@ -17,7 +17,7 @@ const EXPLANATIONS: Readonly<Record<string, string>> = {
 };
 
 const NODE_NOTE = {
-  off: "Safari has not shipped explicit resource management, so it stays out until Node’s types bring it.",
+  off: "Safari ships explicit resource management only from 27.3, above the browser floor, so it stays out until Node’s types bring it.",
   on: "Node’s types bring explicit resource management with them.",
 };
 

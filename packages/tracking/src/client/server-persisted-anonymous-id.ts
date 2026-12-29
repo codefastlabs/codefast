@@ -25,10 +25,11 @@ export interface ServerPersistedAnonymousIdOptions {
 /**
  * `createCookieAnonymousId` plus server persistence: the client still mints the id
  * (lazily, only once an event is allowed to send — consent stays client-owned), then
- * delegates the durable write to the server. A script-written cookie is capped at 7 days
- * by Safari ITP; the server's `Set-Cookie` re-issue is what makes the id actually live
- * its full max-age. Same optimistic `document.cookie` write first, so the current event
- * never waits on the round-trip and a failed `persist` degrades to today's behavior.
+ * delegates the durable write to the server. Safari deletes a script-written cookie after
+ * seven days without interaction; the server's `Set-Cookie` re-issue is what makes the id
+ * actually live its full max-age. Same optimistic `document.cookie` write first, so the
+ * current event never waits on the round-trip and a failed `persist` degrades to today's
+ * behavior.
  *
  * @since 0.5.0-canary.6
  */
