@@ -56,7 +56,9 @@ const config = {
         // Shared by the controls that Radix puts back when their form is reset.
         "./lib/held-value",
         // The slider's own.
-        "./lib/says-disabled",
+        "./lib/slider-thumb",
+        // Shared by the controls that send their form with Enter.
+        "./lib/send-form-on-enter",
         // The tabs' own.
         "./lib/tabs-in-view",
       ],

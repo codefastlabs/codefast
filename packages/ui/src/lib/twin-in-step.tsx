@@ -4,6 +4,8 @@
 import * as Slot from "radix-ui/slot";
 import type { JSX, ReactElement } from "react";
 
+import { sendFormOnEnter } from "#lib/send-form-on-enter";
+
 /** The native control that carries the value of a Radix one to its form. */
 const TWIN_SELECTOR = "input[aria-hidden=true], select[aria-hidden=true]";
 
@@ -13,6 +15,8 @@ const startedControls = new WeakSet<HTMLElement>();
 interface TwinInStepProps {
   /** The control, whose hidden twin comes right after it. */
   readonly children: ReactElement;
+  /** Whether Enter sends the form, as on a native box. A switch and a select use the key themselves. */
+  readonly sendsForm?: boolean | undefined;
 }
 
 /** Brings the twin to the lower edge of its control: the browser's message points at it, wherever its row left it. */
@@ -91,8 +95,12 @@ function keepInStep(control: HTMLElement | null): (() => void) | undefined {
  *
  * @since 0.19.0
  */
-function TwinInStep({ children }: TwinInStepProps): JSX.Element {
-  return <Slot.Root ref={keepInStep}>{children}</Slot.Root>;
+function TwinInStep({ children, sendsForm = false }: TwinInStepProps): JSX.Element {
+  return (
+    <Slot.Root ref={keepInStep} {...(sendsForm && { onKeyDown: sendFormOnEnter })}>
+      {children}
+    </Slot.Root>
+  );
 }
 
 export { TwinInStep };

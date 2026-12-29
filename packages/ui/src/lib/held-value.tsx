@@ -88,6 +88,7 @@ function KeepsHeldValue<Value>({
   onValueChange,
   ref,
   value,
+  ...props
 }: KeepsHeldValueProps<Value>): JSX.Element {
   const composedRef = useComposedRefs(ref, followEvents);
   const exceptForReset = (onChange: (value: Value) => void) => (nextValue: Value) => {
@@ -98,6 +99,7 @@ function KeepsHeldValue<Value>({
 
   return (
     <Slot.Root
+      {...props}
       ref={composedRef}
       {...(onCheckedChange && { onCheckedChange: exceptForReset(onCheckedChange) })}
       {...(onValueChange && { onValueChange: exceptForReset(onValueChange) })}

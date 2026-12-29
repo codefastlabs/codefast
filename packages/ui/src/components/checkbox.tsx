@@ -23,7 +23,7 @@ interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
  */
 function Checkbox({ className, onCheckedChange, ...props }: CheckboxProps): JSX.Element {
   return (
-    <TwinInStep>
+    <TwinInStep sendsForm>
       <KeepsHeldValue value={props.checked} onCheckedChange={onCheckedChange}>
         <CheckboxPrimitive.Root
           className={cn(

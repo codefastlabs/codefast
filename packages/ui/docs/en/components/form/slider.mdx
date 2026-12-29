@@ -21,8 +21,8 @@ description: A range input with one thumb or more.
 
 ### A label and the value
 
-Put the label and the value over the track, and give `aria-labelledby` the label's `id`. The thumb is not an input, so a
-`Label` with `htmlFor` does not name it.
+Put the label and the value over the track, and give the `Label` the `id` of the slider as its `htmlFor`. A press on the
+label goes to the thumb.
 
 <ComponentPreview name="slider-label" />
 
@@ -57,12 +57,13 @@ package's declarations.
 | `Shift` + an arrow key | Moves the focused thumb by ten steps.                                     |
 | `Page Up` `Page Down`  | Increases or decreases the focused thumb by ten steps.                    |
 | `Home` `End`           | Moves the focused thumb to the minimum or maximum, or up to the next one. |
+| `Enter`                | In a form, presses its first submit button.                               |
 
 - Each thumb is a slider that announces its value, minimum, maximum and orientation.
 - Under `dir="rtl"` on a horizontal slider, Left increases and Right decreases.
-- Name the slider with `aria-labelledby` and the `id` of its title on the screen, or with `aria-label` when it has none.
-- One thumb takes that name. With two or more the group takes it, and Radix names the thumbs: Minimum and Maximum for
-  two, Value 1 of 3 and so on for more.
+- Name a slider with one thumb with a `Label`, around it or through `htmlFor`, or with `aria-label`.
+- With two or more thumbs, `aria-labelledby` or `aria-label` names the group, and Radix names the thumbs: Minimum and
+  Maximum for two, Value 1 of 3 and so on for more.
 
 ## Related
 

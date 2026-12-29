@@ -55,14 +55,14 @@ Every part's props are on its API page, generated from the package's declaration
 
 ## Accessibility
 
-| Key          | Action                                                                    |
-| ------------ | ------------------------------------------------------------------------- |
-| `Tab`        | Moves into the group and out again; the group is one Tab stop.            |
-| `↓` `→`      | Moves to the next item.                                                   |
-| `↑` `←`      | Moves to the previous item.                                               |
-| `Home` `End` | Moves to the first or last item.                                          |
-| `Space`      | Checks or unchecks the focused item.                                      |
-| `Enter`      | Does nothing. It does not send the form, as it does on a native checkbox. |
+| Key          | Action                                                         |
+| ------------ | -------------------------------------------------------------- |
+| `Tab`        | Moves into the group and out again; the group is one Tab stop. |
+| `↓` `→`      | Moves to the next item.                                        |
+| `↑` `←`      | Moves to the previous item.                                    |
+| `Home` `End` | Moves to the first or last item.                               |
+| `Space`      | Checks or unchecks the focused item.                           |
+| `Enter`      | In a form, presses its first submit button.                    |
 
 - `orientation="horizontal"` leaves only `←` and `→`, and `orientation="vertical"` only `↑` and `↓`.
 - With `dir="rtl"` on `CheckboxGroup`, or from a `DirectionProvider`, `←` and `→` swap.
