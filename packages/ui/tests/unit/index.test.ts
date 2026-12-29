@@ -4,10 +4,11 @@ import { basename, extname, join } from "node:path";
 import * as root from "#index";
 
 /**
- * The hooks private to the message-scroller primitive, to the fields and to the radio groups, kept off the root and the
+ * The hooks private to the message-scroller primitive, to the fields and to the groups, kept off the root and the
  * published subpaths alike.
  */
 const internalHooks = new Set([
+  "use-fieldset-disabled",
   "use-form-reset",
   "use-message-scroller-commands",
   "use-message-scroller-controller",

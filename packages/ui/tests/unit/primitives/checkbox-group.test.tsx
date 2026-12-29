@@ -222,6 +222,43 @@ describe("checkbox-group", () => {
         await user.click(screen.getByRole("checkbox", { name: /item2/i }));
         expect(onValueChange).toHaveBeenCalledWith(["item2"]);
       });
+
+      test.each<[string, ComponentProps<"fieldset">, ComponentProps<typeof CheckboxGroup>]>([
+        ["a disabled fieldset", { disabled: true }, {}],
+        ["its own `disabled`", {}, { disabled: true }],
+      ])("is no Tab stop with %s", (_, fieldsetProps, groupProps) => {
+        render(
+          <fieldset {...fieldsetProps}>
+            <CheckboxGroup aria-label="Days" {...groupProps}>
+              <CheckboxGroupItem value="item1">item1</CheckboxGroupItem>
+            </CheckboxGroup>
+          </fieldset>,
+        );
+
+        const group = screen.getByRole("group", { name: "Days" });
+
+        // The browser asks for no more than this, where a simulated Tab passes over all that is in the fieldset.
+        expect(group.tabIndex).toBe(-1);
+        expect(group).toHaveAttribute("data-disabled");
+      });
+
+      test("is one again once its fieldset is in use", async () => {
+        const renderPage = (disabled: boolean): JSX.Element => (
+          <fieldset disabled={disabled}>
+            <CheckboxGroup>
+              <CheckboxGroupItem value="item1">item1</CheckboxGroupItem>
+            </CheckboxGroup>
+          </fieldset>
+        );
+        const { rerender } = render(renderPage(true));
+
+        rerender(renderPage(false));
+        await userEvent.tab();
+        await userEvent.keyboard(" ");
+
+        expect(screen.getByRole("checkbox", { name: "item1" })).toHaveFocus();
+        expect(screen.getByRole("checkbox", { name: "item1" })).toBeChecked();
+      });
     });
 
     describe("Required state", () => {

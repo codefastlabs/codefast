@@ -54,6 +54,30 @@ describe("slider", () => {
     ]);
   });
 
+  test.each<[string, boolean, boolean]>([
+    ["its own `disabled`", true, false],
+    ["a disabled fieldset", false, true],
+  ])("tells a screen reader that each thumb is out of use with %s", (_, disabled, isFieldsetDisabled) => {
+    render(
+      <fieldset disabled={isFieldsetDisabled}>
+        <Slider aria-label="Volume" disabled={disabled} />
+        <Slider aria-label="Price" defaultValue={[20, 80]} disabled={disabled} />
+      </fieldset>,
+    );
+
+    expect(screen.getAllByRole("slider").map((thumb) => thumb.getAttribute("aria-disabled"))).toStrictEqual([
+      "true",
+      "true",
+      "true",
+    ]);
+  });
+
+  test("says nothing of the kind of a thumb in use", () => {
+    render(<Slider aria-label="Volume" />);
+
+    expect(screen.getByRole("slider", { name: "Volume" })).not.toHaveAttribute("aria-disabled");
+  });
+
   test("tells a screen reader of an error on the element that has a role: a lone thumb, or the group", () => {
     render(
       <>

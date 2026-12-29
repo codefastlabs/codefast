@@ -2,6 +2,7 @@ import * as SliderPrimitive from "radix-ui/slider";
 import type { ComponentProps, JSX } from "react";
 
 import { KeepsHeldValue } from "#lib/held-value";
+import { SaysDisabled } from "#lib/says-disabled";
 import { cn } from "#lib/utils";
 
 // ── Component: Slider ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -99,12 +100,13 @@ function Slider({
           />
         </SliderPrimitive.Track>
         {Array.from({ length: thumbCount }, (_, index) => (
-          <SliderPrimitive.Thumb
-            key={index}
-            className="relative block size-3 shrink-0 rounded-full border border-ring bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none group-aria-invalid/slider:border-destructive group-aria-invalid/slider:ring-3 group-aria-invalid/slider:ring-destructive/20 after:absolute after:-inset-2 hover:ring-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:ring-3 disabled:pointer-events-none disabled:opacity-50 dark:group-aria-invalid/slider:border-destructive/50 dark:group-aria-invalid/slider:ring-destructive/40"
-            data-slot="slider-thumb"
-            {...(isSet ? {} : { ...labelProps, "aria-invalid": ariaInvalid })}
-          />
+          <SaysDisabled key={index} disabled={props.disabled}>
+            <SliderPrimitive.Thumb
+              className="relative block size-3 shrink-0 rounded-full border border-ring bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none group-aria-invalid/slider:border-destructive group-aria-invalid/slider:ring-3 group-aria-invalid/slider:ring-destructive/20 after:absolute after:-inset-2 hover:ring-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:ring-3 disabled:pointer-events-none disabled:opacity-50 dark:group-aria-invalid/slider:border-destructive/50 dark:group-aria-invalid/slider:ring-destructive/40"
+              data-slot="slider-thumb"
+              {...(isSet ? {} : { ...labelProps, "aria-invalid": ariaInvalid })}
+            />
+          </SaysDisabled>
         ))}
       </SliderPrimitive.Root>
     </KeepsHeldValue>

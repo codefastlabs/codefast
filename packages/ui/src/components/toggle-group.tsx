@@ -1,8 +1,9 @@
-import { composeEventHandlers, Context, useControllableState } from "radix-ui/internal";
+import { composeEventHandlers, Context, useComposedRefs, useControllableState } from "radix-ui/internal";
 import * as ToggleGroupPrimitive from "radix-ui/toggle-group";
 import type { ComponentProps, CSSProperties, JSX, RefObject } from "react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
+import { useFieldsetDisabled } from "#hooks/use-fieldset-disabled";
 import type { VariantProps } from "#lib/utils";
 import { cn } from "#lib/utils";
 import { toggleVariants } from "#variants/toggle";
@@ -87,7 +88,9 @@ function ToggleGroup({
   __scopeToggleGroup,
   children,
   className,
+  disabled,
   orientation,
+  ref,
   size,
   spacing = 2,
   style,
@@ -97,6 +100,10 @@ function ToggleGroup({
 }: ScopedProps<ToggleGroupProps>): JSX.Element {
   const toggleGroupScope = useToggleGroupScope(__scopeToggleGroup);
   const pendingKeyboardMovesRef = useRef(0);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const composedRef = useComposedRefs(ref, setRoot);
+  // A browser takes the items in a disabled fieldset out of use, and the group would stay a Tab stop with none in it.
+  const isFieldsetDisabled = useFieldsetDisabled(root);
   // A single group's value is held here, controlled or not, so each item knows whether it is the tab stop.
   const [singleValue, setSingleValue] = useControllableState<string>({
     caller: TOGGLE_GROUP_NAME,
@@ -117,6 +124,7 @@ function ToggleGroup({
       variant={variant}
     >
       <ToggleGroupPrimitive.Root
+        ref={composedRef}
         className={cn(
           "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-[spacing=0]:aria-invalid:ring-3 data-[spacing=0]:aria-invalid:ring-destructive/20 data-[spacing=0]:data-[variant=outline]:shadow-xs dark:data-[spacing=0]:aria-invalid:ring-destructive/40 data-vertical:flex-col data-vertical:items-stretch",
           className,
@@ -127,6 +135,7 @@ function ToggleGroup({
         data-slot="toggle-group"
         data-spacing={spacing}
         data-variant={variant}
+        disabled={disabled || isFieldsetDisabled}
         style={{ "--gap": spacing, ...style } as CSSProperties}
         // Only an orientation the caller sets limits the arrow keys to one axis; Radix moves on every arrow without one.
         {...(orientation === undefined ? {} : { orientation })}
