@@ -53,6 +53,17 @@ Pick `automatic` and change your system's setting: the page follows. Reload, and
   own parts, such as a date picker, for a light page.
 </Callout>
 
+## Make one part dark
+
+The class works on any element. Put it on a footer, and only the footer is dark:
+
+<ComponentPreview name="dark-part" />
+
+- `bg-background` and `text-foreground` give the part its own fill and text, which otherwise come from the page.
+- `scheme-dark` is for the parts that the browser draws, such as a date picker.
+- **A menu or a dialog opens outside that part**, so it looks like the page. Give its content the class too:
+  `<DialogContent className="dark">`.
+
 ## Next
 
 - [Your first appearance switch](https://theme.codefastlabs.com/guides/tutorials/first-switch), for the provider and the
