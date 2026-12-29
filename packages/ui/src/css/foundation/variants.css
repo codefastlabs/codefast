@@ -12,9 +12,8 @@
 
 /* ── Theme ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-/* Class-only — matches the token themes, which switch on `.dark` (no prefers-color-scheme arm).
-   `@codefast/theme` always resolves the scheme to an explicit `.dark`/`.light` class (SSR included),
-   so the OS media query is never the deciding factor and would only desync utilities from tokens. */
+/* The class alone decides, as it does for the tokens of a theme, which switch on `.dark`. A media query beside it would
+   only set the utilities against the tokens. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Layout — orientation & placement (Radix Popper) ─────────────────────────────────────────────────────────────── */

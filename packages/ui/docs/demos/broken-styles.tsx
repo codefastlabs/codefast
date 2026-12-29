@@ -34,9 +34,9 @@ export default function BrokenStyles() {
       <Sample caption="As it should look" />
       <Sample
         caption="Shapes, but no colors"
-        className="[--background:initial] [--border:initial] [--card-foreground:initial] [--card:initial] [--color-border:initial] [--foreground:initial] [--input:initial] [--muted:initial] [--primary-foreground:initial] [--primary:initial]"
+        className="[--background:initial] [--border:initial] [--card-foreground:initial] [--card:initial] [--foreground:initial] [--input:initial] [--muted:initial] [--primary-foreground:initial] [--primary:initial]"
       />
-      <Sample caption="One line stands out" className="[--color-border:currentColor]" />
+      <Sample caption="One line stands out" className="*:data-[slot=card-footer]:border-current" />
       <Sample caption="The padding is gone" className="p-0! **:p-0!" />
     </div>
   );

@@ -10,5 +10,5 @@
 /* Workspace apps read `src` in dev, through the `source` export condition. */
 @source "../../**/*.{ts,tsx}";
 
-/* Consumers read `dist`: the published tarball ships no `src` beyond `src/css`. */
+/* An app that installs the package imports `dist`. */
 @source "../../../dist/**/*.js";
