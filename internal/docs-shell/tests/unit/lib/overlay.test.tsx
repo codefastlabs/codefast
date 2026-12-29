@@ -210,7 +210,6 @@ function stubLocation(): void {
 /** Loads the site at `/before`, then opens `/first`. */
 async function visit(pointer: "finger" | "mouse"): Promise<void> {
   stubPointer(pointer);
-  vi.stubGlobal("scrollTo", () => undefined);
   stubLocation();
   globalThis.history.pushState(null, "", "/before");
   load();

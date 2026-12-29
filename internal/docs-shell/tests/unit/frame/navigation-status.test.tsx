@@ -94,6 +94,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("NavigationStatus", () => {
@@ -127,7 +128,9 @@ describe("NavigationStatus", () => {
 
     press("/slow");
     await pass(400);
-    router.history.back();
+    act(() => {
+      router.history.back();
+    });
     await pass(500);
     expect(now()).toEqual({ line: false, said: "Home", title: "Home" });
   });
@@ -141,6 +144,9 @@ describe("NavigationStatus", () => {
   });
 
   it("says the title of a page that opens at last where it failed to before", async () => {
+    // React and the router both report the error.
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     await openSite();
     isOffline = true;
     press("/fails");

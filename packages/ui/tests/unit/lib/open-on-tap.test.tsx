@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, JSX } from "react";
 
@@ -329,8 +329,10 @@ describe.each([
     }
 
     // An open menu listens for presses beside it from the next task on.
-    await new Promise((resolve) => {
-      setTimeout(resolve);
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve);
+      });
     });
     fireEvent.pointerDown(page, { pointerType });
 

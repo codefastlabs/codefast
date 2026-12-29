@@ -1,5 +1,5 @@
 import type { PresetReference } from "@internal/docs-capture/model";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 
 import { formatOptionValue } from "#data/preset-loader";
 import { presetNavGroups } from "#frame/docs-nav";
@@ -116,13 +116,16 @@ describe("PresetPage", () => {
 });
 
 describe("PresetsIndexPage", () => {
-  it("lists the presets with no heading, then the overlays, and filters both", () => {
+  it("lists the presets with no heading, then the overlays, and filters both", async () => {
     renderInSite(<PresetsIndexPage />, { config: SITE });
 
     expect(headings()).toEqual(["Overlays"]);
     expect(within(screen.getByRole("region", { name: "Presets" })).getAllByRole("link")).toHaveLength(2);
     expect(screen.getByText("3 files")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Filter presets"), { target: { value: "base" } });
+    // The outline follows the page in a moment.
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Filter presets"), { target: { value: "base" } });
+    });
     expect(screen.queryByRole("region", { name: "Overlays" })).toBeNull();
   });
 });

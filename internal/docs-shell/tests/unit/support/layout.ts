@@ -1,6 +1,6 @@
 /**
  * Stands in for the layout jsdom does not do, until the test ends: every element is visible and 100px wide, its content
- * is `contentWidth` wide, and a `ResizeObserver` reports as soon as it observes.
+ * is `contentWidth` wide, and a `ResizeObserver` reports as soon as it observes, once, since no size changes.
  */
 export function stubContentWidth(contentWidth: number): void {
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(100);
@@ -10,7 +10,7 @@ export function stubContentWidth(contentWidth: number): void {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      private readonly report: () => void;
+      private report: (() => void) | undefined;
 
       constructor(report: () => void) {
         this.report = report;
@@ -19,7 +19,8 @@ export function stubContentWidth(contentWidth: number): void {
       disconnect(): void {}
 
       observe(): void {
-        this.report();
+        this.report?.();
+        this.report = undefined;
       }
     },
   );

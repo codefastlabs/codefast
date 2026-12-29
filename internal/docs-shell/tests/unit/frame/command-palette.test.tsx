@@ -93,11 +93,6 @@ function found(query: string, manifest: DocsManifest = TRANSLATED): ReadonlyArra
   return groupsOf({ manifest, messages: vietnamese, query }).flatMap((group) => group.rows.map((row) => row.url));
 }
 
-// cmdk scrolls the selected item into view, which jsdom cannot.
-beforeAll(() => {
-  Element.prototype.scrollIntoView = () => undefined;
-});
-
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

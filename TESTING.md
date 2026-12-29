@@ -69,6 +69,17 @@ change to that file breaks it, and fails later on a pull request that did not ca
 - A test of the order in which a browser does things keeps the real clock. On a virtual one, a timer never comes between
   two other tasks.
 
+## What a test prints
+
+Vitest hides what a passing test prints, and there React, the libraries and jsdom say what went wrong while the test
+went on. So in `packages/ui` and `internal/docs-shell`, a test that prints an error or a warning fails, by their
+`vitest.setup.ts`.
+
+- React says that an update was not wrapped in `act`: the test may look before the change is drawn. Do in `act` what
+  causes the change, and await it where the change comes in a moment.
+- A test that expects such a report puts a mock in the place of the method:
+  `vi.spyOn(console, "error").mockImplementation(() => {})`.
+
 ## CI
 
 The packages gate (`.github/workflows/reusable-verify-packages.yml`) builds `packages/*` and `internal/*`, runs their

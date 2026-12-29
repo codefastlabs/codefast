@@ -93,7 +93,9 @@ describe("TabsInView", () => {
 
     render(<Settings active="Three" />);
     layout.report();
-    screen.getByRole("tab", { name: "Three" }).focus();
+    act(() => {
+      screen.getByRole("tab", { name: "Three" }).focus();
+    });
     await userEvent.keyboard("{ArrowLeft}");
 
     expect(screen.getByRole("tab", { name: "Two" })).toHaveFocus();
