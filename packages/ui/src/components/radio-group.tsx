@@ -3,7 +3,7 @@ import type { ComponentProps, JSX } from "react";
 
 import { useRadioNavigation } from "#hooks/use-radio-navigation";
 import { KeepsHeldValue } from "#lib/held-value";
-import { RefusedFocus } from "#lib/refused-focus";
+import { TwinInStep } from "#lib/twin-in-step";
 import { cn } from "#lib/utils";
 
 // ── Component: RadioGroup ────────────────────────────────────────────────────────────────────────────────────────────
@@ -67,7 +67,7 @@ interface RadioGroupItemProps extends Omit<ComponentProps<typeof RadioGroupPrimi
  */
 function RadioGroupItem({ className, ...props }: RadioGroupItemProps): JSX.Element {
   return (
-    <RefusedFocus>
+    <TwinInStep>
       <RadioGroupPrimitive.Item
         className={cn(
           "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 rounded-full border border-control outline-none group-aria-invalid/radio-group:border-destructive group-aria-invalid/radio-group:ring-3 group-aria-invalid/radio-group:ring-destructive/20 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed disabled:opacity-50 group-aria-invalid/radio-group:aria-checked:border-primary aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:group-aria-invalid/radio-group:border-destructive/50 dark:group-aria-invalid/radio-group:ring-destructive/40 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
@@ -83,7 +83,7 @@ function RadioGroupItem({ className, ...props }: RadioGroupItemProps): JSX.Eleme
           <span className="absolute inset-s-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 animate-in rounded-full bg-primary-foreground duration-control-indicator ease-spring zoom-in-50 rtl:translate-x-1/2" />
         </RadioGroupPrimitive.Indicator>
       </RadioGroupPrimitive.Item>
-    </RefusedFocus>
+    </TwinInStep>
   );
 }
 

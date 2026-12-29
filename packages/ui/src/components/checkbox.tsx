@@ -3,7 +3,7 @@ import * as CheckboxPrimitive from "radix-ui/checkbox";
 import type { ComponentProps, JSX } from "react";
 
 import { KeepsHeldValue } from "#lib/held-value";
-import { RefusedFocus } from "#lib/refused-focus";
+import { TwinInStep } from "#lib/twin-in-step";
 import { cn } from "#lib/utils";
 
 // ── Component: Checkbox ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -23,7 +23,7 @@ interface CheckboxProps extends ComponentProps<typeof CheckboxPrimitive.Root> {
  */
 function Checkbox({ className, onCheckedChange, ...props }: CheckboxProps): JSX.Element {
   return (
-    <RefusedFocus>
+    <TwinInStep>
       <KeepsHeldValue value={props.checked} onCheckedChange={onCheckedChange}>
         <CheckboxPrimitive.Root
           className={cn(
@@ -42,7 +42,7 @@ function Checkbox({ className, onCheckedChange, ...props }: CheckboxProps): JSX.
           </CheckboxPrimitive.Indicator>
         </CheckboxPrimitive.Root>
       </KeepsHeldValue>
-    </RefusedFocus>
+    </TwinInStep>
   );
 }
 

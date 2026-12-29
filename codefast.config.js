@@ -50,7 +50,7 @@ const config = {
         // Shared by the parts that draw a popup's arrow.
         "./lib/popup-arrow",
         // Shared by the controls that give a form a hidden twin.
-        "./lib/refused-focus",
+        "./lib/twin-in-step",
         // Shared by the controls that Radix puts back when their form is reset.
         "./lib/held-value",
         // The tabs' own.
