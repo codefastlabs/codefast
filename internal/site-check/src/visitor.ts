@@ -32,6 +32,9 @@ const TIMEOUT_MS = 20_000;
 /** How long to wait for a page that keeps asking for something, such as a video, before it is measured as it stands. */
 const QUIET_MS = 3000;
 
+/** Longer than a rule takes on a busy computer. */
+const ANSWER_LIMIT_MS = 60_000;
+
 /**
  * How a visitor comes to a page.
  *
@@ -56,6 +59,24 @@ interface RuleCall {
 }
 
 /**
+ * Gives up on a page that never answers, such as one that Chrome has stopped drawing. Playwright would wait for good.
+ *
+ * @since 0.0.0
+ */
+export async function answerTo<Answer>(question: string, answer: Promise<Answer>): Promise<Answer> {
+  const { promise, reject } = Promise.withResolvers<never>();
+  const timer = setTimeout(() => {
+    reject(new Error(`no answer to ${question} in ${String(ANSWER_LIMIT_MS / 1000)} seconds`));
+  }, ANSWER_LIMIT_MS);
+
+  try {
+    return await Promise.race([answer, promise]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Calls a function of `src/in-page` in the page.
  *
  * @since 0.0.0
@@ -66,11 +87,14 @@ export async function inPage<Name extends keyof Rules>(
   ...args: Parameters<Rules[Name]>
 ): Promise<Awaited<ReturnType<Rules[Name]>>> {
   const call: RuleCall = { given: args, name };
-  // Text, because Vitest rewrites an import inside a function.
-  const rules = await page.evaluateHandle<LoadedRules>('import("/@site-check/index")');
-  const answer = await rules.evaluate((loaded, { given, name: rule }) => loaded[rule](...given), call);
+  const ask = async (): Promise<unknown> => {
+    // Text, because Vitest rewrites an import inside a function.
+    const rules = await page.evaluateHandle<LoadedRules>('import("/@site-check/index")');
 
-  return answer as Awaited<ReturnType<Rules[Name]>>;
+    return rules.evaluate((loaded, { given, name: rule }) => loaded[rule](...given), call);
+  };
+
+  return (await answerTo(name, ask())) as Awaited<ReturnType<Rules[Name]>>;
 }
 
 /** Notes what goes wrong while the page loads and runs. */
@@ -137,7 +161,7 @@ export async function wake(page: Page, note: Note): Promise<void> {
   note(await inPage(page, "demosStart"));
   await page.waitForLoadState("networkidle", { timeout: QUIET_MS }).catch(() => undefined);
   // A demo in a frame is measured from inside the frame.
-  await Promise.all(page.frames().map((frame) => frame.evaluate('import("/@site-check/axe-core")')));
+  await answerTo("axe", Promise.all(page.frames().map((frame) => frame.evaluate('import("/@site-check/axe-core")'))));
 }
 
 /**
