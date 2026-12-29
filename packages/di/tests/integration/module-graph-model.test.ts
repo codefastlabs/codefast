@@ -16,6 +16,8 @@ import { token } from "#core/token";
 
 const COUNT = 5;
 const PROPERTY_TIMEOUT_MS = 120_000;
+// The same graphs on every run, so that one fails only for what has changed. Another seed looks for new ones.
+const RUNS = { numRuns: 1000, seed: Number(process.env["DIFF_SEED"] ?? "1772") };
 
 /** One run of a setup, which binds the key of its module to this. */
 interface SetupRun {
@@ -120,6 +122,37 @@ function moduleScripts(options: ModuleOptions): fc.Arbitrary<Array<ModuleScript>
   });
   return fc.array(script, { minLength: COUNT, maxLength: COUNT });
 }
+
+const PLAIN: ModuleScript = {
+  isAsync: false,
+  steps: [],
+  setupCall: undefined,
+  late: undefined,
+  endsAfter: 0,
+  fails: false,
+  hookCall: undefined,
+  closesAfter: 0,
+  hookFails: false,
+};
+
+const loadAtOnce = (...modules: Array<number>): CallScript => ({
+  startsAfter: 0,
+  modules,
+  unloadsAfter: undefined,
+  isImpatient: false,
+});
+
+/**
+ * Module 0 imports module 1, which fails, and then module 3, whose setup loads module 1 again for itself. That second
+ * run closes before module 0 does, and only the first one may not.
+ */
+const LOADED_AGAIN: Array<ModuleScript> = [
+  { ...PLAIN, isAsync: true, steps: [{ after: 0, kind: "import", modules: [1, 3] }] },
+  { ...PLAIN, setupCall: loadAtOnce(1), fails: true },
+  PLAIN,
+  { ...PLAIN, setupCall: loadAtOnce(1, 0) },
+  PLAIN,
+];
 
 async function letOthersRun(count: number): Promise<void> {
   for (let turn = 0; turn < count; turn += 1) {
@@ -246,9 +279,8 @@ class Scene {
         for (const { after, kind, modules } of this.#stepsOf(steps, index)) {
           await letOthersRun(after);
           if (kind === "import") {
-            const imported = this.pick(modules);
-            builder.import(...imported);
-            this.#noteImports(run, builder, imported);
+            // Each is noted before the setup of the next, which may load again what has just failed here.
+            builder.import(...this.pick(modules).flatMap((module) => [module, this.#noteOf(run, module)]));
           } else {
             this.#takeOut(kind, modules);
           }
@@ -273,7 +305,7 @@ class Scene {
     // It is a load of its own, and the module has what that brings only once it has ended.
     await settle();
     if (endsWell && run.hookRuns === 0) {
-      this.#noteImports(run, builder, imported);
+      builder.import(...imported.map((module) => this.#noteOf(run, module)));
     }
   }
 
@@ -288,7 +320,8 @@ class Scene {
             this.#tellSetup(() => {
               builder.import(...imported);
             });
-            this.#noteImports(run, builder, imported);
+            // Only now, since an import that throws brings nothing.
+            builder.import(...imported.map((module) => this.#noteOf(run, module)));
           } else {
             this.#takeOut(kind, modules);
           }
@@ -373,24 +406,12 @@ class Scene {
     }
   }
 
-  /** Notes what a run has just imported, unless its module has gone, which then imports nothing. */
-  #noteImports(
-    run: SetupRun,
-    builder: { import(module: SyncModule): void },
-    imported: ReadonlyArray<AsyncModule | SyncModule>,
-  ): void {
-    let hasGone = true;
-    builder.import(
-      Module.create("module-graph:Probe", () => {
-        hasGone = false;
-      }),
-    );
-    if (!hasGone) {
-      for (const module of imported) {
-        // Only the last run of a module can be imported, since none is set up while another can be found.
-        this.runs.findLast(({ index }) => this.modules[index] === module)?.importers.push(run);
-      }
-    }
+  /** To be imported after `module`: it notes that `run` has that, unless the run has gone, which imports nothing. */
+  #noteOf(run: SetupRun, module: AsyncModule | SyncModule): SyncModule {
+    return Module.create("module-graph:Note", () => {
+      // Only the last run of a module can be imported, since none is set up while another can be found.
+      this.runs.findLast(({ index }) => this.modules[index] === module)?.importers.push(run);
+    });
   }
 
   #endSetup(run: SetupRun, fails: boolean): void {
@@ -614,7 +635,7 @@ describe("the modules a container binds", () => {
             }
           },
         ),
-        { numRuns: 1000 },
+        RUNS,
       );
     },
   );
@@ -678,7 +699,7 @@ describe("the modules a container binds", () => {
             expect([...untold]).toStrictEqual([]);
           },
         ),
-        { numRuns: 1000 },
+        RUNS,
       );
     },
   );
@@ -756,7 +777,10 @@ describe("the modules a container binds", () => {
             expect(scene.runs.filter(({ hookRuns }) => hookRuns !== 1)).toStrictEqual([]);
           },
         ),
-        { numRuns: 1000 },
+        {
+          ...RUNS,
+          examples: [[LOADED_AGAIN, [loadAtOnce(0)]]],
+        },
       );
     },
   );
@@ -794,7 +818,7 @@ describe("the modules a container binds", () => {
             expect(scene.faults).toStrictEqual([]);
           },
         ),
-        { numRuns: 1000 },
+        RUNS,
       );
     },
   );
