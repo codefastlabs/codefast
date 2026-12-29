@@ -8,9 +8,12 @@ the `next` editor plugin.
 
 ## Extend the preset
 
-Replace the generated `tsconfig.json`. `next-env.d.ts` is a file Next.js writes, and the app needs it included.
+Replace the generated `tsconfig.json`:
 
 <ComponentSource name="next-app" title="tsconfig.json" />
+
+Next.js adds nothing to a file that extends another, so `include` names all that it generates: `next-env.d.ts`, and the
+types of your routes under `.next/`. Without those two folders, a page that exports the wrong type passes the check.
 
 ## Check the version of Next.js
 
