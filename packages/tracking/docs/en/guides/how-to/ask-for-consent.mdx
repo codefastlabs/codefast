@@ -42,4 +42,21 @@ Put a control on every page, such as in the footer. In an opt-out region it is t
 </Steps>
 
 A saved choice applies in the visitor's other tabs too. To ask everyone again after a policy change, give the config a
-new `policyVersion`.
+new `policyVersion`. To ask each visitor again after some time, give it `maxDecisionAgeDays`.
+
+## Keep proof of the choice
+
+What the browser keeps can be changed or deleted there. If you have to show later that someone agreed, keep a receipt on
+your server:
+
+<ComponentSource name="consent-receipt" title="consent-receipt.ts" />
+
+Call it from `onDecision` with a [`ConsentReceiptInput`](/api/consent-receipts): the choice, the version and the
+language of the text that the visitor saw, and an id to find it by. The server adds the time and a shortened IP address,
+and refuses a request that brings its own. A receipt is never changed. A new choice is a new receipt, which can name the
+one before.
+
+## Next
+
+- [Share one choice across subdomains](/guides/how-to/share-across-subdomains), if visitors move between your sites.
+- [Set up Google Analytics](/guides/how-to/set-up-google-analytics) behind this consent.

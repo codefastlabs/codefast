@@ -9,31 +9,38 @@ Dark mode for React 19: light, dark or automatic, with no flash on load and in s
 [your first switch](https://theme.codefastlabs.com/guides/tutorials/first-switch),
 [guides](https://theme.codefastlabs.com/guides) and the [API reference](https://theme.codefastlabs.com/api).
 
-The preference lives in `localStorage`, or in a cookie shared across subdomains, and an inline script applies it before
-first paint, so the right colors show on statically prerendered, CDN-served pages with no loaders or server functions
-([why](./DECISIONS.md#charter)).
+Any component can read what the visitor prefers and change it, and the page has the right colors from its first frame,
+even when its HTML comes from a cache.
+
+- **No flash.** A small script in the head applies the saved preference before the browser paints. The server reads
+  nothing about the visitor, so every page can be prerendered.
+- **What they chose, and what they see.** The _appearance_ is the choice, which may be `automatic`. The _color scheme_
+  is what the page shows, `light` or `dark`. A component gets both, and the page follows the system while the choice is
+  `automatic`.
+- **In step everywhere.** Other tabs follow at once. Keep the preference in a cookie, and your other subdomains follow
+  too.
+- **Quick, and safe when a save fails.** The page changes at once. If you save to a user's profile and the request
+  fails, it goes back to what was saved.
+
+It knows light, dark and automatic, and nothing else. Color palettes are plain CSS, as [`@codefast/ui`](../ui) ships
+them.
 
 ## Installation
 
 ```bash
 pnpm add @codefast/theme
 # npm install @codefast/theme
-# yarn add @codefast/theme
 ```
 
-The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
-`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). While the package is
-on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor you install, so none
-arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
+It needs React 19 or later. It runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its
+types need TypeScript 7 or later.
 
 ## Quick start
-
-Wrap your app in the provider, then read and set the appearance from any component:
 
 ```tsx
 import { AppearanceProvider, useAppearance } from "@codefast/theme";
 
-function App() {
+export function App() {
   return (
     <AppearanceProvider>
       <Page />
@@ -45,227 +52,37 @@ function Page() {
   const { appearance, colorScheme, setAppearance, isPending } = useAppearance();
 
   return (
-    <button disabled={isPending} onClick={() => setAppearance(appearance === "dark" ? "light" : "dark")}>
+    <button disabled={isPending} onClick={() => void setAppearance(appearance === "dark" ? "light" : "dark")}>
       Preference: {appearance} — showing: {colorScheme}
     </button>
   );
 }
 ```
 
-`setAppearance` updates the UI immediately, persists the value to `localStorage` (or the configured
-[storage](#sharing-the-preference-across-subdomains)), and broadcasts it to other tabs. `isPending` is `true` while the
-persist is in flight.
+`<html>` gets the class `light` or `dark` and the matching `color-scheme`, so the `dark:` variants of Tailwind CSS and
+native controls both follow. If a server renders your pages, add the
+[script for the head](https://theme.codefastlabs.com/guides/how-to/render-without-a-flash).
 
-## Appearance and color scheme
+## Guides
 
-Two words, two meanings, kept apart throughout the API, following Apple's Human Interface Guidelines
-([why](./DECISIONS.md#appearance-is-the-preference-color-scheme-is-what-the-page-shows)):
+- [Build your first switch](https://theme.codefastlabs.com/guides/tutorials/first-switch), then offer all three choices
+- [Render without a flash](https://theme.codefastlabs.com/guides/how-to/render-without-a-flash) from a server or a cache
+- [Share one preference across subdomains](https://theme.codefastlabs.com/guides/how-to/share-across-subdomains)
+- [Save the preference to a user's profile](https://theme.codefastlabs.com/guides/how-to/save-to-a-profile)
 
-| Term          | Type                               | Meaning                                                                   |
-| ------------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| `Appearance`  | `"light" \| "dark" \| "automatic"` | The user's preference — think macOS System Settings: Light / Dark / Auto. |
-| `ColorScheme` | `"light" \| "dark"`                | The value actually applied to the page, after `automatic` is resolved.    |
+A coding agent can start from [`llms.txt`](https://theme.codefastlabs.com/llms.txt), which lists every guide as
+Markdown.
 
-`automatic` resolves against the OS preference (`prefers-color-scheme`) and re-resolves when the OS switches. Where
-`matchMedia` is unavailable — on the server — it resolves to `DEFAULT_COLOR_SCHEME`.
+## Versions
 
-A three-state selector needs no hard-coded list, because `appearances` is `["light", "dark", "automatic"]`:
+While the package is on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor
+you install, so none arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
-```tsx
-import { appearances, useAppearance } from "@codefast/theme";
-import type { Appearance } from "@codefast/theme";
+## Behind the package
 
-function AppearanceSelect() {
-  const { appearance, setAppearance, isPending } = useAppearance();
-
-  return (
-    <select
-      disabled={isPending}
-      value={appearance}
-      onChange={(event) => setAppearance(event.target.value as Appearance)}
-    >
-      {appearances.map((value) => (
-        <option key={value} value={value}>
-          {value}
-        </option>
-      ))}
-    </select>
-  );
-}
-```
-
-## FOUC-free SSR
-
-React hydrates after first paint, so server-rendered HTML alone would flash the wrong colors for a returning visitor.
-`<AppearanceScript>` is a small inline script for `<head>`: it reads the stored preference, resolves `automatic` through
-`matchMedia`, and sets the class, the `color-scheme` style, and a `data-appearance` attribute on `<html>` before
-anything paints.
-
-A TanStack Start root shell (the same shape works in any framework that lets you render into the document head):
-
-```tsx
-import { AppearanceProvider, AppearanceScript, DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME } from "@codefast/theme";
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-
-export const Route = createRootRoute({ shellComponent: RootDocument });
-
-function RootDocument({ children }: { children: ReactNode }) {
-  return (
-    <html
-      lang="en"
-      className={DEFAULT_COLOR_SCHEME}
-      // "light dark": the pre-paint frame follows the OS instead of flashing a
-      // hardcoded color; AppearanceScript sets the resolved value before paint.
-      style={{ colorScheme: "light dark" }}
-      data-appearance={DEFAULT_APPEARANCE}
-      suppressHydrationWarning
-    >
-      <head>
-        <AppearanceScript />
-        <HeadContent />
-      </head>
-      <body>
-        <AppearanceProvider>{children}</AppearanceProvider>
-        <Scripts />
-      </body>
-    </html>
-  );
-}
-```
-
-The server renders the defaults; the script corrects `<html>` before first paint and `suppressHydrationWarning` absorbs
-the mismatch. `useAppearance` hydrates with the server's defaults too, then moves to the visitor's preference, read from
-the same storage the script read, so preference-dependent markup never fails hydration. The provider's context value
-never changes, so only the components that call `useAppearance` re-render, and a lazily hydrated boundary under the
-provider keeps its server HTML.
-
-The `data-appearance` attribute mirrors the preference (not the resolved value), so preference-aware UI can render
-correctly from CSS on the very first frame:
-
-```css
-/* highlight the "Auto" option when the stored preference is automatic */
-html[data-appearance="automatic"] .option-auto {
-  background: var(--active);
-}
-```
-
-If your Content Security Policy requires nonces for inline scripts, pass one: `<AppearanceScript nonce={cspNonce} />`.
-The same prop exists on `<AppearanceProvider>` for the temporary inline style used by `disableTransition`.
-
-### AppearanceScript props
-
-| Prop         | Default           | Description                                                                      |
-| ------------ | ----------------- | -------------------------------------------------------------------------------- |
-| `appearance` | `"automatic"`     | Fallback preference when the storage entry is absent or unrecognised.            |
-| `storage`    | —                 | `AppearanceStorage` to read; wins over `storageKey`, must match the provider's.  |
-| `storageKey` | `"ui-appearance"` | `localStorage` key the script reads — must match the one passed to the provider. |
-| `nonce`      | —                 | CSP nonce applied to the inline script element.                                  |
-
-The resolved color scheme lands on `<html>` as a `light` / `dark` class plus the CSS `color-scheme` property, so
-Tailwind's `dark:` variants and native controls both follow.
-
-## Cross-tab sync
-
-An appearance change propagates to every open tab. The provider posts the new value over a `BroadcastChannel` and also
-listens for the `storage` event, so tabs stay in sync where the channel is unavailable. Incoming values are validated
-against the appearance schema before they are applied, and each tab resolves `automatic` against its own OS preference.
-Nothing to configure — it works with the default `localStorage` persistence.
-
-## Sharing the preference across subdomains
-
-`localStorage` stops at the origin. To share one preference across `*.example.com`, pass the same cookie `storage` to
-the provider and the script; the cookie holds only `light` or `dark`, and choosing `automatic` deletes it. How it is
-written, read and kept in sync across tabs:
-[the decision](./DECISIONS.md#the-preference-may-live-in-a-shared-first-party-cookie) and the `AppearanceStorage` TSDoc.
-
-```tsx
-const storage: AppearanceStorage = { type: "cookie", name: "ui-appearance", domain: "example.com", maxAgeDays: 400 };
-
-<AppearanceScript storage={storage} />;
-<AppearanceProvider storage={storage}>{children}</AppearanceProvider>;
-```
-
-## Custom persistence
-
-Pass `persistAppearance` to store the preference somewhere other than `localStorage` — a user profile, for example. The
-UI switches optimistically while the promise is pending; if it rejects, the UI reverts to the committed appearance and
-`onPersistError` receives the error and the value that was attempted:
-
-```tsx
-import { AppearanceProvider } from "@codefast/theme";
-import type { Appearance } from "@codefast/theme";
-
-async function saveAppearance(value: Appearance): Promise<void> {
-  const response = await fetch("/api/preferences", {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ appearance: value }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to save appearance: ${response.status}`);
-  }
-}
-
-<AppearanceProvider persistAppearance={saveAppearance} onPersistError={(error) => console.error(error)}>
-  {children}
-</AppearanceProvider>;
-```
-
-When several calls overlap, only the latest one commits. A custom `persistAppearance` replaces the storage write
-entirely, so `<AppearanceScript>` has nothing to read on the next visit — keep the default persistence if the pre-paint
-script matters to you.
-
-## API
-
-Everything below ships from the root entry unless a subpath is noted.
-
-| Export                                                                | Kind      | Summary                                                                                       |
-| --------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------------------------- |
-| `AppearanceProvider`                                                  | component | Owns appearance state: persistence, OS subscription, optimistic updates, cross-tab sync.      |
-| `useAppearance()`                                                     | hook      | Returns `{ appearance, colorScheme, setAppearance, isPending }`; throws outside the provider. |
-| `AppearanceScript`                                                    | component | Inline head script that applies the stored preference before first paint.                     |
-| `resolveColorScheme(appearance)`                                      | function  | Resolves an `Appearance` to a `ColorScheme`; `automatic` uses `matchMedia` on the client.     |
-| `appearances`                                                         | constant  | `["light", "dark", "automatic"]` — handy for rendering selectors.                             |
-| `isAppearance(value)`                                                 | function  | Type guard for an `Appearance`; for a schema, pass `appearances` to your validator.           |
-| `DEFAULT_APPEARANCE`                                                  | constant  | `"automatic"` — the fallback preference.                                                      |
-| `DEFAULT_COLOR_SCHEME`                                                | constant  | `"dark"` — the fallback when `matchMedia` is unavailable (SSR).                               |
-| `Appearance`, `ColorScheme`                                           | types     | The preference and resolved-value unions.                                                     |
-| `AppearanceStorage`                                                   | type      | Where the preference persists: `localStorage` or a shared cookie.                             |
-| `AppearanceProviderProps`, `AppearanceScriptProps`, `AppearanceState` | types     | Prop shapes and what `useAppearance()` returns.                                               |
-| `AppearanceStore`                                                     | type      | What `AppearanceContext` carries: `subscribe`, `getSnapshot`, `getServerSnapshot`.            |
-| `STORAGE_KEY` (`@codefast/theme/constants`)                           | constant  | `"ui-appearance"` — the default `localStorage` key.                                           |
-| `getSystemColorScheme()` (`@codefast/theme/color-scheme`)             | function  | Reads the OS preference via `matchMedia`; SSR-safe.                                           |
-| `applyColorScheme()`, `suppressTransitions()` (`@codefast/theme/dom`) | functions | DOM helpers for custom integrations.                                                          |
-| `AppearanceContext` (`@codefast/theme/appearance-context`)            | context   | Raw context for custom providers; its value is an `AppearanceStore`.                          |
-
-Every source module is also a subpath export, for bundler-aware imports; [`package.json#exports`](./package.json) lists
-them.
-
-### AppearanceProvider props
-
-| Prop                | Default           | Description                                                                               |
-| ------------------- | ----------------- | ----------------------------------------------------------------------------------------- |
-| `appearance`        | `"automatic"`     | Fallback preference when storage has no valid entry; also what SSR renders.               |
-| `storage`           | —                 | `AppearanceStorage` to read and write; wins over `storageKey`, must match the script's.   |
-| `storageKey`        | `"ui-appearance"` | `localStorage` key — must match the one passed to `<AppearanceScript>`.                   |
-| `persistAppearance` | —                 | Custom async persistence replacing the storage auto-persist; rejection reverts the UI.    |
-| `onPersistError`    | —                 | Called with `(error, attemptedAppearance)` when `persistAppearance` rejects.              |
-| `disableTransition` | `false`           | Suppress CSS transitions while the color scheme swaps; respects `prefers-reduced-motion`. |
-| `nonce`             | —                 | CSP nonce for the inline style injected by `disableTransition`.                           |
-
-## Documentation
-
-- [theme.codefastlabs.com](https://theme.codefastlabs.com) — guides, live demos and the API reference.
-- [`DECISIONS.md`](./DECISIONS.md) — why the package exists and the choices that shape it.
-- [`CHANGELOG.md`](./CHANGELOG.md) — release history.
-
-## Contributing
-
-The package is developed in the [codefast monorepo](https://github.com/codefastlabs/codefast); the repo-wide
-[contributing guide](../../CONTRIBUTING.md) covers setup, the test taxonomy, and the release flow.
+- [Decisions](./DECISIONS.md): why the package exists, and the choices that shape it
+- [Contributing](../../CONTRIBUTING.md): how to set up the repository, test and propose a change
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+[MIT](./LICENSE)

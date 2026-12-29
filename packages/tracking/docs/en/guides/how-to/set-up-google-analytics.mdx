@@ -1,0 +1,68 @@
+---
+title: Set up Google Analytics
+description:
+  Choose whether Google's tag waits for consent, keep it in step with the visitor's choice, and send it your events.
+apis:
+  - createGoogleAnalyticsDestination
+  - GtagConsentBootstrap
+  - useGoogleConsentSync
+---
+
+`createGoogleAnalyticsDestination` hands your events to Google's tag. Loading the tag is up to your page, and this guide
+does that. It builds on [the consent runtime](/guides/how-to/resolve-consent-behind-a-cdn) and the `useAppConsent` hook
+from [Ask for consent](/guides/how-to/ask-for-consent).
+
+## Choose when the tag loads
+
+|                                 | With the page                                 | After consent          |
+| ------------------------------- | --------------------------------------------- | ---------------------- |
+| Until analytics is allowed      | Google gets measurements, and sets no cookies | Nothing goes to Google |
+| What Google calls this          | Advanced consent mode                         | Basic consent mode     |
+| Works with a choice in a cookie | No, only with `localStorage`                  | Yes                    |
+
+Google [compares the two](https://developers.google.com/tag-platform/security/concepts/consent-mode#basic-vs-advanced).
+Which of them you may use depends on where your visitors are, so ask whoever advises you on privacy.
+
+## Load it with the page
+
+Put this in the document head:
+
+<ComponentSource name="google-tag" title="google-tag.tsx" />
+
+It tells the tag what the visitor chose before, and only then loads it. A new visitor starts with everything denied,
+since a cached page is the same for everyone. If your content security policy asks for a nonce, pass `nonce`, and the
+tag gets it too.
+
+Then mount this once, on every page:
+
+<ComponentSource name="google-consent" title="google-consent.tsx" />
+
+It tells Google what the visitor's region allows as soon as that is known, and each choice after that, one from another
+tab included.
+
+## Load it after consent
+
+Leave `GoogleTag` out, and give the hook a function that loads the tag:
+
+<ComponentSource name="google-tag-after-consent" title="google-tag-after-consent.tsx" />
+
+The tag loads once analytics is allowed. When a visitor takes that back, the tag is told so, and it is gone with the
+next page load. To silence it at once, use
+[Google's own switch](https://developers.google.com/tag-platform/security/concepts/privacy#disable_google_analytics).
+
+## Send your events
+
+Add `createGoogleAnalyticsDestination()` to the tracker's `destinations`. It sends the events of your catalog, and only
+while analytics is allowed. Page views are not among them, because the tag counts those itself.
+
+Google takes a name of up to 40 letters, digits and underscores that starts with a letter. An event with another name is
+left out, with a warning in the console.
+
+For something that happens on your server, such as a refund, there is
+[`sendMeasurementProtocolEvents`](/api/ga4-server). It does not ask for consent, so send only what the visitor allows.
+
+## Next
+
+- [Keep an anonymous id](/guides/how-to/keep-an-anonymous-id), which also clears Google's cookies when a visitor says
+  no.
+- [Add an ad platform](/guides/how-to/add-an-ad-platform), which waits for a grant of its own.

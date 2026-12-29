@@ -1,0 +1,39 @@
+---
+title: Share one choice across subdomains
+description: Keep the choice in a cookie on the parent domain, so a visitor of several of your sites is asked once.
+apis:
+  - createCookieConsentStorage
+  - createConsentRuntime
+  - maxDecisionAgeDays
+---
+
+`localStorage` stops at the origin, so `docs.example.com` does not know what a visitor chose on `app.example.com`, and
+asks again. Both can read a cookie on the parent domain.
+
+## Keep the choice in a cookie
+
+Give the consent runtime a `storage`:
+
+<ComponentSource name="shared-consent" title="consent.ts" />
+
+`domain` is the parent domain, without a leading dot. Every site has to use the same `cookieName`, `policyVersion` and
+`requestedCategories`. A choice made under another version does not count, and each site would ask for its own.
+
+- **How long it counts.** `maxDecisionAgeDays` is the age at which a choice, a refusal too, is asked for again. It
+  counts from the day of the choice, and so does the cookie's own `maxAgeDays`.
+- **Choices already made.** Name the key that held them in `legacyLocalStorageKey`. It is read where there is no cookie
+  yet, and the first new choice removes it.
+- **Open tabs.** A tab on another subdomain follows as soon as it becomes visible, or at once in browsers with the
+  Cookie Store API.
+- **Other hosts.** On a preview deployment or `localhost`, the cookie stays on that host.
+
+<Callout type="warning" title="Google's tag cannot load with the page">
+  `GtagConsentBootstrap` reads `localStorage` and nothing else, so it would not see the choice. Leave it out, and [load
+  the tag after consent](/guides/how-to/set-up-google-analytics#load-it-after-consent).
+</Callout>
+
+<Callout type="note" title="Safari">
+  Safari deletes a cookie written by a script after seven days of browser use without a click on the site, as it does
+  `localStorage`. Set the cookie again from a response of your own server to keep it for its full lifetime.
+  `parseConsentCookieValue` tells you whether what the request brought is a choice at all.
+</Callout>

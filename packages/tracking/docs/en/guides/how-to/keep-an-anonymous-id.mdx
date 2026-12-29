@@ -40,4 +40,9 @@ Pass `forgetVisitor` to `useConsent` as `onDecision`.
 
 </Steps>
 
-To read the id without creating one, for a deletion request or a consent receipt, call `anonymousId.current()`.
+## When someone asks you to delete their data
+
+`anonymousId.current()` reads the id without creating one, for a deletion request or a consent receipt. What a
+destination has stored on its servers is for that destination to delete. Google Analytics goes by an id of its own, the
+one in its `_ga` cookie, and [`submitGa4UserDeletion`](/api/ga4-server) sends that id to Google with a token of yours.
+Reports that are already summed up do not change.

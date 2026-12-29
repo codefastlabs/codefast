@@ -2,7 +2,7 @@
 title: Migrate from tailwind-variants
 description:
   For most codebases the migration is the import. Swap the packages, change the import, then check your code for the few
-  exports that differ.
+  things that differ.
 apis:
   - tv
   - createTV
@@ -17,9 +17,11 @@ they are. What can differ is what the package accepts, exports and returns.
 
 <Steps>
 
-### Swap the packages
+### Install it beside what you have
 
-`cn` is the merge engine and a peer dependency, so install it beside the package, then remove `tailwind-variants`.
+`cn` is the merge engine and a peer dependency, so install it beside the package. Both libraries can run in one app, so
+you can move a few files at a time. Only `extend` does not work across the two: move a component together with the ones
+it is built from.
 
 <InstallCommand package="@codefast/tv" />
 
@@ -37,13 +39,30 @@ destructure it.
 
 <ComponentSource name="migrate-create-tv" />
 
-The README's
-[migration section](https://github.com/codefastlabs/codefast/blob/main/packages/tv/README.md#migrating-from-tailwind-variants)
-lists every other difference with the name to search your code for. No match means nothing to change.
+These are the others. Search your code for what is on the left. No match means nothing to change.
+
+| In your code                                        | Here                                                                                                                         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `twMergeConfig`                                     | `twMerge: extendTailwindMerge(…)`, as in [Teach the merge your own classes](/guides/how-to/teach-the-merge-your-own-classes) |
+| `cnMerge`, `defaultConfig`                          | `createTV`, with the options you want everywhere                                                                             |
+| `clsx`, `twJoin`, `twMerge`                         | The same, from `cn`. A default import is `clsx`                                                                              |
+| `"tailwind-variants/`, such as `/lite` or `/config` | `"@codefast/tv"` for all of them. What `/lite` does is `twMerge: false`                                                      |
+| `defineVariants({ … })`                             | The object `as const`, which you pass to `tv`                                                                                |
+| `button.variants`, `button.slots` and the like      | `button.config.variants`. Only `button.variantKeys` stays                                                                    |
+| `debug`                                             | Nothing reads it. See [Find out why a class is missing](/guides/how-to/find-out-why-a-class-is-missing)                      |
+| `class` and `className` in one call                 | Only `className` counts                                                                                                      |
+
+With `extend`, one result differs. When a value has a class for each part, and the new component gives the same value a
+list, the list goes to the part `base`. Upstream writes the names of the parts out as classes.
+
+### Clean up
+
+Uninstall `tailwind-variants`. If another package brings `tailwind-merge` into your app,
+[alias it to `cn`](https://github.com/shadcn-ui/cn/blob/main/docs/aliasing.md), and your bundle has one merge engine.
 
 </Steps>
 
 <Callout type="note" title="A difference in output is a bug">
-  If a configuration resolves to different classes than upstream `tailwind-variants` gives, [open an
-  issue](https://github.com/codefastlabs/codefast/issues): matching upstream is the package's contract.
+  If a configuration resolves to other classes than upstream `tailwind-variants` gives, and it is not listed here, [open
+  an issue](https://github.com/codefastlabs/codefast/issues): matching upstream is the package's contract.
 </Callout>
