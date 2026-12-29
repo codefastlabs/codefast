@@ -18,7 +18,7 @@ const ENGLISH = [
   "",
   "</Section>",
   "",
-  '<Callout type="tip">',
+  '<Callout type="warning">',
   "  It works.",
   "</Callout>",
   "",
@@ -36,7 +36,7 @@ const VIETNAMESE = [
   "",
   "Một đoạn mà trang tiếng Anh không có.",
   "",
-  '<Callout type="tip">',
+  '<Callout type="warning">',
   "  Chạy được.",
   "</Callout>",
   "",
@@ -97,8 +97,8 @@ describe("remarkOutline", () => {
     ],
     [
       "a prop that holds no words",
-      ['type="tip"', 'type="note"'],
-      'The English page has <Callout type="tip"> here, not <Callout type="note">',
+      ['type="warning"', 'type="note"'],
+      'The English page has <Callout type="warning"> here, not <Callout type="note">',
     ],
     [
       "a link in a tag to another page",

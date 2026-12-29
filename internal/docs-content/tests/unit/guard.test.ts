@@ -33,7 +33,7 @@ describe("remarkDocsGuard", () => {
           '<ComponentPreview name="button-demo" />',
           '<ComponentSource name={"button-demo"} />',
           '<Demo name="button-demo" source="button-demo" />',
-          '<Callout type="tip">\n  Inside.\n</Callout>',
+          '<Callout type="warning">\n  Inside.\n</Callout>',
           '<InstallCommand package="@codefast/ui" dev />',
           '<FeatureGrid>\n  <Feature title="A" description="B" href="/guides/first#intro" />\n</FeatureGrid>',
         ].join("\n\n"),

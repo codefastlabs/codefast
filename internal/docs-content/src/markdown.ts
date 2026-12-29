@@ -92,9 +92,7 @@ type TagHandler<Name extends TagName> = (
 ) => Array<RootContent>;
 
 const ALERT_BY_CALLOUT: Readonly<Record<NonNullable<TagProps<"Callout">["type"]>, string>> = {
-  danger: "CAUTION",
   note: "NOTE",
-  tip: "TIP",
   warning: "WARNING",
 };
 
