@@ -1,0 +1,65 @@
+---
+title: Supply a dependency yourself
+description:
+  Give one dependency its answers, a value of your own, a list or nothing at all, while the bed mocks the rest.
+apis:
+  - mock
+  - stub
+  - using
+  - absent
+  - usingAll
+---
+
+A bed mocks every dependency you say nothing about, and a mock returns `undefined`. When the class needs more than that
+from one of them, name it with `.mock(token)` and say what it is.
+
+The tests on this page are for this class. Each of its methods uses one dependency.
+
+<ComponentSource name="supply-dependency" region="unit" />
+
+## Give a mock its answers
+
+`.stub` takes a function that returns the members you want to set. Make them with the `fn` it hands you, and you can
+assert on them too. The members you leave out stay mocked.
+
+<ComponentSource name="supply-dependency" region="stub" />
+
+## Use a value of your own
+
+`.using` hands the class exactly what you give it. Configuration needs this: a mock answers every property with a
+function, so a number read from it is no number.
+
+<ComponentSource name="supply-dependency" region="using" />
+
+The value is yours and has no spies. `mocks.get` refuses to return it, so assert on the object you hold.
+
+## Leave an optional one out
+
+A dependency declared with `injectOptional` is mocked like any other, though in production it may be missing.
+`.absent()` tests that case.
+
+<ComponentSource name="supply-dependency" region="absent" />
+
+On a dependency that the class requires, it fails at `.compile()` with an `OverrideMismatchError`.
+
+## Fill a list
+
+A dependency declared with `injectAll` is a list with one mock in it. `.usingAll` sets every element, in order.
+
+<ComponentSource name="supply-dependency" region="list" />
+
+## Tell two of the same token apart
+
+A class can take one token twice, under two names. One mock stands for both until you say which you mean, as in
+`.mock(LoggerToken, { name: "audit" })`. `mocks.get` takes the same second argument.
+
+## When the class starts or stops something
+
+The bed runs the class's `@postConstruct`. If that is asynchronous, compile with `await` and `.compileAsync()`. If the
+class has a `@preDestroy`, open the bed with `await using`, and it runs when the test ends.
+
+## Next
+
+- [Keep collaborators real](/guides/how-to/keep-collaborators-real) to test a class together with the ones it is made
+  of.
+- The [errors](/api/errors) that a bed fails with, and what each one means.

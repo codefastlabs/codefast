@@ -29,7 +29,7 @@
         "$TURBO_ROOT$/SUPPORT.md",
         "$TURBO_ROOT$/apps/*/turbo.jsonc",
         "$TURBO_ROOT$/apps/hub/{docs,public}/**",
-        "$TURBO_ROOT$/packages/*/{CHANGELOG.md,package.json}",
+        "$TURBO_ROOT$/packages/*/{CHANGELOG.md,README.md,package.json}",
         "$TURBO_ROOT$/packages/*/{docs,examples,spec}/**",
       ],
     },
