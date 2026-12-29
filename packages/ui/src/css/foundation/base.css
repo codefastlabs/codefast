@@ -6,6 +6,8 @@
  * background, and native input appearance resets.
  * ------------------------------------------------------------------------- */
 
+/* A color is `--theme(--color-*)`, which puts the theme's own variable in place as a class does. `var(--color-*)` has the
+   value it got on `:root`, so a `.dark` part of a light page would keep the light one. */
 @layer base {
   /* ── Default border & focus-ring colors for every element ──────────────────────────────────────────────────────── */
 
@@ -14,8 +16,8 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-border);
-    outline-color: var(--color-ring);
+    border-color: --theme(--color-border);
+    outline-color: --theme(--color-ring);
   }
 
   /* A solid ring for focusables with no focus style of their own, instead of the UA's two-tone `auto` outline. */
@@ -43,15 +45,15 @@
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border) transparent;
+    scrollbar-color: --theme(--color-border) transparent;
   }
 
   /* ── Document ──────────────────────────────────────────────────────────────────────────────────────────────────── */
 
   html,
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: --theme(--color-background);
+    color: --theme(--color-foreground);
   }
 
   /* ── Inputs — strip native search & number-spinner affordances ─────────────────────────────────────────────────── */

@@ -146,7 +146,7 @@ describe("what the missing-styles guide says goes wrong", () => {
     const lastBorder = (root: Root) =>
       ["border", "border-color"].map((property) => declaredValues(root, "*", property, "base"));
 
-    expect(lastBorder(inOrder)).toEqual([["0 solid"], ["var(--color-border)"]]);
+    expect(lastBorder(inOrder)).toEqual([["0 solid"], ["var(--border)"]]);
     // Both rules are still there; what changes is which comes last.
     const order: Array<string> = [];
 
