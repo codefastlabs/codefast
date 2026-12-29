@@ -1,14 +1,17 @@
-import { languagePath, SOURCE_LANGUAGE } from "@internal/docs-content/paths";
+import { SOURCE_LANGUAGE } from "@internal/docs-content/paths";
 import { languages } from "virtual:docs-shell/languages";
 import { packages } from "virtual:docs-shell/packages";
 
 import type { SiteLanguage } from "#messages/languages";
+import { shipsLanguage } from "#messages/languages";
 import type { Messages } from "#messages/table";
-import { installPackages } from "#site/package-facts";
+import { packageGithubUrl } from "#site/github";
+import type { PackageFacts } from "#site/package-facts";
+import { factsOf, PACKAGE_SITES } from "#site/package-facts";
 import type { PackageId, PackageMetadata, SiteSection } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
 import type { SiteId } from "#site/site-origin";
-import { productionOrigin, resolveSiteOrigin } from "#site/site-origin";
+import { pageAddress, productionOrigin, resolveSiteOrigin } from "#site/site-origin";
 
 /**
  * One entry of the site directory the switcher, footer, 404 and hub home list.
@@ -97,81 +100,11 @@ export interface SiteConfig {
 }
 
 /**
- * The repository every GitHub link points into.
- *
- * @since 0.0.1
- */
-export const GITHUB_REPOSITORY = "https://github.com/codefastlabs/codefast";
-
-/**
  * Dấu, the hub's external sibling app.
  *
  * @since 0.0.1
  */
 export const DAU_URL = "https://dau.codefastlabs.com";
-
-/**
- * The groups the hub sorts packages into, in its filter's order.
- *
- * @since 0.0.1
- */
-export const PACKAGE_GROUPS = ["Interface", "Architecture", "Analytics", "Tooling"] as const;
-
-/**
- * A group of packages on the hub.
- *
- * @since 0.0.1
- */
-export type PackageGroup = (typeof PACKAGE_GROUPS)[number];
-
-interface PackageSite {
-  /** Whether a project installs the package as a dev dependency. */
-  readonly dev: boolean;
-  readonly group: PackageGroup;
-  readonly live: boolean;
-  readonly monogram: string;
-  /** Whether any of the package's code runs in a browser, so the browser floor applies to it. */
-  readonly runsInBrowser: boolean;
-}
-
-/**
- * The shell's own facts about each package site: its menu tile, its group, how it is installed and whether it is
- * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
- */
-const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
-  cli: { dev: true, group: "Tooling", live: true, monogram: ">_", runsInBrowser: false },
-  di: { dev: false, group: "Architecture", live: true, monogram: "di", runsInBrowser: true },
-  "di-testing": { dev: true, group: "Architecture", live: true, monogram: "dt", runsInBrowser: false },
-  theme: { dev: false, group: "Interface", live: true, monogram: "th", runsInBrowser: true },
-  tracking: { dev: false, group: "Analytics", live: true, monogram: "tr", runsInBrowser: true },
-  tv: { dev: false, group: "Interface", live: true, monogram: "tv", runsInBrowser: true },
-  "typescript-config": { dev: true, group: "Tooling", live: true, monogram: "ts", runsInBrowser: false },
-  ui: { dev: false, group: "Interface", live: true, monogram: "ui", runsInBrowser: true },
-};
-
-/**
- * Everything the hub shows of one package: its `package.json` facts and current release, its group, and the command
- * that installs it.
- *
- * @since 0.0.1
- */
-export interface PackageFacts extends PackageMetadata {
-  readonly group: PackageGroup;
-  readonly id: PackageId;
-  /** `pnpm add` with the package and the peers a project adds by hand; `-D` for a dev dependency. */
-  readonly install: string;
-  /** Whether any of the package's code runs in a browser. */
-  readonly runsInBrowser: boolean;
-}
-
-/**
- * The command that installs a package with {@link installPackages}'s peers; `-D` for a dev dependency.
- *
- * @since 0.0.1
- */
-export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "peers">, dev: boolean): string {
-  return ["pnpm add", ...(dev ? ["-D"] : []), ...installPackages(`@codefast/${id}`, metadata.peers, dev)].join(" ");
-}
 
 function metadataOf(id: PackageId): PackageMetadata {
   const metadata = packages[id];
@@ -189,16 +122,7 @@ function metadataOf(id: PackageId): PackageMetadata {
  * @since 0.0.1
  */
 export function packageFacts(id: PackageId): PackageFacts {
-  const metadata = metadataOf(id);
-  const site = PACKAGE_SITES[id];
-
-  return {
-    ...metadata,
-    group: site.group,
-    id,
-    install: installCommand(id, metadata, site.dev),
-    runsInBrowser: site.runsInBrowser,
-  };
+  return factsOf(id, metadataOf(id));
 }
 
 /**
@@ -295,28 +219,17 @@ export function siteOrigin(id: SiteId): string {
 }
 
 /**
- * A package's folder on GitHub, on `main`.
- *
- * @since 0.0.1
- */
-export function packageGithubUrl(id: PackageId): string {
-  return `${GITHUB_REPOSITORY}/tree/main/packages/${id}`;
-}
-
-/**
  * Whether a site has pages in a language, as every site has in English.
  */
 export function siteShips(id: SiteId, language: SiteLanguage): boolean {
-  return language === SOURCE_LANGUAGE || languages[id]?.includes(language) === true;
+  return shipsLanguage(languages, id, language);
 }
 
 /**
  * The address of a page of a site: in the reader's language where the site ships it, in English where it does not.
  */
 export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): string {
-  const address = languagePath(siteShips(id, language) ? language : SOURCE_LANGUAGE, path);
-
-  return `${siteOrigin(id)}${address === "/" ? "" : address}`;
+  return pageAddress(siteOrigin(id), path, siteShips(id, language) ? language : SOURCE_LANGUAGE);
 }
 
 /**

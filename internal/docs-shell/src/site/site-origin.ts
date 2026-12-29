@@ -1,3 +1,5 @@
+import { languagePath } from "@internal/docs-content/paths";
+
 import type { PackageId } from "#site/package-ids";
 
 /**
@@ -30,4 +32,13 @@ export function resolveSiteOrigin(id: SiteId, env: Readonly<Record<string, unkno
   const override = env[`VITE_SITE_URL_${id.toUpperCase().replaceAll("-", "_")}`];
 
   return typeof override === "string" && override !== "" ? override.replace(/\/$/, "") : productionOrigin(id);
+}
+
+/**
+ * The address of a page of a site at `origin`, in one of the languages that the site ships.
+ */
+export function pageAddress(origin: string, path: string, language: string): string {
+  const address = languagePath(language, path);
+
+  return `${origin}${address === "/" ? "" : address}`;
 }

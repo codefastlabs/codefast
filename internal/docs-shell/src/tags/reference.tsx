@@ -7,7 +7,7 @@ import { useMessages } from "#messages/context";
 import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { OnGithub } from "#parts/on-github";
 import { SiteLink } from "#parts/site-link";
-import { browserFloor, floorOf, listOf, nodeFloor, peerFloor, peerNames } from "#site/package-facts";
+import { requirementParts } from "#site/package-facts";
 import { allPackageFacts, ownPackageFacts, siteEntry } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
@@ -63,27 +63,12 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
 }
 
 /**
- * What a reader needs beside the site's package: the peers it takes (React by its floor, another package by name), its
- * `engines.node`, the browsers its browser code supports when it has any, and the TypeScript every package is built and checked with, from the `typescript` peer the tooling
- * packages declare.
+ * What a reader needs beside the site's package, in one line: {@link requirementParts}.
  *
  * @since 0.0.1
  */
 export function Requirements(): JSX.Element | null {
-  const { config } = useSite();
-  const messages = useMessages();
-  const { requirements } = messages;
-  const packages = allPackageFacts();
-  const own = ownPackageFacts(config.id);
-  const node = own === undefined ? nodeFloor(packages) : floorOf(own.node);
-  const typescript = peerFloor(packages, "typescript");
-  const peers = own === undefined ? [] : peerNames(own.peers).filter((name) => name !== "typescript");
-  const parts = [
-    ...(peers.length === 0 ? [] : [requirements.peers(listOf(peers, messages), peers.length)]),
-    ...(node === undefined ? [] : [requirements.node(node)]),
-    ...(own?.runsInBrowser === false ? [] : [browserFloor(messages)]),
-    ...(typescript === undefined ? [] : [requirements.typescript(typescript)]),
-  ];
+  const parts = requirementParts(ownPackageFacts(useSite().config.id), allPackageFacts(), useMessages());
 
   return parts.length === 0 ? null : <p>{parts.join(" · ")}</p>;
 }
