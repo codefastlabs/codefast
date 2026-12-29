@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactElement } from "react";
+import type { ComponentProps, JSX, ReactElement } from "react";
+import { useState } from "react";
+import { renderToString } from "react-dom/server";
 
 import { Checkbox } from "#components/checkbox";
 import { CheckboxCards, CheckboxCardsItem } from "#components/checkbox-cards";
@@ -70,6 +72,9 @@ const PARTS: ReadonlyArray<[string, string, Record<string, string>, ReactElement
   ],
 ];
 
+/** Those of them whose twin is a box or a radio. */
+const BOXES = PARTS.filter(([, role]) => role !== "combobox");
+
 /** Renders a part in a form, and returns the control people see with the twin that the browser focuses. */
 function renderInForm(role: string, part: ReactElement): { control: HTMLElement; twin: HTMLElement } {
   const { container } = render(<form>{part}</form>);
@@ -83,25 +88,96 @@ function renderInForm(role: string, part: ReactElement): { control: HTMLElement;
   return { control, twin };
 }
 
+/** A box of an app that keeps its state, and that gives it another `ref` in each render. */
+function HeldCheckbox(): JSX.Element {
+  const [isChecked, setIsChecked] = useState(false);
+
+  return (
+    <Checkbox
+      ref={() => {}}
+      checked={isChecked}
+      name="answer"
+      onCheckedChange={(checked) => {
+        setIsChecked(checked === true);
+      }}
+    />
+  );
+}
+
+/** Draws a part on a server, gives its last twin the state that a browser remembers, and starts React on the page. */
+function renderRestored(
+  part: ReactElement,
+  formProps: ComponentProps<"form"> = {},
+): { form: HTMLFormElement; twin: HTMLInputElement } {
+  const page = <form {...formProps}>{part}</form>;
+  const container = document.body.appendChild(document.createElement("div"));
+
+  container.innerHTML = renderToString(page);
+
+  const form = container.querySelector("form");
+  const twin = [...container.querySelectorAll("input")].at(-1);
+
+  if (!form || !twin) {
+    throw new Error("The server draws no form, or no twin for the part.");
+  }
+
+  twin.checked = true;
+  render(page, { container, hydrate: true });
+
+  return { form, twin };
+}
+
+beforeEach(() => {
+  // Radix measures the control for its twin and scrolls to the picked option, and jsdom does neither.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      disconnect(): void {}
+      observe(): void {}
+      unobserve(): void {}
+    },
+  );
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+});
+
+describe("a page of the server that the browser restores", () => {
+  test.each(BOXES)("sends what the %s shows", (_name, _role, _answered, part) => {
+    const { form, twin } = renderRestored(part);
+
+    expect(new FormData(form).getAll("answer")).toEqual([]);
+    // Passed over by a browser that restores the page once React has started.
+    expect(twin).toHaveAttribute("autocomplete", "off");
+  });
+
+  test.each(BOXES)("reports the next change of the %s to the form", async (_name, role, _answered, part) => {
+    const onChange = vi.fn();
+    const { form } = renderRestored(part, { onChange });
+
+    await userEvent.click(screen.getAllByRole(role).at(-1)!);
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(new FormData(form).getAll("answer")).toHaveLength(1);
+  });
+
+  test("reports each change of a box that gets another `ref` in each render", async () => {
+    const onChange = vi.fn();
+    const { form } = renderRestored(<HeldCheckbox />, { onChange });
+
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(new FormData(form).getAll("answer")).toEqual(["on"]);
+
+    await userEvent.click(screen.getByRole("checkbox"));
+    expect(new FormData(form).getAll("answer")).toEqual([]);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("a form that the browser refuses", () => {
-  beforeEach(() => {
-    // Radix measures the control for its twin and scrolls to the picked option, and jsdom does neither.
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        disconnect(): void {}
-        observe(): void {}
-        unobserve(): void {}
-      },
-    );
-    Element.prototype.scrollIntoView = vi.fn();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
-  });
-
   test.each(PARTS)("gives the focus to the %s, and the next key works there", async (_, role, answered, part) => {
     const { control, twin } = renderInForm(role, part);
 

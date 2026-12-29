@@ -2,7 +2,7 @@ import * as SwitchPrimitives from "radix-ui/switch";
 import type { ComponentProps, JSX } from "react";
 
 import { KeepsHeldValue } from "#lib/held-value";
-import { RefusedFocus } from "#lib/refused-focus";
+import { TwinInStep } from "#lib/twin-in-step";
 import { cn } from "#lib/utils";
 
 // ── Component: Switch ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ interface SwitchProps extends ComponentProps<typeof SwitchPrimitives.Root> {
  */
 function Switch({ className, onCheckedChange, size = "default", ...props }: SwitchProps): JSX.Element {
   return (
-    <RefusedFocus>
+    <TwinInStep>
       <KeepsHeldValue value={props.checked} onCheckedChange={onCheckedChange}>
         <SwitchPrimitives.Root
           className={cn(
@@ -55,7 +55,7 @@ function Switch({ className, onCheckedChange, size = "default", ...props }: Swit
           />
         </SwitchPrimitives.Root>
       </KeepsHeldValue>
-    </RefusedFocus>
+    </TwinInStep>
   );
 }
 

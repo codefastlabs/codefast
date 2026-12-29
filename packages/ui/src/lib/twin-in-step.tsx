@@ -7,7 +7,10 @@ import type { JSX, ReactElement } from "react";
 /** The native control that carries the value of a Radix one to its form. */
 const TWIN_SELECTOR = "input[aria-hidden=true], select[aria-hidden=true]";
 
-interface RefusedFocusProps {
+/** The twin of a box or a radio, while the browser may still give it a state. */
+const RESTORABLE_SELECTOR = "input[aria-hidden=true]:not([autocomplete=off])";
+
+interface TwinInStepProps {
   /** The control, whose hidden twin comes right after it. */
   readonly children: ReactElement;
 }
@@ -22,12 +25,25 @@ function putTwinUnder(control: HTMLElement, twin: HTMLElement): void {
   twin.style.translate = `${to.left + to.width / 2 - from.left - from.width / 2}px ${to.bottom - from.bottom}px`;
 }
 
-function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefined {
+/** Drops the state that a browser puts back into the twin alone, after Back or a reload of a page from a server. */
+function dropRestoredState(control: HTMLElement): void {
+  const twin = control.nextElementSibling as HTMLInputElement | null;
+
+  if (twin?.matches(RESTORABLE_SELECTOR)) {
+    // Some browsers restore the page only after this, and then pass the twin over.
+    twin.setAttribute("autocomplete", "off");
+    twin.checked = control.getAttribute("aria-checked") === "true";
+  }
+}
+
+function keepInStep(control: HTMLElement | null): (() => void) | undefined {
   const parent = control?.parentElement;
 
   if (!control || !parent) {
     return undefined;
   }
+
+  dropRestoredState(control);
 
   const handleFocusIn = ({ target }: FocusEvent): void => {
     const twin = control.nextElementSibling as HTMLElement | null;
@@ -60,15 +76,16 @@ function takeFocusFromTwin(control: HTMLElement | null): (() => void) | undefine
 }
 
 /**
- * Hands a control the focus that the browser gives its hidden twin when it refuses a form for want of a value.
+ * Keeps a control and its hidden twin in step where the browser deals with the twin alone.
  *
  * @remarks
- * Nobody sees the twin, and a key pressed there changes the twin alone.
+ * The control gets the focus of a twin that has no value when the form is sent, since a key there changes the twin
+ * alone. The twin starts from what the control shows.
  *
  * @since 0.19.0
  */
-function RefusedFocus({ children }: RefusedFocusProps): JSX.Element {
-  return <Slot.Root ref={takeFocusFromTwin}>{children}</Slot.Root>;
+function TwinInStep({ children }: TwinInStepProps): JSX.Element {
+  return <Slot.Root ref={keepInStep}>{children}</Slot.Root>;
 }
 
-export { RefusedFocus };
+export { TwinInStep };

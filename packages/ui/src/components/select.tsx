@@ -5,9 +5,9 @@ import type { ComponentProps, JSX } from "react";
 import { AfterMount } from "#lib/after-mount";
 import { FollowsEvents, KeepsHeldValue } from "#lib/held-value";
 import { NamesGroup } from "#lib/own-ids";
-import { RefusedFocus } from "#lib/refused-focus";
 import { KeepsHighlight } from "#lib/resting-mouse";
 import { behaviorSlot } from "#lib/slot";
+import { TwinInStep } from "#lib/twin-in-step";
 import { cn } from "#lib/utils";
 
 // ── Component: Select ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -108,7 +108,7 @@ interface SelectTriggerProps extends ComponentProps<typeof SelectPrimitive.Trigg
  */
 function SelectTrigger({ children, className, size = "default", ...props }: SelectTriggerProps): JSX.Element {
   return (
-    <RefusedFocus>
+    <TwinInStep>
       <FollowsEvents>
         <SelectPrimitive.Trigger
           className={cn(
@@ -125,7 +125,7 @@ function SelectTrigger({ children, className, size = "default", ...props }: Sele
           </SelectPrimitive.Icon>
         </SelectPrimitive.Trigger>
       </FollowsEvents>
-    </RefusedFocus>
+    </TwinInStep>
   );
 }
 

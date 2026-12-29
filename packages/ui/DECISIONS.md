@@ -760,6 +760,24 @@ does not, since apps do that to keep a link around the button from being followe
 the page, so the tap presses nothing under the finger. A menu that is not modal does not keep them: a tap beside it
 closes the menu and presses what it is on, as the mouse does, and a finger that scrolls the page leaves it open.
 
+## A hidden field takes its value from the control
+
+**Status:** Accepted
+
+**Context.** Radix draws a `Checkbox`, a `Switch` and the items of a radio or checkbox group as buttons, each with a
+hidden native field beside it that gives the form its value. After Back, or a reload in Firefox, a browser puts the
+state that someone left into the fields of a page from a server. It knows the hidden field and not the button, so the
+control shows its first value while the form sends the other one.
+
+**Decision.** The value goes one way, from the control to its hidden field. What a browser puts into that field alone is
+dropped as React starts, and the browser is asked to pass the field over. After Back and a reload, a control starts from
+what the app gives it.
+
+**Consequences.** What someone picked is lost when the browser draws the page anew, while a text in an `Input` is still
+there. A control that took the pick over would have to call `onCheckedChange` for a change that nobody makes, and a
+`Switch` that saves at once would save it. A form that is sent before the scripts of its page run still sends what the
+browser put back.
+
 ## License
 
 Released under the [MIT License](./LICENSE).
