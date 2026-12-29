@@ -3,6 +3,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 
 import { ApiSymbolSection } from "#parts/api/api-symbol";
 import { apiComment, apiMember, apiSymbol, paragraph } from "#tests/unit/support/api";
+import { stubContentWidth } from "#tests/unit/support/layout";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-api/index", async () => {
@@ -119,6 +120,7 @@ describe("ApiSymbolSection", () => {
   });
 
   it("shows the highlighted signature when the build supplies one, the plain text otherwise", () => {
+    stubContentWidth(900);
     const highlighted = renderSymbol({
       ...BASE,
       signatureHtml: '<span class="line"><span>interface</span></span>',

@@ -4,6 +4,7 @@ import type { JSX } from "react";
 
 import { demoModule } from "#data/page-loader";
 import { Demo } from "#tags/demo";
+import { stubContentWidth } from "#tests/unit/support/layout";
 import { renderInSite } from "#tests/unit/support/site";
 
 function ConfigDemo({ CodeBlock }: DemoComponentProps): JSX.Element | null {
@@ -71,6 +72,7 @@ afterEach(() => {
 
 describe("Demo", () => {
   it("hands its component the site's code block, with a copy button and the file's name on the region", async () => {
+    stubContentWidth(900);
     await demoModule("config-demo").load();
     const { container } = await act(async () => renderInSite(<Demo name="config-demo" />));
 

@@ -5,6 +5,7 @@ import { commandNavGroups } from "#frame/docs-nav";
 import { en } from "#messages/en";
 import { CommandPage } from "#pages/command-page";
 import { CommandsIndexPage } from "#pages/commands-index-page";
+import { stubContentWidth } from "#tests/unit/support/layout";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-shell/commands", () => {
@@ -75,6 +76,7 @@ describe("CommandPage", () => {
   });
 
   it("keeps the CLI's marks in the captured report and names them for a screen reader", () => {
+    stubContentWidth(900);
     renderInSite(<CommandPage name="audit:links" />);
 
     const report = screen.getByLabelText("Captured report, scrollable");
@@ -85,6 +87,7 @@ describe("CommandPage", () => {
   });
 
   it("shows the JSON document indented under its own tab, and says so in the caption", () => {
+    stubContentWidth(900);
     renderInSite(<CommandPage name="audit:links" />);
     fireEvent.mouseDown(screen.getByRole("tab", { name: "--json" }));
 

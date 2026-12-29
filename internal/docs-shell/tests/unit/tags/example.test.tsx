@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Pre } from "#parts/code/code-block";
 import { Example } from "#tags/example";
 import { HeroContext } from "#tags/home-context";
+import { stubContentWidth } from "#tests/unit/support/layout";
 import { createMemoryConsentStorage, createTestRuntime, TestSite } from "#tests/unit/support/site";
 
 afterEach(() => {
@@ -63,6 +64,7 @@ describe("Example", () => {
   });
 
   it("emphasises the banner title and sections, and reads each marker as words, not a glyph", () => {
+    stubContentWidth(900);
     renderExample();
 
     const output = screen.getByLabelText("Captured output, scrollable");
@@ -79,6 +81,7 @@ describe("Example", () => {
   });
 
   it("names the region under the code, and links the walkthrough on GitHub at the site's ref", () => {
+    stubContentWidth(900);
     renderExample({ readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
@@ -93,6 +96,7 @@ describe("Example", () => {
   });
 
   it("quotes only the entry's code and where it comes from on a page other than its own", () => {
+    stubContentWidth(900);
     renderExample({ quoted: true, readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     expect(screen.getByText("const a = 1;")).toBeDefined();
@@ -106,6 +110,7 @@ describe("Example", () => {
   });
 
   it("quotes an example of several files by its entry alone, which a home's hero names by its file", () => {
+    stubContentWidth(900);
     renderLayeredExample({ inHero: true });
 
     expect(screen.getByRole("group", { name: "main.ts, scrollable code" }).textContent).toBe(LAYERED_FILES[0]?.code);

@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 
 import { ApiPageContext, Props } from "#tags/props";
 import { apiMember, apiSymbol, paragraph } from "#tests/unit/support/api";
+import { stubContentWidth } from "#tests/unit/support/layout";
 
 vi.mock("virtual:docs-api/index", () => ({ apiIndex: null, apiPages: {} }));
 
@@ -56,6 +57,7 @@ afterEach(() => {
 
 describe("Props", () => {
   it("draws the picked props part by part, from the page's reference", () => {
+    stubContentWidth(900);
     const table = renderPick("Accordion: type, collapsible; AccordionItem: value");
     const [accordion, item] = within(table).getAllByRole("rowgroup").slice(1);
 

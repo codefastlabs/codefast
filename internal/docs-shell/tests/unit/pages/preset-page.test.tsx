@@ -7,6 +7,7 @@ import { en } from "#messages/en";
 import { PresetPage } from "#pages/preset-page";
 import { PresetsIndexPage } from "#pages/presets-index-page";
 import type { SiteConfig } from "#site/site-config";
+import { stubContentWidth } from "#tests/unit/support/layout";
 import { renderInSite } from "#tests/unit/support/site";
 
 vi.mock("virtual:docs-shell/presets", () => {
@@ -80,6 +81,7 @@ afterEach(() => {
 
 describe("PresetPage", () => {
   it("shows how to extend the preset, its options, the resolved ones and the build overlay", () => {
+    stubContentWidth(900);
     renderInSite(<PresetPage name="library" />, { config: SITE });
 
     expect(headings()).toEqual(["Use it", "Its own options", "Resolved options", "With the build overlay"]);
@@ -103,6 +105,7 @@ describe("PresetPage", () => {
   });
 
   it("shows an overlay as something to layer, not to extend", () => {
+    stubContentWidth(900);
     renderInSite(<PresetPage name="library-build" />, { config: SITE });
 
     expect(headings()).toEqual(["Layer it over", "Its own options"]);
