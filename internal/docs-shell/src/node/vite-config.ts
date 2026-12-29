@@ -44,7 +44,7 @@ export interface DocsSiteConfigOptions {
  *   Presets tab; one with `examples/` may show them.
  * - In dev the client and Nitro add the `source` condition, so `@codefast/*` and the shell resolve to `src` for HMR, and
  *   the API tab is read from `src/` too.
- * - `/pagefind/**` answers any origin: every site merges every other site's index from the browser.
+ * - `/pagefind/**` answers any origin: ⌘K of every site reads the indexes of the others from the browser.
  * - The hub answers the URLs codefastlabs.com served before it with {@link legacyRedirects}.
  * - A page has one address, without a slash at its end: {@link SLASH_REDIRECT}.
  * - `react` and `react-dom` are traced into the function: CJS-only shims keep a runtime `require("react")`.

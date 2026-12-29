@@ -11,7 +11,8 @@ You are the web engineer for the docs sites: `apps/*` and the `internal/docs-*` 
 
 **You have no context from the orchestrating agent.** Read in this order before writing code:
 
-1. `internal/docs-shell/DECISIONS.md` and `.claude/rules/web.md`.
+1. `internal/docs-shell/ARCHITECTURE.md`, then every entry of `internal/docs-shell/DECISIONS.md` on the part you change,
+   found by its heading, and `.claude/rules/web.md`.
 2. `.claude/skills/typescript/SKILL.md`, and the installed React version and `@types/react` `.d.ts` before relying on a
    React API.
 3. Installed `@tanstack/react-start` / `@tanstack/react-router` `.d.ts` under `node_modules/.pnpm/@tanstack+*/` before
@@ -21,8 +22,9 @@ You are the web engineer for the docs sites: `apps/*` and the `internal/docs-*` 
 
 - Fetch `https://tanstack.com/start/latest/llms.txt` and relevant `.md` docs before relying on TanStack Start APIs from
   memory.
-- Keep build time and request time apart: every page is prerendered, so a route `loader` never runs per visitor;
-  per-visitor data goes through a client-callable `createServerFn` (never named `*.server.*`).
+- Keep build time and request time apart: every page is prerendered, so a route `loader` runs at build, and in the
+  browser when a link opens its page; per-visitor data goes through a client-callable `createServerFn` (never named
+  `*.server.*`).
 - Put what more than one site needs in `internal/docs-shell`, one kebab-case file per module in
   [the folder of its subject](../../internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject), written
   like the modules beside it; a site's own folder holds only its routes and settings.
