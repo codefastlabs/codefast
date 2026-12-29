@@ -20,15 +20,35 @@ default, or name an edition such as `es2025`.
 
 ## Other tools
 
-`tsx` and recent versions of Bun need nothing. esbuild, Rolldown, SWC and `tsc` each need a setting, and `tsc` one more
-line at your entry point. The README's
-[toolchain table](https://github.com/codefastlabs/codefast/blob/main/packages/di/README.md#toolchain) lists what to set
-for each, and the tools that cannot lower them yet.
+`tsx` needs nothing, and neither does Bun from version 1.4.3. These need a setting:
+
+| Tool                   | What to set                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| esbuild                | A `target` below `esnext`, such as `es2024` or `node26`                       |
+| Rolldown, from 1.6     | A `transform.target` below `esnext`, such as `es2024`                         |
+| SWC, from 1.15.21      | `jsc.parser.decorators: true` and `jsc.transform.decoratorVersion: "2023-11"` |
+| `tsc`, then Node alone | A `target` below `ESNext`, and [one line of your own](#with-tsc-add-one-line) |
+
+Two cannot do it. Node itself runs TypeScript by leaving out the types, and rejects a decorator. Next.js cannot select
+the `2023-11` version. There, [wire without decorators](/guides/how-to/wire-without-decorators).
+
+## With tsc, add one line
+
+The code that `tsc` writes looks for `Symbol.metadata`, which Node and browsers do not have. Without it, every decorator
+of this package throws a `MissingDecoratorMetadataError`. Put this line in a module of its own, and import that module
+first in your entry point.
+
+<ComponentSource name="symbol-metadata" region="install" />
 
 ## Check your TypeScript config
 
 Leave `experimentalDecorators` and `emitDecoratorMetadata` off. They select the older kind of decorator, which this
 package does not use.
+
+The types of the package name `AsyncDisposable`, which `await using` works with. A program for Node has it from
+`@types/node`. A program for browsers keeps `skipLibCheck` on and closes a container with `disposeAsync()`, since Safari
+has `await using` only from version 27.3. Once every browser you support has it, add `ESNext.Disposable` to `lib`
+instead.
 
 ## Next
 
