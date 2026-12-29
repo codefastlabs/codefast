@@ -178,7 +178,8 @@ Each map lists its tokens in the order in which they came to it. `initializeAsyn
 those of the lone map first, and a teardown runs the hooks of constants in it. A binding that waits for the end of
 [a load](#loading-a-module) therefore has `reservePlace()` enter its token at once: with `undefined` for a binding in
 the lone map, with an empty record in the other. `addAwaited()` fills that place, and `releasePlace()` is for a binding
-that never comes. The registry counts what waits for each token, so the place goes with the last of its bindings.
+that never comes. The registry counts what waits for each token, so a token has a place until the last of its bindings
+has gone.
 
 > **Invariant.** Every read takes an empty place for a token that is not bound, and a token has one only while a binding
 > of it waits. `tests/unit/core/registry.test.ts` holds a registry whose bindings come late to one that got each as it

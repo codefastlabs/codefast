@@ -164,7 +164,8 @@ keeps what it was given, and another load may have displaced the same binding si
 **Decision.** What a setup binds is set aside. The call that loads the module registers all of it in one step, once
 every setup it needs has ended well. When one throws there is nothing to undo: what was set aside is dropped, after the
 hooks of its constants have run. What is set aside has its place among the bindings and among the tokens from the start.
-So which of two loads ends first decides neither who wins a slot nor which service starts before another.
+So as long as no load fails and nothing is unbound, rebound or unloaded while one runs, which of two loads ends first
+decides neither who wins a slot nor which service starts before another.
 
 A call that needs a module which another call is loading waits for that one setup and shares its outcome. The calls wait
 and the setups never do, so modules may import each other.

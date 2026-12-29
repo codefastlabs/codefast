@@ -29,7 +29,10 @@ interface TokenRecord {
   simple: Map<BindingTag, Binding> | undefined;
   /** Bindings whose slot carries two or more criteria, bucketed by their first criterion. */
   multi: Map<BindingTag, Array<Binding>> | undefined;
-  /** How many more are to join these at the end of a load. Until then, a record without a binding keeps the place. */
+  /**
+   * How many more are to join these at the end of a load, save those that `#awaitedLone` counts. Until then, a record
+   * without a binding keeps the place.
+   */
   awaited: number;
 }
 
@@ -195,7 +198,7 @@ export class BindingRegistry {
     const occupant = this.#lone.get(key);
     const hasEmptySeat = occupant === undefined && this.#awaited !== 0 && this.#lone.has(key);
     if (!isDefaultSlotBinding(binding)) {
-      // A second shape joins the token, which is what a record is for. So does what waits for the lone seat.
+      // A second shape joins the token, which is what a record is for. What waits for the lone seat is to join it too.
       if (hasEmptySeat) {
         this.#countAwaitedLone(key, 1);
       }
@@ -228,8 +231,8 @@ export class BindingRegistry {
   }
 
   /**
-   * Has the token of a binding that waits for the end of a load take its place now. A token keeps its place as long as
-   * a binding of it is there or waits, so the order of tokens does not hang on which load ends first.
+   * Has the token of a binding that waits for the end of a load take its place now, not only when the load ends. A token
+   * keeps its place in a map as long as a binding of it is there or waits to come there.
    */
   reservePlace(binding: Binding): void {
     this.#awaited += 1;

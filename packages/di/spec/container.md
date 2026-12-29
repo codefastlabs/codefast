@@ -312,8 +312,8 @@ container.unload(AppModule); // AppModule unloaded; ModuleB ref:1→0 — Module
 > **Normative — what an unload takes back.** Loads are counted, not told apart by who made them.
 >
 > - An unload of just the modules that a running `loadAsync()` lists takes back that load, the oldest where there are
->   several. One that has failed still counts as running until the hooks of what its setups had bound have run, unless
->   ended calls have loaded all of these modules meanwhile.
+>   several. One that has failed still counts as running until it has given back what it holds and the hooks that this
+>   sets off have run, unless ended calls have loaded all of these modules meanwhile.
 > - Any other unload takes back, for each time it lists a module, a load of it that has ended, else one that still runs,
 >   else the hold of the module that imported it last.
 

@@ -278,7 +278,7 @@ interface ModuleCall {
 interface ModuleTables {
   /** Every module that it has loaded or is loading. */
   readonly all: Set<LoadedModule>;
-  /** The ones among them that the next load of each is to find: one that has failed until a call is to tell of it. */
+  /** Those of them that the next load finds. One that has failed is among them until a call is about to report it. */
   readonly current: Map<SyncModule | AsyncModule, LoadedModule>;
   /** The calls under way that a caller has made, by module. */
   readonly calls: Map<SyncModule | AsyncModule, Set<ModuleCall>>;
