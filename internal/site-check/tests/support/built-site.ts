@@ -19,6 +19,7 @@ label, a, button { min-height: 24px; }
 .scrolls { overflow-x: auto; }
 .wide { width: 2000px; }
 .clips { overflow: hidden; padding: 8px; }
+.bare { list-style: none; margin: 0; padding: 0; }
 [data-slot=consent-banner], [data-slot=popover-content] { position: fixed; inset: auto auto 16px 16px; padding: 16px; background: #fff; }
 @media (width < 1024px) { aside nav { display: none; } }
 @media (width >= 1024px) { .phone { display: none; } }
@@ -92,6 +93,7 @@ export const SOUND_PAGE = `<!doctype html>
 </fieldset></div></div>
 <div data-demo="exceptions"><div><div>
 <p>A paragraph of the demo's own</p>
+<ul class="bare"><li>An entry of the demo's own</li></ul>
 <label for="off" style="color: #aaa">Off</label> <button id="off" type="button" disabled></button>
 <div aria-hidden="true" data-aria-hidden="true"><button type="button">Behind the menu</button></div>
 <nav aria-label="Sample"><div data-slot="navigation-menu"><span aria-hidden="true" tabindex="0"></span></div></nav>
@@ -102,12 +104,14 @@ export const SOUND_PAGE = `<!doctype html>
 <tbody><tr><td>Value</td></tr></tbody>
 </table></div>
 <div class="scrolls" role="region" aria-label="Code" tabindex="0"><pre class="wide">const code = 1;</pre></div>
+<ul><li>An entry with a bullet</li></ul>
+<ul role="list" class="bare"><li>An entry without one</li></ul>
 <p class="tall">A long paragraph</p>
 <h2 id="last">Last</h2>
 <p class="tall">Another long paragraph</p>
 </div>
 </main>
-<aside><nav aria-label="On this page"><a href="#first">First</a> <a href="#last">Last</a></nav></aside>
+<aside><nav aria-label="On this page"><ul class="bare"><li><a href="#first">First</a></li> <li><a href="#last">Last</a></li></ul></nav></aside>
 <script src="/site.js"></script>
 </body>
 </html>`;

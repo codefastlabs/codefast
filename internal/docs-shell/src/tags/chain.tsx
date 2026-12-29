@@ -32,6 +32,7 @@ export function Chain({ caption, children }: ChainProps): JSX.Element {
       <ol
         className={cn("group/chain m-0 flex list-none flex-col gap-7 p-0", !isUpright && "md:flex-row md:gap-8")}
         data-upright={isUpright ? "" : undefined}
+        role="list"
       >
         {children}
       </ol>

@@ -88,6 +88,10 @@ const FAULTY: Readonly<Record<string, FaultyPage>> = {
     change: ['<p class="tall">Another', '<p class="tall" id="first">Another'],
     faults: ["an id is used twice: first"],
   },
+  "/list-without-a-role": {
+    change: ['<ul role="list"', "<ul"],
+    faults: ["a list without bullets has no role"],
+  },
   "/missing-file": {
     change: ["<p>Words", '<p><img alt="A drawing" src="/assets/missing.png">Words'],
     faults: ["a request fails: 404 for /assets/missing.png"],

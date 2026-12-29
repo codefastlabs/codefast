@@ -94,6 +94,7 @@ export function SiteFooter(): JSX.Element {
           <FooterColumn className="max-md:col-span-full" title={messages.packages.title}>
             <ul
               className="grid grid-flow-col grid-cols-2 gap-x-6 *:flex md:grid-cols-[repeat(2,max-content)]"
+              role="list"
               style={{ gridTemplateRows: `repeat(${String(PACKAGE_ROWS)}, auto)` }}
             >
               {PACKAGE_ENTRIES.map((entry) => (
@@ -111,7 +112,7 @@ export function SiteFooter(): JSX.Element {
             </ul>
           </FooterColumn>
           <FooterColumn title={isHub ? messages.footer.resources : messages.footer.thisPackage}>
-            <ul className="flex flex-col *:flex">
+            <ul className="flex flex-col *:flex" role="list">
               <li>
                 <a className={LINK_CLASS} href={githubUrl}>
                   GitHub
@@ -132,7 +133,7 @@ export function SiteFooter(): JSX.Element {
             </ul>
           </FooterColumn>
           <FooterColumn title="Codefast Labs">
-            <ul className="flex flex-col *:flex">
+            <ul className="flex flex-col *:flex" role="list">
               {isHub ? null : (
                 <li>
                   <a className={LINK_CLASS} href={hub}>

@@ -52,7 +52,7 @@ export function MemberList({ members }: { readonly members: ReadonlyArray<ApiMem
               From <ApiReference name={base} />
             </h3>
           )}
-          <ul className="divide-y divide-border">
+          <ul className="divide-y divide-border" role="list">
             {[...Map.groupBy(declared, ({ name }) => name)].map(([name, overloads]) => (
               <li key={name} className="flex flex-col gap-2 px-2 py-2.5 max-md:px-3">
                 {overloads.map((member) => (

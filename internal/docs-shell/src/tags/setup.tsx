@@ -70,7 +70,7 @@ export function Setup(): JSX.Element | null {
   ].join("\n");
 
   return (
-    <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0">
+    <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0" role="list">
       <Step label={setup.styles}>{styles}</Step>
       {component === undefined ? null : (
         <Step label={setup.component}>{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>

@@ -54,6 +54,23 @@ function wrongMarks(): ReadonlyArray<Fault> {
   });
 }
 
+function showsMarker(item: Element): boolean {
+  const { display, listStyleImage, listStyleType } = getComputedStyle(item);
+
+  return display.includes("list-item") && (listStyleType !== "none" || listStyleImage !== "none");
+}
+
+/**
+ * Safari takes the role from a list that shows no bullets or numbers. It leaves one in navigation alone, and the
+ * attribute gives the role back.
+ */
+function silentLists(): ReadonlyArray<Fault> {
+  return [...document.querySelectorAll("ol:not([role]), ul:not([role])")]
+    .filter((list) => list.closest(`nav, [role=navigation], ${SAMPLE}`) === null)
+    .filter((list) => ![...list.children].some(showsMarker))
+    .map((list) => ({ detail: wordsOf(list), name: "a list without bullets has no role" }));
+}
+
 /** What an element takes up. One with `display: contents` leaves it to its children. */
 function sizeOf(element: Element): { readonly height: number; readonly width: number } {
   if (getComputedStyle(element).display !== "contents") {
@@ -124,5 +141,12 @@ function reachedDemos(): ReadonlyArray<Fault> {
 export function structureFaults(): ReadonlyArray<Fault> {
   const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
 
-  return [...repeatedIds(ids), ...deadAnchors(new Set(ids)), ...wrongMarks(), ...unseenDemos(), ...reachedDemos()];
+  return [
+    ...repeatedIds(ids),
+    ...deadAnchors(new Set(ids)),
+    ...wrongMarks(),
+    ...silentLists(),
+    ...unseenDemos(),
+    ...reachedDemos(),
+  ];
 }

@@ -163,7 +163,7 @@ export function FilteredIndex({
               )}
             </div>
           )}
-          <ul className="flex flex-col gap-0.5 rounded-xl p-1 ring-1 ring-foreground/10">
+          <ul className="flex flex-col gap-0.5 rounded-xl p-1 ring-1 ring-foreground/10" role="list">
             {group.items.map((item) => (
               <li key={item.url}>
                 <SiteLink

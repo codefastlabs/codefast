@@ -54,7 +54,10 @@ function ReleaseListBody(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-3">
-      <ul className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4">
+      <ul
+        className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4"
+        role="list"
+      >
         {packages.map((facts) => (
           <li key={facts.id} className="-ms-px -mt-px border-s border-t border-border">
             <a

@@ -62,7 +62,7 @@ export function OnGithub({ className, heading, variant }: OnGithubProps): JSX.El
       >
         {page.onGithub}
       </Heading>
-      <ul className={variant === "page" ? "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col"}>
+      <ul className={variant === "page" ? "grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col"} role="list">
         {config.githubFiles.map((path) => (
           <li key={path}>
             <a

@@ -48,7 +48,9 @@ export function FeatureGrid({ children, variant = "cards" }: FeatureGridProps): 
       {variant === "list" ? (
         <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-6">{children}</dl>
       ) : (
-        <ul className={GRID_CLASS[variant]}>{children}</ul>
+        <ul className={GRID_CLASS[variant]} role="list">
+          {children}
+        </ul>
       )}
     </FeatureGridVariantContext>
   );
