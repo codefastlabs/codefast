@@ -73,6 +73,21 @@ interface NumberChange {
 }
 
 /**
+ * A step or a typed number that waits for the app to answer it.
+ */
+interface OpenChange {
+  /**
+   * The text that the form has heard of
+   */
+  heardText: string;
+
+  /**
+   * The number before the change
+   */
+  value: number | undefined;
+}
+
+/**
  * Context value for the InputNumber component.
  */
 interface InputNumberContextValue {
@@ -135,6 +150,11 @@ interface InputNumberContextValue {
    * Handler to go back to the default value
    */
   onReset: () => void;
+
+  /**
+   * Reference to the change of someone that the app has not answered
+   */
+  openChangeRef: RefObject<OpenChange | undefined>;
 
   /**
    * Function to write a value into the field
@@ -343,6 +363,11 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
    */
   const writtenRef = useRef<WrittenNumber>({ text: undefined, value });
 
+  /**
+   * The change of someone that the app has not answered, so that the form hears of the answer and of nothing else
+   */
+  const openChangeRef = useRef<OpenChange>(undefined);
+
   // Stable reference so an inline `formatOptions` literal doesn't churn the format callbacks every render.
   const formatOptionsKey = JSON.stringify(formatOptions);
   const stableFormatOptions = useMemo<Intl.NumberFormatOptions>(
@@ -428,6 +453,18 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   );
 
   /**
+   * Changes the value for someone, of which the form is to hear
+   * @param nextValue - The value to change to
+   */
+  const changeForSomeone = useCallback(
+    (nextValue?: number): void => {
+      openChangeRef.current ??= { heardText: inputRef.current?.value ?? "", value };
+      changeValue(nextValue);
+    },
+    [changeValue, value],
+  );
+
+  /**
    * Takes what someone typed as the value, and does nothing if nobody typed
    */
   const handleCommit = useCallback(() => {
@@ -439,8 +476,8 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
 
     const typedValue = parseValue(inputElement.value);
 
-    changeValue(Number.isNaN(typedValue) ? undefined : typedValue);
-  }, [changeValue, parseValue]);
+    changeForSomeone(Number.isNaN(typedValue) ? undefined : typedValue);
+  }, [changeForSomeone, parseValue]);
 
   /**
    * Drops what was typed, and goes back to the default value unless an app holds the number, which is then its to reset
@@ -469,9 +506,9 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       const parsedValue = parseValue(inputElement.value === text ? writtenValue : inputElement.value);
       const currentValue = Number.isNaN(parsedValue) ? 0 : parsedValue;
 
-      changeValue(clamp(operation(currentValue), min, max));
+      changeForSomeone(clamp(operation(currentValue), min, max));
     },
-    [changeValue, props.disabled, max, min, parseValue, props.readOnly],
+    [changeForSomeone, props.disabled, max, min, parseValue, props.readOnly],
   );
 
   /**
@@ -517,6 +554,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       max={max}
       min={min}
       numberReader={numberReader}
+      openChangeRef={openChangeRef}
       readOnly={props.readOnly}
       scope={__scopeInputNumber}
       value={value}
@@ -581,6 +619,7 @@ function InputNumberField({
     onIncrement,
     onIncrementToMax,
     onReset,
+    openChangeRef,
     readOnly,
     step,
     value,
@@ -602,8 +641,11 @@ function InputNumberField({
       if (!isFocused(event.currentTarget)) {
         onCommit();
       }
+
+      // The form hears of this text by the same event.
+      openChangeRef.current = undefined;
     },
-    [onCommit, onInput, writtenRef],
+    [onCommit, onInput, openChangeRef, writtenRef],
   );
 
   /**
@@ -783,6 +825,7 @@ function InputNumberField({
 
     if (inputElement && inputElement.value !== inputElement.defaultValue && !isFocused(inputElement)) {
       onCommit();
+      openChangeRef.current = undefined;
     }
   });
 
@@ -809,6 +852,29 @@ function InputNumberField({
       writtenRef.current = { text: undefined, value };
     }
   }, [inputRef, lastChange, value, writeValue, writtenRef]);
+
+  /**
+   * Tells the form of a step, or of a typed number that is written another way, once the field shows what the app makes
+   * of it.
+   */
+  useEffect(() => {
+    const inputElement = inputRef.current;
+    const openChange = openChangeRef.current;
+
+    if (!inputElement || !openChange) {
+      return;
+    }
+
+    const text = inputElement.value;
+    // The app can answer later, or never: until then the field shows the number before.
+    const isAnswered = value !== openChange.value || lastChange.value === openChange.value;
+
+    openChangeRef.current = isAnswered ? undefined : { ...openChange, heardText: text };
+
+    if (text !== openChange.heardText) {
+      reportText(inputElement, openChange.heardText);
+    }
+  }, [inputRef, lastChange, openChangeRef, value]);
 
   useFormReset(inputRef, onReset);
 
@@ -1189,6 +1255,21 @@ function isFocused(element: Element | null): boolean {
   const root = element?.getRootNode() as Document | ShadowRoot | undefined;
 
   return root !== undefined && root.activeElement === element;
+}
+
+/**
+ * Tells the form of a field that it has another text, which nobody typed
+ *
+ * @param inputElement - The field, which has the new text already
+ * @param heardText - The text that the form has heard of
+ */
+function reportText(inputElement: HTMLInputElement, heardText: string): void {
+  const { value: text } = inputElement;
+
+  // React takes an event for a change when the text is not the one it has seen last, and this way it does not see it.
+  inputElement.value = heardText;
+  Reflect.set(Object.getPrototypeOf(inputElement) as object, "value", text, inputElement);
+  inputElement.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
 /**

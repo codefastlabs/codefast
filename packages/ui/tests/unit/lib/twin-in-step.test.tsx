@@ -194,6 +194,57 @@ describe("a box that gets another `ref` in each render", () => {
   });
 });
 
+describe("a form that hears of a radio", () => {
+  const handleChange = vi.fn<(answer: FormDataEntryValue | null) => void>();
+
+  function Form({ children }: { readonly children: ReactElement }): JSX.Element {
+    return (
+      <form
+        onChange={({ currentTarget }) => {
+          handleChange(new FormData(currentTarget).get("answer"));
+        }}
+      >
+        {children}
+      </form>
+    );
+  }
+
+  beforeEach(() => {
+    handleChange.mockClear();
+  });
+
+  test.each(PARTS.filter(([, role]) => role === "radio"))(
+    "of the %s once, with its value",
+    async (_, role, __, part) => {
+      const user = userEvent.setup();
+
+      render(<Form>{part}</Form>);
+
+      for (const radio of screen.getAllByRole(role)) {
+        await user.click(radio);
+      }
+
+      expect(handleChange.mock.calls).toStrictEqual([["first"], ["second"]]);
+    },
+  );
+
+  test("also when it loses its mark to no other", () => {
+    const draw = (value: string | null): JSX.Element => (
+      <Form>
+        <RadioGroup name="answer" value={value}>
+          <RadioGroupItem aria-label="First" value="first" />
+          <RadioGroupItem aria-label="Second" value="second" />
+        </RadioGroup>
+      </Form>
+    );
+    const { rerender } = render(draw("first"));
+
+    rerender(draw(null));
+
+    expect(handleChange.mock.calls).toStrictEqual([[null]]);
+  });
+});
+
 describe("a form that the browser refuses", () => {
   test.each(PARTS)("gives the focus to the %s, and the next key works there", async (_, role, answered, part) => {
     const { control, twin } = renderInForm(role, part);

@@ -47,6 +47,16 @@ function dropRestoredState(control: HTMLElement): void {
   }
 }
 
+/** Whether a radio has lost its mark to another one, whose twin has yet to tell the form. */
+function hasLostMark(control: HTMLElement): boolean {
+  const marked = control.matches("[role=radio][aria-checked=false]")
+    ? control.closest("[role=radiogroup]")?.querySelector("[role=radio][aria-checked=true]")
+    : null;
+  const twin = marked?.nextElementSibling as HTMLInputElement | null | undefined;
+
+  return twin?.checked === false;
+}
+
 function keepInStep(control: HTMLElement | null): (() => void) | undefined {
   const parent = control?.parentElement;
 
@@ -79,10 +89,21 @@ function keepInStep(control: HTMLElement | null): (() => void) | undefined {
     control.addEventListener("click", handleAnswer, { signal });
   };
 
+  const handleReport = ({ target }: Event): void => {
+    const twin = control.nextElementSibling as HTMLInputElement | null;
+
+    if (twin && target === twin && hasLostMark(control)) {
+      // React has now seen this state, and takes the event for no change.
+      twin.checked = false;
+    }
+  };
+
   parent.addEventListener("focusin", handleFocusIn);
+  parent.addEventListener("click", handleReport, true);
 
   return () => {
     parent.removeEventListener("focusin", handleFocusIn);
+    parent.removeEventListener("click", handleReport, true);
   };
 }
 
@@ -91,7 +112,8 @@ function keepInStep(control: HTMLElement | null): (() => void) | undefined {
  *
  * @remarks
  * The control gets the focus of a twin that has no value when the form is sent, since a key there changes the twin
- * alone. The twin starts from what the control shows.
+ * alone. The twin starts from what the control shows. Of two radios that change, the one with the mark tells the form:
+ * Radix has both do it, and the form would have no value at the first.
  *
  * @since 0.19.0
  */

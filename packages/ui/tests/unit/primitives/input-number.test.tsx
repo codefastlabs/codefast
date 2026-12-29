@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, JSX, ReactNode, RefObject } from "react";
 import { createRef, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { renderToString } from "react-dom/server";
@@ -1680,6 +1680,158 @@ describe("input-number", () => {
       fireEvent.input(field, { target: { value: "4" } });
 
       expect(handleChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("what the form of the field hears", () => {
+    const handleFormChange = vi.fn<(text: FormDataEntryValue | null) => void>();
+
+    beforeEach(() => {
+      handleFormChange.mockClear();
+    });
+
+    /** A field in a form, with what the app does with each number, and a function for the app to set one itself. */
+    function renderInForm(answer: (value: number | undefined, set: (value?: number) => void) => void): {
+      field: HTMLInputElement;
+      setNumber: (value?: number) => void;
+      user: UserEvent;
+    } {
+      let setNumber: (value?: number) => void = () => {};
+
+      function App(): JSX.Element {
+        const [value, setValue] = useState<number | undefined>(3);
+
+        setNumber = setValue;
+
+        return (
+          <form
+            onChange={({ currentTarget }) => {
+              handleFormChange(new FormData(currentTarget).get("amount"));
+            }}
+          >
+            <InputNumber
+              locale="en-US"
+              value={value}
+              onChange={(next) => {
+                answer(next, setValue);
+              }}
+            >
+              <InputNumberField name="amount" />
+              <InputNumberIncrementButton>+</InputNumberIncrementButton>
+            </InputNumber>
+          </form>
+        );
+      }
+
+      render(<App />);
+
+      return {
+        field: screen.getByRole<HTMLInputElement>("spinbutton"),
+        setNumber: (value) => {
+          act(() => {
+            setNumber(value);
+          });
+        },
+        user: userEvent.setup(),
+      };
+    }
+
+    test("is each step, by a key or a button", async () => {
+      const { field, user } = renderInForm((value, set) => set(value));
+
+      await user.type(field, "{ArrowUp}");
+      await user.click(screen.getByRole("button", { name: "+" }));
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["4"], ["5"]]);
+    });
+
+    test("is the text that a typed number becomes", async () => {
+      const { field, user } = renderInForm((value, set) => set(value));
+
+      await user.type(field, "000");
+      await user.tab();
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["30"], ["300"], ["3000"], ["3,000"]]);
+    });
+
+    test("is what the app makes of a step", async () => {
+      const { field, user } = renderInForm((_, set) => set(10));
+
+      await user.type(field, "{ArrowUp}");
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["10"]]);
+    });
+
+    test("is an answer of the app that comes later, and what the field shows until then", async () => {
+      const { field, setNumber, user } = renderInForm(() => {});
+
+      await user.type(field, "7");
+      await user.tab();
+      setNumber(37);
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["37"], ["3"], ["37"]]);
+    });
+
+    test("is nothing that the app sets by itself, before and after a change of someone", async () => {
+      const { field, setNumber, user } = renderInForm((value, set) => set(value));
+
+      setNumber(4);
+      await user.type(field, "2");
+      await user.tab();
+      setNumber(50);
+
+      expect(field).toHaveValue("50");
+      expect(handleFormChange.mock.calls).toStrictEqual([["42"]]);
+    });
+
+    test("is a typed text once, also after a step that the app refused", async () => {
+      const { field, user } = renderInForm((value, set) => {
+        if (value !== 4) {
+          set(value);
+        }
+      });
+
+      await user.type(field, "{ArrowUp}7");
+      await user.tab();
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["37"]]);
+    });
+
+    test("is a text from the browser once, as the field writes it", () => {
+      const { field } = renderInForm((value, set) => set(value));
+
+      fireEvent.input(field, { target: { value: "1234" } });
+
+      expect(handleFormChange.mock.calls).toStrictEqual([["1,234"]]);
+    });
+
+    test("is nothing of a text that was typed before the page came to life", async () => {
+      const user = userEvent.setup();
+      const form = (
+        <form onChange={() => handleFormChange("a text")}>
+          <InputNumber defaultValue={3} locale="en-US">
+            <InputNumberField name="amount" />
+          </InputNumber>
+        </form>
+      );
+      const container = document.body.appendChild(document.createElement("div"));
+
+      container.innerHTML = renderToString(form);
+      await user.type(screen.getByRole("spinbutton"), "000");
+      await user.tab();
+      render(form, { container, hydrate: true });
+
+      expect(screen.getByRole("spinbutton")).toHaveValue("3,000");
+      expect(handleFormChange).not.toHaveBeenCalled();
+    });
+
+    test("is nothing when the app refuses a step", async () => {
+      const { field, user } = renderInForm(() => {});
+
+      await user.type(field, "{ArrowUp}");
+
+      expect(field).toHaveValue("3");
+      expect(handleFormChange).not.toHaveBeenCalled();
     });
   });
 
