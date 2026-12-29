@@ -46,19 +46,31 @@ export interface Visitor {
 
 type Rules = typeof InPage;
 
+/** The rules as the page finds them, once {@link inPage} has matched the arguments to the name. */
+type LoadedRules = Readonly<Record<keyof Rules, (...given: ReadonlyArray<unknown>) => unknown>>;
+
+/** Which rule to call, and with what. It reaches the page as data, never as code. */
+interface RuleCall {
+  readonly given: ReadonlyArray<unknown>;
+  readonly name: keyof Rules;
+}
+
 /**
  * Calls a function of `src/in-page` in the page.
  *
  * @since 0.0.0
  */
-export function inPage<Name extends keyof Rules>(
+export async function inPage<Name extends keyof Rules>(
   page: Page,
   name: Name,
   ...args: Parameters<Rules[Name]>
 ): Promise<Awaited<ReturnType<Rules[Name]>>> {
-  return page.evaluate<Awaited<ReturnType<Rules[Name]>>>(
-    `import("/@site-check/index").then((rules) => rules.${name}(...${JSON.stringify(args)}))`,
-  );
+  const call: RuleCall = { given: args, name };
+  // Text, because Vitest rewrites an import inside a function.
+  const rules = await page.evaluateHandle<LoadedRules>('import("/@site-check/index")');
+  const answer = await rules.evaluate((loaded, { given, name: rule }) => loaded[rule](...given), call);
+
+  return answer as Awaited<ReturnType<Rules[Name]>>;
 }
 
 /** Notes what goes wrong while the page loads and runs. */
