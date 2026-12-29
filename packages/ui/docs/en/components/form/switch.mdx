@@ -14,7 +14,8 @@ description: An on and off toggle.
 - The thumb slides to the inline end when checked, so it mirrors under `dir="rtl"`.
 - With `disabled` it fades and stops responding; with `aria-invalid` it takes a destructive border and ring.
 - Carries the `peer` class, so a `Label` placed after it follows its disabled and invalid state.
-- In a form it submits its `value` while it is on, `on` without one. A form reset goes back to `defaultChecked`.
+- In a form it submits its `value` while it is on, `on` without one. A form reset goes back to `defaultChecked`. An app
+  that passes `checked` sets it in the form's `onReset`.
 
 ## Examples
 

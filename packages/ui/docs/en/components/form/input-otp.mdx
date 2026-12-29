@@ -37,7 +37,8 @@ description: A one-time code input split into slots.
   to `numeric`.
 - The active slot shows a focus ring, and a blinking caret while it is empty; a disabled input fades every slot.
 - `aria-invalid` on `InputOTP` draws every slot in the destructive color.
-- In a form it submits the code under `name`. A form reset goes back to `defaultValue`.
+- In a form it submits the code under `name`. A form reset goes back to `defaultValue`. An app that passes `value` sets
+  it in the form's `onReset`.
 - While the code is empty, each slot shows its character of `placeholder`, muted.
 
 ## Examples

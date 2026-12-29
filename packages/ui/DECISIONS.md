@@ -615,7 +615,7 @@ is prevented in `onPointerDown` or in `onMouseDown`.
 
 ## A field waits for the app before it resets
 
-**Status:** Accepted
+**Status:** Superseded by [A form reset leaves what the app holds](#a-form-reset-leaves-what-the-app-holds)
 
 **Context.** An app can prevent the reset of its form, and the browser then leaves its own fields as they are. React
 runs the app's `onReset` at the root of its tree. A field that listens on the form itself comes before that, and cannot
@@ -629,7 +629,8 @@ typing.
 
 ## A menu takes the whole tap of a finger
 
-**Status:** Accepted
+**Status:** Superseded by
+[A finger opens and closes a menu with its tap](#a-finger-opens-and-closes-a-menu-with-its-tap)
 
 **Context.** Radix opens `DropdownMenu` and the menus of a `Menubar` as a pointer comes down, and closes a menu or a
 `Select` as one comes down beside it. A finger also comes down to scroll the page, so a scroll from the button opens the
@@ -720,6 +721,44 @@ pointer moves the highlight. From then on the highlight stays with its item. Bef
 
 **Consequences.** While results come in parts, the highlight moves by itself, always to the best one so far. An app that
 would rather keep it in place holds `value`.
+
+## A form reset leaves what the app holds
+
+**Status:** Accepted
+
+**Context.** An app can prevent the reset of its form, or set in `onReset` the values that it holds. It does so at the
+root of React's tree or in a listener of its own, so a control that listens on the form comes too early. Radix waits for
+the app, and then puts a control back to its first value also when the app holds that value. This undoes what the app
+has set in `onReset`. It is reported upstream ([4487](https://github.com/radix-ui/primitives/issues/4487)).
+
+**Decision.** Every control answers a reset after the app, and not at all when the app prevents it. A value of its own
+goes back to the default, and its handler gets it once. A value that the app holds is the app's to reset: the control
+leaves it and calls no handler. What Radix changes in answer to a reset goes no further. A press has an event of its
+own, which tells the two apart, so it counts at any time.
+
+**Consequences.** An app that holds a value sets it in the form's `onReset`, next to its other values. The browser puts
+the hidden field of a Radix control back by itself, and Radix sets it right a task later. A script that reads the form
+before that gets the first value. When the app stops the event on its way to the form, Radix does not hear of it, and
+the field keeps the first value until the control changes.
+
+## A finger opens and closes a menu with its tap
+
+**Status:** Accepted
+
+**Context.** Radix opens `DropdownMenu` and the menus of a `Menubar` as a pointer comes down. A finger also comes down
+to scroll the page, so a scroll from the button opens the menu. The press of VoiceOver in Safari and Firefox is a
+`click` alone, which Radix's button leaves unanswered ([1963](https://github.com/radix-ui/primitives/issues/1963)).
+Beside an open menu or `Select`, Radix does tell them apart: it closes as a mouse comes down, and with the `click` of a
+finger or a pen.
+
+**Decision.** The button of a menu answers a finger and a pen with the `click` of their tap, and a `click` alone in the
+same way. The mouse opens a menu as it comes down. A tap that opens a menu stays with the button, and does not reach a
+row or a link around it. An app keeps the menu shut by preventing `onPointerDown`, on every device. Preventing `onClick`
+does not, since apps do that to keep a link around the button from being followed. Closing is left to Radix.
+
+**Consequences.** A menu is still open as the `click` of a tap beside it comes, and an open menu keeps every press from
+the page, so the tap presses nothing under the finger. A menu that is not modal does not keep them: a tap beside it
+closes the menu and presses what it is on, as the mouse does, and a finger that scrolls the page leaves it open.
 
 ## License
 
