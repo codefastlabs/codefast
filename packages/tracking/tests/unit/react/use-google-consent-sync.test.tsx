@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { ConsentMode } from "#core/consent";
 import type { ConsentConfig } from "#core/consent-config";
 import { updateGoogleConsent } from "#destinations/google-analytics";
 import { useConsent } from "#react/use-consent";
@@ -78,6 +79,26 @@ describe("useGoogleConsentSync", () => {
 
     expect(updateGoogleConsent).toHaveBeenCalledWith({ ads: false, analytics: false });
     expect(loadGtagScript).not.toHaveBeenCalled();
+  });
+
+  it("tells Google what an opt-out region allows before the visitor has chosen", () => {
+    const storage = createMemoryConsentStorage();
+    const loadGtagScript = vi.fn();
+
+    // The strictest default until the server answers, then the visitor's own region.
+    const { rerender } = renderHook(
+      ({ mode }: { readonly mode: ConsentMode }) => {
+        useGoogleConsentSync(useConsent({ config: V1_CONFIG, mode, storage }), { loadGtagScript });
+      },
+      { initialProps: { mode: "opt-in" } },
+    );
+
+    expect(updateGoogleConsent).not.toHaveBeenCalled();
+
+    rerender({ mode: "opt-out" });
+
+    expect(updateGoogleConsent).toHaveBeenCalledExactlyOnceWith({ ads: false, analytics: true });
+    expect(updateGoogleConsent).toHaveBeenCalledBefore(loadGtagScript);
   });
 
   it("keeps a stored ads grant denied in Consent Mode when GPC is on", () => {

@@ -106,8 +106,11 @@ runs the tag in basic Consent Mode, loading it only once analytics is effective
 ### Runtime updates
 
 Whenever the visitor's decision changes (banner choice, preferences page, cross-tab sync), issue the consent **update**
-signal with the same mapping so already-loaded tags pick up the change without a reload. Implementations SHOULD also run
-an idempotent tag load when analytics becomes effective, for pages where the bootstrap did not run.
+signal with the same mapping so already-loaded tags pick up the change without a reload. Issue it too when the
+[resolved region](spec-server-lane.md) allows a category before any decision: the page loaded under the strictest
+default ([why](../DECISIONS.md#initial-consent-resolves-through-a-client-round-trip)), and only this signal tells the
+tag otherwise. Implementations SHOULD also run an idempotent tag load when analytics becomes effective, for pages where
+the bootstrap did not run.
 
 ### Event delivery
 
@@ -163,3 +166,7 @@ untouched.
 `{ads:false, analytics:false}` with it on → no transmission. `{ads:true, analytics:false}` → transmits, LDU off. LDU
 follows the decision `send` receives, so a stored `ads` grant overridden by GPC transmits (with the substitution on)
 under LDU; no decision → LDU on.
+
+**V7 — the region's default.** Nothing stored and analytics requested. The region resolves to opt-out after load → one
+update, `{ad_personalization:"denied", ad_storage:"denied", ad_user_data:"denied", analytics_storage:"granted"}`, before
+a tag that loads late. The region is unresolved, or resolves to opt-in → no update.
