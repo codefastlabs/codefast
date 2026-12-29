@@ -937,6 +937,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.2.7(@types/react@19.2.18)
+      playwright-core:
+        specifier: 'catalog:'
+        version: 1.66.1
       typescript:
         specifier: 'catalog:'
         version: 7.1.2

@@ -1909,3 +1909,19 @@ which the type check compiles.
 something else than the site does, links to a page that no site has, or shows code that is in no demo. A fact that only
 the README has moves to the site before it is cut. `homepage` in `package.json` is the site, so npm links to it beside
 the README.
+
+## The picture in a README shows what its example draws
+
+**Status:** Accepted
+
+**Context.** Nobody could see a component of `@codefast/ui` on npm or GitHub. A picture that someone puts together goes
+stale without a sign, as [the link preview](#a-site-draws-its-own-icons-and-link-preview) would. The specimen of the
+site's home names the version and counts the components and the palettes, and all three change.
+
+**Decision.** The README of `ui` shows the card that its example builds, in light and in dark, with the palette that the
+example imports. `pnpm --filter @apps/ui generate:picture` takes it from the first tutorial, in the site's build. The
+file is in the package's `docs/`, which npm does not get: it shows the picture from GitHub.
+
+**Consequences.** Whoever copies the example gets what the picture shows, and so does whoever follows the tutorial.
+Nothing fails when the card comes to look different from its picture, since no two computers draw letters alike. A
+change to how the card looks draws it again.
