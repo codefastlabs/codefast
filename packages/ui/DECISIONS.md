@@ -778,6 +778,40 @@ there. A control that took the pick over would have to call `onCheckedChange` fo
 `Switch` that saves at once would save it. A form that is sent before the scripts of its page run still sends what the
 browser put back.
 
+## Enter on a box sends its form
+
+**Status:** Accepted
+
+**Context.** Enter on a native checkbox, radio or range sends the form, as it does in a text field. Radix draws these as
+buttons, which a browser presses with Enter, so it prevents the key and nothing happens. An app can prevent the key in
+many places: on the control, around it, or in a listener of its own, as the key goes down or as the browser is about to
+press.
+
+**Decision.** Enter on `Checkbox`, on the items and cards of the checkbox and radio groups, and on the thumb of a
+`Slider` presses the first button that sends the form. The browser does its part first: it presses the control as it
+does every button, and that press becomes one on the button of the form. So it comes after every listener, and not at
+all when an app prevents the key. An Enter with which the app moves the focus presses nothing there. One with Alt,
+Control or Meta is left to the shortcuts of the app.
+
+**Consequences.** A `Switch` turns with Enter and a `Select` opens. An app that sends the form itself on Enter sends it
+twice, as with a native box, until it prevents the key. When the first of these buttons is disabled, the form is not
+sent: that is the standard, and Chrome takes the next button instead. Firefox does not send from a native range.
+
+## The thumb of a slider is a button
+
+**Status:** Accepted
+
+**Context.** Radix draws the thumb of a slider as a `span`. A label does not name it and does not lead to it, and it has
+no state of its own that says it is disabled.
+
+**Decision.** The thumb is a native `button` with the role of a slider. A lone thumb takes the `id` of the `Slider`, so
+a label finds it by `htmlFor`; with several thumbs, or none, the `id` stays with the group. The button belongs to no
+form, which would find it beside the hidden field under the same name. The press of the space bar ends there. A press on
+the track is kept from a label around the slider, which would give the focus to the first thumb.
+
+**Consequences.** A style or a script that looks for the `id` of a `Slider` finds the thumb and not the root. A press on
+a disabled thumb is no `click` for a row around it, as with a native field.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

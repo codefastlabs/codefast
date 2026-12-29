@@ -58,14 +58,14 @@ inside the card. Every part's props are on its API page, generated from the pack
 
 ## Accessibility
 
-| Key          | Action                                                                    |
-| ------------ | ------------------------------------------------------------------------- |
-| `Tab`        | Moves into the cards and out again; the cards are one Tab stop.           |
-| `↓` `→`      | Moves to the next card.                                                   |
-| `↑` `←`      | Moves to the previous card.                                               |
-| `Home` `End` | Moves to the first or last card.                                          |
-| `Space`      | Checks or unchecks the focused card.                                      |
-| `Enter`      | Does nothing. It does not send the form, as it does on a native checkbox. |
+| Key          | Action                                                          |
+| ------------ | --------------------------------------------------------------- |
+| `Tab`        | Moves into the cards and out again; the cards are one Tab stop. |
+| `↓` `→`      | Moves to the next card.                                         |
+| `↑` `←`      | Moves to the previous card.                                     |
+| `Home` `End` | Moves to the first or last card.                                |
+| `Space`      | Checks or unchecks the focused card.                            |
+| `Enter`      | In a form, presses its first submit button.                     |
 
 - `orientation="horizontal"` leaves only `←` and `→`, and `orientation="vertical"` only `↑` and `↓`.
 - With `dir="rtl"` on `CheckboxCards`, or from a `DirectionProvider`, `←` and `→` swap.

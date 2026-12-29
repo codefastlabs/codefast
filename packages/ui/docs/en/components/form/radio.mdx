@@ -13,7 +13,7 @@ description: A native radio input, for a plain form or react-hook-form's registe
 
 - A native `input type="radio"`, drawn with the same ring and dot as `RadioGroupItem`. Radios that share a `name` form
   one group.
-- `register` from react-hook-form works on it as it is, and Enter on it sends the form. On `RadioGroup` neither does.
+- `register` from react-hook-form works on it as it is, which it does not on `RadioGroup`.
 - Each radio takes its own `checked` or `defaultChecked`, and its own `onValueChange`.
 - In a form the checked radio submits its `value`, `on` without one. A form reset goes back to `defaultChecked`.
 - With `disabled` it fades and stops taking input; with `aria-invalid` it turns the destructive color.

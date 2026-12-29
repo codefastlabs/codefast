@@ -50,7 +50,7 @@ function CheckboxCardsItem({ checkboxClassName, children, className, ...props }:
       )}
       data-slot="checkbox-card"
     >
-      <TwinInStep>
+      <TwinInStep sendsForm>
         <CheckboxGroupPrimitive.Item
           className={cn(
             "peer relative mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border border-control shadow-xs transition-shadow duration-control ease-snappy outline-none group-aria-invalid/checkbox-cards:border-destructive group-aria-invalid/checkbox-cards:ring-3 group-aria-invalid/checkbox-cards:ring-destructive/20 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid disabled:cursor-not-allowed group-aria-invalid/checkbox-cards:aria-checked:border-primary aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:group-aria-invalid/checkbox-cards:border-destructive/50 dark:group-aria-invalid/checkbox-cards:ring-destructive/40 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary",

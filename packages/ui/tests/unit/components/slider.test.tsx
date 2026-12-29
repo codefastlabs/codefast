@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
+import { Label } from "#components/label";
 import { Slider } from "#components/slider";
 
 describe("slider", () => {
@@ -57,7 +59,7 @@ describe("slider", () => {
   test.each<[string, boolean, boolean]>([
     ["its own `disabled`", true, false],
     ["a disabled fieldset", false, true],
-  ])("tells a screen reader that each thumb is out of use with %s", (_, disabled, isFieldsetDisabled) => {
+  ])("takes each thumb out of use with %s", (_, disabled, isFieldsetDisabled) => {
     render(
       <fieldset disabled={isFieldsetDisabled}>
         <Slider aria-label="Volume" disabled={disabled} />
@@ -65,17 +67,78 @@ describe("slider", () => {
       </fieldset>,
     );
 
-    expect(screen.getAllByRole("slider").map((thumb) => thumb.getAttribute("aria-disabled"))).toStrictEqual([
-      "true",
-      "true",
-      "true",
-    ]);
+    const thumbs = screen.getAllByRole("slider");
+
+    expect(thumbs).toHaveLength(3);
+    expect(thumbs.filter((thumb) => thumb.matches(":enabled"))).toStrictEqual([]);
   });
 
-  test("says nothing of the kind of a thumb in use", () => {
-    render(<Slider aria-label="Volume" />);
+  test("takes its name from a label with `htmlFor`, which leads to the thumb", async () => {
+    const user = userEvent.setup();
 
-    expect(screen.getByRole("slider", { name: "Volume" })).not.toHaveAttribute("aria-disabled");
+    render(
+      <>
+        <Label htmlFor="volume">Volume</Label>
+        <Slider defaultValue={[50]} id="volume" />
+      </>,
+    );
+    await user.click(screen.getByText("Volume"));
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveFocus();
+  });
+
+  test.each<[string, Array<number>]>([
+    ["several thumbs", [20, 80]],
+    ["none", []],
+  ])("gives its `id` to the group with %s", (_, value) => {
+    render(<Slider aria-label="Price" id="price" value={value} />);
+
+    expect(screen.getByRole("group", { name: "Price" })).toHaveAttribute("id", "price");
+  });
+
+  test("is one field in its form, by a name that is the `id` too", () => {
+    render(
+      <form aria-label="Sound">
+        <Slider aria-label="Volume" defaultValue={[50]} id="volume" name="volume" />
+      </form>,
+    );
+
+    expect(screen.getByRole<HTMLFormElement>("form").elements.namedItem("volume")).toHaveValue("50");
+  });
+
+  test("keeps a press from a label around it, which would move the focus to the first thumb", () => {
+    render(
+      // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- its controls are the thumbs
+      <label>
+        Price
+        <Slider defaultValue={[20, 80]} />
+      </label>,
+    );
+
+    const [first, second] = screen.getAllByRole("slider");
+    const handlePress = vi.fn();
+
+    first?.addEventListener("click", handlePress);
+    fireEvent.click(second?.parentElement ?? document.body);
+
+    expect(handlePress).not.toHaveBeenCalled();
+  });
+
+  test("does not tell those around it of a press by the space bar", async () => {
+    const user = userEvent.setup();
+    const handlePress = vi.fn();
+
+    render(
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- a row
+      <div onClick={handlePress}>
+        <Slider aria-label="Volume" />
+      </div>,
+    );
+    await user.tab();
+    await user.keyboard(" ");
+
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveFocus();
+    expect(handlePress).not.toHaveBeenCalled();
   });
 
   test("tells a screen reader of an error on the element that has a role: a lone thumb, or the group", () => {
