@@ -104,7 +104,7 @@ const container = Container.fromModules(InfraModule);
 > **Normative — equivalence.** Loading a declared module is indistinguishable from loading a `Module.create` whose setup
 > binds each declaration, in list order, through the chain steps its keys stand for — strategy, then slot (`whenNamed`,
 > each `whenTagged`), then `when`, then `many`, then scope, then hooks. Slot last-wins, the displacement of an earlier
-> binding and what it still owes, registration order, the binding ids the module records, `unload`, `validate`,
+> binding and what it still owes, the order of bindings, the binding ids the module records, `unload`, `validate`,
 > `inspect` and `generateDependencyGraph` all answer exactly as they would for that setup. Each load builds bindings of
 > its own, so one declared module loaded into several containers shares nothing between them, as any module does.
 
@@ -149,9 +149,12 @@ scoped.bind(Database).toConstantValue(mockDatabase); // the child's binding shad
 > callback or its declarations; the container tracks "which modules are loaded" and "which binding belongs to which
 > module".
 
-> **Normative — deduplication.** Calling `container.load(M)` repeatedly, or `m.import(M)` from several modules, is a
-> no-op from the second time on. Dedup is based on **object identity**, not on `name`. Unload reference-counting uses
-> the same identity — see [Module management](container.md#module-management).
+> **Normative — deduplication.** A container runs the setup of a loaded module once: another `container.load(M)`, or
+> `m.import(M)` from another module, is only counted. Dedup is based on **object identity**, not on `name`. Unload
+> reference-counting uses the same identity — see [Module management](container.md#module-management).
+
+> **Normative — a setup only describes.** What it binds and imports is bound when
+> [a load that needs it](container.md#what-a-load-binds) ends well, not before.
 
 ## A `SyncModule` cannot import an `AsyncModule`
 

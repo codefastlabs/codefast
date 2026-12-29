@@ -152,6 +152,32 @@ identity and reference-counts what it loaded.
 **Consequences.** No module can remove another's bindings; a test overrides after loading. `load(asyncModule)` and a
 sync module importing an async one are compile errors. A module object can be loaded into many containers at once.
 
+## A load binds in one step, or not at all
+
+**Status:** Accepted
+
+**Context.** A setup, an import and a deactivation hook are code the container does not own. Each can throw, and an
+async one takes its time while other calls go on. Bindings that took effect as a setup made them would show the rest of
+the app a module that is half there. Taking them back after a throw cannot be done in full: an instance built meanwhile
+keeps what it was given, and another load may have displaced the same binding since.
+
+**Decision.** What a setup binds is set aside. The call that loads the module registers all of it in one step, once
+every setup it needs has ended well. When one throws there is nothing to undo: what was set aside is dropped, after the
+hooks of its constants have run. What is set aside has its place among the bindings and among the tokens from the start.
+So which of two loads ends first decides neither who wins a slot nor which service starts before another.
+
+A call that needs a module which another call is loading waits for that one setup and shares its outcome. The calls wait
+and the setups never do, so modules may import each other.
+
+An unload goes on when a hook throws, and reports it at the end. A module keeps its imports until its own hooks have
+run, since a hook may use them. Modules that import each other cannot each go last, so they go together.
+
+**Consequences.** A setup cannot resolve what its own call loads; another call has to load that first. One module that
+fails takes the others of its call with it, so a module the app can do without is loaded in a call of its own. A setup
+that awaits a load or an unload which waits for that setup never ends, and nothing tells the container so. Loads are
+counted, not named, so an unload cannot tell whose load it takes back. A dispose or an unbind of everything waits for no
+setup, and can close what one still uses.
+
 ## Auto-registration uses an explicit registry, never a global
 
 **Status:** Accepted

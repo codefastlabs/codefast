@@ -118,8 +118,10 @@ The binding's id is `identifier` because `.id()` is a method on the same object,
 **Registration happens on `to*()`, once, in the final slot.** The slot steps — `when*()`, `many()` — write fields on the
 unregistered object, so `to*()` registers a binding whose slot, predicate and membership are settled: one probe and one
 write, and a displaced binding is either deactivated or kept for its owed teardown. What follows — a scope, a hook — is
-written in place on the registered object, and none of it is anything the registry indexes on. Nothing re-registers, so
-`id()` is stable for the whole chain by construction.
+written in place on the registered object, and none of it is anything the registry indexes on. Registration mints the id
+and happens once, so `id()` is stable for the whole chain and ids rise in the order in which bindings are made. A chain
+of a module that is still loading registers with [the module](#loading-a-module), which hands its bindings to the
+registry later.
 
 **A rebind of a lone token is one registration.** `rebind(token)` hands out a chain whose registration deactivates the
 binding it displaces, so a token held as its lone default binding is swapped by the new chain's own `add`; a token
@@ -127,9 +129,9 @@ holding several slots is unbound first.
 
 **A declared binding is a chain that skips its steps.** `binding()` checks a definition and normalises it into a
 `DeclaredBinding` once, when the module is defined. Each load makes one `BindingChain` per declaration, copies the final
-shape into it and registers it with one `add`, as `to*()` does once its slot steps have run — so a load pays no chain
-step per binding. `Module.fromBindings` copies the caller's list and leaves the copy unfrozen, since every load walks
-it. `tests/integration/declared-module-parity.test.ts` holds the declared path to an independently written fluent setup.
+shape into it and registers it as `to*()` does once its slot steps have run — so a load pays no chain step per binding.
+`Module.fromBindings` copies the caller's list and leaves the copy unfrozen, since every load walks it.
+`tests/integration/declared-module-parity.test.ts` holds the declared path to an independently written fluent setup.
 
 **The ordering is a type-level guarantee.** `bind()` is typed as `BindToBuilder`, offering the slot steps and `to*()`
 only, and each `to*()` returns a builder with no slot step
@@ -144,31 +146,43 @@ step or a second `to*()` after it; `whenDefault()` checks the order for that rea
 
 ### A token's binding list appends in place and replaces on removal
 
-A token with several bindings keeps them in a list, in registration order. `add` **appends** to the array; a
-`removeById` or a displacement **replaces** it rather than splicing. The list's order is the order of the adds, so no
-binding carries a stamp of its own.
+A token with several bindings keeps them in a list, in the order in which they were made, which is that of their ids.
+`add` **appends** the newest to the array; everything else, a `removeById` or a displacement, **replaces** it rather
+than splicing. Only [a module that was loading](#loading-a-module) hands over a binding that is not the newest: that one
+is inserted by its id, or is itself the one displaced where a newer one has its slot.
 
 Selection walks the registry's list while running `when()` predicates, and a predicate is user code that may rebind the
 token being walked. The walk reads the list's length once before it starts: a removal hands it a new array, and an
 append lands past the length it read. Every candidate registered at selection start is evaluated, none registered during
 it is, and the read side needs no defensive copy.
 
-> **Invariant.** A removal or a displacement replaces a token's binding array and never splices one handed out; an
-> append lands in place; every selection walk reads its starting length first.
-> `tests/unit/resolution/select/candidates.test.ts` pins both halves.
+> **Invariant.** A removal, a displacement or an insertion replaces a token's binding array and never splices one handed
+> out; an append lands in place; every selection walk reads its starting length first.
+> `tests/unit/resolution/select/candidates.test.ts` pins both halves, and `tests/unit/core/registry.test.ts` the
+> insertion.
 
 ### The registry keeps the common token in one map, and a record for the rest
 
 Most tokens are bound once, to the default slot, with no predicate. `BindingRegistry` keeps exactly those in one map,
 token → binding. A token that becomes anything more — a second binding, a tagged slot, a predicate, a `many()` member —
 moves to a map of records, where a record is its binding list plus the tagged-slot indexes, allocated when a tagged slot
-first lands. A token is in exactly one of the two maps and moves back when its record shrinks to one default-slot
-binding. The record map and the id → binding index are built on first need.
+first lands. The bindings of a token are in exactly one of the two maps, and move back when its record shrinks to one
+default-slot binding. The record map and the id → binding index are built on first need.
 
 So a plain bind is one map write, and a synchronous resolve's first read, `getFastDefault()`, is a bare `Map.get` on the
 lone map. `getAll()` on a lone token materialises a one-element list, so the selection lanes ask `getFastDefault()`
 first. `has()` with no criteria reads the lone map's size before probing it, and once the lone probe fails,
 `getRecorded()` reads the record map alone.
+
+Each map lists its tokens in the order in which they came to it. `initializeAsync()` builds singletons in that order,
+those of the lone map first, and a teardown runs the hooks of constants in it. A binding that waits for the end of
+[a load](#loading-a-module) therefore has `reservePlace()` enter its token at once: with `undefined` for a binding in
+the lone map, with an empty record in the other. `addAwaited()` fills that place, and `releasePlace()` is for a binding
+that never comes. The registry counts what waits for each token, so the place goes with the last of its bindings.
+
+> **Invariant.** Every read takes an empty place for a token that is not bound, and a token has one only while a binding
+> of it waits. `tests/unit/core/registry.test.ts` holds a registry whose bindings come late to one that got each as it
+> was made.
 
 > **Invariant (shape).** `getFastDefault()` stays a single own-registry `Map.get` returning the binding — no record
 > indirection, no optional chain — and stays under V8's small-function size, so every caller inlines it. A
@@ -572,12 +586,12 @@ barrier. That comparison can hit only if the stack is the same object, so one `r
 
 `DefaultContainer`'s constructor builds what a resolve cannot happen without — the registry, the scope manager, the
 lifecycle manager and the resolver chain — and each allocates only its hot lane. Everything else arrives on first use:
-the inspector; the module ref, binding and import tables; the scope's in-flight and scoped caches; the registry's record
-map, id index and tagged indexes; the per-reader metadata caches, shared by every container reading through one reader;
-the plan compiler and plan maps; the lookup memo, class introspector and sync context pool; the activation-need cache.
-The registry's fast-default map is one shared empty map until the first `add`. So `createChild()` allocates one object
-with a parent reference and copies no binding, and a per-request child that only resolves through its parent allocates
-almost nothing. The scope and lifecycle managers stay eager, since every level reads them.
+the inspector; the records of modules and of calls that load them; the scope's in-flight and scoped caches; the
+registry's record map, id index and tagged indexes; the per-reader metadata caches, shared by every container reading
+through one reader; the plan compiler and plan maps; the lookup memo, class introspector and sync context pool; the
+activation-need cache. The registry's fast-default map is one shared empty map until the first `add`. So `createChild()`
+allocates one object with a parent reference and copies no binding, and a per-request child that only resolves through
+its parent allocates almost nothing. The scope and lifecycle managers stay eager, since every level reads them.
 
 The per-reader metadata cache holds one record per class — constructor metadata, whether it has a `@postConstruct`,
 whether accessor injection reads the container, the parameter list — each unknown until first asked and settled by the
@@ -601,6 +615,48 @@ to its owner, which runs hooks only when the binding owes a teardown.
 > **Invariant.** One binding maps to one owning container; sharing a binding object between registries would make two
 > containers share one instance. `tests/unit/resolution/singleton-on-binding.test.ts` pins the chain-shared read,
 > invalidation on unbind and rebind, enumeration for disposal, and a cached `undefined` distinct from a miss.
+
+### Loading a module
+
+A container keeps one `LoadedModule` for each run of a setup: what the setup has bound and imported, how far it is, what
+it threw, and who holds the module. `ModuleTables.current` finds the one that the next load of a module gets, so a
+second call joins the run that the first has begun. The first load allocates the tables, and a container without them
+skips all that follows here as it is disposed, since a child for one request comes and goes with each.
+
+**Bindings are staged.** A module's chains register through a `BindingRegistration` of the module's own. While that has
+a `staged` list, a binding goes there, and the registry only
+[keeps a place](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) for its token.
+`#bindStaged()` takes the lists of what a call has loaded and of all that this imports, and adds the bindings to the
+registry in the order of their ids. From then on the module has no list, and a late `bind()` reaches the registry at
+once. What it binds once it has gone is `orphaned`: kept for its hooks alone.
+
+**Calls wait, setups do not.** A setup never waits for one that is under way, and what it threw stays on its record.
+`#closeCall()` reads the records of all that a call needs. It binds when every one has ended well, and otherwise gives
+back what the call holds. A failed module is found by other calls until one of them is about to tell its caller. Were it
+set up anew sooner, a setup that still runs could load it again, and so on for as long as it fails.
+
+**A module goes with its last holder.** It is held by the calls that have loaded it (`loads`), by the calls under way
+that have come to it in their list (`pins`) and by the modules that import it (`importers`). When it loses one of these,
+`findUnheld()` goes up through its holders. It stops at the first that a caller holds. When there is none, it has found
+the module and those that import each other with it, which go in one step.
+
+**One teardown serves both ways.** `#closeCall()`, `#endSetup()` and `#tearDown()` are generators. Each hands out the
+hooks that one module owes, and the caller runs them, waiting for them or not, before it asks for the next. A module's
+imports are therefore given back only after its own hooks. What a module that goes had bound is kept with the displaced
+bindings until its turn comes, so a dispose that overtakes the teardown still finds it.
+
+> **Invariant.** A load that fails leaves the bindings, their order under each token and the counts as if it had never
+> been made. `tests/integration/module-rollback-parity.test.ts` holds a container whose loads fail to a twin that never
+> made them, and `tests/unit/container/module-loading.test.ts` pins each case.
+
+> **Invariant.** A container binds what the loads that have ended hold and what that imports, less what an unload has
+> taken back. Of its other modules it binds nothing new, and keeps only what a call under way still holds. A token's
+> bindings are in the order in which they were made. Every hook that a module owes runs once, and no error of a hook
+> goes untold. `tests/integration/module-graph-model.test.ts` holds random graphs and overlapping calls to that.
+
+> **Invariant.** A load walks what its modules import a fixed number of times, and an unload goes up from a module only
+> until it finds a caller. `tests/unit/container/module-scale.test.ts` runs out of time when a step for each module
+> walks the whole graph, or all the calls under way.
 
 ### The disposed guard
 
@@ -639,17 +695,21 @@ The index of every invariant above, with the test that pins it.
 
 **Model and types**
 
-| Invariant                                                                                                                    | Pinned by                                                                                        | Where                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `BindingChain` is the only construction site, its fields in one order.                                                       | `tests/unit/container/bind-to-builder-order.test.ts`, the suite's warm resolve rows              | [Bindings](#bindings-one-shape-one-construction-site-and-the-chain-is-the-binding)            |
-| Chain steps are absent from the type **and** throw on the wrong side of `to*()`.                                             | `tests/types/container-api.test.ts`, `tests/unit/container/bind-to-builder-order.test.ts`        | [The fluent chain](#the-fluent-chain-one-object-one-registration)                             |
-| A removal or displacement replaces a token's binding array, an append lands in place, and a selection walk reads its length. | `tests/unit/resolution/select/candidates.test.ts`                                                | [Binding list](#a-tokens-binding-list-appends-in-place-and-replaces-on-removal)               |
-| The common token lives in the lone map alone; `getFastDefault()` is one bare `Map.get`.                                      | `tests/unit/core/registry.test.ts`, `tests/integration/binding-lookup-parity.test.ts`            | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
-| A module-scoped token keeps no disposed or displaced container reachable.                                                    | `tests/integration/container-retention.test.ts`                                                  | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
-| A slot-occupying binding is indexed under its slot exactly while it holds it.                                                | `tests/unit/core/registry.test.ts`                                                               | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
-| Internal lanes take `Binding` and return `unknown`; lifecycle hooks stay method syntax.                                      | `tests/types/binding-variance.test.ts`                                                           | [Value-type erasure](#the-engine-erases-the-value-type)                                       |
-| `frame` is cleared whenever `scope` changes in place; leaving `scoped` retires every child's instance.                       | `tests/unit/resolution/cache-invalidation.test.ts`, `tests/unit/container/binding-chain.test.ts` | [The memoised `frame`](#the-memoised-frame-the-activation-stamp-and-scope-changes)            |
-| One binding belongs to one container; the singleton slot lives on the binding.                                               | `tests/unit/resolution/singleton-on-binding.test.ts`                                             | [Singleton slot](#one-binding-one-container-and-the-singleton-slot)                           |
+| Invariant                                                                                                              | Pinned by                                                                                         | Where                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `BindingChain` is the only construction site, its fields in one order.                                                 | `tests/unit/container/bind-to-builder-order.test.ts`, the suite's warm resolve rows               | [Bindings](#bindings-one-shape-one-construction-site-and-the-chain-is-the-binding)            |
+| Chain steps are absent from the type **and** throw on the wrong side of `to*()`.                                       | `tests/types/container-api.test.ts`, `tests/unit/container/bind-to-builder-order.test.ts`         | [The fluent chain](#the-fluent-chain-one-object-one-registration)                             |
+| Only an append lands in place in a token's binding array, all else replaces it, and a selection walk reads its length. | `tests/unit/resolution/select/candidates.test.ts`, `tests/unit/core/registry.test.ts`             | [Binding list](#a-tokens-binding-list-appends-in-place-and-replaces-on-removal)               |
+| The common token lives in the lone map alone; `getFastDefault()` is one bare `Map.get`.                                | `tests/unit/core/registry.test.ts`, `tests/integration/binding-lookup-parity.test.ts`             | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
+| A module-scoped token keeps no disposed or displaced container reachable.                                              | `tests/integration/container-retention.test.ts`                                                   | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
+| An empty place in either map reads as a token that is not bound, and a token has one only while a binding of it waits. | `tests/unit/core/registry.test.ts`                                                                | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
+| A slot-occupying binding is indexed under its slot exactly while it holds it.                                          | `tests/unit/core/registry.test.ts`                                                                | [The common token](#the-registry-keeps-the-common-token-in-one-map-and-a-record-for-the-rest) |
+| Internal lanes take `Binding` and return `unknown`; lifecycle hooks stay method syntax.                                | `tests/types/binding-variance.test.ts`                                                            | [Value-type erasure](#the-engine-erases-the-value-type)                                       |
+| `frame` is cleared whenever `scope` changes in place; leaving `scoped` retires every child's instance.                 | `tests/unit/resolution/cache-invalidation.test.ts`, `tests/unit/container/binding-chain.test.ts`  | [The memoised `frame`](#the-memoised-frame-the-activation-stamp-and-scope-changes)            |
+| One binding belongs to one container; the singleton slot lives on the binding.                                         | `tests/unit/resolution/singleton-on-binding.test.ts`                                              | [Singleton slot](#one-binding-one-container-and-the-singleton-slot)                           |
+| A load that fails leaves the bindings, their order and the counts as if it had never been made.                        | `tests/integration/module-rollback-parity.test.ts`, `tests/unit/container/module-loading.test.ts` | [Loading a module](#loading-a-module)                                                         |
+| A container binds what ended loads hold and what that imports, in the order it was made; each hook owed runs once.     | `tests/integration/module-graph-model.test.ts`                                                    | [Loading a module](#loading-a-module)                                                         |
+| A load walks what it imports a fixed number of times; an unload goes up only until it finds a caller.                  | `tests/unit/container/module-scale.test.ts`                                                       | [Loading a module](#loading-a-module)                                                         |
 
 **Selection and lookup**
 

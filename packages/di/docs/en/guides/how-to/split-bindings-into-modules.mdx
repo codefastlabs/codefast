@@ -29,6 +29,12 @@ A module that imports the others is the app. Here `LoggingModule` is imported tw
 What makes two imports the same is the module object, not its name. Export one `const` and import that, rather than
 calling a function that creates the module each time.
 
+The bindings of all modules are added in one step, once every setup has run. Two things follow from that:
+
+- A setup cannot use a binding that the same call loads. Load the module that has it first, in a call of its own.
+- When a setup throws, the call adds nothing, not even the modules that went well. Load a module the app can do without
+  in a call of its own.
+
 ## Load and remove one while running
 
 `load` adds a module to a container that already runs, and `unload` takes its bindings out again. What the module

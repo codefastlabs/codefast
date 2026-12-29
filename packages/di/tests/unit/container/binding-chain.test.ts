@@ -67,6 +67,17 @@ describe("slot steps before to*()", () => {
   });
 });
 
+describe("the id of a chain", () => {
+  it("comes after the ids of all that registered before it, whichever chain was begun first", () => {
+    const valueToken = token<number>("chain.id-order");
+    const container = Container.create();
+    const begunFirst = container.bind(valueToken);
+    const registeredFirst = container.bind(valueToken).many().toConstantValue(1).id();
+
+    expect(begunFirst.toConstantValue(2).id()).toBeGreaterThan(registeredFirst);
+  });
+});
+
 describe("a second hook on one chain", () => {
   const serviceToken = token<string>("chain.second-hook");
   const replaced = (): never => {

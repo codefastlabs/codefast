@@ -103,4 +103,24 @@ describe("rebind over an async deactivation", () => {
     expect(deactivated).toStrictEqual(["old"]);
     expect(container.resolve(service)).toBe("new");
   });
+
+  it("deactivates at the swap an instance that a resolve has created since rebind()", () => {
+    const service = token<string>("rd:CreatedMeanwhile");
+    const deactivated: Array<string> = [];
+    const container = Container.create();
+    container
+      .bind(service)
+      .toDynamic(() => "old")
+      .singleton()
+      .onDeactivation((value) => {
+        deactivated.push(value);
+      });
+    const replacement = container.rebind(service);
+    container.resolve(service);
+
+    replacement.toConstantValue("new");
+
+    expect(deactivated).toStrictEqual(["old"]);
+    expect(container.resolve(service)).toBe("new");
+  });
 });
