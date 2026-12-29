@@ -251,8 +251,8 @@ export function packageEdges(
 }
 
 /**
- * How one group's packages relate, in one sentence each: "ui depends on tv, installed with it, and takes theme as a
- * peer." A package no edge touches "stands alone".
+ * How one group's packages relate, in one sentence each: "ui depends on tv, installed with it." or "di-testing takes di
+ * as a peer." A package no edge touches "stands alone".
  *
  * @since 0.0.1
  */
