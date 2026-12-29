@@ -1,4 +1,5 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
 
 import { PageLink } from "#tags/page-link";
 import { Related } from "#tags/related";
@@ -26,15 +27,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Draws a list whose demos each wait for their module, and gives what it is in. */
+async function draw(list: ReactElement): Promise<HTMLElement> {
+  const { container } = await act(async () => render(atPath("/", list)));
+
+  return container;
+}
+
 describe("Related", () => {
-  it("links each component from a card whose thumbnail stays out of the way", () => {
-    const { container } = render(
-      atPath(
-        "/",
-        <Related
-          pages={[{ demo: "input-demo", href: "/components/form/input", reason: "For text.", title: "Input" }]}
-        />,
-      ),
+  it("links each component from a card whose thumbnail stays out of the way", async () => {
+    const container = await draw(
+      <Related pages={[{ demo: "input-demo", href: "/components/form/input", reason: "For text.", title: "Input" }]} />,
     );
     const thumbnail = container.querySelector("[data-demo='input-demo']");
 
@@ -46,19 +49,16 @@ describe("Related", () => {
     expect(thumbnail?.closest("a")).toBeNull();
   });
 
-  it("describes each link with its own reason, and draws the code in it", () => {
+  it("describes each link with its own reason, and draws the code in it", async () => {
     const page = { demo: "input-demo", href: "/components/form/input" };
 
-    render(
-      atPath(
-        "/",
-        <Related
-          pages={[
-            { ...page, reason: "For one line of text.", title: "Input" },
-            { ...page, href: "/components/form/textarea", reason: "When `rows` matter.", title: "Textarea" },
-          ]}
-        />,
-      ),
+    await draw(
+      <Related
+        pages={[
+          { ...page, reason: "For one line of text.", title: "Input" },
+          { ...page, href: "/components/form/textarea", reason: "When `rows` matter.", title: "Textarea" },
+        ]}
+      />,
     );
 
     expect(screen.getByRole("link", { description: "For one line of text.", name: "Input" })).toBeDefined();

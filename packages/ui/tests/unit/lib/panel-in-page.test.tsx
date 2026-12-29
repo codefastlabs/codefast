@@ -16,7 +16,7 @@ interface Place {
 }
 
 /** Opens a menu that stands from 600 to 900 in a page, and tells where the left edge of its panel comes. */
-function placePanel(viewport: boolean, { direction = "ltr", page, panel }: Place): number {
+async function placePanel(viewport: boolean, { direction = "ltr", page, panel }: Place): Promise<number> {
   const layout = stubLayout();
   const menu = new DOMRect(600, 0, 300, 36);
 
@@ -37,6 +37,8 @@ function placePanel(viewport: boolean, { direction = "ltr", page, panel }: Place
     </NavigationMenu>,
   );
   layout.report();
+  // Radix hears of the panel's new place in a moment.
+  await act(() => Promise.resolve());
 
   const content = screen.getByTestId("panel");
   const box = viewport ? content.closest('[data-slot="navigation-menu-viewport"]')!.parentElement! : content;
@@ -55,17 +57,17 @@ describe("PanelInPage", () => {
       ["ends with the menu when there is none", { page: 1000, panel: 500 }, 400],
       ["stays inside a page that is hardly wider", { page: 1000, panel: 950 }, 42],
       ["starts at the edge of a page that is narrower", { page: 1000, panel: 1100 }, 0],
-    ])("%s", (_name, place, left) => {
-      expect(placePanel(viewport, place)).toBe(left);
+    ])("%s", async (_name, place, left) => {
+      await expect(placePanel(viewport, place)).resolves.toBe(left);
     });
   });
 
-  test("lines up from the right in a page that reads from there", () => {
-    expect(placePanel(false, { direction: "rtl", page: 1000, panel: 500 })).toBe(400);
+  test("lines up from the right in a page that reads from there", async () => {
+    await expect(placePanel(false, { direction: "rtl", page: 1000, panel: 500 })).resolves.toBe(400);
   });
 
-  test("goes to the other end there when the panel would leave the page on the left", () => {
-    expect(placePanel(false, { direction: "rtl", page: 1600, panel: 950 })).toBe(600);
+  test("goes to the other end there when the panel would leave the page on the left", async () => {
+    await expect(placePanel(false, { direction: "rtl", page: 1600, panel: 950 })).resolves.toBe(600);
   });
 
   test("draws the menu where the page has no layout to measure", async () => {

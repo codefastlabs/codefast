@@ -63,14 +63,20 @@ describe("PrivacyChoices", () => {
     expect(analytics.getAttribute("aria-checked")).toBe("false");
   });
 
-  it("shows no switch until the region's default is known", () => {
+  it("shows no switch until the region's default is known", async () => {
+    const runtime = createTestRuntime(createMemoryConsentStorage());
+
     render(
-      <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
+      <TestSite consent={runtime}>
         <PrivacyChoices />
       </TestSite>,
     );
 
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe("Finding the default for your region…");
+
+    await act(() => resolveRegion(runtime));
+
+    expect(screen.getByRole("switch", { name: "Allow analytics" })).toBeDefined();
   });
 });

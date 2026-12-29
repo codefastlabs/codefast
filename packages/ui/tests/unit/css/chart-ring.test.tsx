@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { Bar, BarChart, Brush, Pie, PieChart, XAxis } from "recharts";
@@ -73,7 +73,9 @@ describe("a chart with the keyboard's focus", () => {
 
     const slice = document.querySelector<SVGElement>(".recharts-sector");
 
-    slice?.focus();
+    act(() => {
+      slice?.focus();
+    });
 
     expect(slice).toHaveFocus();
     expect(ringOf(slice)).toBeUndefined();

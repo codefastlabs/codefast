@@ -1,5 +1,5 @@
 import type { CommandCapture, CommandOption, CommandReference } from "@internal/docs-capture/model";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 
 import { commandNavGroups } from "#frame/docs-nav";
 import { en } from "#messages/en";
@@ -92,10 +92,13 @@ describe("CommandPage", () => {
     expect(report.textContent).toContain("3: #setup → anchor not found");
   });
 
-  it("shows the JSON document indented under its own tab, and says so in the caption", () => {
+  it("shows the JSON document indented under its own tab, and says so in the caption", async () => {
     stubContentWidth(900);
     renderInSite(<CommandPage name="audit:links" />);
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "--json" }));
+    // The outline follows the page in a moment.
+    await act(async () => {
+      fireEvent.mouseDown(screen.getByRole("tab", { name: "--json" }));
+    });
 
     const lines = screen.getByRole("group", { name: "JSON output, scrollable" }).querySelectorAll("code > span");
 
@@ -142,14 +145,17 @@ describe("CommandPage", () => {
 });
 
 describe("CommandsIndexPage", () => {
-  it("lists the commands by group, writers first", () => {
+  it("lists the commands by group, writers first", async () => {
     renderInSite(<CommandsIndexPage />);
 
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual([
       "Write",
       "Audit",
     ]);
-    fireEvent.change(screen.getByLabelText("Filter commands"), { target: { value: "links" } });
+    // The outline follows the page in a moment.
+    await act(async () => {
+      fireEvent.change(screen.getByLabelText("Filter commands"), { target: { value: "links" } });
+    });
     expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Audit"]);
   });
 });

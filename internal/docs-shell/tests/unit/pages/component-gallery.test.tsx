@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
+import type { ComponentProps } from "react";
 
 import { ComponentGallery } from "#pages/component-gallery";
 import { renderInSite } from "#tests/unit/support/site";
@@ -57,23 +58,37 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Opens the gallery, whose thumbnails each wait for the module of their demo. */
+async function openGallery(category?: ComponentProps<typeof ComponentGallery>["category"]): Promise<void> {
+  await act(async () => {
+    renderInSite(<ComponentGallery category={category} />);
+  });
+}
+
+/** Presses a button that draws more thumbnails. */
+async function press(name: string): Promise<void> {
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name }));
+  });
+}
+
 describe("ComponentGallery", () => {
-  it("shows a category's first six cards, then all of them", () => {
-    renderInSite(<ComponentGallery category="form" />);
+  it("shows a category's first six cards, then all of them", async () => {
+    await openGallery("form");
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Form");
     expect(screen.getAllByRole("listitem")).toHaveLength(6);
     expect(screen.getByText("Showing 6 of 7 in Form.")).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show all 7" }));
+    await press("Show all 7");
 
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
     expect(document.activeElement?.textContent).toContain("Switch");
     expect(screen.getAllByRole("link", { current: "page" }).map((link) => link.textContent)).toContain("Form7");
   });
 
-  it("lists categories only in its rail, never their components", () => {
-    renderInSite(<ComponentGallery category="form" />);
+  it("lists categories only in its rail, never their components", async () => {
+    await openGallery("form");
 
     const rail = screen.getByRole("navigation", { name: "Categories" });
 
@@ -84,8 +99,8 @@ describe("ComponentGallery", () => {
     ).toEqual(["All8", "Form7", "Overlay1"]);
   });
 
-  it("keeps the category rail outside the main landmark", () => {
-    renderInSite(<ComponentGallery category="form" />);
+  it("keeps the category rail outside the main landmark", async () => {
+    await openGallery("form");
 
     const main = screen.getByRole("main");
 
@@ -95,14 +110,14 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("navigation", { name: "Categories" })).toBeDefined();
   });
 
-  it("opens each card on the component's page, under its category", () => {
-    renderInSite(<ComponentGallery category="overlay" />);
+  it("opens each card on the component's page, under its category", async () => {
+    await openGallery("overlay");
 
     expect(screen.getByRole("link", { name: "Dialog" }).getAttribute("href")).toBe("/components/overlay/dialog");
   });
 
-  it("draws each card's demo as an inert thumbnail beside the link, hidden from assistive technology", () => {
-    renderInSite(<ComponentGallery category="overlay" />);
+  it("draws each card's demo as an inert thumbnail beside the link, hidden from assistive technology", async () => {
+    await openGallery("overlay");
 
     const card = screen.getByRole("listitem");
     const thumbnail = card.querySelector("[data-demo]");
@@ -113,14 +128,14 @@ describe("ComponentGallery", () => {
     expect(thumbnail?.contains(screen.getByRole("link", { name: "Dialog" }))).toBe(false);
   });
 
-  it("offers to clear the filter or search every page when nothing matches", () => {
-    renderInSite(<ComponentGallery />);
+  it("offers to clear the filter or search every page when nothing matches", async () => {
+    await openGallery();
 
     fireEvent.change(screen.getByLabelText("Filter components"), { target: { value: "sliderr" } });
 
     expect(screen.getByRole("status").textContent).toContain("No component matches “sliderr”");
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    await press("Clear filter");
 
     expect(document.activeElement).toBe(screen.getByLabelText("Filter components"));
     expect(screen.getAllByRole("listitem")).toHaveLength(6);

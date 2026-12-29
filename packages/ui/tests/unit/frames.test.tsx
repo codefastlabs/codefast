@@ -42,8 +42,11 @@ function renderInFrame(draw: (page: Document) => ReactNode) {
     throw new Error("The frame has no page.");
   }
 
+  // A browser takes the signal of any window. Here the class is that of Node, which an element of the frame refuses.
+  vi.stubGlobal("AbortController", view.AbortController);
   onTestFinished(() => {
     frame.remove();
+    vi.unstubAllGlobals();
   });
   render(createPortal(draw(page), page.body));
 
@@ -159,11 +162,18 @@ describe("in a frame", () => {
       </form>
     ));
 
-    act(() => {
-      page.querySelector<HTMLElement>("input:invalid")?.focus();
-    });
+    const twin = page.querySelector<HTMLElement>("input:invalid");
+    const handleBlur = vi.fn();
 
+    act(() => {
+      twin?.focus();
+    });
     expect(screen.getByRole("checkbox", { name: "Terms" })).toHaveFocus();
+
+    // Firefox takes its message down once the twin says that it was left.
+    twin?.addEventListener("blur", handleBlur);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Terms" }));
+    expect(handleBlur).toHaveBeenCalledTimes(1);
   });
 
   test("a press on a field's own label leaves the focus in the field", async () => {
@@ -293,7 +303,7 @@ describe("in a frame", () => {
     expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 
-  test("a panel of a navigation menu stays inside the frame", () => {
+  test("a panel of a navigation menu stays inside the frame", async () => {
     const layout = stubLayout();
     const menu = new DOMRect(200, 0, 300, 36);
     const { screen } = renderInFrame((page) => {
@@ -318,6 +328,8 @@ describe("in a frame", () => {
     });
 
     layout.report();
+    // Radix hears of the panel's new place in a moment.
+    await act(() => Promise.resolve());
 
     // It ends with the menu, since the frame has no room for it from the start.
     expect(screen.getByTestId("panel").style.translate).toBe(`${menu.width - 400}px`);

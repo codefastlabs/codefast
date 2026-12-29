@@ -201,6 +201,7 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.stubGlobal("IntersectionObserver", EagerIntersectionObserver);
 });
 
@@ -359,8 +360,6 @@ async function visit() {
   const reload = vi.fn();
 
   vi.stubGlobal("location", { reload });
-  // jsdom has no layout to scroll, which the router does at each page.
-  vi.stubGlobal("scrollTo", () => {});
   await act(async () => {
     render(<RouterProvider router={router} />);
   });

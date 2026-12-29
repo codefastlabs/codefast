@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 import { PackageGrid } from "#tags/package-grid";
@@ -26,7 +26,9 @@ describe("PackageGrid", () => {
 
     fireEvent.pointerDown(tooling);
     fireEvent.mouseDown(tooling);
-    tooling.focus();
+    act(() => {
+      tooling.focus();
+    });
     expect(revealed).toEqual([]);
 
     fireEvent.click(tooling);

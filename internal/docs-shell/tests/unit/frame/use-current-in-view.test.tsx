@@ -67,9 +67,11 @@ async function renderRouter(url: string, component: () => JSX.Element) {
   });
 
   render(<RouterProvider router={router} />);
-  await vi.waitFor(() => {
-    expect(router.state.resolvedLocation?.pathname).toBe(url);
-  });
+  await act(() =>
+    vi.waitFor(() => {
+      expect(router.state.resolvedLocation?.pathname).toBe(url);
+    }),
+  );
 
   return { router };
 }
@@ -102,7 +104,6 @@ beforeEach(() => {
       ? new DOMRect(0, [...parentElement.children].indexOf(this) * ROW - parentElement.scrollTop, 200, ROW)
       : new DOMRect(0, 0, 200, boxHeight);
   });
-  vi.stubGlobal("scrollTo", vi.fn());
   vi.stubGlobal(
     "ResizeObserver",
     class {

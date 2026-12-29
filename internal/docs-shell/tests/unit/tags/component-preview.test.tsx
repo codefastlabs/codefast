@@ -1,9 +1,8 @@
 import type { Appearance } from "@codefast/theme";
 import { AppearanceProvider, useAppearance } from "@codefast/theme";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { JSX } from "react";
+import type { JSX, ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { demoModule } from "#data/page-loader";
@@ -88,7 +87,9 @@ async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyAr
   document.body.append(container);
 
   await act(async () => {
-    hydrateRoot(container, <Page />, {
+    render(<Page />, {
+      container,
+      hydrate: true,
       onRecoverableError: (error) => {
         recoverableErrors.push(error);
       },
@@ -96,6 +97,13 @@ async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyAr
   });
 
   return recoverableErrors;
+}
+
+/** Draws previews in a browser, which each wait for the module of their demo. */
+async function draw(previews: ReactElement): Promise<void> {
+  await act(async () => {
+    render(previews);
+  });
 }
 
 function stubBrowserGlobals(prefersDark = false): void {
@@ -150,9 +158,7 @@ describe("ComponentPreview", () => {
   );
 
   it("gives the page's lead demo a heading its outline can link, and leaves every other preview alone", async () => {
-    await demoModule("counter-demo").load();
-
-    render(
+    await draw(
       <LeadDemoContext value="counter-demo">
         <ComponentPreview code="" name="counter-demo" />
       </LeadDemoContext>,
@@ -161,7 +167,7 @@ describe("ComponentPreview", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Preview" }).parentElement?.id).toBe(LEAD_PREVIEW_ID);
 
     cleanup();
-    render(
+    await draw(
       <LeadDemoContext value="another-demo">
         <ComponentPreview code="" name="counter-demo" />
       </LeadDemoContext>,
@@ -172,9 +178,7 @@ describe("ComponentPreview", () => {
 
   // jsdom lays nothing out, so this holds the classes the width comes from.
   it("gives its demo the box's whole width, centred unless it aligns to the start", async () => {
-    await demoModule("counter-demo").load();
-
-    render(
+    await draw(
       <>
         <ComponentPreview code="" name="counter-demo" />
         <ComponentPreview align="start" code="" name="counter-demo" />
@@ -188,9 +192,7 @@ describe("ComponentPreview", () => {
   });
 
   it("names its tab list after the heading it sits under, so two previews on a page differ", async () => {
-    await demoModule("counter-demo").load();
-
-    render(
+    await draw(
       <>
         <ComponentPreview code="" name="counter-demo" />
         <ComponentPreview code="" heading="Invalid" name="counter-demo" />
@@ -204,8 +206,7 @@ describe("ComponentPreview", () => {
   });
 
   it("gives its tabs the tap area of a phone control", async () => {
-    await demoModule("counter-demo").load();
-    render(<ComponentPreview code="" name="counter-demo" />);
+    await draw(<ComponentPreview code="" name="counter-demo" />);
 
     expect(screen.getAllByRole("tab").map((tab) => tab.classList.contains("hit-area"))).toEqual([true, true]);
   });

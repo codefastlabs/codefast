@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, JSX, ReactElement } from "react";
 import { useState } from "react";
@@ -249,7 +249,9 @@ describe("a form that the browser refuses", () => {
   test.each(PARTS)("gives the focus to the %s, and the next key works there", async (_, role, answered, part) => {
     const { control, twin } = renderInForm(role, part);
 
-    twin.focus();
+    act(() => {
+      twin.focus();
+    });
     expect(control).toHaveFocus();
 
     await userEvent.keyboard(" ");
@@ -283,7 +285,7 @@ describe("a form that the browser refuses", () => {
         screen.getByRole("checkbox").click();
       },
     ],
-  ])("tells the twin that it was left once the control %s, for the message of Firefox", (_, act) => {
+  ])("tells the twin that it was left once the control %s, for the message of Firefox", (_, leave) => {
     const { twin } = renderInForm(
       "checkbox",
       <>
@@ -293,10 +295,12 @@ describe("a form that the browser refuses", () => {
     );
     const onBlur = vi.fn();
 
-    twin.focus();
-    twin.addEventListener("blur", onBlur);
-    act();
-    screen.getByRole("checkbox").blur();
+    act(() => {
+      twin.focus();
+      twin.addEventListener("blur", onBlur);
+      leave();
+      screen.getByRole("checkbox").blur();
+    });
 
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
