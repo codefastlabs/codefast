@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
 import type { ComponentProps, JSX } from "react";
-import { createRef, useState } from "react";
+import { createRef } from "react";
 
 import { CheckboxGroup, CheckboxGroupIndicator, CheckboxGroupItem } from "#primitives/checkbox-group";
 
@@ -393,43 +393,35 @@ describe("checkbox-group", () => {
         expect(onValueChange).toHaveBeenCalledWith([]);
       });
 
-      test("a reset puts a controlled group back to the value it started with", async () => {
+      test("a reset goes back to the default value that the app gives by then", async () => {
         const user = userEvent.setup();
         const onSend = vi.fn();
-        const onValueChange = vi.fn();
+        const { rerender } = render(<DaysForm defaultValue={["monday"]} onSend={onSend} />);
 
-        function ControlledDaysForm(): JSX.Element {
-          const [days, setDays] = useState<Array<string>>(["monday", "tuesday"]);
-
-          return (
-            <DaysForm
-              required
-              value={days}
-              onSend={onSend}
-              onValueChange={(nextDays) => {
-                onValueChange(nextDays);
-                setDays(nextDays);
-              }}
-            />
-          );
-        }
-
-        render(<ControlledDaysForm />);
-
-        await user.click(screen.getByRole("checkbox", { name: "Wednesday" }));
-        await user.click(screen.getByRole("checkbox", { name: "Monday" }));
         await user.click(screen.getByRole("checkbox", { name: "Tuesday" }));
-        expect(checkedNames()).toStrictEqual(["Wednesday"]);
-        onValueChange.mockClear();
+        // As after an action of the form that has saved Wednesday.
+        rerender(<DaysForm defaultValue={["wednesday"]} onSend={onSend} />);
+        expect(checkedNames()).toStrictEqual(["Monday", "Tuesday"]);
         await user.click(screen.getByRole("button", { name: "Reset" }));
 
-        expect(checkedNames()).toStrictEqual(["Monday", "Tuesday"]);
-        expect(onValueChange).toHaveBeenCalledTimes(1);
-        expect(onValueChange).toHaveBeenCalledWith(["monday", "tuesday"]);
+        expect(checkedNames()).toStrictEqual(["Wednesday"]);
 
         await user.click(screen.getByRole("button", { name: "Send" }));
         expect(onSend).toHaveBeenCalledTimes(1);
-        expect(onSend).toHaveBeenCalledWith(["monday", "tuesday"]);
+        expect(onSend).toHaveBeenCalledWith(["wednesday"]);
+      });
+
+      test("a reset in the same turn as a press goes back to the default value", () => {
+        render(<DaysForm defaultValue={["monday"]} />);
+
+        const tuesday = screen.getByRole("checkbox", { name: "Tuesday" });
+
+        act(() => {
+          tuesday.click();
+          tuesday.closest("form")?.reset();
+        });
+
+        expect(checkedNames()).toStrictEqual(["Monday"]);
       });
 
       test("a reset sends what the boxes show, also for an item that came later", async () => {

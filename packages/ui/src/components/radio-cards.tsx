@@ -3,6 +3,7 @@ import type { ComponentProps, JSX } from "react";
 
 import { Label } from "#components/label";
 import { useRadioNavigation } from "#hooks/use-radio-navigation";
+import { KeepsHeldValue } from "#lib/held-value";
 import { RefusedFocus } from "#lib/refused-focus";
 import { behaviorSlot } from "#lib/slot";
 import { cn } from "#lib/utils";
@@ -34,16 +35,18 @@ interface RadioCardsProps extends ComponentProps<typeof RadioGroupPrimitive.Root
 /**
  * @since 0.3.16-canary.0
  */
-function RadioCards({ className, onFocus, onKeyDown, ...props }: RadioCardsProps): JSX.Element {
+function RadioCards({ className, onFocus, onKeyDown, onValueChange, ...props }: RadioCardsProps): JSX.Element {
   const navigation = useRadioNavigation({ onFocus, onKeyDown });
 
   return (
-    <RadioGroupPrimitive.Root
-      className={cn("group/radio-cards", className)}
-      {...behaviorSlot("radio-cards", props.asChild)}
-      {...props}
-      {...navigation}
-    />
+    <KeepsHeldValue value={props.value} onValueChange={onValueChange}>
+      <RadioGroupPrimitive.Root
+        className={cn("group/radio-cards", className)}
+        {...behaviorSlot("radio-cards", props.asChild)}
+        {...props}
+        {...navigation}
+      />
+    </KeepsHeldValue>
   );
 }
 
