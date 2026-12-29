@@ -434,6 +434,11 @@ async function attemptAsync(run: () => Promise<unknown>): Promise<unknown> {
   try {
     return snapshotOf({ value: await run() });
   } catch (error) {
+    // The dependencies begun beside the one that failed go on, and the next resolve would join a singleton that they
+    // still build and get its error. A graph waits for promises only, and a tick comes once none is left to go on.
+    await new Promise<void>((resolve) => {
+      process.nextTick(resolve);
+    });
     return snapshotOf({ error });
   }
 }
