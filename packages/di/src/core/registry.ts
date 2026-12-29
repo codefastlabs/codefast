@@ -15,7 +15,7 @@ import type { BindingIdentifier, Constructor, DependencyKey } from "#core/types"
  */
 interface TokenRecord {
   /**
-   * Registration order. An append lands in place; a removal or a displacement replaces the array,
+   * In the order in which they were made. An append lands in place; anything else replaces the array,
    * so a walk that read its length first is never shifted under.
    */
   bindings: Array<Binding>;
@@ -29,17 +29,23 @@ interface TokenRecord {
   simple: Map<BindingTag, Binding> | undefined;
   /** Bindings whose slot carries two or more criteria, bucketed by their first criterion. */
   multi: Map<BindingTag, Array<Binding>> | undefined;
+  /**
+   * How many more are to join these at the end of a load, save those that `#awaitedLone` counts. Until then, a record
+   * without a binding keeps the place.
+   */
+  awaited: number;
 }
 
 const NO_BINDINGS: ReadonlyArray<Binding> = Object.freeze([]);
 
 /** One construction site, so every record shares a hidden class. */
-function createTokenRecord(bindings: Array<Binding>): TokenRecord {
+function createTokenRecord(): TokenRecord {
   return {
-    bindings,
+    bindings: [],
     defaultOccupant: undefined,
     simple: undefined,
     multi: undefined,
+    awaited: 0,
   };
 }
 
@@ -52,7 +58,7 @@ function createTokenRecord(bindings: Array<Binding>): TokenRecord {
  * One shared empty map answers every read of a registry nothing was bound into, so a container
  * that only ever resolves through its parent — every per-request child — allocates no map.
  */
-const EMPTY_LONE: Map<DependencyKey, Binding> = new Map();
+const EMPTY_LONE: Map<DependencyKey, Binding | undefined> = new Map();
 
 const HELD_CONSTANT = 1;
 const HELD_ALIAS = 2;
@@ -64,10 +70,15 @@ export class BindingRegistry {
   // Monotonic mutation counter — lets resolvers version-stamp lookup caches across a container chain.
   #version = 0;
   // The common token lives here and nowhere else: exactly one default-slot binding, so the hot read
-  // of every resolve is a bare `Map.get` and a plain bind is one map write.
-  #lone: Map<DependencyKey, Binding> = EMPTY_LONE;
-  // Every other token — several bindings, a tagged slot, a predicate — has a record here, and a
-  // token is in exactly one of the two maps. Allocated by the first token that needs a record.
+  // of every resolve is a bare `Map.get` and a plain bind is one map write. Where only a binding that
+  // waits for the end of a load is to come, `undefined` keeps its place, and reads as an absent token.
+  #lone: Map<DependencyKey, Binding | undefined> = EMPTY_LONE;
+  // How many bindings wait for the end of a load. While none does, a bind needs no second probe for an empty place.
+  #awaited = 0;
+  // How many default-slot bindings of a token wait, not counting the one that an empty place above stands for.
+  #awaitedLone: Map<DependencyKey, number> | undefined;
+  // Every other token — several bindings, a tagged slot, a predicate — has a record here, and the bindings
+  // of a token are in exactly one of the two maps. Allocated by the first token that needs a record.
   #records: Map<DependencyKey, TokenRecord> | undefined;
   // Built on the first id-keyed read and maintained from then on: a bind-and-resolve container
   // never asks by id, so it never pays for the second map.
@@ -125,53 +136,140 @@ export class BindingRegistry {
   }
 
   /**
-   * Adds or replaces a binding using slot-aware last-wins. Returns the displaced binding, if any.
+   * Adds a binding and returns the one that it displaces, if any: of two in one slot, the one made last keeps it.
    *
    * @remarks The binding is stored by reference — it must come from the one binding builder, which
    * is what guarantees the single hidden class the resolver's hot reads depend on.
    */
   add(binding: Binding): Binding | undefined {
+    this.#noteAdded(binding);
+    const key: DependencyKey = binding.token;
+    const record = this.#records?.get(key);
+    if (record !== undefined && record.bindings.length !== 0) {
+      return this.#addToRecord(key, record, binding);
+    }
+    // The common bind: a fresh token taking the lone seat, one probe and one write. Kept small enough to be inlined.
+    if (
+      record === undefined &&
+      this.#awaited === 0 &&
+      isDefaultSlotBinding(binding) &&
+      this.#lone.get(key) === undefined
+    ) {
+      this.#byId?.set(binding.identifier, binding);
+      this.#setLone(key, binding);
+      return undefined;
+    }
+    return this.#join(key, record, binding, false);
+  }
+
+  /**
+   * Adds a binding that has waited in its place, among the others in the order in which all were made. Returns the one
+   * that is displaced, which is this one when its slot has got a later one meanwhile.
+   */
+  addAwaited(binding: Binding): Binding | undefined {
+    this.#noteAdded(binding);
+    this.#awaited -= 1;
+    const key: DependencyKey = binding.token;
+    const record = this.#records?.get(key);
+    const isLone = isDefaultSlotBinding(binding);
+    if (record !== undefined && !isLone) {
+      record.awaited -= 1;
+    }
+    if (record === undefined || record.bindings.length === 0) {
+      return this.#join(key, record, binding, true);
+    }
+    if (isLone) {
+      this.#countAwaitedLone(key, -1);
+    }
+    return this.#addToRecord(key, record, binding);
+  }
+
+  #noteAdded(binding: Binding): void {
     this.#bump();
     if (binding.kind === "constant") {
       this.#heldKinds |= HELD_CONSTANT;
     } else if (binding.kind === "alias") {
       this.#heldKinds |= HELD_ALIAS;
     }
-    const key: DependencyKey = binding.token;
-    const records = this.#records;
-    if (records !== undefined) {
-      const record = records.get(key);
-      if (record !== undefined) {
-        return this.#addToRecord(key, record, binding);
-      }
-    }
+  }
+
+  /** Adds a binding to a token that has a lone binding, an empty place in either map, or nothing. */
+  #join(key: DependencyKey, place: TokenRecord | undefined, binding: Binding, isAwaited: boolean): Binding | undefined {
     const occupant = this.#lone.get(key);
-    if (occupant === undefined) {
-      // The common bind: a fresh token taking the lone seat, one probe and one write.
-      if (this.#byId !== undefined) {
-        this.#byId.set(binding.identifier, binding);
+    const hasEmptySeat = occupant === undefined && this.#awaited !== 0 && this.#lone.has(key);
+    if (!isDefaultSlotBinding(binding)) {
+      // A second shape joins the token, which is what a record is for. What waits for the lone seat is to join it too.
+      if (hasEmptySeat) {
+        this.#countAwaitedLone(key, 1);
       }
-      if (isDefaultSlotBinding(binding)) {
-        this.#setLone(key, binding);
-      } else {
-        this.#createRecord(key, [binding]);
+      if (hasEmptySeat || occupant !== undefined) {
+        this.#deleteLone(key);
       }
+      this.#byId?.set(binding.identifier, binding);
+      this.#fillRecord(key, place, occupant === undefined ? [binding] : sortByAge(occupant, binding));
       return undefined;
     }
-    // Same slot, last wins: the newcomer takes the lone seat and nothing else moves.
-    if (isDefaultSlotBinding(binding)) {
-      this.#setLone(key, binding);
-      if (this.#byId !== undefined) {
-        this.#byId.delete(occupant.identifier);
-        this.#byId.set(binding.identifier, binding);
-      }
-      return occupant;
+    if (hasEmptySeat && !isAwaited) {
+      // It stood for one that still waits.
+      this.#countAwaitedLone(key, 1);
     }
-    // A second shape joins the token, which is what a record is for; every add is the newest, so it goes last.
-    this.#deleteLone(key);
-    this.#byId?.set(binding.identifier, binding);
-    this.#createRecord(key, [occupant, binding]);
-    return undefined;
+    if (occupant !== undefined && isAwaited) {
+      this.#countAwaitedLone(key, -1);
+    }
+    // Same slot, the one made last wins: it takes the lone seat and nothing else moves.
+    if (occupant !== undefined && occupant.identifier > binding.identifier) {
+      return binding;
+    }
+    if (this.#byId !== undefined) {
+      if (occupant !== undefined) {
+        this.#byId.delete(occupant.identifier);
+      }
+      this.#byId.set(binding.identifier, binding);
+    }
+    this.#setLone(key, binding);
+    return occupant;
+  }
+
+  /**
+   * Has the token of a binding that waits for the end of a load take its place now, not only when the load ends. A token
+   * keeps its place in a map as long as a binding of it is there or waits to come there.
+   */
+  reservePlace(binding: Binding): void {
+    this.#awaited += 1;
+    const key: DependencyKey = binding.token;
+    const record = this.#records?.get(key);
+    if (!isDefaultSlotBinding(binding)) {
+      (record ?? this.#createRecord(key)).awaited += 1;
+    } else if (this.#lone.has(key) || (record !== undefined && record.bindings.length !== 0)) {
+      this.#countAwaitedLone(key, 1);
+    } else {
+      this.#setLone(key, undefined);
+    }
+  }
+
+  /** Ends the wait of a binding that will not be added. */
+  releasePlace(binding: Binding): void {
+    this.#awaited -= 1;
+    const key: DependencyKey = binding.token;
+    if (!isDefaultSlotBinding(binding)) {
+      const record = this.#records!.get(key)!;
+      record.awaited -= 1;
+      this.#settle(key, record);
+    } else if (this.#lone.has(key) && this.#lone.get(key) === undefined) {
+      this.#vacateLone(key);
+    } else {
+      this.#countAwaitedLone(key, -1);
+    }
+  }
+
+  #countAwaitedLone(key: DependencyKey, change: 1 | -1): void {
+    const awaited = (this.#awaitedLone ??= new Map<DependencyKey, number>());
+    const count = (awaited.get(key) ?? 0) + change;
+    if (count === 0) {
+      awaited.delete(key);
+    } else {
+      awaited.set(key, count);
+    }
   }
 
   /** Remove all bindings for a token. Returns removed bindings. */
@@ -179,22 +277,23 @@ export class BindingRegistry {
     this.#bump();
     const lone = this.#lone.get(token);
     if (lone !== undefined) {
-      this.#deleteLone(token);
+      this.#vacateLone(token);
       this.#byId?.delete(lone.identifier);
       return [lone];
     }
-    const records = this.#records;
-    const record = records?.get(token);
-    if (records === undefined || record === undefined) {
+    const record = this.#records?.get(token);
+    if (record === undefined) {
       return [];
     }
-    records.delete(token);
+    const { bindings } = record;
+    this.#emptyRecord(record);
+    this.#settle(token, record);
     if (this.#byId !== undefined) {
-      for (const binding of record.bindings) {
+      for (const binding of bindings) {
         this.#byId.delete(binding.identifier);
       }
     }
-    return [...record.bindings];
+    return bindings;
   }
 
   /** Remove a specific binding by ID. Returns the removed binding or undefined. */
@@ -208,7 +307,7 @@ export class BindingRegistry {
     byId.delete(id);
     const key: DependencyKey = binding.token;
     if (this.#lone.get(key)?.identifier === id) {
-      this.#deleteLone(key);
+      this.#vacateLone(key);
       return binding;
     }
     const record = this.#records?.get(key);
@@ -231,12 +330,8 @@ export class BindingRegistry {
    * `getFastDefault()` first and reaches here only for a token that keeps a record.
    */
   getAll(token: Token<unknown> | Constructor): ReadonlyArray<Binding> {
-    const record = this.#records?.get(token);
-    if (record !== undefined) {
-      return record.bindings;
-    }
     const lone = this.#lone.get(token);
-    return lone === undefined ? NO_BINDINGS : [lone];
+    return lone === undefined ? this.getRecorded(token) : [lone];
   }
 
   /**
@@ -256,10 +351,10 @@ export class BindingRegistry {
 
   /** Check if any binding exists for token. */
   has(token: Token<unknown> | Constructor): boolean {
-    // A record is dropped with its last binding, so presence in either map is the whole answer. The
-    // size read keeps a container that never bound anything — every per-request child — off the probe.
+    // The size read keeps a container that never bound anything — every per-request child — off the probe.
     return (
-      (this.#lone.size !== 0 && this.#lone.has(token)) || (this.#records !== undefined && this.#records.has(token))
+      (this.#lone.size !== 0 && this.#lone.get(token) !== undefined) ||
+      (this.#records !== undefined && this.getRecorded(token).length !== 0)
     );
   }
 
@@ -268,11 +363,9 @@ export class BindingRegistry {
     if (this.#lone.size === 0 && this.#records === undefined) {
       return NO_BINDINGS;
     }
-    const allBindings: Array<Binding> = [...this.#lone.values()];
-    if (this.#records !== undefined) {
-      for (const record of this.#records.values()) {
-        allBindings.push(...record.bindings);
-      }
+    const allBindings: Array<Binding> = [...this.#lone.values()].filter((binding) => binding !== undefined);
+    for (const record of this.#records?.values() ?? []) {
+      allBindings.push(...record.bindings);
     }
     return allBindings;
   }
@@ -357,14 +450,27 @@ export class BindingRegistry {
     return this.#lone.get(token);
   }
 
-  #createRecord(key: DependencyKey, bindings: Array<Binding>): TokenRecord {
-    const record = createTokenRecord(bindings);
+  #createRecord(key: DependencyKey): TokenRecord {
+    const record = createTokenRecord();
     (this.#records ??= new Map<DependencyKey, TokenRecord>()).set(key, record);
+    return record;
+  }
+
+  /** Puts the first bindings of a token into a record: the one that has kept its place, if there is one. */
+  #fillRecord(key: DependencyKey, place: TokenRecord | undefined, bindings: Array<Binding>): void {
+    const record = place ?? this.#createRecord(key);
+    record.bindings = bindings;
     // A promoted lone binding carries its slot into the record, so index every founding binding.
     for (const binding of bindings) {
       this.#indexSlot(record, binding);
     }
-    return record;
+  }
+
+  #emptyRecord(record: TokenRecord): void {
+    record.bindings = [];
+    record.defaultOccupant = undefined;
+    record.simple = undefined;
+    record.multi = undefined;
   }
 
   /** The binding occupying `slot` in this record, found through the slot indexes, or `undefined`. */
@@ -389,38 +495,67 @@ export class BindingRegistry {
     if (!isPurePredicateBinding(binding)) {
       displacedBinding = this.#slotOccupant(record, binding.slot);
       if (displacedBinding !== undefined) {
+        if (displacedBinding.identifier > binding.identifier) {
+          return binding;
+        }
         this.#byId?.delete(displacedBinding.identifier);
         this.#deindexSlot(record, displacedBinding);
       }
     }
     // A selection may be walking this list inside a `when()` predicate. An append past the length it
-    // read cannot shift it, so it lands in place; a displacement replaces the array instead.
+    // read cannot shift it, so it lands in place; anything else replaces the array instead.
     if (displacedBinding !== undefined) {
       record.bindings = record.bindings.filter((candidate) => candidate !== displacedBinding);
     }
-    record.bindings.push(binding);
+    const newest = record.bindings.at(-1);
+    if (newest === undefined || newest.identifier < binding.identifier) {
+      record.bindings.push(binding);
+    } else {
+      const older = record.bindings.findLastIndex(({ identifier }) => identifier < binding.identifier);
+      record.bindings = record.bindings.toSpliced(older + 1, 0, binding);
+    }
     this.#byId?.set(binding.identifier, binding);
     this.#indexSlot(record, binding);
     this.#settle(key, record);
     return displacedBinding;
   }
 
-  // A record that shrank to one default-slot binding goes back to the lone map; an empty one goes.
+  // A record that shrank to one default-slot binding goes back to the lone map; an empty one goes, unless more are
+  // to join it.
   #settle(key: DependencyKey, record: TokenRecord): void {
     const { bindings } = record;
-    if (bindings.length === 0) {
+    if (bindings.length === 1 && isDefaultSlotBinding(bindings[0]!)) {
+      this.#emptyRecord(record);
+      this.#setLone(key, bindings[0]);
+    }
+    if (record.bindings.length !== 0) {
+      return;
+    }
+    if (record.awaited === 0) {
       this.#records!.delete(key);
-    } else if (bindings.length === 1 && isDefaultSlotBinding(bindings[0]!)) {
-      this.#records!.delete(key);
-      this.#setLone(key, bindings[0]!);
+    }
+    // One in the default slot that was to join the record waits for the lone seat again.
+    if (this.#awaitedLone?.has(key) === true && !this.#lone.has(key)) {
+      this.#countAwaitedLone(key, -1);
+      this.#setLone(key, undefined);
+    }
+  }
+
+  /** Empties the seat of a token in the lone map, and keeps its place for one that still waits. */
+  #vacateLone(key: DependencyKey): void {
+    if (this.#awaitedLone?.has(key) === true) {
+      this.#countAwaitedLone(key, -1);
+      this.#setLone(key, undefined);
+    } else {
+      this.#deleteLone(key);
     }
   }
 
   // Every write to the lone map goes through these three, so a cache of its entries has one place to follow them.
-  #setLone(key: DependencyKey, binding: Binding): void {
+  #setLone(key: DependencyKey, binding: Binding | undefined): void {
     let lone = this.#lone;
     if (lone === EMPTY_LONE) {
-      lone = this.#lone = new Map<DependencyKey, Binding>();
+      lone = this.#lone = new Map<DependencyKey, Binding | undefined>();
     }
     lone.set(key, binding);
   }
@@ -436,15 +571,8 @@ export class BindingRegistry {
   #ensureById(): Map<BindingIdentifier, Binding> {
     if (this.#byId === undefined) {
       const byId = new Map<BindingIdentifier, Binding>();
-      for (const binding of this.#lone.values()) {
+      for (const binding of this.allBindings()) {
         byId.set(binding.identifier, binding);
-      }
-      if (this.#records !== undefined) {
-        for (const record of this.#records.values()) {
-          for (const binding of record.bindings) {
-            byId.set(binding.identifier, binding);
-          }
-        }
       }
       this.#byId = byId;
     }
@@ -498,10 +626,10 @@ export class BindingRegistry {
   }
 }
 
-/**
- * Places a binding in its record by registration order: a fresh registration appends, and a binding a
- * chain took out and put back returns to its place.
- */
+function sortByAge(first: Binding, second: Binding): Array<Binding> {
+  return first.identifier < second.identifier ? [first, second] : [second, first];
+}
+
 /** A binding nothing has to be matched against: the default slot, no predicate, not a collection member. */
 function isDefaultSlotBinding(binding: Binding): boolean {
   return binding.slot.tags.length === 0 && binding.predicate === undefined && !binding.isMany;

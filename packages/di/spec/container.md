@@ -148,9 +148,10 @@ await container.unbindAllAsync();
 container.rebind(Logger).to(FileLogger).singleton();
 ```
 
-> **Normative — `unbindAll` resets module bookkeeping.** Clearing every binding also clears the module ref-counts,
-> binding-id lists and import records, so a module loaded before `unbindAll` can be `load()`ed again rather than being
-> silently skipped as already-loaded. Deactivation runs first, so a module singleton's hook still fires.
+> **Normative — `unbindAll` forgets the modules.** Clearing every binding also forgets every module, those
+> [still loading](#a-module-that-goes-while-it-loads) included, so a module loaded before `unbindAll` can be `load()`ed
+> again rather than being silently skipped as already-loaded. Both are done before the first deactivation hook runs: a
+> module singleton's hook still fires, and one that throws leaves no module counted as loaded.
 
 ### `rebind` semantics
 
@@ -228,6 +229,64 @@ await container.unloadAsync(AsyncFeatureModule);
 container.load(appRegistry);
 ```
 
+### What a load binds
+
+**Mental model.** A load sets up its modules first and binds afterwards, all in one step
+([why](../DECISIONS.md#a-load-binds-in-one-step-or-not-at-all)).
+
+> **Normative.** `load()`, `loadAsync()`, `Container.fromModules()` and `Container.fromModulesAsync()` set up the
+> modules they list, in order, each with the modules it imports. Once all these setups have ended and none has thrown,
+> the call registers what they bound in one step.
+>
+> - Nothing on the container shows any of it before that, not even to a setup: `resolve*()` and `has()` do not find it,
+>   and `unbind()` and `rebind()` do not reach it. A module whose bindings a setup reads is loaded by another call
+>   first, made before this one or in the setup.
+> - A token keeps its bindings in the order in which they were made, whichever load ends first. Of two that fill one
+>   [slot](binding.md#slots-and-last-wins--the-exact-definition), the one made last wins, be it a setup's or one that
+>   the app has made while a `loadAsync()` ran.
+> - A `load()` made in a setup is a call of its own, whose bindings are there when it returns. Only when what it loads
+>   needs a module whose setup still runs are they bound later, once that setup has ended.
+
+### A load that fails
+
+> **Normative.** When a setup throws, the call goes on to no other module of its list. It waits for the setups it needs
+> that have begun, and fails with what was thrown first. The container then holds what it would hold had the call not
+> been made, save what a setup did to the container itself, such as a load of its own:
+>
+> - Nothing of the call was registered, so it displaced nothing. A module that was loaded before stays, counted as
+>   before.
+> - The `onDeactivation` of each constant that a setup had bound runs. Such a hook can resolve nothing that only this
+>   call was to bind.
+> - The hooks of the last listed module come first, and those of each module before those of what it imports. An
+>   `import()` that fails in a sync setup has run the hooks of what it loaded before all of these.
+> - When hooks throw too, the call fails with one `AggregateError`: what the setup threw, then what each hook did. For a
+>   hook that returns a promise, a sync call reports an `AsyncDeactivationError`, as
+>   [a sync `unbind()`](#unbind-and-singleton-deactivation) does.
+>
+> An `import()` in a sync setup fails in the same way, and a setup that catches the error goes on without the import. An
+> async setup hears nothing of an import that fails: the call that loads the module does.
+
+### Loads that overlap
+
+**Mental model.** The setup of a module runs once, however many calls load the module at the same time.
+
+> **Normative.**
+>
+> - `loadAsync()` waits for the setup of a module that another call is loading, and for those of all that it imports,
+>   directly or not. When one of them fails, every call that waits for it [fails too](#a-load-that-fails).
+> - Once one of these calls has rejected, the next call that comes to the failed module runs its setup again. A module
+>   that had imported it before and is still loading fails with the earlier setup, and so does each call that needs that
+>   module.
+> - The module is bound by the first of these calls to end well, and stays when another one fails.
+> - Several `loadAsync()` of the same modules, in whatever order each lists them, are one load that counts for each of
+>   its callers.
+> - Modules that import each other load as any others do, since an `import()` of a module whose setup is running returns
+>   at once.
+> - Only `import()` tells the container which module needs which. A setup that awaits a `loadAsync()` or an
+>   `unloadAsync()` of its own module, or of one that imports it, never ends. Nor do two setups that each await a load
+>   of the other's module, nor a hook that awaits a load or an unload which waits for that hook.
+> - A setup or a hook that loads a module again whenever that module fails goes on for as long as it fails.
+
 ### Reference counting for shared deps
 
 **Mental model.** A module imported by several others is set up once and torn down once — when the last importer is
@@ -244,6 +303,19 @@ container.load(AppModule); // AppModule (ref:1) + ModuleB (ref:2 — setup is a 
 container.unload(ModuleA); // ModuleA unloaded; ModuleB ref:2→1 — not unbound
 container.unload(AppModule); // AppModule unloaded; ModuleB ref:1→0 — ModuleB unbound
 ```
+
+> **Normative — modules that import each other.** Their imports of each other do not keep them. Once no call and no
+> other module holds any of them, all of them are unbound in one step, before the first of their hooks runs, so a hook
+> of one finds none of the others. The hooks begin with those of the module that was unloaded, and follow the imports
+> from there.
+
+> **Normative — what an unload takes back.** Loads are counted, not told apart by who made them.
+>
+> - An unload of just the modules that a running `loadAsync()` lists takes back that load, the oldest where there are
+>   several. One that has failed still counts as running until it has given back what it holds and the hooks that this
+>   sets off have run, unless ended calls have loaded all of these modules meanwhile.
+> - Any other unload takes back, for each time it lists a module, a load of it that has ended, else one that still runs,
+>   else the hold of the module that imported it last.
 
 ### `Container.fromModules` dedup behaviour
 
@@ -264,11 +336,46 @@ const container = Container.fromModules(ModuleA, ModuleB);
 > - The bindings are removed from the registry.
 > - Cached singleton instances belonging to that module are **deactivated** — `onDeactivation` and `@preDestroy()` are
 >   called.
+> - Only then does the module give back what it imports, one module after the other, so a hook can still resolve what
+>   its module imported, save modules that [import it in turn](#reference-counting-for-shared-deps).
+> - A hook that throws stops neither the unload nor the hooks of other instances. The call then throws that error, or an
+>   `AggregateError` of several in the order the hooks ran.
 > - A binding the module registered that a later last-wins bind displaced is torn down the same way: its cached
 >   singleton, or a constant's owed `onDeactivation`, runs at this unload rather than waiting for `disposeAsync()`.
 > - A sync `unload()` is only safe if every deactivation handler is sync. If any is async, `unloadAsync()` must be used:
 >   a sync `unload()` that meets one throws `AsyncDeactivationError` only after the module is unloaded and every
 >   deactivation stage of its instances has run, as [a sync `unbind()`](#unbind-and-singleton-deactivation) does.
+>
+> A call that lists several modules unloads one after the other. It leaves alone a module that was not loaded when the
+> call was made, though a hook may load it meanwhile.
+
+### A module that goes while it loads
+
+> **Normative.** An unload can take a module out of a call that still loads it
+> ([when](#reference-counting-for-shared-deps)). From then on the call sets that module up and binds it only when
+> another of its modules imports it. It goes on with its other modules, and fails only when a setup or a hook throws.
+>
+> - A module that the call has yet to come to can still go with an unload of another load of it. The call then sets it
+>   up again at its turn.
+> - `unloadAsync()` waits for the setup of the module and those of all it imports before it runs the hooks of what they
+>   had bound.
+> - `unload()` waits for none. It runs the hooks of a module whose setup has ended. Those of one whose setup still runs
+>   follow when that ends, and what they throw then fails each call that waits for that setup.
+> - `unbindAll()`, `unbindAllAsync()` and `disposeAsync()` take out every module that is loading, and wait for no setup.
+>   A call that still runs registers nothing more. The hooks of what its setups had bound come after those of what was
+>   registered. Those of a setup that still runs wait for its end after an unbind, and run at once in a dispose.
+> - What a setup binds once its module has gone is never registered, and what it imports is not loaded. The hook of a
+>   constant bound so runs when the setup ends, or at `disposeAsync()` for one bound later still.
+
+### What a module does after its setup
+
+> **Normative.** Code that a setup has started and did not wait for can still bind and import after the setup has ended.
+> What it does then goes with the module, as what the setup did.
+>
+> - A binding is registered at once, or with the others while the load still runs.
+> - An `import()` is a load of its own, for which no call waits. When it fails, a sync module hears of it from
+>   `import()`, and for an async one it is an unhandled rejection. Once the module has failed or is about to go, such an
+>   import does nothing.
 
 ## Container-level activation hooks
 
@@ -516,7 +623,7 @@ container.resolve(Logger, { name: "file" }); // FileLogger
 `cachedSingletonCount` (how many singletons are cached here, also excluding the parent), `hasParent`, and `isDisposed`.
 `inspect` on a disposed container throws `DisposedContainerError`, like every other read, so a snapshot you hold always
 reads `isDisposed: false` — the field records the state the snapshot was taken in. `ownBindings` lists one token's
-bindings in registration order; the order between tokens is unspecified.
+bindings in the order in which they were made; the order between tokens is unspecified.
 
 Each `BindingSnapshot` carries: `tokenName`, `kind`, `scope`, `slot`, `id`, and `isMany` — `true` for a collection
 member, the binding `resolveAll` takes and `resolve` never selects
@@ -545,8 +652,8 @@ explain(container, Logger, { ancestors: [Settlement] }).steps[0].rule;
 
 - **`steps`** holds one entry per registry that holds a token the lookup asked for, in reading order, and again for each
   alias the lookup follows. Each step carries `tokenName`, `depth` (`0` is the container asked, `1` its parent), every
-  binding the registry holds for the token as `candidates` in registration order, the `rule` that settled the step, and
-  the binding it `selected`. A step with no eligible candidate has neither, and the lookup moves up.
+  binding the registry holds for the token as `candidates` in the order in which they were made, the `rule` that settled
+  the step, and the binding it `selected`. A step with no eligible candidate has neither, and the lookup moves up.
 - **A candidate's `verdict`** is `eligible`, `slot-mismatch` (the slot declares a criterion the request does not carry,
   or the request carries criteria and the slot is the default one), `predicate-refused` (the slot matched and `when()`
   returned `false`), or `collection-member` (a `many()` binding, which only `resolveAll` takes).

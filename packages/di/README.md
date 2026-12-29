@@ -455,8 +455,9 @@ const container = Container.fromModules(AppModule);
 ```
 
 `Module.createAsync` lets you await during setup — for remote config or connections. Load those with
-`Container.fromModulesAsync` or `container.loadAsync`. Modules are ref-counted: loading one twice counts once, and
-`unload` removes its bindings only when the count reaches zero.
+`Container.fromModulesAsync` or `container.loadAsync`. Modules are ref-counted: one that is loaded twice is set up once,
+and `unload` removes its bindings only when the count reaches zero. A load adds all bindings in one step at its end, and
+none when a setup throws.
 
 A module with no logic of its own can be written as a list instead. Each `binding()` states one binding with the fluent
 chain's own vocabulary, is typed exactly as the chain is, and is checked where it is written:

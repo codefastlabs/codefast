@@ -89,11 +89,12 @@ bind(token)
 ### Other principles
 
 - **Explicit wiring.** Decorators are optional; an entire app can be written with explicit bindings.
-- **Last-wins per slot.** `bind()` applies slot-aware last-wins at registration time: the same slot replaces, a
-  different slot appends ([Slots and last-wins](binding.md#slots-and-last-wins--the-exact-definition)).
-- **Eager commit.** `to*()` commits the binding into the registry immediately, exactly **once** for the whole chain, in
-  its final slot. Every read after that (`has`, `resolve*`, `validate`, `inspect`) sees it, even if the chain is
-  abandoned midway; a later scope or hook is written in place on the registered binding.
+- **Last-wins per slot.** Of two bindings of a token in one slot, the one made last wins; bindings in different slots
+  are kept side by side ([Slots and last-wins](binding.md#slots-and-last-wins--the-exact-definition)).
+- **Eager commit.** On a container, `to*()` commits the binding into the registry immediately, exactly **once** for the
+  whole chain, in its final slot. Every read after that (`has`, `resolve*`, `validate`, `inspect`) sees it, even if the
+  chain is abandoned midway; a later scope or hook is written in place on the registered binding. In a module's setup it
+  commits to the module, whose bindings [the load registers](container.md#what-a-load-binds).
 - **Async must be explicit.** `resolve()` on an async binding throws `AsyncResolutionError`; it never returns a
   `Promise` it created. Once an async singleton is cached — by `resolveAsync()` or `initializeAsync()` — a plain
   `resolve()` returns that instance.

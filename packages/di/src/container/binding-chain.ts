@@ -58,8 +58,8 @@ import type { ScopeManager } from "#lifecycle/scopes";
 /**
  * Where a chain registers, and on whose behalf.
  *
- * @remarks Built once per container and shared by every chain it creates. `moduleBindingIds` is
- * present exactly when the chain belongs to a module load.
+ * @remarks One is shared by every chain that a container's own `bind()` creates, and each module has
+ * its own. `moduleBindingIds` is present exactly in a module's.
  *
  * @since 0.5.0-canary.8
  */
@@ -67,6 +67,10 @@ export interface BindingRegistration {
   readonly registry: BindingRegistry;
   readonly scope: ScopeManager;
   readonly moduleBindingIds: Array<BindingIdentifier> | undefined;
+  /** Gets the bindings in place of the registry while their module is still loading. */
+  readonly staged?: Array<Binding> | undefined;
+  /** Gets them once the module has gone. */
+  readonly orphaned?: Map<BindingIdentifier, Binding> | undefined;
   /** Runs for a binding this registration displaces, deactivating it on the spot. */
   readonly deactivateDisplaced?: ((binding: Binding) => void) | undefined;
   /** Notes a displaced binding so the container can still tear it down, when nothing deactivates it on the spot. */
@@ -74,6 +78,9 @@ export interface BindingRegistration {
 }
 
 // ── BindingChain ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** What stands in for the id of a chain that has yet to register; no binding is ever given it. */
+const UNREGISTERED_ID = 0 as BindingIdentifier;
 
 /**
  * The one builder behind `bind()` and every `to*()` return type — and the binding it registers.
@@ -98,13 +105,13 @@ export class BindingChain<Value, Names extends string = string>
 {
   // The binding. Every field, every kind, written in this order and nowhere else: one hidden class.
   kind: BindingKind = "constant";
-  readonly identifier: BindingIdentifier = generateBindingId();
+  identifier: BindingIdentifier = UNREGISTERED_ID;
   inFlight = false;
   frame: ResolutionFrame | undefined = undefined;
   rootContext: ResolutionContext | undefined = undefined;
   activationStamp: number = NO_ACTIVATION_STAMP;
   instance: unknown = NO_INSTANCE;
-  scopedCacheKey: BindingIdentifier = this.identifier;
+  scopedCacheKey: BindingIdentifier = UNREGISTERED_ID;
   readonly token: Token<Value, Names> | Constructor<Value>;
   slot: BindingSlot = DEFAULT_BINDING_SLOT;
   predicate: BindingConstraint | undefined = undefined;
@@ -145,40 +152,25 @@ export class BindingChain<Value, Names extends string = string>
     }
   }
 
+  /** Closes the slot steps, and mints the id only now, so that ids rise in the order in which bindings are made. */
+  #markRegistered(): void {
+    this.#isRegistered = true;
+    this.identifier = generateBindingId();
+    this.scopedCacheKey = this.identifier;
+  }
+
   #register(kind: BindingKind, scope: BindingScope): this {
     this.kind = kind;
     this.scope = scope;
-    this.#isRegistered = true;
-    const registration = this.#registration;
-    const displaced = registration.registry.add(this.#binding);
-    if (displaced !== undefined) {
-      if (registration.deactivateDisplaced !== undefined) {
-        registration.deactivateDisplaced(displaced);
-      } else {
-        registration.onDisplaced?.(displaced);
-      }
-    }
-    if (registration.moduleBindingIds !== undefined) {
-      registration.moduleBindingIds.push(this.identifier);
-    }
+    this.#markRegistered();
+    file(this.#binding, this.#registration);
     return this;
   }
 
   /** Registers a declared module's bindings in list order, each a chain of its own, handled as `to*()` handles one. */
   static registerDeclared(declarations: ReadonlyArray<DeclaredBinding>, registration: BindingRegistration): void {
-    const { registry, moduleBindingIds, deactivateDisplaced, onDisplaced } = registration;
     for (let index = 0; index < declarations.length; index += 1) {
-      const declaration = declarations[index]!;
-      const binding = BindingChain.#fromDeclaration(declaration, registration);
-      const displaced = registry.add(binding);
-      if (displaced !== undefined) {
-        if (deactivateDisplaced === undefined) {
-          onDisplaced?.(displaced);
-        } else {
-          deactivateDisplaced(displaced);
-        }
-      }
-      moduleBindingIds?.push(binding.identifier);
+      file(BindingChain.#fromDeclaration(declarations[index]!, registration), registration);
     }
   }
 
@@ -200,7 +192,7 @@ export class BindingChain<Value, Names extends string = string>
     chain.value = declaration.value;
     chain.activationHook = declaration.activationHook;
     chain.deactivationHook = declaration.deactivationHook;
-    chain.#isRegistered = true;
+    chain.#markRegistered();
     return chain.#binding;
   }
 
@@ -365,5 +357,30 @@ export class BindingChain<Value, Names extends string = string>
   id(): BindingIdentifier {
     this.#requireRegistered();
     return this.identifier;
+  }
+}
+
+/** Hands a binding to the registry, unless it is one of a module that is still loading or has gone. */
+function file(binding: Binding, registration: BindingRegistration): void {
+  // One read lets a bind of the app itself pass, which is the hot one.
+  if (registration.moduleBindingIds !== undefined) {
+    registration.moduleBindingIds.push(binding.identifier);
+    if (registration.orphaned !== undefined) {
+      registration.orphaned.set(binding.identifier, binding);
+      return;
+    }
+    if (registration.staged !== undefined) {
+      registration.staged.push(binding);
+      registration.registry.reservePlace(binding);
+      return;
+    }
+  }
+  const displaced = registration.registry.add(binding);
+  if (displaced !== undefined) {
+    if (registration.deactivateDisplaced === undefined) {
+      registration.onDisplaced?.(displaced);
+    } else {
+      registration.deactivateDisplaced(displaced);
+    }
   }
 }

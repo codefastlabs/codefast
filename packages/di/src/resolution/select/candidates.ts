@@ -141,7 +141,7 @@ export function selectAllBindings(
 }
 
 /**
- * @param bindings - the token's candidates, in registration order
+ * @param bindings - the token's candidates, in the order in which they were made
  * @param options - the request's selection criteria, if any
  * @param ctx - what the constraint predicates read
  * @param requiresSlotMatch - `resolve` always matches the slot, where an absent criterion means

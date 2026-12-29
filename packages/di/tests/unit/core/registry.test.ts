@@ -10,8 +10,10 @@ import type { BindingRegistration } from "#container/binding-chain";
 import { BindingChain } from "#container/binding-chain";
 import { Container } from "#container/container";
 import { inspect, lookupBindings } from "#container/introspect";
+import type { Binding } from "#core/binding";
 import { BindingRegistry } from "#core/registry";
-import { tag } from "#core/tag";
+import { slotName, tag } from "#core/tag";
+import type { Token } from "#core/token";
 import { token } from "#core/token";
 import type { BindingIdentifier } from "#core/types";
 import { NoMatchingBindingError, RebindUnboundTokenError } from "#errors";
@@ -314,6 +316,280 @@ describe("last-wins displacement inside a record is answered by slot index", () 
 
     expect(container.resolve(serviceToken, { tags: [alpha.of("1"), beta.of("2"), gamma.of("3")] })).toBe("second");
     expect(lookupBindings(container, serviceToken)).toHaveLength(1);
+  });
+});
+
+describe("a binding added after one that was made later", () => {
+  const key = token<string>("registry-added-late");
+  const other = token<string>("registry-added-late-too");
+
+  interface Load {
+    /** Has each binding wait, as a module that is loading does. */
+    readonly late: BindingRegistration;
+    /** The ones that wait. */
+    readonly staged: ReadonlyArray<Binding>;
+    /** Adds what has waited, and returns what that displaces. */
+    readonly addLate: () => Array<Binding | undefined>;
+    /** Has what has waited never be added, as when the load fails. */
+    readonly dropLate: () => void;
+  }
+
+  interface Filing extends Load {
+    readonly registry: BindingRegistry;
+    /** Adds each binding as it is made. */
+    readonly now: BindingRegistration;
+  }
+
+  function startLoad(now: BindingRegistration): Load {
+    const { registry } = now;
+    const staged: Array<Binding> = [];
+    return {
+      late: { ...now, moduleBindingIds: [], staged },
+      staged,
+      addLate: () => staged.map((binding) => registry.addAwaited(binding)),
+      dropLate: () => {
+        for (const binding of staged) {
+          registry.releasePlace(binding);
+        }
+      },
+    };
+  }
+
+  function createFiling(): Filing {
+    const registry = new BindingRegistry();
+    const now: BindingRegistration = { registry, scope: new ScopeManager(), moduleBindingIds: undefined };
+    return { registry, now, ...startLoad(now) };
+  }
+
+  const bind = (registration: BindingRegistration, bound = key): BindingChain<string> =>
+    new BindingChain<string>(bound, registration);
+  const valueOf = (binding: Binding | undefined): unknown => (binding?.kind === "constant" ? binding.value : undefined);
+  const valuesOf = (bindings: ReadonlyArray<Binding>): Array<unknown> => bindings.map(valueOf);
+
+  it("takes its place among the members of the token, and leaves a list that is being walked as it was", () => {
+    const { registry, now, late, addLate } = createFiling();
+    bind(late).many().toConstantValue("first");
+    bind(now).many().toConstantValue("second");
+    bind(late).many().toConstantValue("third");
+    bind(now).many().toConstantValue("fourth");
+    const walked = registry.getAll(key);
+
+    addLate();
+
+    expect(valuesOf(registry.getAll(key))).toStrictEqual(["first", "second", "third", "fourth"]);
+    expect(valuesOf(walked)).toStrictEqual(["second", "fourth"]);
+  });
+
+  it.each<[string, (chain: BindingChain<string>) => BindingChain<string>]>([
+    ["the default slot", (chain) => chain],
+    ["a named slot", (chain) => chain.whenNamed("primary")],
+    ["a slot of two criteria", (chain) => chain.whenNamed("primary").whenTagged(ENV_TAG.of("prod"))],
+  ])("leaves %s to that one, and is itself what is displaced", (_name, choose) => {
+    const { registry, now, late, addLate } = createFiling();
+    const early = choose(bind(late)).toConstantValue("early").id();
+    const kept = choose(bind(now)).toConstantValue("kept").id();
+
+    expect(valuesOf(addLate().filter((displaced) => displaced !== undefined))).toStrictEqual(["early"]);
+
+    expect(valuesOf(registry.getAll(key))).toStrictEqual(["kept"]);
+    expect(registry.getById(early)).toBeUndefined();
+    expect(valueOf(registry.getById(kept))).toBe("kept");
+  });
+
+  const choices: ReadonlyArray<[string, (chain: BindingChain<string>) => BindingChain<string>]> = [
+    ["the default slot", (chain) => chain],
+    ["a named slot", (chain) => chain.whenNamed("primary")],
+  ];
+
+  describe("in any program of binds, unbinds and loads", () => {
+    type Shape = (chain: BindingChain<string>) => BindingChain<string>;
+
+    /** A binding as each of three registries has it, and the load that it still waits for. */
+    interface Made {
+      readonly bound: Token<string>;
+      readonly atOnce: BindingIdentifier;
+      readonly inPlace: BindingIdentifier;
+      readonly unforeseen: Binding;
+      load: 0 | 1 | undefined;
+    }
+
+    const plain: Shape = (chain) => chain;
+    const shape = fc.constantFrom<Array<Shape>>(
+      // More often than the others, since a token that has any of those keeps more than a lone binding.
+      plain,
+      plain,
+      plain,
+      (chain) => chain.many(),
+      (chain) => chain.when(() => true),
+      (chain) => chain.whenNamed("primary"),
+      (chain) => chain.whenNamed("primary").when(() => true),
+      (chain) => chain.whenTagged(ENV_TAG.of("prod")).whenNamed("primary"),
+    );
+    const load = fc.constantFrom(0 as const, 1 as const);
+    const bound = fc.constantFrom(key, other);
+    const steps = fc.array(
+      fc.oneof(
+        { weight: 3, arbitrary: fc.record({ does: fc.constant("bind" as const), bound, shape }) },
+        { weight: 3, arbitrary: fc.record({ does: fc.constant("stage" as const), bound, shape, load }) },
+        { weight: 1, arbitrary: fc.record({ does: fc.constant("end" as const), load }) },
+        { weight: 2, arbitrary: fc.record({ does: fc.constant("unbind" as const), index: fc.nat() }) },
+      ),
+      { maxLength: 14 },
+    );
+
+    /** All that a registry says of a token. */
+    const answersOf = ({ registry }: Filing, asked: Token<string>): ReadonlyArray<unknown> => [
+      registry.has(asked),
+      valuesOf(registry.getAll(asked)),
+      valueOf(registry.getFastDefault(asked)),
+      valueOf(registry.getDefaultSlotBinding(asked)),
+      valueOf(registry.getSimpleTagged(asked, slotName.of("primary"))),
+      valueOf(registry.getPairTagged(asked, slotName.of("primary"), ENV_TAG.of("prod"))),
+      registry.hasPredicateCandidate(asked),
+    ];
+
+    it("is not there until it is added, has the place then that it would have had at once, and leaves none", async () => {
+      await fc.assert(
+        fc.property(steps, fc.constantFrom([0, 1] as const, [1, 0] as const), (program, lastEnds) => {
+          const atOnce = createFiling();
+          const inPlace = createFiling();
+          const unforeseen = createFiling();
+          const loads = [startLoad(inPlace.now), startLoad(inPlace.now)];
+          const made: Array<Made> = [];
+          const endLoad = (ended: 0 | 1): void => {
+            loads[ended]!.addLate();
+            loads[ended] = startLoad(inPlace.now);
+            for (const one of made.filter((candidate) => candidate.load === ended)) {
+              one.load = undefined;
+              unforeseen.registry.add(one.unforeseen);
+            }
+          };
+          const make = (made_: Pick<Made, "bound" | "load"> & { readonly shape: Shape }): void => {
+            const value = String(made.length);
+            const apart = createFiling();
+            const [first, second] = [atOnce.now, made_.load === undefined ? inPlace.now : loads[made_.load]!.late].map(
+              (registration) => made_.shape(bind(registration, made_.bound)).toConstantValue(value).id(),
+            );
+            made_.shape(bind(apart.late, made_.bound)).toConstantValue(value);
+            const [binding] = apart.staged;
+            if (made_.load === undefined) {
+              unforeseen.registry.add(binding!);
+            }
+            made.push({ ...made_, atOnce: first!, inPlace: second!, unforeseen: binding! });
+          };
+          const unbind = (one: Made): void => {
+            // Neither reaches one that waits. Nor can the first bring back what waits and has been displaced there.
+            const waiting = made.filter((candidate) => candidate.bound === one.bound && candidate.load !== undefined);
+            if (
+              one.load === undefined &&
+              waiting.every(({ atOnce: id }) => atOnce.registry.getById(id) !== undefined)
+            ) {
+              atOnce.registry.removeById(one.atOnce);
+              inPlace.registry.removeById(one.inPlace);
+              unforeseen.registry.removeById(one.unforeseen.identifier);
+            }
+          };
+
+          for (const step of program) {
+            if (step.does === "end") {
+              endLoad(step.load);
+            } else if (step.does === "unbind") {
+              made
+                .slice(0, 1 + (step.index % Math.max(made.length, 1)))
+                .slice(-1)
+                .forEach(unbind);
+            } else {
+              make({ load: undefined, ...step });
+            }
+            for (const asked of [key, other]) {
+              expect(answersOf(inPlace, asked)).toStrictEqual(answersOf(unforeseen, asked));
+            }
+            // By its id, a binding is found exactly as long as its token has it.
+            expect(made.map((one) => inPlace.registry.getById(one.inPlace) !== undefined)).toStrictEqual(
+              made.map((one) => inPlace.registry.getAll(one.bound).some((has) => has.identifier === one.inPlace)),
+            );
+          }
+          lastEnds.forEach(endLoad);
+
+          for (const asked of [key, other]) {
+            expect(answersOf(inPlace, asked)).toStrictEqual(answersOf(atOnce, asked));
+          }
+          expect(valuesOf(inPlace.registry.allBindings())).toStrictEqual(valuesOf(atOnce.registry.allBindings()));
+          for (const [, choose] of choices) {
+            for (const asked of [other, key]) {
+              inPlace.registry.removeByToken(asked);
+            }
+            choose(bind(inPlace.now, other)).toConstantValue("other");
+            choose(bind(inPlace.now)).toConstantValue("key");
+            expect(valuesOf(inPlace.registry.allBindings())).toStrictEqual(["other", "key"]);
+          }
+        }),
+        { numRuns: 2500 },
+      );
+    });
+  });
+
+  it.each(choices)("is found by nothing until then: %s", (_name, choose) => {
+    const { registry, late } = createFiling();
+    const id = choose(bind(late)).toConstantValue("late").id();
+
+    expect(registry.has(key)).toBe(false);
+    expect(registry.getAll(key)).toStrictEqual([]);
+    expect(registry.getDefaultSlotBinding(key)).toBeUndefined();
+    expect(registry.getById(id)).toBeUndefined();
+    expect(registry.allBindings()).toStrictEqual([]);
+    expect(registry.removeByToken(key)).toStrictEqual([]);
+    expect(registry.clear()).toStrictEqual([]);
+  });
+
+  it.each(choices)("leaves its token no place when it never comes: %s", (_name, choose) => {
+    const { registry, now, late, dropLate } = createFiling();
+    choose(bind(late)).toConstantValue("late");
+
+    dropLate();
+
+    choose(bind(now, other)).toConstantValue("other");
+    choose(bind(now)).toConstantValue("now");
+    expect(valuesOf(registry.allBindings())).toStrictEqual(["other", "now"]);
+  });
+
+  const removals: ReadonlyArray<[string, (registry: BindingRegistry, ids: ReadonlyArray<BindingIdentifier>) => void]> =
+    [
+      ["its token is unbound", (registry) => void registry.removeByToken(key)],
+      [
+        "all that is bound to its token is unbound by id",
+        (registry, ids) => void ids.map((id) => registry.removeById(id)),
+      ],
+    ];
+
+  it.each(
+    removals.flatMap(([meanwhile, remove]) => choices.map(([slot, choose]) => ({ meanwhile, remove, slot, choose }))),
+  )("keeps the place, and nothing else, when $meanwhile meanwhile: $slot", ({ remove, choose }) => {
+    const { registry, now, late, addLate } = createFiling();
+    choose(bind(late)).toConstantValue("late");
+    const ids = [choose(bind(now)).toConstantValue("now").id(), bind(now).toConstantValue("plain").id()];
+    choose(bind(now, other)).toConstantValue("other");
+
+    remove(registry, ids);
+
+    expect(registry.getAll(key)).toStrictEqual([]);
+    expect(registry.getDefaultSlotBinding(key)).toBeUndefined();
+    expect(registry.getSimpleTagged(key, slotName.of("primary"))).toBeUndefined();
+    addLate();
+    expect(valuesOf(registry.allBindings())).toStrictEqual(["late", "other"]);
+  });
+
+  it.each(choices)("keeps the place of its token when another that has it too never comes: %s", (_name, choose) => {
+    const { registry, now, late, dropLate } = createFiling();
+    const second = startLoad(now);
+    choose(bind(late)).toConstantValue("dropped");
+    choose(bind(second.late)).toConstantValue("late");
+    choose(bind(second.late, other)).toConstantValue("other");
+
+    dropLate();
+    second.addLate();
+
+    expect(valuesOf(registry.allBindings())).toStrictEqual(["late", "other"]);
   });
 });
 

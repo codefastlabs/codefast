@@ -92,7 +92,7 @@ export interface ExplanationStep {
   readonly tokenName: string;
   /** How far up the chain the registry sits: `0` is the container asked, `1` its parent. */
   readonly depth: number;
-  /** Every binding this registry holds for the token, in registration order. */
+  /** Every binding this registry holds for the token, in the order in which they were made. */
   readonly candidates: ReadonlyArray<CandidateExplanation>;
   /** The rule that settled this registry's answer, or `undefined` when no candidate was eligible. */
   readonly rule: SelectionRule | undefined;

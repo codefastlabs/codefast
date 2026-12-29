@@ -45,7 +45,7 @@ export interface AsyncModule {
  * @since 0.3.16-canary.0
  */
 export interface ModuleBuilder extends Binder {
-  /** Loads modules this one needs, as `load()` does. Unloading this one releases them. */
+  /** Loads modules this one needs, to be bound together with it. Unloading this one releases them. */
   import(...modules: Array<SyncModule>): void;
 }
 

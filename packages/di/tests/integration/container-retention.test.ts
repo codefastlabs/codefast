@@ -1,7 +1,7 @@
 /**
  * Tokens live as long as the module that declares them, so nothing the engine hangs off a token may
  * keep a container reachable once the container is disposed, or once another container has bound the
- * same tokens in its place.
+ * same tokens in its place. Nor may a container that lives on keep what it no longer holds.
  */
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
@@ -9,6 +9,8 @@ import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 import { Container } from "#container/container";
+import type { SyncModule } from "#core/module";
+import { Module } from "#core/module";
 import { token } from "#core/token";
 
 setFlagsFromString("--expose-gc");
@@ -77,5 +79,74 @@ describe("what the module-scoped tokens keep alive", () => {
 
     expect(await allCollected(refs)).toBe(true);
     expect(parent.resolve(Config).dsn).toBe("postgres://localhost/app");
+  });
+});
+
+describe("what a container that lives on keeps alive", () => {
+  it.each<[string, (container: Container, module: SyncModule) => void]>([
+    [
+      "is unloaded",
+      (container, module) => {
+        container.load(module);
+        container.unload(module);
+      },
+    ],
+    [
+      "goes with every binding",
+      (container, module) => {
+        container.load(module);
+        container.unbindAll();
+      },
+    ],
+    [
+      "goes with a load that fails",
+      (container, module) => {
+        const failing = Module.create("cr:Failing", () => {
+          throw new Error("setup failed");
+        });
+        expect(() => {
+          container.load(module, failing);
+        }).toThrow("setup failed");
+      },
+    ],
+    [
+      "goes with a setup that fails once it has loaded what imports its own module",
+      (container, module) => {
+        const failing: SyncModule = Module.create("cr:Failing", () => {
+          container.load(
+            Module.create("cr:Importing", (builder) => {
+              builder.import(failing, module);
+            }),
+          );
+          throw new Error("setup failed");
+        });
+        expect(() => {
+          container.load(failing);
+        }).toThrow("setup failed");
+      },
+    ],
+    [
+      "goes in its own setup",
+      (container, module) => {
+        const going = Module.create("cr:Going", (builder) => {
+          container.unbindAll();
+          builder.import(module);
+        });
+        container.load(module, going);
+      },
+    ],
+  ])("releases a module that %s, and what it had bound", async (_how, loadAndRemove) => {
+    const container = Container.create();
+    const refs = (() => {
+      const config = { dsn: "postgres://localhost/app" };
+      const module = Module.create("cr:Module", (builder) => {
+        builder.bind(Config).toConstantValue(config);
+      });
+      loadAndRemove(container, module);
+      return [new WeakRef<object>(module), new WeakRef<object>(config)];
+    })();
+
+    expect(await allCollected(refs)).toBe(true);
+    expect(container.has(Config)).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { BindingChain } from "#container/binding-chain";
 import type { Binding, ConstantBinding } from "#core/binding";
 import { effectiveBindingScope, NO_INSTANCE } from "#core/binding";
 import type { Binder, BindToBuilder, ClassBindToBuilder } from "#core/binding-builders";
-import { getOrInsert } from "#core/map-upsert";
+import { getOrInsertComputed } from "#core/map-upsert";
 import type { AsyncModule, AsyncModuleBuilder, ModuleBuilder, SyncModule } from "#core/module";
 import { isSyncModule, MODULE_SETUP } from "#core/module";
 import { BindingRegistry } from "#core/registry";
@@ -55,8 +55,8 @@ export interface Container extends Resolver, Binder {
   /** Does what `unbind()` does, and waits for the hooks that return a promise. */
   unbindAsync(tokenOrId: Token<unknown> | Constructor | BindingIdentifier): Promise<void>;
   /**
-   * Removes every binding of this container, as `unbind()` does, and forgets the modules it loaded, so that each can be
-   * loaded again. The bindings of a parent stay.
+   * Removes every binding of this container, as `unbind()` does, and forgets its modules, those still loading included,
+   * so that each can be loaded again. The bindings of a parent stay.
    *
    * @throws `AsyncDeactivationError` when a hook returns a promise, which only `unbindAllAsync()` waits for.
    */
@@ -89,20 +89,26 @@ export interface Container extends Resolver, Binder {
   ): BindToBuilder<Value, Names>;
 
   /**
-   * Adds the bindings of each module, in order. One that an earlier call loaded is only counted, and stays until it was
-   * unloaded as often. One whose setup throws leaves none of its bindings behind.
+   * Sets up each module, in order, and then adds the bindings of all in one step: when a setup throws, it adds none. A
+   * module that an earlier call loaded is only counted, and stays until it has been unloaded as often as it was loaded.
    */
   load(...modules: Array<SyncModule>): void;
-  /** Does what `load()` does, for async modules too, and waits for the setup of each before the next one starts. */
+  /**
+   * Does what `load()` does, for async modules too, and waits for the setup of each before the next one starts. It waits
+   * for a module that another call is still loading as well, and fails with it when the setup of that module does.
+   */
   loadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void>;
   /**
-   * Takes back one `load()` of each module. The last one removes the module's bindings, as `unbind()` does, and unloads
-   * what the module imported. Does nothing for a module that is not loaded.
+   * Takes back one `load()` of each module. The last one removes the module's bindings, as `unbind()` does, and then
+   * unloads what the module imported. Does nothing for a module that is neither loaded nor loading.
    *
    * @throws `AsyncDeactivationError` when a hook returns a promise, which only `unloadAsync()` waits for.
    */
   unload(...modules: Array<SyncModule>): void;
-  /** Does what `unload()` does, for async modules too, and waits for the hooks that return a promise. */
+  /**
+   * Does what `unload()` does, for async modules too, and waits for the hooks that return a promise. A module that is
+   * still loading is waited for first.
+   */
   unloadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void>;
 
   /**
@@ -224,6 +230,63 @@ export function containerInspector(container: Container): Inspector {
 type DeactivationPairs = ReadonlyArray<unknown>;
 const NO_DEACTIVATION_PAIRS: DeactivationPairs = Object.freeze([]);
 
+// ── Module bookkeeping ───────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Where the chains of one module register: in the container's registry only from its first load that ends well. */
+interface ModuleRegistration extends BindingRegistration {
+  readonly moduleBindingIds: Array<BindingIdentifier>;
+  staged: Array<Binding> | undefined;
+  orphaned: Map<BindingIdentifier, Binding> | undefined;
+}
+
+/** A module that a container has loaded or is loading. It goes when no call and no other module holds it any more. */
+interface LoadedModule {
+  readonly module: SyncModule | AsyncModule;
+  readonly registration: ModuleRegistration;
+  /** How many calls have loaded it, less those that an unload has taken back. */
+  loads: number;
+  /** An entry for each call under way that holds it: the importing module for an `import()`, else `undefined`. */
+  readonly pins: Array<LoadedModule | undefined>;
+  readonly importers: Set<LoadedModule>;
+  /** What it has imported, unloaded since or not: a load waits for these too. */
+  readonly imports: Set<LoadedModule>;
+  setup: "new" | "running" | "ended";
+  /** Resolves, never rejects, when an asynchronous load has set it up and the hooks have run that this led to. */
+  settling: Promise<void> | undefined;
+  /** What its setup threw, with its place among all that have failed here. */
+  failure: { readonly error: unknown; readonly order: number } | undefined;
+  /** What hooks threw that ran as its setup ended, for the calls that wait for that to tell. */
+  readonly hookErrors: Array<unknown>;
+  hasGone: boolean;
+}
+
+/** A `load()`, a `loadAsync()` or an `import()` that has yet to end. */
+interface ModuleCall {
+  /** The module that imports, which is to hold what the call loads. */
+  readonly importer: LoadedModule | undefined;
+  /** What it is to load, in order, each with how many of its callers have not unloaded it since. */
+  readonly listed: Map<SyncModule | AsyncModule, number>;
+  /** What it holds of that by now: a module from its turn on, and none that it has given back. */
+  readonly held: Map<SyncModule | AsyncModule, LoadedModule>;
+  /** What it has waited for, unloaded since or not. */
+  readonly awaited: Set<LoadedModule>;
+  /** What another `loadAsync()` of the same modules waits for, as long as this one still loads them all. */
+  outcome: Promise<void> | undefined;
+}
+
+/** What a container keeps of its modules. */
+interface ModuleTables {
+  /** Every module that it has loaded or is loading. */
+  readonly all: Set<LoadedModule>;
+  /** Those of them that the next load finds. One that has failed is among them until a call is about to report it. */
+  readonly current: Map<SyncModule | AsyncModule, LoadedModule>;
+  /** The calls under way that a caller has made, by module. */
+  readonly calls: Map<SyncModule | AsyncModule, Set<ModuleCall>>;
+  /** The ones that had to return before they could end. */
+  readonly returnedCalls: Set<ModuleCall>;
+  failedSetups: number;
+}
+
 // ── DefaultContainer ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 class DefaultContainer implements Container {
@@ -245,16 +308,13 @@ class DefaultContainer implements Container {
   #internals: ContainerInternals | undefined;
   readonly #parent: DefaultContainer | undefined;
 
-  // Module tracking: module -> ref count. Both tables stay unallocated until a module is loaded.
-  #moduleRefs: Map<object, number> | undefined;
-  // Module bindings: module -> array of binding IDs registered by it
-  #moduleBindingIds: Map<object, Array<BindingIdentifier>> | undefined;
-  // Module imports: module -> the modules it imported, so unload decrements their ref-count too.
-  #moduleImports: Map<object, Array<object>> | undefined;
+  // Allocated by the first load: a container for one request has no modules, and is made for each.
+  #modules: ModuleTables | undefined;
   // One shared registration for every chain this container's own `bind()` creates.
   #registration: BindingRegistration | undefined;
-  // Bindings a plain last-wins bind displaced with a teardown still owed, by id: an unbind of that id or an
-  // unload of its module drains it, and dispose runs a constant's hook, which neither the registry nor the cache holds.
+  // Bindings that no resolve finds but that still owe a teardown, by id: those a plain last-wins bind displaced, and
+  // those of a module that goes, until its hooks have run. An unbind of the id or the end of the module drains one,
+  // and dispose runs a constant's hook, which neither the registry nor the cache holds.
   #orphanedBindings: Map<BindingIdentifier, Binding> | undefined;
 
   constructor(parent?: DefaultContainer, options?: ContainerOptions) {
@@ -282,7 +342,7 @@ class DefaultContainer implements Container {
     if (this.#inspector !== undefined) {
       builtSubsystems.push("container.inspector");
     }
-    if (this.#moduleRefs !== undefined || this.#moduleBindingIds !== undefined || this.#moduleImports !== undefined) {
+    if (this.#modules !== undefined) {
       builtSubsystems.push("container.moduleTables");
     }
     if (this.#registry.isRecordMapBuilt) {
@@ -374,23 +434,6 @@ class DefaultContainer implements Container {
     }
   }
 
-  /**
-   * One registration per module load, holding that module's id list directly.
-   *
-   * @remarks It borrows the container's own displacement callback, so a constant a module's bind
-   * displaces is kept for dispose exactly as one displaced by `bind()` is.
-   */
-  #moduleRegistration(moduleRef: object): BindingRegistration {
-    this.#moduleBindingIds ??= new Map();
-    const { onDisplaced } = this.#ownRegistration();
-    return {
-      registry: this.#registry,
-      scope: this.#scope,
-      moduleBindingIds: getOrInsert(this.#moduleBindingIds, moduleRef, []),
-      onDisplaced,
-    };
-  }
-
   #createBindToBuilder<Value>(
     token: Token<Value> | Constructor<Value>,
     registration: BindingRegistration = this.#ownRegistration(),
@@ -406,12 +449,23 @@ class DefaultContainer implements Container {
   /** Remove bindings from registry + scope and collect [binding, instance] pairs for deactivation. */
   #collectDeactivationPairs(tokenOrId: Token<unknown> | Constructor | BindingIdentifier): DeactivationPairs {
     if (typeof tokenOrId === "number") {
-      const binding = this.#registry.removeById(tokenOrId) ?? this.#retireNotLive(tokenOrId);
-      return binding === undefined ? NO_DEACTIVATION_PAIRS : this.#drainSingletons([binding]);
+      return this.#drainSingletons(this.#removeByIds([tokenOrId]));
     }
     // Dropping the whole token in one pass: removing each binding by id instead would re-scan and
     // re-index the token's binding list once per binding.
     return this.#drainSingletons(this.#registry.removeByToken(tokenOrId));
+  }
+
+  /** Removes the bindings that ids name, and returns those that were live, or displaced and still owed a teardown. */
+  #removeByIds(ids: ReadonlyArray<BindingIdentifier>): Array<Binding> {
+    const removed: Array<Binding> = [];
+    for (const id of ids) {
+      const binding = this.#registry.removeById(id) ?? this.#retireNotLive(id);
+      if (binding !== undefined) {
+        removed.push(binding);
+      }
+    }
+    return removed;
   }
 
   /** Retires an id the registry no longer holds, returning the displaced binding still owed a teardown. */
@@ -465,40 +519,43 @@ class DefaultContainer implements Container {
 
   /** Runs every pair's deactivation even when one throws, then reports what threw. */
   #deactivatePairsSync(pairs: DeactivationPairs): void {
-    if (pairs.length === 0) {
-      return;
-    }
-    const reader = this.#getMetadataReader();
-    const lifecycle = this.#lifecycle;
-    let errors: Array<unknown> | undefined;
-    for (let index = 0; index < pairs.length; index += 2) {
-      try {
-        lifecycle.runDeactivationSync(pairs[index] as Binding, pairs[index + 1], reader);
-      } catch (error) {
-        (errors ??= []).push(error);
-      }
-    }
-    if (errors !== undefined) {
-      throwCollected(errors, "unbind completed, but deactivation hooks threw");
+    if (pairs.length > 0) {
+      const errors: Array<unknown> = [];
+      this.#runDeactivationsSync(pairs, errors);
+      throwCollected(errors, HOOKS_THREW);
     }
   }
 
   async #deactivatePairs(pairs: DeactivationPairs): Promise<void> {
-    if (pairs.length === 0) {
-      return;
+    if (pairs.length > 0) {
+      const errors: Array<unknown> = [];
+      await this.#runDeactivations(pairs, errors);
+      throwCollected(errors, HOOKS_THREW);
     }
+  }
+
+  /** Runs every pair's deactivation even when one throws, adding what threw to `errors`. */
+  #runDeactivationsSync(pairs: DeactivationPairs, errors: Array<unknown>): void {
     const reader = this.#getMetadataReader();
     const lifecycle = this.#lifecycle;
-    let errors: Array<unknown> | undefined;
+    for (let index = 0; index < pairs.length; index += 2) {
+      try {
+        lifecycle.runDeactivationSync(pairs[index] as Binding, pairs[index + 1], reader);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+  }
+
+  async #runDeactivations(pairs: DeactivationPairs, errors: Array<unknown>): Promise<void> {
+    const reader = this.#getMetadataReader();
+    const lifecycle = this.#lifecycle;
     for (let index = 0; index < pairs.length; index += 2) {
       try {
         await lifecycle.runDeactivation(pairs[index] as Binding, pairs[index + 1], reader);
       } catch (error) {
-        (errors ??= []).push(error);
+        errors.push(error);
       }
-    }
-    if (errors !== undefined) {
-      throwCollected(errors, "unbind completed, but deactivation hooks threw");
     }
   }
 
@@ -513,22 +570,20 @@ class DefaultContainer implements Container {
 
   unbindAll(): void {
     this.#assertNotDisposed();
-    this.#deactivatePairsSync(this.#drainSingletons(this.#registry.clear()));
-    this.#resetModuleTables();
+    this.#deactivatePairsSync(this.#clear());
   }
 
   async unbindAllAsync(): Promise<void> {
     this.#assertNotDisposed();
-    await this.#deactivatePairs(this.#drainSingletons(this.#registry.clear()));
-    this.#resetModuleTables();
+    await this.#deactivatePairs(this.#clear());
   }
 
-  // Clearing the registry also clears module bookkeeping, so a later `load()` of the same module is
-  // not silently skipped as already-loaded. Run after deactivation so the module's hooks still fire.
-  #resetModuleTables(): void {
-    this.#moduleRefs = undefined;
-    this.#moduleBindingIds = undefined;
-    this.#moduleImports = undefined;
+  /** Removes every binding and forgets the modules in one step, so that a hook can already load one of them again. */
+  #clear(): DeactivationPairs {
+    // What a setup that still runs has staged is torn down when that ends.
+    const loading = this.#modules === undefined ? [] : this.#forgetModules(this.#modules);
+    const setUp = loading.filter(({ setup }) => setup === "ended");
+    return [...this.#drainSingletons(this.#registry.clear()), ...setUp.flatMap((loaded) => this.#unbindModule(loaded))];
   }
 
   rebind<Value>(type: Constructor<Value>): ClassBindToBuilder<Value>;
@@ -574,196 +629,533 @@ class DefaultContainer implements Container {
 
   load(...modules: Array<SyncModule>): void {
     this.#assertNotDisposed();
-    this.#loadSyncModules(modules);
+    this.#loadSync(modules, undefined);
   }
 
-  // Imports nested inside a module's setup re-enter here through the builder, so a module listed
-  // twice in one call is deduped by identity and the rest is ref-counting.
-  #loadSyncModules(modules: ReadonlyArray<SyncModule | AsyncModule>): void {
-    for (const module of new Set(modules)) {
-      if (!isSyncModule(module)) {
-        throw new AsyncModuleLoadError(module.name);
-      }
-      const moduleRef = module as object;
-      const moduleRefs = (this.#moduleRefs ??= new Map<object, number>());
-      const existing = moduleRefs.get(moduleRef);
-      if (existing !== undefined) {
-        moduleRefs.set(moduleRef, existing + 1);
-        continue;
-      }
-      moduleRefs.set(moduleRef, 1);
-      this.#applySyncModule(module, moduleRef);
+  /** Loads sync modules for a caller or for the module that imports them: all of them, or none when one fails. */
+  #loadSync(modules: ReadonlyArray<SyncModule | AsyncModule>, importer: LoadedModule | undefined): void {
+    for (const module of modules) {
+      requireSync(module);
     }
-  }
-
-  /** Runs a sync module's setup, or files its declarations, rolling the load back if either throws. */
-  #applySyncModule(module: SyncModule, moduleRef: object): void {
-    const setup = module[MODULE_SETUP];
-    try {
-      if (typeof setup === "function") {
-        setup(this.#createModuleBuilder(moduleRef));
-      } else {
-        BindingChain.registerDeclared(setup, this.#moduleRegistration(moduleRef));
+    const call = this.#openCall(modules, importer);
+    for (const loaded of this.#holdInTurn(call)) {
+      this.#setUpSync(loaded);
+      call.awaited.add(loaded);
+      if (!hasEndedWell(loaded)) {
+        break;
       }
-    } catch (error) {
-      throw this.#rollbackFailedLoadSync(moduleRef, error);
     }
+    const needed = findNeeded(call);
+    const errors = errorsOf(needed);
+    for (const owed of this.#closeCall(call, needed)) {
+      this.#runDeactivationsSync(owed, errors);
+    }
+    throwCollected(errors, LOAD_AND_HOOKS_THREW);
   }
 
   async loadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void> {
     this.#assertNotDisposed();
-    // Deduped by identity like the sync lane, so `loadAsync(m, m)` ref-counts once.
-    for (const module of new Set(modules)) {
-      await this.#loadOneModuleAsync(module);
-    }
-  }
-
-  /** Undo a failed load — bindings registered before the throw and the ref-count both roll back. */
-  #rollbackFailedLoadSync(moduleRef: object, cause: unknown): unknown {
-    const pairs = this.#removeModuleBindings(moduleRef);
-    try {
-      this.#deactivatePairsSync(pairs);
-    } catch (rollbackError) {
-      return new AggregateError([cause, rollbackError], "module load failed, and rolling it back threw too");
-    }
-    return cause;
-  }
-
-  async #rollbackFailedLoad(moduleRef: object, cause: unknown): Promise<unknown> {
-    const pairs = this.#removeModuleBindings(moduleRef);
-    try {
-      await this.#deactivatePairs(pairs);
-    } catch (rollbackError) {
-      return new AggregateError([cause, rollbackError], "module load failed, and rolling it back threw too");
-    }
-    return cause;
-  }
-
-  async #loadOneModuleAsync(module: SyncModule | AsyncModule): Promise<void> {
-    const moduleRef = module as object;
-    const moduleRefs = (this.#moduleRefs ??= new Map<object, number>());
-    const existing = moduleRefs.get(moduleRef);
-    if (existing !== undefined) {
-      moduleRefs.set(moduleRef, existing + 1);
+    // Calls that are alike are one load with several callers. Of two, an unload could end the one that the other caller
+    // waits for.
+    const same = this.#findCall(modules, ({ outcome }) => outcome !== undefined);
+    if (same !== undefined) {
+      for (const [module, callers] of same.listed) {
+        same.listed.set(module, callers + 1);
+      }
+      await same.outcome;
       return;
     }
-    moduleRefs.set(moduleRef, 1);
+    const call = this.#openCall(modules, undefined);
+    const { promise, resolve } = Promise.withResolvers<void>();
+    call.outcome = promise;
+    resolve(this.#load(call));
+    await promise;
+  }
 
-    if (isSyncModule(module)) {
-      this.#applySyncModule(module, moduleRef);
-    } else {
-      const importPromises: Array<Promise<void>> = [];
-      const builder = this.#createAsyncModuleBuilder(moduleRef, importPromises);
-      try {
-        await module[MODULE_SETUP](builder);
-        // Await nested async imports triggered inside the setup callback
-        if (importPromises.length > 0) {
-          await Promise.all(importPromises);
-        }
-      } catch (error) {
-        // Nested imports may still be registering — let them settle before rolling back, so no
-        // registration lands after the rejection and none becomes an unhandled rejection.
-        await Promise.allSettled(importPromises);
-        throw await this.#rollbackFailedLoad(moduleRef, error);
+  /** Does what `#loadSync()` does, for async modules too, and waits for every setup they need, whoever began it. */
+  async #load(call: ModuleCall): Promise<void> {
+    for (const loaded of this.#holdInTurn(call)) {
+      this.#setUp(loaded);
+      if (!(await awaitSetups(walk([loaded], pendingImportsOf, call.awaited)))) {
+        break;
+      }
+    }
+    const needed = findNeeded(call);
+    const errors = errorsOf(needed);
+    for (const owed of this.#closeCall(call, needed)) {
+      await this.#runDeactivations(owed, errors);
+    }
+    throwCollected(errors, LOAD_AND_HOOKS_THREW);
+  }
+
+  #openCall(modules: ReadonlyArray<SyncModule | AsyncModule>, importer: LoadedModule | undefined): ModuleCall {
+    const call: ModuleCall = {
+      importer,
+      listed: new Map(this.#isGoing(importer) ? [] : modules.map((module) => [module, 1])),
+      held: new Map(),
+      awaited: new Set(),
+      outcome: undefined,
+    };
+    if (importer === undefined) {
+      const { calls } = this.#moduleTables();
+      for (const module of call.listed.keys()) {
+        getOrInsertComputed(calls, module, () => new Set()).add(call);
+      }
+    }
+    return call;
+  }
+
+  #moduleTables(): ModuleTables {
+    return (this.#modules ??= {
+      all: new Set(),
+      current: new Map(),
+      calls: new Map(),
+      returnedCalls: new Set(),
+      failedSetups: 0,
+    });
+  }
+
+  /** Has a call no longer be found by these of its modules. */
+  #unlist(call: ModuleCall, modules: Iterable<SyncModule | AsyncModule>): void {
+    const { calls } = this.#moduleTables();
+    for (const module of modules) {
+      const listing = calls.get(module);
+      if (listing?.delete(call) === true && listing.size === 0) {
+        calls.delete(module);
       }
     }
   }
 
-  #createModuleBuilder(moduleRef: object): ModuleBuilder {
-    const registration = this.#moduleRegistration(moduleRef);
+  /**
+   * Whether a module that has been set up is about to go. What it imports now would only go with it, after a setup that
+   * may load it once more, and so on without end. One that nobody holds is not found by the next load from then on.
+   */
+  #isGoing(importer: LoadedModule | undefined): boolean {
+    if (importer?.setup !== "ended") {
+      return false;
+    }
+    if (![...walk([importer], pendingImportsOf)].every(hasEndedWell)) {
+      return true;
+    }
+    if (walk([importer], holdersOf).some(isHeldByCaller)) {
+      return false;
+    }
+    // Found again, it would be without what it was to import.
+    this.#forget(importer);
+    return true;
+  }
+
+  /** Finds the first call under way that a caller has made for just these modules, in any order. */
+  #findCall(
+    modules: ReadonlyArray<SyncModule | AsyncModule>,
+    isMeant: (call: ModuleCall) => boolean,
+  ): ModuleCall | undefined {
+    const [first] = modules;
+    const calls = first === undefined ? undefined : this.#modules?.calls.get(first);
+    if (calls === undefined) {
+      return undefined;
+    }
+    const asked = new Set(modules);
+    return calls
+      .values()
+      .find((call) => call.listed.size === asked.size && asked.isSubsetOf(call.listed) && isMeant(call));
+  }
+
+  /** Hands out the modules of a call one by one, each held by it from its turn on. */
+  *#holdInTurn({ importer, listed, held }: ModuleCall): Generator<LoadedModule, void> {
+    for (const module of listed.keys()) {
+      // Its last setup may have unloaded the module that imports them.
+      if (importer?.hasGone === true) {
+        return;
+      }
+      const loaded = this.#findOrCreate(module);
+      held.set(module, loaded);
+      loaded.pins.push(importer);
+      yield loaded;
+    }
+  }
+
+  #findOrCreate(module: SyncModule | AsyncModule): LoadedModule {
+    return getOrInsertComputed(this.#moduleTables().current, module, (key) => this.#createLoaded(key));
+  }
+
+  #createLoaded(module: SyncModule | AsyncModule): LoadedModule {
+    // The container's own callback, so a binding this module displaces is kept as one displaced by `bind()` is.
+    const { onDisplaced } = this.#ownRegistration();
+    const loaded: LoadedModule = {
+      module,
+      registration: {
+        registry: this.#registry,
+        scope: this.#scope,
+        moduleBindingIds: [],
+        onDisplaced,
+        staged: [],
+        orphaned: undefined,
+      },
+      loads: 0,
+      pins: [],
+      importers: new Set(),
+      imports: new Set(),
+      setup: "new",
+      settling: undefined,
+      failure: undefined,
+      hookErrors: [],
+      hasGone: false,
+    };
+    this.#moduleTables().all.add(loaded);
+    return loaded;
+  }
+
+  /** Runs the setup of a sync module, unless another load has. */
+  #setUpSync(loaded: LoadedModule): void {
+    if (loaded.setup === "new") {
+      loaded.setup = "running";
+      try {
+        this.#applySyncModule(requireSync(loaded.module), loaded);
+      } catch (error) {
+        this.#noteFailure(loaded, error);
+      }
+      for (const owed of this.#endSetup(loaded)) {
+        this.#runDeactivationsSync(owed, loaded.hookErrors);
+      }
+    }
+  }
+
+  /** Does what `#setUpSync()` does, for async modules too. */
+  #setUp(loaded: LoadedModule): void {
+    if (loaded.setup === "new") {
+      loaded.setup = "running";
+      // Before the setup begins, as that may load its own module again at once.
+      const { promise, resolve } = Promise.withResolvers<void>();
+      loaded.settling = promise;
+      void this.#runSetup(loaded).then(resolve);
+    }
+  }
+
+  async #runSetup(loaded: LoadedModule): Promise<void> {
+    const { module } = loaded;
+    try {
+      if (isSyncModule(module)) {
+        this.#applySyncModule(module, loaded);
+      } else {
+        await module[MODULE_SETUP](this.#createAsyncModuleBuilder(loaded));
+      }
+    } catch (error) {
+      this.#noteFailure(loaded, error);
+    }
+    for (const owed of this.#endSetup(loaded)) {
+      await this.#runDeactivations(owed, loaded.hookErrors);
+    }
+  }
+
+  /** Runs a sync module's setup, or files its declarations. */
+  #applySyncModule(module: SyncModule, loaded: LoadedModule): void {
+    const setup = module[MODULE_SETUP];
+    if (typeof setup === "function") {
+      setup(this.#createModuleBuilder(loaded));
+    } else {
+      BindingChain.registerDeclared(setup, loaded.registration);
+    }
+  }
+
+  #createModuleBuilder(loaded: LoadedModule): ModuleBuilder {
     return {
       bind: <Value>(key: Token<Value> | Constructor<Value>): BindingChain<Value> =>
-        this.#createBindToBuilder(key, registration),
+        this.#createBindToBuilder(key, loaded.registration),
       import: (...modules: Array<SyncModule>): void => {
-        this.#recordModuleImports(moduleRef, modules);
-        this.#loadSyncModules(modules);
+        this.#loadSync(modules, loaded);
       },
     };
   }
 
-  #createAsyncModuleBuilder(moduleRef: object, importPromises: Array<Promise<void>>): AsyncModuleBuilder {
-    const registration = this.#moduleRegistration(moduleRef);
+  #createAsyncModuleBuilder(loaded: LoadedModule): AsyncModuleBuilder {
     return {
       bind: <Value>(key: Token<Value> | Constructor<Value>): BindingChain<Value> =>
-        this.#createBindToBuilder(key, registration),
+        this.#createBindToBuilder(key, loaded.registration),
       import: (...modules: Array<SyncModule | AsyncModule>): void => {
-        this.#recordModuleImports(moduleRef, modules);
-        for (const module of modules) {
-          importPromises.push(this.#loadOneModuleAsync(module));
+        if (loaded.setup === "running") {
+          this.#startImports(modules, loaded);
+        } else {
+          // Nobody waits for it any more, so it is a load of its own.
+          void this.#load(this.#openCall(modules, loaded));
         }
       },
     };
   }
 
-  // Records that `moduleRef` imported each module, so unloading it later releases the reference the
-  // import took — otherwise an imported module's ref-count only ever climbs.
-  #recordModuleImports(moduleRef: object, modules: ReadonlyArray<SyncModule | AsyncModule>): void {
-    const list = getOrInsert((this.#moduleImports ??= new Map<object, Array<object>>()), moduleRef, []);
+  /** Begins the setups of what an async module imports, which a load that waits for that one waits for too. */
+  #startImports(modules: ReadonlyArray<SyncModule | AsyncModule>, importer: LoadedModule): void {
     for (const module of modules) {
-      list.push(module);
+      // Looked at each time, since the setup of the one before may have unloaded the importing module.
+      if (!importer.hasGone) {
+        const imported = this.#findOrCreate(module);
+        link(importer, imported);
+        this.#setUp(imported);
+      }
+    }
+  }
+
+  #noteFailure(loaded: LoadedModule, error: unknown): void {
+    const tables = this.#moduleTables();
+    tables.failedSetups += 1;
+    loaded.failure = { error, order: tables.failedSetups };
+  }
+
+  /** Ends the setup of a module, and hands out what is owed by all that was waiting to go until then. */
+  *#endSetup(loaded: LoadedModule): Generator<DeactivationPairs, void> {
+    loaded.setup = "ended";
+    if (loaded.hasGone) {
+      yield* this.#tearDown([loaded]);
+    }
+    for (const call of this.#moduleTables().returnedCalls) {
+      yield* this.#closeCall(call, findNeeded(call));
+    }
+  }
+
+  /**
+   * Ends a call: binds what its modules have staged, or gives them back when one that it needs has failed. Hands out
+   * what each module owes that goes, for the caller to run before it asks for the next.
+   */
+  *#closeCall(call: ModuleCall, needed: ReadonlyArray<LoadedModule>): Generator<DeactivationPairs, void> {
+    const { importer, listed, held } = call;
+    const { returnedCalls } = this.#moduleTables();
+    if (!needed.every(hasEndedWell) || importer?.hasGone === true) {
+      call.outcome = undefined;
+      returnedCalls.delete(call);
+      this.#forgetFailed(needed);
+      const givenBack = [...held.values()].toReversed();
+      held.clear();
+      for (const loaded of givenBack) {
+        yield* this.#release(loaded, importer);
+      }
+      // Only now that the hooks have run: its caller has yet to hear of the failure, and may unload the modules.
+      this.#unlist(call, listed.keys());
+      return;
+    }
+    // An import of a module that is still loading is bound with that module.
+    const binds = importer?.registration.staged === undefined;
+    if (binds && needed.some(({ setup }) => setup === "running")) {
+      // A `load()` cannot wait for the setup that it was made in. The end of that binds what this call has loaded, or
+      // gives it back.
+      returnedCalls.add(call);
+      return;
+    }
+    returnedCalls.delete(call);
+    this.#unlist(call, listed.keys());
+    // Less what an unload has taken back from the importing module meanwhile.
+    const kept = [...held].filter(([, loaded]) => unpin(loaded, importer));
+    if (binds) {
+      this.#bindStaged(kept.map(([, loaded]) => loaded));
+    }
+    for (const [module, loaded] of kept) {
+      if (importer === undefined) {
+        loaded.loads += listed.get(module)!;
+      } else {
+        link(importer, loaded);
+      }
+    }
+  }
+
+  /** Binds what the modules and all they import have staged, in the order in which it was made. */
+  #bindStaged(modules: ReadonlyArray<LoadedModule>): void {
+    // The whole list first, since a module that is bound no longer leads to what it imports.
+    const ended = [...walk(modules, stagedImportsOf)];
+    const bindings: Array<Binding> = [];
+    for (const { registration } of ended) {
+      // One by one, as a spread of a very long list would overflow the stack.
+      for (const binding of registration.staged ?? []) {
+        bindings.push(binding);
+      }
+      registration.staged = undefined;
+    }
+    bindings.sort((first, second) => first.identifier - second.identifier);
+    for (const binding of bindings) {
+      const displaced = this.#registry.addAwaited(binding);
+      if (displaced !== undefined) {
+        this.#recordDisplaced(displaced);
+      }
+    }
+  }
+
+  /** Has whoever is told of a failure find a new setup next time, of what has failed and of all that imports it. */
+  #forgetFailed(needed: ReadonlyArray<LoadedModule>): void {
+    const told = new Set(needed);
+    const failed = needed.filter((loaded) => !hasEndedWell(loaded));
+    for (const loaded of walk(failed, ({ importers }) => importers.intersection(told))) {
+      this.#forget(loaded);
+    }
+  }
+
+  /** Has the next load of a module set it up anew, unless one has already. */
+  #forget(loaded: LoadedModule): void {
+    const { current } = this.#moduleTables();
+    if (current.get(loaded.module) === loaded) {
+      current.delete(loaded.module);
     }
   }
 
   unload(...modules: Array<SyncModule>): void {
     this.#assertNotDisposed();
-    for (const module of modules) {
-      this.#unloadModuleSync(module);
-    }
-  }
-
-  /** Unregister module bindings and collect [binding, instance] pairs for deactivation. */
-  #removeModuleBindings(ref: object): DeactivationPairs {
-    this.#moduleRefs?.delete(ref);
-    this.#moduleImports?.delete(ref);
-    const ids = this.#moduleBindingIds?.get(ref) ?? [];
-    this.#moduleBindingIds?.delete(ref);
-    const removed: Array<Binding> = [];
-    for (const id of ids) {
-      const binding = this.#registry.removeById(id) ?? this.#retireNotLive(id);
-      if (binding !== undefined) {
-        removed.push(binding);
+    const errors: Array<unknown> = [];
+    for (const loaded of this.#takeBack(modules)) {
+      for (const owed of this.#release(loaded, undefined)) {
+        this.#runDeactivationsSync(owed, errors);
       }
     }
-    return this.#drainSingletons(removed);
-  }
-
-  #unloadModuleSync(ref: object): void {
-    const count = this.#moduleRefs?.get(ref) ?? 0;
-    if (count <= 1) {
-      // Read the imports before removal clears them, then release each — a child only unbinds once
-      // its own ref-count reaches zero, mirroring the increment `import` took on load.
-      const imported = this.#moduleImports?.get(ref);
-      this.#deactivatePairsSync(this.#removeModuleBindings(ref));
-      if (imported !== undefined) {
-        for (const child of imported) {
-          this.#unloadModuleSync(child);
-        }
-      }
-    } else {
-      this.#moduleRefs!.set(ref, count - 1);
-    }
+    throwCollected(errors, HOOKS_THREW);
   }
 
   async unloadAsync(...modules: Array<SyncModule | AsyncModule>): Promise<void> {
     this.#assertNotDisposed();
-    for (const module of modules) {
-      await this.#unloadModuleAsync(module);
+    const errors: Array<unknown> = [];
+    for (const loaded of this.#takeBack(modules)) {
+      // What is bound goes at once, so that a load made right after this sets it up anew.
+      if (loaded.registration.staged !== undefined) {
+        await awaitSetups(walk([loaded], pendingImportsOf));
+      }
+      for (const owed of this.#release(loaded, undefined)) {
+        await this.#runDeactivations(owed, errors);
+      }
+    }
+    throwCollected(errors, HOOKS_THREW);
+  }
+
+  /**
+   * Takes a load back for each time a module is listed, and returns what those had loaded, for the caller to release.
+   *
+   * @remarks A call that still loads the same modules is the one that is meant. Were a load of another owner taken in
+   * its place, that owner would lose the module when the call fails and gives back what it holds.
+   */
+  #takeBack(modules: ReadonlyArray<SyncModule | AsyncModule>): ReadonlyArray<LoadedModule> {
+    const areLoaded = modules.every((module) => (this.#modules?.current.get(module)?.loads ?? 0) > 0);
+    // One that has failed, whether or not it has seen that yet, loads none of them. When all are loaded all the same,
+    // another caller has loaded them, who may unload them now.
+    const same = this.#findCall(modules, (call) => !areLoaded || findNeeded(call).every(hasEndedWell));
+    return modules.flatMap((module) => (same === undefined ? this.#takeBackOne(module) : this.#withdraw(same, module)));
+  }
+
+  /** Takes back a load of a call that has ended, else one of a call under way, else what an importing module holds. */
+  #takeBackOne(module: SyncModule | AsyncModule): ReadonlyArray<LoadedModule> {
+    const loaded = this.#modules?.current.get(module);
+    if (loaded !== undefined && loaded.loads > 0) {
+      loaded.loads -= 1;
+      loaded.pins.push(undefined);
+      return [loaded];
+    }
+    const call = [...(this.#modules?.calls.get(module) ?? [])].at(-1);
+    if (call !== undefined) {
+      return this.#withdraw(call, module);
+    }
+    const importer = loaded === undefined ? undefined : [...holdersOf(loaded)].at(-1);
+    if (loaded === undefined || importer === undefined) {
+      return [];
+    }
+    if (!unpin(loaded, importer)) {
+      loaded.importers.delete(importer);
+    }
+    loaded.pins.push(undefined);
+    return [loaded];
+  }
+
+  /**
+   * Takes a module back from one caller of a call, which goes on without it when that was the last. Returns what it held
+   * of it then, for the one that asks to hold from now on.
+   */
+  #withdraw(call: ModuleCall, module: SyncModule | AsyncModule): ReadonlyArray<LoadedModule> {
+    const { listed, held } = call;
+    const callers = listed.get(module) ?? 0;
+    if (callers > 1) {
+      listed.set(module, callers - 1);
+      return [];
+    }
+    const loaded = held.get(module);
+    listed.delete(module);
+    held.delete(module);
+    call.outcome = undefined;
+    this.#unlist(call, [module]);
+    // Its hold passes to the one that asks.
+    return loaded === undefined ? [] : [loaded];
+  }
+
+  /** Gives back what a call holds for `holder`, if it still does, and hands out what each module owes that goes for it. */
+  #release(loaded: LoadedModule, holder: LoadedModule | undefined): Iterable<DeactivationPairs> {
+    unpin(loaded, holder);
+    return this.#tearDown(this.#takeOut(loaded));
+  }
+
+  /** Takes out a module that has lost a hold, if that was the last, along with those that only it held in turn. */
+  #takeOut(loaded: LoadedModule): ReadonlyArray<LoadedModule> {
+    const gone = findUnheld(loaded);
+    for (const one of gone) {
+      this.#cutOff(one);
+      // Unbound with the others, but kept until its turn, so that a dispose that comes first finds what it owes.
+      for (const binding of this.#removeByIds(one.registration.moduleBindingIds)) {
+        this.#orphanedBindings!.set(binding.identifier, binding);
+      }
+    }
+    return gone;
+  }
+
+  /** Has a module go: what it has staged, and what it still binds, is only kept for its teardown. */
+  #cutOff(loaded: LoadedModule): void {
+    const { registration } = loaded;
+    const orphaned = (this.#orphanedBindings ??= new Map<BindingIdentifier, Binding>());
+    for (const binding of registration.staged ?? []) {
+      this.#registry.releasePlace(binding);
+      orphaned.set(binding.identifier, binding);
+    }
+    registration.orphaned = orphaned;
+    loaded.hasGone = true;
+    this.#moduleTables().all.delete(loaded);
+    this.#forget(loaded);
+  }
+
+  /**
+   * Hands out what modules that have gone owe, for the caller to run, and gives back what they imported only after
+   * their own hooks have run. One whose setup still runs is left until that ends.
+   */
+  *#tearDown(gone: ReadonlyArray<LoadedModule>): Generator<DeactivationPairs, void> {
+    // What is left to give back, the next at the end: a call within a call would overflow the stack in a long chain.
+    const left: Array<readonly [importer: LoadedModule, imported: LoadedModule]> = [];
+    let going = gone;
+    for (;;) {
+      const ended = going.filter(({ setup }) => setup === "ended");
+      for (const loaded of ended) {
+        yield this.#unbindModule(loaded);
+      }
+      for (const loaded of ended.toReversed()) {
+        for (const imported of [...loaded.imports].toReversed()) {
+          left.push([loaded, imported]);
+        }
+      }
+      const next = left.pop();
+      if (next === undefined) {
+        return;
+      }
+      const [importer, imported] = next;
+      imported.importers.delete(importer);
+      going = this.#takeOut(imported);
     }
   }
 
-  async #unloadModuleAsync(ref: object): Promise<void> {
-    const count = this.#moduleRefs?.get(ref) ?? 0;
-    if (count <= 1) {
-      const imported = this.#moduleImports?.get(ref);
-      await this.#deactivatePairs(this.#removeModuleBindings(ref));
-      if (imported !== undefined) {
-        for (const child of imported) {
-          await this.#unloadModuleAsync(child);
-        }
-      }
-    } else {
-      this.#moduleRefs!.set(ref, count - 1);
+  /** Removes the bindings of a module that has gone, and returns what they owe. */
+  #unbindModule({ registration }: LoadedModule): DeactivationPairs {
+    return this.#drainSingletons(this.#removeByIds(registration.moduleBindingIds));
+  }
+
+  /** Has every module go, for a caller that sees to all that is bound. Returns those that were still loading. */
+  #forgetModules({ all, calls }: ModuleTables): ReadonlyArray<LoadedModule> {
+    const modules = [...all];
+    const loading = modules.filter(({ registration }) => registration.staged !== undefined);
+    for (const loaded of modules) {
+      this.#cutOff(loaded);
     }
+    for (const { listed, held } of [...calls.values()].flatMap((listing) => [...listing])) {
+      listed.clear();
+      held.clear();
+    }
+    calls.clear();
+    return loading;
   }
 
   // ── Lifecycle hooks ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -914,6 +1306,16 @@ class DefaultContainer implements Container {
 
   async #runDispose(): Promise<void> {
     this.#disposed = true;
+    // Before anything is awaited, so that a load that ends meanwhile binds nothing, and a setup tears down only what it
+    // binds from now on.
+    if (this.#modules !== undefined) {
+      this.#forgetModules(this.#modules);
+    }
+    let orphaned: ReadonlyArray<Binding> | undefined;
+    if (this.#orphanedBindings !== undefined) {
+      orphaned = [...this.#orphanedBindings.values()];
+      this.#orphanedBindings.clear();
+    }
     // Refuses new materializations immediately; in-flight ones are drained just below.
     this.#scope.markClosed();
     // Descendants read this to learn their chain closed — a resolve through a disposed ancestor is refused.
@@ -953,10 +1355,10 @@ class DefaultContainer implements Container {
       }
     }
 
-    // Constants a plain last-wins bind() displaced left the registry with their hook still owed; one
-    // whose activation cached an instance was drained above, so only the untouched ones remain.
-    if (this.#orphanedBindings !== undefined) {
-      for (const binding of this.#orphanedBindings.values()) {
+    // Constants a plain last-wins bind() displaced left the registry with their hook still owed, and those of a load
+    // that had yet to end never were in it. One whose activation cached an instance was drained above.
+    if (orphaned !== undefined) {
+      for (const binding of orphaned) {
         if (binding.instance === NO_INSTANCE && this.#owesConstantDeactivation(binding)) {
           try {
             await this.#lifecycle.runDeactivation(binding, binding.value, reader);
@@ -1104,6 +1506,118 @@ class DefaultContainer implements Container {
     return parent !== undefined && parent.#isChainDisposed();
   }
 }
+
+function requireSync(module: SyncModule | AsyncModule): SyncModule {
+  if (!isSyncModule(module)) {
+    throw new AsyncModuleLoadError(module.name);
+  }
+  return module;
+}
+
+/**
+ * Hands out modules, each followed by what `next` leads to from it, and none twice.
+ *
+ * @remarks It asks for what comes next only once the caller is done with a module, which may have waited for its setup.
+ */
+function* walk(
+  modules: Iterable<LoadedModule>,
+  next: (loaded: LoadedModule) => Iterable<LoadedModule>,
+  found: Set<LoadedModule> = new Set<LoadedModule>(),
+): Generator<LoadedModule, void> {
+  const path = [modules[Symbol.iterator]()];
+  for (let last = path.at(-1); last !== undefined; last = path.at(-1)) {
+    const { done, value: loaded } = last.next();
+    if (done === true) {
+      path.pop();
+    } else if (!found.has(loaded)) {
+      found.add(loaded);
+      yield loaded;
+      path.push(next(loaded)[Symbol.iterator]());
+    }
+  }
+}
+
+/** What a module needs that may still fail: nothing once it is bound. */
+function pendingImportsOf({ imports, registration }: LoadedModule): Iterable<LoadedModule> {
+  return registration.staged === undefined ? [] : imports;
+}
+
+/** What is bound with a module: what it imports, less what has been unloaded since. */
+function stagedImportsOf(loaded: LoadedModule): Iterable<LoadedModule> {
+  return [...pendingImportsOf(loaded)].filter(({ importers }) => importers.has(loaded));
+}
+
+/** What has to end well for a call to do so. For the import of a module still loading, its own load sees to the rest. */
+function findNeeded({ importer, awaited }: ModuleCall): ReadonlyArray<LoadedModule> {
+  return importer?.registration.staged === undefined ? [...walk(awaited, pendingImportsOf)] : [...awaited];
+}
+
+function link(importer: LoadedModule, imported: LoadedModule): void {
+  importer.imports.add(imported);
+  imported.importers.add(importer);
+}
+
+/** Has a holder give up what it holds of a module in a call under way, and returns whether it did hold it. */
+function unpin({ pins }: LoadedModule, holder: LoadedModule | undefined): boolean {
+  const at = pins.indexOf(holder);
+  return at !== -1 && pins.splice(at, 1).length > 0;
+}
+
+function hasEndedWell({ failure, hookErrors }: LoadedModule): boolean {
+  return failure === undefined && hookErrors.length === 0;
+}
+
+/** Waits for the setups of modules, and returns whether all have ended well. */
+async function awaitSetups(modules: Iterable<LoadedModule>): Promise<boolean> {
+  let haveAllEndedWell = true;
+  for (const loaded of modules) {
+    // One without a promise that has yet to end runs further up the stack, and has ended when this goes on.
+    await loaded.settling;
+    haveAllEndedWell &&= hasEndedWell(loaded);
+  }
+  return haveAllEndedWell;
+}
+
+/** What a call throws that needs the modules: what the first setup to fail threw, then what the hooks did. */
+function errorsOf(modules: ReadonlyArray<LoadedModule>): Array<unknown> {
+  const [first] = modules.flatMap(({ failure }) => failure ?? []).toSorted((one, other) => one.order - other.order);
+  const hookErrors = modules.flatMap((loaded) => loaded.hookErrors);
+  return first === undefined ? hookErrors : [first.error, ...hookErrors];
+}
+
+function isHeldByCaller({ loads, pins }: LoadedModule): boolean {
+  return loads > 0 || pins.includes(undefined);
+}
+
+/**
+ * Finds what nothing holds any more now that a module has lost a hold: none while a caller holds it, if only through
+ * others, else that one and those that import each other with it, along the imports from there.
+ */
+function findUnheld(loaded: LoadedModule): ReadonlyArray<LoadedModule> {
+  const unheld = new Set<LoadedModule>();
+  for (const one of walk([loaded], holdersOf)) {
+    // One that has gone still holds what it imports, until its hooks have run.
+    if (isHeldByCaller(one) || one.hasGone) {
+      return [];
+    }
+    unheld.add(one);
+  }
+  // Not `intersection()`, which hands out the smaller set in its own order.
+  return [...walk(unheld, ({ imports }) => [...imports].filter((imported) => unheld.has(imported)))];
+}
+
+/** The modules that have imported a module, and those with an `import()` of it under way. */
+function* holdersOf({ importers, pins }: LoadedModule): Generator<LoadedModule, void> {
+  yield* importers;
+  for (const holder of pins) {
+    if (holder !== undefined) {
+      yield holder;
+    }
+  }
+}
+
+const HOOKS_THREW = "unbind completed, but deactivation hooks threw";
+const LOAD_AND_HOOKS_THREW = "module load failed, and deactivation hooks threw";
 
 /** Reports collected hook failures once teardown finished: the one error as itself, several aggregated. */
 function throwCollected(errors: ReadonlyArray<unknown>, message: string): void {

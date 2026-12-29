@@ -436,13 +436,13 @@ condition the slot declares. The slot with no conditions is the **default slot**
 
 > **Normative — collection members: `many()`.** A binding declared with `.many()` is a **collection member**: several
 > members of one token coexist on the default slot, `resolveAll`/`resolveAllAsync` return every member (plus whatever
-> else the request matches, in registration order), and `resolve`/`resolveAsync` **never select** a member — a token
-> holding only members has nothing a single resolve can select, so `resolve` throws `NoMatchingBindingError` (the token
-> is bound, just not on a slot the request can pick) and `resolveOptional` answers `undefined`. A member takes no part
-> in slot last-wins: it neither displaces nor is displaced by the ordinary default binding or by other members. A member
-> keeps the default slot — `many()` on a named or tagged binding, or `whenNamed`/`whenTagged` on a member, throws
-> `ManyBindingSlotError` — and may carry `when()` predicates, which apply as for any candidate. This is the intended
-> form of a strategy set; a predicate that always passes is not.
+> else the request matches; those of one container come in the order in which they were made), and
+> `resolve`/`resolveAsync` **never select** a member — a token holding only members has nothing a single resolve can
+> select, so `resolve` throws `NoMatchingBindingError` (the token is bound, just not on a slot the request can pick) and
+> `resolveOptional` answers `undefined`. A member takes no part in slot last-wins: it neither displaces nor is displaced
+> by the ordinary default binding or by other members. A member keeps the default slot — `many()` on a named or tagged
+> binding, or `whenNamed`/`whenTagged` on a member, throws `ManyBindingSlotError` — and may carry `when()` predicates,
+> which apply as for any candidate. This is the intended form of a strategy set; a predicate that always passes is not.
 
 **Candidate:** a binding whose slot matches the request's criterion set and that passes every `when(ctx)` predicate.
 
