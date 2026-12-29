@@ -193,6 +193,33 @@
         "limitedDataUse": true,
         "transmissionAllowed": false
       }
+    },
+    {
+      "id": "destinations.consent-update.region-default",
+      "source": "V7",
+      "summary": "what an opt-out region allows reaches the tag as an update before any decision; an opt-in region sends none",
+      "kind": "scenario",
+      "given": {
+        "storedRecord": null,
+        "requestedCategories": ["analytics"],
+        "resolvedModes": ["opt-in", "opt-out"]
+      },
+      "when": "the region resolves after load",
+      "expect": {
+        "optIn": {
+          "updates": 0
+        },
+        "optOut": {
+          "updates": 1,
+          "updatePrecedesTagLoad": true,
+          "params": {
+            "ad_personalization": "denied",
+            "ad_storage": "denied",
+            "ad_user_data": "denied",
+            "analytics_storage": "granted"
+          }
+        }
+      }
     }
   ]
 }
