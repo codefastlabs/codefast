@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { JSX } from "react";
+import { createRef } from "react";
 
 import { ToggleGroup, ToggleGroupItem } from "#components/toggle-group";
 
@@ -300,5 +301,24 @@ describe("toggle-group", () => {
       expect(screen.getByRole("radiogroup")).not.toHaveAttribute("aria-orientation");
       expect(screen.getByRole("radio", { name: "Interface" })).toHaveFocus();
     });
+  });
+
+  test.each(["single", "multiple"] as const)("a %s group is no Tab stop in a disabled fieldset", async (type) => {
+    const ref = createRef<HTMLDivElement>();
+    const renderPage = (disabled: boolean): JSX.Element => (
+      <fieldset disabled={disabled}>
+        <ToggleGroup ref={ref} aria-label="Filter" type={type}>
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+        </ToggleGroup>
+      </fieldset>
+    );
+    const { rerender } = render(renderPage(true));
+
+    // The browser asks for no more than this, where a simulated Tab passes over all that is in the fieldset.
+    expect(ref.current?.tabIndex).toBe(-1);
+
+    rerender(renderPage(false));
+    await userEvent.tab();
+    expect(screen.getByText("All")).toHaveFocus();
   });
 });

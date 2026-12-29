@@ -4,8 +4,9 @@ import { Context } from "radix-ui/internal";
 import { RovingFocus } from "radix-ui/internal";
 import { composeEventHandlers, useComposedRefs, useControllableState } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 
+import { useFieldsetDisabled } from "#hooks/use-fieldset-disabled";
 import { useFormReset } from "#hooks/use-form-reset";
 
 // ── Context: CheckboxGroup ───────────────────────────────────────────────────────────────────────────────────────────
@@ -152,7 +153,7 @@ function CheckboxGroup({
   __scopeCheckboxGroup,
   defaultValue,
   dir,
-  disabled = false,
+  disabled: disabledProperty = false,
   loop = true,
   name,
   onValueChange,
@@ -182,7 +183,14 @@ function CheckboxGroup({
   });
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const composedRef = useComposedRefs(ref, rootRef);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const composedRef = useComposedRefs(ref, rootRef, setRoot);
+
+  /**
+   * A browser takes the items in a disabled fieldset out of use, and the group would stay a Tab stop with none in it
+   */
+  const isFieldsetDisabled = useFieldsetDisabled(root);
+  const disabled = disabledProperty || isFieldsetDisabled;
 
   /**
    * Puts the group back to its default when its form is reset, unless the app holds the values: it resets those itself

@@ -13,6 +13,8 @@ const config = {
         "./hooks/use-message-scroller-controller",
         "./hooks/use-message-scroller-refs",
         "./lib/message-scroller/*",
+        // Shared by the parts that a fieldset can take out of use.
+        "./hooks/use-fieldset-disabled",
         // Shared by the fields that keep a value of their own.
         "./hooks/use-form-reset",
         // Shared by the parts that hold a field and something beside it.
@@ -53,6 +55,8 @@ const config = {
         "./lib/twin-in-step",
         // Shared by the controls that Radix puts back when their form is reset.
         "./lib/held-value",
+        // The slider's own.
+        "./lib/says-disabled",
         // The tabs' own.
         "./lib/tabs-in-view",
       ],
