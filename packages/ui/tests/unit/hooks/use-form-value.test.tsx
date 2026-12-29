@@ -52,6 +52,30 @@ describe("useFormValue", () => {
     expect(heard).toEqual(["1500"]);
   });
 
+  test("leaves what the app has put in the place of a text by then", () => {
+    render(
+      <form aria-label="Order">
+        <Field text="1,500" value="1500" />
+        <Field text="2,500" value="2500" />
+      </form>,
+    );
+
+    const putOwn = ({ formData }: FormDataEvent): void => {
+      formData.delete("seats");
+      formData.append("seats", "1,500");
+      formData.append("seats", "7");
+    };
+
+    window.addEventListener("formdata", putOwn, true);
+
+    expect(gatherFormData(getForm())).toEqual([
+      ["seats", "1500"],
+      ["seats", "7"],
+    ]);
+
+    window.removeEventListener("formdata", putOwn, true);
+  });
+
   test("sends the latest value, and the text without one", () => {
     const { rerender } = render(
       <form aria-label="Order">

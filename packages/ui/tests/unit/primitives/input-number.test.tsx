@@ -1968,6 +1968,14 @@ describe("input-number", () => {
       expect(handleChange.mock.calls).toEqual([[12]]);
     });
 
+    test("keeps its groups when a browser reports a deletion, which has no data", () => {
+      const { field, handleChange } = renderInputNumber({ defaultValue: 1249 });
+
+      fireEvent.input(field, { data: null, inputType: "deleteContentBackward", target: { value: "1,24" } });
+
+      expect(handleChange.mock.calls).toEqual([[124]]);
+    });
+
     test("is where the next step goes on from", async () => {
       const { field, handleChange, user } = renderInputNumber({ formatOptions: USD });
 

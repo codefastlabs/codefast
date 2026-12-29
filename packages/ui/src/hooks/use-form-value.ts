@@ -1,10 +1,10 @@
 import type { RefObject } from "react";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
 
 /**
  * What each of these fields sends in the place of its text.
  */
-const valueGetters = new WeakMap<Element, () => string>();
+const valueGetters = new WeakMap<Element, (text: string) => string>();
 
 /**
  * Puts the values of a form's fields in the place of their texts.
@@ -23,7 +23,7 @@ function putValues(event: Event): void {
       const index = entries.findIndex(([key, entry], place) => place >= next && key === name && entry === text);
 
       if (index !== -1) {
-        entries[index] = [name, getValue()];
+        entries[index] = [name, getValue(text)];
         next = index + 1;
       }
     }
@@ -47,20 +47,20 @@ function putValues(event: Event): void {
  * Has a form send a value in the place of the text of a field, also to an app that asks for its `FormData`.
  *
  * @param fieldRef - The field
- * @param getValue - Returns the value as the form gathers what it sends, or `undefined` to send the text
+ * @param getValue - Returns the value for the text as the form gathers what it sends, or `undefined` to send the text
  */
-function useFormValue(fieldRef: RefObject<HTMLInputElement | null>, getValue: (() => string) | undefined): void {
-  const getLatestValue = useEffectEvent(() => getValue?.() ?? "");
-  const hasValue = getValue !== undefined;
-
+function useFormValue(
+  fieldRef: RefObject<HTMLInputElement | null>,
+  getValue: ((text: string) => string) | undefined,
+): void {
   useEffect(() => {
     const field = fieldRef.current;
 
-    if (!field || !hasValue) {
+    if (!field || !getValue) {
       return;
     }
 
-    valueGetters.set(field, () => getLatestValue());
+    valueGetters.set(field, getValue);
 
     const root = field.getRootNode();
     // The event stays inside a shadow root. Any other tree is on the page by then, also a layer that is not there yet.
@@ -72,7 +72,7 @@ function useFormValue(fieldRef: RefObject<HTMLInputElement | null>, getValue: ((
     return (): void => {
       valueGetters.delete(field);
     };
-  }, [fieldRef, hasValue]);
+  }, [fieldRef, getValue]);
 }
 
 export { useFormValue };

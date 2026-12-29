@@ -105,9 +105,9 @@ interface InputNumberContextValue {
   formatValue: (value?: number) => string;
 
   /**
-   * Returns the number as a form gets it
+   * Returns the number of a text as a form gets it
    */
-  getFormValue: () => string;
+  getFormValue: (text: string) => string;
 
   /**
    * Unique identifier for the input
@@ -479,15 +479,18 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   );
 
   /**
-   * Returns the number as a form gets it, also of a text that someone is still typing
+   * Returns the number as a form gets it
+   * @param text - The text in the field, which someone may still be typing
    */
-  const getFormValue = useCallback((): string => {
-    const text = inputRef.current?.value ?? "";
-    const { text: writtenText, value: writtenValue = Number.NaN } = writtenRef.current;
-    const number = text === writtenText ? writtenValue : readTyped(text);
+  const getFormValue = useCallback(
+    (text: string): string => {
+      const { text: writtenText, value: writtenValue = Number.NaN } = writtenRef.current;
+      const number = text === writtenText ? writtenValue : readTyped(text);
 
-    return Number.isNaN(number) ? "" : String(number);
-  }, [readTyped]);
+      return Number.isNaN(number) ? "" : String(number);
+    },
+    [readTyped],
+  );
 
   /**
    * Takes what someone typed as the value, and does nothing if nobody typed
