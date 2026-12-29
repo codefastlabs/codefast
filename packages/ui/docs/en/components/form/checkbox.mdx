@@ -14,7 +14,8 @@ description: A checkbox with a checked, unchecked and indeterminate state.
 - `aria-invalid` draws it in the destructive color.
 - The hit area reaches past the 16px box, so it is easier to tap.
 - In a horizontal `Field` beside a `FieldContent`, it lines up with the label's first line.
-- In a form it submits its `value` while it is checked, `on` without one. A form reset goes back to `defaultChecked`.
+- In a form it submits its `value` while it is checked, `on` without one. A form reset goes back to `defaultChecked`. An
+  app that passes `checked` sets it in the form's `onReset`.
 - `register` from react-hook-form does not work on it. The [Checkbox example](/components/form/form#checkbox) on the
   Form page shows what does.
 

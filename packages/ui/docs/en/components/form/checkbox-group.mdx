@@ -26,7 +26,8 @@ description: Checkboxes that share one value array.
 - `aria-invalid` on the group draws every item in the destructive color, on an item that one alone.
 - The items form one Tab stop: the first Tab into the group lands on a checked item, and the arrow keys move between
   items. `loop={false}` stops them at the first and the last.
-- In a form each checked item submits its `value` under the group's `name`. A form reset goes back to `defaultValue`.
+- In a form each checked item submits its `value` under the group's `name`. A form reset goes back to `defaultValue`. An
+  app that passes `value` sets it in the form's `onReset`.
 
 ## Examples
 

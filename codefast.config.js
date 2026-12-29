@@ -32,8 +32,6 @@ const config = {
         "./lib/wheel-reader",
         // Shared by the parts that a trigger or a label names.
         "./lib/own-ids",
-        // Shared by the menus and the select, which keep the page from presses while they are open.
-        "./lib/closing-tap",
         // Shared by the menus, the select and the command, whose highlight follows the mouse and the keys.
         "./lib/resting-mouse",
         // The input group's own.
@@ -53,6 +51,8 @@ const config = {
         "./lib/popup-arrow",
         // Shared by the controls that give a form a hidden twin.
         "./lib/refused-focus",
+        // Shared by the controls that Radix puts back when their form is reset.
+        "./lib/held-value",
         // The tabs' own.
         "./lib/tabs-in-view",
       ],

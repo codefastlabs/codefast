@@ -1,10 +1,12 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, JSX } from "react";
 
 import { Button } from "#components/button";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "#components/context-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "#components/dropdown-menu";
 import { Menubar, MenubarContent, MenubarItem, MenubarMenu, MenubarTrigger } from "#components/menubar";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "#components/select";
 
 type MenuButtonProps = Pick<ComponentProps<"button">, "disabled" | "onClick" | "onPointerDown" | "onPointerEnter">;
 
@@ -118,17 +120,29 @@ describe.each(MENUS)("the button of a %s", (_name, Menu) => {
     expect(button).toHaveAttribute("aria-expanded", "true");
   });
 
-  test.each(["mouse", "touch"])("closes the menu with a press of the %s, and leaves it shut", async (pointerType) => {
+  test("closes the menu as a mouse comes down, and leaves it shut when that is lifted", async () => {
+    const button = drawButton();
+
+    await userEvent.click(button);
+    press(button, "mouse");
+
+    expect(button).toHaveAttribute("aria-expanded", "false");
+
+    lift(button, "mouse");
+
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test.each(["touch", "pen"])("closes the menu with the tap of a %s", async (pointerType) => {
     const button = drawButton();
 
     await userEvent.click(button);
     press(button, pointerType);
-
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
     lift(button, pointerType);
 
-    expect(button).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => {
+      expect(button).toHaveAttribute("aria-expanded", "false");
+    });
   });
 
   test("opens the menu with a `click` alone after a mouse has opened it before", async () => {
@@ -270,5 +284,63 @@ describe("the buttons of a menubar with an open menu", () => {
 
     expect(edit).toHaveAttribute("aria-expanded", "true");
     expect(file).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe.each([
+  [
+    "ContextMenu",
+    "menu",
+    <ContextMenu key="context-menu">
+      <ContextMenuTrigger>Page</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>Rename</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>,
+  ],
+  [
+    "DropdownMenu",
+    "menu",
+    <DropdownMenu key="dropdown-menu" defaultOpen>
+      <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+      {DROPDOWN_CONTENT}
+    </DropdownMenu>,
+  ],
+  [
+    "Select",
+    "listbox",
+    <Select key="select" defaultOpen>
+      <SelectTrigger aria-label="Color" />
+      <SelectContent>
+        <SelectItem value="red">Red</SelectItem>
+      </SelectContent>
+    </Select>,
+  ],
+])("a finger beside an open %s", (_name, role, menu) => {
+  test.each(["touch", "pen"])("closes it with the tap of a %s, so the page takes none of it", async (pointerType) => {
+    const page = document.documentElement;
+
+    render(menu);
+
+    const area = screen.queryByText("Page");
+
+    if (area) {
+      fireEvent.contextMenu(area);
+    }
+
+    // An open menu listens for presses beside it from the next task on.
+    await new Promise((resolve) => {
+      setTimeout(resolve);
+    });
+    fireEvent.pointerDown(page, { pointerType });
+
+    expect(screen.getByRole(role)).toBeInTheDocument();
+    expect(document.body).toHaveStyle({ pointerEvents: "none" });
+
+    fireEvent.click(page);
+
+    await waitFor(() => {
+      expect(screen.queryByRole(role)).not.toBeInTheDocument();
+    });
   });
 });

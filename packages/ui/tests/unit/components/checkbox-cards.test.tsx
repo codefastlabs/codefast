@@ -11,6 +11,9 @@ function AddOnsForm({ onSend }: { readonly onSend: (addOns: Array<unknown>) => v
   return (
     <form
       aria-label="Order"
+      onReset={() => {
+        setAddOns([]);
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         onSend(new FormData(event.currentTarget).getAll("add-ons"));

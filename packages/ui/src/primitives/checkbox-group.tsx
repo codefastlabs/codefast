@@ -4,7 +4,9 @@ import { Context } from "radix-ui/internal";
 import { RovingFocus } from "radix-ui/internal";
 import { composeEventHandlers, useComposedRefs, useControllableState } from "radix-ui/internal";
 import type { ComponentProps, JSX } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef } from "react";
+
+import { useFormReset } from "#hooks/use-form-reset";
 
 // ── Context: CheckboxGroup ───────────────────────────────────────────────────────────────────────────────────────────
 
@@ -59,11 +61,6 @@ interface CheckboxGroupContextValue {
    * Whether checkbox selection is required
    */
   required: boolean;
-
-  /**
-   * Array of the values the group started with, which a form reset goes back to
-   */
-  initialValue?: Array<string> | undefined;
 
   /**
    * Optional name attribute for the checkbox group form field
@@ -184,30 +181,20 @@ function CheckboxGroup({
     prop: valueProperty,
   });
 
-  /**
-   * Values the group started with
-   */
-  const [initialValue] = useState(value);
-
   const rootRef = useRef<HTMLDivElement>(null);
   const composedRef = useComposedRefs(ref, rootRef);
 
   /**
-   * Puts the group back to its first values when its form is reset
+   * Puts the group back to its default when its form is reset, unless the app holds the values: it resets those itself
    */
-  useEffect(() => {
-    const form = rootRef.current?.closest("form");
-
-    const handleReset = (): void => {
-      setValue(initialValue);
-    };
-
-    form?.addEventListener("reset", handleReset);
-
-    return (): void => {
-      form?.removeEventListener("reset", handleReset);
-    };
-  }, [initialValue, setValue]);
+  useFormReset(rootRef, () => {
+    if (valueProperty === undefined) {
+      // Compared by content, since an app may write `defaultValue` anew in each render.
+      setValue((previousValue) =>
+        JSON.stringify(previousValue ?? []) === JSON.stringify(defaultValue ?? []) ? previousValue : defaultValue,
+      );
+    }
+  });
 
   /**
    * Handles checking a checkbox item
@@ -244,7 +231,6 @@ function CheckboxGroup({
   return (
     <CheckboxGroupContextProvider
       disabled={disabled}
-      initialValue={initialValue}
       name={name}
       required={required}
       scope={__scopeCheckboxGroup}
@@ -330,8 +316,6 @@ function CheckboxGroupItem({
     <RovingFocus.Item asChild {...rovingFocusGroupScope} active={checked} focusable={!isDisabled}>
       <CheckboxPrimitive.Root
         checked={checked}
-        // What a form reset puts the hidden input back to, also in an item that joins the group later.
-        defaultChecked={context.initialValue?.includes(props.value) ?? false}
         disabled={isDisabled}
         name={context.name}
         // One checked item is enough: from then on the form asks for no other.

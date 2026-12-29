@@ -29,7 +29,8 @@ description: Checkboxes laid out as selectable cards.
 - `CheckboxCards` adds no layout of its own, so its `className` decides the grid or stack.
 - `className` on an item styles the card; `checkboxClassName` styles the box inside it.
 - `aria-invalid` on the group draws every box in the destructive color, on an item that one alone.
-- In a form each checked card submits its `value` under the group's `name`. A form reset goes back to `defaultValue`.
+- In a form each checked card submits its `value` under the group's `name`. A form reset goes back to `defaultValue`. An
+  app that passes `value` sets it in the form's `onReset`.
 
 ## Examples
 

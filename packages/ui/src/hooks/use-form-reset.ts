@@ -1,46 +1,68 @@
 import type { RefObject } from "react";
 import { useEffect, useEffectEvent } from "react";
 
+/** The form of a field, or the one around a group of fields. */
+function formOf(field: HTMLElement | null): HTMLFormElement | null | undefined {
+  return field && "form" in field ? (field as HTMLInputElement).form : field?.closest("form");
+}
+
 /**
  * Runs a callback when the form around a field is reset, unless the app prevents that.
  *
  * @remarks
- * React hands the event to the app's `onReset` at the root of its tree, so on the form itself it is too early to ask.
+ * The app can prevent it in any listener of its own, so only the end of the event is late enough to ask.
  */
-function useFormReset(fieldRef: RefObject<HTMLInputElement | null>, onReset: () => void): void {
+function useFormReset(fieldRef: RefObject<HTMLElement | null>, onReset: () => void): void {
   const handleReset = useEffectEvent(onReset);
 
   useEffect(() => {
-    const root = fieldRef.current?.getRootNode();
-    let pendingEvent: Event | undefined;
+    const field = fieldRef.current;
+    // Its form can be outside its own tree, as for a layer that is not on the page yet.
+    const nodes = field ? [field.getRootNode(), field.ownerDocument] : [];
+    let callOff: (() => void) | undefined;
 
-    const finish = (event: Event): void => {
-      if (event !== pendingEvent) {
+    const start = (event: Event): void => {
+      if (event.target !== formOf(fieldRef.current)) {
         return;
       }
 
-      pendingEvent = undefined;
+      const end = event.composedPath().at(-1);
 
-      if (!event.defaultPrevented) {
-        handleReset();
-      }
+      const finish = (endEvent: Event): void => {
+        if (endEvent !== event) {
+          return;
+        }
+
+        callOff?.();
+
+        if (!event.defaultPrevented) {
+          handleReset();
+        }
+      };
+
+      // Two resets in one task are one to the field.
+      callOff?.();
+      end?.addEventListener("reset", finish);
+
+      // For an app that stops the event on its way.
+      const task = setTimeout(finish, 0, event);
+
+      callOff = (): void => {
+        end?.removeEventListener("reset", finish);
+        clearTimeout(task);
+      };
     };
 
-    const start = (event: Event): void => {
-      if (event.target === fieldRef.current?.form) {
-        pendingEvent = event;
-        // For an app that stops the event on its way to the root.
-        setTimeout(finish, 0, event);
-      }
-    };
-
-    root?.addEventListener("reset", start, true);
-    root?.addEventListener("reset", finish);
+    for (const node of nodes) {
+      node.addEventListener("reset", start, true);
+    }
 
     return (): void => {
-      pendingEvent = undefined;
-      root?.removeEventListener("reset", start, true);
-      root?.removeEventListener("reset", finish);
+      callOff?.();
+
+      for (const node of nodes) {
+        node.removeEventListener("reset", start, true);
+      }
     };
   }, [fieldRef]);
 }

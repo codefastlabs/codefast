@@ -44,7 +44,10 @@ describe("the parts that hold no state", () => {
     }
   });
 
-  /** Lists the props with a function, which React sends from a server component to nothing in the browser. */
+  /** Stands in for a server action, the one function that React sends to the browser. */
+  const action = (): void => {};
+
+  /** Lists the props with a function that a server component cannot hand on, which is any but the action. */
   function functionsIn(node: unknown): Array<string> {
     if (Array.isArray(node)) {
       return node.flatMap(functionsIn);
@@ -59,15 +62,22 @@ describe("the parts that hold no state", () => {
     }
 
     return Object.entries(node.props).flatMap(([name, value]) =>
-      typeof value === "function" ? [name] : functionsIn(value),
+      typeof value === "function" && value !== action ? [name] : functionsIn(value),
     );
   }
 
-  test("can be drawn by a server component, but for those that handle an event themselves", () => {
+  test.each([
+    ["", {}, ["PopoverContent onFocus"]],
+    [
+      ", also with a value that the app holds",
+      { checked: true, onCheckedChange: action, onValueChange: action, value: "a" },
+      ["PopoverContent onFocus", "Radio onChange"],
+    ],
+  ])("can be drawn by a server component, but for those that handle an event themselves%s", (_, props, expected) => {
     const names = [...parts].flatMap(([part, name]) =>
-      functionsIn((part as Part)({ children: "Content" })).map((prop) => `${name} ${prop}`),
+      functionsIn((part as Part)({ children: "Content", ...props })).map((prop) => `${name} ${prop}`),
     );
 
-    expect(names.toSorted()).toEqual(["PopoverContent onFocus"]);
+    expect(names.toSorted()).toEqual(expected);
   });
 });

@@ -2,6 +2,7 @@ import * as RadioGroupPrimitive from "radix-ui/radio-group";
 import type { ComponentProps, JSX } from "react";
 
 import { useRadioNavigation } from "#hooks/use-radio-navigation";
+import { KeepsHeldValue } from "#lib/held-value";
 import { RefusedFocus } from "#lib/refused-focus";
 import { cn } from "#lib/utils";
 
@@ -32,16 +33,18 @@ interface RadioGroupProps extends ComponentProps<typeof RadioGroupPrimitive.Root
 /**
  * @since 0.3.16-canary.0
  */
-function RadioGroup({ className, onFocus, onKeyDown, ...props }: RadioGroupProps): JSX.Element {
+function RadioGroup({ className, onFocus, onKeyDown, onValueChange, ...props }: RadioGroupProps): JSX.Element {
   const navigation = useRadioNavigation({ onFocus, onKeyDown });
 
   return (
-    <RadioGroupPrimitive.Root
-      className={cn("group/radio-group flex flex-col gap-2", className)}
-      data-slot="radio-group"
-      {...props}
-      {...navigation}
-    />
+    <KeepsHeldValue value={props.value} onValueChange={onValueChange}>
+      <RadioGroupPrimitive.Root
+        className={cn("group/radio-group flex flex-col gap-2", className)}
+        data-slot="radio-group"
+        {...props}
+        {...navigation}
+      />
+    </KeepsHeldValue>
   );
 }
 

@@ -3,7 +3,6 @@ import * as DropdownMenuPrimitive from "radix-ui/dropdown-menu";
 import type { ComponentProps, JSX } from "react";
 
 import { AfterMount } from "#lib/after-mount";
-import { ClosingTap } from "#lib/closing-tap";
 import { OpenOnTap } from "#lib/open-on-tap";
 import { JoinsTrigger } from "#lib/own-ids";
 import { POPUP_ARROW_PADDING, PopupArrow } from "#lib/popup-arrow";
@@ -207,23 +206,21 @@ function DropdownMenuContent({
   return (
     <AfterMount>
       <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal">
-        <ClosingTap>
-          <KeepsHighlight>
-            <JoinsTrigger>
-              <DropdownMenuPrimitive.Content
-                align={align}
-                arrowPadding={arrowPadding}
-                className={cn(
-                  "z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 ease-snappy data-open:animate-in data-open:animation-duration-menu-in data-open:fade-in-0 data-open:zoom-in-95 has-data-[slot=dropdown-menu-arrow]:data-open:[animation-name:fade-in-place] data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-menu-out data-closed:fade-out-0 data-closed:zoom-out-95 has-data-[slot=dropdown-menu-arrow]:data-closed:[animation-name:fade-out-place] data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
-                  className,
-                )}
-                data-slot="dropdown-menu-content"
-                sideOffset={sideOffset}
-                {...props}
-              />
-            </JoinsTrigger>
-          </KeepsHighlight>
-        </ClosingTap>
+        <KeepsHighlight>
+          <JoinsTrigger>
+            <DropdownMenuPrimitive.Content
+              align={align}
+              arrowPadding={arrowPadding}
+              className={cn(
+                "z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 ease-snappy data-open:animate-in data-open:animation-duration-menu-in data-open:fade-in-0 data-open:zoom-in-95 has-data-[slot=dropdown-menu-arrow]:data-open:[animation-name:fade-in-place] data-open:data-side-top:slide-in-from-bottom-2 data-open:data-side-right:slide-in-from-left-2 data-open:data-side-bottom:slide-in-from-top-2 data-open:data-side-left:slide-in-from-right-2 data-closed:animate-out data-closed:ease-exit data-closed:animation-duration-menu-out data-closed:fade-out-0 data-closed:zoom-out-95 has-data-[slot=dropdown-menu-arrow]:data-closed:[animation-name:fade-out-place] data-closed:data-side-top:slide-out-to-bottom-2 data-closed:data-side-right:slide-out-to-left-2 data-closed:data-side-bottom:slide-out-to-top-2 data-closed:data-side-left:slide-out-to-right-2",
+                className,
+              )}
+              data-slot="dropdown-menu-content"
+              sideOffset={sideOffset}
+              {...props}
+            />
+          </JoinsTrigger>
+        </KeepsHighlight>
       </DropdownMenuPrimitive.Portal>
     </AfterMount>
   );
