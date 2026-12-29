@@ -1,7 +1,8 @@
 # Proposal — Docs Sites Architecture
 
-**Status:** Built — [the rollout issue](https://github.com/codefastlabs/codefast/issues/1374) holds each step and what
-is left
+**Status:** Built — this is the plan that the sites started from, and they differ from it by now.
+[How they work](../../internal/docs-shell/ARCHITECTURE.md) is in the shell's architecture, and
+[the rollout issue](https://github.com/codefastlabs/codefast/issues/1374) holds each step and what is left.
 
 The docs sites are rebuilt from scratch: a hub at `codefastlabs.com` and one subdomain per published package, drawn in
 the "Codefast sites" design. This proposal fixes the parts, the boundary each one owns, the data that flows between

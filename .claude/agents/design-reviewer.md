@@ -18,7 +18,7 @@ artifact or any decision.** Bash is for reading git, building, and running check
 
 **You have no context from the orchestrating agent.** Before reviewing, read:
 
-1. `docs/proposals/docs-sites-architecture.md` and the rollout issue
+1. `internal/docs-shell/ARCHITECTURE.md`: how the sites work. Then the rollout issue
    (https://github.com/codefastlabs/codefast/issues/1374, read with `gh issue view 1374`): what the sites are for and
    where each step stands.
 2. `internal/docs-shell/DECISIONS.md` and each package's `DECISIONS.md` that the boards cover: its Charter, its
