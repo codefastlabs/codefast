@@ -269,3 +269,27 @@ describe("a cold first async resolve is held to a cold reference, the warm lanes
     },
   );
 });
+
+/**
+ * A resolve of this graph fails in its first dependency while the second goes on and still builds the tagged singleton,
+ * which the next resolve asks for too.
+ */
+function siblingOutlivesFailureGraph(): GraphSpec {
+  const node = { token: 0, slotTags: [], many: false, parentIs: undefined, hook: false, aliasTarget: 0 } as const;
+  const plain = { target: 0, mode: "single", tags: [] } as const;
+  const tagged = { target: 0, mode: "single", tags: [2] } as const;
+  return {
+    tokenCount: 1,
+    nodes: [
+      { ...node, kind: "dynamic-async", scope: "transient", deps: [tagged, plain] },
+      { ...node, kind: "class", scope: "singleton", deps: [plain, plain], slotTags: [2] },
+      { ...node, kind: "class", scope: "scoped", deps: [plain, tagged], parentIs: 0 },
+    ],
+  };
+}
+
+describe("a lane starts once nothing of a failed one still runs", () => {
+  it("so none gets the error of a singleton that another lane has begun", async () => {
+    expect(await disagreementsOf(siblingOutlivesFailureGraph(), "exact")).toEqual([]);
+  });
+});
