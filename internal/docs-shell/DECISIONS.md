@@ -1873,7 +1873,8 @@ there, and listed a landmark for each table of a page.
 whoever stops there, to say what the arrow keys scroll.
 
 **Consequences.** What the box holds has to say what it is by itself: a table by its caption, code by the header of its
-panel. A box that scrolls and holds a link is no stop, so it has no name either; the link is where Tab stops.
+panel. A box that scrolls and holds a link is no stop, so it has no name either; the link is where Tab stops. A demo
+cannot tell whether its box scrolls, so it names the box for what is in it alone.
 
 ## A list without bullets has the role of one
 

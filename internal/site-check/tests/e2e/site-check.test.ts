@@ -14,6 +14,13 @@ interface FaultyPage {
 }
 
 const FAULTY: Readonly<Record<string, FaultyPage>> = {
+  "/box-that-only-says-so": {
+    change: [
+      "<p>A paragraph of the demo's own</p>",
+      '<div class="scrolls" role="region" aria-label="Values, scrolls sideways" tabindex="0">Few</div>',
+    ],
+    faults: ['a box of a demo says that it scrolls, and does not: div.scrolls "Values, scrolls sideways"'],
+  },
   "/box-without-a-name": {
     change: ['<div class="scrolls" role="region" aria-label="Code" tabindex="0">', '<div class="scrolls">'],
     faults: ['Tab stops at a box without a role and a name: div.scrolls "const code = 1;"'],

@@ -16,11 +16,7 @@ export default function CommandTable(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-2">
-      <ScrollRegion
-        aria-label="Commands, scrolls sideways"
-        as="section"
-        className="overflow-x-auto rounded-lg border border-border"
-      >
+      <ScrollRegion aria-label="Commands" as="section" className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <thead>
             <tr>

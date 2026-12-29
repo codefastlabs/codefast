@@ -11,6 +11,9 @@ const HOLDER_LEVELS = 6;
 /** What is left of a line that a box cuts, before the line counts as gone. */
 const ROUNDING = 0.6;
 
+/** How a box says that it scrolls, in each language of the sites. */
+const SCROLL_WORDS = /scroll|cuộn/i;
+
 function canScroll(overflow: string): boolean {
   return overflow === "auto" || overflow === "scroll";
 }
@@ -24,7 +27,8 @@ function labelOf(element: Element): string {
 
 /**
  * The faults of the boxes that scroll. A browser lets Tab stop at each that holds no control, so a screen reader has to
- * be told what it is; and one with nothing to scroll has no reason to stop anyone.
+ * be told what it is; and one with nothing to scroll has no reason to stop anyone. A demo cannot measure its boxes, so
+ * they may stop Tab at any width, but not claim to scroll.
  *
  * @since 0.0.0
  */
@@ -34,11 +38,18 @@ export function boxFaults(): ReadonlyArray<Fault> {
     const isAcross = canScroll(overflowX);
     const isDown = canScroll(overflowY);
 
-    if ((!isAcross && !isDown) || box.closest(SAMPLE) !== null || !box.checkVisibility()) {
+    if ((!isAcross && !isDown) || !box.checkVisibility()) {
       return [];
     }
 
     const scrolls = (isAcross && box.scrollWidth > box.clientWidth) || (isDown && box.scrollHeight > box.clientHeight);
+
+    if (box.closest(SAMPLE) !== null) {
+      return scrolls || !SCROLL_WORDS.test(labelOf(box))
+        ? []
+        : [{ name: `a box of a demo says that it scrolls, and does not: ${nameOf(box)}` }];
+    }
+
     const isStop = box.hasAttribute("tabindex") && box.tabIndex >= 0;
     const role = box.getAttribute("role") ?? (box.matches("section") ? "region" : "");
     const holdsControl = box.querySelector(`:is(${CONTROL}):not(:disabled), [tabindex="0"]`) !== null;

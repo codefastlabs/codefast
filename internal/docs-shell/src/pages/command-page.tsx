@@ -203,7 +203,7 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
           Arguments and options
         </h2>
         <StackedTable label="Arguments and options">
-          <caption className="sr-only">From describeCommands()</caption>
+          <caption className="sr-only">Arguments and options</caption>
           <thead>
             <tr>
               <th scope="col">Name</th>

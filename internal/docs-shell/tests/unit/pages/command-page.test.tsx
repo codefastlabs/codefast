@@ -75,6 +75,12 @@ describe("CommandPage", () => {
     );
   });
 
+  it("names the table of arguments and options for what it lists", () => {
+    renderInSite(<CommandPage name="audit:links" />);
+
+    expect(screen.getByRole("table", { name: "Arguments and options" })).toBeDefined();
+  });
+
   it("keeps the CLI's marks in the captured report and names them for a screen reader", () => {
     stubContentWidth(900);
     renderInSite(<CommandPage name="audit:links" />);
