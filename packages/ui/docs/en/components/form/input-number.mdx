@@ -35,10 +35,17 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
   press Enter or leave the field.
 - An app that keeps the number itself passes `value` and sets it in `onChange`, with `undefined` for an empty field. If
   the app does not take a new number, the field goes back to the app's, and the next step starts from there.
-- Enter and leaving the field clamp what was typed. A step that would pass a bound stops at it. The button then looks
-  off and does nothing, but it keeps the focus.
-- The field takes digits, one decimal separator, a leading minus sign, `%`, the parentheses of a negative amount, and
-  the characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
+- Enter and leaving the field clamp what was typed and round it to the decimals that the format allows, such as the
+  cents of a dollar. The app gets the number that is on the screen. A format that sets no limit, such as a plain
+  percentage, keeps every decimal. For fewer, set `maximumFractionDigits` in `formatOptions`.
+- A step that would pass a bound stops at it. The button then looks off and does nothing, but it keeps the focus.
+- The field takes digits, separators, a leading minus sign, `%`, the parentheses of a negative amount, and the
+  characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
+- A number can be typed the way of another language. In an `en-US` field `1,5` is 1.5 and `1.500.000` is 1,500,000. This
+  matters on an iPhone, whose number pad has the separator of its region only. `1,500` can be both, so it is what the
+  `locale` makes of it: 1,500. In money without cents, such as the dong, `1.500` and `1,500` are both 1,500.
+- A phone shows its number pad. With a `min` below zero it shows the whole keyboard, because the pad of an iPhone has no
+  minus sign.
 - Holding a step button repeats the step until you let go or the bound is reached. A finger steps with a tap, so a
   scroll that starts on a button leaves the number as it is.
 - In a form `name` goes on `InputNumberField`, and the form gets the text that the field shows, such as `$1,249.50`. To

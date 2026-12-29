@@ -198,6 +198,87 @@ describe("createNumberReader", () => {
     expect(createNumberReader(new Intl.NumberFormat(locale)).read(text)).toBe(number);
   });
 
+  describe("a number typed the way of another language", () => {
+    const JPY = { currency: "JPY", style: "currency" } as const;
+    const USD = { currency: "USD", style: "currency" } as const;
+    const VND = { currency: "VND", style: "currency" } as const;
+
+    test.each([
+      ["en-US", {}, "1,5", 1.5],
+      ["en-US", {}, "-0,75", -0.75],
+      // No group follows a zero.
+      ["en-US", {}, "0,125", 0.125],
+      ["en-US", {}, "1249,5", 1249.5],
+      ["en-US", {}, "1,249,5", 1249.5],
+      ["en-US", {}, "1.249,5", 1249.5],
+      ["en-US", {}, "1.500.000", 1_500_000],
+      ["en-US", USD, "10,99", 10.99],
+      ["en-IN", {}, "1,5", 1.5],
+      ["vi-VN", {}, "1.5", 1.5],
+      ["vi-VN", {}, "1,249.5", 1249.5],
+      ["vi-VN", {}, "1,500,000", 1_500_000],
+      ["de-DE", {}, "0.125", 0.125],
+      // These two have no use for one of the separators, or for both.
+      ["fr-FR", {}, "1.249,5", 1249.5],
+      ["fr-FR", {}, "1,249.5", 1249.5],
+      ["de-CH", {}, "1,249.5", 1249.5],
+      // Money without cents has no decimals to separate.
+      ["vi-VN", VND, "25,000", 25_000],
+      ["fr-FR", JPY, "25.000", 25_000],
+      ["en-US", { maximumFractionDigits: 0 }, "25.000", 25_000],
+    ] satisfies Array<[string, Intl.NumberFormatOptions, string, number]>)(
+      "can be typed in %s with %o and is what it says: %s",
+      (locale, options, text, number) => {
+        const { canType, read } = createNumberReader(new Intl.NumberFormat(locale, options));
+
+        expect(Array.from(text).filter((key, index) => !canType(key, text.slice(0, index), ""))).toEqual([]);
+        expect(read(text, true)).toBe(number);
+      },
+    );
+
+    test.each([
+      ["en-US", "1,500", 1500],
+      ["en-US", "12,345", 12_345],
+      ["en-US", "1500,000", 1_500_000],
+      ["en-US", "1.500", 1.5],
+      ["vi-VN", "1.500", 1500],
+      // Someone who goes on typing in a field that starts at zero.
+      ["en-US", "01,500", 1500],
+      // One more digit behind a group.
+      ["en-US", "1,5000", 15_000],
+    ])("is a number of %s when it can be one: %s", (locale, text, number) => {
+      expect(createNumberReader(new Intl.NumberFormat(locale)).read(text, true)).toBe(number);
+    });
+
+    test.each([
+      ["en-US", {}, "1,24", 124],
+      ["en-US", USD, "$1,24.50", 124.5],
+      ["vi-VN", {}, "1.2", 12],
+      ["da-DK", { currency: "DKK", style: "currency" }, "1.249,50 k.", 1249.5],
+    ] satisfies Array<[string, Intl.NumberFormatOptions, string, number]>)(
+      "is not what someone leaves of a text that the format wrote, in %s with %o: %s",
+      (locale, options, text, number) => {
+        expect(createNumberReader(new Intl.NumberFormat(locale, options)).read(text)).toBe(number);
+      },
+    );
+  });
+
+  test.each([
+    ["en-US", "$1,249", true],
+    ["en-US", "$1,249,500", true],
+    ["en-US", "$249", false],
+    ["en-US", "$1,24", false],
+    // No group follows a zero.
+    ["en-US", "$0,125", false],
+    ["en-US", "$1,249.50", false],
+    ["vi-VN", "1.249", true],
+    ["vi-VN", "249,500", false],
+  ])("tells in %s whether each separator has a whole group behind it: %s", (locale, text, isGrouped) => {
+    const format = new Intl.NumberFormat(locale, { currency: "USD", style: "currency" });
+
+    expect(createNumberReader(format).isGrouped(text)).toBe(isGrouped);
+  });
+
   test.each(["", "-", ".", "$", "abc"])("finds no number in %j", (text) => {
     expect(createNumberReader(new Intl.NumberFormat("en-US")).read(text)).toBeNaN();
   });

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
@@ -16,6 +16,10 @@ import {
   InputNumberField,
   InputNumberIncrementButton,
 } from "#primitives/input-number";
+
+const PERCENT = { maximumFractionDigits: 0, style: "percent" } as const;
+const USD = { currency: "USD", style: "currency" } as const;
+const VND = { currency: "VND", style: "currency" } as const;
 
 /**
  * Renders a field between its two buttons, in English unless the props name another locale.
@@ -934,9 +938,6 @@ describe("input-number", () => {
   });
 
   describe("an amount nobody changed", () => {
-    const PERCENT = { style: "percent" } as const;
-    const USD = { currency: "USD", style: "currency" } as const;
-
     test("takes a decimal separator typed after a thousands separator", async () => {
       const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249.5, formatOptions: USD });
 
@@ -1584,6 +1585,125 @@ describe("input-number", () => {
     });
   });
 
+  describe("a number that someone types", () => {
+    test.each([
+      ["with a decimal comma", { locale: "en-US" }, "1,5", "1.5", 1.5],
+      ["with a decimal comma, as an amount", { formatOptions: USD, locale: "en-US" }, "10,99", "$10.99", 10.99],
+      ["with a decimal point", { locale: "vi-VN" }, "1.5", "1,5", 1.5],
+      ["with three decimals after a zero", { locale: "de-DE" }, "0.125", "0,125", 0.125],
+      ["with points between its groups", { locale: "en-US" }, "1.500.000", "1,500,000", 1_500_000],
+      ["in the language of the field", { locale: "en-US" }, "1,500", "1,500", 1500],
+      ["with more decimals than an amount has", { formatOptions: USD, locale: "en-US" }, "10.005", "$10.01", 10.01],
+      ["with more decimals than the format allows", { formatOptions: PERCENT, locale: "en-US" }, "12.5", "13%", 0.13],
+      [
+        "with decimals, as a percentage",
+        { formatOptions: { style: "percent" }, locale: "en-US" },
+        "12.5",
+        "12.5%",
+        0.125,
+      ],
+      [
+        "with a comma, as money without cents",
+        { formatOptions: VND, locale: "vi-VN" },
+        "25,000",
+        "25.000\u00A0₫",
+        25_000,
+      ],
+      ["with many decimals, in a field without a format", { locale: "en-US" }, "10.762622", "10.762622", 10.762622],
+      ["over the maximum", { locale: "en-US", max: 5 }, "7,5", "5", 5],
+    ] satisfies Array<[string, InputNumberProps, string, string, number]>)(
+      "%s is the one that the field shows and the app gets",
+      async (_, props, typed, text, number) => {
+        const { field, handleChange, user } = renderInputNumber(props);
+
+        await user.type(field, typed);
+        await user.tab();
+
+        expect(field).toHaveValue(text);
+        expect(field).toHaveAttribute("aria-valuenow", String(number));
+        expect(handleChange.mock.calls).toEqual([[number]]);
+      },
+    );
+
+    test.each([
+      ["typed over it", "{Control>}a{/Control}10,99", 10.99],
+      ["typed as its new cents", "{End}{Backspace}{Backspace}{Backspace},75", 1249.75],
+    ])("in an amount with a group is read as it is %s", async (_, keys, number) => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249.5, formatOptions: USD });
+
+      await user.click(field);
+      await user.keyboard(keys);
+      await user.tab();
+
+      expect(handleChange.mock.calls).toEqual([[number]]);
+    });
+
+    test("in one piece over an amount with a group is read as it is pasted", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249.5, formatOptions: USD });
+
+      await user.tripleClick(field);
+      await user.paste("10,99");
+      await user.tab();
+
+      expect(handleChange.mock.calls).toEqual([[10.99]]);
+    });
+
+    test("behind the zero that a field starts with keeps its groups", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 0 });
+
+      await user.click(field);
+      await user.keyboard("{End}1,500");
+      await user.tab();
+
+      expect(field).toHaveValue("1,500");
+      expect(handleChange.mock.calls).toEqual([[1500]]);
+    });
+
+    test("with a group loses the last digit and no more when someone deletes it", async () => {
+      const { field, handleChange, user } = renderInputNumber({});
+
+      await user.type(field, "12,500{Backspace}");
+      await user.tab();
+
+      expect(field).toHaveValue("1,250");
+      expect(handleChange.mock.calls).toEqual([[1250]]);
+    });
+
+    test("into what is left of an amount keeps its groups", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1249 });
+
+      await user.click(field);
+      await user.keyboard("{End}{Backspace}{Backspace}");
+
+      expect(field).toHaveValue("1,2");
+
+      await user.tab();
+
+      expect(field).toHaveValue("12");
+      expect(handleChange.mock.calls).toEqual([[12]]);
+    });
+
+    test("is where the next step goes on from", async () => {
+      const { field, handleChange, user } = renderInputNumber({ formatOptions: USD });
+
+      await user.type(field, "1,499{ArrowUp}");
+      await user.type(field, "{Control>}a{/Control}1,5{ArrowUp}");
+
+      expect(field).toHaveValue("$2.50");
+      expect(handleChange.mock.calls).toEqual([[1500], [2.5]]);
+    });
+
+    test("can be below zero only where the lowest number is, for the keyboard of a phone", () => {
+      const { field } = renderInputNumber({ min: -30 });
+
+      expect(field).toHaveAttribute("inputmode", "text");
+
+      cleanup();
+
+      expect(renderInputNumber({ min: 0 }).field).toHaveAttribute("inputmode", "decimal");
+    });
+  });
+
   describe("a text that no one is there to leave", () => {
     const renderOnServer = (handleChange: (value?: number) => void): { hydrate: () => void } => {
       const inputNumber = (
@@ -1617,6 +1737,48 @@ describe("input-number", () => {
       expect(field).toHaveAttribute("aria-valuenow", "42");
       expect(handleChange.mock.calls).toEqual([[42]]);
     });
+
+    test.each([
+      [
+        "before the page came to life",
+        async (user, field, hydrate) => {
+          await user.type(field, "1,5");
+          await user.tab();
+          hydrate();
+        },
+      ],
+      [
+        "while the page came to life",
+        async (user, field, hydrate) => {
+          await user.type(field, "1,");
+          hydrate();
+          await user.type(field, "5");
+          await user.tab();
+        },
+      ],
+      [
+        "and leaves once the page has come to life",
+        async (user, field, hydrate) => {
+          await user.type(field, "1,5");
+          hydrate();
+          await user.tab();
+        },
+      ],
+    ] satisfies Array<[string, (user: UserEvent, field: HTMLElement, hydrate: () => void) => Promise<void>]>)(
+      "is read with the separator that someone typed %s",
+      async (_, type) => {
+        const handleChange = vi.fn<(value?: number) => void>();
+        const user = userEvent.setup();
+        const { hydrate } = renderOnServer(handleChange);
+        const field = screen.getByRole("spinbutton");
+
+        await user.clear(field);
+        await type(user, field, hydrate);
+
+        expect(field).toHaveValue("1.5");
+        expect(handleChange.mock.calls).toEqual([[1.5]]);
+      },
+    );
 
     test("waits while someone still types it as the page comes to life", async () => {
       const handleChange = vi.fn<(value?: number) => void>();
