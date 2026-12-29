@@ -42,7 +42,8 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
 - Holding a step button repeats the step until you let go or the bound is reached. A finger steps with a tap, so a
   scroll that starts on a button leaves the number as it is.
 - In a form `name` goes on `InputNumberField`, and the form gets the text that the field shows, such as `$1,249.50`. To
-  send the number, keep it from `onChange` and put it in an `<input type="hidden">`.
+  send the number, keep it from `onChange` and put it in an `<input type="hidden">`. The `onChange` of the `form` itself
+  runs with each key someone types and with each step.
 - A form reset goes back to `defaultValue`, and `onChange` gets it. An app that passes `value` sets it in the form's
   `onReset`.
 - `aria-invalid` draws the whole control in the destructive color.

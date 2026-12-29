@@ -812,6 +812,24 @@ the track is kept from a label around the slider, which would give the focus to 
 **Consequences.** A style or a script that looks for the `id` of a `Slider` finds the thumb and not the root. A press on
 a disabled thumb is no `click` for a row around it, as with a native field.
 
+## A form hears each step of a number, and a radio once
+
+**Status:** Accepted
+
+**Context.** An app can save or filter in the `onChange` of its `form`, which hears of every native field. Of an
+`InputNumber` it heard only what was typed. The field writes a step, by a key, a button or the wheel, and the text that
+a typed number becomes by itself, and a browser reports none of these. Of a radio group the form heard twice. Radix has
+each radio that changes report by itself, first the one that lost its mark, and at that moment the form has no value.
+
+**Decision.** `InputNumber` tells the form once the field shows what the app makes of a step or a typed number: as
+rounded when the app rounds it, later when the app answers later, and not at all when the app refuses it. A number that
+the app sets by itself is not told. Of two radios that change, the one with the mark tells the form.
+
+**Consequences.** A form still hears of a box, a switch, a radio or a slider that the app itself changes, which a native
+field never reports. An app can answer a press late, or with another control, so telling its own changes from its
+answers is a guess, and a wrong one loses what a person did. An app that must not hear of its own changes listens to the
+control instead of the form.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

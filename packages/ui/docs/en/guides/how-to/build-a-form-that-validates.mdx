@@ -68,6 +68,17 @@ What the `Form` parts and react-hook-form do for you is now yours to write:
 - `data-invalid` on `Field` colors the label and what is typed.
 - The focus goes back to the input when it is wrong.
 
+## Where a control differs from a native field
+
+`Checkbox`, `Switch`, `RadioGroup`, `Select`, `Slider` and the cards draw their own control over a hidden field. A form
+sends them, resets them and requires them as it does a native field, except for this:
+
+- Enter turns a `Switch` and opens a `Select`. From the others it sends the form.
+- The `onChange` of a `form` also runs when your app sets a box, a switch, a radio or a slider. To save only what the
+  person picks, use the handler of the control, such as `onValueChange`.
+- After Back or a reload they start from what your app gives them, while an `Input` keeps its text.
+- Before the scripts of the page run, a press on them does nothing. `Radio`, `NativeSelect` and `Input` work at once.
+
 ## Next
 
 - [Form](/components/form/form) and [Field](/components/form/field), for checkboxes, groups of fields and layouts.
