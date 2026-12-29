@@ -153,13 +153,16 @@ export function browserFloor(messages: Messages): string {
 }
 
 /**
- * The floor of a peer across packages: the highest range any package declares for `name`.
+ * The floor of a peer across packages: the highest range any package requires for `name`. An optional peer sets none,
+ * since the package works without it.
  *
  * @since 0.0.1
  */
 export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, name: string): string | undefined {
   return highestFloor(
-    packages.flatMap((facts) => facts.peers.filter((peer) => peer.name === name).map((peer) => floorOf(peer.range))),
+    packages.flatMap((facts) =>
+      facts.peers.filter((peer) => !peer.optional && peer.name === name).map((peer) => floorOf(peer.range)),
+    ),
   );
 }
 

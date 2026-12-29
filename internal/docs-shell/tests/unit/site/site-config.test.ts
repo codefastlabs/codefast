@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { en } from "#messages/en";
+import { peerFloor } from "#site/package-facts";
 import type { PackageId } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
 import {
@@ -38,6 +39,14 @@ describe("allPackageFacts", () => {
         .map((facts) => facts.id)
         .toSorted((a, b) => a.localeCompare(b)),
     ).toEqual(named.toSorted((a = "", b = "") => a.localeCompare(b)));
+  });
+
+  it("puts the TypeScript floor of the packages where SUPPORT.md states it", () => {
+    const support = readFileSync(path.join(REPO_ROOT, "SUPPORT.md"), "utf8");
+
+    expect(peerFloor(allPackageFacts(), "typescript")).toBe(
+      /support \*\*TypeScript (\S+) or later\*\*/.exec(support)?.[1],
+    );
   });
 });
 

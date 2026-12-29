@@ -88,6 +88,18 @@ describe("nodeFloor and peerFloor", () => {
   it("have no floor when no package declares one", () => {
     expect(peerFloor([{ peers: [] }], "typescript")).toBeUndefined();
   });
+
+  it("have the floor of the package that requires one, whatever another takes as an option", () => {
+    expect(
+      peerFloor(
+        [
+          { peers: [{ name: "typescript", optional: false, range: ">=7.0.0" }] },
+          { peers: [{ name: "typescript", optional: true, range: ">=7.1.0" }] },
+        ],
+        "typescript",
+      ),
+    ).toBe("7");
+  });
 });
 
 describe("listOf", () => {
@@ -255,10 +267,10 @@ describe("baselineFloors", () => {
           id: "ui",
           peers: [
             { name: "react", optional: false, range: ">=19.2.0" },
-            { name: "typescript", optional: true, range: ">=7.0.0" },
+            { name: "typescript", optional: false, range: ">=7.0.0" },
           ],
         }),
-        facts({ id: "di", peers: [{ name: "typescript", optional: true, range: ">=7.0.0" }] }),
+        facts({ id: "di", peers: [{ name: "typescript", optional: false, range: ">=7.0.0" }] }),
       ],
       en,
     );
@@ -333,7 +345,7 @@ describe("releaseIntro", () => {
 });
 
 describe("requirementParts", () => {
-  const typescript = { name: "typescript", optional: true, range: ">=7.0.0" };
+  const typescript = { name: "typescript", optional: false, range: ">=7.0.0" };
   const ui = facts({
     id: "ui",
     peers: [{ name: "react", optional: false, range: ">=19.2.0" }, typescript],
