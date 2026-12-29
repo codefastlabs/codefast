@@ -1,0 +1,49 @@
+---
+title: Keep exports in step with the build
+description:
+  Write package.json#exports from what the build made, shape it for one package, and let CI fail when it is out of date.
+apis:
+  - exports:generate
+---
+
+`codefast exports:generate` reads the `dist/` of a package and writes its `exports`: an entry for each module and
+stylesheet that the build made, and none for one that is gone.
+
+## Build, then generate
+
+The command reads `dist/`, so build first. Then run `pnpm exec codefast exports:generate` for every package, or name the
+folder of one: `pnpm exec codefast exports:generate packages/ui`. A package without a `dist/` is skipped.
+
+It writes `main`, `module` and `types` as well, for tools that do not read `exports`, and puts `dist` in `files`. Commit
+the result. To see what would change without writing it, add `--dry-run`.
+
+## Have CI check it
+
+`codefast exports:generate --check` writes nothing, and exits with `1` when a package would change. Run it in CI after
+the build. A module that someone added, moved or renamed without a new run then fails there, and not for the people who
+install the package.
+
+## Shape it for one package
+
+Name the package under `exports` in the [config](/guides/how-to/configure-the-cli), or several of them with a pattern
+such as `@apps/*`. An exact name wins over a pattern, and `false` leaves the package alone.
+
+<ComponentSource name="config-sections" region="exports" title="codefast.config.ts" />
+
+| Key               | What it does                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `strip`           | Takes a folder of `dist/` out of the import path.                                                |
+| `exclude`         | Leaves paths out, as they are after `strip`. `/*` at the end takes a whole folder.               |
+| `exports`         | Adds entries that the build does not make, or replaces one that it does.                         |
+| `css`             | `false` leaves the stylesheets out. An object says how each is exported.                         |
+| `source`          | `false` leaves out the `source` condition, which leads your own packages to the `.ts` file.      |
+| `types`, `import` | `false` leaves that condition out.                                                               |
+| `preserve`        | Keeps the map that you have written, and only adds the conditions it lacks. `dist/` is not read. |
+
+The root export and `./package.json` are always there, whatever `exclude` says. The [config reference](/api/config) has
+the type of each key.
+
+## Next
+
+- [Prepare a package for publishing](/guides/how-to/prepare-a-release), which takes the `source` condition out again.
+- [`exports:generate`](/commands/exports-generate), with every option and a captured run.

@@ -1,0 +1,124 @@
+---
+title: What each audit looks for
+description: What every audit reports, why it matters, and how to keep a line that is meant to be as it is.
+apis:
+  - codefast audit
+---
+
+`codefast audit` runs them all, and each is a command of its own as well. In the
+[config](/guides/how-to/configure-the-cli) you turn one off, narrow it to a folder or accept a finding.
+
+## For any repository
+
+### audit:links
+
+Links between Markdown files that lead nowhere: a path that does not exist, or a heading that the other file does not
+have. A browser says nothing about the second kind and shows the top of the page. Addresses on the web are not checked,
+and neither are links in a code block.
+
+### audit:engines
+
+A promise about Node that does not hold. Every published package has to state one in `engines.node`, written `>=X.Y.Z`,
+and all of them the same one, since they are installed together. What the package needs must then keep it:
+
+- A dependency has to run on every release from that version on. A dev dependency has to run on that version and on the
+  one in `.node-version`.
+- `@types/node` has to be of the same major and no newer, or it offers you what the oldest Node lacks.
+
+`engines.node` at the root of a workspace is for the people who work there, and every dependency has to run on it. The
+audit reads what is installed, so run it after the install. With `--json` it lists the version of each package too,
+under `result.floors`.
+
+### audit:layers
+
+Imports that go the wrong way between the folders of a package. You list the layers from the bottom up. A file may
+import from its own layer and from those before it, and the audit reports an import that points up, and a file that is
+in no layer. An import of types alone may go anywhere, since nothing is left of it when the code runs.
+
+<ComponentSource name="config-sections" region="layers" title="codefast.config.ts" />
+
+The folders are those in `src/`, unless `root` names another one.
+
+### audit:assertions
+
+Two assertions in a row, `x as unknown as T`, which make the compiler accept anything. Make the types agree, or narrow
+the value with a type guard. Where the assertion has to stay, say why on its line or on the one above.
+
+<ComponentSource name="kept-assertion" region="kept" />
+
+A comment that gives no reason is reported, and so is one that keeps nothing, so none outlives its cause.
+
+### audit:since-versions
+
+`@since` tags that no release can have written: one without a version, or with a newer one than the package has. Delete
+the tag, and [`since:stamp`](/commands/since-stamp) writes the right one.
+
+### audit:publish
+
+What would break an install, while you can still mend it:
+
+- An import that starts with `#/`. Node refuses it before version 24.14, and the tools in your repository do not.
+- An export that points to a file you do not ship.
+- A stylesheet whose Tailwind `@source` paths lead to no shipped file, so the components come out without their styles.
+
+It reads the built files, so run it after the build.
+
+### audit:props
+
+Two faults in the props of a React component. One is a type joined with `&` where an interface would do. An interface is
+checked where you write it, and `&` fails only where someone uses the component.
+
+The other is a handler or a `ref` that a component sets beside a spread of its own props. When a caller passes one too,
+the later of the two replaces the other, and nothing says so. Call both, or leave it out of the props with `Omit`.
+
+It asks the TypeScript compiler. So `typescript` has to be installed, a `tsconfig.json` has to include each file, and
+packages that import each other have to be built.
+
+## For a rule of your own
+
+### audit:imports
+
+Ways to import a module that you do not want. It bans what your config names, and nothing until then.
+
+<ComponentSource name="config-sections" region="imports" title="codefast.config.ts" />
+
+`ban` takes `namespace` for `import * as x`, `default` for `import x`, and `named:<name>` for one name. `scope` keeps a
+rule to some files. With `umdGlobal: "React"`, a rule also reports `React.ReactNode` in a file that does not import
+`React`, which the compiler lets pass.
+
+## For one library
+
+### audit:tailwind-rtl
+
+Tailwind classes that name a side, such as `ml-4` or `text-left`. On a page that is read from right to left they point
+the wrong way. The finding says what to write instead: `ms-4`, `text-start`, or a class to add for `rtl:`.
+
+### audit:di-display-names
+
+Names in [`@codefast/di`](https://di.codefastlabs.com) that are not of the form `namespace:Name`, as in
+`token("app:Logger")`. A token or a module is written in PascalCase, the key of a tag in camelCase. It reads code and
+Markdown, and only what uses that package.
+
+## House style
+
+These two hold the style of the repository that the CLI comes from. If it is not yours, turn them off.
+
+### audit:comments
+
+Comments that break the grammar of TSDoc, or a few habits of ours: a `{type}` in a doc comment, a `@param` list that
+skips a parameter, a `{@link}` to something that is not there, a section divider in any form but one. `--fix` rewrites
+the dividers. The rest is for you to change.
+
+### audit:docs
+
+Markdown that tells its own history, quotes a measurement or cites a section by its number, and a `CLAUDE.md` or a
+changeset that has grown past its cap. To keep a line, put `<!-- codefast-allow-docs: <reason> -->` on it or above it.
+
+`--base <ref>` also fails when the documents that derive from others have grown by more than `growthBudgetLines` since
+then. Set `CODEFAST_DOCS_GROWTH_APPROVED=1` to let it pass once. The caps are under `audit.docs` in the
+[config reference](/api/config).
+
+## Next
+
+- [Configure the CLI](/guides/how-to/configure-the-cli) to turn an audit off or accept a finding.
+- [Every command](/commands), with its options and a captured run.

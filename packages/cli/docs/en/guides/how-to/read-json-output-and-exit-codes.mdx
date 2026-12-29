@@ -31,6 +31,12 @@ A run that could not happen prints `ok: false` with an `error` that has a `code`
 
 A `1` asks for a change to the code; a `2` asks for a change to the invocation or the config.
 
+## Keep color out of a log
+
+The report has color only on a terminal, and none when `NO_COLOR` is set. `FORCE_COLOR` turns it on where there is no
+terminal, as in the log of a CI job. For a single run, `codefast --no-color audit` turns it off: the flag goes before
+the name of the command.
+
 ## Run it in-process
 
 `runCli` runs the same CLI inside your process and resolves to the exit code it would have exited with. It still writes
