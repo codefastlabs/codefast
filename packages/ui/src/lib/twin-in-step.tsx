@@ -7,8 +7,8 @@ import type { JSX, ReactElement } from "react";
 /** The native control that carries the value of a Radix one to its form. */
 const TWIN_SELECTOR = "input[aria-hidden=true], select[aria-hidden=true]";
 
-/** The twin of a box or a radio, while the browser may still give it a state. */
-const RESTORABLE_SELECTOR = "input[aria-hidden=true]:not([autocomplete=off])";
+/** The controls that React has started. A browser gives a twin an earlier state only before that. */
+const startedControls = new WeakSet<HTMLElement>();
 
 interface TwinInStepProps {
   /** The control, whose hidden twin comes right after it. */
@@ -27,9 +27,16 @@ function putTwinUnder(control: HTMLElement, twin: HTMLElement): void {
 
 /** Drops the state that a browser puts back into the twin alone, after Back or a reload of a page from a server. */
 function dropRestoredState(control: HTMLElement): void {
+  // Another `ref` from the app comes here again, when the twin may have a change to report.
+  if (startedControls.has(control)) {
+    return;
+  }
+
+  startedControls.add(control);
+
   const twin = control.nextElementSibling as HTMLInputElement | null;
 
-  if (twin?.matches(RESTORABLE_SELECTOR)) {
+  if (twin?.matches("input[aria-hidden=true]")) {
     // Some browsers restore the page only after this, and then pass the twin over.
     twin.setAttribute("autocomplete", "off");
     twin.checked = control.getAttribute("aria-checked") === "true";
