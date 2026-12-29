@@ -9,7 +9,7 @@ import { PRESETS_PATH } from "#data/preset-paths";
 import type { SiteLanguage } from "#messages/languages";
 import { contentWords } from "#node/content-words";
 import { MESSAGES } from "#node/messages";
-import { readPackagePeers } from "#node/package-metadata";
+import { readPackageMetadata, readPackagePeers } from "#node/package-metadata";
 import {
   componentPageProblems,
   generatedPaths,
@@ -22,6 +22,7 @@ import { listedItems } from "#privacy/privacy-facts";
 import { installPackages } from "#site/package-facts";
 import { PACKAGE_IDS } from "#site/package-ids";
 import type { SiteId } from "#site/site-origin";
+import { productionOrigin } from "#site/site-origin";
 
 /**
  * Options for {@link siteContent}.
@@ -76,6 +77,7 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       : { fromSource, highlight: highlightCode, outline: apiOutline, packageDir, repoRoot },
   );
   const peers = readPackagePeers(repoRoot, PACKAGE_IDS);
+  const metadata = site === "hub" ? readPackageMetadata(repoRoot, PACKAGE_IDS) : undefined;
   const generatedPages = generatedPaths(docsDir);
   // What the pages of one language name in its words.
   const named = (language: SiteLanguage) => ({
@@ -102,6 +104,15 @@ export function siteContent(options: SiteContentOptions): SiteContent {
         en: named("en"),
         ...Object.fromEntries(siteLanguages(docsDir).map((language) => [language, named(language)])),
       },
+      packages:
+        metadata === undefined
+          ? undefined
+          : PACKAGE_IDS.map((id) => ({
+              description: metadata[id].description,
+              name: `@codefast/${id}`,
+              url: productionOrigin(id),
+              version: metadata[id].version,
+            })),
       repoRoot,
     },
   };

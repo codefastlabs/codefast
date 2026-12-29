@@ -1,6 +1,9 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { createElement } from "react";
+
 import { packageEdges } from "#site/package-facts";
 import type { PackageFacts } from "#site/site-config";
-import { layoutMap } from "#tags/package-map";
+import { layoutMap, PackageMap } from "#tags/package-map";
 
 const PACKAGES: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers" | "version">> = [
   { dependencies: ["tv"], group: "Interface", id: "ui", peers: [], version: "0.4.0" },
@@ -8,6 +11,24 @@ const PACKAGES: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id"
   { dependencies: [], group: "Architecture", id: "di", peers: [], version: "0.16.0" },
   { dependencies: [], group: "Tooling", id: "cli", peers: [], version: "0.4.0" },
 ];
+
+describe("PackageMap", () => {
+  afterEach(cleanup);
+
+  it("switches from sentences to the map and its key when the card fits the full drawing", () => {
+    render(createElement(PackageMap));
+
+    const card = screen.getByRole("figure");
+    const drawing = screen.getByRole("img");
+    const width = drawing.getAttribute("viewBox")?.split(" ")[2];
+    const fits = `@min-[${width}px]`;
+
+    expect(card.classList).toContain("@container");
+    expect(drawing.parentElement?.classList).toContain(`${fits}:block`);
+    expect(card.querySelector("dl")?.classList).toContain(`${fits}:hidden`);
+    expect(card.querySelector("figcaption")?.classList).toContain(`${fits}:flex`);
+  });
+});
 
 describe("layoutMap", () => {
   const map = layoutMap(PACKAGES, packageEdges(PACKAGES));

@@ -13,6 +13,7 @@ export const ENGLISH: DocsWords = {
     api: "API reference",
     categories: "Components, by category",
     chain: { fault: "at fault: ", picked: "picked: " },
+    packages: "Packages",
     pages: "Pages",
     parts: { renders: "It renders for you: ", write: "You write: " },
     privacyChoices: [
@@ -42,6 +43,7 @@ export const VIETNAMESE: DocsWords = {
     api: "Tra cứu API",
     categories: "Component, theo nhóm",
     chain: { fault: "có lỗi: ", picked: "được chọn: " },
+    packages: "Các gói",
     pages: "Các trang",
     parts: { renders: "Component tự dựng: ", write: "Bạn viết: " },
     privacyChoices: ["Bật hoặc tắt phân tích trên ", "trang này", ", hoặc từ ", "Lựa chọn quyền riêng tư", "."],
