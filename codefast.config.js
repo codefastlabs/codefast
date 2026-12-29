@@ -30,6 +30,7 @@ const config = {
         // Shared by the media query hook and the parts whose motion a script drives.
         "./lib/media-query",
         // The input number primitive's own.
+        "./hooks/use-form-value",
         "./lib/number-reader",
         "./lib/number-text",
         "./lib/wheel-reader",

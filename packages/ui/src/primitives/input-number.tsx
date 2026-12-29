@@ -11,8 +11,10 @@ import type {
   RefObject,
 } from "react";
 import { useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { useFormReset } from "#hooks/use-form-reset";
+import { useFormValue } from "#hooks/use-form-value";
 import { useLatest } from "#hooks/use-latest";
 import type { NumberText } from "#lib/number-text";
 import { createNumberText } from "#lib/number-text";
@@ -101,6 +103,11 @@ interface InputNumberContextValue {
    * Function to format a number value as a string
    */
   formatValue: (value?: number) => string;
+
+  /**
+   * Returns the number as a form gets it
+   */
+  getFormValue: () => string;
 
   /**
    * Unique identifier for the input
@@ -203,6 +210,11 @@ interface InputNumberContextValue {
   min?: number | undefined;
 
   /**
+   * The name under which a form gets the number
+   */
+  name?: string | undefined;
+
+  /**
    * Whether the input is read-only
    */
   readOnly?: boolean | undefined;
@@ -286,6 +298,12 @@ interface InputNumberProps extends Omit<ComponentProps<typeof InputPrimitive.Roo
   min?: number;
 
   /**
+   * The name under which a form gets the number, such as `1249.5` whatever the format. On `InputNumberField` it sends the
+   * text of the field instead.
+   */
+  name?: string;
+
+  /**
    * Called with the number, or `undefined` for an empty field: on Enter, on each step, and when the focus leaves a
    * field someone changed.
    */
@@ -321,6 +339,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
     locale,
     max,
     min,
+    name,
     onChange,
     step = 1,
     value: valueProperty,
@@ -460,6 +479,17 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
   );
 
   /**
+   * Returns the number as a form gets it, also of a text that someone is still typing
+   */
+  const getFormValue = useCallback((): string => {
+    const text = inputRef.current?.value ?? "";
+    const { text: writtenText, value: writtenValue = Number.NaN } = writtenRef.current;
+    const number = text === writtenText ? writtenValue : readTyped(text);
+
+    return Number.isNaN(number) ? "" : String(number);
+  }, [readTyped]);
+
+  /**
    * Takes what someone typed as the value, and does nothing if nobody typed
    */
   const handleCommit = useCallback(() => {
@@ -539,6 +569,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       describedBy={describedBy}
       disabled={props.disabled}
       formatValue={formatValue}
+      getFormValue={getFormValue}
       id={id}
       incrementLabel={incrementLabel}
       inputRef={inputRef}
@@ -546,6 +577,7 @@ function InputNumber(numberInputProps: ScopedProps<InputNumberProps>): JSX.Eleme
       lastChange={lastChange}
       max={max}
       min={min}
+      name={name}
       numberText={numberText}
       openChangeRef={openChangeRef}
       readOnly={props.readOnly}
@@ -599,12 +631,14 @@ function InputNumberField({
     describedBy,
     disabled,
     formatValue,
+    getFormValue,
     id,
     inputRef,
     invalid,
     lastChange,
     max,
     min,
+    name,
     numberText,
     onCommit,
     onDecrement,
@@ -882,6 +916,8 @@ function InputNumberField({
   }, [inputRef, lastChange, openChangeRef, value]);
 
   useFormReset(inputRef, onReset);
+  // With a name of its own, the field sends its text.
+  useFormValue(inputRef, name === undefined || props.name !== undefined ? undefined : getFormValue);
 
   const hasValue = value !== undefined && !Number.isNaN(value);
 
@@ -901,6 +937,7 @@ function InputNumberField({
       inputMode={min !== undefined && min < 0 ? "text" : "decimal"}
       max={max}
       min={min}
+      name={name}
       readOnly={readOnly}
       role="spinbutton"
       step={step}
@@ -961,7 +998,13 @@ interface UseStepPressResult {
   handleKeyDown: KeyboardEventHandler<HTMLButtonElement>;
 
   /**
-   * Steps, unless the press may be the start of a scroll, and goes on while the pointer is down
+   * Leaves the focus in the field that has it, or a tap would close the on-screen keyboard
+   */
+  handleMouseDown: MouseEventHandler<HTMLButtonElement>;
+
+  /**
+   * Gives the field the focus from a mouse, steps unless the press may be the start of a scroll, and goes on while the
+   * pointer is down
    */
   handlePointerDown: PointerEventHandler<HTMLButtonElement>;
 
@@ -975,9 +1018,10 @@ interface UseStepPressResult {
  * Turns what someone does to a step button into steps.
  *
  * @param step - Makes a step, and tells whether there was one to make
+ * @param inputRef - The field, which takes the keys after a press by mouse
  * @returns The handlers for the button
  */
-function useStepPress(step: () => boolean): UseStepPressResult {
+function useStepPress(step: () => boolean, inputRef: RefObject<HTMLInputElement | null>): UseStepPressResult {
   /**
    * The latest step, since a button that is held makes one after the other.
    */
@@ -1034,11 +1078,29 @@ function useStepPress(step: () => boolean): UseStepPressResult {
       if (event.pointerType === "touch" || event.pointerType === "pen") {
         isTapRef.current = true;
         timeoutIdRef.current = setTimeout(goOn, FINGER_HOLD_DELAY_MS);
-      } else if (stepRef.current()) {
+
+        return;
+      }
+
+      // Another field can lose the focus by this and tell its app what was typed, which the step has to know.
+      flushSync(() => {
+        inputRef.current?.focus({ preventScroll: true });
+      });
+
+      if (stepRef.current()) {
         timeoutIdRef.current = setTimeout(goOn, HOLD_DELAY_MS);
       }
     },
-    [endPress, stepRef],
+    [endPress, inputRef, stepRef],
+  );
+
+  const handleMouseDown = useCallback<MouseEventHandler<HTMLButtonElement>>(
+    (event) => {
+      if (isFocused(inputRef.current)) {
+        event.preventDefault();
+      }
+    },
+    [inputRef],
   );
 
   const handlePointerUp = useCallback<PointerEventHandler<HTMLButtonElement>>(
@@ -1074,7 +1136,7 @@ function useStepPress(step: () => boolean): UseStepPressResult {
     [stepRef],
   );
 
-  return { endPress, handleClick, handleKeyDown, handlePointerDown, handlePointerUp };
+  return { endPress, handleClick, handleKeyDown, handleMouseDown, handlePointerDown, handlePointerUp };
 }
 
 /**
@@ -1101,6 +1163,7 @@ function NumberStepperButton({
   onClick,
   onContextMenu,
   onKeyDown,
+  onMouseDown,
   onPointerCancel,
   onPointerDown,
   onPointerLeave,
@@ -1125,6 +1188,9 @@ function NumberStepperButton({
     writtenRef,
   } = useInputNumberContext(NUMBER_STEPPER_BUTTON_NAME, __scopeInputNumber);
 
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const composedRef = useComposedRefs(ref, buttonRef);
+
   // Only the button that would push past a bound is off — the opposite one must stay usable.
   const isAtBound =
     value !== undefined &&
@@ -1136,8 +1202,10 @@ function NumberStepperButton({
   const step = (): boolean => {
     // A number that someone has just typed is not the value yet: the field still has the focus as a pointer comes down.
     const isTyped = inputRef.current?.value !== writtenRef.current.text;
+    // A disabled `fieldset` turns the button off, and a browser sends it the press of a pointer all the same.
+    const isOff = disabled || buttonRef.current?.matches(":disabled");
 
-    if (disabled || readOnly || (isAtBound && !isTyped)) {
+    if (isOff || readOnly || (isAtBound && !isTyped)) {
       return false;
     }
 
@@ -1150,10 +1218,10 @@ function NumberStepperButton({
     return true;
   };
 
-  const { endPress, handleClick, handleKeyDown, handlePointerDown, handlePointerUp } = useStepPress(step);
-
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const composedRef = useComposedRefs(ref, buttonRef);
+  const { endPress, handleClick, handleKeyDown, handleMouseDown, handlePointerDown, handlePointerUp } = useStepPress(
+    step,
+    inputRef,
+  );
 
   // A label belongs to the first button or field in it. Around the whole control that can be this button: a press on the
   // text of the label would step, and the field would have no name.
@@ -1190,10 +1258,13 @@ function NumberStepperButton({
       aria-disabled={disabled ? undefined : isAtBound || (readOnly ?? false)}
       aria-label={operation === "increment" ? incrementLabel : decrementLabel}
       disabled={disabled}
+      // The arrow keys do the same in the field.
+      tabIndex={-1}
       type="button"
       onClick={composeEventHandlers(onClick, handleClick)}
       onContextMenu={composeEventHandlers(onContextMenu, handleContextMenu)}
       onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
+      onMouseDown={composeEventHandlers(onMouseDown, handleMouseDown)}
       onPointerDown={composeEventHandlers(onPointerDown, handlePointerDown)}
       // A caller cannot prevent these three, or a number would go on counting by itself.
       onPointerCancel={composeEventHandlers(onPointerCancel, endPress, { checkForDefaultPrevented: false })}

@@ -849,6 +849,27 @@ shows every decimal, but only the start of a long fraction, which an app has wor
 decimals than people type sets `maximumFractionDigits`. A number that the app gives can be shown rounded, and stays as
 it is until someone changes it.
 
+## An input number is one field to the keys and to its form
+
+**Status:** Accepted
+
+**Context.** A native number field is one stop of the Tab key, has the focus after a press on its arrows, and sends
+`1249.5` in every language. `InputNumber` was three stops, a press on a step button left the keys without a field, and a
+form got the text on the screen, such as `$1,249.50`.
+
+**Decision.** The step buttons are no stop of the Tab key, since the arrow keys do the same in the field. A press by
+mouse gives the field the focus. The field that loses it can tell the app what was typed there, and React renders that
+before the step, or an app that keeps both numbers in one object would lose the first. A tap neither moves the focus
+into the field, which would open the on-screen keyboard, nor takes it out.
+
+`name` on `InputNumber` goes to the field, and the number takes the place of the text as the browser gathers the form. A
+hidden field beside it would hold an old number while someone types, or once they have typed before the scripts of the
+page run.
+
+**Consequences.** A form that is sent before the scripts run has the text, and so has one in jsdom, which does not tell
+that a form is gathered. So does an app that reads `form.elements`. `name` on `InputNumberField` sends the text on
+purpose.
+
 ## License
 
 Released under the [MIT License](./LICENSE).

@@ -38,7 +38,9 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
 - Enter and leaving the field clamp what was typed and round it to the decimals that the format allows, such as the
   cents of a dollar. The app gets the number that is on the screen. A format that sets no limit, such as a plain
   percentage, keeps every decimal. For fewer, set `maximumFractionDigits` in `formatOptions`.
-- A step that would pass a bound stops at it. The button then looks off and does nothing, but it keeps the focus.
+- A step that would pass a bound stops at it. The button then looks off and does nothing.
+- After a press on a step button with the mouse the focus is in the field, so the arrow keys and typing go on from
+  there. A tap neither moves the focus into the field, which would open the on-screen keyboard, nor takes it out.
 - The field takes digits, separators, a leading minus sign, `%`, the parentheses of a negative amount, and the
   characters that the format writes, such as those of `$` or `kg`. Nothing else can be typed.
 - A number can be typed the way of another language. In an `en-US` field `1,5` is 1.5 and `1.500.000` is 1,500,000. This
@@ -48,9 +50,10 @@ Put the `id`, `aria-invalid` and `aria-describedby` on `InputNumber`; it passes 
   minus sign.
 - Holding a step button repeats the step until you let go or the bound is reached. A finger steps with a tap, so a
   scroll that starts on a button leaves the number as it is.
-- In a form `name` goes on `InputNumberField`, and the form gets the text that the field shows, such as `$1,249.50`. To
-  send the number, keep it from `onChange` and put it in an `<input type="hidden">`. The `onChange` of the `form` itself
-  runs with each key someone types and with each step.
+- In a form `name` goes on `InputNumber`, and the form gets the number, such as `1249.5` for `$1,249.50`. On
+  `InputNumberField` it sends the text instead. The number replaces the text as the browser gathers the form, so a form
+  sent before the page's scripts run has the text, and so has a test in jsdom.
+- The `onChange` of the `form` itself runs with each key someone types and with each step.
 - A form reset goes back to `defaultValue`, and `onChange` gets it. An app that passes `value` sets it in the form's
   `onReset`.
 - `aria-invalid` draws the whole control in the destructive color.
@@ -78,6 +81,13 @@ only a number was typed.
 
 <ComponentPreview name="input-number-unit" />
 
+### In a form
+
+`InputNumber` takes the field of react-hook-form, except for its `ref`. That goes on `InputNumberField`, so that a form
+sent without a number moves the focus there.
+
+<ComponentPreview name="input-number-form" />
+
 ### Disabled and invalid
 
 `disabled` turns off the field and its buttons, and `data-disabled` on the `Field` grays its label. `aria-invalid` marks
@@ -88,7 +98,7 @@ the label red.
 
 ## API
 
-<Props pick="InputNumber: value, defaultValue, onChange, min, max, step, formatOptions, locale" />
+<Props pick="InputNumber: value, defaultValue, onChange, min, max, step, formatOptions, locale, name" />
 
 `InputNumberField` takes the props of an `input` except the ones `InputNumber` owns. Every part's props are on its API
 page, generated from the package's declarations.
@@ -97,12 +107,11 @@ page, generated from the package's declarations.
 
 ## Accessibility
 
-| Key                   | Action                                                            |
-| --------------------- | ----------------------------------------------------------------- |
-| `↑` `↓`               | In the field, steps the value up or down.                         |
-| `Page Up` `Page Down` | In the field, jumps to `max` or `min`, or steps once without one. |
-| `Enter`               | In the field, formats what was typed and commits the value.       |
-| `Space` `Enter`       | On a step button, steps the value once.                           |
+| Key                   | Action                                              |
+| --------------------- | --------------------------------------------------- |
+| `↑` `↓`               | Steps the value up or down.                         |
+| `Page Up` `Page Down` | Jumps to `max` or `min`, or steps once without one. |
+| `Enter`               | Formats what was typed and commits the value.       |
 
 - The field has the `spinbutton` role with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and the formatted value as
   `aria-valuetext`.
@@ -110,8 +119,10 @@ page, generated from the package's declarations.
   `InputNumber`, not around it, or the names of the step buttons become part of the field's name.
 - The step buttons are named `Increment` and `Decrement` unless you pass `incrementLabel` and `decrementLabel`, and they
   point at the field with `aria-controls`.
-- A step button with nothing to do, at its bound or in a read-only field, has `aria-disabled` and stays a Tab stop. Your
-  own style for it goes on `aria-disabled:`.
+- The step buttons are no stop of the Tab key, since the arrow keys do the same in the field. A screen reader still
+  finds them. `InputNumberDecrement` and `InputNumberIncrement` take `tabIndex={0}` to be a stop.
+- A step button with nothing to do, at its bound or in a read-only field, has `aria-disabled`. Your own style for it
+  goes on `aria-disabled:`.
 - The buttons of `InputNumberStepper` take a press a little above and below the field too, so that each is easy to hit.
 - The mouse wheel changes the value only while the field has focus. One notch is one step, and a trackpad steps once for
   the same distance.

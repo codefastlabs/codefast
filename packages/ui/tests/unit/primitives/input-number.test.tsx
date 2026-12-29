@@ -16,6 +16,7 @@ import {
   InputNumberField,
   InputNumberIncrementButton,
 } from "#primitives/input-number";
+import { gatherFormData } from "#tests/unit/support/form-data";
 
 const PERCENT = { maximumFractionDigits: 0, style: "percent" } as const;
 const USD = { currency: "USD", style: "currency" } as const;
@@ -842,18 +843,14 @@ describe("input-number", () => {
 
       expect(input).toHaveValue("5");
 
-      // Steppers are in the tab order: field, then increment.
-      await user.tab();
-      await user.tab();
-      await user.tab();
+      screen.getByTestId("increment-btn").focus();
       await user.keyboard("{Enter}");
       expect(input).toHaveValue("6");
 
       await user.keyboard(" ");
       expect(input).toHaveValue("7");
 
-      await user.tab({ shift: true });
-      await user.tab({ shift: true });
+      screen.getByTestId("decrement-btn").focus();
       await user.keyboard("{Enter}");
       expect(input).toHaveValue("6");
 
@@ -1270,6 +1267,25 @@ describe("input-number", () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
+    test("does nothing in a disabled `fieldset`, where a browser still sends it the press", () => {
+      const handleChange = vi.fn<(value?: number) => void>();
+
+      render(
+        <fieldset disabled>
+          <InputNumber defaultValue={1} onChange={handleChange}>
+            <InputNumberField />
+            <InputNumberIncrementButton>+</InputNumberIncrementButton>
+          </InputNumber>
+        </fieldset>,
+      );
+
+      fireEvent.pointerDown(screen.getByRole("button"));
+      fireEvent.pointerUp(screen.getByRole("button"));
+
+      expect(screen.getByRole("spinbutton")).toHaveValue("1");
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
     test("steps from a number that someone has just typed", async () => {
       const { field, handleChange, user } = renderInputNumber({ defaultValue: 5, max: 5 });
 
@@ -1335,6 +1351,275 @@ describe("input-number", () => {
       rest(2000);
 
       expect(handleChange.mock.calls).toEqual([[2], [3], [4]]);
+    });
+  });
+
+  describe("the focus beside a step button", () => {
+    test("passes from the field to what comes after the buttons", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <>
+          <InputNumber defaultValue={1}>
+            <InputNumberDecrementButton>-</InputNumberDecrementButton>
+            <InputNumberField />
+            <InputNumberIncrementButton>+</InputNumberIncrementButton>
+          </InputNumber>
+          <button type="button">Save</button>
+        </>,
+      );
+
+      await user.tab();
+
+      expect(screen.getByRole("spinbutton")).toHaveFocus();
+
+      await user.tab();
+
+      expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
+    });
+
+    test("goes to the button too when the app gives it a `tabIndex`", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber defaultValue={1}>
+          <InputNumberField />
+          <InputNumberIncrementButton tabIndex={0}>+</InputNumberIncrementButton>
+        </InputNumber>,
+      );
+
+      await user.tab();
+      await user.tab();
+
+      expect(screen.getByRole("button")).toHaveFocus();
+    });
+
+    test("is in the field after a press by mouse, so that the keys go on from the step", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1 });
+
+      await user.click(screen.getByRole("button", { name: "+" }));
+
+      expect(field).toHaveFocus();
+
+      await user.keyboard("{ArrowUp}{End}5{Enter}");
+
+      expect(handleChange.mock.calls).toEqual([[2], [3], [35]]);
+    });
+
+    test("leaves another field with what was typed there, also when the app keeps both in one object", async () => {
+      const user = userEvent.setup();
+      const seen: Array<{ adults?: number | undefined; children?: number | undefined }> = [];
+
+      function App(): JSX.Element {
+        const [booking, setBooking] = useState<(typeof seen)[number]>({ adults: 1, children: 1 });
+
+        seen.push(booking);
+
+        return (
+          <>
+            <InputNumber
+              value={booking.adults}
+              onChange={(adults) => {
+                setBooking({ ...booking, adults });
+              }}
+            >
+              <InputNumberField aria-label="Adults" />
+            </InputNumber>
+            <InputNumber
+              value={booking.children}
+              onChange={(children) => {
+                setBooking({ ...booking, children });
+              }}
+            >
+              <InputNumberField aria-label="Children" />
+              <InputNumberIncrementButton>+</InputNumberIncrementButton>
+            </InputNumber>
+          </>
+        );
+      }
+
+      render(<App />);
+      await user.type(screen.getByRole("spinbutton", { name: "Adults" }), "2");
+      await user.click(screen.getByRole("button"));
+
+      expect(seen.at(-1)).toEqual({ adults: 12, children: 2 });
+    });
+
+    test("stays where it is when the app prevents the press", async () => {
+      const user = userEvent.setup();
+
+      render(
+        <InputNumber defaultValue={1}>
+          <InputNumberField />
+          <InputNumberIncrementButton
+            onPointerDown={(event) => {
+              event.preventDefault();
+            }}
+          >
+            +
+          </InputNumberIncrementButton>
+        </InputNumber>,
+      );
+
+      await user.click(screen.getByRole("button"));
+
+      expect(screen.getByRole("spinbutton")).not.toHaveFocus();
+    });
+
+    test("does not go to the field with a tap, which would open the on-screen keyboard", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1 });
+
+      await user.pointer({ keys: "[TouchA]", target: screen.getByRole("button", { name: "+" }) });
+
+      expect(handleChange.mock.calls).toEqual([[2]]);
+      expect(field).not.toHaveFocus();
+    });
+
+    test("does not leave the field with a tap, which would close the on-screen keyboard", async () => {
+      const { field, handleChange, user } = renderInputNumber({ defaultValue: 1 });
+      const handleBlur = vi.fn<() => void>();
+
+      field.addEventListener("blur", handleBlur);
+      await user.click(field);
+      await user.pointer({ keys: "[TouchA]", target: screen.getByRole("button", { name: "+" }) });
+
+      expect(handleChange.mock.calls).toEqual([[2]]);
+      expect(field).toHaveFocus();
+      expect(handleBlur).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("what a form gets", () => {
+    const getForm = (): HTMLFormElement => screen.getByRole<HTMLFormElement>("form");
+
+    test.each([
+      ["an amount", { defaultValue: 1249.5, formatOptions: USD }, "$1,249.50", "1249.5"],
+      ["a number of another language", { defaultValue: 1249.5, locale: "de-DE" }, "1.249,5", "1249.5"],
+      ["a percentage", { defaultValue: 0.125, formatOptions: PERCENT }, "13%", "0.125"],
+      ["no number", {}, "", ""],
+    ] satisfies Array<[string, InputNumberProps, string, string]>)(
+      "is the number itself for %s",
+      (_, props, text, sent) => {
+        render(
+          <form aria-label="Order">
+            <InputNumber locale="en-US" {...props} name="amount">
+              <InputNumberField />
+            </InputNumber>
+          </form>,
+        );
+
+        expect(screen.getByRole("spinbutton")).toHaveValue(text);
+        expect(gatherFormData(getForm())).toEqual([["amount", sent]]);
+      },
+    );
+
+    test.each([
+      ["as it will be read", "10,99", "10.99"],
+      ["no higher than the maximum", "2500", "2000"],
+      ["as none, once the field is empty", "{Backspace}", ""],
+    ])("is a number that someone still types, %s", async (_, keys, sent) => {
+      const user = userEvent.setup();
+      const handleChange = vi.fn<(value?: number) => void>();
+
+      render(
+        <form aria-label="Order">
+          <InputNumber
+            defaultValue={1249.5}
+            formatOptions={USD}
+            locale="en-US"
+            max={2000}
+            name="amount"
+            onChange={handleChange}
+          >
+            <InputNumberField />
+          </InputNumber>
+        </form>,
+      );
+
+      await user.tripleClick(screen.getByRole("spinbutton"));
+      await user.keyboard(keys);
+
+      expect(gatherFormData(getForm())).toEqual([["amount", sent]]);
+      expect(handleChange).not.toHaveBeenCalled();
+    });
+
+    test("keeps its place among the other fields", () => {
+      render(
+        <form aria-label="Order">
+          <input readOnly name="item" value="Chair" />
+          <InputNumber defaultValue={1500} locale="en-US" name="quantity">
+            <InputNumberField />
+          </InputNumber>
+          <input readOnly name="note" value="1,500" />
+        </form>,
+      );
+
+      expect(gatherFormData(getForm())).toEqual([
+        ["item", "Chair"],
+        ["quantity", "1500"],
+        ["note", "1,500"],
+      ]);
+    });
+
+    test("keeps its place in rows whose fields share their names", () => {
+      render(
+        <form aria-label="Order">
+          {[1500, 2500].map((quantity) => (
+            <div key={quantity}>
+              <input readOnly name="item" value={`Item ${String(quantity)}`} />
+              <InputNumber defaultValue={quantity} locale="en-US" name="quantity">
+                <InputNumberField />
+              </InputNumber>
+            </div>
+          ))}
+        </form>,
+      );
+
+      expect(gatherFormData(getForm())).toEqual([
+        ["item", "Item 1500"],
+        ["quantity", "1500"],
+        ["item", "Item 2500"],
+        ["quantity", "2500"],
+      ]);
+    });
+
+    test("is nothing from a field that is disabled", () => {
+      render(
+        <form aria-label="Order">
+          <InputNumber disabled defaultValue={1500} locale="en-US" name="quantity">
+            <InputNumberField />
+          </InputNumber>
+        </form>,
+      );
+
+      expect(gatherFormData(getForm())).toEqual([]);
+    });
+
+    test("is the number of a field that comes later", () => {
+      const renderRow = (isEdited: boolean): JSX.Element => (
+        <form aria-label="Order">
+          <InputNumber defaultValue={1500} locale="en-US" name="quantity">
+            {isEdited ? <InputNumberField /> : "1,500"}
+          </InputNumber>
+        </form>
+      );
+      const { rerender } = render(renderRow(false));
+
+      rerender(renderRow(true));
+
+      expect(gatherFormData(getForm())).toEqual([["quantity", "1500"]]);
+    });
+
+    test("is the text when the field has the name", () => {
+      render(
+        <form aria-label="Order">
+          <InputNumber defaultValue={1249.5} formatOptions={USD} locale="en-US">
+            <InputNumberField name="amount" />
+          </InputNumber>
+        </form>,
+      );
+
+      expect(gatherFormData(getForm())).toEqual([["amount", "$1,249.50"]]);
     });
   });
 
@@ -2190,6 +2475,7 @@ describe("input-number", () => {
       });
 
       await user.click(button);
+      button.focus();
       await user.keyboard("{Enter}");
 
       expect(fireEvent.contextMenu(button)).toBe(false);
