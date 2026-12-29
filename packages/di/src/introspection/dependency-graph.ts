@@ -106,7 +106,8 @@ function refSlotName(ref: DependencySlot): string | undefined {
   return reserved === undefined ? undefined : String(reserved.value);
 }
 
-function edgeLabel(ref: DependencySlot, index: number): string {
+/** What an edge says: the name or tag it asks for, else its `place`, a parameter's index or an accessor's name. */
+function edgeLabel(ref: DependencySlot, place: number | string): string {
   const name = refSlotName(ref);
   const firstPlainTag = ref.tags?.find((criterion) => criterion.key !== slotName);
   const criterion =
@@ -114,7 +115,7 @@ function edgeLabel(ref: DependencySlot, index: number): string {
       ? `name:${name}`
       : firstPlainTag !== undefined
         ? `tag:${firstPlainTag.key.name}=${stringifyTagValue(firstPlainTag.value)}`
-        : `[${index}]`;
+        : `[${place}]`;
 
   return ref.optional ? `${criterion} optional` : criterion;
 }
@@ -181,11 +182,11 @@ function addDependencyEdges(
   accumulator: GraphAccumulator,
   from: string,
   ref: DependencySlot,
-  index: number,
+  place: number | string,
   chain: RegistryChain,
 ): void {
   const targets = dependencyTargets(chain, ref);
-  const label = edgeLabel(ref, index);
+  const label = edgeLabel(ref, place);
 
   if (targets.length === 0) {
     // A required-but-unbound dependency is validate()'s story, not the graph's.
@@ -211,7 +212,7 @@ function addDependencyEdges(
     const edgeSlotName = target.slot.name ?? requestedName;
     const perTargetLabel =
       ref.multi && requestedName === undefined && edgeSlotName !== undefined
-        ? edgeLabel({ ...ref, name: edgeSlotName }, index)
+        ? edgeLabel({ ...ref, name: edgeSlotName }, place)
         : label;
 
     accumulator.edges.push({
@@ -224,7 +225,7 @@ function addDependencyEdges(
   }
 }
 
-/** What one binding declares up front — a class's params, a factory's descriptors, an alias's target. */
+/** What one binding declares: a class's params and `@inject` accessors, a factory's descriptors, an alias's target. */
 function addBindingEdges(
   accumulator: GraphAccumulator,
   binding: Binding,
@@ -232,12 +233,13 @@ function addBindingEdges(
   chain: RegistryChain,
 ): void {
   if (binding.kind === "class") {
-    const meta = metadataReader.getConstructorMetadata(binding.target);
+    const params = metadataReader.getConstructorMetadata(binding.target)?.params ?? [];
 
-    if (meta !== undefined) {
-      for (const [index, param] of meta.params.entries()) {
-        addDependencyEdges(accumulator, String(binding.identifier), param, index, chain);
-      }
+    for (const [index, param] of params.entries()) {
+      addDependencyEdges(accumulator, String(binding.identifier), param, index, chain);
+    }
+    for (const { descriptor, key } of metadataReader.getAccessorMetadata?.(binding.target) ?? []) {
+      addDependencyEdges(accumulator, String(binding.identifier), descriptor, String(key), chain);
     }
 
     return;

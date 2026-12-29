@@ -522,7 +522,9 @@ Walks the dependency graph and throws `ScopeViolationError` for any violation of
 [Scope](binding.md#scope). An `injectOptional()` dependency counts whenever it is bound — a singleton captures it just
 the same — and imposes nothing when it is not.
 
-> **Normative — analysis scope.** `validate` can only statically analyse bindings whose deps are declared explicitly:
+> **Normative — analysis scope.** `validate` can only statically analyse bindings whose deps are declared explicitly. A
+> class declares its constructor's list and its
+> [`@inject` accessors](decorators.md#property-injection-through-the-accessor-field-decorator):
 >
 > | Binding kind                     | Can `validate` analyse it?           |
 > | -------------------------------- | ------------------------------------ |
@@ -709,8 +711,8 @@ stable within one process), `kind` (or `"unbound"`), `scope` (or `"unbound"`), a
 Each **`GraphEdge`** runs from the consumer (`from`) to the dependency (`to`), with `optional` and `slotName` (the named
 slot the edge points at, if the binding declares one). The `label` field is **for display only** — read
 `optional`/`slotName` rather than parsing the string. The label forms: `"[0]"`, `"[1]"`, … for deps by index;
-`"name:file"` for a named dep; `"tag:fuel=petrol"` for a tagged dep; `"alias"` for an alias edge; and the suffix
-`" optional"` when the dep is optional.
+`"[logger]"` for an `@inject` accessor, by its name; `"name:file"` for a named dep; `"tag:fuel=petrol"` for a tagged
+dep; `"alias"` for an alias edge; and the suffix `" optional"` when the dep is optional.
 
 `GraphOptions` has one field: `includeParent`, defaulting to `false`.
 

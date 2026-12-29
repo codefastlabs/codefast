@@ -151,6 +151,27 @@ describe("generateDependencyGraph", () => {
     );
   });
 
+  it("draws an edge for each @inject accessor, labelled by its name", () => {
+    const loggerToken = token<string>("logger");
+    const metricsToken = token<number>("metrics");
+    @injectable()
+    class Service {
+      @inject(loggerToken, { name: "audit" }) accessor audit!: string;
+      @inject(metricsToken) accessor metrics!: number;
+    }
+    const container = Container.create();
+    container.bind(loggerToken).whenNamed("audit").toConstantValue("audit");
+    container.bind(metricsToken).toConstantValue(1);
+    container.bind(Service).toSelf().singleton();
+
+    const graph = generateDependencyGraph(container);
+
+    expect(graph.edges.map(({ label, slotName: slot }) => [label, slot])).toEqual([
+      ["name:audit", "audit"],
+      ["[metrics]", undefined],
+    ]);
+  });
+
   it("keeps required edges marked not-optional", () => {
     const { container } = buildContainer();
     const graph = generateDependencyGraph(container);
