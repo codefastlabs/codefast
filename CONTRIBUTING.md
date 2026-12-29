@@ -20,12 +20,42 @@ pnpm install
 pnpm build:packages
 ```
 
-Run `pnpm build:packages` again after editing any package source: the apps, the benchmarks and Oxlint's type-aware rules
-read the built `dist/`.
+Run `pnpm build:packages` again after editing any package source: the production builds of the sites, the benchmarks and
+Oxlint's type-aware rules read the built `dist/`. A dev server does not. It runs from source.
 
 The toolchain is not the usual one: lint and format are [Oxc](https://oxc.rs) (`oxlint`, `oxfmt`), not ESLint/Prettier,
 and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and builds every package with no bundler.
 [CLAUDE.md](CLAUDE.md#toolchain-non-standard--read-before-assuming) lists the rest.
+
+### Where things are
+
+Who uses a folder decides where it is.
+
+| Path                        | Holds                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------- |
+| [`apps/`](apps)             | The sites: the hub at codefastlabs.com, and one for each package                            |
+| [`packages/`](packages)     | The published `@codefast/*` packages, and nothing else                                      |
+| [`internal/`](internal)     | Private packages that only this repository uses, such as the benchmark harness and `docs-*` |
+| [`benchmarks/`](benchmarks) | Suites that run a package against the libraries it is compared with                         |
+| [`docs/`](docs)             | Documents that belong to no package                                                         |
+
+A new package starts in `internal/` and moves to `packages/` when it is published.
+
+### Commands
+
+| Command               | What it does                                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`            | Starts every site from package source                                                                    |
+| `pnpm build:packages` | Builds `packages/*` and `internal/*`                                                                     |
+| `pnpm check`          | Type check, format, Knip and the docs capture, then lint; fixes nothing                                  |
+| `pnpm check:fix`      | Builds the packages, then fixes lint and format                                                          |
+| `pnpm test`           | Every test; `test:unit`, `test:integration`, `test:e2e` and `test:type` run one category                 |
+| `pnpm test:coverage`  | Every test, with coverage                                                                                |
+| `pnpm cli:audit`      | Every audit of the source and the docs in one report; `pnpm cli:audit:links` is the one for links        |
+| `pnpm site-check`     | Builds the sites and opens every page in Chrome; `pnpm --filter @apps/<site> site-check [page…]` for one |
+| `pnpm bench`          | The benchmark suites                                                                                     |
+| `pnpm release`        | Adds [a changeset](#changesets)                                                                          |
+| `pnpm verify`         | [The gate](#the-gate-before-you-open-a-pr) before a pull request                                         |
 
 ## Writing the change
 
@@ -60,6 +90,7 @@ and native [TypeScript 7](https://www.typescriptlang.org) both type-checks and b
 | A word of the header, a button or a label | `internal/docs-shell/src/messages/<language>.ts`                                                                                                                                                                       |
 | How a page looks or works                 | `internal/docs-shell/src/`, [a folder for each subject](internal/docs-shell/DECISIONS.md#the-shells-modules-are-sorted-by-subject)                                                                                     |
 | A tag that pages are written with         | `internal/docs-content/src/vocabulary.ts` for what it takes, `internal/docs-shell/src/tags/` for how it is drawn; a new one [has to be worth it](internal/docs-shell/DECISIONS.md#what-one-site-needs-is-a-page-first) |
+| The picture in the README of `ui`         | `pnpm --filter @apps/ui generate:picture`, which draws it again after a change to how its card looks                                                                                                                   |
 | The languages                             | `internal/docs-shell/src/messages/languages.ts`, which says what a language needs; a site ships it from its first page in `docs/<language>/` on                                                                        |
 | The sites                                 | [Opening a site](#opening-a-site), for a package that has none                                                                                                                                                         |
 
@@ -83,8 +114,8 @@ folder under `packages/`, and the name of its site everywhere.
    to `.claude/launch.json`, as the other sites are. `.github/sites.json` takes the project's ID and the site's address.
    Then run `pnpm install`.
 5. **Link it** from the package's `README.md`, which
-   [leads to the site](internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site), and from `homepage` in its
-   `package.json`.
+   [leads to the site](internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site), from `homepage` in its
+   `package.json`, and from the table in the [README of the repository](README.md#packages).
 
 Once merged, the site goes live at [the next set hour](internal/docs-shell/DECISIONS.md#sites-deploy-at-set-hours). The
 type check, Knip and the tests of `internal/docs-shell` name each list the site is missing from, but for
