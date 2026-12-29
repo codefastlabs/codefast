@@ -1,18 +1,7 @@
 import type { ApiInline, ApiPage } from "@internal/docs-api/model";
 import { hasDefaults, pickProps } from "@internal/docs-api/props";
 import type { PickedPart, PickedProp } from "@internal/docs-api/props";
-import type {
-  BlockContent,
-  Code,
-  Heading,
-  List,
-  Paragraph,
-  PhrasingContent,
-  Root,
-  RootContent,
-  Table,
-  TableRow,
-} from "mdast";
+import type { BlockContent, Code, Paragraph, PhrasingContent, Root, RootContent, Table, TableRow } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
@@ -22,6 +11,7 @@ import { demoFile, demoLang, readDemoSource } from "#demo-sources";
 import { EXAMPLE_SOURCE_LANG, quotesExample, readExample } from "#example-sources";
 import type { DocsFacts } from "#facts";
 import { literalProps } from "#literal-props";
+import { bulletList, codeBlock, heading, inlineCodeOf, link, orderedList, paragraph, strong, text } from "#nodes";
 import type { DocPage } from "#page";
 import { parsePage } from "#parse-page";
 import { componentSlug, languagePath, markdownPath } from "#paths";
@@ -29,13 +19,27 @@ import { isTagName, vocabulary } from "#vocabulary";
 import type { StoredItem, TagName, TagProps } from "#vocabulary";
 import type { DocsWords, MarkdownWords } from "#words";
 
-/** What the hub lists for a package in its Markdown and its directory of sites. */
-interface ListedPackage {
-  readonly description: string;
-  readonly name: string;
-  readonly url: string;
-  readonly version: string;
-}
+/**
+ * The tags that draw facts which only the site has, such as the packages it leads to.
+ *
+ * @since 0.0.1
+ */
+export type DataTagName =
+  | "Baseline"
+  | "LatestRelease"
+  | "MarkColors"
+  | "PackageGrid"
+  | "PackageMap"
+  | "ReleaseList"
+  | "Requirements"
+  | "Setup";
+
+/**
+ * What each tag that draws facts says in Markdown: the facts that the page draws.
+ *
+ * @since 0.0.1
+ */
+export type DataTags = { readonly [Name in DataTagName]: () => Array<RootContent> };
 
 /**
  * Options for {@link pageToMarkdown}.
@@ -45,6 +49,8 @@ interface ListedPackage {
 export interface PageToMarkdownOptions {
   /** The pages of the package's API reference, for a component page that shows `<Props>`. */
   readonly apiPages?: ReadonlyArray<ApiPage> | undefined;
+  /** What the tags that draw facts say, for a page that has one. */
+  readonly dataTags?: DataTags | undefined;
   /** Absolute path of the folder that holds the demos. */
   readonly demosDir: string;
   /** Absolute path of the package's `examples/`, for a page that shows an `<Example>`. */
@@ -56,8 +62,6 @@ export interface PageToMarkdownOptions {
    * alone without this.
    */
   readonly installPackages?: ((packageName: string, dev: boolean) => ReadonlyArray<string>) | undefined;
-  /** What the hub's `<PackageGrid>` and `<ReleaseList>` draw. */
-  readonly packages?: ReadonlyArray<ListedPackage> | undefined;
   /** Every page of the site, for a `<SectionIndex>`. */
   readonly pages?: ReadonlyArray<Pick<DocPage, "frontmatter" | "url">> | undefined;
   /** The generated reference a `<Reference>` opens; the API reference without this. */
@@ -98,6 +102,16 @@ const ALERT_BY_CALLOUT: Readonly<Record<NonNullable<TagProps<"Callout">["type"]>
   warning: "WARNING",
 };
 
+function dataTag(name: DataTagName) {
+  return (_element: MdxJsxFlowElement, { dataTags }: PageContext): Array<RootContent> => {
+    if (dataTags === undefined) {
+      throw new Error(`<${name}> needs the facts that it draws`);
+    }
+
+    return dataTags[name]();
+  };
+}
+
 /**
  * Plain GFM for each tag, typed so a tag added to the vocabulary without a Markdown form fails `tsc`, as does one that
  * reads a prop the tag does not have.
@@ -112,7 +126,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   ApiCategories: (_element, { address, words }) => [
     paragraph([link(address("/components"), [text(words.categories)])]),
   ],
-  Baseline: () => [],
+  Baseline: dataTag("Baseline"),
   BuildingBlocks: (element) => element.children,
   Callout: (element, { props }) => [
     {
@@ -168,20 +182,15 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     if (quotesExample(pageFile, props.name)) {
       const entry = shown.files[0];
 
-      return entry === undefined ? [] : [{ lang: EXAMPLE_SOURCE_LANG, meta: null, type: "code", value: entry.code }];
+      return entry === undefined ? [] : [codeBlock(EXAMPLE_SOURCE_LANG, entry.code)];
     }
 
     // One file shows as before; several each name their path, as the page's file tree does.
     const several = shown.files.length > 1;
 
     return [
-      ...shown.files.map((file): Code => ({
-        lang: EXAMPLE_SOURCE_LANG,
-        meta: several ? file.path : null,
-        type: "code",
-        value: file.code,
-      })),
-      { lang: "text", meta: null, type: "code", value: shown.output },
+      ...shown.files.map((file) => codeBlock(EXAMPLE_SOURCE_LANG, file.code, several ? file.path : null)),
+      codeBlock("text", shown.output),
     ];
   },
   Feature: () => {
@@ -208,27 +217,13 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     const { dev = false, package: names } = props;
     const packages = new Set(names.split(" ").flatMap((name) => installPackages?.(name, dev) ?? [name]));
 
-    return [
-      {
-        lang: "bash",
-        meta: null,
-        type: "code",
-        value: `pnpm add ${dev ? "-D " : ""}${[...packages].join(" ")}`,
-      },
-    ];
+    return [codeBlock("bash", `pnpm add ${dev ? "-D " : ""}${[...packages].join(" ")}`)];
   },
-  LatestRelease: () => [],
-  MarkColors: () => [],
+  LatestRelease: dataTag("LatestRelease"),
+  MarkColors: dataTag("MarkColors"),
   MarkSpecimen: () => [],
-  PackageGrid: (_element, { packages = [] }) =>
-    packages.length === 0
-      ? []
-      : [
-          bulletList(
-            packages.map(({ description, name, url }) => [link(url, [text(name)]), text(` — ${description}`)]),
-          ),
-        ],
-  PackageMap: () => [],
+  PackageGrid: dataTag("PackageGrid"),
+  PackageMap: dataTag("PackageMap"),
   PageLink: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
   Path: () => {
     throw new Error("<Path> is serialized by its <Paths>");
@@ -281,11 +276,8 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     return [paragraph([link(address(href), [text(title)]), text(` — ${props.description}`)])];
   },
   Related: (element) => element.children,
-  ReleaseList: (_element, { packages = [] }) =>
-    packages.length === 0
-      ? []
-      : [bulletList(packages.map(({ name, version }) => [inlineCodeOf(`${name}@${version}`)]))],
-  Requirements: () => [],
+  ReleaseList: dataTag("ReleaseList"),
+  Requirements: dataTag("Requirements"),
   Section: (element, { address, props }) => [
     heading(2, props.title),
     ...(element.children as Array<RootContent>),
@@ -307,7 +299,7 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
       ),
     ];
   },
-  Setup: () => [],
+  Setup: dataTag("Setup"),
   Specimen: () => [],
   Steps: (element) => element.children,
   StoredItems: (element, { storedItems, words }) => {
@@ -428,39 +420,6 @@ function propsOf<Name extends TagName>(element: Pick<MdxJsxFlowElement, "attribu
   return literalProps(element) as TagProps<Name>;
 }
 
-function text(value: string): PhrasingContent {
-  return { type: "text", value };
-}
-
-function link(url: string, children: Array<PhrasingContent>): PhrasingContent {
-  return { children, type: "link", url };
-}
-
-function paragraph(children: Array<PhrasingContent>): Paragraph {
-  return { children, type: "paragraph" };
-}
-
-function heading(depth: 2 | 3, value: string): Heading {
-  return { children: [text(value)], depth, type: "heading" };
-}
-
-function listOf(items: ReadonlyArray<Array<PhrasingContent>>, ordered: boolean): List {
-  return {
-    children: items.map((children) => ({ children: [paragraph(children)], type: "listItem" })),
-    ordered,
-    spread: false,
-    type: "list",
-  };
-}
-
-function bulletList(items: ReadonlyArray<Array<PhrasingContent>>): List {
-  return listOf(items, false);
-}
-
-function orderedList(items: ReadonlyArray<Array<PhrasingContent>>): List {
-  return listOf(items, true);
-}
-
 /** One table per part, under the part's name: a Markdown table has no row that names a group. */
 function propsTables(parts: ReadonlyArray<PickedPart>, words: MarkdownWords["props"]): Array<RootContent> {
   const defaults = hasDefaults(parts.flatMap((part) => part.props));
@@ -494,10 +453,6 @@ function propCells(
     ...(defaults ? [[defaultValue === undefined ? text("—") : inlineCodeOf(defaultValue)]] : []),
     line.map(apiInline),
   ];
-}
-
-function inlineCodeOf(value: string): PhrasingContent {
-  return { type: "inlineCode", value };
 }
 
 /** A run of a comment's text; a link to another export is its name, since only the API pages give it an address. */
@@ -540,21 +495,28 @@ function inlineCode(value: string): Array<PhrasingContent> {
   return value
     .split("`")
     .flatMap((part, index): Array<PhrasingContent> =>
-      part === "" ? [] : [index % 2 === 1 ? { type: "inlineCode", value: part } : text(part)],
+      part === "" ? [] : [index % 2 === 1 ? inlineCodeOf(part) : text(part)],
     );
 }
 
 function calloutTitle(title: string | undefined): Array<Paragraph> {
-  return title === undefined ? [] : [paragraph([{ children: [text(title)], type: "strong" }])];
+  return title === undefined ? [] : [paragraph([strong(title)])];
 }
 
 function demoCode(demosDir: string, name: string, region?: string): Code {
-  return {
-    lang: demoLang(demoFile(demosDir, name)),
-    meta: null,
-    type: "code",
-    value: readDemoSource(demosDir, name, region),
-  };
+  return codeBlock(demoLang(demoFile(demosDir, name)), readDemoSource(demosDir, name, region));
+}
+
+/**
+ * A package that a site leads to from its `llms.txt`.
+ *
+ * @since 0.0.1
+ */
+export interface LlmsTxtPackage {
+  readonly description: string;
+  readonly name: string;
+  /** The address of the package's own `llms.txt`. */
+  readonly url: string;
 }
 
 /**
@@ -564,8 +526,8 @@ function demoCode(demosDir: string, name: string, region?: string): Code {
  */
 export interface LlmsTxtOptions {
   readonly description: string;
-  /** The hub also points to the Markdown index on each package's site. */
-  readonly packages?: ReadonlyArray<ListedPackage> | undefined;
+  /** The packages that the site leads to, listed before its pages. */
+  readonly packages?: ReadonlyArray<LlmsTxtPackage> | undefined;
   readonly pages: ReadonlyArray<Pick<DocPage, "frontmatter" | "language" | "slug">>;
   /** The site's origin, such as `https://ui.codefastlabs.com`. */
   readonly siteUrl: string;
@@ -588,16 +550,17 @@ export function buildLlmsTxt(options: LlmsTxtOptions): string {
     return `- [${frontmatter.title}](${address}): ${frontmatter.description}`;
   });
 
-  const lines = [`# ${title}`, "", `> ${description}`, "", `## ${words.pages}`, "", ...links, ""];
+  const packageLinks = packages.map(({ description: purpose, name, url }) => `- [${name}](${url}): ${purpose}`);
 
-  if (packages.length > 0) {
-    lines.push(
-      `## ${words.packages}`,
-      "",
-      ...packages.map((pkg) => `- [${pkg.name}](${pkg.url}/llms.txt): ${pkg.description}`),
-      "",
-    );
-  }
-
-  return lines.join("\n");
+  return [
+    `# ${title}`,
+    "",
+    `> ${description}`,
+    "",
+    ...(packageLinks.length === 0 ? [] : [`## ${words.packages}`, "", ...packageLinks, ""]),
+    `## ${words.pages}`,
+    "",
+    ...links,
+    "",
+  ].join("\n");
 }

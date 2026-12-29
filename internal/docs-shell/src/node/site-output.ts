@@ -81,7 +81,14 @@ export async function writeSiteOutput(options: SiteOutputOptions): Promise<SiteO
 
     write(
       languagePath(language, "/llms.txt"),
-      buildLlmsTxt({ description, packages: content.packages, pages, siteUrl, title, words: content.words(language) }),
+      buildLlmsTxt({
+        description,
+        packages: content.packages(language),
+        pages,
+        siteUrl,
+        title,
+        words: content.words(language),
+      }),
     );
     write(languagePath(language, LINK_PREVIEW.path), linkPreviewPng({ site: options.site, title }));
   }

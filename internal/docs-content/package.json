@@ -51,6 +51,11 @@
       "types": "./dist/markdown.d.ts",
       "import": "./dist/markdown.js"
     },
+    "./nodes": {
+      "source": "./src/nodes.ts",
+      "types": "./dist/nodes.d.ts",
+      "import": "./dist/nodes.js"
+    },
     "./paths": {
       "source": "./src/paths.ts",
       "types": "./dist/paths.d.ts",

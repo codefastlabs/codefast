@@ -29,6 +29,16 @@ describe("siteContent", () => {
     },
   );
 
+  it("leads to the packages from the hub alone", () => {
+    const packagesOf = (site: "di" | "hub") =>
+      siteContent({ fromSource: true, repoRoot, site })
+        .docs.languages.en.packages?.()
+        .map(({ url }) => url);
+
+    expect(packagesOf("hub")).toEqual(PACKAGE_IDS.map((id) => `${productionOrigin(id)}/llms.txt`));
+    expect(packagesOf("di")).toBeUndefined();
+  });
+
   it("names each package and its release in the Markdown of the hub home", async () => {
     const { docs } = siteContent({ fromSource: true, repoRoot, site: "hub" });
     const { pages } = collectDocs(docs);
@@ -40,10 +50,10 @@ describe("siteContent", () => {
 
     const markdown = await docsMarkdown(home, pages, docs);
 
-    for (const { description, id, version } of allPackageFacts()) {
-      expect(markdown).toContain(`[@codefast/${id}](${productionOrigin(id)})`);
-      expect(markdown).toContain(description);
-      expect(markdown).toContain(`@codefast/${id}@${version}`);
+    for (const { description, id, install, version } of allPackageFacts()) {
+      expect(markdown).toContain(`[@codefast/${id}](${productionOrigin(id)}) — ${description}`);
+      expect(markdown).toContain(`\`${install}\``);
+      expect(markdown).toContain(`[${id} ${version}](`);
     }
   });
 

@@ -4,6 +4,7 @@ import type { ApiMember, ApiPage, ApiSymbol } from "@internal/docs-api/model";
 
 import { buildLlmsTxt, pageToMarkdown } from "#markdown";
 import type { PageToMarkdownOptions } from "#markdown";
+import { paragraph, text } from "#nodes";
 import { NO_COMMENT } from "#tests/support/api";
 import type { DocsFixture } from "#tests/support/docs-fixture";
 import { BUTTON_DEMO, page, writeDocsFixture } from "#tests/support/docs-fixture";
@@ -81,7 +82,7 @@ afterEach(() => {
 
 function markdownOf(
   body: string,
-  options: Pick<PageToMarkdownOptions, "apiPages" | "installPackages" | "reference" | "storedItems"> = {},
+  options: Pick<PageToMarkdownOptions, "apiPages" | "dataTags" | "installPackages" | "reference" | "storedItems"> = {},
   url = "/",
 ): string {
   fixture = writeDocsFixture({ "demos/button-demo.tsx": BUTTON_DEMO, "en/index.mdx": page("Home", body) });
@@ -117,12 +118,11 @@ describe("pageToMarkdown", () => {
     expect(markdown).not.toContain("#region");
   });
 
-  it("keeps what a container holds, and leaves out what only a site can draw", () => {
+  it("keeps what a container holds, and leaves out what is only seen", () => {
     const body = [
       "<Steps>\n\n### Install it\n\nOnce.\n\n</Steps>",
       '<BuildingBlocks hooks="use-media-query">\n\nA closing note.\n\n</BuildingBlocks>',
       '<ApiCategories examples="button, input" />',
-      "<Setup />",
       '<Specimen name="button-demo" />',
     ].join("\n\n");
 
@@ -284,11 +284,31 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("- **Plain** — No link.");
   });
 
-  it("writes a home page's sections as headings and drops the tags that only draw package data", () => {
+  it("asks the site for what a tag that draws facts says, and fails without an answer", () => {
+    const say = (words: string) => () => [paragraph([text(words)])];
+    const dataTags = {
+      Baseline: say("The floors."),
+      LatestRelease: say("The newest release."),
+      MarkColors: say("The colors."),
+      PackageGrid: say("The packages."),
+      PackageMap: say("The relations."),
+      ReleaseList: say("The releases."),
+      Requirements: say("The needs."),
+      Setup: say("The steps."),
+    };
+
+    expect(markdownOf('<Section title="Packages">\n  <PackageGrid />\n</Section>', { dataTags })).toContain(
+      "## Packages\n\nThe packages.",
+    );
+    fixture?.remove();
+    expect(() => markdownOf("<Baseline />")).toThrow("<Baseline> needs the facts that it draws");
+  });
+
+  it("writes a home page's sections as headings and drops the tags that only show a picture", () => {
     const markdown = markdownOf(
       [
-        '<Hero>\n  <Action href="/guides" label="Get started" />\n  <Requirements />\n</Hero>',
-        '<Section title="Packages">\n  Install only what you need.\n\n  <PackageGrid />\n</Section>',
+        '<Hero>\n  <Action href="/guides" label="Get started" />\n</Hero>',
+        '<Section title="Packages">\n  Install only what you need.\n</Section>',
         '<FeatureGrid variant="list">\n  <Feature title="Tokens" description="Bind a `token` once." />\n  <Feature eyebrow="Then" title="Resolve" description="Get it." />\n</FeatureGrid>',
         "<ConsentFigure />",
       ].join("\n\n"),
@@ -299,8 +319,6 @@ describe("pageToMarkdown", () => {
     expect(markdown).toContain("- **Tokens** — Bind a `token` once.");
     expect(markdown).toContain("- Then: **Resolve** — Get it.");
     expect(markdown).not.toContain("ConsentFigure");
-    expect(markdown).not.toContain("PackageGrid");
-    expect(markdown).not.toContain("Requirements");
   });
 
   it("writes each file of an example on its own page as its own fence, naming the path when there are several", () => {

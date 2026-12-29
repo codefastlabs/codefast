@@ -1,0 +1,57 @@
+/** The pieces a page's Markdown is written with, for docs-content and for a site that says what its own tags draw. */
+
+import type { Code, Heading, InlineCode, Link, List, Paragraph, PhrasingContent, Strong, Text } from "mdast";
+
+/** A run of plain text. */
+export function text(value: string): Text {
+  return { type: "text", value };
+}
+
+/** Text in bold. */
+export function strong(value: string): Strong {
+  return { children: [text(value)], type: "strong" };
+}
+
+/** Code inside a line. */
+export function inlineCodeOf(value: string): InlineCode {
+  return { type: "inlineCode", value };
+}
+
+/** A link around what it names. */
+export function link(url: string, children: Array<PhrasingContent>): Link {
+  return { children, type: "link", url };
+}
+
+/** A paragraph. */
+export function paragraph(children: Array<PhrasingContent>): Paragraph {
+  return { children, type: "paragraph" };
+}
+
+/** A heading under the title of the page. */
+export function heading(depth: 2 | 3, value: string): Heading {
+  return { children: [text(value)], depth, type: "heading" };
+}
+
+/** A block of code, with what stands beside its language on the line that opens it. */
+export function codeBlock(lang: string, value: string, meta: string | null = null): Code {
+  return { lang, meta, type: "code", value };
+}
+
+function listOf(items: ReadonlyArray<Array<PhrasingContent>>, ordered: boolean): List {
+  return {
+    children: items.map((children) => ({ children: [paragraph(children)], type: "listItem" })),
+    ordered,
+    spread: false,
+    type: "list",
+  };
+}
+
+/** A bullet list with one line per item. */
+export function bulletList(items: ReadonlyArray<Array<PhrasingContent>>): List {
+  return listOf(items, false);
+}
+
+/** A numbered list with one line per item. */
+export function orderedList(items: ReadonlyArray<Array<PhrasingContent>>): List {
+  return listOf(items, true);
+}
