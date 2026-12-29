@@ -8,8 +8,9 @@ import { highlightCode } from "@internal/docs-content/vite-plugin";
 import { PRESETS_PATH } from "#data/preset-paths";
 import type { SiteLanguage } from "#messages/languages";
 import { contentWords } from "#node/content-words";
+import { dataTags, packageLinks } from "#node/data-tags";
 import { MESSAGES } from "#node/messages";
-import { readPackageMetadata, readPackagePeers } from "#node/package-metadata";
+import { readPackagePeers } from "#node/package-metadata";
 import {
   componentPageProblems,
   generatedPaths,
@@ -22,7 +23,6 @@ import { listedItems } from "#privacy/privacy-facts";
 import { installPackages } from "#site/package-facts";
 import { PACKAGE_IDS } from "#site/package-ids";
 import type { SiteId } from "#site/site-origin";
-import { productionOrigin } from "#site/site-origin";
 
 /**
  * Options for {@link siteContent}.
@@ -77,12 +77,15 @@ export function siteContent(options: SiteContentOptions): SiteContent {
       : { fromSource, highlight: highlightCode, outline: apiOutline, packageDir, repoRoot },
   );
   const peers = readPackagePeers(repoRoot, PACKAGE_IDS);
-  const metadata = site === "hub" ? readPackageMetadata(repoRoot, PACKAGE_IDS) : undefined;
   const generatedPages = generatedPaths(docsDir);
   // What the pages of one language name in its words.
   const named = (language: SiteLanguage) => ({
+    // The `.md` twins say what the tags that draw facts show on the page.
+    dataTags: dataTags(site, { language, repoRoot }),
     // What a page may name as `{{components}}` or `{{cookies}}`, filled in at compile.
     facts: siteFacts(docsDir, language),
+    // Only the hub leads to the packages: the index of a package's site is of its own pages.
+    packages: site === "hub" ? () => packageLinks({ language, repoRoot }) : undefined,
     reference: generatedPages.includes(PRESETS_PATH)
       ? { href: PRESETS_PATH, title: MESSAGES[language].reference.presets }
       : undefined,
@@ -104,15 +107,6 @@ export function siteContent(options: SiteContentOptions): SiteContent {
         en: named("en"),
         ...Object.fromEntries(siteLanguages(docsDir).map((language) => [language, named(language)])),
       },
-      packages:
-        metadata === undefined
-          ? undefined
-          : PACKAGE_IDS.map((id) => ({
-              description: metadata[id].description,
-              name: `@codefast/${id}`,
-              url: productionOrigin(id),
-              version: metadata[id].version,
-            })),
       repoRoot,
     },
   };

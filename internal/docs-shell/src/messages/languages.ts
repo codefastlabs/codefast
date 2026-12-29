@@ -76,6 +76,13 @@ export const BARE_WORDS: Readonly<Record<TranslationLanguage, BareWords>> = {
 export type ShippedLanguages = Readonly<Partial<Record<SiteId, ReadonlyArray<TranslationLanguage>>>>;
 
 /**
+ * Whether a site has pages in a language, as every site has in English.
+ */
+export function shipsLanguage(shipped: ShippedLanguages, id: SiteId, language: SiteLanguage): boolean {
+  return language === "en" || shipped[id]?.includes(language) === true;
+}
+
+/**
  * The tag that marks English text on a page in `language`; nothing on an English page, whose text is all English.
  */
 export function englishLang(language: SiteLanguage): "en" | undefined {

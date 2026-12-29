@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 
+import type { PackageFacts } from "#site/package-facts";
 import { packageEdges } from "#site/package-facts";
-import type { PackageFacts } from "#site/site-config";
 import { layoutMap, PackageMap } from "#tags/package-map";
 
 const PACKAGES: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers" | "version">> = [
@@ -22,11 +22,14 @@ describe("PackageMap", () => {
     const drawing = screen.getByRole("img");
     const width = drawing.getAttribute("viewBox")?.split(" ")[2];
     const fits = `@min-[${width}px]`;
+    const key = card.querySelector("figcaption");
 
     expect(card.classList).toContain("@container");
-    expect(drawing.parentElement?.classList).toContain(`${fits}:block`);
-    expect(card.querySelector("dl")?.classList).toContain(`${fits}:hidden`);
-    expect(card.querySelector("figcaption")?.classList).toContain(`${fits}:flex`);
+    expect([...(drawing.parentElement?.classList ?? [])]).toEqual(expect.arrayContaining(["hidden", `${fits}:block`]));
+    expect([...(key?.classList ?? [])]).toEqual(expect.arrayContaining(["hidden", `${fits}:flex`]));
+    // Until then the sentences stand in the card alone.
+    expect([...(card.querySelector("dl")?.classList ?? [])]).toContain(`${fits}:hidden`);
+    expect([...(card.querySelector("dl")?.classList ?? [])]).not.toContain("hidden");
   });
 });
 

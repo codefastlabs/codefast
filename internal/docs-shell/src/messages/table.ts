@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 import type { GuideKind } from "#data/page-kind";
 import type { SiteLanguage } from "#messages/languages";
 import type { MarkColorId } from "#site/brand";
-import type { PackageGroup, TabId } from "#site/site-config";
+import type { PackageGroup } from "#site/package-facts";
+import type { TabId } from "#site/site-config";
 
 /**
  * Every word the shell says in one language, for the eye and for a screen reader, by the part that says it.
@@ -90,7 +91,8 @@ export interface Messages {
     /** Ends the list of the hooks a page names when it leaves some out. */
     readonly more: (count: number) => string;
     readonly primitives: (count: number) => string;
-    readonly style: (variant: ReactNode, merge: ReactNode) => ReactNode;
+    /** Names in backticks are set as code. */
+    readonly style: (variant: string, merge: string) => string;
     readonly title: string;
     readonly unstyled: (names: string) => string;
     readonly variants: (count: number) => string;

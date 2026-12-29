@@ -1,6 +1,79 @@
+import type { TagProps } from "@internal/docs-content/vocabulary";
+
 import type { Messages } from "#messages/table";
-import type { PackagePeer, Palette } from "#site/package-ids";
-import type { PackageFacts, PackageGroup } from "#site/site-config";
+import type { PackageId, PackageMetadata, PackagePeer, Palette } from "#site/package-ids";
+
+/**
+ * The groups the hub sorts packages into, in its filter's order.
+ *
+ * @since 0.0.1
+ */
+export const PACKAGE_GROUPS = ["Interface", "Architecture", "Analytics", "Tooling"] as const;
+
+/**
+ * A group of packages on the hub.
+ *
+ * @since 0.0.1
+ */
+export type PackageGroup = (typeof PACKAGE_GROUPS)[number];
+
+interface PackageSite {
+  /** Whether a project installs the package as a dev dependency. */
+  readonly dev: boolean;
+  readonly group: PackageGroup;
+  readonly live: boolean;
+  readonly monogram: string;
+  /** Whether any of the package's code runs in a browser, so the browser floor applies to it. */
+  readonly runsInBrowser: boolean;
+}
+
+/**
+ * The shell's own facts about each package site: its menu tile, its group, how it is installed and whether it is
+ * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
+ */
+export const PACKAGE_SITES: Readonly<Record<PackageId, PackageSite>> = {
+  cli: { dev: true, group: "Tooling", live: true, monogram: ">_", runsInBrowser: false },
+  di: { dev: false, group: "Architecture", live: true, monogram: "di", runsInBrowser: true },
+  "di-testing": { dev: true, group: "Architecture", live: true, monogram: "dt", runsInBrowser: false },
+  theme: { dev: false, group: "Interface", live: true, monogram: "th", runsInBrowser: true },
+  tracking: { dev: false, group: "Analytics", live: true, monogram: "tr", runsInBrowser: true },
+  tv: { dev: false, group: "Interface", live: true, monogram: "tv", runsInBrowser: true },
+  "typescript-config": { dev: true, group: "Tooling", live: true, monogram: "ts", runsInBrowser: false },
+  ui: { dev: false, group: "Interface", live: true, monogram: "ui", runsInBrowser: true },
+};
+
+/**
+ * Everything the hub shows of one package: its `package.json` facts and current release, its group, and the command
+ * that installs it.
+ *
+ * @since 0.0.1
+ */
+export interface PackageFacts extends PackageMetadata {
+  readonly group: PackageGroup;
+  readonly id: PackageId;
+  /** `pnpm add` with the package and the peers a project adds by hand; `-D` for a dev dependency. */
+  readonly install: string;
+  /** Whether any of the package's code runs in a browser. */
+  readonly runsInBrowser: boolean;
+}
+
+/**
+ * The command that installs a package with {@link installPackages}'s peers; `-D` for a dev dependency.
+ *
+ * @since 0.0.1
+ */
+export function installCommand(id: PackageId, metadata: Pick<PackageMetadata, "peers">, dev: boolean): string {
+  return ["pnpm add", ...(dev ? ["-D"] : []), ...installPackages(`@codefast/${id}`, metadata.peers, dev)].join(" ");
+}
+
+/**
+ * The hub's facts about one package, from what its folder holds.
+ */
+export function factsOf(id: PackageId, metadata: PackageMetadata): PackageFacts {
+  const { dev, group, runsInBrowser } = PACKAGE_SITES[id];
+
+  return { ...metadata, group, id, install: installCommand(id, metadata, dev), runsInBrowser };
+}
 
 /**
  * The lowest version a `>=` range accepts, as a reader says it: `>=24.15.0` → `24.15`, `>=7.0.0` → `7`; any other range
@@ -102,6 +175,9 @@ export interface LatestRelease {
   readonly day: string;
   readonly ids: ReadonlyArray<string>;
 }
+
+/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English. */
+export const RELEASES_ID = "releases";
 
 /**
  * The newest day any package's current version was tagged, and which packages it moved; `undefined` when no current
@@ -249,6 +325,93 @@ export function spokenName(name: string): string {
   return name.replaceAll("-", " ");
 }
 
+/**
+ * The names a page lists in a comma-separated prop, each checked against the ones the package exports.
+ *
+ * @throws Error naming the prop and the first name the package does not export.
+ */
+function pickNames(list: string, known: ReadonlyArray<string>, prop: string): Array<string> {
+  const names = list
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
+  const unknown = names.find((name) => !known.includes(name));
+
+  if (unknown !== undefined) {
+    throw new Error(`BuildingBlocks ${prop}: the package exports no "${unknown}"`);
+  }
+
+  return names;
+}
+
+/**
+ * The primitives in the order a page names them, which must name each one the package exports exactly once; the
+ * package's order without a pick.
+ *
+ * @throws Error when the pick leaves a primitive out or names one twice.
+ */
+function orderPrimitives(primitives: ReadonlyArray<string>, pick: string | undefined): Array<string> {
+  if (pick === undefined) {
+    return [...primitives];
+  }
+
+  const ordered = pickNames(pick, primitives, "primitives");
+
+  if (new Set(ordered).size !== primitives.length || ordered.length !== primitives.length) {
+    throw new Error(`BuildingBlocks primitives: name each of ${primitives.join(", ")} once`);
+  }
+
+  return ordered;
+}
+
+/** How many hooks a page names that picks none, before it counts the rest. */
+const NAMED_HOOKS = 4;
+
+/** One kind of building block: how many a package exports, and what they are. */
+export interface BlockGroup {
+  /** Names in backticks are code. */
+  readonly text: string;
+  readonly title: string;
+}
+
+/**
+ * The building blocks a package exports beside its components: its hooks, its variant functions and its primitives,
+ * counted and named from its exports.
+ *
+ * @throws Error when the page picks a name that the package does not export.
+ */
+export function blockGroups(
+  { exports }: Pick<PackageFacts, "exports">,
+  picks: TagProps<"BuildingBlocks">,
+  messages: Messages,
+): Array<BlockGroup> {
+  const { buildingBlocks: words } = messages;
+  const hooks = subpathNames(exports, "hooks").map(camelName);
+  const shown = picks.hooks === undefined ? hooks.slice(0, NAMED_HOOKS) : pickNames(picks.hooks, hooks, "hooks");
+  const hidden = hooks.length - shown.length;
+  const names = shown.map((hook) => `\`${hook}\``);
+  const variants = subpathNames(exports, "variants");
+  const variant = variants.includes("button") ? "button" : variants[0];
+  const primitives = orderPrimitives(subpathNames(exports, "primitives"), picks.primitives).map(spokenName);
+
+  return [
+    ...(hooks.length === 0
+      ? []
+      : [
+          {
+            text: hidden > 0 ? `${names.join(", ")}${words.more(hidden)}` : `${listOf(names, messages)}.`,
+            title: words.hooks(hooks.length),
+          },
+        ]),
+    ...(variant === undefined
+      ? []
+      : [{ text: words.style(`${camelName(variant)}Variants()`, "cn()"), title: words.variants(variants.length) }]),
+    ...(primitives.length === 0
+      ? []
+      : [{ text: words.unstyled(primitives.join(", ")), title: words.primitives(primitives.length) }]),
+  ];
+}
+
 /** Peers every React project already has, so an install command never lists them. */
 const HOST_PEER = /^(?:react|react-dom|@types\/.+)$/;
 
@@ -277,4 +440,189 @@ export function peerNames(peers: ReadonlyArray<PackagePeer>): Array<string> {
 
   // React leads: it is the peer every reader recognizes first.
   return [...react, ...named.filter((peer) => peer.name !== "react").map((peer) => peer.name)];
+}
+
+/** The tooling group: every package is built with it, so the map draws it under the others and says it last. */
+export const TOOLING: PackageGroup = "Tooling";
+
+/**
+ * How the packages relate, in the words of the map: one entry per group, the tooling last.
+ */
+export function mapSentences(
+  packages: ReadonlyArray<PackageFacts>,
+  edges: ReadonlyArray<PackageEdge>,
+  messages: Messages,
+): Array<{ readonly group: PackageGroup; readonly text: string }> {
+  const tooling = packages.filter((facts) => facts.group === TOOLING).map((facts) => facts.id);
+
+  return [
+    ...PACKAGE_GROUPS.filter((group) => group !== TOOLING).flatMap((group) => {
+      const lines = groupSentences(group, packages, edges, messages);
+
+      return lines.length === 0 ? [] : [{ group, text: lines.join(" ") }];
+    }),
+    ...(tooling.length === 0
+      ? []
+      : [{ group: TOOLING, text: messages.packageMap.builtWith.join(listOf(tooling, messages)) }]),
+  ];
+}
+
+/**
+ * The day of the newest release and the packages it moved, and what each version in the list opens.
+ */
+export function releaseIntro(packages: ReadonlyArray<PackageFacts>, messages: Messages): string {
+  const { day, releases } = messages;
+  const latest = latestRelease(packages);
+
+  return `${latest === undefined ? "" : `${releases.intro(day(latest.day), listOf(latest.ids, messages))} `}${releases.opens}`;
+}
+
+/**
+ * What a reader needs beside a package: the peers it takes (React by its floor, another package by name), its Node.js,
+ * the browsers its browser code supports when it has any, and the TypeScript that every package is built and checked
+ * with. The hub, which has no package of its own, names what the packages share.
+ */
+export function requirementParts(
+  own: PackageFacts | undefined,
+  packages: ReadonlyArray<PackageFacts>,
+  messages: Messages,
+): Array<string> {
+  const { requirements } = messages;
+  const node = own === undefined ? nodeFloor(packages) : floorOf(own.node);
+  const typescript = peerFloor(packages, "typescript");
+  const peers = own === undefined ? [] : peerNames(own.peers).filter((name) => name !== "typescript");
+
+  return [
+    ...(peers.length === 0 ? [] : [requirements.peers(listOf(peers, messages), peers.length)]),
+    ...(node === undefined ? [] : [requirements.node(node)]),
+    ...(own?.runsInBrowser === false ? [] : [browserFloor(messages)]),
+    ...(typescript === undefined ? [] : [requirements.typescript(typescript)]),
+  ];
+}
+
+/** The component the second step imports, when the package exports it. */
+const FIRST_COMPONENT = "button";
+
+/**
+ * One step after the install of a styled package: what to do, and its code.
+ */
+export interface SetupStep {
+  readonly code: string;
+  readonly label: string;
+  readonly lang: "css" | "ts";
+}
+
+/**
+ * The steps after installing a styled package: import Tailwind, a theme and the preset in that order, then import a
+ * component; nothing for a package that ships no themes.
+ */
+export function setupSteps(
+  { exports, id, palettes }: Pick<PackageFacts, "exports" | "id" | "palettes">,
+  picked: string | undefined,
+  { setup }: Messages,
+): Array<SetupStep> {
+  const name = `@codefast/${id}`;
+  const palette = palettes.find((candidate) => candidate.id === picked) ?? defaultPalette(palettes);
+
+  if (palette === undefined) {
+    return [];
+  }
+
+  return [
+    {
+      code: [
+        `@import "tailwindcss";`,
+        `@import "${name}/css/themes/${palette.id}.css";`,
+        `@import "${name}/css/preset.css";`,
+      ].join("\n"),
+      label: setup.styles,
+      lang: "css",
+    },
+    ...(exports.includes(`./${FIRST_COMPONENT}`)
+      ? [
+          {
+            code: `import { ${pascalName(FIRST_COMPONENT)} } from "${name}/${FIRST_COMPONENT}";`,
+            label: setup.component,
+            lang: "ts" as const,
+          },
+        ]
+      : []),
+  ];
+}
+
+/**
+ * One cell of the baseline: what it is, its value, and a line on where it holds.
+ *
+ * @since 0.0.1
+ */
+export interface BaselineFloor {
+  readonly label: string;
+  readonly note: string;
+  readonly value: string;
+}
+
+function same<Value>(values: ReadonlyArray<Value>): boolean {
+  return values.every((value) => value === values[0]);
+}
+
+/**
+ * The floors and terms the packages share, each read from their `package.json`: the TypeScript and React peers, the
+ * Node.js engines, the major version and the license.
+ *
+ * @since 0.0.1
+ */
+export function baselineFloors(packages: ReadonlyArray<PackageFacts>, messages: Messages): Array<BaselineFloor> {
+  const { andUp, license, node: nodeNotes, react: reactNotes, typescript: compiler, versions } = messages.baseline;
+  const floors: Array<BaselineFloor> = [];
+  const typescript = peerFloor(packages, "typescript");
+  const react = peerFloor(packages, "react");
+  const node = nodeFloor(packages);
+  const majors = packages.map((facts) => facts.version.split(".")[0] ?? "");
+  const licenses = packages.map((facts) => facts.license);
+
+  if (typescript !== undefined) {
+    floors.push({
+      label: "TypeScript",
+      note: compiler,
+      value: andUp(typescript),
+    });
+  }
+
+  if (node !== undefined) {
+    floors.push({
+      label: "Node.js",
+      note: same(packages.map((facts) => floorOf(facts.node))) ? nodeNotes.same : nodeNotes.highest,
+      value: andUp(node),
+    });
+  }
+
+  if (react !== undefined) {
+    const users = packages
+      .filter((facts) => facts.peers.some((peer) => peer.name === "react"))
+      .map((facts) => facts.id);
+
+    floors.push({
+      label: "React",
+      note: users.length === packages.length ? reactNotes.every : reactNotes.some(listOf(users, messages)),
+      value: andUp(react),
+    });
+  }
+
+  if (majors.length > 0 && same(majors)) {
+    floors.push({
+      label: versions.label,
+      note: majors[0] === "0" ? versions.zero : versions.stable,
+      value: `${majors[0] ?? ""}.x`,
+    });
+  }
+
+  if (licenses.length > 0 && same(licenses)) {
+    floors.push({
+      label: license.label,
+      note: license.note,
+      value: licenses[0] ?? "",
+    });
+  }
+
+  return floors;
 }

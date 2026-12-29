@@ -8,7 +8,6 @@ import {
   PACKAGE_ENTRIES,
   SITES,
   allPackageFacts,
-  installCommand,
   packageSite,
   searchLabel,
   siteHref,
@@ -160,22 +159,5 @@ describe("searchLabel", () => {
     expect(searchLabel("di", en)).toBe("Search di docs");
     expect(searchLabel("ui", en)).toBe("Search components");
     expect(searchLabel("hub", en)).toBe("Search every package");
-  });
-});
-
-describe("installCommand", () => {
-  const peers = [
-    { name: "@codefast/theme", optional: false, range: "*" },
-    { name: "react", optional: false, range: ">=19.0.0" },
-    { name: "@types/react", optional: true, range: ">=19.0.0" },
-    { name: "typescript", optional: true, range: ">=7.0.0" },
-  ];
-
-  it("adds the required peers a project does not already have", () => {
-    expect(installCommand("ui", { peers }, false)).toBe("pnpm add @codefast/ui @codefast/theme");
-  });
-
-  it("installs a dev dependency alone", () => {
-    expect(installCommand("cli", { peers }, true)).toBe("pnpm add -D @codefast/cli");
   });
 });

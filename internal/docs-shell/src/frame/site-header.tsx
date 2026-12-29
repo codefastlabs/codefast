@@ -15,7 +15,8 @@ import { ExternalLinkLabel } from "#parts/external-link-label";
 import { useChangelogUrl } from "#parts/on-github";
 import { SearchTrigger } from "#parts/search-trigger";
 import { SiteLink } from "#parts/site-link";
-import { DAU_URL, GITHUB_REPOSITORY, searchLabel, siteEntry, siteHref } from "#site/site-config";
+import { GITHUB_REPOSITORY } from "#site/github";
+import { DAU_URL, searchLabel, siteEntry, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
 const TAB_CLASS =

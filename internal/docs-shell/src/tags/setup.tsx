@@ -2,15 +2,10 @@ import type { JSX, ReactNode } from "react";
 
 import { useMessages } from "#messages/context";
 import { CodeSnippet } from "#parts/code/code-snippet";
-import { defaultPalette, pascalName } from "#site/package-facts";
-import { ownPackageFacts, siteEntry } from "#site/site-config";
+import { setupSteps } from "#site/package-facts";
+import { ownPackageFacts } from "#site/site-config";
 import { useSite } from "#site/site-context";
 import { usePickedPalette } from "#tags/palette-store";
-
-/**
- * The component the second step imports, when the package exports it.
- */
-const FIRST_COMPONENT = "button";
 
 // The colors `SHIKI_THEMES` gives these tokens in the blocks highlighted at build; this code holds the picked theme.
 const KEYWORD_CLASS = "text-[#cf222e] dark:text-[#f97583]";
@@ -51,30 +46,18 @@ function Step({ children, label }: { readonly children: string; readonly label: 
  * @since 0.0.1
  */
 export function Setup(): JSX.Element | null {
-  const { config } = useSite();
-  const { setup } = useMessages();
-  const own = ownPackageFacts(config.id);
-  const packageName = siteEntry(config.id).packageName;
+  const own = ownPackageFacts(useSite().config.id);
+  const messages = useMessages();
   const picked = usePickedPalette();
-  const palette = own?.palettes.find((candidate) => candidate.id === picked) ?? defaultPalette(own?.palettes ?? []);
+  const steps = own === undefined ? [] : setupSteps(own, picked, messages);
 
-  if (own === undefined || packageName === undefined || palette === undefined) {
-    return null;
-  }
-
-  const component = own.exports.includes(`./${FIRST_COMPONENT}`) ? FIRST_COMPONENT : undefined;
-  const styles = [
-    `@import "tailwindcss";`,
-    `@import "${packageName}/css/themes/${palette.id}.css";`,
-    `@import "${packageName}/css/preset.css";`,
-  ].join("\n");
-
-  return (
+  return steps.length === 0 ? null : (
     <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-6 p-0" role="list">
-      <Step label={setup.styles}>{styles}</Step>
-      {component === undefined ? null : (
-        <Step label={setup.component}>{`import { ${pascalName(component)} } from "${packageName}/${component}";`}</Step>
-      )}
+      {steps.map((step) => (
+        <Step key={step.label} label={step.label}>
+          {step.code}
+        </Step>
+      ))}
     </ol>
   );
 }

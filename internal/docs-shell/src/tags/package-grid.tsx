@@ -5,8 +5,9 @@ import type { JSX } from "react";
 import { createValueStore } from "#lib/value-store";
 import { useEnglishLang, useMessages } from "#messages/context";
 import { CopyButton } from "#parts/code/copy-button";
-import type { PackageFacts, PackageGroup } from "#site/site-config";
-import { PACKAGE_GROUPS, allPackageFacts, siteEntry, siteHref } from "#site/site-config";
+import type { PackageFacts, PackageGroup } from "#site/package-facts";
+import { PACKAGE_GROUPS } from "#site/package-facts";
+import { allPackageFacts, siteEntry, siteHref } from "#site/site-config";
 import type { SectionParts } from "#tags/section";
 
 type Filter = PackageGroup | "All";

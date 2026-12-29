@@ -4,12 +4,9 @@ import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
 import { githubBlobUrl } from "#site/github";
-import { latestRelease, listOf, newestFirst } from "#site/package-facts";
+import { latestRelease, newestFirst, releaseIntro, RELEASES_ID } from "#site/package-facts";
 import { allPackageFacts } from "#site/site-config";
 import type { SectionParts } from "#tags/section";
-
-/** The id of the heading over the `ReleaseList`: a page that shows the badge titles that section "Releases" in English. */
-const RELEASES_ID = "releases";
 
 /**
  * The hero's badge: the day of the newest release, linking to the page's "Releases" section.
@@ -32,16 +29,7 @@ export function LatestRelease(): JSX.Element | null {
 }
 
 function ReleaseIntro(): JSX.Element {
-  const messages = useMessages();
-  const { releases } = messages;
-  const latest = latestRelease(allPackageFacts());
-
-  return (
-    <p>
-      {latest === undefined ? null : `${releases.intro(messages.day(latest.day), listOf(latest.ids, messages))} `}
-      {releases.opens}
-    </p>
-  );
+  return <p>{releaseIntro(allPackageFacts(), useMessages())}</p>;
 }
 
 /**

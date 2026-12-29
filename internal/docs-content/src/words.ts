@@ -8,7 +8,7 @@ export interface MarkdownWords {
   readonly api: string;
   readonly categories: string;
   readonly chain: { readonly fault: string; readonly picked: string };
-  /** Heads the hub's list of package sites. */
+  /** Heads the list of the packages that a site leads to. */
   readonly packages: string;
   /** Heads the list of a site's pages. */
   readonly pages: string;

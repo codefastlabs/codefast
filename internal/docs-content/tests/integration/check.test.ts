@@ -83,11 +83,11 @@ describe("checkDocs", () => {
     const files = {
       "en/guides/first.mdx": page("First", "## One of {{count}}\n\n[Home](/)"),
       "en/guides/meta.json": meta(["first"], "Guides"),
-      "en/index.mdx": page("Home", "<Setup />"),
+      "en/index.mdx": page("Home", "<ConsentFigure />"),
       "en/meta.json": meta(["guides"]),
       "vi/guides/first.mdx": page("Trang đầu", "## Một trong {{count}}\n\n[Trang chủ](/)"),
       "vi/guides/meta.json": JSON.stringify({ title: "Hướng dẫn" }),
-      "vi/index.mdx": page("Trang chủ", "<Setup />"),
+      "vi/index.mdx": page("Trang chủ", "<ConsentFigure />"),
     };
     const options = {
       languages: {
@@ -103,7 +103,7 @@ describe("checkDocs", () => {
         {
           ...files,
           "vi/guides/first.mdx": page("Trang đầu", "[Trang chủ](/nowhere)"),
-          "vi/index.mdx": page("Trang chủ", "<Setup />\n\n## Thêm"),
+          "vi/index.mdx": page("Trang chủ", "<ConsentFigure />\n\n## Thêm"),
         },
         options,
       ),
