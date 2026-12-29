@@ -117,6 +117,7 @@ export interface ConstraintContext {
   readonly resolutionPath: ReadonlyArray<string>;
   readonly resolutionStack: ReadonlyArray<ResolutionFrame>;
   readonly parent: ResolutionFrame | undefined;
+  /** Every frame above `parent`, root first. The parent itself is not among them. */
   readonly ancestors: ReadonlyArray<ResolutionFrame>;
   /** Readonly because one frozen object answers every resolve of a slot — a write would throw. */
   readonly currentResolveOptions: Readonly<ResolveOptions> | undefined;
