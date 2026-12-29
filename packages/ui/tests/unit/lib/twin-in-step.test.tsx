@@ -163,17 +163,34 @@ describe("a page of the server that the browser restores", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(new FormData(form).getAll("answer")).toHaveLength(1);
   });
+});
 
-  test("reports each change of a box that gets another `ref` in each render", async () => {
+describe("a box that gets another `ref` in each render", () => {
+  test.each<[string, (part: ReactElement, formProps: ComponentProps<"form">) => HTMLFormElement]>([
+    ["a server drew and the browser restored", (part, formProps) => renderRestored(part, formProps).form],
+    [
+      "React drew",
+      (part, formProps) => {
+        render(
+          <form {...formProps} aria-label="Answers">
+            {part}
+          </form>,
+        );
+
+        return screen.getByRole<HTMLFormElement>("form");
+      },
+    ],
+  ])("reports each change on a page that %s", async (_name, renderForm) => {
     const onChange = vi.fn();
-    const { form } = renderRestored(<HeldCheckbox />, { onChange });
+    const form = renderForm(<HeldCheckbox />, { onChange });
 
     await userEvent.click(screen.getByRole("checkbox"));
+    expect(onChange).toHaveBeenCalledTimes(1);
     expect(new FormData(form).getAll("answer")).toEqual(["on"]);
 
     await userEvent.click(screen.getByRole("checkbox"));
-    expect(new FormData(form).getAll("answer")).toEqual([]);
     expect(onChange).toHaveBeenCalledTimes(2);
+    expect(new FormData(form).getAll("answer")).toEqual([]);
   });
 });
 
