@@ -42,16 +42,16 @@ decisions and architecture notes stay here, beside the code.
 
 ## Packages
 
-| Package                                                     | Description                                                                                                                       |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| [`@codefast/di`](packages/di)                               | Type-safe, zero-dependency dependency injection on standard decorators — the flagship                                             |
-| [`@codefast/di-testing`](packages/di-testing)               | Solitary and sociable auto-mocking test beds for `@codefast/di`                                                                   |
-| [`@codefast/ui`](packages/ui)                               | Accessible React components built on Radix UI primitives and Tailwind CSS 4                                                       |
-| [`@codefast/tv`](packages/tv)                               | Type-safe variant styling API — a faster drop-in replacement for `tailwind-variants`                                              |
-| [`@codefast/theme`](packages/theme)                         | Appearance management for React 19 — optimistic updates, cross-tab sync, FOUC-free SSR                                            |
-| [`@codefast/tracking`](packages/tracking)                   | Consent-gated, type-safe event tracking for TanStack Start over a Standard Schema event catalog                                   |
-| [`@codefast/cli`](packages/cli)                             | Developer CLI for a pnpm workspace or a single TypeScript package (`audit`, `exports:generate`, `publish:prepare`, `since:stamp`) |
-| [`@codefast/typescript-config`](packages/typescript-config) | Shared TypeScript configuration presets                                                                                           |
+| Package                                                     | Documentation                                                                    | What it is                                                                                                             |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`@codefast/di`](packages/di)                               | [di.codefastlabs.com](https://di.codefastlabs.com)                               | Type-safe, zero-dependency dependency injection for TypeScript, on standard decorators — the flagship                  |
+| [`@codefast/di-testing`](packages/di-testing)               | [di-testing.codefastlabs.com](https://di-testing.codefastlabs.com)               | Auto-mocking for `@codefast/di`: unit-test a class with every collaborator mocked, or keep the ones you choose real    |
+| [`@codefast/ui`](packages/ui)                               | [ui.codefastlabs.com](https://ui.codefastlabs.com)                               | Accessible React components on Radix UI and Tailwind CSS 4, imported one by one and themed in plain CSS                |
+| [`@codefast/tv`](packages/tv)                               | [tv.codefastlabs.com](https://tv.codefastlabs.com)                               | Typed variant styling for Tailwind CSS: a faster drop-in replacement for `tailwind-variants`                           |
+| [`@codefast/theme`](packages/theme)                         | [theme.codefastlabs.com](https://theme.codefastlabs.com)                         | Dark mode for React 19: light, dark or automatic, with no flash on load and in sync across tabs                        |
+| [`@codefast/tracking`](packages/tracking)                   | [tracking.codefastlabs.com](https://tracking.codefastlabs.com)                   | Typed analytics events for TanStack Start that are sent only when the visitor's consent allows                         |
+| [`@codefast/cli`](packages/cli)                             | [cli.codefastlabs.com](https://cli.codefastlabs.com)                             | CLI for TypeScript packages: generates `exports`, slims the tarball at publish, stamps `@since` and audits conventions |
+| [`@codefast/typescript-config`](packages/typescript-config) | [typescript-config.codefastlabs.com](https://typescript-config.codefastlabs.com) | Strict, bundler-first tsconfig presets for libraries, React and Next.js                                                |
 
 ## Quick start
 

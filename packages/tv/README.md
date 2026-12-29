@@ -1,10 +1,14 @@
 # @codefast/tv
 
-A type-safe variant styling API for Tailwind CSS — a faster drop-in replacement for `tailwind-variants`, for anyone
-building components whose classes depend on props.
+Typed variant styling for Tailwind CSS: a faster drop-in replacement for `tailwind-variants`, for anyone building
+components whose classes depend on props.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/tv)](https://www.npmjs.com/package/@codefast/tv)
 [![license](https://img.shields.io/npm/l/@codefast/tv)](./LICENSE)
+
+**Documentation:** [tv.codefastlabs.com](https://tv.codefastlabs.com) —
+[your first component](https://tv.codefastlabs.com/guides/tutorials/first-component),
+[guides](https://tv.codefastlabs.com/guides) and the [API reference](https://tv.codefastlabs.com/api).
 
 ## Overview
 
@@ -31,7 +35,8 @@ pnpm add @codefast/tv cn
 `@codefast/tv` ships ESM only. `cn` is a peer dependency, at the range [`package.json`](./package.json) declares. The
 Node.js floor is its `engines.node`; the [browser](../../SUPPORT.md#browsers) and
 [TypeScript](../../SUPPORT.md#typescript) floors are in the support policy. While the package is on `0.x`, breaking
-changes ship as minor versions, so pin the minor version when you need stability.
+changes ship as minor versions. The default caret range stays inside the minor you install, so none arrives unasked;
+read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 

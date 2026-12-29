@@ -1,7 +1,7 @@
 {
   "name": "@codefast/typescript-config",
   "version": "0.13.0",
-  "description": "Shared TypeScript presets: a strict, bundler-first base with library, React and Next.js variants",
+  "description": "Strict, bundler-first tsconfig presets for libraries, React and Next.js",
   "keywords": [
     "browser",
     "configuration",
@@ -13,7 +13,7 @@
     "tsconfig",
     "typescript"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/typescript-config#readme",
+  "homepage": "https://typescript-config.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

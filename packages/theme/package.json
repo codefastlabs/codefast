@@ -1,7 +1,7 @@
 {
   "name": "@codefast/theme",
   "version": "0.14.0",
-  "description": "Appearance management for React 19 with HIG-inspired vocabulary - optimistic updates, cross-tab sync, and FOUC-free SSR",
+  "description": "Dark mode for React 19: light, dark or automatic, with no flash on load and in sync across tabs",
   "keywords": [
     "dark-mode",
     "light-mode",
@@ -11,7 +11,7 @@
     "theme",
     "typescript"
   ],
-  "homepage": "https://github.com/codefastlabs/codefast/tree/main/packages/theme#readme",
+  "homepage": "https://theme.codefastlabs.com",
   "bugs": {
     "url": "https://github.com/codefastlabs/codefast/issues"
   },

@@ -1,10 +1,15 @@
 # @codefast/ui
 
-Accessible React components built on [Radix UI](https://www.radix-ui.com/) primitives and styled with Tailwind CSS 4,
-for teams that want a typed, themeable component library they can import one piece at a time.
+Accessible React components on [Radix UI](https://www.radix-ui.com/) and Tailwind CSS 4, imported one by one and themed
+in plain CSS.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/ui)](https://www.npmjs.com/package/@codefast/ui)
 [![license](https://img.shields.io/npm/l/@codefast/ui)](./LICENSE)
+
+**Documentation:** [ui.codefastlabs.com](https://ui.codefastlabs.com) —
+[your first screen](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen),
+[guides](https://ui.codefastlabs.com/guides) and
+[every component, live, with its source](https://ui.codefastlabs.com/components).
 
 Keyboard, focus and ARIA behavior come from Radix; every component, its prop types and the variants behind it are their
 own subpath export, themed in plain CSS, and you bring the Tailwind pipeline that compiles the stylesheets
@@ -13,17 +18,17 @@ own subpath export, themed in plain CSS, and you bring the Tailwind pipeline tha
 ## Installation
 
 ```bash
-pnpm add @codefast/ui
-# npm install @codefast/ui
-# yarn add @codefast/ui
+pnpm add @codefast/ui @codefast/theme
+# npm install @codefast/ui @codefast/theme
+# yarn add @codefast/ui @codefast/theme
 ```
 
-The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
-`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). Two peers need a word:
-`react` and `react-dom` are required, and `@codefast/theme` is too, because `Toaster` takes its color scheme from the
-enclosing `AppearanceProvider`. Tailwind CSS 4 is needed at build time — the stylesheets are Tailwind source, compiled
-by your pipeline. While the package is on `0.x`, breaking changes ship as minor versions, so pin the minor version when
-you need stability.
+`@codefast/theme` is a required peer, because `Toaster` takes its color scheme from the enclosing `AppearanceProvider`.
+The other peers and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
+`engines.node`); the browser and TypeScript floors are in the [support policy](../../SUPPORT.md). Tailwind CSS 4 is
+needed at build time — the stylesheets are Tailwind source, compiled by your pipeline. While the package is on `0.x`,
+breaking changes ship as minor versions. The default caret range stays inside the minor you install, so none arrives
+unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 

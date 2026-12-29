@@ -1,10 +1,14 @@
 # @codefast/di-testing
 
-Solitary and sociable auto-mocking test beds for [`@codefast/di`](../di): unit-test an `@injectable` class with every
-collaborator mocked for you, or keep chosen collaborators real.
+Auto-mocking for [`@codefast/di`](../di): unit-test a class with every collaborator mocked, or keep the ones you choose
+real.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/di-testing)](https://www.npmjs.com/package/@codefast/di-testing)
 [![license](https://img.shields.io/npm/l/@codefast/di-testing)](./LICENSE)
+
+**Documentation:** [di-testing.codefastlabs.com](https://di-testing.codefastlabs.com) —
+[your first test bed](https://di-testing.codefastlabs.com/guides/tutorials/first-test-bed),
+[guides](https://di-testing.codefastlabs.com/guides) and the [API reference](https://di-testing.codefastlabs.com/api).
 
 The unit is built through a real container, so `@postConstruct`, accessor injection and `@preDestroy` run exactly as in
 production, while every mock comes from the spy backend your suite already uses ([why](./DECISIONS.md#charter)).
@@ -20,7 +24,8 @@ pnpm add -D @codefast/di-testing
 The peer dependencies and the Node.js floor are declared in [`package.json`](./package.json) (`peerDependencies`,
 `engines.node`); the TypeScript floor is in the [support policy](../../SUPPORT.md#typescript). The test code needs the
 same TypeScript setup as [`@codefast/di`](../di/README.md#toolchain). While the package is on `0.x`, breaking changes
-ship as minor versions, so pin the minor version when you need stability.
+ship as minor versions. The default caret range stays inside the minor you install, so none arrives unasked; read the
+[changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 

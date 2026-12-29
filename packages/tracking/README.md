@@ -1,9 +1,13 @@
 # @codefast/tracking
 
-Consent-gated, type-safe event tracking for TanStack Start apps that ship to a CDN-cached (ISR) deployment.
+Typed analytics events for TanStack Start that are sent only when the visitor's consent allows.
 
 [![npm version](https://img.shields.io/npm/v/@codefast/tracking)](https://www.npmjs.com/package/@codefast/tracking)
 [![license](https://img.shields.io/npm/l/@codefast/tracking)](./LICENSE)
+
+**Documentation:** [tracking.codefastlabs.com](https://tracking.codefastlabs.com) —
+[your first event](https://tracking.codefastlabs.com/guides/tutorials/first-event),
+[guides](https://tracking.codefastlabs.com/guides) and the [API reference](https://tracking.codefastlabs.com/api).
 
 ## Overview
 
@@ -37,8 +41,8 @@ pnpm add @codefast/tracking
 later) for the `react/*` subpaths, `@tanstack/react-start` (1.168 or later) for `adapters/tanstack-start`, and
 `@vercel/analytics` for `destinations/vercel-analytics`.
 
-The package is published on 0.x and versioned on its own track: breaking changes ship as minor versions, so pin the
-minor version when you need stability.
+While the package is on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor
+you install, so none arrives unasked; read the [changelog](./CHANGELOG.md) before you move to the next.
 
 ## Quick start
 
