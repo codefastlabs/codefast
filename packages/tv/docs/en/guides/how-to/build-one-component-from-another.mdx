@@ -21,12 +21,12 @@ the ones that are there, and a part both have gets the classes of both.
 What both declare is joined, never replaced. When two classes disagree, the later one stays, and the new component is
 not always the later one:
 
-| You write the class in                            | It wins over                                 |
-| ------------------------------------------------- | -------------------------------------------- |
-| `base`                                            | The first one's `base`, but not its variants |
-| A value the first one has too, such as `size: lg` | Its `base`, and its classes for that value   |
-| A new variant                                     | Its `base`, but not its variants             |
-| `compoundVariants`                                | Everything except the caller's `className`   |
+| You write the class in                            | It wins over                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------- |
+| `base`                                            | The first one's `base`, but not its variants                   |
+| A value the first one has too, such as `size: lg` | Its `base`, and its classes for that value                     |
+| A new variant                                     | Its `base`, but not its variants                               |
+| `compoundVariants`                                | Everything except `compoundSlots` and the caller's `className` |
 
 So `base: "h-12"` changes nothing on the button above, because each of its sizes sets a height. Write the height under
 `size`. If a new variant has to win over an old one, put its classes in a compound with that variant alone:

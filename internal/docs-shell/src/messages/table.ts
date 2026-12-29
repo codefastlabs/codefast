@@ -67,7 +67,12 @@ export interface Messages {
     readonly license: { readonly label: string; readonly note: string };
     /** The Node.js floor: the same in every package, or the highest of them. */
     readonly node: { readonly highest: string; readonly same: string };
-    readonly react: { readonly every: string; readonly some: (names: string) => string };
+    /** Who needs React: the packages at the highest floor, then, after each `lower` floor, the ones that ask for less. */
+    readonly react: {
+      readonly every: string;
+      readonly lower: (names: string, version: string) => string;
+      readonly some: (names: string, lower: string) => string;
+    };
     readonly typescript: string;
     /** The major version every package is on; `zero` while that is 0, whose minors may break. */
     readonly versions: { readonly label: string; readonly stable: string; readonly zero: string };
@@ -431,6 +436,7 @@ export interface Messages {
       readonly panels: string;
       readonly region: string;
       readonly reissue: string;
+      readonly scroll: string;
       readonly sidebar: string;
     };
   };

@@ -26,7 +26,8 @@ The header is `x-vercel-ip-country` unless you pass `countryHeaderName` for anot
 ### Give the function to the runtime
 
 The runtime starts from the strictest default, makes one request, and keeps the answer in session storage under the key
-you name. If the request fails, the strictest default stays.
+you name. If the request fails, the strictest default stays until the next try, which comes when the tab is shown again
+or the connection returns.
 
 <ComponentSource name="consent" region="runtime" title="consent.ts" />
 

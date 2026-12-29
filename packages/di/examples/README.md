@@ -51,7 +51,7 @@ examples use, along with the `ESNext.Disposable` lib that `@codefast/di`'s decla
 | 06  | [06-constraints-multi-binding](./06-constraints-multi-binding/main.ts)               | `whenNamed`, `whenTagged`, `whenParentIs`, `resolveAll`                                      |
 | 07  | [07-real-world-web-app](./07-real-world-web-app/main.ts)                             | A web app: async modules, a scoped container per request, a middleware pipeline              |
 | 08  | [08-advanced-bindings](./08-advanced-bindings/main.ts)                               | `toResolved`, `toAlias`, `BindingIdentifier`, `rebind()`, plain tokens in `@injectable`      |
-| 09  | [09-error-handling](./09-error-handling/main.ts)                                     | The error types and their `code`, and how to catch and recover from each                     |
+| 09  | [09-error-handling](./09-error-handling/main.ts)                                     | The error types and their `code`, how to catch each, and the fix where there is one          |
 | 10  | [10-plugin-architecture](./10-plugin-architecture/main.ts)                           | A plugin platform: async modules loaded and unloaded at runtime, named slots                 |
 | 11  | [11-multi-tenant](./11-multi-tenant/main.ts)                                         | A child container per tenant, feature flags, per-plan rate limiting                          |
 | 12  | [12-production-microservice](./12-production-microservice/main.ts)                   | A microservice lifecycle: config, connection pools, health checks, graceful shutdown         |

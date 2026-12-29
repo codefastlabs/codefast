@@ -30,18 +30,18 @@ such as `@apps/*`. An exact name wins over a pattern, and `false` leaves the pac
 
 <ComponentSource name="config-sections" region="exports" title="codefast.config.ts" />
 
-| Key               | What it does                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `strip`           | Takes a folder of `dist/` out of the import path.                                                |
-| `exclude`         | Leaves paths out, as they are after `strip`. `/*` at the end takes a whole folder.               |
-| `exports`         | Adds entries that the build does not make, or replaces one that it does.                         |
-| `css`             | `false` leaves the stylesheets out. An object says how each is exported.                         |
-| `source`          | `false` leaves out the `source` condition, which leads your own packages to the `.ts` file.      |
-| `types`, `import` | `false` leaves that condition out.                                                               |
-| `preserve`        | Keeps the map that you have written, and only adds the conditions it lacks. `dist/` is not read. |
+| Key               | What it does                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `strip`           | Takes a folder of `dist/` out of the import path.                                                     |
+| `exclude`         | Leaves paths out, as they are after `strip`. `/*` at the end takes a whole folder.                    |
+| `exports`         | Adds entries that the build does not make, or replaces one that it does.                              |
+| `css`             | `false` leaves the stylesheets out. An object says how each is exported.                              |
+| `source`          | `false` leaves out the `source` condition, which leads your own packages to the `.ts` file.           |
+| `types`, `import` | `false` leaves that condition out.                                                                    |
+| `preserve`        | Keeps the map that you have written, and only adds the conditions it lacks, for the files in `dist/`. |
 
-The root export and `./package.json` are always there, whatever `exclude` says. The [config reference](/api/config) has
-the type of each key.
+The root export and `./package.json` are always there, whatever `exclude` says. With `satisfies CodefastConfig` on the
+config, your editor shows the type of each key.
 
 ## Next
 

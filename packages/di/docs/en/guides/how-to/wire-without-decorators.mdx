@@ -25,7 +25,8 @@ list in a variable of its own, write `as const` after it, or TypeScript forgets 
 
 ## Write a module as a list
 
-With several bindings, `Module.fromBindings` holds them as data. The keys have the names of the calls they replace.
+With several bindings, `Module.fromBindings` holds them as data. The keys have the names of the calls they replace. Two
+do not: `scope` takes the lifetime, and `deps` the list that goes with `toResolved`.
 
 <ComponentSource name="no-decorators" region="list" />
 

@@ -52,9 +52,10 @@ export interface AnonymousIdCookieOptions {
  * Always `Secure` — on a plain-HTTP dev origin a browser may drop it, and the
  * client-written cookie (`createServerPersistedAnonymousId`'s optimistic write) still
  * covers that session. Not `httpOnly`: the client tracker must read the id to stamp it onto
- * events. A server-set cookie escapes Safari ITP's 7-day cap on `document.cookie` writes, so
- * the id actually lives its full max-age. The server only ever re-sets an id the client
- * hands it — minting stays client-side, after consent, by design.
+ * events. Safari deletes a cookie that `document.cookie` wrote after seven days without
+ * interaction, and leaves a server-set one alone, so the id actually lives its full max-age.
+ * The server only ever re-sets an id the client hands it — minting stays client-side, after
+ * consent, by design.
  *
  * @throws Error when `id` is not UUID-shaped or `cookieName` is not a valid token.
  *

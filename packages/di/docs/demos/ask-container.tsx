@@ -216,7 +216,7 @@ function Verdict({ violation }: { readonly violation: { readonly message: string
             Throws <code className={CODE}>{violation.name}</code>
           </span>
           <span className="font-mono text-xs wrap-anywhere">{violation.message}</span>
-          <span>A singleton would keep the first request’s repository for its whole life.</span>
+          <span>Without the check, the first request would fail: the root has no repository to give a singleton.</span>
         </span>
       )}
     </output>

@@ -33,8 +33,8 @@ pnpm add -D @codefast/cli
 # npm install -D @codefast/cli
 ```
 
-It needs Node.js 26 or later. `typescript` is an optional peer: `audit:props` asks it about types, and it checks a
-config that you write in TypeScript. To try the CLI without installing it, run `pnpm dlx @codefast/cli audit`.
+It needs Node.js 26 or later. `typescript`, from 7.1, is an optional peer: only `audit:props` loads it. To try the CLI
+without installing it, run `pnpm dlx @codefast/cli audit`.
 
 ## Quick start
 

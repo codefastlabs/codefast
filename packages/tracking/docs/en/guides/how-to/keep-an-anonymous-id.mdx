@@ -9,7 +9,8 @@ apis:
 
 The tracker asks for an anonymous id only when some destination may receive an identified event. Where the law asks for
 opt-in, a visitor who has not accepted has no id; in an opt-out region analytics starts granted, so the first event
-creates one. Safari caps a cookie written by a script at seven days, so the server sets the same cookie again.
+creates one. Safari deletes a cookie written by a script after seven days of browser use without a click on the site, so
+the server sets the same cookie again.
 
 ## Set up the id
 

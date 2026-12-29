@@ -13,9 +13,9 @@ apis:
 
 Each plugin is an async module that imports a shared core module and binds one capability token, such as storage,
 analytics or notifications, with a singleton `toDynamicAsync` factory. The core module's setup runs once however many
-plugins import it. The document service depends only on the capability tokens, so it never names a plugin class. Each
-plugin also registers a descriptor under one token in its own `whenNamed` slot, and `resolveAll` lists every loaded
-plugin.
+plugins import it. The document service depends only on the capability tokens, so it never names a plugin class. The
+platform registers a descriptor of each plugin under one token, each in its own `whenNamed` slot, and `resolveAll` lists
+every loaded plugin.
 
 The hot swap unloads the storage module with `unloadAsync`, which runs its `onDeactivation` hook and closes the old
 provider. It then rebinds the document service so its singleton is rebuilt, loads the replacement module with

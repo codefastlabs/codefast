@@ -17,8 +17,8 @@ everything it needs.
 - **The compiler checks the wiring.** `resolve` returns the type that the key stands for. A class whose list of
   dependencies does not fit its constructor does not compile.
 - **A service lives as long as you say:** as long as the app, one request or one use. `validate` checks every singleton
-  before anything is built, and finds a missing binding, a cycle, and a singleton that would keep a service meant for
-  one request.
+  before anything is built, and finds a missing binding, a cycle, and a singleton that needs a service meant for one
+  request.
 - **You can ask it why.** `explain` says which binding a request gets and by which rule, and the whole graph can be
   drawn with Mermaid, Graphviz or React Flow.
 - **Decorators are optional.** An app can be wired without one, for a build that cannot lower them or a class that is
@@ -82,7 +82,8 @@ is its own.
 - [Find out why a resolve failed](https://di.codefastlabs.com/guides/how-to/find-out-why-a-resolve-failed)
 - [Migrate from InversifyJS](https://di.codefastlabs.com/guides/how-to/migrate-from-inversifyjs)
 
-A coding agent can start from [`llms.txt`](https://di.codefastlabs.com/llms.txt), which lists every page as Markdown.
+A coding agent can start from [`llms.txt`](https://di.codefastlabs.com/llms.txt), which lists every guide and example as
+Markdown.
 
 ## Versions
 

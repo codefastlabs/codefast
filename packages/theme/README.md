@@ -59,8 +59,10 @@ function Page() {
 }
 ```
 
-`<html>` gets the class `light` or `dark` and the matching `color-scheme`, so the `dark:` variants of Tailwind CSS and
-native controls both follow. If a server renders your pages, add the
+`<html>` gets the class `light` or `dark`, and the matching `color-scheme`, which native controls follow. For the
+`dark:` variants of Tailwind CSS to follow as well, add
+[one line to your stylesheet](https://theme.codefastlabs.com/guides/tutorials/first-switch#make-dark-follow-the-class).
+If a server renders your pages, add the
 [script for the head](https://theme.codefastlabs.com/guides/how-to/render-without-a-flash).
 
 ## Guides

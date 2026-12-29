@@ -1,15 +1,15 @@
 ---
 title: Add an ad platform
-description:
-  Send catalog events to Meta, TikTok or Microsoft only on an ads grant, with your own pixel as the transport.
+description: Send catalog events to Meta, TikTok or Microsoft on an ads grant, with your own pixel as the transport.
 apis:
   - createMetaDestination
   - createTiktokDestination
   - createMicrosoftUetDestination
 ---
 
-An analytics grant never opens an ad platform: these destinations wait for `ads`. The package maps the decision to each
-platform's consent settings, and the pixel, its id and its credentials stay yours.
+These destinations wait for `ads`. A grant for analytics opens none of them, unless you let Limited Data Use stand in
+for `ads`, which only an opt-out region allows. The package maps the decision to each platform's consent settings, and
+the pixel, its id and its credentials stay yours.
 
 ## Connect the platform
 

@@ -48,7 +48,8 @@ the [Spinner](/components/feedback/spinner).
 With `asChild` the button styles its child instead of rendering a `button`, so a link keeps its `href` and its
 semantics. `type` is not set on the child.
 
-A link cannot be disabled: with `disabled` it looks and works as before. Render a `<Button disabled>`
+A link cannot be disabled. With `disabled` it looks as before, so people press it: an `<a>` still opens its page, and a
+TanStack Router link does nothing. Render a `<Button disabled>`
 [until there is somewhere to go](/guides/how-to/use-your-routers-links#turn-a-link-off).
 
 <ComponentPreview name="button-as-child" />

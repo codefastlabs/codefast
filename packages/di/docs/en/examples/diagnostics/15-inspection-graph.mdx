@@ -13,12 +13,14 @@ apis:
 
 `inspect` returns a snapshot of a container: whether it has a parent, whether it is disposed, how many singletons are
 cached, and each own binding with its token name, kind, scope and slot. `lookupBindings` narrows that to one token.
-`has` answers whether a token, or a named slot of it, can be resolved, walking up to the parent; `hasOwn` looks only at
-the container itself, which the child container section makes visible.
+`has` answers whether a token, or a named slot of it, is bound here or in a parent; `hasOwn` looks only at the container
+itself, which the child container section makes visible. A token with only named bindings counts as bound, though a
+plain `resolve` of it throws.
 
-`generateDependencyGraph` turns the bindings into nodes and edges, with each edge labelled with the index of the
-constructor parameter it feeds. `toDotGraph` renders that graph as Graphviz DOT and `toCytoscapeGraph` as Cytoscape.js
-elements. A small startup audit uses `has` to report required tokens that nothing binds.
+`generateDependencyGraph` turns the bindings into nodes and edges, with each edge labelled with the name or tag it asks
+for, or else with the index of the constructor parameter it feeds. `toDotGraph` renders that graph as Graphviz DOT and
+`toCytoscapeGraph` as Cytoscape.js elements. A small startup audit uses `has` to report required tokens that nothing
+binds.
 
 ## Run it
 
@@ -32,7 +34,7 @@ existence checks, the DOT graph and a sample of the Cytoscape elements.
 <FeatureGrid>
   <Feature
     title="Error handling"
-    description="The errors the container throws, their codes, and how to recover."
+    description="The errors the container throws, their codes, and the fix where there is one."
     href="/examples/diagnostics/09-error-handling"
   />
   <Feature

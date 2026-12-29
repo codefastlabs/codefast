@@ -153,13 +153,16 @@ export function browserFloor(messages: Messages): string {
 }
 
 /**
- * The floor of a peer across packages: the highest range any package declares for `name`.
+ * The floor of a peer across packages: the highest range any package requires for `name`. An optional peer sets none,
+ * since the package works without it.
  *
  * @since 0.0.1
  */
 export function peerFloor(packages: ReadonlyArray<Pick<PackageFacts, "peers">>, name: string): string | undefined {
   return highestFloor(
-    packages.flatMap((facts) => facts.peers.filter((peer) => peer.name === name).map((peer) => floorOf(peer.range))),
+    packages.flatMap((facts) =>
+      facts.peers.filter((peer) => !peer.optional && peer.name === name).map((peer) => floorOf(peer.range)),
+    ),
   );
 }
 
@@ -627,13 +630,25 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>, messages: 
   }
 
   if (react !== undefined) {
-    const users = packages
-      .filter((facts) => facts.peers.some((peer) => peer.name === "react"))
-      .map((facts) => facts.id);
+    const users = Map.groupBy(
+      packages.flatMap(({ id, peers }) =>
+        peers.filter((peer) => peer.name === "react").map((peer) => ({ floor: floorOf(peer.range), id })),
+      ),
+      ({ floor }) => floor,
+    );
+    const namesAt = (floor: string): string =>
+      listOf(
+        (users.get(floor) ?? []).map(({ id }) => id),
+        messages,
+      );
+    const lower = [...users.keys()]
+      .filter((floor) => floor !== react)
+      .map((floor) => reactNotes.lower(namesAt(floor), floor))
+      .join("");
 
     floors.push({
       label: "React",
-      note: users.length === packages.length ? reactNotes.every : reactNotes.some(listOf(users, messages)),
+      note: users.get(react)?.length === packages.length ? reactNotes.every : reactNotes.some(namesAt(react), lower),
       value: andUp(react),
     });
   }

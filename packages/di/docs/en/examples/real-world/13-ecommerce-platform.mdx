@@ -12,11 +12,12 @@ apis:
 
 ## What it shows
 
-Each bounded context — catalog, cart, orders, payments, users, notifications, analytics — is its own module, and a root
-module imports them. Infrastructure loads in a `Module.createAsync` module whose activation hooks connect the database
-and cache and whose deactivation hooks close them. Shipping carriers, payment gateways and notification channels are
-several named bindings on one token each; the services that use them take every implementation with `injectAll`, and the
-checkout orchestrator takes analytics with `injectOptional` so the integration can be left out.
+Each bounded context — catalog, cart, orders, payments, users, notifications, analytics — is its own module. A root
+module imports them, except payments, which is loaded beside it. Infrastructure loads in a `Module.createAsync` module
+whose activation hooks connect the database and cache and whose deactivation hooks close them. Shipping carriers,
+payment gateways and notification channels are several named bindings on one token each; the services that use them take
+every implementation with `injectAll`, and the checkout orchestrator takes analytics with `injectOptional` so the
+integration can be left out.
 
 Bootstrap builds the root with `Container.fromModulesAsync`, then calls `initializeAsync()` so every singleton is
 created and its async `@postConstruct` hook has run before the first request, and `validate()` so a wiring mistake fails

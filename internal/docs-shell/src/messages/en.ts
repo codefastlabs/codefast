@@ -60,7 +60,11 @@ export const en: Messages = {
       highest: "The highest engines floor any package.json declares.",
       same: "The same engines floor in every package.json.",
     },
-    react: { every: "For every package.", some: (names) => `For ${names}. The rest need no React.` },
+    react: {
+      every: "For every package.",
+      lower: (names, version) => `; ${names} from ${version}`,
+      some: (names, lower) => `For ${names}${lower}. The rest need no React.`,
+    },
     typescript: "The compiler the packages are built and checked with.",
     versions: {
       label: "Versions",
@@ -417,6 +421,7 @@ export const en: Messages = {
       panels: "The panel sizes you set in a ui example",
       region: "Your region's default, looked up once a session",
       reissue: "Marks that the cookies were refreshed this session",
+      scroll: "How far you scrolled a page, for when you come back to it",
       sidebar: "Whether you left a ui example's sidebar open",
     },
   },

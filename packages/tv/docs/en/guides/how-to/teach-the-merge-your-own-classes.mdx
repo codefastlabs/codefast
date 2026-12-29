@@ -21,9 +21,11 @@ The same classes, before and after:
 When two classes set the same thing, the merge keeps the later one. It goes by the name alone, and it knows Tailwind's
 names, not yours:
 
-- **After `text-`, an unknown name is taken for a color.** So `text-huge` takes `text-primary` out.
-- **Elsewhere, an unknown name is left alone.** `rounded-card` and `rounded-md` both stay, and your stylesheet decides
-  which one counts. The same goes for your shadows, spacing, line heights and the rest.
+- **After a prefix that takes a color, an unknown name is taken for a color:** `text-`, `bg-`, `border-`, `ring-`,
+  `shadow-` and so on. So `text-huge` takes `text-primary` out, and `shadow-panel` takes `shadow-primary` out.
+- **After `font-`, it is taken for a font family.** A weight of yours, `font-heavy`, takes `font-sans` out.
+- **Elsewhere, it is left alone.** `rounded-card` and `rounded-md` both stay, and your stylesheet decides which one
+  counts. The same goes for your spacing, line heights and the rest.
 
 ## Tell it once
 

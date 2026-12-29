@@ -15,7 +15,7 @@ description:
 
 <Section title="Ask the container why">
   Two loggers are bound to one token: a plain one, and an audit logger that only `PaymentGateway` should get.
-  `explain()` shows which one a request selects and the rule that decided, and `validate()` checks the whole graph before
+  `explain()` shows which one a request selects and the rule that decided, and `validate()` checks every singleton before
   anything is built.
 
   <Demo name="ask-container" source="ask-why" />
@@ -46,7 +46,7 @@ description:
   <FeatureGrid variant="list">
     <Feature
       title="A toolchain that lowers standard decorators"
-      description="tsx, Vite and Vitest as they are; esbuild with a target below `esnext`. Without one, wire with `toResolved` and modules, which need no decorators."
+      description="Current versions of Vite, Vitest, tsx and Bun do it by themselves; esbuild needs a target below `esnext`. Without such a tool, wire with `toResolved` and modules, which need no decorators."
     />
     <Feature
       title="The Node.js and TypeScript floors"

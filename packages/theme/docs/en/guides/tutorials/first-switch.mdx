@@ -22,9 +22,19 @@ builds a button that reads both, then a control that offers all three preference
 
 <ComponentSource name="app" region="provider" title="app.tsx" />
 
-Press the button and the page changes at once. The provider puts the color scheme on `<html>` as a `light` or `dark`
-class and as the CSS `color-scheme` property, so Tailwind's `dark:` variants and native controls both follow. It saves
-the choice in `localStorage`, so a reload keeps it, and other open tabs of the site switch with it.
+Press the button and the page changes at once. The provider puts the color scheme on `<html>` twice: as the CSS
+`color-scheme` property, which native controls and the page's own background follow, and as a `light` or `dark` class
+for your styles. It saves the choice in `localStorage`, so a reload keeps it, and other open tabs of the site switch
+with it.
+
+## Make `dark:` follow the class
+
+In plain Tailwind CSS, `dark:` follows the system's setting and never sees the class. One line in your stylesheet
+changes that:
+
+<ComponentSource name="tailwind-dark" title="styles.css" />
+
+The preset of `@codefast/ui` has the line already. Without Tailwind, write your dark styles under `.dark`.
 
 ## Offer all three
 

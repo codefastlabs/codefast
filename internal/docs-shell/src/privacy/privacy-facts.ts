@@ -31,6 +31,9 @@ function appearanceCookieName(): string {
   return APPEARANCE_STORAGE.name;
 }
 
+/** Where the router keeps how far each page was scrolled. It exports no name for it, so a unit test compares the two. */
+const SCROLL_SESSION_KEY = "tsr-scroll-restoration-v1_3";
+
 /**
  * Every cookie and storage key the codefastlabs.com sites set for themselves, named by the code that sets it.
  *
@@ -59,6 +62,12 @@ export const STORED_ITEMS: ReadonlyArray<StoredEntry> = [
     lasts: (lasts) => lasts.untilClosed,
     name: PREFERENCE_REISSUE_SESSION_KEY,
     purpose: "reissue",
+    where: "session",
+  },
+  {
+    lasts: (lasts) => lasts.untilClosed,
+    name: SCROLL_SESSION_KEY,
+    purpose: "scroll",
     where: "session",
   },
   {

@@ -1,5 +1,6 @@
 /** Several bindings of one token, told apart by a name, by a tag, by who asks, or taken all together. */
-import { Container, inject, injectable, tag, token, whenParentIs } from "@codefast/di";
+import type { BindingConstraint } from "@codefast/di";
+import { Container, inject, injectable, tag, token, whenAnyAncestorIs, whenParentIs } from "@codefast/di";
 
 interface Logger {
   info(message: string): void;
@@ -61,6 +62,19 @@ container.bind(Reports).toSelf();
 console.log(container.resolve(Reports).clock); // UTC
 console.log(container.resolve(ClockToken)); // local time
 // #endregion
+
+// #region anywhere
+const insideReports: BindingConstraint = (context) =>
+  whenParentIs(Reports)(context) || whenAnyAncestorIs(Reports)(context);
+// #endregion
+
+const reporting = Container.create();
+
+reporting.bind(ClockToken).toConstantValue("local time");
+reporting.bind(ClockToken).when(insideReports).toConstantValue("UTC");
+reporting.bind(Reports).toSelf();
+
+console.log(reporting.resolve(Reports).clock); // UTC
 
 // #region all
 type Check = (total: number) => boolean;
