@@ -1787,3 +1787,21 @@ every section in view would tell a screen reader that the page is at several pla
 **Consequences.** Near the end of a page the mark moves on while the heading before still has text in view. A page that
 does not scroll keeps its first section marked until a link is followed. Only a browser knows where a heading stands, so
 `site-check` presses every entry of an outline.
+
+## The hub lists the packages in text and draws their map where it fits
+
+**Status:** Accepted. Supersedes the Markdown exception for the hub's package grid and releases in
+[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts).
+
+**Context.** A reader who starts at the hub's `llms.txt` needs a way to each package's own index. A reader on a tablet
+has room for the package names but may have too little room for the labels of a scaled drawing.
+
+**Decision.** The hub's `llms.txt` links each package's index with its name and description. The Markdown of the home
+page lists the packages with their sites and descriptions, then the versions under Releases. Both take the package facts
+that the cards use. A package site's index lists only its own pages.
+
+The map and its key appear together when the card fits the drawing at full size. Its smallest labels are then at least
+12px. A narrower card gives the relationships in sentences.
+
+**Consequences.** Adding a package to the directory puts it in both texts. A change to the width of the drawing also
+needs the card's container query to match it. The package map test checks them together.
