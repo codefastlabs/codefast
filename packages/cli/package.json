@@ -21,6 +21,7 @@
     "url": "git+https://github.com/codefastlabs/codefast.git",
     "directory": "packages/cli"
   },
+  "funding": "https://github.com/sponsors/codefastlabs",
   "bin": {
     "codefast": "./dist/bin.js"
   },

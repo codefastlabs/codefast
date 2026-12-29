@@ -53,6 +53,14 @@ describe.each(PACKAGE_IDS)("the README of %s", (id) => {
     expect(homepage).toBe(productionOrigin(id));
   });
 
+  it("comes with the sponsor page that the button of the repository opens, for npm to show", () => {
+    const [, account = ""] =
+      /^github: (\S+)$/m.exec(readFileSync(path.join(ROOT, ".github/FUNDING.yml"), "utf8")) ?? [];
+    const { funding } = JSON.parse(read(id, "package.json")) as { funding?: string };
+
+    expect(funding).toBe(`https://github.com/sponsors/${account}`);
+  });
+
   it("installs what the site says to install", () => {
     expect(readme).toContain(`\n${packageFacts(id).install}\n`);
   });

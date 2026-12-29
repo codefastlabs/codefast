@@ -24,6 +24,7 @@
     "url": "git+https://github.com/codefastlabs/codefast.git",
     "directory": "packages/typescript-config"
   },
+  "funding": "https://github.com/sponsors/codefastlabs",
   "files": [
     "*.json",
     "CHANGELOG.md",
