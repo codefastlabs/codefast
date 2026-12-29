@@ -96,6 +96,11 @@ export interface Messages {
     readonly variants: (count: number) => string;
   };
 
+  /** What a screen reader hears before a callout that warns, with the space after it. */
+  readonly callout: {
+    readonly warning: string;
+  };
+
   /** What a screen reader hears before the note of a marked card, with the space after it. */
   readonly chain: {
     readonly fault: string;
@@ -283,6 +288,8 @@ export interface Messages {
     readonly edit: string;
     readonly goHome: string;
     readonly goOverview: string;
+    /** Said while a page that a link leads to is on its way. */
+    readonly loading: string;
     readonly next: string;
     readonly onGithub: string;
     readonly onThisPage: string;
