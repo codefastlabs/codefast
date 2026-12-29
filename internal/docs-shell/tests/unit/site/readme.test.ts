@@ -12,8 +12,8 @@ import { productionOrigin } from "#site/site-origin";
 
 const PACKAGES_DIR = path.resolve(import.meta.dirname, "../../../../../packages");
 
-/** The packages whose README is down to one example. The others still show code of their own. */
-const WITH_ONE_EXAMPLE = ["di", "di-testing", "cli", "typescript-config"] as const satisfies ReadonlyArray<PackageId>;
+/** The packages whose README is down to one example. That of `ui` still shows code of its own. */
+const WITH_ONE_EXAMPLE = PACKAGE_IDS.filter((id) => id !== "ui");
 
 function read(id: PackageId, file: string): string {
   return readFileSync(path.join(PACKAGES_DIR, id, file), "utf8");
