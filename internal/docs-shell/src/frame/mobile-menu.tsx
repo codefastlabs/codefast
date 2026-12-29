@@ -24,7 +24,8 @@ import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
-import { DAU_URL, GITHUB_REPOSITORY, PACKAGE_ENTRIES, siteEntry, siteHref } from "#site/site-config";
+import { GITHUB_REPOSITORY } from "#site/github";
+import { DAU_URL, PACKAGE_ENTRIES, siteEntry, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
 const LINK_CLASS =

@@ -16,7 +16,7 @@ import { EXAMPLE_SOURCE_LANG } from "#example-sources";
 import type { DocsLanguage, DocsLanguages, DocsPlaces } from "#language";
 import { translationLanguages } from "#language";
 import { pageToMarkdown } from "#markdown";
-import type { PageToMarkdownOptions } from "#markdown";
+import type { LlmsTxtPackage, PageToMarkdownOptions } from "#markdown";
 import type { DocPage } from "#page";
 import { pagePlugins } from "#page-plugins";
 import { PAGE_SYNTAX } from "#parse-page";
@@ -59,7 +59,10 @@ export function highlightCode(code: string, lang: string): Promise<string> {
 }
 
 /** What a site gives its pages in each language, since it is said in words. */
-interface GivenPerLanguage extends DocsLanguage, Pick<PageToMarkdownOptions, "reference" | "storedItems"> {}
+interface GivenPerLanguage extends DocsLanguage, Pick<PageToMarkdownOptions, "dataTags" | "reference" | "storedItems"> {
+  /** The packages that the site leads to, for its `llms.txt`. */
+  readonly packages?: (() => ReadonlyArray<LlmsTxtPackage>) | undefined;
+}
 
 /**
  * Options for {@link docsContent}. All that a site gives its pages to name comes from {@link PageToMarkdownOptions}, so
@@ -93,8 +96,8 @@ export interface DocsContentPlugin extends Plugin {
     readonly languages: ReadonlyArray<string>;
     /** Writes a page as Markdown, from its file as it is now. */
     readonly markdown: (page: DocPage) => Promise<string>;
-    /** The same packages as the hub home, for its `llms.txt`. */
-    readonly packages?: PageToMarkdownOptions["packages"];
+    /** The packages that the site leads to from its `llms.txt` in one of its languages, or in English. */
+    readonly packages: (language?: string) => ReadonlyArray<LlmsTxtPackage>;
     /** Every page of the site in one of its languages, or in English; after an edit, a dev server has read them again. */
     readonly pages: (language?: string) => ReadonlyArray<DocPage>;
     /** The fixed words of the site's Markdown in one of its languages, or in English. */
@@ -175,6 +178,10 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     ]),
   ]);
 
+  function givenIn(language: string): GivenPerLanguage {
+    return options.languages[language] ?? options.languages.en;
+  }
+
   // The pages that show each demo file or example folder, which an edit of it recompiles.
   function onDependency(dependency: string, page: string) {
     const pages = dependents.get(dependency) ?? new Set<string>();
@@ -212,9 +219,9 @@ export function docsContent(options: DocsContentOptions): DocsContentPlugin {
     api: {
       languages,
       markdown: (page) => docsMarkdown(page, docsIn(collection, page.language).pages, options),
-      packages: options.packages,
+      packages: (language = SOURCE_LANGUAGE) => givenIn(language).packages?.() ?? [],
       pages: (language = SOURCE_LANGUAGE) => docsIn(collection, language).pages,
-      words: (language = SOURCE_LANGUAGE) => (options.languages[language] ?? options.languages.en).words.markdown,
+      words: (language = SOURCE_LANGUAGE) => givenIn(language).words.markdown,
     },
     configureServer(server) {
       server.watcher.add(docsDir);

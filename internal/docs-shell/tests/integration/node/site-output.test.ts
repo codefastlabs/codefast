@@ -87,13 +87,18 @@ describe("writeSiteOutput", () => {
     rmSync(root, { force: true, recursive: true });
   });
 
-  it("links each package's own llms.txt beside the pages of a hub", async () => {
+  it("lists the packages of a hub in the llms.txt of each language, and none where the site leads to none", async () => {
+    write("docs/vi/index.mdx", '---\ntitle: "{{components}} thành phần"\ndescription: Trang chủ.\n---\n');
+    write("docs/vi/guides/meta.json", JSON.stringify({ title: "Hướng dẫn" }));
     prerender("/", "Home");
+    const facts = { components: "68" };
+    const packages = () => [
+      { description: "Layout tools.", name: "@fixture/box", url: "https://box.example/llms.txt" },
+    ];
     const { api: content } = docsContent({
       apiPages: () => Promise.resolve([BOX]),
       docsDir: path.join(root, "docs"),
-      languages: { en: { facts: { components: "68" }, words: contentWords("en") } },
-      packages: [{ description: "Layout tools.", name: "@fixture/box", url: "https://box.example", version: "1.0.0" }],
+      languages: { en: { facts, packages, words: contentWords("en") }, vi: { facts, words: contentWords("vi") } },
       repoRoot: root,
     });
 
@@ -106,6 +111,7 @@ describe("writeSiteOutput", () => {
     });
 
     expect(read("llms.txt")).toContain("## Packages\n\n- [@fixture/box](https://box.example/llms.txt): Layout tools.");
+    expect(read("vi/llms.txt")).not.toContain("## Các gói");
   });
 
   it("writes the Markdown and the llms.txt of another language under its prefix, a page left in English once", async () => {

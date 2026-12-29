@@ -1,10 +1,9 @@
 import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
-import type { PackageEdge } from "#site/package-facts";
-import { groupSentences, listOf, packageEdges } from "#site/package-facts";
-import type { PackageFacts, PackageGroup } from "#site/site-config";
-import { PACKAGE_GROUPS, allPackageFacts } from "#site/site-config";
+import type { PackageEdge, PackageFacts, PackageGroup } from "#site/package-facts";
+import { mapSentences, PACKAGE_GROUPS, packageEdges, TOOLING } from "#site/package-facts";
+import { allPackageFacts } from "#site/site-config";
 
 const BOX_WIDTH = 190;
 const BOX_HEIGHT = 56;
@@ -17,9 +16,6 @@ const BOXES_TOP = 48;
 const PANEL_BOTTOM_PADDING = 26;
 const STRIP_GAP = 16;
 const STRIP_HEIGHT = 56;
-
-/** The tooling group: drawn as one strip under the others, since every package is built with it. */
-const TOOLING: PackageGroup = "Tooling";
 
 interface Box {
   readonly id: string;
@@ -158,14 +154,7 @@ export function PackageMap(): JSX.Element {
   const boxes = new Map(panels.flatMap((panel) => panel.boxes.map((box) => [box.id, box] as const)));
   const tooling = packages.filter((facts) => facts.group === TOOLING).map((facts) => facts.id);
   const stripY = PANEL_TOP + height + STRIP_GAP;
-  const sentences = [
-    ...PACKAGE_GROUPS.filter((group) => group !== TOOLING).flatMap((group) => {
-      const lines = groupSentences(group, packages, edges, messages);
-
-      return lines.length === 0 ? [] : [{ group, text: lines.join(" ") }];
-    }),
-    ...(tooling.length === 0 ? [] : [{ group: TOOLING, text: builtWith.join(listOf(tooling, messages)) }]),
-  ];
+  const sentences = mapSentences(packages, edges, messages);
 
   return (
     <figure className="@container m-0 flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-xs ring-1 ring-foreground/10">

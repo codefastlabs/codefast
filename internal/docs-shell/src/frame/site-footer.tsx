@@ -9,17 +9,9 @@ import { BrandMark } from "#frame/brand-mark";
 import { useMessages } from "#messages/context";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
-import {
-  allPackageFacts,
-  DAU_URL,
-  GITHUB_REPOSITORY,
-  PACKAGE_ENTRIES,
-  packageGithubUrl,
-  siteEntry,
-  siteHref,
-  sitePageUrl,
-} from "#site/site-config";
-import type { PackageGroup } from "#site/site-config";
+import { GITHUB_REPOSITORY, packageGithubUrl } from "#site/github";
+import type { PackageGroup } from "#site/package-facts";
+import { allPackageFacts, DAU_URL, PACKAGE_ENTRIES, siteEntry, siteHref, sitePageUrl } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
 const LINK_CLASS =
