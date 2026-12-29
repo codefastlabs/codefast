@@ -14,7 +14,8 @@ compound.
 
 ## Install
 
-`cn` is the merge engine that settles Tailwind conflicts. It is a peer dependency, so install it beside the package.
+`cn` is the merge engine that settles conflicts between classes, and it knows those of Tailwind CSS 4. It is a peer
+dependency, so install it beside the package.
 
 <InstallCommand package="@codefast/tv" />
 
@@ -37,7 +38,7 @@ Every call also takes `className`. It is appended last, so it wins any Tailwind 
 ## Add a boolean and a compound
 
 A variant whose only key is `true` is a boolean prop. A `compoundVariants` entry applies its classes only when every
-prop it names has the value it gives.
+prop it names has the value it gives, or one of them when it gives a list, such as `tone: ["neutral", "danger"]`.
 
 <ComponentSource name="badge" />
 

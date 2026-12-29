@@ -21,7 +21,8 @@ vocabulary but whose resolution cost on hot render paths, and some type-inferenc
 
 ## A drop-in replacement, not a new API
 
-**Status:** Accepted
+**Status:** Accepted; the README's part is on the site since
+[The site holds what the README held](#the-site-holds-what-the-readme-held).
 
 **Context.** The upstream configuration shape — `base`, `variants`, `defaultVariants`, `compoundVariants`, `slots`,
 `compoundSlots`, `extend` — already expresses what `@codefast/ui` needs, and a different API would force a rewrite of
@@ -37,7 +38,8 @@ over by changing imports. A difference in what a configuration resolves to is a 
 
 ## `createTV` returns `{ tv, cn }`, and nothing global is mutable
 
-**Status:** Accepted
+**Status:** Accepted; the README's part is on the site since
+[The site holds what the README held](#the-site-holds-what-the-readme-held).
 
 **Context.** Upstream's `createTV(options)` returns a bare `tv`, exposes a mutable `defaultConfig`, and ships `cnMerge`.
 Global mutable configuration is the one upstream shape that fights the compile-once design below: a plan compiled under
@@ -69,7 +71,8 @@ the per-render path is a regression, whatever it saves at definition or first re
 
 ## Cache resolutions per selection, with an opt-out
 
-**Status:** Accepted
+**Status:** Accepted; the README's part is on the site since
+[The site holds what the README held](#the-site-holds-what-the-readme-held).
 
 **Context.** A list renders the same few variant selections thousands of times, and both the plan walk and the merge are
 pure functions of the selection.
@@ -134,7 +137,8 @@ shape guarantees; the suite says what it costs.
 
 ## `className` wins over `class`
 
-**Status:** Accepted
+**Status:** Accepted; the README's part is on the site since
+[The site holds what the README held](#the-site-holds-what-the-readme-held).
 
 **Context.** Upstream applies both `class` and `className` when a call passes the two. Supporting that means reading
 `class` on every call, and a component forwarding its `className` almost never passes `class` beside it, so every call
@@ -145,6 +149,24 @@ compound entry, so one rule covers every place a class prop appears.
 
 **Consequences.** A call forwarding `className` reads one property instead of two. The README's migration section lists
 the difference from upstream.
+
+## The site holds what the README held
+
+**Status:** Accepted
+
+**Context.** Entries above send a reader to the README for the differences from upstream and for what a repeated
+selection shares, and rely on a test that runs its examples. A README
+[leads to its site](../../internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site) and holds one example. The test
+held a copy of the examples, which had drifted from them.
+
+**Decision.** The [migration guide](./docs/en/guides/how-to/migrate-from-tailwind-variants.mdx) lists every difference
+from upstream, each with the text to search for. The guide to
+[components with several parts](./docs/en/guides/how-to/style-a-component-with-several-parts.mdx) says that calls with
+the same props share the object of slot functions, and the TSDoc of `cacheResolutions` says when to turn the store off.
+No test copies an example.
+
+**Consequences.** Every example is a demo that the type check compiles, and most of them run on the page that shows
+them. What upstream's shapes resolve to stays with the behaviour sweep.
 
 ## License
 
