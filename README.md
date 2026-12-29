@@ -1,9 +1,8 @@
 <p align="center">
-  <a href="https://codefastlabs.com"><img src="apps/hub/public/brand/readme-banner.png" alt="Codefast Labs" width="960"></a>
+  <a href="https://codefastlabs.com"><img src="apps/hub/public/brand/readme-banner.png" alt="Codefast Labs: open-source TypeScript packages for React 19 products, published under @codefast" width="960"></a>
 </p>
 
 <p align="center">
-  Open-source TypeScript packages, published under <code>@codefast</code>.<br/>
   <a href="https://codefastlabs.com"><strong>codefastlabs.com</strong></a>
 </p>
 
