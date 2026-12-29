@@ -53,11 +53,11 @@ async function settle(): Promise<void> {
 }
 
 describe("toaster", () => {
-  afterEach(() => {
+  afterEach(async () => {
     act(() => {
       toast.dismiss();
     });
-    document.documentElement.classList.remove("dark");
+    await setDarkPage(false);
   });
 
   test("is light on a page without the class `dark`", async () => {
