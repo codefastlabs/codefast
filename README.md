@@ -51,6 +51,9 @@ If a name is confusing, a prop feels awkward or a component is missing,
 [issue template](https://github.com/codefastlabs/codefast/issues/new/choose), and report a vulnerability
 [privately](SECURITY.md).
 
+The packages are free, and one person maintains them. [A sponsorship](https://github.com/sponsors/codefastlabs) buys
+time for the work.
+
 ## License
 
 [MIT](LICENSE)

@@ -25,6 +25,7 @@
     "url": "git+https://github.com/codefastlabs/codefast.git",
     "directory": "packages/tv"
   },
+  "funding": "https://github.com/sponsors/codefastlabs",
   "files": [
     "dist",
     "src",
