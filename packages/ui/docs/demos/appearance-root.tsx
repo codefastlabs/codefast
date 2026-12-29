@@ -1,6 +1,5 @@
 // #region document
 import { AppearanceProvider, AppearanceScript, DEFAULT_APPEARANCE, DEFAULT_COLOR_SCHEME } from "@codefast/theme";
-import { Toaster } from "@codefast/ui/sonner";
 // #endregion
 import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 // #region document
@@ -24,10 +23,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <AppearanceProvider>
-          {children}
-          <Toaster />
-        </AppearanceProvider>
+        <AppearanceProvider>{children}</AppearanceProvider>
         <Scripts />
       </body>
     </html>

@@ -2,8 +2,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 
-import type { AppearanceState, AppearanceStore } from "@codefast/theme";
-import { AppearanceContext } from "@codefast/theme/appearance-context";
 import { act, fireEvent, render, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
@@ -34,19 +32,6 @@ const SOURCE = join(import.meta.dirname, "../../src");
 /** The names that the language has on its own, without a page. */
 const LANGUAGE = new Set(runInNewContext("Object.getOwnPropertyNames(globalThis)") as ReadonlyArray<string>);
 
-const APPEARANCE: AppearanceState = {
-  appearance: "automatic",
-  colorScheme: "light",
-  isPending: false,
-  setAppearance: async () => {},
-};
-
-const APPEARANCE_STORE: AppearanceStore = {
-  getServerSnapshot: () => APPEARANCE,
-  getSnapshot: () => APPEARANCE,
-  subscribe: () => () => {},
-};
-
 /** Draws parts into a frame, whose page, window and classes are not those of the script, and gives what a test asks. */
 function renderInFrame(draw: (page: Document) => ReactNode) {
   const frame = document.body.appendChild(document.createElement("iframe"));
@@ -60,7 +45,7 @@ function renderInFrame(draw: (page: Document) => ReactNode) {
   onTestFinished(() => {
     frame.remove();
   });
-  render(<AppearanceContext value={APPEARANCE_STORE}>{createPortal(draw(page), page.body)}</AppearanceContext>);
+  render(createPortal(draw(page), page.body));
 
   return { page, screen: within(page.body), user: userEvent.setup({ document: page }), view };
 }
@@ -253,6 +238,17 @@ describe("in a frame", () => {
 
     await user.click(screen.getByRole("textbox", { name: "Email" }));
     expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
+  });
+
+  test("a toast is dark when the page of the frame is", async () => {
+    const frame = renderInFrame(() => <Toaster />);
+
+    await showToast(frame);
+    await act(async () => {
+      frame.page.documentElement.classList.add("dark");
+      await Promise.resolve();
+    });
+    expect(frame.page.querySelector("[data-sonner-toaster]")).toHaveAttribute("data-sonner-theme", "dark");
   });
 
   test("Escape in a toast leaves the drawer under it open", async () => {

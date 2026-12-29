@@ -643,7 +643,6 @@
     "zod": "catalog:"
   },
   "peerDependencies": {
-    "@codefast/theme": ">=0.14.0",
     "@types/react": ">=19.0.0",
     "@types/react-dom": ">=19.0.0",
     "react": ">=19.2.0",

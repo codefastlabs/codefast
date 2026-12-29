@@ -1,8 +1,7 @@
-import { useAppearance } from "@codefast/theme";
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react";
 import { DismissableLayer, FocusScope } from "radix-ui/internal";
-import type { CSSProperties, JSX, RefObject } from "react";
-import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, JSX } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { ToasterProps as SonnerToasterProps } from "sonner";
 import { Toaster as Sonner } from "sonner";
@@ -65,6 +64,11 @@ interface ToasterProps extends SonnerToasterProps {
    */
   style?: CSSProperties;
   /**
+   * Whether Sonner's own colors are the ones for light or for dark; without it, the class `dark` around the toasts
+   * decides.
+   */
+  theme?: "dark" | "light" | "system";
+  /**
    * What each toast takes when it does not say so itself, such as a `duration`; the `classNames` add to the theme's.
    */
   toastOptions?: NonNullable<SonnerToasterProps["toastOptions"]>;
@@ -81,20 +85,20 @@ const FOCUS_RING =
   "focus-visible:outline-2! focus-visible:outline-offset-2! focus-visible:outline-ring! focus-visible:outline-solid!";
 
 /**
- * Renders the toast region in the color scheme resolved by the enclosing `AppearanceProvider`.
+ * Renders the toast region. Under the class `dark` the toasts are dark, as every other component is.
  *
  * @since 0.3.16-canary.0
  */
-function Toaster({ className, icons, style, toastOptions, ...props }: ToasterProps): JSX.Element {
-  const { colorScheme } = useAppearance();
-  const regionRef = useRef<HTMLElement>(null);
+function Toaster({ className, icons, style, theme, toastOptions, ...props }: ToasterProps): JSX.Element {
+  const [region, setRegion] = useState<HTMLElement | null>(null);
+  const isDark = useIsDark(region);
 
   return (
     <>
       {/* A press on a toast is not outside the dialog, popover or menu that is open under it. */}
       <DismissableLayer.Branch asChild>
         <Sonner
-          ref={regionRef}
+          ref={setRegion}
           className={cn("toaster group pointer-events-auto", className)}
           icons={{
             error: <OctagonXIcon className="size-4" />,
@@ -113,7 +117,7 @@ function Toaster({ className, icons, style, toastOptions, ...props }: ToasterPro
               ...style,
             } as CSSProperties
           }
-          theme={colorScheme}
+          theme={theme ?? (isDark ? "dark" : "light")}
           toastOptions={{
             ...toastOptions,
             classNames: {
@@ -127,7 +131,7 @@ function Toaster({ className, icons, style, toastOptions, ...props }: ToasterPro
           {...props}
         />
       </DismissableLayer.Branch>
-      <ToastFocusPass regionRef={regionRef} />
+      <ToastFocusPass region={region} />
     </>
   );
 }
@@ -141,7 +145,7 @@ const OPEN_LAYER_SELECTOR = "[data-radix-focus-guard], [data-radix-popper-conten
 const BEHIND_MODAL_SELECTOR = "[aria-hidden=true], [data-radix-focus-guard]";
 
 interface ToastFocusPassProps {
-  regionRef: RefObject<HTMLElement | null>;
+  region: HTMLElement | null;
 }
 
 /**
@@ -152,11 +156,10 @@ interface ToastFocusPassProps {
  * Radix pauses a trap while another focus scope is mounted, so this mounts an empty one for as long as the focus is in
  * the toasts.
  */
-function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null {
+function ToastFocusPass({ region }: ToastFocusPassProps): JSX.Element | null {
   const [isTrapPaused, setIsTrapPaused] = useState(false);
 
   useEffect(() => {
-    const region = regionRef.current;
     const page = region?.ownerDocument;
     const view = page?.defaultView;
 
@@ -264,14 +267,14 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
       region.removeEventListener("contextmenu", handleContextMenu);
       observer.disconnect();
     };
-  }, [regionRef]);
+  }, [region]);
 
   useEffect(() => {
     if (!isTrapPaused) {
       return;
     }
 
-    const page = regionRef.current?.ownerDocument;
+    const page = region?.ownerDocument;
 
     return () => {
       // Radix gives the trap back in a timer, too late to see the focus go to something it guards.
@@ -281,7 +284,7 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
           ?.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
       });
     };
-  }, [isTrapPaused, regionRef]);
+  }, [isTrapPaused, region]);
 
   return isTrapPaused ? (
     // The highest layer gets Escape, so an `onEscapeKeyDown` on the dialog does not run for the toasts.
@@ -289,6 +292,35 @@ function ToastFocusPass({ regionRef }: ToastFocusPassProps): JSX.Element | null 
       <FocusScope.Root hidden onMountAutoFocus={preventDefault} onUnmountAutoFocus={preventDefault} />
     </DismissableLayer.Root>
   ) : null;
+}
+
+/**
+ * Whether an element is dark, by the question that the `dark:` variant asks.
+ *
+ * @remarks
+ * Sonner keeps its dark colors for an attribute, which no stylesheet can set.
+ */
+function useIsDark(element: Element | null): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const observer = new MutationObserver(onChange);
+
+      for (let around = element; around; around = around.parentElement) {
+        observer.observe(around, { attributeFilter: ["class"] });
+      }
+
+      return (): void => {
+        observer.disconnect();
+      };
+    },
+    [element],
+  );
+
+  return useSyncExternalStore(
+    subscribe,
+    () => element?.matches(".dark, .dark *") ?? false,
+    () => false,
+  );
 }
 
 /** Opens the stack for the keyboard, as Sonner does for the mouse, or a toast could go from under the focus. */

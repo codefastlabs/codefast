@@ -1,5 +1,4 @@
 // #region usage
-import { AppearanceProvider } from "@codefast/theme";
 import { Button } from "@codefast/ui/button";
 import { toast, Toaster } from "@codefast/ui/sonner";
 // #endregion
@@ -7,7 +6,7 @@ import { toast, Toaster } from "@codefast/ui/sonner";
 export default function SonnerUsage() {
   return (
     // #region usage
-    <AppearanceProvider>
+    <>
       <Toaster />
       <Button
         onClick={() => {
@@ -16,7 +15,7 @@ export default function SonnerUsage() {
       >
         Show toast
       </Button>
-    </AppearanceProvider>
+    </>
     // #endregion
   );
 }

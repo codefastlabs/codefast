@@ -32,14 +32,13 @@ Tailwind there are none.
 ## Installation
 
 ```bash
-pnpm add @codefast/ui @codefast/theme
-# npm install @codefast/ui @codefast/theme
+pnpm add @codefast/ui
+# npm install @codefast/ui
 ```
 
 You need React 19.2 or later and Tailwind CSS 4, which
-[the tutorial](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) sets up. `@codefast/theme` is a
-peer, because the toasts ask it for light or dark. The package runs in [current browsers](../../SUPPORT.md#browsers) and
-on Node.js 26 or later, and its types need TypeScript 7 or later.
+[the tutorial](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) sets up. The package runs in
+[current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its types need TypeScript 7 or later.
 
 ## Quick start
 
