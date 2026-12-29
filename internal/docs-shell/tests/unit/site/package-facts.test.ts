@@ -133,14 +133,15 @@ describe("newestFirst", () => {
 
 describe("packageEdges and groupSentences", () => {
   const packages: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers">> = [
-    {
-      dependencies: ["tv"],
-      group: "Interface",
-      id: "ui",
-      peers: [{ name: "@codefast/theme", optional: false, range: "*" }],
-    },
+    { dependencies: ["tv"], group: "Interface", id: "ui", peers: [] },
     { dependencies: [], group: "Interface", id: "tv", peers: [] },
-    { dependencies: [], group: "Interface", id: "theme", peers: [] },
+    { dependencies: [], group: "Architecture", id: "di", peers: [] },
+    {
+      dependencies: [],
+      group: "Architecture",
+      id: "di-testing",
+      peers: [{ name: "@codefast/di", optional: false, range: "*" }],
+    },
     {
       dependencies: ["outside"],
       group: "Analytics",
@@ -153,15 +154,18 @@ describe("packageEdges and groupSentences", () => {
   it("keeps only edges between listed packages", () => {
     expect(edges).toEqual([
       { from: "ui", kind: "dependency", to: "tv" },
-      { from: "ui", kind: "peer", to: "theme" },
+      { from: "di-testing", kind: "peer", to: "di" },
     ]);
   });
 
   it("describes each package that depends on another, and one no edge touches as standing alone", () => {
-    expect(groupSentences("Interface", packages, edges, en)).toEqual([
-      "ui depends on tv, installed with it, and takes theme as a peer.",
-    ]);
+    expect(groupSentences("Interface", packages, edges, en)).toEqual(["ui depends on tv, installed with it."]);
+    expect(groupSentences("Architecture", packages, edges, en)).toEqual(["di-testing takes di as a peer."]);
     expect(groupSentences("Analytics", packages, edges, en)).toEqual(["tracking stands alone."]);
+  });
+
+  it("joins both kinds in one sentence", () => {
+    expect(en.packageMap.relation("a", "b", "c")).toBe("a depends on b, installed with it, and takes c as a peer.");
   });
 });
 
@@ -187,14 +191,14 @@ describe("camelName and spokenName", () => {
 
 describe("installPackages", () => {
   const peers = [
-    { name: "@codefast/theme", optional: false, range: "*" },
+    { name: "cn", optional: false, range: "*" },
     { name: "react", optional: false, range: ">=19.0.0" },
     { name: "@types/react", optional: true, range: ">=19.0.0" },
     { name: "typescript", optional: true, range: ">=7.0.0" },
   ];
 
   it("adds the required peers a React project does not already have", () => {
-    expect(installPackages("@codefast/ui", peers, false)).toEqual(["@codefast/ui", "@codefast/theme"]);
+    expect(installPackages("@codefast/tv", peers, false)).toEqual(["@codefast/tv", "cn"]);
   });
 
   it("installs a dev dependency alone", () => {
@@ -224,13 +228,13 @@ describe("peerNames", () => {
   it("names React by its floor first and leaves out optional, type and renderer peers", () => {
     expect(
       peerNames([
-        { name: "@codefast/theme", optional: false, range: ">=0.3.0" },
+        { name: "cn", optional: false, range: ">=0.3.0" },
         { name: "@types/react", optional: true, range: ">=19.0.0" },
         { name: "react", optional: false, range: ">=19.0.0" },
         { name: "react-dom", optional: false, range: ">=19.0.0" },
         { name: "zod", optional: true, range: ">=4.0.0" },
       ]),
-    ).toEqual(["React 19", "@codefast/theme"]);
+    ).toEqual(["React 19", "cn"]);
   });
 });
 
@@ -288,14 +292,14 @@ describe("baselineFloors", () => {
 
 describe("installCommand", () => {
   const peers = [
-    { name: "@codefast/theme", optional: false, range: "*" },
+    { name: "cn", optional: false, range: "*" },
     { name: "react", optional: false, range: ">=19.0.0" },
     { name: "@types/react", optional: true, range: ">=19.0.0" },
     { name: "typescript", optional: true, range: ">=7.0.0" },
   ];
 
   it("adds the required peers a project does not already have", () => {
-    expect(installCommand("ui", { peers }, false)).toBe("pnpm add @codefast/ui @codefast/theme");
+    expect(installCommand("tv", { peers }, false)).toBe("pnpm add @codefast/tv cn");
   });
 
   it("installs a dev dependency alone", () => {

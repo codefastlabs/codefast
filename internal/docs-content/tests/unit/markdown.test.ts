@@ -169,11 +169,11 @@ describe("pageToMarkdown", () => {
   });
 
   it("installs a package with the packages the site adds to it", () => {
-    const markdown = markdownOf('<InstallCommand package="@codefast/ui" />', {
-      installPackages: (name, dev) => (dev ? [name] : [name, "@codefast/theme"]),
+    const markdown = markdownOf('<InstallCommand package="@codefast/tv" />', {
+      installPackages: (name, dev) => (dev ? [name] : [name, "cn"]),
     });
 
-    expect(markdown).toContain("```bash\npnpm add @codefast/ui @codefast/theme\n```");
+    expect(markdown).toContain("```bash\npnpm add @codefast/tv cn\n```");
   });
 
   it("installs several packages with one command", () => {
