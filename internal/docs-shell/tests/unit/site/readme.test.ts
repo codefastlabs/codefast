@@ -4,15 +4,16 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { generatedPaths } from "#node/site-sources";
 import type { PackageId } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
-import { packageFacts, packageSite } from "#site/site-config";
+import { packageFacts } from "#site/site-config";
 import { productionOrigin } from "#site/site-origin";
 
 const PACKAGES_DIR = path.resolve(import.meta.dirname, "../../../../../packages");
 
 /** The packages whose README is down to one example. The others still show code of their own. */
-const WITH_ONE_EXAMPLE = ["di", "di-testing"] as const satisfies ReadonlyArray<PackageId>;
+const WITH_ONE_EXAMPLE = ["di", "di-testing", "cli", "typescript-config"] as const satisfies ReadonlyArray<PackageId>;
 
 function read(id: PackageId, file: string): string {
   return readFileSync(path.join(PACKAGES_DIR, id, file), "utf8");
@@ -28,12 +29,11 @@ function wordsOf(markdown: string): string {
 
 /** Whether the site of a package has a page at `address`, or the list of its pages for agents. */
 function hasPage(id: PackageId, address: string): boolean {
-  const pages = path.join(PACKAGES_DIR, id, "docs/en");
+  const docs = path.join(PACKAGES_DIR, id, "docs");
 
   return (
-    address === "/llms.txt" ||
-    packageSite(id).tabs.some(({ url }) => url === address) ||
-    [`${address}.mdx`, `${address}/index.mdx`].some((file) => existsSync(path.join(pages, file)))
+    ["/", "/llms.txt", ...generatedPaths(docs)].includes(address) ||
+    [`${address}.mdx`, `${address}/index.mdx`].some((file) => existsSync(path.join(docs, "en", file)))
   );
 }
 

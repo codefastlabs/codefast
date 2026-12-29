@@ -1,0 +1,47 @@
+---
+title: Prepare a package for publishing
+description:
+  Stamp what is new with its version, check what a consumer would install, and take out what only your repository needs.
+apis:
+  - since:stamp
+  - audit:publish
+  - publish:prepare
+---
+
+Three commands go with a release. The first changes your source, so you commit it. The last changes only what is
+published.
+
+## Stamp what is new
+
+Once the package has its new version, run `pnpm exec codefast since:stamp`. It writes `@since <version>` into the doc
+comment of every exported declaration that has none, and adds the comment where there is none. Commit the result.
+
+With Changesets, run it right after `changeset version`. Do not write the tag by hand: you cannot know the version yet,
+and [`audit:since-versions`](/guides/explanation/what-each-audit-looks-for#auditsince-versions) reports a wrong one.
+
+A declaration under a `//` comment, without a doc comment, is left as it is, and the run fails with its line. Write the
+doc comment yourself, then run it again.
+
+To skip a package, name it in the config: `since: { "@apps/*": false }`.
+
+## Check what a consumer would install
+
+After the build, run `pnpm exec codefast audit:publish`. It finds what works in your repository and breaks once it is
+installed, such as an export that points to a file you do not ship.
+[What it looks for](/guides/explanation/what-each-audit-looks-for#auditpublish) has the list.
+
+## Slim the package down
+
+Right before you publish, run `pnpm exec codefast publish:prepare`. It takes out what a consumer has no use for: `src/`,
+unless an export still leads there, the `source` conditions, the scripts of your repository, `devDependencies` and the
+source maps. Private packages are left alone.
+
+It rewrites files that you keep in Git, so run it where the checkout is thrown away: in CI, between the build and
+`changeset publish`. It stops when there are changes you have not committed, unless you pass `--force`. `--dry-run` says
+what it would take out, and writes nothing.
+
+## Next
+
+- [Keep exports in step with the build](/guides/how-to/generate-exports), before any of this.
+- [`since:stamp`](/commands/since-stamp) and [`publish:prepare`](/commands/publish-prepare), with every option and a
+  captured run.
