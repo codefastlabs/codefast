@@ -26,6 +26,9 @@ vi.mock(import("#node/package-metadata"), { spy: true });
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../../..");
 
+/** Reads every page of a package's site and all that the package exports, which on a loaded CI runner can pass 5 s. */
+const SITE_TIMEOUT_MS = 30_000;
+
 /** The packages as they are, but for the releases: one of March that breaks, one of January, and none for the others. */
 const RELEASES: Readonly<Partial<Record<PackageId, PackageRelease>>> = {
   di: { breaking: false, date: "2026-01-09" },
@@ -98,16 +101,22 @@ describe("the text of the brand page", () => {
 });
 
 describe("the text of a package's home", () => {
-  it("says what the package needs, which palettes it has and what else it exports", async () => {
-    const ui = packages.find(({ id }) => id === "ui");
-    const text = await textOf("ui", "/");
+  it(
+    "says what the package needs, which palettes it has and what else it exports",
+    {
+      timeout: SITE_TIMEOUT_MS,
+    },
+    async () => {
+      const ui = packages.find(({ id }) => id === "ui");
+      const text = await textOf("ui", "/");
 
-    expect(text).toContain(`\n${requirementParts(ui, packages, en).join(" · ")}\n`);
-    expect(text).toContain(`\nPalette: ${ui?.palettes.map(({ id }) => id).join(", ") ?? ""}\n`);
-    expect(text).toMatch(/^- \*\*\d+ hooks\*\* — `usePagination`, .+ more\.$/m);
-    expect(text).toMatch(/^- \*\*\d+ variant functions\*\* — .+`buttonVariants\(\)`.+`cn\(\)`\.$/m);
-    expect(text).toContain('@import "@codefast/ui/css/themes/sky.css";');
-  });
+      expect(text).toContain(`\n${requirementParts(ui, packages, en).join(" · ")}\n`);
+      expect(text).toContain(`\nPalette: ${ui?.palettes.map(({ id }) => id).join(", ") ?? ""}\n`);
+      expect(text).toMatch(/^- \*\*\d+ hooks\*\* — `usePagination`, .+ more\.$/m);
+      expect(text).toMatch(/^- \*\*\d+ variant functions\*\* — .+`buttonVariants\(\)`.+`cn\(\)`\.$/m);
+      expect(text).toContain('@import "@codefast/ui/css/themes/sky.css";');
+    },
+  );
 });
 
 describe("packageLinks", () => {
