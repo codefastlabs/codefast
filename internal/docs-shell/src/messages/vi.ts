@@ -60,7 +60,11 @@ export const vi: Messages = {
       highest: "Mức engines cao nhất mà một package.json khai báo.",
       same: "Cùng một mức engines trong mọi package.json.",
     },
-    react: { every: "Cho mọi gói.", some: (names) => `Cho ${names}. Các gói còn lại không cần React.` },
+    react: {
+      every: "Cho mọi gói.",
+      lower: (names, version) => `; ${names} từ ${version}`,
+      some: (names, lower) => `Cho ${names}${lower}. Các gói còn lại không cần React.`,
+    },
     typescript: "Trình biên dịch dùng để build và kiểm tra các gói.",
     versions: {
       label: "Phiên bản",
@@ -418,6 +422,7 @@ export const vi: Messages = {
       panels: "Kích thước các khung bạn đặt trong một ví dụ của ui",
       region: "Mặc định cho khu vực của bạn, tra một lần mỗi phiên",
       reissue: "Ghi lại rằng cookie đã được làm mới trong phiên này",
+      scroll: "Bạn đã cuộn một trang tới đâu, để khi quay lại thì ở đúng chỗ đó",
       sidebar: "Bạn có để mở sidebar trong một ví dụ của ui hay không",
     },
   },

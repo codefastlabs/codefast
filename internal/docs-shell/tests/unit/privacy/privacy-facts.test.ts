@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 import { resolveConsentMode } from "@codefast/tracking";
@@ -6,7 +7,7 @@ import { EU_COUNTRY_CODES, resolveRegionFromCountryCode } from "@codefast/tracki
 
 import { en } from "#messages/en";
 import { vi as vietnamese } from "#messages/vi";
-import { EXAMPLE_ITEMS } from "#privacy/privacy-facts";
+import { EXAMPLE_ITEMS, STORED_ITEMS } from "#privacy/privacy-facts";
 import { listOf } from "#site/package-facts";
 
 const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
@@ -37,6 +38,13 @@ describe("the privacy page's facts", () => {
 
     expect(en.storedItems.optInRegions).toBe(listOf(["the EU", ...english], en));
     expect(vietnamese.storedItems.optInRegions).toBe(listOf(["EU", ...countries.map(countryNames("vi"))], vietnamese));
+  });
+
+  it("lists the key under which the installed router keeps how far a page was scrolled", () => {
+    const router = createRequire(import.meta.url).resolve("@tanstack/react-router");
+    const { storageKey } = createRequire(router)("@tanstack/router-core") as { readonly storageKey: string };
+
+    expect(STORED_ITEMS.map((item) => item.name)).toContain(storageKey);
   });
 
   it("lists what the examples store, and nothing else", () => {

@@ -288,6 +288,25 @@ describe("baselineFloors", () => {
     );
   });
 
+  it("names the packages that take an older React than the highest floor", () => {
+    const react = (range: string) => [{ name: "react", optional: false, range }];
+    const floors = baselineFloors(
+      [
+        facts({ id: "ui", peers: react(">=19.2.0") }),
+        facts({ id: "theme", peers: react(">=19.0.0") }),
+        facts({ id: "tracking", peers: react(">=19.0.0") }),
+        facts({ id: "di" }),
+      ],
+      en,
+    );
+
+    expect(floors.find((floor) => floor.label === "React")).toEqual({
+      label: "React",
+      note: "For ui; theme and tracking from 19. The rest need no React.",
+      value: "19.2 and up",
+    });
+  });
+
   it("leaves out what the packages do not share", () => {
     const floors = baselineFloors(
       [

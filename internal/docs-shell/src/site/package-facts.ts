@@ -630,13 +630,25 @@ export function baselineFloors(packages: ReadonlyArray<PackageFacts>, messages: 
   }
 
   if (react !== undefined) {
-    const users = packages
-      .filter((facts) => facts.peers.some((peer) => peer.name === "react"))
-      .map((facts) => facts.id);
+    const users = Map.groupBy(
+      packages.flatMap(({ id, peers }) =>
+        peers.filter((peer) => peer.name === "react").map((peer) => ({ floor: floorOf(peer.range), id })),
+      ),
+      ({ floor }) => floor,
+    );
+    const namesAt = (floor: string): string =>
+      listOf(
+        (users.get(floor) ?? []).map(({ id }) => id),
+        messages,
+      );
+    const lower = [...users.keys()]
+      .filter((floor) => floor !== react)
+      .map((floor) => reactNotes.lower(namesAt(floor), floor))
+      .join("");
 
     floors.push({
       label: "React",
-      note: users.length === packages.length ? reactNotes.every : reactNotes.some(listOf(users, messages)),
+      note: users.get(react)?.length === packages.length ? reactNotes.every : reactNotes.some(namesAt(react), lower),
       value: andUp(react),
     });
   }
