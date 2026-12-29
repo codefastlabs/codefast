@@ -1088,7 +1088,8 @@ is asked for, so an edit shows on the next request. `llms.txt`, the sitemap and 
 ## One set of components draws every code panel
 
 **Status:** Accepted; the folder that holds the parts is set by
-[The shell's modules are sorted by subject](#the-shells-modules-are-sorted-by-subject)
+[The shell's modules are sorted by subject](#the-shells-modules-are-sorted-by-subject), and when the code box has a name
+by [A box says that it scrolls only while it is a Tab stop](#a-box-says-that-it-scrolls-only-while-it-is-a-tab-stop)
 
 **Context.** A code panel was a set of class names, put together by hand in each tag and page that shows code, and the
 copies had drifted apart. Most panels cut their focus ring off at the frame, the signatures had no name for a screen
@@ -1111,7 +1112,8 @@ its own keeps these rules by hand.
 
 ## A box that scrolls is a Tab stop only while it scrolls
 
-**Status:** Accepted
+**Status:** Accepted; its name and its role follow the stop by
+[A box says that it scrolls only while it is a Tab stop](#a-box-says-that-it-scrolls-only-while-it-is-a-tab-stop)
 
 **Context.** Every box of the shell that can scroll, a code panel or a table, was a Tab stop at every width. On a
 desktop most of them hold their content whole, so whoever goes through a page by keyboard stopped at box after box where
@@ -1805,3 +1807,57 @@ The map and its key appear together when the card fits the drawing at full size.
 
 **Consequences.** Adding a package to the directory puts it in both texts. A change to the width of the drawing also
 needs the card's container query to match it. The package map test checks them together.
+
+## A page that opens in place is told as one that loads
+
+**Status:** Accepted
+
+**Context.** A link inside a site puts the next page into the document of the last one. The browser says nothing of it:
+a screen reader does not hear that the page is another, and nobody sees that a slow page is on its way.
+
+**Decision.** `NavigationStatus` stands in the document of every page and does what the browser does for a new document.
+
+- **It says the title of the page** once the page is there: its heading, not the longer title of the browser's tab, and
+  in the language the page is written in. It waits until the menu or the search that led there has closed and given the
+  focus back, because a screen reader breaks off what it says when the focus moves.
+- **A page that takes longer than a moment** has a line along the top edge of the window, and is said to load. The page
+  before it stays in use meanwhile. The line leaves when the next page is there, not when the router is done: an empty
+  page is one whose document [the shell opens anew](#a-page-outlives-its-scripts).
+- **A page is another one by its title or its address.** One that failed to open has the address of the page that opens
+  there at last.
+- **The words go after some seconds.** They stand after the footer, where a reader would come upon them.
+
+**Consequences.** The region says that it is live, for a dialog that is still open hides the rest of the page from a
+screen reader. A link to a heading of the same page says nothing, and so does the first page of a visit, whose title the
+browser gives.
+
+## A box says that it scrolls only while it is a Tab stop
+
+**Status:** Accepted; supersedes that every code box has a name in
+[One set of components draws every code panel](#one-set-of-components-draws-every-code-panel), and adds the name to
+[A box that scrolls is a Tab stop only while it scrolls](#a-box-that-scrolls-is-a-tab-stop-only-while-it-scrolls)
+
+**Context.** Every box that can scroll was named for it, "Signature, scrollable code" or "Parts, scrolls sideways", and
+had a role to carry the name. Most of them hold their content whole. A screen reader announced a scroll that was not
+there, and listed a landmark for each table of a page.
+
+**Decision.** `ScrollRegion` puts its name and its role on with its Tab stop, and takes them off with it. They are for
+whoever stops there, to say what the arrow keys scroll.
+
+**Consequences.** What the box holds has to say what it is by itself: a table by its caption, code by the header of its
+panel. A box that scrolls and holds a link is no stop, so it has no name either; the link is where Tab stops.
+
+## A list without bullets has the role of one
+
+**Status:** Accepted
+
+**Context.** Safari takes the role from a list that shows no bullets or numbers, unless it stands in navigation. A
+screen reader there says neither that a list begins nor how many entries it has. The shell's stylesheet takes the
+bullets from every list.
+
+**Decision.** A list that the shell draws without bullets outside navigation has `role="list"`, which lint allows for
+`ul` and `ol` alone. `site-check` fails a page for a list that lacks it; it reads the list's style in Chrome and needs
+no Safari. The lists in the tree of `Anatomy` come from a page's Markdown, which has no place for the attribute, so they
+have an empty marker, which keeps the role as well.
+
+**Consequences.** The lists inside a demo are the demo's own, and the rule passes over them.
