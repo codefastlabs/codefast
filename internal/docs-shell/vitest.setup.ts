@@ -1,5 +1,6 @@
 import type { EventEmitter } from "node:events";
 import { format } from "node:util";
+import { threadId } from "node:worker_threads";
 
 // Vitest hides what a passing test prints, and React, the libraries and jsdom report a fault in no other way. A test
 // that expects a report puts a mock in the place of the method.
@@ -32,6 +33,14 @@ function failOnReports(): void {
 beforeEach(() => {
   onTestFinished(failOnReports);
 });
+
+// The channel of Node reaches every thread, and each test file runs in one: what a visitor chooses in one file would
+// come to the pages of another, as from a second tab.
+globalThis.BroadcastChannel = class extends BroadcastChannel {
+  constructor(name: string) {
+    super(`${name} in thread ${String(threadId)}`);
+  }
+};
 
 // jsdom has no layout, so it has no ResizeObserver either. This one never reports, as if no box ever had a size; a test
 // that needs a size stubs its own.

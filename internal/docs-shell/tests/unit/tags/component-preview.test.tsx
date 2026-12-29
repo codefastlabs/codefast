@@ -3,7 +3,6 @@ import { AppearanceProvider, useAppearance } from "@codefast/theme";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { JSX, ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
 import { demoModule } from "#data/page-loader";
@@ -88,7 +87,9 @@ async function serverRenderThenHydrate(prefersDark: boolean): Promise<ReadonlyAr
   document.body.append(container);
 
   await act(async () => {
-    hydrateRoot(container, <Page />, {
+    render(<Page />, {
+      container,
+      hydrate: true,
       onRecoverableError: (error) => {
         recoverableErrors.push(error);
       },
