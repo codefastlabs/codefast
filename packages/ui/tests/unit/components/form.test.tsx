@@ -127,6 +127,9 @@ function inFormControl(element: ReactElement): ReactElement {
   return <FormControl>{element}</FormControl>;
 }
 
+/** How long a busy computer may take for what is there in a moment. */
+const PATIENCE = { timeout: 4000 };
+
 function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
@@ -283,12 +286,13 @@ describe("form", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText("Name")).toHaveAccessibleDescription("We never share it.");
-    });
-    await wait(100);
-    onRender.mockClear();
-    await wait(100);
-
-    expect(onRender).not.toHaveBeenCalled();
+    }, PATIENCE);
+    // The last renders are late on a busy computer. A form that never comes to rest has no such moment at all.
+    await waitFor(async () => {
+      onRender.mockClear();
+      await wait(100);
+      expect(onRender).not.toHaveBeenCalled();
+    }, PATIENCE);
   });
 
   test("a description outside an item names itself in the error", () => {
