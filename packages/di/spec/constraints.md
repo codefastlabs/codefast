@@ -38,8 +38,9 @@ Ten constraints, each taking configuration parameters and returning a predicate 
 | `whenAnyAncestorTagged(criterion)`  | some ancestor carries that criterion                             |          `false`          |
 | `whenAnyAncestorTaggedAll(tags)`    | **at least one** ancestor's slot contains **all** given criteria |          `false`          |
 
-The two negative forms return `true` on absence: "no parent is X" is trivially true when there is no parent at all. The
-two `…TaggedAll` forms are equivalent to AND-composing several individual criteria. Criteria compare by identity —
+The two negative forms return `true` on absence: "no parent is X" is trivially true when there is no parent at all.
+`whenParentTaggedAll` is equivalent to AND-composing several `whenParentTagged`. `whenAnyAncestorTaggedAll` asks more
+than several `whenAnyAncestorTagged` do: one ancestor has to carry all the criteria. Criteria compare by identity —
 equivalent to `Object.is` on `[key, value]` thanks to interning, consistent with slot equality in
 [Slots and last-wins](binding.md#slots-and-last-wins--the-exact-definition).
 

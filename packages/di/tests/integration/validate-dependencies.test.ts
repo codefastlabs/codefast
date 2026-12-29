@@ -9,7 +9,7 @@ import { validate } from "#container/introspect";
 import { token } from "#core/token";
 import { inject } from "#decorators/inject";
 import { injectable } from "#decorators/injectable";
-import { CircularDependencyError, NoMatchingBindingError, TokenNotBoundError } from "#errors";
+import { CircularDependencyError, NoMatchingBindingError, ScopeViolationError, TokenNotBoundError } from "#errors";
 import { injectAll, injectOptional } from "#injection/descriptor";
 import { whenParentIs } from "#resolution/select/constraints";
 
@@ -47,6 +47,75 @@ function expectSameFailure(container: Container, resolveTarget: () => unknown): 
   expect(validated.message).toBe(resolved.message);
   return validated;
 }
+
+describe("validate(container) — @inject accessors", () => {
+  it("reports an accessor that nothing binds, as the resolve would", () => {
+    @injectable([Database])
+    class Dashboard {
+      @inject(LoggerToken) accessor logger!: Logger;
+
+      constructor(readonly db: Database) {}
+    }
+    const container = Container.create();
+    container.bind(Dashboard).toSelf().singleton();
+    container
+      .bind(Database)
+      .toDynamic(() => new Database(silentLogger))
+      .singleton();
+
+    const error = expectSameFailure(container, () => container.resolve(Dashboard));
+
+    expect((error as TokenNotBoundError).path).toEqual(["Dashboard", "test:Logger"]);
+  });
+
+  it("reports a cycle that an accessor closes", () => {
+    const PanelToken = token<object>("test:Panel");
+
+    @injectable()
+    class Screen {
+      @inject(PanelToken) accessor panel!: object;
+    }
+
+    @injectable([Screen])
+    class Panel {
+      constructor(readonly screen: Screen) {}
+    }
+    const container = Container.create();
+    container.bind(Screen).toSelf().singleton();
+    container.bind(PanelToken).to(Panel).singleton();
+
+    expect(expectSameFailure(container, () => container.resolve(Screen))).toBeInstanceOf(CircularDependencyError);
+  });
+
+  it("reports a shorter-lived service that an accessor of a base class takes", () => {
+    @injectable()
+    class Base {
+      @inject(LoggerToken) accessor logger!: Logger;
+    }
+
+    @injectable()
+    class Report extends Base {}
+    const container = Container.create();
+    container.bind(LoggerToken).toDynamic(() => silentLogger);
+    container.bind(Report).toSelf().singleton();
+
+    expect(caught(() => validate(container))).toBeInstanceOf(ScopeViolationError);
+  });
+
+  it("accepts an accessor whose service lives as long as the singleton", () => {
+    @injectable()
+    class Dashboard {
+      @inject(LoggerToken) accessor logger!: Logger;
+    }
+    const container = Container.create();
+    container.bind(LoggerToken).toConstantValue(silentLogger);
+    container.bind(Dashboard).toSelf().singleton();
+
+    expect(() => {
+      validate(container);
+    }).not.toThrow();
+  });
+});
 
 describe("validate(container) — dependencies that cannot resolve", () => {
   it("reports a required dependency nothing binds, with the path from the singleton", () => {

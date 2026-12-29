@@ -27,6 +27,8 @@ export function whenNoParentIs(token: Token<unknown> | Constructor): BindingCons
 /**
  * Matches when at least one ancestor frame resolves the given token.
  *
+ * @remarks The direct parent is not an ancestor; {@link whenParentIs} asks about it.
+ *
  * @since 0.3.16-canary.0
  */
 export function whenAnyAncestorIs(token: Token<unknown> | Constructor): BindingConstraint {
@@ -35,6 +37,8 @@ export function whenAnyAncestorIs(token: Token<unknown> | Constructor): BindingC
 
 /**
  * Matches when no ancestor frame resolves the given token.
+ *
+ * @remarks The direct parent is not an ancestor; {@link whenNoParentIs} asks about it.
  *
  * @since 0.3.16-canary.0
  */
@@ -65,6 +69,8 @@ export function whenParentNamed<Names extends string>(
 
 /**
  * Matches when at least one ancestor resolves the given token at the slot carrying the given name.
+ *
+ * @remarks The direct parent is not an ancestor; {@link whenParentNamed} asks about it.
  *
  * @since 0.3.16-canary.0
  */
@@ -97,6 +103,8 @@ export function whenParentTagged(criterion: BindingTag): BindingConstraint {
 
 /**
  * Matches when at least one ancestor slot carries the given tag pair.
+ *
+ * @remarks The direct parent is not an ancestor; {@link whenParentTagged} asks about it.
  *
  * @since 0.3.16-canary.0
  */
@@ -134,8 +142,9 @@ export function whenParentTaggedAll(tags: ReadonlyArray<BindingTag>): BindingCon
 
 /**
  * Matches when at least one ancestor slot carries **all** of the given tag pairs.
- * Equivalent to AND-composing multiple `whenAnyAncestorTagged` calls but evaluates
- * in a single predicate invocation — no intermediate closure allocations.
+ *
+ * @remarks Two ancestors with one pair each do not match, where two `whenAnyAncestorTagged` calls would. The direct
+ * parent is not an ancestor; {@link whenParentTaggedAll} asks about it.
  *
  * @since 0.3.16-canary.1
  */

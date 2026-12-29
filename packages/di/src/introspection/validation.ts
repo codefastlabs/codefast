@@ -173,7 +173,8 @@ function isSingletonStaticAnalyzableBinding(binding: Binding): boolean {
 }
 
 /**
- * DFS over explicit constructor / `toResolved*` dependency edges, following `toAlias` chains to the terminal binding.
+ * DFS over the dependencies a class or a `toResolved*` factory declares, following `toAlias` chains to the terminal
+ * binding.
  *
  * @remarks Every binding reached is a singleton resolved from its owner's chain, so a required miss or a repeat
  * on one path fails however the graph is entered; a `toDynamic*` edge is scope-checked, its factory not descended.
@@ -269,10 +270,13 @@ function peekDependencyCandidates(
   return found === undefined ? [] : [found];
 }
 
-/** What a binding declares up front — a class's params, a factory's descriptors, else nothing. */
+/** What a binding declares: a class's params and `@inject` accessors, a factory's descriptors, else nothing. */
 function staticDependencies(binding: Binding, reader: MetadataReader): ReadonlyArray<DependencySlot> {
   if (binding.kind === "class") {
-    return reader.getConstructorMetadata(binding.target)?.params ?? [];
+    const params = reader.getConstructorMetadata(binding.target)?.params ?? [];
+    const accessors = reader.getAccessorMetadata?.(binding.target);
+    // The params first, as a resolve asks for them: an accessor is filled once `new` runs.
+    return accessors === undefined ? params : [...params, ...accessors.map((accessor) => accessor.descriptor)];
   }
   if (binding.kind === "resolved" || binding.kind === "resolved-async") {
     return binding.deps;

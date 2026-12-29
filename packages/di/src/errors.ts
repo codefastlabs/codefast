@@ -415,7 +415,7 @@ export class AsyncModuleLoadError extends DiError {
 }
 
 /**
- * A `scoped` binding resolved from a container with no child scope context.
+ * A `scoped` binding resolved in the root container, for a caller there or for a singleton that the root owns.
  *
  * @since 0.3.16-canary.0
  */
@@ -426,7 +426,7 @@ export class MissingScopeContextError extends DiError {
 
   constructor(tokenName: string) {
     super(
-      `Token '${tokenName}' is scoped but was resolved from a container without a child scope context. Use container.createChild() to create a scoped context.`,
+      `Token '${tokenName}' is scoped, and was asked for from the root container or by a singleton that the root owns. Resolve it from a child opened with container.createChild(), or make that singleton scoped.`,
     );
     this.tokenName = tokenName;
   }

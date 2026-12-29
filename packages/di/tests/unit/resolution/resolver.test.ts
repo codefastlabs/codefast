@@ -131,6 +131,21 @@ describe("scope semantics", () => {
     expect(() => container.resolve(scopedToken)).toThrow(MissingScopeContextError);
   });
 
+  it("a singleton that the root owns cannot take a scoped service, from a child either", () => {
+    @injectable()
+    class Session {}
+
+    @injectable([Session])
+    class Mailer {
+      constructor(readonly session: Session) {}
+    }
+    const root = Container.create();
+    root.bind(Session).toSelf().scoped();
+    root.bind(Mailer).toSelf().singleton();
+
+    expect(() => root.createChild().resolve(Mailer)).toThrow(MissingScopeContextError);
+  });
+
   it("scoped resolve caches per child and differs across children", () => {
     @injectable()
     class Scoped {}

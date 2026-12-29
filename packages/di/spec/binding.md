@@ -51,8 +51,9 @@ hooks**.
 >   ([why](../DECISIONS.md#the-default-scope-is-transient-and-no-container-overrides-it)).
 > - The `on*()` lifecycle hooks are **only available after `scope()` is called** explicitly. If you do not need
 >   lifecycle hooks, you can skip `scope()` and take the transient default.
-> - A `scoped` binding is only a singleton within the child container that first resolves it. Resolving `scoped`
->   directly from a parent container (with no child scope context) throws `MissingScopeContextError`.
+> - A `scoped` binding is only a singleton within the child container that first resolves it. Resolving `scoped` in the
+>   root container throws `MissingScopeContextError`, whether a caller asks there or a singleton that the root owns
+>   does.
 > - **Singleton cache ownership:** a singleton is cached at the container where the binding is defined — not at the
 >   container that called resolve. When `child.resolve(SomeToken)` walks up to the parent and finds a singleton binding
 >   there, the instance is cached at the **parent**. `child.disposeAsync()` only deactivates singletons defined at the

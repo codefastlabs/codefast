@@ -262,8 +262,8 @@ class Dashboard {
 The container fills the accessors before the constructor body runs and calls `@postConstruct()` after `new` returns
 ([the full lifecycle order](binding.md#lifecycle-hooks)). When the container builds the class, an accessor's dependency
 is resolved as a dependency of that class: a `when()` constraint sees the class as its parent, and a cycle through an
-accessor throws `CircularDependencyError`. An accessor built from `injectOptional()` resolves optionally. The decorator
-supplies only the initial value; it does not override `get` or `set`.
+accessor throws `CircularDependencyError`. The decorator supplies only the initial value; it does not override `get` or
+`set`. Only `inject()` is a decorator, so an accessor is always a required, single dependency.
 
 ### Outside a container context
 
@@ -286,9 +286,8 @@ const instance = runWithContainer(container, () => new Dashboard());
 >   context does not survive an `await`, and a callback returning a `Promise` is rejected by the return type (it
 >   resolves to `never`).
 > - `getActiveContainer()` returns the active container, or `undefined` when no context is open.
-> - A hand-built instance's accessor resolves through the active container's `resolve` (or `resolveOptional`, for an
->   `injectOptional()` accessor), as any caller would. The request is top-level: a `when()` constraint sees no parent,
->   and cycle detection does not span the hand-built class.
+> - A hand-built instance's accessor resolves through the active container's `resolve`, as any caller would. The request
+>   is top-level: a `when()` constraint sees no parent, and cycle detection does not span the hand-built class.
 > - Only accessor injection is bridged. Lifecycle belongs to the resolver, so a hand-built instance does **not** run
 >   `@postConstruct`, and the container does not dispose it either.
 > - The container opens this context itself when it constructs a class with accessor injection, so a resolve needs no
