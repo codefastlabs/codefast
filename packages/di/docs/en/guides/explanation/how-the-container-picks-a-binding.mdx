@@ -24,7 +24,8 @@ Pick a request, and see what becomes of each.
 A binding matches when the request states every one of its conditions. The request may state more than that. So a longer
 request matches more bindings, never fewer.
 
-The default binding, the one with no conditions, is the exception. It answers only a request that states nothing.
+The default binding, the one with no conditions, is the exception. It answers only a request that states nothing, unless
+it is an alias, which hands the name and tags of the request on to its target.
 
 A binding can also carry a `when()` condition, a function that reads who is asking. It is checked last, and a binding it
 refuses no longer counts. It adds to the other conditions and does not replace them: a binding with only a `when()` is

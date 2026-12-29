@@ -21,8 +21,8 @@ it closed, and fails with `DISPOSED_CONTAINER`.
 
 ## Check the graph at boot
 
-Call `validate(container)` once the root is wired. It rejects a singleton that depends on a scoped service — a singleton
-would keep the first request's instance for its whole life — before any request arrives.
+Call `validate(container)` once the root is wired. It rejects a singleton that depends on a scoped service before any
+request arrives. Without the check, the first request that needs that singleton fails with `MISSING_SCOPE_CONTEXT`.
 
 ## In TanStack Start
 

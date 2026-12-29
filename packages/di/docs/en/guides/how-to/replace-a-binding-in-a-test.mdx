@@ -24,8 +24,8 @@ for first.
 Swap before you resolve anything. A singleton that is already built keeps what it was given.
 
 `rebind` removes every binding of the token, the named ones as well. To change only one of several, use `bind` with the
-same name or tags: it replaces that one and leaves the others. Bindings with a `when()` or `many()` are not replaced
-this way, so use `rebind` for those.
+same name or tags: it replaces that one and leaves the others. A binding with only a `when()`, or one marked `many()`,
+is not replaced this way, so use `rebind` for those.
 
 Dispose the container after each test, so what it opened is closed.
 

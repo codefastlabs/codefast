@@ -110,10 +110,12 @@ return await next({ context: { scope } }); // not `return next(…)`
 
 ### A singleton must not depend on request state
 
-A singleton built during request A keeps request A's `scoped` instance forever — a _captive dependency_. Call
-`validate(root)` once at boot, after every module is loaded: it walks the graph and throws `ScopeViolationError` for a
-singleton that reaches a `scoped` or `transient` binding. It does not report a `scoped` service whose `RequestContext`
-is unbound on the root — that binding arrives with each child, which is the point.
+A singleton lives on the root, outside every request. One that needs a `scoped` service fails with
+`MissingScopeContextError` at the first request that asks for it; one that needs a `transient` service keeps that
+instance for its whole life — a _captive dependency_. Call `validate(root)` once at boot, after every module is loaded:
+it walks the graph and throws `ScopeViolationError` for a singleton that reaches a `scoped` or `transient` binding. It
+does not report a `scoped` service whose `RequestContext` is unbound on the root — that binding arrives with each child,
+which is the point.
 
 ### Teardown failures surface from the block
 
@@ -154,7 +156,7 @@ the framework, and says why a loader is the wrong hook.
 - [Example 03](../03-scopes-and-child-containers/main.ts) — the three lifetimes, and why `scoped` needs a child
   container.
 - [Example 05](../05-async-lifecycle/main.ts) — async lifecycle hooks and `await using` on the root.
-- [Example 09](../09-error-handling/main.ts) — the error types, and how to catch and recover from each.
+- [Example 09](../09-error-handling/main.ts) — the error types, how to catch each, and the fix where there is one.
 - [Child containers](../../spec/container.md#child-containers) — the normative contract behind every rule above.
 
 ## License

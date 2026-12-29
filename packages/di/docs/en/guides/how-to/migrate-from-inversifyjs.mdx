@@ -44,7 +44,7 @@ differ, and so does some behavior. Read that part first, because part of it chan
   />
   <Feature
     title="A module loaded twice"
-    description="InversifyJS runs it twice and binds twice. Here the second load changes nothing."
+    description="InversifyJS runs it twice and binds twice, and one `unload` removes both. Here the second load binds nothing and is only counted: the module stays until you unload it as often as you loaded it."
   />
 </FeatureGrid>
 
@@ -126,6 +126,6 @@ lists most calls by the name they have here.
 
 ## Next
 
-- [How the container picks a binding](/guides/explanation/how-the-container-picks-a-binding) explains the first two
-  differences.
+- [How the container picks a binding](/guides/explanation/how-the-container-picks-a-binding) explains why a later
+  binding replaces an earlier one, and what a list returns.
 - [Split bindings into modules](/guides/how-to/split-bindings-into-modules) for what `import` does.

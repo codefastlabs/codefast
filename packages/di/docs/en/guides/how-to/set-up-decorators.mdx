@@ -45,7 +45,7 @@ first in your entry point.
 Leave `experimentalDecorators` and `emitDecoratorMetadata` off. They select the older kind of decorator, which this
 package does not use.
 
-The types of the package name `AsyncDisposable`, which `await using` works with. A program for Node has it from
+The types of the package name `Symbol.asyncDispose`, which `await using` calls. A program for Node has it from
 `@types/node`. A program for browsers keeps `skipLibCheck` on and closes a container with `disposeAsync()`, since Safari
 has `await using` only from version 27.3. Once every browser you support has it, add `ESNext.Disposable` to `lib`
 instead.

@@ -5,6 +5,7 @@ apis:
   - whenNamed
   - whenTagged
   - whenParentIs
+  - whenAnyAncestorIs
   - resolveAll
 ---
 
@@ -35,7 +36,12 @@ asks for the token as usual.
 
 <ComponentSource name="choose-implementation" region="parent" />
 
-It looks at the service that asks directly. To match one anywhere above, use `whenAnyAncestorIs`.
+It looks only at the service that asks directly, and `whenAnyAncestorIs` only at the ones above that. To give the value
+to a service and to all that is built for it, accept either:
+
+<ComponentSource name="choose-implementation" region="anywhere" />
+
+Pass the function to `when` in place of `whenParentIs(Reports)`.
 
 ## Take all of them
 

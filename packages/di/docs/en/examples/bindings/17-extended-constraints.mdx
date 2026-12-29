@@ -15,9 +15,9 @@ apis:
 One token gets several bindings, each guarded by a predicate over the chain that is being resolved. The parent
 predicates (`whenParentIs`, `whenNoParentIs`, `whenParentNamed`, `whenParentTagged`, `whenParentTaggedAll`) look only at
 the consumer one level up; the ancestor predicates (`whenAnyAncestorIs`, `whenNoAncestorIs`, `whenAnyAncestorNamed`,
-`whenAnyAncestorTagged`, `whenAnyAncestorTaggedAll`) walk the whole chain. A logger resolved deep under a payment
-orchestrator gets the audit binding, while the same logger under a billing orchestrator gets the standard one, though
-neither orchestrator injects the logger directly.
+`whenAnyAncestorTagged`, `whenAnyAncestorTaggedAll`) look at every consumer above that one, and never at that one
+itself. A logger resolved deep under a payment orchestrator gets the audit binding, while the same logger under a
+billing orchestrator gets the standard one, though neither orchestrator injects the logger directly.
 
 The named predicates take the parent's token as well as the slot name, so a `"primary"` slot on one token is not
 confused with a `"primary"` slot on another. The tagged predicates check tags on the parent or ancestor binding;

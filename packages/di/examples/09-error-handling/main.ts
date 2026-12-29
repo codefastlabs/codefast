@@ -1,4 +1,4 @@
-/** Demonstrates the container's errors and their `code`, and how to catch and recover from each. */
+/** Demonstrates the container's errors and their `code`: how to catch each, and the fix where there is one. */
 
 import {
   AsyncModuleLoadError,
@@ -182,9 +182,8 @@ item("Fixed with toDynamic", repairedService instanceof UnmarkedService);
 
 section("6. ScopeViolationError — captive dependency");
 
-// Captive dependency: singleton depends on a scoped binding.
-// The singleton is created once and captures the scoped instance forever,
-// breaking the scoped isolation guarantee.
+// Captive dependency: a singleton depends on a scoped binding. The root owns the singleton and has no scoped instance to
+// give it, so resolving it would throw MissingScopeContextError; validate() finds the mistake before that.
 
 const ScopedServiceToken = token<ScopedService>("error-handling:ScopedService");
 const SingletonConsumerToken = token<SingletonConsumer>("error-handling:SingletonConsumer");

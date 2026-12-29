@@ -47,7 +47,7 @@ changes.
   />
   <Feature
     title="MISSING_SCOPE_CONTEXT"
-    description="A scoped service was asked for outside a child container. Open one with `createChild`."
+    description="A scoped service was asked for from the root, or by a singleton that the root owns. Resolve it from a child opened with `createChild`, or make that singleton scoped."
   />
   <Feature
     title="MISSING_METADATA"
@@ -86,13 +86,14 @@ factory either, so prefer `toResolved` where you want the check.
 
 ## Draw the whole graph
 
-`generateDependencyGraph` returns every binding and what it needs. `toMermaidGraph` writes it as a Mermaid diagram,
-which GitHub draws in a `mermaid` code block.
+`generateDependencyGraph` returns every binding and the dependencies it declares; what a `toDynamic` factory resolves
+inside does not show. `toMermaidGraph` writes the graph as a Mermaid diagram, which GitHub draws in a `mermaid` code
+block.
 
 <ComponentSource name="failed-resolve" region="graph" />
 
 ## Next
 
 - [Choosing a scope](/guides/explanation/choosing-a-scope) explains the rule behind `SCOPE_VIOLATION`.
-- The [error handling example](/examples/diagnostics/09-error-handling) provokes most of these errors and recovers from
-  each.
+- The [error handling example](/examples/diagnostics/09-error-handling) provokes most of these errors, and shows the fix
+  where there is one.

@@ -40,7 +40,7 @@ description:
     <Feature
       problem="A typo'd mock that binds nothing and passes"
       title="It fails at .compile() instead"
-      description="Naming a token the unit does not declare is an `UndeclaredDependencyError`, and a failed compile disposes its container."
+      description="Naming a token the unit does not declare is an `UndeclaredDependencyError`, thrown before anything is built."
     />
   </FeatureGrid>
 </Section>
@@ -54,7 +54,8 @@ description:
 </Section>
 
 <Section title="Mistakes fail early, by name" href="/api/errors" label="Every error class">
-  A setup mistake fails at `createTestBed()` or `.compile()`, before a test runs, with an error you can match by name.
+  A setup mistake fails at `createTestBed()` or `.compile()`, before the class under test does anything, with an error
+  you can match by name.
 </Section>
 
 <Section title="Reference">

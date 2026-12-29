@@ -69,7 +69,7 @@ goes through the test line by line.
 - [Replace a binding in a test](https://di.codefastlabs.com/guides/how-to/replace-a-binding-in-a-test), when you want
   your real wiring with one thing changed
 
-A coding agent can start from [`llms.txt`](https://di-testing.codefastlabs.com/llms.txt), which lists every page as
+A coding agent can start from [`llms.txt`](https://di-testing.codefastlabs.com/llms.txt), which lists every guide as
 Markdown.
 
 ## Versions

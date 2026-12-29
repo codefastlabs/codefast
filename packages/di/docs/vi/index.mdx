@@ -15,8 +15,8 @@ description:
 
 <Section title="Hỏi container vì sao">
   Hai logger cùng được gắn vào một token: một logger thường, và một audit logger chỉ dành cho `PaymentGateway`.
-  `explain()` cho biết một yêu cầu chọn logger nào và quy tắc nào đã quyết định, còn `validate()` kiểm tra toàn bộ đồ
-  thị phụ thuộc trước khi có gì được tạo ra.
+  `explain()` cho biết một yêu cầu chọn logger nào và quy tắc nào đã quyết định, còn `validate()` kiểm tra mọi singleton
+  trước khi có gì được tạo ra.
 
   <Demo name="ask-container" source="ask-why" />
 </Section>
@@ -52,7 +52,7 @@ description:
   <FeatureGrid variant="list">
     <Feature
       title="Bộ công cụ biên dịch được decorator chuẩn"
-      description="tsx, Vite và Vitest dùng được ngay; esbuild cần target thấp hơn `esnext`. Nếu không có công cụ như vậy, bạn nối bằng `toResolved` và module, hai cách không cần decorator."
+      description="Bản hiện hành của Vite, Vitest, tsx và Bun tự làm việc này; esbuild cần target thấp hơn `esnext`. Nếu không có công cụ như vậy, bạn nối bằng `toResolved` và module, hai cách không cần decorator."
     />
     <Feature
       title="Phiên bản tối thiểu của Node.js và TypeScript"
