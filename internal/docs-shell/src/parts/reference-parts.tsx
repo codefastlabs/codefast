@@ -22,8 +22,8 @@ export interface SourceCaptionProps {
 }
 
 /**
- * The line under a captured output that says which run it is from, kept out of the search. It sits 8px under the
- * output, in a column whose gap is 20px.
+ * The line under a panel that says which run its output is from, or which file its code is a part of, kept out of the
+ * search. It sits 8px under the panel, in a column whose gap is 20px.
  *
  * @since 0.0.1
  */

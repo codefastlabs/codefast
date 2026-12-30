@@ -1969,9 +1969,10 @@ their own looked for it in vain.
 
 **Decision.** A block of code is headed by its `title`, or by the name of its file, and nothing stands under it. Where a
 page shows several regions of one file, the accessible name of each says which one. A caption stays where it changes how
-a reader takes what they see: the run that an example's output is from and how it ended, the version that gave a demo's
-answers, that a demo sends nothing. The words of our tools, "region" and "docs-capture" among them, are on no page. The
-row under the title of a reference page still links to the file on GitHub, for whoever wants to change it.
+a reader takes what they see: the run that an example's output is from and how it ended, that its code is a part of a
+file, with a link to the whole of it, the version that gave a demo's answers, that a demo sends nothing. The words of
+our tools, "region" and "docs-capture" among them, are on no page. The row under the title of a reference page still
+links to the file on GitHub, for whoever wants to change it.
 
-**Consequences.** `SourceCaption` stands under captured output alone. To see where a block of code comes from, a
-maintainer reads the page's source.
+**Consequences.** `SourceCaption` stands under an example and under the captured run of a command, and nowhere else. To
+see where a block of code comes from, a maintainer reads the page's source.

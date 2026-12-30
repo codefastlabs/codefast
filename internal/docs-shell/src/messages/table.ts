@@ -153,6 +153,8 @@ export interface Messages {
     readonly copyCommand: string;
     readonly copyOutput: string;
     readonly cross: string;
+    /** Says that the code shown is a part of `file`. */
+    readonly excerpt: (file: ReactNode) => ReactNode;
     readonly files: (name: string) => string;
     readonly output: string;
     readonly outputScrolls: string;

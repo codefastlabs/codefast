@@ -147,6 +147,7 @@ export const en: Messages = {
     copyCommand: "Copy command",
     copyOutput: "Copy output",
     cross: "cross mark",
+    excerpt: (file) => rich`Part of ${file}`,
     files: (name) => `Files of example ${name}`,
     output: "Output",
     outputScrolls: "Captured output, scrollable",

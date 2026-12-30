@@ -270,7 +270,19 @@ export function Example({ children, files, name, output, path, quoted, readme, r
       />
       {panel === "output" ? (
         <SourceCaption>{example.captured(<code className={CAPTION_CODE_CLASS}>{fromPackage}</code>)}</SourceCaption>
-      ) : null}
+      ) : shownRegion === undefined ? null : (
+        <SourceCaption>
+          {example.excerpt(
+            <a
+              className="hit-area text-primary underline underline-offset-4"
+              href={githubBlobUrl(config.ref, `${path}/${shownPath}`)}
+            >
+              {shownPath}
+              <ExternalLinkLabel />
+            </a>,
+          )}
+        </SourceCaption>
+      )}
       {readme === undefined ? null : (
         <a
           className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"

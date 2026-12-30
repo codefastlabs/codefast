@@ -88,6 +88,10 @@ describe("Example", () => {
 
     expect(screen.getByLabelText("main.ts, setup, scrollable code")).toBeDefined();
     expect(screen.queryByText(/^Captured from/)).toBeNull();
+    expect(screen.getByText(/^Part of/).textContent).toMatch(/^Part of main\.ts/);
+    expect(screen.getByRole("link", { name: /^main\.ts/ }).getAttribute("href")).toContain(
+      "/blob/main/packages/ui/examples/01-basic/main.ts",
+    );
     expect(screen.getByRole("tablist", { name: "Example 01" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy command" })).toBeDefined();
     expect(screen.getByRole("link", { name: /Full walkthrough on GitHub/ }).getAttribute("href")).toContain(
@@ -159,5 +163,6 @@ describe("Example", () => {
     expect(screen.queryByText(LAYERED_FILES[0]?.code ?? "")).toBeNull();
     // The region belongs to the entry, so another file's code is named by its path alone.
     expect(screen.getByLabelText("composition/bootstrap.ts, scrollable code")).toBeDefined();
+    expect(screen.queryByText(/^Part of/)).toBeNull();
   });
 });

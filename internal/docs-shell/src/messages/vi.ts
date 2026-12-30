@@ -147,6 +147,7 @@ export const vi: Messages = {
     copyCommand: "Sao chép lệnh",
     copyOutput: "Sao chép đầu ra",
     cross: "dấu chéo",
+    excerpt: (file) => rich`Một phần của ${file}`,
     files: (name) => `Các tệp của ví dụ ${name}`,
     output: "Đầu ra",
     outputScrolls: "Đầu ra ghi lại, cuộn được",
