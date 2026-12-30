@@ -79,6 +79,36 @@ describe("runExportsGenerate", () => {
     expect(read(manifestPath)).toBe(before);
   });
 
+  it("fails on a module that an older build left in dist/, and leaves package.json as it is", async () => {
+    const { fs, read } = project();
+    const before = read(manifestPath);
+    await fs.writeFile(path.join(root, "packages/kit/dist/gone.js"), "export {};\n", "utf8");
+
+    const outcome = await runExportsGenerate(
+      await createCommandContext(fs, { cwd: root, target: "packages/kit", flags: { dryRun: false, check: false } }),
+    );
+
+    expect(outcome.ok && outcome.value.packages).toEqual([
+      expect.objectContaining({
+        status: "failed",
+        reason:
+          "dist/ has modules without their source (./src/gone.ts) — delete dist/ and build it again, or set `source` to false",
+      }),
+    ]);
+    expect(read(manifestPath)).toBe(before);
+  });
+
+  it("lists every module of dist/ when the exports name no source", async () => {
+    const { fs, read } = project({ exports: { "@acme/kit": { source: false } } });
+    await fs.writeFile(path.join(root, "packages/kit/dist/gone.js"), "export {};\n", "utf8");
+
+    await runExportsGenerate(
+      await createCommandContext(fs, { cwd: root, target: "packages/kit", flags: { dryRun: false, check: false } }),
+    );
+
+    expect(JSON.parse(read(manifestPath) ?? "")).toMatchObject({ exports: { "./gone": { import: "./dist/gone.js" } } });
+  });
+
   it("skips a package the config sets to false, by name or glob", async () => {
     const { fs } = project({ exports: { "@acme/*": false } });
 

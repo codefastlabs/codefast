@@ -84,6 +84,7 @@ describe("exports:generate", () => {
     const modules = ["index", "button", "dialog"].flatMap((name) => [
       [path.join(root, `dist/${name}.js`), "export {};\n"],
       [path.join(root, `dist/${name}.d.ts`), "export {};\n"],
+      [path.join(root, `src/${name}.ts`), "export {};\n"],
     ]);
     const memory = createMemoryFilesystem({
       [manifest]: `${JSON.stringify({ name: "@acme/ui", type: "module" })}\n`,

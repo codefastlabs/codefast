@@ -14,6 +14,9 @@ stylesheet that the build made, and none for one that is gone.
 The command reads `dist/`, so build first. Then run `pnpm exec codefast exports:generate` for every package, or name the
 folder of one: `pnpm exec codefast exports:generate packages/ui`. A package without a `dist/` is skipped.
 
+The command fails when `dist/` has a module whose source is gone, as after a build cache put new files beside old ones.
+Delete that `dist/` and build again.
+
 A package with a button and a dialog gets these entries:
 
 <ComponentSource name="generated-exports" title="package.json" />

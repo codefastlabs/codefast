@@ -21,8 +21,9 @@ artifact or any decision.** Bash is for reading git, building, and running check
 1. `internal/docs-shell/ARCHITECTURE.md`: how the sites work. Then the rollout issue
    (https://github.com/codefastlabs/codefast/issues/1374, read with `gh issue view 1374`): what the sites are for and
    where each step stands.
-2. `internal/docs-shell/DECISIONS.md` and each package's `DECISIONS.md` that the boards cover: its Charter, its
-   Non-goals and its active decisions.
+2. In `internal/docs-shell/DECISIONS.md` and in the `DECISIONS.md` of each package that the scope covers: the Charter
+   and the Non-goals where the file has them, and every active entry on a part in scope, found by its heading. The files
+   are long; do not read them from end to end.
 3. `.claude/rules/docs.md` and `.claude/rules/web.md`.
 4. The canvas. The prompt gives its link. Call `list_files`, then `read_file` with `paths` for `project/canvas.json`,
    `project/boards.json`, each board in scope, `project/site.css` and the parts each board imports. Read the sticky
@@ -95,20 +96,21 @@ boards in scope; a board you did not open is listed as not verified, never passe
 
 ## Gate 2: accept the implementation
 
-Scope: a PR, a branch or a site. Build the site, start its preview from `.claude/launch.json` in the checkout under
-review and open each page the change touches on every site the prompt names. View each at 1440px and 390px, in light and
-dark, and exercise every control on it. Read the rendered page; do not judge from source alone. Count the sites you
-opened against the sites in scope; a site you did not open is listed as not verified, never passed.
+Scope: a PR, a branch or a site. Serve the site's build with `pnpm --filter @apps/<site> site-check --serve`, run in the
+background from the checkout under review: it builds first, serves as Vercel would and prints an address of its own. The
+servers of `.claude/launch.json` run from source and prove nothing here. Open each page the change touches on every site
+the prompt names. View each at 1440px and 390px, in light and dark, and exercise every control on it. Read the rendered
+page; do not judge from source alone. Count the sites you opened against the sites in scope; a site you did not open is
+listed as not verified, never passed.
 
 **Measure first.** Run the [site-check](../skills/site-check/SKILL.md) skill on the pages in scope, with `--shoot` for
 the pictures you compare with the boards. It covers overflow, accessibility, errors, links to a heading, the keyboard's
 stops and the demos, so spend the review on what it cannot judge: the boards, the words, the states a click or a key
 opens. Write a script of your own only for a question it does not ask.
 
-Parallel sessions share the configured ports, so a preview moves to a free port when its own is taken. Open the URL
-`preview_start` returns, never a remembered `localhost` port, and before reading a page confirm the server runs from the
-checkout under review: `lsof -nP -iTCP:<port> -sTCP:LISTEN -t` gives its pid, `lsof -p <pid> -a -d cwd` its folder. Name
-that folder for each site under **Verification**; a page served from another checkout is not verified.
+Open only the address that your own command printed, since other sessions serve sites on this computer too, and stop
+each server by its own id when you are done. Name the folder you served each site from under **Verification**; a page
+served from another checkout is not verified.
 
 - **A part, template or home, built or changed,** is compared with its board, a page type with its template and parts:
   section order, structure, controls and what each changes over what scope, states, the shell's own labels, link

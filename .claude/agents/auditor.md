@@ -15,8 +15,8 @@ installed declarations, and run checks/tests/builds.
 files only load when you read a matching file (`Glob` and `Grep` do not load them). Before reviewing, read:
 
 1. The target scope (`git status --short`, `git diff`, or the named files/packages).
-2. For each touched package: its `CLAUDE.md`, `DECISIONS.md` (Charter, Non-goals, and active/superseded decisions), and
-   `spec/` or `ARCHITECTURE.md` when present.
+2. For each touched package: its `CLAUDE.md`, the Charter, the Non-goals and the entries on what changed in its
+   `DECISIONS.md`, found by their headings, and `spec/` or `ARCHITECTURE.md` when present.
 3. For `.changeset/*.md` or `packages/*/src/` changes: `.claude/skills/release/SKILL.md`.
 
 ## Checklist

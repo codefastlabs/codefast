@@ -1,6 +1,7 @@
 /** Runs the command as a site's script does, in the folder of the site. */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -60,6 +61,21 @@ describe("site-check", () => {
       output: `site-check: SITE_CHECK_PART is the number of a part and how many there are, such as 1/2, not ${part}`,
       status: 2,
     });
+  });
+
+  test("serves the build until it is stopped", async () => {
+    const server = spawn(CLI, ["--serve"], { cwd: app, env: { ...process.env, TURBO_HASH: "built" } });
+
+    try {
+      const [said] = (await once(server.stdout, "data")) as [Buffer];
+      const origin = /^site-check: @apps\/fake is at (http:\/\/localhost:\d+) until/.exec(String(said))?.[1];
+      const page = await fetch(`${origin ?? ""}/broken`);
+
+      expect(page.status).toBe(200);
+      expect(server.exitCode).toBeNull();
+    } finally {
+      server.kill();
+    }
   });
 
   test("checks the pages it is given, and leaves a picture of each view", () => {
