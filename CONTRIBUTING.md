@@ -184,6 +184,23 @@ pnpm build:packages && pnpm --filter @apps/<package> build
 - In the PR description, say what you ran, not just what you changed. A performance claim needs its figures and the
   command that produced them.
 
+## Becoming a maintainer
+
+One person maintains the packages, and a second is welcome. The owner, [@thevuong](https://github.com/thevuong), invites
+a contributor who has:
+
+- **Made changes that hold.** About five merged pull requests over two months or more, at least one of them in the
+  source of a package, with its tests and its changeset.
+- **Worked from the decisions.** The changes keep to the `DECISIONS.md` of the package, or made the case for another
+  decision before the code.
+- **Helped someone else**, with a review of their pull request or an answer in an issue or a discussion.
+
+Ask in [Discussions](https://github.com/codefastlabs/codefast/discussions) at any time, and the answer says what is
+missing.
+
+A maintainer sorts the issues, reviews pull requests and merges them once every check is green. The owner reviews each
+change to a charter, a decision or a spec, and alone merges the release pull request, which publishes to npm.
+
 ## Reporting problems
 
 - **Bugs and performance regressions:** the
