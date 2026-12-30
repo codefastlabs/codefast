@@ -4,6 +4,7 @@ description:
   Choose whether Google's tag waits for consent, keep it in step with the visitor's choice, and send it your events.
 apis:
   - createGoogleAnalyticsDestination
+  - createClientTracker
   - GtagConsentBootstrap
   - useGoogleConsentSync
 ---
@@ -52,8 +53,14 @@ next page load. To silence it at once, use
 
 ## Send your events
 
-Add `createGoogleAnalyticsDestination()` to the tracker's `destinations`. It sends the events of your catalog, and only
-while analytics is allowed. Page views are not among them, because the tag counts those itself.
+The tracker takes the events of [your catalog](/guides/tutorials/first-event#define-the-event) and hands them to each of
+its destinations, Google here:
+
+<ComponentSource name="google-tracker" title="tracking.ts" />
+
+`tracker.track("copy_code", { name: "button" })` then reaches Google, and only while analytics is allowed. Page views
+are not among your events, because the tag counts those itself. If you have a tracker already, add
+`createGoogleAnalyticsDestination()` to its `destinations`.
 
 Google takes a name of up to 40 letters, digits and underscores that starts with a letter. An event with another name is
 left out, with a warning in the console.
