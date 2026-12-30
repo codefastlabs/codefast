@@ -737,11 +737,14 @@ class DefaultContainer implements Container {
     if (![...walk([importer], pendingImportsOf)].every(hasEndedWell)) {
       return true;
     }
-    if (walk([importer], holdersOf).some(isHeldByCaller)) {
+    const holders = [...walk([importer], holdersOf)];
+    if (holders.some(isHeldByCaller)) {
       return false;
     }
-    // Found again, it would be without what it was to import.
-    this.#forget(importer);
+    // Found again, it would be without what it was to import, and so would those that hold it.
+    for (const loaded of holders) {
+      this.#forget(loaded);
+    }
     return true;
   }
 

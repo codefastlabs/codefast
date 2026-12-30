@@ -212,6 +212,38 @@ describe("an import made after the setup has ended", () => {
     expect(container.resolve(alpha)).toBe("setup 2");
   });
 
+  it("leaves no module bound without what it imports, when the next load finds one that held the importing module", async () => {
+    const { promise: closed, resolve: close } = Promise.withResolvers<void>();
+    const builders: Array<AsyncModuleBuilder> = [];
+    const importer = Module.createAsync("modules:Importer", async (builder) => {
+      binds(alpha, `setup ${String(builders.push(builder))}`)(builder);
+    });
+    const holder = Module.createAsync("modules:Holder", async (builder) => {
+      binds(gamma, "holder")(builder);
+      builder.import(importer);
+    });
+    const outer = Module.createAsync("modules:Outer", async (builder) => {
+      binds(beta, "outer", () => closed)(builder);
+      builder.import(holder);
+    });
+    const container = Container.create();
+    await container.loadAsync(outer);
+    const unloading = container.unloadAsync(outer);
+    builders[0]!.import(Module.create("modules:Late", () => {}));
+
+    await container.loadAsync(holder);
+    await container.loadAsync(importer);
+    close();
+    await unloading;
+    await container.unloadAsync(importer);
+
+    // The holder has it still, whoever else has given it back.
+    expect(boundIn(container)).toStrictEqual(["Alpha", "Gamma"]);
+    expect(container.resolve(alpha)).toBe("setup 2");
+    await container.unloadAsync(holder);
+    expect(boundIn(container)).toStrictEqual([]);
+  });
+
   it("is torn down once its setup has ended, when the importing module has gone meanwhile", async () => {
     const { promise: ended, resolve: endSetup } = Promise.withResolvers<void>();
     const { log, logs } = createLog();
