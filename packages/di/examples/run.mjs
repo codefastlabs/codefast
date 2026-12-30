@@ -1,4 +1,4 @@
-// Runs every numbered example with consistent framing and a final PASS/FAIL summary.
+// Runs every numbered example from the package's source, with consistent framing and a final PASS/FAIL summary.
 
 import { spawnSync } from "node:child_process";
 import { readdirSync, writeSync } from "node:fs";
@@ -31,7 +31,7 @@ for (const name of names) {
   line(bold(`\n▶ ${name}`));
 
   const startedAt = Date.now();
-  const { status } = spawnSync("node", ["--import", "tsx/esm", entry], { stdio: "inherit" });
+  const { status } = spawnSync("node", ["--conditions=source", "--import", "tsx/esm", entry], { stdio: "inherit" });
   const elapsedMs = Date.now() - startedAt;
   const passed = status === 0;
 

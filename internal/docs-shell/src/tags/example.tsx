@@ -10,7 +10,7 @@ import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { CodeTabs } from "#parts/code/code-tabs";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { SourceCaption } from "#parts/reference-parts";
-import { githubBlobUrl } from "#site/github";
+import { GITHUB_REPOSITORY, githubBlobUrl } from "#site/github";
 import { useSite } from "#site/site-context";
 import { HeroContext } from "#tags/home-context";
 
@@ -199,7 +199,17 @@ function ExampleFiles({
  *
  * @since 0.0.1
  */
-export function Example({ children, files, name, output, path, quoted, readme, region }: ExampleProps): JSX.Element {
+export function Example({
+  children,
+  files,
+  name,
+  output,
+  path,
+  quoted,
+  readme,
+  region,
+  run,
+}: ExampleProps): JSX.Element {
   const { config } = useSite();
   const { code: codeWords, example, page } = useMessages();
   const inHero = use(HeroContext);
@@ -208,8 +218,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const file = files[selected] ?? files[0];
   const several = files.length > 1;
   // Paths are shown from the package folder, where the run command is typed.
-  const fromPackage = path.replace(/^packages\/[^/]+\//, "");
-  const run = `npx tsx ${fromPackage}/main.ts`;
+  const [, packageFolder = "", fromPackage = path] = /^(packages\/[^/]+)\/(.+)$/.exec(path) ?? [];
   const shownPath = file?.path ?? "main.ts";
   // A region is one of the entry's, so no other file has it.
   const shownRegion = selected === 0 ? region : undefined;
@@ -231,6 +240,15 @@ export function Example({ children, files, name, output, path, quoted, readme, r
           <code>{run}</code>
         </CodePre>
       </CodeBlock>
+      <SourceCaption>
+        {example.runIn(
+          <code className={CAPTION_CODE_CLASS}>{packageFolder}</code>,
+          <a className="hit-area text-primary underline underline-offset-4" href={GITHUB_REPOSITORY}>
+            {example.clone}
+            <ExternalLinkLabel />
+          </a>,
+        )}
+      </SourceCaption>
       <CodeTabs
         aria-label={example.title(number ?? name)}
         data-slot="example"

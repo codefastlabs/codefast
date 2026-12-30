@@ -22,6 +22,7 @@ function renderExample(
         name="01-basic"
         output={OUTPUT}
         path="packages/ui/examples/01-basic"
+        run="npx tsx -C source examples/01-basic/main.ts"
         {...props}
       >
         <Pre>
@@ -42,7 +43,14 @@ function renderLayeredExample({ inHero = false }: { readonly inHero?: boolean } 
   render(
     <TestSite consent={createTestRuntime(createMemoryConsentStorage())}>
       <HeroContext value={inHero}>
-        <Example files={LAYERED_FILES} name="21-shop" output="booted" path="packages/ui/examples/21-shop" region="boot">
+        <Example
+          files={LAYERED_FILES}
+          name="21-shop"
+          output="booted"
+          path="packages/ui/examples/21-shop"
+          region="boot"
+          run="npx tsx -C source examples/21-shop/main.ts"
+        >
           {LAYERED_FILES.map((file) => (
             <Pre key={file.path}>
               <code>{file.code}</code>
@@ -58,7 +66,8 @@ describe("Example", () => {
   it("shows the run command from the package folder and opens on the captured output", () => {
     renderExample();
 
-    expect(screen.getByText("npx tsx examples/01-basic/main.ts")).toBeDefined();
+    expect(screen.getByText("npx tsx -C source examples/01-basic/main.ts")).toBeDefined();
+    expect(screen.getByText(/^Run it in/).textContent).toMatch(/^Run it in packages\/ui of a clone of the repository/);
     expect(screen.getByRole("tab", { name: "Output" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText(/Captured from/).textContent).toBe("Captured from examples/01-basic · exit 0");
   });
@@ -107,7 +116,8 @@ describe("Example", () => {
     expect(screen.getByText("main.ts")).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
     expect(screen.getByLabelText("main.ts, scrollable code")).toBeDefined();
-    expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();
+    expect(screen.queryByText("npx tsx -C source examples/01-basic/main.ts")).toBeNull();
+    expect(screen.queryByText(/^Run it in/)).toBeNull();
     expect(screen.queryByRole("tab", { name: "Output" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Full walkthrough on GitHub/ })).toBeNull();
   });

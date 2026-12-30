@@ -524,7 +524,8 @@ export interface InjectedTagProps {
   Demo: { code?: string | undefined; path?: string | undefined; regions?: ReadonlyArray<ShownRegion> | undefined };
   /**
    * `files` is the example's code, its entry first; `path` is the example's folder and `readme` its walkthrough, both
-   * from the repository root; `quoted` marks a page other than the example's own, which quotes its entry's code.
+   * from the repository root; `run` runs it in its package's folder; `quoted` marks a page other than the example's own,
+   * which quotes its entry's code.
    */
   Example: {
     files: ReadonlyArray<ExampleFile>;
@@ -532,6 +533,7 @@ export interface InjectedTagProps {
     path: string;
     quoted?: boolean | undefined;
     readme?: string | undefined;
+    run: string;
   };
   /** The components the tag's list links, in order. */
   Related: { pages: ReadonlyArray<RelatedPage> };

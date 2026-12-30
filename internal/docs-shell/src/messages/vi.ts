@@ -143,6 +143,7 @@ export const vi: Messages = {
   example: {
     captured: (path) => rich`Ghi lại từ ${path} · mã thoát 0`,
     check: "dấu tích",
+    clone: "bản sao của kho mã",
     code: "Mã",
     copyCommand: "Sao chép lệnh",
     copyOutput: "Sao chép đầu ra",
@@ -151,6 +152,8 @@ export const vi: Messages = {
     files: (name) => `Các tệp của ví dụ ${name}`,
     output: "Đầu ra",
     outputScrolls: "Đầu ra ghi lại, cuộn được",
+    runIn: (folder, clone) =>
+      rich`Chạy trong ${folder} của một ${clone}, không cần cài đặt hay build gì. Lần đầu, npx hỏi để tải tsx.`,
     runScrolls: "Lệnh chạy, cuộn được",
     title: (number, group) => (group === undefined ? `Ví dụ ${number}` : `Ví dụ ${number} · ${group}`),
     walkthrough: "Bài giải thích đầy đủ trên GitHub",
