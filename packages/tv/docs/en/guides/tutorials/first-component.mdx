@@ -1,6 +1,6 @@
 ---
 title: Your first variant component
-description: Describe a button's variants once, call the typed function it returns, then add a boolean and a compound.
+description: Describe a button's variants once, put it on a page, then add a boolean and a compound.
 apis:
   - tv
   - defaultVariants
@@ -24,7 +24,15 @@ dependency, so install it beside the package.
 `base` holds the classes every button gets. Each key of `variants` is a prop, and each of its keys is a value that prop
 can take. `defaultVariants` names the value used when a call leaves the prop out.
 
-<ComponentSource name="button" />
+<ComponentSource name="button" title="button.ts" />
+
+## Give the colors a value
+
+The classes name a color by its job, so one place changes it everywhere. Tailwind CSS has no `primary` of its own: add
+the colors to your stylesheet, below `@import "tailwindcss"`. In an app with `@codefast/ui` or shadcn/ui they are there
+already.
+
+<ComponentSource name="first-colors" title="src/styles.css" />
 
 ## Call the function
 
@@ -35,19 +43,28 @@ list, such as `variant: "ghost"`, is a type error.
 Every call also takes `className`. It is appended last, so it wins any Tailwind conflict with the configuration:
 `button({ className: "w-full" })` makes one button full width without a new variant.
 
+What comes back is a string of classes, so it goes where classes go:
+
+<ComponentPreview name="first-button" />
+
+<ComponentSource name="first-button" region="buttons" title="buttons.tsx" />
+
+Here they have the colors of this site. On your page they have the ones from your stylesheet.
+
 ## Add a boolean and a compound
 
 A variant whose only key is `true` is a boolean prop. A `compoundVariants` entry applies its classes only when every
 prop it names has the value it gives, or one of them when it gives a list, such as `tone: ["neutral", "danger"]`.
 
-<ComponentSource name="badge" />
+<ComponentSource name="badge" title="badge.ts" />
 
 `badge({ tone: "danger", outline: true })` returns the outline classes and then the compound's. Where they conflict with
 the tone's, such as `bg-transparent` against `bg-destructive`, `cn` keeps the later class and drops the earlier one.
 
 ## Next
 
-- [Put variants on a React component](/guides/how-to/put-variants-on-a-react-component), to use the button in an app.
+- [Put variants on a React component](/guides/how-to/put-variants-on-a-react-component), so the rest of your app writes
+  `<Button size="sm">`.
 - Migrate from [tailwind-variants](/guides/how-to/migrate-from-tailwind-variants) or
   [class-variance-authority](/guides/how-to/migrate-from-class-variance-authority) if a codebase already uses one.
 - The [API tab](/api) for every option `tv()` takes, slots and `extend` among them.
