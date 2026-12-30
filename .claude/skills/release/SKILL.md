@@ -15,7 +15,8 @@ description:
   describes the package carrying it. `privatePackages.version: true` versions and changelogs every private workspace
   package too (`@internal/*`, `@benchmark/*`); `@apps/*` is in `ignore` and never needs a changeset.
 - **While a package is on 0.x, a breaking change is a `minor`.** A `major` is that one package's own call, taking it to
-  1.0 when its API is worth committing to — none is scheduled and none ruled out. **Ask before writing one.**
+  1.0 when its API is worth committing to — none is scheduled and none ruled out, and for `di` and `ui`
+  [the support policy](../../../SUPPORT.md#before-10) says what has to be true first. **Ask before writing one.**
 - **A bump is irreversible once versioned**: editing changesets cannot undo what is baked into `package.json` (and
   `pre.json` in pre mode) — only the reset recipe below can.
 - **Merging the release PR publishes to npm, so it is the maintainer's decision.** Report the release state; never merge
