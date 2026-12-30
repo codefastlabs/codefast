@@ -9,4 +9,6 @@
 "@codefast/ui": patch
 ---
 
-The package runs on Node.js 24 again, from 24.15 on. An app on that line installs it without a warning about `engines`.
+pr: 1818
+
+The package supports Node.js 24.15 and later.

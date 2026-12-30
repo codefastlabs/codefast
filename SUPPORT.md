@@ -16,7 +16,7 @@ CI has run the full test suite on that very release.
 
 The floor rises for every package at once, by a `minor` of each, when code or a dependency needs a newer release or when
 its line reaches [end-of-life](https://github.com/nodejs/release#release-schedule), and only ever to a release CI runs
-the tests on. A newer LTS line alone does not raise it. It is enforced mechanically rather than by convention:
+the tests on. It is enforced mechanically rather than by convention:
 
 - **`@types/node`** is pinned in the default catalog to the newest line that declares nothing the floor lacks (it
   publishes no 24.15 line, so that is 24.13), and an override holds every transitive `@types/node` to the same line. A
