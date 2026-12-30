@@ -104,21 +104,17 @@ h1:lang(vi) {
 /*
  * One line that scrolls sideways where it does not fit, and fades out at its end instead of showing a scrollbar, which
  * would be as tall as the room under the line. The padding is as wide as the fade: a line that fits is never faded, and
- * one that is scrolled to its end shows its last letter clear of it.
+ * one that is scrolled to its end shows its last letter clear of it. It fades at the right, where a command ends in every
+ * language; a line that turns with the page sets `--line-fade-to`.
  */
 @utility line-fade-* {
   --line-fade: --spacing(--value(integer));
-  --line-fade-to: right;
 
   overflow-x: auto;
   padding-inline-end: var(--line-fade);
   scrollbar-width: none;
   white-space: nowrap;
-  mask-image: linear-gradient(to var(--line-fade-to), #000 calc(100% - var(--line-fade)), transparent);
-
-  &:dir(rtl) {
-    --line-fade-to: left;
-  }
+  mask-image: linear-gradient(to var(--line-fade-to, right), #000 calc(100% - var(--line-fade)), transparent);
 
   &::-webkit-scrollbar {
     display: none;

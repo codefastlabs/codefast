@@ -2024,7 +2024,7 @@ or three lines, in the middle of a name, so the cards of a row no longer lined u
 and showed a scrollbar under it. Every other box that scrolls keeps a thin scrollbar, so that nobody misses what lies
 past its edge.
 
-**Decision.** `CommandLine` draws a command in a panel and `CommandRow` one on a card, both on one line.
+**Decision.** `CommandLine` draws a command to run in a panel and `CommandRow` one on a card, both on one line.
 
 - **It fades instead of showing a scrollbar.** The bar would be as tall as the room under a single line. The fade says
   that there is more, and the copy button takes the whole command. The `line-fade` utility draws it, for the package's
@@ -2034,5 +2034,5 @@ past its edge.
 - **A command reads from left to right** in every language, so its start is what shows first.
 
 **Consequences.** A row of cards keeps its height whatever a package is called. On a narrow card the end of a package's
-name is out of sight, and the card's title above has it whole. Code of several lines, a table and a captured run keep
-their scrollbar, and a command inside a sentence still wraps.
+name is out of sight, and the card's title above has it whole. Code of several lines, a command's usage, a table and a
+captured run keep their scrollbar, and a command inside a sentence still wraps.

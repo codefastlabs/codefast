@@ -7,7 +7,7 @@ import { CopyButton } from "#parts/code/copy-button";
 
 /** A tab of {@link CodeTabs}, with the panel it opens. */
 interface CodeTab<Value extends string> {
-  /** The panel: its code in a `CodePre`. */
+  /** The panel: its code in a `CodePre`, or a command in a `CommandLine`. */
   readonly content: ReactNode;
   /** The copy button's accessible name while the panel shows, such as "Copy output". */
   readonly copyLabel: string;
