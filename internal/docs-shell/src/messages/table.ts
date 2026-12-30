@@ -203,6 +203,7 @@ export interface Messages {
     readonly license: string;
     readonly privacy: string;
     readonly resources: string;
+    readonly sponsor: string;
     readonly tagline: string;
     readonly thisPackage: string;
   };

@@ -206,6 +206,7 @@ export const en: Messages = {
     license: "Released under the MIT License.",
     privacy: "Privacy",
     resources: "Resources",
+    sponsor: "Sponsor",
     tagline: "Open-source TypeScript packages from Codefast Labs.",
     thisPackage: "This package",
   },

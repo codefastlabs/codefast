@@ -9,7 +9,7 @@ import { useMessages } from "#messages/context";
 import { BrandMark, Wordmark } from "#parts/brand-mark";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
-import { GITHUB_REPOSITORY, packageGithubUrl } from "#site/github";
+import { GITHUB_REPOSITORY, packageGithubUrl, SPONSOR_URL } from "#site/github";
 import type { PackageGroup } from "#site/package-facts";
 import { allPackageFacts, DAU_URL, PACKAGE_ENTRIES, siteEntry, siteHref, sitePageUrl } from "#site/site-config";
 import { useSite } from "#site/site-context";
@@ -136,6 +136,12 @@ export function SiteFooter(): JSX.Element {
               <li>
                 <a className={LINK_CLASS} href={DAU_URL}>
                   <span lang="vi">Dấu</span>
+                  <ExternalLinkLabel />
+                </a>
+              </li>
+              <li>
+                <a className={LINK_CLASS} href={SPONSOR_URL}>
+                  {messages.footer.sponsor}
                   <ExternalLinkLabel />
                 </a>
               </li>
