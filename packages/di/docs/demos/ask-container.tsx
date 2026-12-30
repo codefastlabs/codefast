@@ -228,11 +228,9 @@ function Verdict({ violation }: { readonly violation: { readonly message: string
  * file: the logger a service gets, and whether `validate()` accepts the graph. No container runs in the page.
  */
 export default function AskContainer({
-  path,
   regions,
   version,
 }: {
-  readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
   readonly version: string;
 }): JSX.Element {
@@ -271,11 +269,7 @@ export default function AskContainer({
           </div>
         </div>
       </div>
-      {path === undefined ? null : (
-        <p className="text-xs text-muted-foreground">
-          Captured from <code className={CAPTION_CODE}>{path}</code> · @codefast/di {version}
-        </p>
-      )}
+      <p className="text-xs text-muted-foreground">Every answer is what @codefast/di {version} gave for this graph.</p>
     </div>
   );
 }

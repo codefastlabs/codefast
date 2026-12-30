@@ -114,7 +114,6 @@ export default function PresetTable(): JSX.Element {
           </tbody>
         </table>
       </ScrollRegion>
-      <p className="text-xs text-muted-foreground">Captured from the preset JSON by docs-capture</p>
     </div>
   );
 }

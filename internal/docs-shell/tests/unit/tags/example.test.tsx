@@ -80,14 +80,18 @@ describe("Example", () => {
     expect(output.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   });
 
-  it("names the region under the code, and links the walkthrough on GitHub at the site's ref", () => {
+  it("says that a region is a part of its file, and links the walkthrough on GitHub at the site's ref", () => {
     stubContentWidth(900);
     renderExample({ readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
 
-    expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
-    expect(screen.getByLabelText("main.ts, region setup, scrollable code")).toBeDefined();
+    expect(screen.getByLabelText("main.ts, scrollable code")).toBeDefined();
+    expect(screen.queryByText(/^Captured from/)).toBeNull();
+    expect(screen.getByText(/^Part of/).textContent).toMatch(/^Part of main\.ts/);
+    expect(screen.getByRole("link", { name: /^main\.ts/ }).getAttribute("href")).toContain(
+      "/blob/main/packages/ui/examples/01-basic/main.ts",
+    );
     expect(screen.getByRole("tablist", { name: "Example 01" })).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy command" })).toBeDefined();
     expect(screen.getByRole("link", { name: /Full walkthrough on GitHub/ }).getAttribute("href")).toContain(
@@ -95,15 +99,14 @@ describe("Example", () => {
     );
   });
 
-  it("quotes only the entry's code and where it comes from on a page other than its own", () => {
+  it("quotes only the entry's code, headed by the file's name, on a page other than its own", () => {
     stubContentWidth(900);
     renderExample({ quoted: true, readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     expect(screen.getByText("const a = 1;")).toBeDefined();
     expect(screen.getByText("main.ts")).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
-    expect(screen.getByText(/^From/).textContent).toBe("From examples/01-basic/main.ts · region setup");
-    expect(screen.getByLabelText("examples/01-basic/main.ts, region setup, scrollable code")).toBeDefined();
+    expect(screen.getByLabelText("main.ts, scrollable code")).toBeDefined();
     expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();
     expect(screen.queryByRole("tab", { name: "Output" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Full walkthrough on GitHub/ })).toBeNull();
@@ -116,7 +119,6 @@ describe("Example", () => {
     expect(screen.getByRole("group", { name: "main.ts, scrollable code" }).textContent).toBe(LAYERED_FILES[0]?.code);
     expect(screen.getAllByRole("group")).toHaveLength(1);
     expect(screen.queryByRole("tablist")).toBeNull();
-    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/main.ts · region boot");
   });
 
   it("shows one file without a file tree", () => {
@@ -146,10 +148,10 @@ describe("Example", () => {
     expect(entry.getAttribute("aria-current")).toBe("true");
     expect(screen.getByText(LAYERED_FILES[0]?.code ?? "")).toBeDefined();
     expect(screen.queryByText(LAYERED_FILES[1]?.code ?? "")).toBeNull();
-    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/main.ts · region boot");
   });
 
-  it("switches the code and the caption to the file picked in the tree", () => {
+  it("switches the code to the file picked in the tree", () => {
+    stubContentWidth(900);
     renderLayeredExample();
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Code" }));
@@ -159,7 +161,8 @@ describe("Example", () => {
     expect(screen.getByRole("button", { name: "main.ts" }).getAttribute("aria-current")).toBeNull();
     expect(screen.getByText(LAYERED_FILES[1]?.code ?? "")).toBeDefined();
     expect(screen.queryByText(LAYERED_FILES[0]?.code ?? "")).toBeNull();
-    // The region belongs to the entry, so another file's caption names only its path.
-    expect(screen.getByText(/^From/).textContent).toBe("From examples/21-shop/composition/bootstrap.ts");
+    // The region belongs to the entry, so another file's code is named by its path alone.
+    expect(screen.getByLabelText("composition/bootstrap.ts, scrollable code")).toBeDefined();
+    expect(screen.queryByText(/^Part of/)).toBeNull();
   });
 });

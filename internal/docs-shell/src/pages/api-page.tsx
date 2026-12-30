@@ -10,9 +10,8 @@ import { DocsFrame } from "#frame/docs-frame";
 import { PageBoundary } from "#frame/page-boundary";
 import { Pager } from "#frame/pager";
 import { ApiSymbolSection } from "#parts/api/api-symbol";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { EnglishContent } from "#parts/english-content";
-import { SourceCaption, SourceFileRow } from "#parts/reference-parts";
+import { SourceFileRow } from "#parts/reference-parts";
 import { SiteLink } from "#parts/site-link";
 import { githubEditUrl } from "#site/github";
 import { useSite } from "#site/site-context";
@@ -84,9 +83,6 @@ function ApiPageContent({ slug }: ApiPageViewProps): JSX.Element {
             </SiteLink>
           ) : null}
         </SourceFileRow>
-        <SourceCaption>
-          Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · descriptions from TSDoc
-        </SourceCaption>
         <div className="flex flex-col gap-5">
           {page.symbols.map((symbol) => (
             <ApiSymbolSection

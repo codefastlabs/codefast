@@ -143,8 +143,7 @@ export default function CommandRuns({ version }: { readonly version: string }): 
         <p className="m-0 text-sm text-muted-foreground">{run.explain}</p>
       </div>
       <p className="text-xs text-muted-foreground">
-        Captured from a one-package sample project by docs-capture · @codefast/cli {version} · elapsed time fixed for
-        the capture
+        From runs of @codefast/cli {version} in a sample project with one package.
       </p>
     </div>
   );

@@ -142,7 +142,7 @@ export function ApiSymbolSection({
   const { comment } = symbol;
 
   return (
-    <section aria-labelledby={anchor} className="flex flex-col gap-3 border-t border-border pt-6">
+    <section aria-labelledby={anchor} className="flex flex-col gap-3 border-border pt-6 not-first:border-t first:pt-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <h2
           className="scroll-mt-[calc(var(--header-height)+1.5rem)] font-mono text-xl font-semibold wrap-anywhere"

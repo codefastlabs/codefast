@@ -7,17 +7,14 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { apiIndex } from "virtual:docs-api/index";
 
-import { COMPONENTS_PATH, componentCount, componentDemo, componentPageUrl } from "#data/component-catalog";
+import { COMPONENTS_PATH, componentDemo, componentPageUrl } from "#data/component-catalog";
 import type { GalleryCategory, GalleryEntry } from "#data/gallery-loader";
 import { GALLERY_FIRST_CARDS, galleryModel, matchesEntry } from "#data/gallery-loader";
 import { PageMain } from "#frame/page-main";
 import { useEnglishLang, useMessages } from "#messages/context";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { DEMO_CARD_CLASS, DemoThumbnail } from "#parts/demo-thumbnail";
 import { NoMatches } from "#parts/no-matches";
-import { SourceCaption } from "#parts/reference-parts";
 import { SiteLink } from "#parts/site-link";
-import { useSite } from "#site/site-context";
 
 function CategoryLink({
   category,
@@ -159,7 +156,6 @@ export interface ComponentGalleryProps {
  * @since 0.0.1
  */
 export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Element | null {
-  const { config } = useSite();
   const { gallery, tabs } = useMessages();
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
@@ -193,12 +189,6 @@ export function ComponentGallery({ category }: ComponentGalleryProps): JSX.Eleme
           <div className="flex max-w-[680px] flex-col gap-2">
             <h1 className="text-3xl font-semibold tracking-tight">{current.name ?? tabs.components}</h1>
             <p className="text-base text-pretty text-muted-foreground">{gallery.lead(current.count, current.name)}</p>
-            <SourceCaption className="mt-0">
-              {gallery.source(
-                <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>,
-                componentCount(apiIndex.categories),
-              )}
-            </SourceCaption>
           </div>
           <div className="flex w-full flex-col md:w-[min(100%,280px)]">
             <label className="sr-only" htmlFor={inputId}>

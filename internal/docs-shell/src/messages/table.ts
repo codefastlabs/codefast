@@ -122,12 +122,8 @@ export interface Messages {
     readonly copy: string;
     readonly failed: string;
     readonly failedStatus: string;
-    /** Names one region of a file. */
-    readonly region: (file: string, region: string) => string;
     /** Names a box of code that scrolls, by what the code is when that is known. */
     readonly scrolls: (name?: string) => string;
-    /** Where shown code comes from: a file, or one region of it. */
-    readonly source: (path: ReactNode, region?: ReactNode) => ReactNode;
   };
 
   readonly component: {
@@ -157,6 +153,8 @@ export interface Messages {
     readonly copyCommand: string;
     readonly copyOutput: string;
     readonly cross: string;
+    /** Says that the code shown is a part of `file`. */
+    readonly excerpt: (file: ReactNode) => ReactNode;
     readonly files: (name: string) => string;
     readonly output: string;
     readonly outputScrolls: string;
@@ -178,7 +176,6 @@ export interface Messages {
     readonly placeholderWithApis: string;
     readonly reads: string;
     readonly readsApis: (noun: string) => string;
-    readonly source: (file: ReactNode) => ReactNode;
   };
 
   readonly footer: {
@@ -201,7 +198,6 @@ export interface Messages {
     readonly placeholder: string;
     readonly showAll: (total: number) => string;
     readonly showing: (shown: number, total: number, category?: string) => string;
-    readonly source: (path: ReactNode, count: number) => ReactNode;
   };
 
   readonly header: {
@@ -266,7 +262,6 @@ export interface Messages {
   readonly packageGrid: {
     readonly onGithub: string;
     readonly show: string;
-    readonly source: string;
   };
 
   readonly packages: {
@@ -340,8 +335,6 @@ export interface Messages {
 
   readonly reference: {
     readonly api: string;
-    readonly captured: string;
-    readonly generated: (folder: ReactNode, release: string) => ReactNode;
     readonly open: (tab: string) => string;
     readonly presets: string;
   };
@@ -352,7 +345,6 @@ export interface Messages {
     readonly intro: (day: string, names: string) => string;
     readonly latest: (day: string) => string;
     readonly opens: string;
-    readonly source: string;
     readonly untagged: string;
   };
 
@@ -399,7 +391,6 @@ export interface Messages {
     /** Goes on from the heading with the palette the demo is drawn in. */
     readonly inPalette: (palette: ReactNode) => ReactNode;
     readonly palette: string;
-    readonly renders: (release: string, palettes: number) => string;
     readonly shows: (count: number, total: number) => string;
   };
 

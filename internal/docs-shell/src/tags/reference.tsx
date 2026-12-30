@@ -4,11 +4,10 @@ import type { JSX } from "react";
 
 import { PRESETS_PATH } from "#data/preset-paths";
 import { useMessages } from "#messages/context";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { OnGithub } from "#parts/on-github";
 import { SiteLink } from "#parts/site-link";
 import { requirementParts } from "#site/package-facts";
-import { allPackageFacts, ownPackageFacts, siteEntry } from "#site/site-config";
+import { allPackageFacts, ownPackageFacts } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
 /**
@@ -33,29 +32,19 @@ export function Reference({ description }: ReferenceProps): JSX.Element {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-start gap-4">
       {tab === undefined ? null : (
-        <div className="flex flex-col gap-4">
-          <SiteLink
-            className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
-            to={tab.url}
-          >
-            <span className="text-base leading-snug font-medium">
-              {presetsTab === undefined ? reference.api : reference.presets}
-            </span>
-            <span className="text-sm text-muted-foreground">{description}</span>
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              {reference.open(tabs[tab.id])}
-              <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
-            </span>
-          </SiteLink>
-          <p className="text-xs font-medium text-muted-foreground">
-            {presetsTab === undefined
-              ? reference.generated(
-                  <code className={CAPTION_CODE_CLASS}>dist/</code>,
-                  [siteEntry(config.id).packageName, config.version].join(" "),
-                )
-              : reference.captured}
-          </p>
-        </div>
+        <SiteLink
+          className="flex flex-col gap-4 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
+          to={tab.url}
+        >
+          <span className="text-base leading-snug font-medium">
+            {presetsTab === undefined ? reference.api : reference.presets}
+          </span>
+          <span className="text-sm text-muted-foreground">{description}</span>
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+            {reference.open(tabs[tab.id])}
+            <ArrowRightIcon aria-hidden className="size-3.5 rtl:-scale-x-100" />
+          </span>
+        </SiteLink>
       )}
       <OnGithub className="max-w-xs" heading="h3" variant="rail" />
     </div>

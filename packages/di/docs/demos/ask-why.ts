@@ -1,6 +1,6 @@
 /**
  * The questions the di home puts to a container: which logger a service gets, and whether the graph is safe to serve.
- * `docs-capture` runs this file and commits the answers it prints, which the home's demo shows.
+ * It prints the answers as JSON, which the home's demo shows.
  */
 import { Container, explain, injectable, ScopeViolationError, token, validate, whenParentIs } from "@codefast/di";
 

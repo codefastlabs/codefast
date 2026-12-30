@@ -41,35 +41,32 @@ function ReleaseListBody(): JSX.Element {
   const packages = newestFirst(allPackageFacts());
 
   return (
-    <div className="flex flex-col gap-3">
-      <ul
-        className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4"
-        role="list"
-      >
-        {packages.map((facts) => (
-          <li key={facts.id} className="-ms-px -mt-px border-s border-t border-border">
-            <a
-              className="flex min-h-11 flex-col items-start gap-1 px-4 py-3 hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-              href={githubBlobUrl("main", `packages/${facts.id}/CHANGELOG.md`)}
-            >
-              <span className="flex w-full items-center gap-2 font-mono text-sm font-medium">
-                <span>{facts.id}</span>
-                <span className="text-muted-foreground">{facts.version}</span>
-                <ArrowUpRightIcon aria-hidden className="ms-auto size-3 text-muted-foreground rtl:-scale-x-100" />
+    <ul
+      className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 sm:grid-cols-2 lg:grid-cols-4"
+      role="list"
+    >
+      {packages.map((facts) => (
+        <li key={facts.id} className="-ms-px -mt-px border-s border-t border-border">
+          <a
+            className="flex min-h-11 flex-col items-start gap-1 px-4 py-3 hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            href={githubBlobUrl("main", `packages/${facts.id}/CHANGELOG.md`)}
+          >
+            <span className="flex w-full items-center gap-2 font-mono text-sm font-medium">
+              <span>{facts.id}</span>
+              <span className="text-muted-foreground">{facts.version}</span>
+              <ArrowUpRightIcon aria-hidden className="ms-auto size-3 text-muted-foreground rtl:-scale-x-100" />
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="text-xs text-muted-foreground">
+                {facts.release.date === undefined ? releases.untagged : day(facts.release.date, true)}
               </span>
-              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-xs text-muted-foreground">
-                  {facts.release.date === undefined ? releases.untagged : day(facts.release.date, true)}
-                </span>
-                {facts.release.breaking ? <Badge variant="destructive">{releases.breaking}</Badge> : null}
-              </span>
-              <span className="sr-only">{`${releases.changelog} ${externalLink}`}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p className="text-xs font-medium text-muted-foreground">{releases.source}</p>
-    </div>
+              {facts.release.breaking ? <Badge variant="destructive">{releases.breaking}</Badge> : null}
+            </span>
+            <span className="sr-only">{`${releases.changelog} ${externalLink}`}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

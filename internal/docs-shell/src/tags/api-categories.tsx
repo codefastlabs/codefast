@@ -6,7 +6,6 @@ import { API_PATH, apiCategoryId } from "#data/api-loader";
 import { categoryId, COMPONENTS_PATH, componentCategories, componentCount } from "#data/component-catalog";
 import { useEnglishLang, useMessages } from "#messages/context";
 import { ArrowLink } from "#parts/arrow-link";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { SiteLink } from "#parts/site-link";
 import { listOf } from "#site/package-facts";
 import { useSite } from "#site/site-context";
@@ -93,7 +92,6 @@ function useCatalogTab(): { readonly gallery: boolean; readonly url: string } | 
  * building-blocks category is left out: the home page's own section links it.
  */
 function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null {
-  const { config } = useSite();
   const messages = useMessages();
   const englishLang = useEnglishLang();
   const target = useCatalogTab();
@@ -106,40 +104,32 @@ function ApiCategoriesBody({ examples }: ApiCategoriesProps): JSX.Element | null
   const picks = examples === undefined ? new Map<string, Array<string>>() : pickExamples(examples, categories);
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4" role="list">
-        {categories.map((category) => {
-          const named = picks.get(category.title) ?? category.pages.slice(0, NAMED_PAGES).map((page) => page.title);
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-4" role="list">
+      {categories.map((category) => {
+        const named = picks.get(category.title) ?? category.pages.slice(0, NAMED_PAGES).map((page) => page.title);
 
-          return (
-            <li className="flex" key={category.title}>
-              <SiteLink
-                className="flex w-full flex-col gap-1 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
-                {...(target.gallery
-                  ? { to: `${target.url}/${categoryId(category.title)}` }
-                  : { hash: apiCategoryId(category.title), to: target.url })}
-              >
-                <span className="flex justify-between gap-2">
-                  <span className="text-sm font-medium" lang={englishLang}>
-                    {category.title}
-                  </span>
-                  <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
+        return (
+          <li className="flex" key={category.title}>
+            <SiteLink
+              className="flex w-full flex-col gap-1 rounded-xl bg-card p-4 text-card-foreground shadow-xs ring-1 ring-foreground/10 hover:shadow-md hover:ring-foreground/20 focus-visible:outline-2 focus-visible:outline-ring"
+              {...(target.gallery
+                ? { to: `${target.url}/${categoryId(category.title)}` }
+                : { hash: apiCategoryId(category.title), to: target.url })}
+            >
+              <span className="flex justify-between gap-2">
+                <span className="text-sm font-medium" lang={englishLang}>
+                  {category.title}
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {picks.has(category.title) ? named.join(", ") : listOf(named, messages)}
-                </span>
-              </SiteLink>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="text-xs font-medium text-muted-foreground">
-        {messages.gallery.source(
-          <code className={CAPTION_CODE_CLASS}>{config.contentPath}</code>,
-          componentCount(apiIndex.categories),
-        )}
-      </p>
-    </div>
+                <span className="text-xs text-muted-foreground tabular-nums">{category.pages.length}</span>
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {picks.has(category.title) ? named.join(", ") : listOf(named, messages)}
+              </span>
+            </SiteLink>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -3,7 +3,6 @@ import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabula
 import type { ChangeEvent, JSX, ReactNode } from "react";
 import { Children } from "react";
 
-import { useMessages } from "#messages/context";
 import { CodeBlockHeaderContext, Pre } from "#parts/code/code-block";
 import { EnglishContent } from "#parts/english-content";
 import { HydrateOnView, RunningDemo } from "#parts/running-demo";
@@ -40,7 +39,6 @@ function revealChecked({ target }: ChangeEvent<HTMLElement>): void {
 
 function DemoInPlace({ children, code, name, path, regions }: DemoProps): JSX.Element {
   const { version } = useSite().config;
-  const messages = useMessages();
   // The compiler adds the whole file's fence first, then one per region in the order of `regions`.
   const [whole, ...fences] = Children.toArray(children);
   const label = path ?? name;
@@ -52,10 +50,7 @@ function DemoInPlace({ children, code, name, path, regions }: DemoProps): JSX.El
       : Object.fromEntries(
           regions.map((region, index) => [
             region.name,
-            <CodeBlockHeaderContext
-              key={region.name}
-              value={{ code: region.code, label: fileName(label), name: messages.code.region(label, region.name) }}
-            >
+            <CodeBlockHeaderContext key={region.name} value={{ code: region.code, label: fileName(label) }}>
               {fences[index]}
             </CodeBlockHeaderContext>,
           ]),
@@ -64,14 +59,7 @@ function DemoInPlace({ children, code, name, path, regions }: DemoProps): JSX.El
   return (
     <div data-demo={name} onChange={revealChecked}>
       <HydrateOnView>
-        <RunningDemo
-          CodeBlock={DemoCodeBlock}
-          name={name}
-          path={path}
-          regions={shown}
-          source={source}
-          version={version}
-        />
+        <RunningDemo CodeBlock={DemoCodeBlock} name={name} regions={shown} source={source} version={version} />
       </HydrateOnView>
     </div>
   );

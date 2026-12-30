@@ -112,18 +112,14 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
  * `package.json` description and install command, filtered by group from the section's header.
  */
 function PackageGridBody(): JSX.Element {
-  const { packageGrid } = useMessages();
   const filter = shownGroup.useValue();
   const packages = allPackageFacts().filter((facts) => filter === "All" || facts.group === filter);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
-        {packages.map((facts) => (
-          <PackageCard key={facts.id} facts={facts} />
-        ))}
-      </div>
-      <p className="text-xs font-medium text-muted-foreground">{packageGrid.source}</p>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
+      {packages.map((facts) => (
+        <PackageCard key={facts.id} facts={facts} />
+      ))}
     </div>
   );
 }

@@ -57,8 +57,8 @@ export const vi: Messages = {
     andUp: (version) => `${version} trở lên`,
     license: { label: "Giấy phép", note: "Cho mọi gói, mỗi gói kèm một bản giấy phép." },
     node: {
-      highest: "Mức engines cao nhất mà một package.json khai báo.",
-      same: "Cùng một mức engines trong mọi package.json.",
+      highest: "Mức cao nhất mà một gói đòi hỏi.",
+      same: "Giống nhau ở mọi gói.",
     },
     react: {
       every: "Cho mọi gói.",
@@ -118,9 +118,7 @@ export const vi: Messages = {
     copy: "Sao chép mã",
     failed: "Không sao chép được",
     failedStatus: "Không sao chép được. Hãy chọn đoạn mã rồi tự sao chép.",
-    region: (file, region) => `${file}, vùng ${region}`,
     scrolls: (name) => (name === undefined ? "Mã cuộn được" : `${name}, mã cuộn được`),
-    source: (path, region) => (region === undefined ? rich`Từ ${path}` : rich`Từ ${path} · vùng ${region}`),
   },
 
   component: {
@@ -149,6 +147,7 @@ export const vi: Messages = {
     copyCommand: "Sao chép lệnh",
     copyOutput: "Sao chép đầu ra",
     cross: "dấu chéo",
+    excerpt: (file) => rich`Một phần của ${file}`,
     files: (name) => `Các tệp của ví dụ ${name}`,
     output: "Đầu ra",
     outputScrolls: "Đầu ra ghi lại, cuộn được",
@@ -171,7 +170,6 @@ export const vi: Messages = {
     placeholderWithApis: "Tiêu đề hoặc API, như scoped",
     reads: "Bộ lọc đọc tiêu đề và tóm tắt.",
     readsApis: (noun) => `Bộ lọc đọc tiêu đề, tóm tắt và các API mà mỗi ${noun} nêu tên.`,
-    source: (file) => rich`Lấy từ front matter của từng trang, theo thứ tự trong ${file}`,
   },
 
   footer: {
@@ -195,7 +193,6 @@ export const vi: Messages = {
     showAll: (total) => `Hiện tất cả ${String(total)}`,
     showing: (shown, total, category) =>
       `Đang hiện ${String(shown)} trên ${String(total)}${category === undefined ? "" : ` trong ${category}`}.`,
-    source: (path, count) => rich`Lấy từ các trang component trong ${path}: ${count} component`,
   },
 
   header: {
@@ -254,7 +251,6 @@ export const vi: Messages = {
   packageGrid: {
     onGithub: "Gói trên GitHub",
     show: "Hiện các gói",
-    source: "Phiên bản và mô tả lấy từ package.json của từng gói",
   },
 
   packages: {
@@ -327,8 +323,6 @@ export const vi: Messages = {
 
   reference: {
     api: "Tra cứu API",
-    captured: "docs-capture ghi lại từ JSON của preset",
-    generated: (folder, release) => rich`Tạo từ ${folder} của ${release} khi build`,
     open: (tab) => `Mở mục ${tab}`,
     presets: "Tra cứu preset",
   },
@@ -339,7 +333,6 @@ export const vi: Messages = {
     intro: (day, names) => `Đợt mới nhất, ngày ${day}, gồm ${names}.`,
     latest: (day) => `Bản phát hành mới nhất · ${day}`,
     opens: "Mỗi phiên bản mở nhật ký thay đổi của gói đó trên GitHub.",
-    source: "Phiên bản lấy từ package.json · ngày phát hành lấy từ tag của bản phát hành",
     untagged: "Chưa có tag",
   },
 
@@ -377,8 +370,6 @@ export const vi: Messages = {
     direction: "Hướng đọc",
     inPalette: (palette) => rich`, màu ${palette}`,
     palette: "Bảng màu",
-    renders: (release, palettes) =>
-      `Mẫu này dựng ${release}${palettes === 0 ? "" : ` với ${String(palettes)} bảng màu`} · phiên bản lấy từ package.json`,
     shows: (count, total) => {
       const word = vi.countWord(count);
 

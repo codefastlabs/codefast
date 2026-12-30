@@ -24,17 +24,6 @@ export function presetList(): ReadonlyArray<ListedPreset> {
 }
 
 /**
- * The files a preset's options come from: its own, then each one it extends.
- *
- * @since 0.0.1
- */
-export function presetFiles(preset: PresetEntry): ReadonlyArray<string> {
-  const parent = presetReference?.presets.find((candidate) => candidate.file === preset.extends);
-
-  return [preset.file, ...(parent === undefined ? [] : presetFiles(parent))];
-}
-
-/**
  * An option's value as the preset JSON spells it, on one line.
  *
  * @since 0.0.1

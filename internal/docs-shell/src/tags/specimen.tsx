@@ -11,7 +11,7 @@ import { useEnglishLang, useMessages } from "#messages/context";
 import { RunningDemo } from "#parts/running-demo";
 import { defaultPalette } from "#site/package-facts";
 import type { Palette } from "#site/package-ids";
-import { ownPackageFacts, siteEntry } from "#site/site-config";
+import { ownPackageFacts } from "#site/site-config";
 import { useSite } from "#site/site-context";
 import { pickPalette, usePickedPalette } from "#tags/palette-store";
 
@@ -202,7 +202,6 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
   const paletteId = usePickedPalette() ?? fallback;
   const [direction, setDirection] = useState<Direction>("ltr");
   const palette = palettes.find((candidate) => candidate.id === paletteId);
-  const entry = siteEntry(config.id);
 
   usePagePalette(palette, paletteId === fallback);
   // The pick belongs to this page: leaving it puts the shared palette back.
@@ -264,9 +263,6 @@ export function Specimen({ name }: SpecimenProps): JSX.Element {
           <RunningDemo name={name} version={config.version} />
         </DirectionProvider>
       </div>
-      <p className="border-t border-border px-4 py-2 text-xs font-medium text-muted-foreground">
-        {specimen.renders([entry.packageName, entry.version].join(" "), palettes.length)}
-      </p>
     </section>
   );
 }

@@ -15,7 +15,7 @@ import { CopyButton } from "#parts/code/copy-button";
 export interface CodeBlockHeader {
   readonly code?: string | undefined;
   readonly label?: ReactNode;
-  /** What the code is, for the scrolling region's accessible name, such as a file path and region. */
+  /** What the code is, for the scrolling region's accessible name; the label by default. */
   readonly name?: string | undefined;
 }
 

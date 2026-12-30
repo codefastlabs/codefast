@@ -109,7 +109,9 @@ describe("CommandPage", () => {
       '  "command": "audit:links"',
       "}",
     ]);
-    expect(screen.getByText(/^Captured by docs-capture/).textContent).toMatch(/with --json .* indented here · exit 1$/);
+    expect(screen.getByText(/^From a run/).textContent).toBe(
+      "From a run in a sample project with --json, indented here · exit 1",
+    );
     expect(screen.queryByRole("group", { name: "Captured report, scrollable" })).toBeNull();
   });
 

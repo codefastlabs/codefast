@@ -7,7 +7,6 @@ import { ScrollRegion } from "./scroll-region";
 type Answer = (typeof answers)[number];
 
 const CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em]";
-const CAPTION_CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[1em]";
 // Below 768px each row is a card: a cell's heading sits in a column of its own beside the value.
 const LABEL = "float-start -ms-[131px] w-[119px] pt-0.5 text-xs leading-4 text-muted-foreground md:hidden";
 const CELL = "p-2 align-top max-md:flow-root max-md:py-0.5 max-md:ps-[131px] max-md:pe-0";
@@ -230,8 +229,7 @@ export default function BindingPicker({ version }: { readonly version: string })
         <Outcome answer={answer} why={request.why} />
       </div>
       <p className="m-0 text-xs text-muted-foreground">
-        Captured from <code className={CAPTION_CODE}>packages/di/docs/demos/pick-binding.ts</code> · @codefast/di{" "}
-        {version}
+        Every answer is what @codefast/di {version} gave for these bindings.
       </p>
     </div>
   );

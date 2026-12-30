@@ -2,14 +2,14 @@ import type { PresetEntry } from "@internal/docs-capture/model";
 import type { JSX } from "react";
 
 import type { ListedPreset } from "#data/preset-loader";
-import { formatOptionValue, presetFiles, presetList } from "#data/preset-loader";
+import { formatOptionValue, presetList } from "#data/preset-loader";
 import { DocsFrame } from "#frame/docs-frame";
 import { Pager } from "#frame/pager";
 import { CodeBlock } from "#parts/code/code-block";
 import { CodePre } from "#parts/code/code-pre";
-import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#parts/code/code-styles";
+import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
 import { EnglishContent } from "#parts/english-content";
-import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#parts/reference-parts";
+import { REFERENCE_H2_CLASS, SourceFileRow } from "#parts/reference-parts";
 import { CELL_CODE_CLASS, MobileLabel, StackedTable } from "#parts/stacked-table";
 import { githubEditUrl } from "#site/github";
 import { useSite } from "#site/site-context";
@@ -119,7 +119,6 @@ function ResolvedOptions({ preset }: { readonly preset: PresetEntry }): JSX.Elem
           ))}
         </tbody>
       </StackedTable>
-      <SourceCaption>Captured from the preset JSON by docs-capture</SourceCaption>
     </>
   );
 }
@@ -178,22 +177,7 @@ function BuildOverlay({
           ))}
         </tbody>
       </StackedTable>
-      <SourceCaption>Captured from the preset JSON by docs-capture</SourceCaption>
     </>
-  );
-}
-
-function PageSource({ files }: { readonly files: ReadonlyArray<string> }): JSX.Element {
-  return (
-    <SourceCaption>
-      Captured from the preset JSON by docs-capture:{" "}
-      {files.map((file, index) => (
-        <span key={file}>
-          {index === 0 ? null : index === files.length - 1 ? " and " : ", "}
-          <code className={CAPTION_CODE_CLASS}>{file}</code>
-        </span>
-      ))}
-    </SourceCaption>
   );
 }
 
@@ -209,7 +193,6 @@ function PresetBody({
   if (preset.overlays !== undefined) {
     return (
       <>
-        <PageSource files={[preset.file]} />
         <h2 className={REFERENCE_H2_CLASS} id={LAYER_IT.id}>
           {LAYER_IT.title}
         </h2>
@@ -226,7 +209,6 @@ function PresetBody({
 
   return (
     <>
-      <PageSource files={[...presetFiles(preset), ...(overlay === undefined ? [] : [overlay.file])]} />
       <h2 className={REFERENCE_H2_CLASS} id={USE_IT.id}>
         {USE_IT.title}
       </h2>

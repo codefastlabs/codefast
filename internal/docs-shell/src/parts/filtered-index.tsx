@@ -6,7 +6,6 @@ import { useId, useRef, useState } from "react";
 import { useMessages } from "#messages/context";
 import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
 import { NoMatches } from "#parts/no-matches";
-import { SourceCaption } from "#parts/reference-parts";
 import { SiteLink } from "#parts/site-link";
 import { textsHoldWords } from "#search/query-words";
 
@@ -58,8 +57,6 @@ export type IndexGroup = TitledIndexGroup | UntitledIndexGroup;
  * @since 0.0.1
  */
 export interface FilteredIndexProps {
-  /** What the rows come from, shown in the source caption above the filter. */
-  readonly caption: ReactNode;
   readonly groups: ReadonlyArray<IndexGroup>;
   /** The filter's label, such as "Filter guides". */
   readonly label: string;
@@ -73,7 +70,7 @@ export interface FilteredIndexProps {
 }
 
 /**
- * An index page's body: the source caption, a filter with a live count, and the groups of rows it narrows; with no
+ * An index page's body: a filter with a live count, and the groups of rows it narrows; with no
  * match, a way to clear the filter or search the whole site.
  *
  * @remarks
@@ -83,7 +80,6 @@ export interface FilteredIndexProps {
  * @since 0.0.1
  */
 export function FilteredIndex({
-  caption,
   emptyNoun,
   explain,
   groups,
@@ -110,7 +106,6 @@ export function FilteredIndex({
 
   return (
     <div className="flex flex-col gap-5">
-      <SourceCaption>{caption}</SourceCaption>
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b border-border pb-5">
         <div className="flex max-w-[420px] min-w-0 flex-[1_1_280px] flex-col gap-2">
           <Label htmlFor={inputId}>{label}</Label>

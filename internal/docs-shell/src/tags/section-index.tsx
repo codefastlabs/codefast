@@ -6,7 +6,6 @@ import type { JSX } from "react";
 import { useDocs } from "#data/docs-context";
 import { pageLabel } from "#data/page-kind";
 import { useMessages } from "#messages/context";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import type { IndexGroup, IndexItem } from "#parts/filtered-index";
 import { FilteredIndex } from "#parts/filtered-index";
 
@@ -100,7 +99,6 @@ export function SectionIndex(): JSX.Element | null {
 
   return (
     <FilteredIndex
-      caption={filter.source(<code className={CAPTION_CODE_CLASS}>meta.json</code>)}
       groups={groups}
       label={filter.label(folder.title)}
       noun={filter.noun(folder.title)}

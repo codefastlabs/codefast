@@ -241,9 +241,7 @@ describe("baselineFloors", () => {
       ["License", "MIT"],
     ]);
     expect(floors.find((floor) => floor.label === "React")?.note).toBe("For ui. The rest need no React.");
-    expect(floors.find((floor) => floor.label === "Node.js")?.note).toBe(
-      "The same engines floor in every package.json.",
-    );
+    expect(floors.find((floor) => floor.label === "Node.js")?.note).toBe("The same for every package.");
   });
 
   it("names the packages that take an older React than the highest floor", () => {
@@ -275,7 +273,7 @@ describe("baselineFloors", () => {
     );
 
     expect(floors.map((floor) => floor.label)).toEqual(["Node.js"]);
-    expect(floors[0]?.note).toBe("The highest engines floor any package.json declares.");
+    expect(floors[0]?.note).toBe("The highest that any package asks for.");
   });
 });
 

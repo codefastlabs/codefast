@@ -3,7 +3,6 @@ import { apiIndex } from "virtual:docs-api/index";
 
 import { API_PATH, apiCategoryId } from "#data/api-loader";
 import { DocsFrame } from "#frame/docs-frame";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { EnglishContent } from "#parts/english-content";
 import { FilteredIndex } from "#parts/filtered-index";
 import { githubEditUrl } from "#site/github";
@@ -40,18 +39,12 @@ export function ApiIndexPage(): JSX.Element | null {
     <EnglishContent>
       <DocsFrame
         editUrl={githubEditUrl(`${config.contentPath}/api.json`)}
-        lead={`Everything \`${apiIndex.packageName}\` exports, one page per area. Signatures and descriptions come from the published declarations.`}
+        lead={`Everything \`${apiIndex.packageName}\` exports, one page per area.`}
         section={[]}
         title="API"
         toc={groups.map((group) => ({ depth: 2 as const, id: group.id, title: group.title }))}
       >
         <FilteredIndex
-          caption={
-            <>
-              Generated from <code className={CAPTION_CODE_CLASS}>dist/*.d.ts</code> at build · {apiIndex.packageName}{" "}
-              {apiIndex.version}
-            </>
-          }
           emptyNoun="API page"
           groups={groups}
           label="Filter the API"

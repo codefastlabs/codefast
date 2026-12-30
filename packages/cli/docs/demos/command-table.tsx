@@ -11,8 +11,6 @@ export default function CommandTable(): JSX.Element {
     ...reference.commands.filter((command) => command.group === "write"),
     ...reference.commands.filter((command) => command.group === "audit"),
   ];
-  const writers = commands.filter((command) => command.group === "write").length;
-  const audits = commands.filter((command) => command.name.startsWith("audit:")).length;
 
   return (
     <div className="flex flex-col gap-2">
@@ -45,10 +43,6 @@ export default function CommandTable(): JSX.Element {
           </tbody>
         </table>
       </ScrollRegion>
-      <p className="text-xs text-muted-foreground">
-        {writers} commands that write, and <code className="font-mono">audit</code> with its {audits} audits · Generated
-        from <code className="font-mono">describeCommands()</code> by docs-capture
-      </p>
     </div>
   );
 }

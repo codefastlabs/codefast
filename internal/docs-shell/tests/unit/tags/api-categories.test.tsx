@@ -38,7 +38,6 @@ describe("ApiCategories", () => {
 
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/api#form", "/api#overlay"]);
     expect(links[0]?.textContent).toBe("Form2Button and Input");
-    expect(screen.getByText(/: 3 components/)).toBeDefined();
   });
 
   it("opens each category in the gallery and names the examples the page picks", () => {

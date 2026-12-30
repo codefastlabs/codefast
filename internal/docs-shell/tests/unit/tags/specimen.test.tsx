@@ -51,7 +51,6 @@ describe("Specimen", () => {
 
     expect(radios.map((radio) => radio.value)).toEqual(THEMES.toSorted());
     expect(radios.find((radio) => radio.checked)?.value).toBe("sky");
-    expect(screen.getByText(new RegExp(`with its ${String(THEMES.length)} palettes`))).toBeDefined();
   });
 
   it("re-colors the whole page with the chosen palette's tokens, and lets go of it on leaving", async () => {

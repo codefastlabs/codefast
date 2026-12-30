@@ -8,7 +8,7 @@ import { DocsFrame } from "#frame/docs-frame";
 import { Pager } from "#frame/pager";
 import { CodeBlock } from "#parts/code/code-block";
 import { CodePre } from "#parts/code/code-pre";
-import { CAPTION_CODE_CLASS, INLINE_CODE_CLASS } from "#parts/code/code-styles";
+import { INLINE_CODE_CLASS } from "#parts/code/code-styles";
 import { CodeTabs } from "#parts/code/code-tabs";
 import { EnglishContent } from "#parts/english-content";
 import { REFERENCE_H2_CLASS, SourceCaption, SourceFileRow } from "#parts/reference-parts";
@@ -164,9 +164,7 @@ function Output({ name }: { readonly name: string }): JSX.Element | null {
         onValueChange={setPanel}
       />
       <SourceCaption>
-        Captured by docs-capture from a sample project
-        {panel === "json" ? " with --json · root and elapsed time fixed for the capture · indented here" : null}
-        {panel === "report" ? " · elapsed time fixed for the capture" : null} · exit {shown.exitCode}
+        From a run in a sample project{panel === "json" ? " with --json, indented here" : null} · exit {shown.exitCode}
       </SourceCaption>
     </>
   );
@@ -204,10 +202,6 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
         toc={TOC}
       >
         <SourceFileRow source={command.source} />
-        <SourceCaption>
-          Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>: the description, usage, target
-          and options on this page
-        </SourceCaption>
 
         <h2 className={REFERENCE_H2_CLASS} id="usage">
           Usage
@@ -263,9 +257,6 @@ export function CommandPage({ name }: { readonly name: string }): JSX.Element | 
             ))}
           </tbody>
         </StackedTable>
-        <SourceCaption>
-          Generated from <code className={CAPTION_CODE_CLASS}>describeCommands()</code>
-        </SourceCaption>
 
         <h2 className={REFERENCE_H2_CLASS} id="exit-codes">
           Exit codes and config
