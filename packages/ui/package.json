@@ -1,6 +1,6 @@
 {
   "name": "@codefast/ui",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Accessible React components on Radix UI and Tailwind CSS 4, imported one by one and themed in plain CSS",
   "keywords": [
     "components",

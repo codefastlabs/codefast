@@ -4,6 +4,8 @@
  * @remarks
  * Inter Semibold, 2048 units to the font size, set 0.02 of that size tighter, from the start of its baseline. The
  * letters are never edited here: a test draws them from the font again and shows the two paths when they differ.
+ *
+ * @since 0.0.5
  */
 export const WORDMARK = {
   first:

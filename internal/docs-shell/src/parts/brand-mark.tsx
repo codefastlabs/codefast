@@ -5,6 +5,8 @@ import { markTiles } from "#site/mark";
 
 /**
  * Props for {@link MarkTiles}.
+ *
+ * @since 0.0.5
  */
 export interface MarkTilesProps {
   /** Whether the mark is 32px or less, whose faint tiles are drawn stronger. */
@@ -13,6 +15,8 @@ export interface MarkTilesProps {
 
 /**
  * The mark's four tiles inside an `svg` of 64 units, in its colors for the page's appearance.
+ *
+ * @since 0.0.5
  */
 export function MarkTiles({ isSmall = false }: MarkTilesProps): JSX.Element {
   return (
@@ -55,6 +59,8 @@ export function BrandMark({ className, ...props }: BrandMarkProps): JSX.Element 
 
 /**
  * Props for {@link Wordmark}.
+ *
+ * @since 0.0.5
  */
 export interface WordmarkProps {
   readonly className?: string | undefined;
@@ -63,6 +69,8 @@ export interface WordmarkProps {
 /**
  * The name beside the mark, its second half in the brand color. It is part of a logo, so no contrast is asked of it
  * (WCAG 1.4.3), and `data-logotype` tells the checks.
+ *
+ * @since 0.0.5
  */
 export function Wordmark({ className }: WordmarkProps): JSX.Element {
   return (

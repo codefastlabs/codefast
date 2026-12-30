@@ -1,5 +1,13 @@
 # @codefast/benchmark-tailwind-variants
 
+## 0.11.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @codefast/tv@0.14.1
+  - @internal/bench@0.0.0
+
 ## 0.11.4
 
 ### Patch Changes

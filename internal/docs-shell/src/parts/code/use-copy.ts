@@ -61,6 +61,8 @@ export function useCopy(): UseCopyResult {
 /**
  * Copies a text that is still on its way. A browser refuses a copy that starts too long after the press, so the copy
  * starts first and waits for the text itself.
+ *
+ * @since 0.0.5
  */
 export async function copyArriving(text: Promise<string>): Promise<void> {
   const blob = text.then((arrived) => new Blob([arrived], { type: "text/plain" }));

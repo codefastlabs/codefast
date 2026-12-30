@@ -1,5 +1,7 @@
 /**
  * One tile of the mark, 24 units wide with corners of 6, by its place on the mark's grid of 64 units.
+ *
+ * @since 0.0.5
  */
 export interface MarkTile {
   /** Which of the mark's two colors fills it. */
@@ -12,6 +14,8 @@ export interface MarkTile {
 /**
  * The mark's four tiles. Those of a small mark, 32px or less, are drawn stronger beside the lead, or the last one would
  * not be seen.
+ *
+ * @since 0.0.5
  */
 export function markTiles(isSmall: boolean): readonly [lead: MarkTile, ...rest: Array<MarkTile>] {
   const [pair, last] = isSmall ? [0.5, 0.25] : [0.4, 0.15];

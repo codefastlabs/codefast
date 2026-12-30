@@ -1,5 +1,29 @@
 # @codefast/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- [#1786](https://github.com/codefastlabs/codefast/pull/1786) `Toaster` follows the class `dark`, whoever sets it, and needs no `AppearanceProvider`.
+
+  - **Breaking:** `@codefast/theme` is no peer dependency any more, so npm does not install it along with this package. An
+    app that imports it → `npm install @codefast/theme`.
+  - An app that has a dark mode of its own, such as `next-themes`, can take the provider out again.
+
+### Patch Changes
+
+- [#1782](https://github.com/codefastlabs/codefast/pull/1782) A part of a page with the class `dark` draws its lines and scrollbars for dark. They kept the color of the page, so in
+  the dark footer of a light page they were nearly white. A `<body>` with the class is dark as well.
+
+- [#1818](https://github.com/codefastlabs/codefast/pull/1818) The package supports Node.js 24.15 and later.
+
+- [#1789](https://github.com/codefastlabs/codefast/pull/1789) `npm fund` and the package's page on npm lead to the sponsor page of the project.
+
+- [#1771](https://github.com/codefastlabs/codefast/pull/1771) The README leads to the package's docs site, `https://<package>.codefastlabs.com`, on its first screen, and `npm docs`
+  opens that site.
+- Updated dependencies:
+  - @codefast/tv@0.14.1
+
 ## 0.20.0
 
 ### Minor Changes

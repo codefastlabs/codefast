@@ -134,6 +134,8 @@ function lockupFiles(tone: MarkTone, suffix: string): Array<readonly [path: stri
 /**
  * The files of the logo that the hub keeps in its `public/`, by their path there: what the brand page hands over, and
  * the banner of the repository's README.
+ *
+ * @since 0.0.5
  */
 export function brandFiles(): ReadonlyMap<string, Buffer | string> {
   const { dark, light } = MARK_TONES;

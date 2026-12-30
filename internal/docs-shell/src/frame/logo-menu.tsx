@@ -22,6 +22,8 @@ const ICONS = { copied: CheckIcon, failed: XIcon, idle: CopyIcon } as const;
 
 /**
  * Props for {@link LogoMenu}.
+ *
+ * @since 0.0.5
  */
 export interface LogoMenuProps {
   /** The logo's link, which stays a link: the menu opens on a right-click, a long press or the menu key. */
@@ -31,6 +33,8 @@ export interface LogoMenuProps {
 /**
  * The logo's own menu, in place of the browser's: it copies the mark or the lockup as SVG, on light or on dark after the
  * page's appearance, and leads to the brand page. It stays open after a copy, so the reader sees how it went.
+ *
+ * @since 0.0.5
  */
 export function LogoMenu({ children }: LogoMenuProps): JSX.Element {
   const { language, logo } = useMessages();

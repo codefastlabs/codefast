@@ -1,5 +1,29 @@
 # @codefast/di
 
+## 0.19.0
+
+### Minor Changes
+
+- [#1796](https://github.com/codefastlabs/codefast/pull/1796) `validate` and `generateDependencyGraph` follow a class's `@inject` accessors as well as its constructor.
+
+  - **Breaking:** `validate` fails for a singleton whose accessor asks for something nothing binds, closes a cycle, or
+    takes a scoped or transient service. Bind what is missing, break the cycle, or give both the same scope.
+  - The graph has an edge for each accessor, labelled with its name.
+  - `MissingScopeContextError` names both causes: a resolve from the root, and a singleton that the root owns.
+
+### Patch Changes
+
+- [#1809](https://github.com/codefastlabs/codefast/pull/1809) Loading a module again while its last holder is on its way out no longer finds it without what it imports.
+
+  - It happened when a module it imports called `import()` after its own setup had ended.
+
+- [#1818](https://github.com/codefastlabs/codefast/pull/1818) The package supports Node.js 24.15 and later.
+
+- [#1789](https://github.com/codefastlabs/codefast/pull/1789) `npm fund` and the package's page on npm lead to the sponsor page of the project.
+
+- [#1771](https://github.com/codefastlabs/codefast/pull/1771) The README leads to the package's docs site, `https://<package>.codefastlabs.com`, on its first screen, and `npm docs`
+  opens that site.
+
 ## 0.18.0
 
 ### Minor Changes
