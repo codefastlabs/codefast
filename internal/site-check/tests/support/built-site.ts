@@ -71,7 +71,8 @@ export const QUESTION = `<section aria-label="Privacy" data-slot="consent-banner
 
 /**
  * A page without a fault, with one of each thing that a rule looks at. Its last demo holds what axe reports and no
- * visitor meets: the label of a disabled button, what an open menu hides, and the stop between a menu and its panel.
+ * visitor meets: the letters of a logo, the label of a disabled button, what an open menu hides, and the stop between a
+ * menu and its panel.
  */
 export const SOUND_PAGE = `<!doctype html>
 <html lang="en">
@@ -97,6 +98,7 @@ export const SOUND_PAGE = `<!doctype html>
 <div data-demo="exceptions"><div><div>
 <p>A paragraph of the demo's own</p>
 <ul class="bare"><li>An entry of the demo's own</li></ul>
+<p><span data-logotype style="color: #aaa">logo</span></p>
 <label for="off" style="color: #aaa">Off</label> <button id="off" type="button" disabled></button>
 <div aria-hidden="true" data-aria-hidden="true"><button type="button">Behind the menu</button></div>
 <nav aria-label="Sample"><div data-slot="navigation-menu"><span aria-hidden="true" tabindex="0"></span></div></nav>
