@@ -26,6 +26,19 @@ name, and a class on an element around it can select it. The filled part of a `P
 `*:` selects direct children, and `**:` anything inside. To find a part's name, inspect it in the browser. The layer
 behind a dialog, a sheet or a drawer is drawn outside your components, so it needs a rule in your stylesheet.
 
+With `asChild`, two components share one element, and it can have only one name. It has the name of the one it gets its
+look from:
+
+| You write                               | The element has                  |
+| --------------------------------------- | -------------------------------- |
+| `Button asChild` around a link          | `data-slot="button"`             |
+| `DropdownMenuItem asChild` around it    | `data-slot="dropdown-menu-item"` |
+| `DialogTrigger asChild` around a button | `data-slot="button"`             |
+| `DialogTrigger` on its own              | `data-slot="dialog-trigger"`     |
+
+`DialogTrigger` has no look of its own, so it leaves the name of the button inside it alone. A trigger that has one,
+such as `TabsTrigger`, puts its own name there. A `data-slot` that you write on the inner element wins over all of them.
+
 <Callout type="warning" title="In a stylesheet, a slot rule wins everywhere">
   A rule such as `[data-slot="button"]` outside any layer changes nearly every button of the app, and beats the classes
   in `className`. Inside `@layer components` it does the opposite and loses to the component's own classes. For a change

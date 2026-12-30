@@ -30,11 +30,26 @@ announce both when the dialog opens.
 
 </Steps>
 
-<Callout type="note" title="Escape and the overlay do not confirm">
-  Pressing Escape closes the dialog like Cancel does, and clicking outside it does nothing, so only the action button
-  can confirm.
-</Callout>
+## Wait for the request
 
-## The whole demo
+`AlertDialogAction` closes the dialog at once. A request takes time and can fail, so keep the dialog open until you know
+how it went. Here the first try fails and the second works:
 
-<ComponentSource name="confirm-delete-demo" />
+<ComponentPreview name="confirm-delete-request" />
+
+One function runs the request, and the dialog shows how far it is:
+
+<ComponentSource name="confirm-delete-request" region="confirm" title="confirm-delete-request.tsx" />
+
+- **While it runs**, `event.preventDefault()` in `onClick` keeps the dialog open, and `onOpenChange` ignores Escape and
+  Cancel. The buttons take `aria-disabled` and not `disabled`, so the keyboard keeps its place.
+- **When it fails**, the dialog stays and says what did not happen and what to try. An `Alert` is read out as it
+  appears, and the button works again.
+- **When it works**, the dialog closes. If the button that opened it went with the project, such as one in the row of a
+  table, [move the focus](/guides/explanation/what-accessibility-leaves-to-you#look-after-the-focus) to something that
+  is still there.
+
+## Next
+
+- [Choose an overlay](/guides/explanation/choose-an-overlay), when you are not sure that the question needs a dialog.
+- [Alert dialog](/components/overlay/alert-dialog), with its parts, its props and its keys.

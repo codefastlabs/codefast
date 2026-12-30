@@ -69,20 +69,6 @@ An `<a>` cannot be disabled. With `disabled`, on the `Button` or on the link, th
 key skips the link, and a screen reader hears that it is off. It looks the same as before, though, so people press it
 and nothing happens. Render a button until there is somewhere to go: `<Button disabled>All projects</Button>`.
 
-## What happens to `data-slot`
-
-`data-slot` names the component an element gets its look from. That is what your own styles select:
-
-| You write                               | The element has                  |
-| --------------------------------------- | -------------------------------- |
-| `Button asChild` around a link          | `data-slot="button"`             |
-| `DropdownMenuItem asChild` around it    | `data-slot="dropdown-menu-item"` |
-| `DialogTrigger asChild` around a button | `data-slot="button"`             |
-| `DialogTrigger` on its own              | `data-slot="dialog-trigger"`     |
-
-`DialogTrigger` has no look of its own, so it leaves the name of the button inside it alone. A trigger that has one,
-such as `TabsTrigger`, puts its own name there. A `data-slot` you write on the link yourself wins over all of them.
-
 ## Next
 
 - [Lay out an app with a sidebar](/guides/how-to/lay-out-an-app-with-a-sidebar), with links that know the current page.

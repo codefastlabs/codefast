@@ -23,17 +23,17 @@ the code under test.
 ## The class under test
 
 `OrderProcessor` declares three dependencies, each through a token. It looks up a user, charges them and emails a
-confirmation.
+confirmation. This tutorial keeps everything in one test file. In your app, the class is in a module of its own.
 
-<ComponentSource name="order-processor" region="unit" />
+<ComponentSource name="order-processor" region="unit" title="order-processor.test.ts" />
 
 ## Create the suite's entry point
 
 `createTestBed` takes the spy each mock is built from and returns the entry point every bed in the suite begins from.
-With `vi.fn()`, every mock carries Vitest's own surface, so `mockReturnValue` and `toHaveBeenCalledWith` type-check.
-Create it once, in a shared test-support module.
+With `vi.fn()`, every mock carries Vitest's own surface, so `mockReturnValue` and `toHaveBeenCalledWith` type-check. In
+a suite with more than one file, create it once, in a module that they share.
 
-<ComponentSource name="order-processor" region="entry" />
+<ComponentSource name="order-processor" region="entry" title="order-processor.test.ts" />
 
 ## Write the test
 
@@ -41,7 +41,9 @@ Create it once, in a shared test-support module.
 a partial stub built from the same spy; members it does not list stay auto-mocked. `.compile()` builds the unit through
 the container, so `@postConstruct` and accessor injection run as they do in production.
 
-<ComponentSource name="order-processor" region="test" />
+<ComponentSource name="order-processor" region="test" title="order-processor.test.ts" />
+
+Run it with `pnpm exec vitest run`.
 
 `mocks.get(token)` returns the mock bound for a dependency, here the payment gateway the test never configured. A
 `.mock(...)` that names a token the class does not declare fails at `.compile()` with an `UndeclaredDependencyError`, so
@@ -51,3 +53,5 @@ a typo cannot pass silently.
 
 - [Supply a dependency yourself](/guides/how-to/supply-a-dependency-yourself): a fixed value, a list, or nothing.
 - [Keep collaborators real](/guides/how-to/keep-collaborators-real) to test a class over a small real subtree.
+- [Replace a binding in a test](https://di.codefastlabs.com/guides/how-to/replace-a-binding-in-a-test), to run your real
+  wiring with one value swapped.

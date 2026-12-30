@@ -5,8 +5,8 @@
     "resolve-consent-behind-a-cdn",
     "ask-for-consent",
     "set-up-google-analytics",
-    "keep-an-anonymous-id",
     "share-across-subdomains",
-    "add-an-ad-platform"
+    "add-an-ad-platform",
+    "keep-an-anonymous-id"
   ]
 }

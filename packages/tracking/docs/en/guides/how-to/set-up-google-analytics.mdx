@@ -7,6 +7,7 @@ apis:
   - createClientTracker
   - GtagConsentBootstrap
   - useGoogleConsentSync
+  - clearGoogleAnalyticsCookies
 ---
 
 `createGoogleAnalyticsDestination` hands your events to Google's tag. Loading the tag is up to your page, and this guide
@@ -51,6 +52,15 @@ The tag loads once analytics is allowed. When a visitor takes that back, the tag
 next page load. To silence it at once, use
 [Google's own switch](https://developers.google.com/tag-platform/security/concepts/privacy#disable_google_analytics).
 
+## Clear Google's cookies
+
+When a visitor takes a yes back, Google's tag stops using its `_ga` cookies and leaves them in the browser. This handler
+takes them out, and does nothing on a yes:
+
+<ComponentSource name="forget-google" title="forget-google.ts" />
+
+Pass it to `useConsent` in your `useAppConsent` hook, as `onDecision: forgetGoogle`. It runs after every saved choice.
+
 ## Send your events
 
 The tracker takes the events of [your catalog](/guides/tutorials/first-event#define-the-event) and hands them to each of
@@ -70,6 +80,5 @@ For something that happens on your server, such as a refund, there is
 
 ## Next
 
-- [Keep an anonymous id](/guides/how-to/keep-an-anonymous-id), which also clears Google's cookies when a visitor says
-  no.
 - [Add an ad platform](/guides/how-to/add-an-ad-platform), which waits for a grant of its own.
+- [Keep an anonymous id](/guides/how-to/keep-an-anonymous-id), if a destination of your own needs one.

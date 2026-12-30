@@ -1,11 +1,9 @@
-import type { ConsentDecision } from "@codefast/tracking";
 import { createConsentWithdrawalHandler } from "@codefast/tracking/client/consent-withdrawal";
-import { clearGoogleAnalyticsCookies } from "@codefast/tracking/destinations/google-analytics";
 
 import { anonymousId } from "./consent";
 import { tracker } from "./tracking";
 
-const clearIdentifiers = createConsentWithdrawalHandler({
+export const forgetVisitor = createConsentWithdrawalHandler({
   clearAnonymousId: () => {
     const id = anonymousId.current();
 
@@ -16,9 +14,4 @@ const clearIdentifiers = createConsentWithdrawalHandler({
 
     anonymousId.clear();
   },
-  clearGoogleAnalyticsCookies,
 });
-
-export function forgetVisitor(decision: ConsentDecision): void {
-  clearIdentifiers(decision);
-}
