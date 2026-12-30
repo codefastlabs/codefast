@@ -45,7 +45,8 @@ export function pageHead(options: PageHeadOptions): PageHead {
   const { language = SOURCE_LANGUAGE, path, translations = [] } = options;
   const site = siteEntry(options.site);
   const siteName = site.packageName ?? "Codefast";
-  const title = path === "/" ? options.title : `${options.title} — ${siteName}`;
+  // A home's own title is a slogan, and a narrow tab shows the first words only.
+  const title = path === "/" ? `${siteName} — ${options.title}` : `${options.title} — ${siteName}`;
   const address = (tag: string): string => {
     const localized = languagePath(tag, path);
 

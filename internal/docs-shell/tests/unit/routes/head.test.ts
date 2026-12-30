@@ -29,6 +29,17 @@ describe("pageHead", () => {
     ]);
   });
 
+  it("names the package in the title of every page, and first in that of the home", () => {
+    const titlesOf = (options: Parameters<typeof pageHead>[0]) =>
+      pageHead(options).meta.flatMap(
+        ({ content, property, title }) => (property === "og:title" ? content : title) ?? [],
+      );
+
+    expect(titlesOf(PAGE)).toEqual(["First — @codefast/di", "First — @codefast/di"]);
+    expect(titlesOf({ ...PAGE, path: "/" })).toEqual(["@codefast/di — First", "@codefast/di — First"]);
+    expect(titlesOf({ ...PAGE, path: "/", site: "hub" })).toEqual(["Codefast — First", "Codefast — First"]);
+  });
+
   it("writes the home's address with no slash at its end, in every language", () => {
     const home = pageHead({ ...PAGE, language: "vi", path: "/", translations: ["vi"] });
     const origin = new URL(home.links[0]?.href ?? "").origin;
