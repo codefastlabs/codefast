@@ -15,16 +15,13 @@ export interface ComponentSourceProps extends TagProps<"ComponentSource">, Injec
 }
 
 /**
- * A demo's file, or one `region` of it, highlighted at build time and headed by `title`, or by the file's name. Where a
- * page shows several regions of one file, each tells assistive technology which one it is.
+ * A demo's file, or one `region` of it, highlighted at build time and headed by `title`, or by the file's name.
  *
  * @since 0.0.1
  */
-export function ComponentSource({ children, code, path, region, title }: ComponentSourceProps): JSX.Element {
-  const label = title ?? path.slice(path.lastIndexOf("/") + 1);
-
+export function ComponentSource({ children, code, path, title }: ComponentSourceProps): JSX.Element {
   return (
-    <CodeBlockHeaderContext value={{ code, label, name: region === undefined ? undefined : `${label}, ${region}` }}>
+    <CodeBlockHeaderContext value={{ code, label: title ?? path.slice(path.lastIndexOf("/") + 1) }}>
       {children}
     </CodeBlockHeaderContext>
   );

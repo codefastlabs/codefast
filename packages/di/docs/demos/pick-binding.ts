@@ -1,6 +1,6 @@
 /**
  * Four bindings of one token and five requests for it: what the container makes of each binding, and which one answers.
- * `docs-capture` runs this file and commits what it prints, which the binding picker shows.
+ * It prints them as JSON, which the binding picker shows.
  */
 import { Container, explain, NoMatchingBindingError, tag, token } from "@codefast/di";
 import type { ResolveOptions } from "@codefast/di";

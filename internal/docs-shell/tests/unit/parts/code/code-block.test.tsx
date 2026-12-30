@@ -26,7 +26,7 @@ describe("Pre", () => {
   it("takes the label and the name a tag gives it, and draws the code alone inside a tag's own panel", () => {
     stubContentWidth(900);
     render(
-      <CodeBlockHeaderContext value={{ label: "card.tsx", name: "demos/card.tsx, region usage" }}>
+      <CodeBlockHeaderContext value={{ label: "card.tsx", name: "demos/card.tsx" }}>
         <Pre>
           <code>one</code>
         </Pre>
@@ -38,7 +38,7 @@ describe("Pre", () => {
       </CodeBlockHeaderContext>,
     );
 
-    expect(screen.getAllByRole("group", { name: "demos/card.tsx, region usage, scrollable code" })).toHaveLength(2);
+    expect(screen.getAllByRole("group", { name: "demos/card.tsx, scrollable code" })).toHaveLength(2);
     expect(screen.getAllByText("card.tsx")).toHaveLength(1);
     expect(screen.getAllByRole("button")).toHaveLength(1);
   });

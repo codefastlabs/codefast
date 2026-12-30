@@ -80,13 +80,13 @@ describe("Example", () => {
     expect(output.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(2);
   });
 
-  it("tells assistive technology the region, and links the walkthrough on GitHub at the site's ref", () => {
+  it("says that a region is a part of its file, and links the walkthrough on GitHub at the site's ref", () => {
     stubContentWidth(900);
     renderExample({ readme: "packages/ui/examples/01-basic/README.md", region: "setup" });
 
     fireEvent.mouseDown(screen.getByRole("tab", { name: "main.ts" }));
 
-    expect(screen.getByLabelText("main.ts, setup, scrollable code")).toBeDefined();
+    expect(screen.getByLabelText("main.ts, scrollable code")).toBeDefined();
     expect(screen.queryByText(/^Captured from/)).toBeNull();
     expect(screen.getByText(/^Part of/).textContent).toMatch(/^Part of main\.ts/);
     expect(screen.getByRole("link", { name: /^main\.ts/ }).getAttribute("href")).toContain(
@@ -106,7 +106,7 @@ describe("Example", () => {
     expect(screen.getByText("const a = 1;")).toBeDefined();
     expect(screen.getByText("main.ts")).toBeDefined();
     expect(screen.getByRole("button", { name: "Copy code" })).toBeDefined();
-    expect(screen.getByLabelText("main.ts, setup, scrollable code")).toBeDefined();
+    expect(screen.getByLabelText("main.ts, scrollable code")).toBeDefined();
     expect(screen.queryByText("npx tsx examples/01-basic/main.ts")).toBeNull();
     expect(screen.queryByRole("tab", { name: "Output" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Full walkthrough on GitHub/ })).toBeNull();

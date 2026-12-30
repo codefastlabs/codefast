@@ -213,15 +213,12 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const shownPath = file?.path ?? "main.ts";
   // A region is one of the entry's, so no other file has it.
   const shownRegion = selected === 0 ? region : undefined;
-  const nameOf = (shown: string): string => (shownRegion === undefined ? shown : `${shown}, ${shownRegion}`);
   const number = /^(\d+)-/.exec(name)?.[1];
 
   // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
   if (inHero || quoted === true) {
     return (
-      <CodeBlockHeaderContext
-        value={{ code: file?.code, label: shownPath, name: inHero ? shownPath : nameOf(shownPath) }}
-      >
+      <CodeBlockHeaderContext value={{ code: file?.code, label: shownPath }}>
         {several ? Children.toArray(children)[0] : children}
       </CodeBlockHeaderContext>
     );
@@ -240,7 +237,7 @@ export function Example({ children, files, name, output, path, quoted, readme, r
         tabs={[
           {
             content: (
-              <CodeBlockHeaderContext value={{ name: nameOf(shownPath) }}>
+              <CodeBlockHeaderContext value={{ name: shownPath }}>
                 <BareCodeContext value>
                   {several ? (
                     <ExampleFiles files={files} name={name} selected={selected} onSelect={setSelected}>

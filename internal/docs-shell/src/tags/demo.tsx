@@ -50,10 +50,7 @@ function DemoInPlace({ children, code, name, path, regions }: DemoProps): JSX.El
       : Object.fromEntries(
           regions.map((region, index) => [
             region.name,
-            <CodeBlockHeaderContext
-              key={region.name}
-              value={{ code: region.code, label: fileName(label), name: `${fileName(label)}, ${region.name}` }}
-            >
+            <CodeBlockHeaderContext key={region.name} value={{ code: region.code, label: fileName(label) }}>
               {fences[index]}
             </CodeBlockHeaderContext>,
           ]),
