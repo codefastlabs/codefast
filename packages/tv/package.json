@@ -1,6 +1,6 @@
 {
   "name": "@codefast/tv",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Typed variant styling for Tailwind CSS: a faster drop-in replacement for tailwind-variants",
   "keywords": [
     "composition",

@@ -1,6 +1,6 @@
 {
   "name": "@codefast/theme",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Dark mode for React 19: light, dark or automatic, with no flash on load and in sync across tabs",
   "keywords": [
     "dark-mode",

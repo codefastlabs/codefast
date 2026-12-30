@@ -1,5 +1,12 @@
 # @internal/docs-capture
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies:
+  - @codefast/cli@0.22.0
+
 ## 0.0.4
 
 ### Patch Changes

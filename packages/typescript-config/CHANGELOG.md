@@ -1,5 +1,16 @@
 # @codefast/typescript-config
 
+## 0.13.1
+
+### Patch Changes
+
+- [#1818](https://github.com/codefastlabs/codefast/pull/1818) The package supports Node.js 24.15 and later.
+
+- [#1789](https://github.com/codefastlabs/codefast/pull/1789) `npm fund` and the package's page on npm lead to the sponsor page of the project.
+
+- [#1771](https://github.com/codefastlabs/codefast/pull/1771) The README leads to the package's docs site, `https://<package>.codefastlabs.com`, on its first screen, and `npm docs`
+  opens that site.
+
 ## 0.13.0
 
 ### Minor Changes

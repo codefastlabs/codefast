@@ -31,6 +31,8 @@ function svgFile(width: number, height: number, body: ReadonlyArray<string>): st
 
 /**
  * The mark inside another picture, `size` wide and high.
+ *
+ * @since 0.0.5
  */
 export function placedMark(tone: MarkTone, { size, x, y }: Placement & { readonly size: number }): string {
   return `<g transform="translate(${String(x)} ${String(y)}) scale(${String(size / MARK_SIZE)})">${tileElements(tone, size <= SMALL_MARK).join("")}</g>`;
@@ -38,6 +40,8 @@ export function placedMark(tone: MarkTone, { size, x, y }: Placement & { readonl
 
 /**
  * The wordmark inside another picture, from the start of its baseline.
+ *
+ * @since 0.0.5
  */
 export function placedWordmark(
   { ink, lead }: MarkTone,
@@ -50,6 +54,8 @@ export function placedWordmark(
 
 /**
  * The mark as an SVG file: the one for 32px and below when `isSmall`, whose faint tiles are stronger.
+ *
+ * @since 0.0.5
  */
 export function markSvg(tone: MarkTone, isSmall = false): string {
   return svgFile(MARK_SIZE, MARK_SIZE, tileElements(tone, isSmall));
@@ -57,6 +63,8 @@ export function markSvg(tone: MarkTone, isSmall = false): string {
 
 /**
  * How a lockup sets the wordmark: beside the mark, or under it.
+ *
+ * @since 0.0.5
  */
 export const LOCKUP_LAYOUTS = ["horizontal", "stacked"] as const;
 
@@ -64,6 +72,8 @@ type LockupLayout = (typeof LOCKUP_LAYOUTS)[number];
 
 /**
  * The size of each lockup's file, with some room around the lockup.
+ *
+ * @since 0.0.5
  */
 export const LOCKUP_SIZES: Readonly<Record<LockupLayout, { readonly height: number; readonly width: number }>> = {
   horizontal: { height: 88, width: 306 },
@@ -72,6 +82,8 @@ export const LOCKUP_SIZES: Readonly<Record<LockupLayout, { readonly height: numb
 
 /**
  * The mark with its wordmark on no background, as an SVG file that needs no font.
+ *
+ * @since 0.0.5
  */
 export function lockupSvg(tone: MarkTone, layout: LockupLayout): string {
   const { height, width } = LOCKUP_SIZES[layout];
@@ -94,11 +106,15 @@ export function lockupSvg(tone: MarkTone, layout: LockupLayout): string {
 
 /**
  * What the logo's menu copies.
+ *
+ * @since 0.0.5
  */
 export type LogoPart = "lockup" | "mark";
 
 /**
  * The file of the brand page that shows the mark, or the horizontal lockup, on a page in `colorScheme`.
+ *
+ * @since 0.0.5
  */
 export function logoSvg(part: LogoPart, colorScheme: keyof typeof MARK_TONES): string {
   const tone = MARK_TONES[colorScheme];

@@ -1,6 +1,6 @@
 {
   "name": "@benchmark/tv",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "private": true,
   "description": "@codefast/tv against tailwind-variants and class-variance-authority, on @internal/bench",
   "license": "MIT",

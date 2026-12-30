@@ -1,6 +1,6 @@
 {
   "name": "@codefast/tracking",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Typed analytics events for TanStack Start that are sent only when the visitor's consent allows",
   "keywords": [
     "analytics",

@@ -244,6 +244,8 @@ export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): s
  * The site that has a page, by the address that a page of another site writes for it.
  *
  * @throws Error when the address is on none of the sites.
+ *
+ * @since 0.0.5
  */
 export function siteAt(address: string): SiteEntry {
   const site = SITES.find(({ url }) => address === url || address.startsWith(`${url}/`));
@@ -259,6 +261,8 @@ export function siteAt(address: string): SiteEntry {
  * The same address in the reader's language, as {@link sitePageUrl} has it.
  *
  * @throws Error when the address is on none of the sites.
+ *
+ * @since 0.0.5
  */
 export function translatedUrl(address: string, language: SiteLanguage): string {
   const { id, url } = siteAt(address);

@@ -64,6 +64,8 @@ export const MARK_BACKGROUNDS = { dark: "#0a0a0a", light: "#f5f5f5", white: "#ff
 
 /**
  * The mark in one ink. The black one takes the color of the text it is pasted into, and is black as a file of its own.
+ *
+ * @since 0.0.5
  */
 export const ONE_INK_TONES: Readonly<Record<"black" | "white", MarkTone>> = {
   black: { ink: "currentColor", lead: "currentColor" },

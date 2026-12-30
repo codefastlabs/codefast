@@ -298,11 +298,15 @@ export function ThemeTokens({ children }: { readonly children?: ReactNode }): JS
 
 /**
  * Props for {@link Name}.
+ *
+ * @since 0.0.5
  */
 export type NameProps = TagProps<"Name">;
 
 /**
  * One row of {@link Names}: how a name is written, what it stands for and the spelling to avoid.
+ *
+ * @since 0.0.5
  */
 export function Name({ avoid, use, write }: NameProps): JSX.Element {
   const { names } = useMessages().brand;
@@ -324,6 +328,8 @@ export function Name({ avoid, use, write }: NameProps): JSX.Element {
 
 /**
  * The names of the project and how to write them; on a phone each row stacks into a card.
+ *
+ * @since 0.0.5
  */
 export function Names({ children }: { readonly children?: ReactNode }): JSX.Element {
   const { names } = useMessages().brand;
