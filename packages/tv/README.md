@@ -32,7 +32,7 @@ pnpm add @codefast/tv cn
 ```
 
 [`cn`](https://github.com/shadcn-ui/cn) is the merge engine. It is a peer, so your app has one copy, at the version you
-choose. The package is ES modules only. It runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or
+choose. The package is ES modules only. It runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 24.15 or
 later, and its types need TypeScript 7 or later.
 
 ## Quick start

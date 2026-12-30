@@ -33,9 +33,9 @@ pnpm add @codefast/di
 # npm install @codefast/di
 ```
 
-The package is ES modules only. It runs on Node.js 26 or later and in [current browsers](../../SUPPORT.md#browsers), and
-needs TypeScript 7 or later. Current versions of Vite, Vitest, tsx and Bun turn standard decorators into plain code by
-themselves, and [other tools need a setting](https://di.codefastlabs.com/guides/how-to/set-up-decorators).
+The package is ES modules only. It runs on Node.js 24.15 or later and in [current browsers](../../SUPPORT.md#browsers),
+and needs TypeScript 7 or later. Current versions of Vite, Vitest, tsx and Bun turn standard decorators into plain code
+by themselves, and [other tools need a setting](https://di.codefastlabs.com/guides/how-to/set-up-decorators).
 
 ## Quick start
 

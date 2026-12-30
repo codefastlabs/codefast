@@ -36,9 +36,9 @@ catalog:
   "@testing-library/react": ^16.3.3
   "@testing-library/user-event": ^14.6.15
   "@types/jest-axe": ^3.5.9
-  # The newest `@types/node` line that declares nothing the Node floor (26.0) lacks, so a newer API is a type error;
+  # The newest `@types/node` line that declares nothing the Node floor (24.15) lacks, so a newer API is a type error;
   # the tilde range takes patches only, and it moves with the floor.
-  "@types/node": ~26.0.1
+  "@types/node": ~24.13.6
   "@types/picomatch": ^4.0.3
   # The line of the React floor (19.2), so a newer API is a type error; it moves with the floor.
   "@types/react": ~19.2.18

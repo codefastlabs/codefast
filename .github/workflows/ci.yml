@@ -24,7 +24,7 @@ jobs:
       id-token: write
     secrets: inherit
 
-  # `verify` runs on the current release of the line (.node-version). This job runs every test category on the floor
+  # `verify` runs on the release that .node-version names. This job runs every test category on the floor
   # itself, so the lowest release `engines.node` admits is a contract CI proves. `audit:engines` holds the published
   # packages to one floor, so any of them names it. Publish-surface correctness is a static check in `verify`
   # (audit:publish), not a runtime step.

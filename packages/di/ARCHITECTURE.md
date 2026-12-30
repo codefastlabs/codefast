@@ -686,9 +686,9 @@ selection. Each is a measured shape; change it against the benchmark suite.
 `getOrInsertComputed`, calling a factory only on a miss. `BindingLookupCache.taggedEntry()` mostly hits, so it takes the
 computed form with a module-scope factory; the registry's index insertions mostly miss, so they take the eager one. Both
 reject a value type admitting `undefined`, because they read absence with one `get`. They stay the package's own because
-`Map.prototype.getOrInsert`, which Node ships, is newer than the [browser floor](../../SUPPORT.md#browsers). A lazily
-allocated index spells its type arguments (`this.#field ??= new Map<Key, Value>()`), since TypeScript does not
-contextually type the right side of `??=`.
+`Map.prototype.getOrInsert` is newer than the [Node floor](../../SUPPORT.md#nodejs) and the
+[browser floor](../../SUPPORT.md#browsers). A lazily allocated index spells its type arguments
+(`this.#field ??= new Map<Key, Value>()`), since TypeScript does not contextually type the right side of `??=`.
 
 ## Invariants
 
