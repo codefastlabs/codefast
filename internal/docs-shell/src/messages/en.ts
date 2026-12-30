@@ -236,6 +236,7 @@ export const en: Messages = {
 
   install: {
     command: (manager) => `${manager} install command`,
+    commandFor: (name) => `Install command for ${name}`,
     copy: "Copy install command",
     copyFor: (name) => `Copy install command for ${name}`,
     managers: "Package manager",

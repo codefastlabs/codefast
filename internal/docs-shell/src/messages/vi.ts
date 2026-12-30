@@ -240,6 +240,7 @@ export const vi: Messages = {
 
   install: {
     command: (manager) => `Lệnh cài bằng ${manager}`,
+    commandFor: (name) => `Lệnh cài ${name}`,
     copy: "Sao chép lệnh cài",
     copyFor: (name) => `Sao chép lệnh cài ${name}`,
     managers: "Trình quản lý gói",

@@ -102,7 +102,7 @@ export function SiteHeader(): JSX.Element {
             <span className="flex min-w-0 items-center gap-2 md:shrink-0">
               <SiteLink className="min-w-0 text-base font-semibold" to="/">
                 <span
-                  className="-me-2 block [scrollbar-width:none] overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-8px),transparent)] pe-2 whitespace-nowrap rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-8px),transparent)] [&::-webkit-scrollbar]:hidden"
+                  className="-me-2 line-fade-2 block"
                   // The link is the tab stop; a browser makes a scrolling box with none inside it one too.
                   tabIndex={-1}
                 >

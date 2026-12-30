@@ -1095,8 +1095,9 @@ is asked for, so an edit shows on the next request. `llms.txt`, the sitemap and 
 ## One set of components draws every code panel
 
 **Status:** Accepted; the folder that holds the parts is set by
-[The shell's modules are sorted by subject](#the-shells-modules-are-sorted-by-subject), and when the code box has a name
-by [A box says that it scrolls only while it is a Tab stop](#a-box-says-that-it-scrolls-only-while-it-is-a-tab-stop)
+[The shell's modules are sorted by subject](#the-shells-modules-are-sorted-by-subject), when the code box has a name by
+[A box says that it scrolls only while it is a Tab stop](#a-box-says-that-it-scrolls-only-while-it-is-a-tab-stop), and
+the box of a command by [A command stands on one line](#a-command-stands-on-one-line)
 
 **Context.** A code panel was a set of class names, put together by hand in each tag and page that shows code, and the
 copies had drifted apart. Most panels cut their focus ring off at the frame, the signatures had no name for a screen
@@ -2012,3 +2013,26 @@ ever need it, and whoever wants a logo tends to right-click the one they see.
 modifier key or from the footer. In a window with no room for the whole header the wordmark is left out. A new use of
 the logo takes its drawing from these modules, and an upgrade of Inter that changes its letters fails the test of the
 outlines.
+
+## A command stands on one line
+
+**Status:** Accepted; supersedes that `CodePre` is the one box that code scrolls in, for a command, in
+[One set of components draws every code panel](#one-set-of-components-draws-every-code-panel)
+
+**Context.** A command that is too long for its box was drawn in two ways. A package card on the hub broke it over two
+or three lines, in the middle of a name, so the cards of a row no longer lined up. An install panel cut it at the frame
+and showed a scrollbar under it. Every other box that scrolls keeps a thin scrollbar, so that nobody misses what lies
+past its edge.
+
+**Decision.** `CommandLine` draws a command in a panel and `CommandRow` one on a card, both on one line.
+
+- **It fades instead of showing a scrollbar.** The bar would be as tall as the room under a single line. The fade says
+  that there is more, and the copy button takes the whole command. The `line-fade` utility draws it, for the package's
+  name in the header too.
+- **The `$` stays** while the command scrolls beside it, and is no part of what is copied or selected.
+- **The line draws the focus ring,** around the `$` as well. The ring of the scrolling box would fade out with its end.
+- **A command reads from left to right** in every language, so its start is what shows first.
+
+**Consequences.** A row of cards keeps its height whatever a package is called. On a narrow card the end of a package's
+name is out of sight, and the card's title above has it whole. Code of several lines, a table and a captured run keep
+their scrollbar, and a command inside a sentence still wraps.
