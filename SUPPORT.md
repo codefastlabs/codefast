@@ -84,6 +84,34 @@ once the browsers it targets ship explicit resource management, so no `@codefast
 Without the types, a program keeps `skipLibCheck` on, as every preset does, and calls `disposeAsync()` instead of
 `await using`.
 
+## Before 1.0
+
+Every package is on `0.x`, where a minor version can break something. `@codefast/di` and `@codefast/ui` each go to 1.0
+when everything here is true of it. No date is set. Where each point stands is in
+[the issue for `di`](https://github.com/codefastlabs/codefast/issues/1824) and
+[the one for `ui`](https://github.com/codefastlabs/codefast/issues/1825).
+
+**Both packages:**
+
+- **The API has held still.** Two minor releases in a row break nothing.
+- **A real product runs on it**, outside this repository, through both of those releases.
+- **What 1.0 promises is written down**, so that anyone can tell which change needs a major version. For `di` that is
+  what `@codefast/di` itself exports. For `ui` it is the components, their props, the `data-slot` names and the CSS
+  custom properties.
+
+**`@codefast/di`:**
+
+- **Decorators are settled, or left out of the promise.** The proposals for
+  [decorators](https://github.com/tc39/proposal-decorators) and
+  [their metadata](https://github.com/tc39/proposal-decorator-metadata) have reached Stage 3 at TC39, or 1.0 says that
+  it does not cover them. The container works without them.
+
+**`@codefast/ui`:**
+
+- **`@codefast/tv` is on 1.0**, since types that `ui` exports come from it.
+- **No component rests on a library that nobody maintains.**
+- **Every component has been tried** with the keyboard and with a screen reader.
+
 ## Reporting issues
 
 Open an issue with the environment details the bug-report template asks for — Node and package-manager versions, plus

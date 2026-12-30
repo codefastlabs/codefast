@@ -38,7 +38,8 @@ share one compiler, one Node.js floor and one set of conventions ([support polic
 
 While a package is on `0.x`, breaking changes ship as minor versions. The default caret range stays inside the minor you
 install, so none arrives unasked; read the [release notes](https://github.com/codefastlabs/codefast/releases) before you
-move to the next. The sites follow `main`, so a page can describe a change before the release that ships it.
+move to the next. [What `di` and `ui` need before 1.0](SUPPORT.md#before-10) is written down. The sites follow `main`,
+so a page can describe a change before the release that ships it.
 
 ## Contributing
 
