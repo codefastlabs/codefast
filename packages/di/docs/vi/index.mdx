@@ -7,7 +7,7 @@ description:
 
 <Hero>
   <Action href="/guides/tutorials/first-container" label="Bắt đầu" variant="primary" />
-  <Action href="#start-from-what-you-are-building" label="Xem ví dụ" />
+  <Action href="/examples" label="Xem ví dụ" />
   <InstallCommand package="@codefast/di" />
   <Requirements />
   <ComponentSource name="checkout" region="hero" />
@@ -22,43 +22,57 @@ description:
 </Section>
 
 <Section title="Bắt đầu từ thứ bạn đang làm" href="/examples" label="Tất cả ví dụ">
-  <Paths intro="{{examples}} ví dụ chạy được, ví dụ nào cũng được kiểm tra kiểu trong kho mã và có sẵn kết quả chạy bên cạnh. {{Paths}} cách bắt đầu:">
+  <Paths intro="Mỗi hướng có vài bài nên đọc trước, rồi tới một ví dụ để chạy. Có {{examples}} ví dụ, ví dụ nào cũng được kiểm tra kiểu và có sẵn kết quả chạy bên cạnh.">
     <Path
       title="Mới làm quen với dependency injection"
-      description="{{Steps}} chương trình ngắn, mỗi chương trình một ý."
+      description="Chương trình đầu tiên, cũng ý đó nhưng viết bằng lớp, và lựa chọn mà service nào cũng cần."
     >
-      <PathPage href="/examples/basics/01-basic-tokens" label="Token và binding cơ bản" />
-      <PathPage href="/examples/basics/02-decorators" />
-      <PathPage href="/examples/basics/03-scopes-and-child-containers" label="Scope và container con" />
-      <PathPage href="/examples/basics/04-modules" />
+      <PathPage href="/guides/tutorials/first-container" />
+      <PathPage href="/guides/tutorials/first-classes" />
+      <PathPage href="/guides/explanation/choosing-a-scope" />
     </Path>
     <Path title="Một web server" description="Một container cho cả tiến trình, một container con cho mỗi request.">
-      <PathPage href="/examples/lifecycle/22-per-request-scope" />
-      <PathPage
-        href="/examples/lifecycle/05-async-lifecycle"
-        label="Factory bất đồng bộ, hook và giải phóng tài nguyên"
-      />
+      <PathPage href="/guides/how-to/open-a-request-scope" />
+      <PathPage href="/guides/how-to/open-and-close-a-connection" />
       <PathPage href="/examples/real-world/07-real-world-web-app" />
     </Path>
-    <Path title="Một codebase lớn" description="Ports and adapters, plugin, và cách biết thứ gì đang nối với thứ gì.">
-      <PathPage href="/examples/architecture/20-explicit-architecture" label="Ports and adapters" />
+    <Path
+      title="Một codebase lớn"
+      description="Binding chia theo tính năng, phần nghiệp vụ không biết tới container, và plugin."
+    >
+      <PathPage href="/guides/how-to/split-bindings-into-modules" />
+      <PathPage href="/guides/explanation/keep-the-container-out-of-your-domain" />
       <PathPage href="/examples/real-world/10-plugin-architecture" />
-      <PathPage href="/examples/diagnostics/15-inspection-graph" />
+    </Path>
+    <Path
+      title="Ứng dụng đang dùng InversifyJS"
+      description="Thứ gì đổi tên, thứ gì chạy khác đi, và công cụ build xử lý decorator ra sao."
+    >
+      <PathPage href="/guides/how-to/migrate-from-inversifyjs" />
+      <PathPage href="/guides/how-to/set-up-decorators" />
+      <PathPage href="/guides/explanation/how-the-container-picks-a-binding" />
     </Path>
   </Paths>
 </Section>
 
-<Section title="Bạn cần có sẵn gì" href="/guides/how-to/set-up-decorators" label="Thiết lập decorator">
-  <FeatureGrid variant="list">
-    <Feature
-      title="Bộ công cụ biên dịch được decorator chuẩn"
-      description="Bản hiện hành của Vite, Vitest, tsx và Bun tự làm việc này; esbuild cần target thấp hơn `esnext`. Nếu không có công cụ như vậy, bạn nối bằng `toResolved` và module, hai cách không cần decorator."
-    />
-    <Feature
-      title="Phiên bản tối thiểu của Node.js và TypeScript"
-      description="Giống nhau ở mọi gói `@codefast/*`, ghi ngay dưới lệnh cài đặt."
-    />
-  </FeatureGrid>
+<Section title="Khi nào nên dùng" href="/guides/how-to/set-up-decorators" label="Thiết lập decorator">
+  Bản hiện hành của Vite, Vitest, tsx và Bun tự biên dịch decorator chuẩn thành mã thường; esbuild cần target thấp hơn
+  `esnext`.
+
+  <Fit>
+    ### Hợp với bạn khi
+
+    - Service này cần service khác, và việc chuyền chúng cho nhau đã thành một việc riêng.
+    - Có service sống cùng ứng dụng, có service chỉ sống trong một request.
+    - Bạn muốn biết mình thiếu phụ thuộc ngay lúc khởi động, chứ không phải khi có request.
+
+    ### Nên chọn cách khác khi
+
+    - Chỉ có vài đối tượng: dùng thẳng `new` đơn giản hơn.
+    - Mã của bạn chạy dạng CommonJS: gói này chỉ có ES module.
+    - Công cụ build không biên dịch được decorator, như Next.js, mà bạn lại không muốn khai báo theo cách không dùng decorator.
+
+  </Fit>
 
 [Kiểm thử với di: @codefast/di-testing](https://di-testing.codefastlabs.com)
 

@@ -10,7 +10,7 @@ description:
   <Action href="/commands" label="All commands" />
   <InstallCommand package="@codefast/cli" dev />
   <Requirements />
-  <ComponentSource name="codefast-config" region="config" title="codefast.config.ts" />
+  <ComponentSource name="generated-exports" title="package.json" />
 </Hero>
 
 <Section title="One report, whatever you run">
@@ -20,10 +20,29 @@ description:
   <Demo name="command-runs" />
 </Section>
 
-<Section title="What it does for the codefast monorepo">
-  The CLI was written to hold this repository's conventions, and it still does, at three moments.
+<Section title="When to run it">
+  Three moments in the life of a package. Begin with the first; the others come with a release.
 
-  <Demo name="monorepo-moments" />
+  <FeatureGrid>
+    <Feature
+      eyebrow="Every push"
+      title="Fail what has come apart"
+      description="`audit` runs every audit, and `exports:generate --check` fails when `exports` no longer matches the build."
+      href="/guides/tutorials/first-run#gate-ci-on-it"
+    />
+    <Feature
+      eyebrow="At version"
+      title="Stamp what is new"
+      description="`since:stamp` writes the version of the release into the doc comment of each new export."
+      href="/guides/how-to/prepare-a-release#stamp-what-is-new"
+    />
+    <Feature
+      eyebrow="At publish"
+      title="Slim the tarball"
+      description="`publish:prepare` takes sources, scripts and dev dependencies out, right before you publish."
+      href="/guides/how-to/prepare-a-release#slim-the-package-down"
+    />
+  </FeatureGrid>
 </Section>
 
 <Section title="The commands" href="/commands" label="Every command and flag">

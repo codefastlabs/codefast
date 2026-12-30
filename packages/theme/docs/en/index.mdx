@@ -1,8 +1,8 @@
 ---
 title: Light, dark or automatic — with no flash on load.
 description:
-  "Appearance for React 19 apps. Read and set the user's preference from any component; the resolved color scheme lands
-  on `<html>` before first paint, switches optimistically and follows across tabs."
+  "Dark mode for React 19 apps. Any component reads the user's preference and sets it, the page has the right colors
+  from its first frame, and other tabs follow."
 ---
 
 <Hero>
@@ -37,26 +37,34 @@ description:
 
 Nothing about the visitor is read on the server, so the page can be prerendered and cached at the edge.
 
-A CSP that requires nonces passes one: `<AppearanceScript nonce={cspNonce} />`.
+With Tailwind CSS, [one line in your stylesheet](/guides/tutorials/first-switch#make-dark-follow-the-class) makes
+`dark:` follow the choice and not the system.
 
   <ComponentSource name="root" region="document" title="routes/__root.tsx" />
 </Section>
 
 <Section title="Where the preference lives">
-  <FeatureGrid variant="list">
-    <Feature
-      title="localStorage, or a cookie you name"
-      description="By default the preference lives in `localStorage`. Name a cookie in the `storage` option, with its domain and lifetime, and sibling subdomains share one choice. It holds only `light` or `dark`; picking `automatic` deletes it."
-    />
-    <Feature
-      title="Read before paint, never on the server"
-      description="The head script reads the stored value, and no route reads it to render, so every page stays prerendered. Open tabs on other subdomains follow at once where the browser has the Cookie Store API, and elsewhere when they become visible again."
-    />
-    <Feature
-      title="Brand themes are yours"
-      description="Light, dark and automatic, nothing else. Palettes belong to your CSS, as `@codefast/ui` ships them."
-    />
-  </FeatureGrid>
+  The package keeps one thing: light, dark or automatic. Color palettes belong to your CSS, as `@codefast/ui` ships
+  them.
+
+<FeatureGrid>
+  <Feature
+    title="In this browser"
+    description="`localStorage`, with nothing to set up. Open tabs follow at once."
+    href="/guides/tutorials/first-switch"
+  />
+  <Feature
+    title="On all your subdomains"
+    description="A cookie that you name, with its domain and lifetime, so sibling sites share one choice."
+    href="/guides/how-to/share-across-subdomains"
+  />
+  <Feature
+    title="On the user's profile"
+    description="Your own request saves it, so it follows them to another device. When a save fails, the page goes back."
+    href="/guides/how-to/save-to-a-profile"
+  />
+</FeatureGrid>
+
 </Section>
 
 <Section title="Reference">

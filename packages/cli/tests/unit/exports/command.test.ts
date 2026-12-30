@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -70,5 +71,29 @@ describe("exports:generate --check", () => {
       ok: true,
       result: { packages: [{ status: "unchanged" }] },
     });
+  });
+});
+
+describe("exports:generate", () => {
+  it("writes the exports that the home of its docs shows", async () => {
+    const shown = readFileSync(
+      path.resolve(import.meta.dirname, "../../../docs/demos/generated-exports.jsonc"),
+      "utf8",
+    );
+    const manifest = path.join(root, "package.json");
+    const modules = ["index", "button", "dialog"].flatMap((name) => [
+      [path.join(root, `dist/${name}.js`), "export {};\n"],
+      [path.join(root, `dist/${name}.d.ts`), "export {};\n"],
+    ]);
+    const memory = createMemoryFilesystem({
+      [manifest]: `${JSON.stringify({ name: "@acme/ui", type: "module" })}\n`,
+      ...Object.fromEntries(modules),
+    });
+
+    await run(memory, []);
+
+    const written = JSON.parse(memory.read(manifest) ?? "");
+
+    expect({ exports: written.exports, name: written.name }).toEqual(JSON.parse(shown.replaceAll(/^\s*\/\/.*$/gm, "")));
   });
 });
