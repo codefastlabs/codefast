@@ -12,9 +12,9 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 
 import { applyFacts } from "#facts";
+import type { DocsFacts } from "#facts";
 import { readFrontmatter } from "#frontmatter";
 import type { Frontmatter } from "#frontmatter";
-import type { PagePlace } from "#language";
 
 /**
  * What a page's syntax has beyond Markdown and tags: frontmatter and GFM. The compile starts from the same list.
@@ -46,15 +46,15 @@ export function parseSource(source: VFile): Root {
  * Reads the page in `file`, failing with the position of a fact the site lacks or of invalid frontmatter.
  *
  * @param file - Absolute path of the page.
- * @param place - The facts the page may name, and the words of its language.
+ * @param facts - The facts the page may name.
  *
  * @since 0.0.1
  */
-export function parsePage(file: string, place: Pick<PagePlace, "facts" | "words">): ParsedPage {
+export function parsePage(file: string, facts: DocsFacts): ParsedPage {
   const source = new VFile({ path: file, value: readFileSync(file, "utf8") });
   const tree = parseSource(source);
 
-  applyFacts(tree, source, place);
+  applyFacts(tree, source, facts);
 
   return { frontmatter: readFrontmatter(tree, source), tree };
 }

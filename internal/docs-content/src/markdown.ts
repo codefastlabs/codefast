@@ -364,7 +364,7 @@ export function pageToMarkdown(
 ): string {
   const { file, language, url } = page;
   const { facts = {}, words } = options;
-  const { frontmatter, tree } = parsePage(file, { facts, words });
+  const { frontmatter, tree } = parsePage(file, facts);
 
   try {
     const context: PageContext = {

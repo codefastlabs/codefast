@@ -6,7 +6,6 @@ import { VFile } from "vfile";
 
 import { applyFacts, fillFacts } from "#facts";
 import type { DocsFacts } from "#facts";
-import { ENGLISH, VIETNAMESE } from "#tests/support/words";
 
 describe("fillFacts", () => {
   it("fills every {{name}} the facts hold, spaces inside the braces allowed", () => {
@@ -31,46 +30,33 @@ describe("capitalized facts", () => {
 });
 
 describe("applyFacts", () => {
-  function filled(markdown: string, facts: DocsFacts = {}, words = ENGLISH): string {
+  function filled(markdown: string, facts: DocsFacts = {}): string {
     const file = new VFile({ path: "index.mdx", value: markdown });
     const tree = unified().use(remarkParse).use(remarkMdx).parse(file);
 
-    applyFacts(tree, file, { facts, words });
+    applyFacts(tree, file, facts);
 
     return unified().use(remarkMdx).use(remarkStringify).stringify(tree);
   }
 
-  it("counts the page's paths and each path's steps beside the site's facts", () => {
+  it("fills the string props of a tag and of those inside it", () => {
     const output = filled(
       [
-        '<Paths intro="{{examples}} examples. {{Paths}} ways in:">',
-        '  <Path title="A" description="{{Steps}} programs.">',
+        '<Paths intro="{{examples}} examples.">',
+        '  <Path title="A" description="One of {{examples}}.">',
         '    <PathPage href="/a" />',
-        '    <PathPage href="/b" />',
-        "  </Path>",
-        '  <Path title="B" description="{{steps}} more.">',
-        '    <PathPage href="/c" />',
         "  </Path>",
         "</Paths>",
       ].join("\n"),
       { examples: "22" },
     );
 
-    expect(output).toContain('intro="22 examples. Two ways in:"');
-    expect(output).toContain('description="Two programs."');
-    expect(output).toContain('description="one more."');
+    expect(output).toContain('intro="22 examples."');
+    expect(output).toContain('description="One of 22."');
   });
 
-  it("counts the page's paths and steps in the words of its language", () => {
-    const steps = '<PathPage href="/a" />';
-
-    expect(
-      filled(`<Paths intro="{{Paths}} lối">\n<Path title="{{steps}}">\n${steps}\n</Path>\n</Paths>`, {}, VIETNAMESE),
-    ).toMatch(/intro="Một lối"[^]*title="một"/);
-  });
-
-  it("fails a page that names a fact neither the site nor the page holds", () => {
-    expect(() => filled('<Paths intro="{{steps}} outside a path" />')).toThrow('No fact "steps"');
+  it("fails a page that names a fact the site does not hold", () => {
+    expect(() => filled('<Paths intro="{{keys}} ways in" />')).toThrow('No fact "keys"');
     expect(() => filled("It keeps {{keys}} keys.")).toThrow('No fact "keys"');
   });
 

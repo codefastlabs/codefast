@@ -15,12 +15,11 @@ function uncapitalized(words: string): string {
  * @since 0.0.4
  */
 export function contentWords(language: SiteLanguage): DocsWords {
-  const { anatomy, chain, consent, countWord, packages, props, reference, storedItems } = MESSAGES[language];
+  const { anatomy, chain, consent, packages, props, reference, storedItems } = MESSAGES[language];
   const { categories, key, pages, privacyChoices } = BUILD_MESSAGES[language];
   const [before, page, between, after] = privacyChoices;
 
   return {
-    countWord,
     key,
     markdown: {
       api: reference.api,

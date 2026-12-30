@@ -55,7 +55,7 @@ function withoutExtension(folder: string, file: string): string {
  */
 export function readPage(file: string, section: ReadonlyArray<string>, places: DocsPlaces): DocPage {
   const place = pagePlace(file, places);
-  const { frontmatter, tree } = parsePage(file, place);
+  const { frontmatter, tree } = parsePage(file, place.facts);
   const address = withoutExtension(place.root, file);
   const slug = address === "index" ? "" : address.replace(/\/index$/, "");
   const demos = new Set<string>();
