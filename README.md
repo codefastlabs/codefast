@@ -41,6 +41,14 @@ install, so none arrives unasked; read the [release notes](https://github.com/co
 move to the next. [What `di` and `ui` need before 1.0](SUPPORT.md#before-10) is written down. The sites follow `main`,
 so a page can describe a change before the release that ships it.
 
+## Who uses the packages
+
+- [codefastlabs.com](https://codefastlabs.com) and the docs sites of the packages, which are our own: `ui`, `theme` and
+  `tracking`
+
+Do you use one too? [Say so in this discussion](https://github.com/orgs/codefastlabs/discussions/1828), and with your
+yes it is named here.
+
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the setup, the commands and what CI checks. Read it before your first change,

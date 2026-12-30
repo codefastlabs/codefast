@@ -16,6 +16,10 @@ Ideas and learning goals that serve the repo are **draft issues** (`Kind: idea` 
 burn no issue number and notify no one, and **Convert to issue** hands them to the workflows when they ripen. Learning
 unrelated to the repo does not belong on the board. The vision lives in the project README.
 
+The board stays private. What everyone can read is the pinned issue
+["What comes next"](https://github.com/codefastlabs/codefast/issues/1827): the next issues in order, without dates. Edit
+it when one of them starts, closes or changes its place.
+
 ## Fields
 
 | Field     | Type          | Meaning                                                                                          |
