@@ -12,7 +12,8 @@ Your [first container](/guides/tutorials/first-container) built each value with 
 what it needs instead, and the container then builds it for you. This tutorial wires a sign-up form's service.
 
 Decorators need a build step that lowers them. `tsx` does it with no setup, so run this tutorial's code with
-`pnpm dlx tsx main.ts`; for any other tool, [set up decorators](/guides/how-to/set-up-decorators) first.
+`pnpm dlx tsx main.ts` in the project of the first one; for any other tool,
+[set up decorators](/guides/how-to/set-up-decorators) first.
 
 ## Declare what each class needs
 
@@ -20,7 +21,7 @@ Decorators need a build step that lowers them. `tsx` does it with no setup, so r
 interface leaves nothing behind at run time, so it gets a token. `injectOptional` marks a dependency the class can work
 without.
 
-<ComponentSource name="first-classes" region="classes" />
+<ComponentSource name="first-classes" region="classes" title="main.ts" />
 
 Swap `UserStore` and `inject(MailerToken)` in that list, and the code no longer compiles: the list is checked against
 the constructor.
@@ -30,13 +31,13 @@ the constructor.
 `toSelf()` makes a class its own token. The store is a singleton, so everyone who asks for it shares the same list of
 addresses. Nothing binds the logger yet.
 
-<ComponentSource name="first-classes" region="bind" />
+<ComponentSource name="first-classes" region="bind" title="main.ts" />
 
 ## Ask for the one you want
 
 You resolve `SignUp`, and the container builds the store and passes the mailer in.
 
-<ComponentSource name="first-classes" region="use" />
+<ComponentSource name="first-classes" region="use" title="main.ts" />
 
 The second call sends nothing. Each `resolve` built a new `SignUp`, but both got the same store.
 
@@ -44,7 +45,7 @@ The second call sends nothing. Each `resolve` built a new `SignUp`, but both got
 
 Bind the logger, and the next `SignUp` receives it. The class did not change.
 
-<ComponentSource name="first-classes" region="logger" />
+<ComponentSource name="first-classes" region="logger" title="main.ts" />
 
 ## Next
 
