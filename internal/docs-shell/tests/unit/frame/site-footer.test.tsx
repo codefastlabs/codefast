@@ -46,6 +46,17 @@ describe("SiteFooter", () => {
     expect(currentLinks()).toEqual([["ui", "true"]]);
   });
 
+  it.each([
+    ["a package's site", undefined],
+    ["the hub", HUB_SITE],
+  ])("leads to the sponsor page from %s", (_site, config) => {
+    renderAt("/", config);
+
+    expect(screen.getByRole("link", { name: /^Sponsor/ }).getAttribute("href")).toBe(
+      "https://github.com/sponsors/codefastlabs",
+    );
+  });
+
   it("ends the first package column where a group ends", () => {
     renderAt("/");
     const list = screen.getByRole("heading", { name: "Packages" }).nextElementSibling as HTMLElement;

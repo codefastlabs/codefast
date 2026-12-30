@@ -8,6 +8,11 @@ import type { PackageId } from "#site/package-ids";
 export const GITHUB_REPOSITORY = "https://github.com/codefastlabs/codefast";
 
 /**
+ * The page where someone can sponsor the packages.
+ */
+export const SPONSOR_URL = "https://github.com/sponsors/codefastlabs";
+
+/**
  * A link to a file in the repository at `ref`.
  *
  * @since 0.0.1

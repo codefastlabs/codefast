@@ -210,6 +210,7 @@ export const vi: Messages = {
     license: "Phát hành theo Giấy phép MIT.",
     privacy: "Quyền riêng tư",
     resources: "Tài nguyên",
+    sponsor: "Tài trợ",
     tagline: "Các gói TypeScript mã nguồn mở của Codefast Labs.",
     thisPackage: "Gói này",
   },
