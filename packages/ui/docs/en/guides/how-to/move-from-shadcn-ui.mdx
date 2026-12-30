@@ -77,7 +77,8 @@ These compile and then behave differently:
 - **`Slider` without a value** has one thumb, where shadcn/ui draws two. Pass `defaultValue={[20, 80]}` for a range.
 - **An arrow key picks** in a `ToggleGroup` with `type="single"`, as it does in a radio group. It does not only move.
 - **Styles that select a trigger miss it.** In `<DialogTrigger asChild><Button>` the element is `data-slot="button"`,
-  not `dialog-trigger`. [Here is why](/guides/how-to/use-your-routers-links#what-happens-to-data-slot).
+  not `dialog-trigger`.
+  [Here is why](/guides/how-to/restyle-one-component#a-part-you-cannot-reach-select-its-data-slot).
 
 ### Clean up
 

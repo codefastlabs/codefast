@@ -45,3 +45,7 @@ Extend `next.json`: [Set up a Next.js app](/guides/how-to/set-up-a-nextjs-app).
 
 An option you set in your own `tsconfig.json` always wins over the preset. A list is replaced, never merged: to add to
 `lib`, write out the entries you keep as well.
+
+Think twice before you raise `lib` or `target`. They stop at the newest edition of JavaScript that both the supported
+Node and the supported browsers ship. Past that, a newer builtin type-checks here and throws for whoever runs an older
+one.

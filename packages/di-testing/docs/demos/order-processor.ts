@@ -1,10 +1,10 @@
+// #region unit
 import { injectable, token } from "@codefast/di";
 // #region hero
 import { createTestBed } from "@codefast/di-testing";
 import { expect, it, vi } from "vitest";
 // #endregion
 
-// #region unit
 interface UserService {
   findUser(id: string): { id: string; email: string };
 }

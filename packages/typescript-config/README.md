@@ -62,7 +62,6 @@ What you set yourself always wins over the preset. Keep `.json` in the name: the
   have
 - [Build a library](https://typescript-config.codefastlabs.com/guides/how-to/build-a-library) with `tsc`
 - [Set up a Next.js app](https://typescript-config.codefastlabs.com/guides/how-to/set-up-a-nextjs-app)
-- [How the presets extend each other](https://typescript-config.codefastlabs.com/guides/explanation/how-the-presets-extend-each-other)
 
 A coding agent can start from [`llms.txt`](https://typescript-config.codefastlabs.com/llms.txt), which lists every guide
 as Markdown.

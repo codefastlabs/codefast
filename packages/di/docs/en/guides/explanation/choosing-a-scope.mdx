@@ -13,7 +13,14 @@ A binding's scope decides how many instances the container builds and who owns t
   container. Use it for stateless services and shared clients.
 - **Scoped.** One instance per child container. Use it for anything that holds the state of one unit of work, such as a
   request, and open a child for each unit.
-- **Transient.** A new instance on every resolve, owned by whoever asked for it.
+- **Transient.** A new instance on every resolve, owned by whoever asked for it. This is what you get when you write
+  nothing.
+
+The scope goes at the end of a binding:
+
+<ComponentSource name="choose-scope" region="scopes" title="main.ts" />
+
+`toConstantValue` takes none: the value exists already, and everyone gets that one.
 
 A singleton may depend only on other singletons; a constant value counts as one. If it needs a scoped service, its first
 resolve fails with `MISSING_SCOPE_CONTEXT`, because it is built on the root, where no scope is open. If it takes a

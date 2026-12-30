@@ -7,6 +7,10 @@ apis:
   - createConsentWithdrawalHandler
 ---
 
+You need this for a destination of your own that tells one visitor from another. Those that come with the package do not
+read your id: Google and the ad platforms keep ids of their own, and Vercel Web Analytics has none. If you use only
+those, pass `anonymousId: () => ""` to the tracker, and you are done.
+
 The tracker asks for an anonymous id only when some destination may receive an identified event. Where the law asks for
 opt-in, a visitor who has not accepted has no id; in an opt-out region analytics starts granted, so the first event
 creates one. Safari deletes a cookie written by a script after seven days of browser use without a click on the site, so
@@ -32,12 +36,14 @@ Pass `anonymousId.getOrCreate` to the tracker's `anonymousId` option.
 
 ### Clear it on withdrawal
 
-The handler does nothing on a grant. When analytics is denied it runs each destination's own erasure, expires the cookie
-on both sides and clears Google's `_ga` cookies.
+The handler does nothing on a grant. When analytics is denied it runs each destination's own erasure and expires the
+cookie on both sides.
 
 <ComponentSource name="withdrawal" title="withdrawal.ts" />
 
-Pass `forgetVisitor` to `useConsent` as `onDecision`, which runs after every saved choice.
+Pass `forgetVisitor` to `useConsent` as `onDecision`, which runs after every saved choice. If you use Google Analytics
+too, give the handler [`clearGoogleAnalyticsCookies`](/guides/how-to/set-up-google-analytics#clear-googles-cookies) as
+well.
 
 </Steps>
 
