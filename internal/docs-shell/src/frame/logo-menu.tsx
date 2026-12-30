@@ -50,7 +50,7 @@ export function LogoMenu({ children }: LogoMenuProps): JSX.Element {
     <>
       <ContextMenu {...overlay}>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-        <ContextMenuContent className="w-64">
+        <ContextMenuContent aria-label={logo.menu} className="w-64">
           {PARTS.map((part) => {
             const shown = part === copiedPart ? state : "idle";
             const Icon = ICONS[shown];

@@ -136,6 +136,9 @@ function MarkSizes(): JSX.Element {
   );
 }
 
+/** Keeps a background that is what the page shows, where the reader's system sets its own colors. */
+const OWN_COLORS_CLASS = "forced-color-adjust-none";
+
 const PAIR_CLASS = "grid gap-4 md:grid-cols-2";
 
 /**
@@ -170,7 +173,7 @@ export function MarkSpecimen({ variant = "mark" }: MarkSpecimenProps): JSX.Eleme
   return (
     <div className={PAIR_CLASS}>
       {BRAND_PICTURES[variant].map(({ background, files, height, id, image }) => (
-        <PictureCard key={id} files={files} id={id} style={{ background, height }}>
+        <PictureCard key={id} className={OWN_COLORS_CLASS} files={files} id={id} style={{ background, height }}>
           <img
             alt={brand.pictures[id].alt}
             className="h-auto max-w-full"
@@ -197,7 +200,10 @@ export function MarkColors(): JSX.Element {
       {MARK_COLOR_LIST.map((id) => (
         <div key={id} className="overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10">
           <div
-            className="h-22 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]"
+            className={cn(
+              "h-22 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]",
+              OWN_COLORS_CLASS,
+            )}
             style={{ background: MARK_COLORS[id].hex }}
           />
           <div className="flex flex-col gap-0.5 p-3">
@@ -223,7 +229,7 @@ function SwatchCell({ label, value }: { readonly label: string; readonly value: 
       <span className="flex items-start gap-2">
         <span
           aria-hidden
-          className="mt-0.5 size-4 shrink-0 rounded-sm ring-1 ring-foreground/10"
+          className={cn("mt-0.5 size-4 shrink-0 rounded-sm ring-1 ring-foreground/10", OWN_COLORS_CLASS)}
           style={{ background: value }}
         />
         <code className={cn(CELL_CODE_CLASS, "leading-5 md:whitespace-nowrap")}>{value}</code>

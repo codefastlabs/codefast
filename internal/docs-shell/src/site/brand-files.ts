@@ -63,7 +63,7 @@ export const LOCKUP_LAYOUTS = ["horizontal", "stacked"] as const;
 type LockupLayout = (typeof LOCKUP_LAYOUTS)[number];
 
 /**
- * The size of each lockup's file, which holds the clear space around it.
+ * The size of each lockup's file, with some room around the lockup.
  */
 export const LOCKUP_SIZES: Readonly<Record<LockupLayout, { readonly height: number; readonly width: number }>> = {
   horizontal: { height: 88, width: 306 },

@@ -258,6 +258,7 @@ export const en: Messages = {
     copy: { lockup: "Copy lockup as SVG", mark: "Copy mark as SVG" },
     failed: "Copy failed",
     failedStatus: "Copying the logo failed",
+    menu: "Logo",
   },
 
   menu: {

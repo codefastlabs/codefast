@@ -18,6 +18,7 @@ describe("the Vietnamese words", () => {
     expect(same.map(([path]) => path)).toEqual([
       "brand.token",
       "gallery.noun",
+      "logo.menu",
       "menu.title",
       "props.prop",
       "storedItems.places.cookie",

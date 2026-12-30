@@ -35,7 +35,7 @@ async function openMenu(appearance: "dark" | "light" = "light"): Promise<HTMLEle
   const logo = screen.getByRole("link", { name: "codefastlabs" });
 
   fireEvent.contextMenu(logo);
-  await screen.findByRole("menu");
+  await screen.findByRole("menu", { name: "Logo" });
 
   return logo;
 }

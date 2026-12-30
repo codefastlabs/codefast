@@ -262,6 +262,7 @@ export const vi: Messages = {
     copy: { lockup: "Sao chép logo đầy đủ (SVG)", mark: "Sao chép biểu tượng (SVG)" },
     failed: "Không sao chép được",
     failedStatus: "Không sao chép được logo",
+    menu: "Logo",
   },
 
   menu: {

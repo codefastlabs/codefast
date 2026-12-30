@@ -259,6 +259,8 @@ export interface Messages {
     readonly copiedStatus: Readonly<Record<LogoPart, string>>;
     readonly failed: string;
     readonly failedStatus: string;
+    /** What the menu is, to a screen reader. */
+    readonly menu: string;
   };
 
   readonly menu: {
