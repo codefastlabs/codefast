@@ -207,9 +207,24 @@ function evenLines(text: string, length: number): Array<string> {
   return fullLines(text, shorter);
 }
 
+/** How many lines of a title fit: one more would lie over the address at the foot of the picture. */
+const TITLE_LINES = 3;
+
+function titleLines(title: string, length: number): Array<string> {
+  const lines = evenLines(title, length);
+
+  if (lines.length > TITLE_LINES) {
+    throw new Error(
+      `The link preview has room for ${TITLE_LINES} lines of a home's title, and this one takes ${lines.length}: "${title}"`,
+    );
+  }
+
+  return lines;
+}
+
 /** The title of the hub, its last line in the color of the lead tile. */
 function hubText(title: string): string {
-  return evenLines(title, 20)
+  return titleLines(title, 22)
     .map(
       (line, index, { length }) =>
         `<text x="76" y="${282 + index * 90}" font-size="84" font-weight="800" letter-spacing="-2.5" fill="${index === length - 1 ? MARK_TONES.dark.lead : MARK_TONES.dark.ink}">${escapeXml(line)}</text>`,
@@ -219,7 +234,7 @@ function hubText(title: string): string {
 
 /** The name of a package over the title of its site. */
 function packageText(name: string, title: string): string {
-  const lines = evenLines(title, 54).map(
+  const lines = titleLines(title, 54).map(
     (line, index) =>
       `<text x="80" y="${398 + index * 48}" font-size="36" font-weight="500" fill="${GREY.body}">${escapeXml(line)}</text>`,
   );
@@ -239,7 +254,8 @@ export interface LinkPreviewOptions {
 }
 
 /**
- * The picture shown beside a link to any page of a site: whose site it is, and what its home opens with.
+ * The picture shown beside a link to any page of a site: whose site it is, and what its home opens with. Throws for a
+ * title that the picture has no room for.
  *
  * @since 0.0.4
  */

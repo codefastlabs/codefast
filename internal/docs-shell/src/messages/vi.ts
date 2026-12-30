@@ -257,22 +257,6 @@ export const vi: Messages = {
     source: "Phiên bản và mô tả lấy từ package.json của từng gói",
   },
 
-  packageMap: {
-    alone: (name) => `${name} đứng một mình.`,
-    builtWith: ["Mọi gói đều được build và kiểm tra bằng ", "."],
-    dependency: "phụ thuộc, được cài cùng gói",
-    label: "Quan hệ giữa các gói",
-    peer: "peer, bạn cài ở phiên bản mình chọn",
-    relation: (name, dependencies, peers) => {
-      const parts = [
-        ...(dependencies === undefined ? [] : [`phụ thuộc vào ${dependencies}, được cài cùng`]),
-        ...(peers === undefined ? [] : [`nhận ${peers} làm peer`]),
-      ];
-
-      return `${name} ${parts.join(", và ")}.`;
-    },
-  },
-
   packages: {
     apps: "Ứng dụng",
     dau: "Bộ gõ tiếng Việt cho macOS",

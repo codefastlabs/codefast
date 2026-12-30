@@ -10,17 +10,14 @@ import {
   browserFloor,
   camelName,
   floorOf,
-  groupSentences,
   highestFloor,
   defaultPalette,
   installCommand,
   installPackages,
   latestRelease,
   listOf,
-  mapSentences,
   newestFirst,
   nodeFloor,
-  packageEdges,
   pascalName,
   peerFloor,
   peerNames,
@@ -33,7 +30,6 @@ import {
 
 function facts(overrides: Partial<PackageFacts> & Pick<PackageFacts, "id">): PackageFacts {
   return {
-    dependencies: [],
     description: "A package.",
     exports: [],
     group: "Tooling",
@@ -140,44 +136,6 @@ describe("newestFirst", () => {
     ]);
 
     expect(released.map(({ id }) => id)).toEqual(["di", "cli", "ui", "theme", "tv"]);
-  });
-});
-
-describe("packageEdges and groupSentences", () => {
-  const packages: ReadonlyArray<Pick<PackageFacts, "dependencies" | "group" | "id" | "peers">> = [
-    { dependencies: ["tv"], group: "Interface", id: "ui", peers: [] },
-    { dependencies: [], group: "Interface", id: "tv", peers: [] },
-    { dependencies: [], group: "Architecture", id: "di", peers: [] },
-    {
-      dependencies: [],
-      group: "Architecture",
-      id: "di-testing",
-      peers: [{ name: "@codefast/di", optional: false, range: "*" }],
-    },
-    {
-      dependencies: ["outside"],
-      group: "Analytics",
-      id: "tracking",
-      peers: [{ name: "react", optional: false, range: ">=19.0.0" }],
-    },
-  ];
-  const edges = packageEdges(packages);
-
-  it("keeps only edges between listed packages", () => {
-    expect(edges).toEqual([
-      { from: "ui", kind: "dependency", to: "tv" },
-      { from: "di-testing", kind: "peer", to: "di" },
-    ]);
-  });
-
-  it("describes each package that depends on another, and one no edge touches as standing alone", () => {
-    expect(groupSentences("Interface", packages, edges, en)).toEqual(["ui depends on tv, installed with it."]);
-    expect(groupSentences("Architecture", packages, edges, en)).toEqual(["di-testing takes di as a peer."]);
-    expect(groupSentences("Analytics", packages, edges, en)).toEqual(["tracking stands alone."]);
-  });
-
-  it("joins both kinds in one sentence", () => {
-    expect(en.packageMap.relation("a", "b", "c")).toBe("a depends on b, installed with it, and takes c as a peer.");
   });
 });
 
@@ -335,21 +293,6 @@ describe("installCommand", () => {
 
   it("installs a dev dependency alone", () => {
     expect(installCommand("cli", { peers }, true)).toBe("pnpm add -D @codefast/cli");
-  });
-});
-
-describe("mapSentences", () => {
-  it("says how each group's packages relate, and last what they are all built with", () => {
-    const packages = [
-      facts({ dependencies: ["tv"], group: "Interface", id: "ui" }),
-      facts({ group: "Interface", id: "tv" }),
-      facts({ group: "Tooling", id: "cli" }),
-    ];
-    const sentences = mapSentences(packages, packageEdges(packages), en);
-
-    expect(sentences.map(({ group }) => group)).toEqual(["Interface", "Tooling"]);
-    expect(sentences[0]?.text).toContain("tv");
-    expect(sentences[1]?.text).toContain("cli");
   });
 });
 

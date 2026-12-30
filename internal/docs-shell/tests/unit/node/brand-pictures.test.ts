@@ -34,4 +34,13 @@ describe("the pictures a site has beside its pages", () => {
     expect(pngSize(linkPreviewPng({ site: "di", title: 'Types & "tokens" <checked>' }))).toEqual([width, height]);
     expect(pngSize(linkPreviewPng({ site: "di", title: "Injection" }))).toEqual([width, height]);
   });
+
+  it("refuses a title whose last line would lie over the address", () => {
+    const three = "Open-source TypeScript packages, each useful on its own.";
+
+    expect(() => linkPreviewPng({ site: "hub", title: three })).not.toThrow();
+    expect(() => linkPreviewPng({ site: "hub", title: `${three} Install one.` })).toThrow(/room for 3 lines/);
+    expect(() => linkPreviewPng({ site: "di", title: `${three} `.repeat(2) })).not.toThrow();
+    expect(() => linkPreviewPng({ site: "di", title: `${three} `.repeat(3) })).toThrow(/room for 3 lines/);
+  });
 });

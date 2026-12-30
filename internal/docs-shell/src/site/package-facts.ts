@@ -29,7 +29,7 @@ interface PackageSite {
 
 /**
  * The shell's own facts about each package site: its menu tile, its group, how it is installed and whether it is
- * deployed. Its description, version and dependencies come from the package's `package.json`, never from here.
+ * deployed. Its description, version and peers come from the package's `package.json`, never from here.
  *
  * @since 0.0.4
  */
@@ -223,68 +223,6 @@ export function newestFirst<Facts extends Pick<PackageFacts, "release">>(package
 }
 
 /**
- * One edge between two packages: `from` depends on `to`, installed with it, or takes it as a peer.
- *
- * @since 0.0.1
- */
-export interface PackageEdge {
-  readonly from: string;
-  readonly kind: "dependency" | "peer";
-  readonly to: string;
-}
-
-/**
- * Every edge between the listed packages, from `dependencies` and `peerDependencies`.
- *
- * @since 0.0.1
- */
-export function packageEdges(
-  packages: ReadonlyArray<Pick<PackageFacts, "dependencies" | "id" | "peers">>,
-): Array<PackageEdge> {
-  const ids = new Set<string>(packages.map((facts) => facts.id));
-
-  return packages.flatMap((facts) => [
-    ...facts.dependencies
-      .filter((id) => ids.has(id))
-      .map((to): PackageEdge => ({ from: facts.id, kind: "dependency", to })),
-    ...facts.peers
-      .filter((peer) => peer.name.startsWith("@codefast/") && ids.has(peer.name.slice("@codefast/".length)))
-      .map((peer): PackageEdge => ({ from: facts.id, kind: "peer", to: peer.name.slice("@codefast/".length) })),
-  ]);
-}
-
-/**
- * How one group's packages relate, in one sentence each: "ui depends on tv, installed with it." or "di-testing takes di
- * as a peer." A package no edge touches "stands alone".
- *
- * @since 0.0.1
- */
-export function groupSentences(
-  group: PackageGroup,
-  packages: ReadonlyArray<Pick<PackageFacts, "group" | "id">>,
-  edges: ReadonlyArray<PackageEdge>,
-  messages: Messages,
-): Array<string> {
-  const members = packages.filter((facts) => facts.group === group);
-
-  return members.flatMap((facts) => {
-    const related = (kind: PackageEdge["kind"]): string | undefined => {
-      const ids = edges.filter((edge) => edge.from === facts.id && edge.kind === kind).map((edge) => edge.to);
-
-      return ids.length === 0 ? undefined : listOf(ids, messages);
-    };
-    const dependencies = related("dependency");
-    const peers = related("peer");
-
-    if (dependencies !== undefined || peers !== undefined) {
-      return [messages.packageMap.relation(facts.id, dependencies, peers)];
-    }
-
-    return edges.some((edge) => edge.to === facts.id) ? [] : [messages.packageMap.alone(facts.id)];
-  });
-}
-
-/**
  * The names under one folder of a package's subpath exports, in manifest order: `./hooks/use-latest` → `use-latest`
  * for `hooks`. A wildcard key such as `./css/*` is not a name.
  *
@@ -459,37 +397,6 @@ export function peerNames(peers: ReadonlyArray<PackagePeer>): Array<string> {
 
   // React leads: it is the peer every reader recognizes first.
   return [...react, ...named.filter((peer) => peer.name !== "react").map((peer) => peer.name)];
-}
-
-/**
- * The tooling group: every package is built with it, so the map draws it under the others and says it last.
- *
- * @since 0.0.4
- */
-export const TOOLING: PackageGroup = "Tooling";
-
-/**
- * How the packages relate, in the words of the map: one entry per group, the tooling last.
- *
- * @since 0.0.4
- */
-export function mapSentences(
-  packages: ReadonlyArray<PackageFacts>,
-  edges: ReadonlyArray<PackageEdge>,
-  messages: Messages,
-): Array<{ readonly group: PackageGroup; readonly text: string }> {
-  const tooling = packages.filter((facts) => facts.group === TOOLING).map((facts) => facts.id);
-
-  return [
-    ...PACKAGE_GROUPS.filter((group) => group !== TOOLING).flatMap((group) => {
-      const lines = groupSentences(group, packages, edges, messages);
-
-      return lines.length === 0 ? [] : [{ group, text: lines.join(" ") }];
-    }),
-    ...(tooling.length === 0
-      ? []
-      : [{ group: TOOLING, text: messages.packageMap.builtWith.join(listOf(tooling, messages)) }]),
-  ];
 }
 
 /**

@@ -39,7 +39,6 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
   MarkColors: "<MarkColors />",
   MarkSpecimen: '<MarkSpecimen variant="lockup" />',
   PackageGrid: "<PackageGrid />",
-  PackageMap: "<PackageMap />",
   PageLink: '<PageLink href="/api/button" label="Button in the API tab" />',
   Path: '<Paths>\n<Path title="A new app" description="Three pages.">\n<PathPage href="/guides/first" />\n</Path>\n</Paths>',
   PathPage:

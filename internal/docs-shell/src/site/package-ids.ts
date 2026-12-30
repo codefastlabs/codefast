@@ -82,8 +82,6 @@ export type SiteSection = (typeof SITE_SECTIONS)[number];
  * @since 0.0.1
  */
 export interface PackageMetadata {
-  /** The other `@codefast/*` packages in `dependencies`, by folder name: installed with this one. */
-  readonly dependencies: ReadonlyArray<string>;
   /** `package.json#description`, shown verbatim wherever the shell describes the package. */
   readonly description: string;
   /** `package.json#exports` keys in the order the manifest lists them, such as `./button` or `./hooks/use-latest`. */

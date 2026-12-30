@@ -268,15 +268,11 @@ export function readPackageMetadata(
     }
 
     const peers = peersOf(fields);
-    const dependencies = Object.keys(stringRecord(fields.dependencies))
-      .filter((name) => name.startsWith(SCOPE))
-      .map((name) => name.slice(SCOPE.length));
     const exports = typeof fields.exports === "object" && fields.exports !== null ? Object.keys(fields.exports) : [];
 
     return [
       id,
       {
-        dependencies,
         description,
         exports,
         license,

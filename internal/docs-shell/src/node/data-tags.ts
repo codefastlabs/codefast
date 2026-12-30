@@ -29,10 +29,8 @@ import {
   blockGroups,
   factsOf,
   latestRelease,
-  mapSentences,
   newestFirst,
   PACKAGE_SITES,
-  packageEdges,
   releaseIntro,
   RELEASES_ID,
   requirementParts,
@@ -148,18 +146,6 @@ export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
         ]),
       ),
     ],
-    PackageMap: () => {
-      const packages = facts();
-
-      return [
-        bulletList(
-          mapSentences(packages, packageEdges(packages), messages).map((sentence) => [
-            strong(words.groups[sentence.group]),
-            text(` — ${sentence.text}`),
-          ]),
-        ),
-      ];
-    },
     ReleaseList: () => {
       const packages = facts();
 

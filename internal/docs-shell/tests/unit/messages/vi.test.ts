@@ -19,8 +19,6 @@ describe("the Vietnamese words", () => {
       "brand.token",
       "gallery.noun",
       "menu.title",
-      // The full stop after a list of names.
-      "packageMap.builtWith.1",
       "props.prop",
       "storedItems.places.cookie",
       "storedItems.places.local",
