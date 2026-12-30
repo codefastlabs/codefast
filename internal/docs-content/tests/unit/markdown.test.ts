@@ -357,6 +357,9 @@ describe("pageToMarkdown", () => {
       options,
     );
 
+    expect(one).toMatch(
+      /```bash\n# In a clone of codefastlabs\/codefast on GitHub, in packages\/[^\n]+\nnpx tsx -C source examples\/01-one\/main\.ts\n```/,
+    );
     expect(one).toContain("```ts\nconst one = 1;\n```");
     expect(one).toContain("```text\none\n```");
     expect(layers).toContain('```ts main.ts\nimport "./composition/bootstrap";\n```');

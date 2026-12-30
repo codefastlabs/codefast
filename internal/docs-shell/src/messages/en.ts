@@ -143,6 +143,7 @@ export const en: Messages = {
   example: {
     captured: (path) => rich`Captured from ${path} · exit 0`,
     check: "check mark",
+    clone: "clone of the repository",
     code: "Code",
     copyCommand: "Copy command",
     copyOutput: "Copy output",
@@ -151,6 +152,8 @@ export const en: Messages = {
     files: (name) => `Files of example ${name}`,
     output: "Output",
     outputScrolls: "Captured output, scrollable",
+    runIn: (folder, clone) =>
+      rich`Run it in ${folder} of a ${clone}, with nothing installed or built. The first time, npx asks to fetch tsx.`,
     runScrolls: "Run command, scrollable",
     title: (number, group) => (group === undefined ? `Example ${number}` : `Example ${number} · ${group}`),
     walkthrough: "Full walkthrough on GitHub",

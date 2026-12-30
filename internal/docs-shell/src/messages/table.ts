@@ -149,6 +149,8 @@ export interface Messages {
   readonly example: {
     readonly captured: (path: ReactNode) => ReactNode;
     readonly check: string;
+    /** What `runIn` links to the repository. */
+    readonly clone: string;
     readonly code: string;
     readonly copyCommand: string;
     readonly copyOutput: string;
@@ -158,6 +160,8 @@ export interface Messages {
     readonly files: (name: string) => string;
     readonly output: string;
     readonly outputScrolls: string;
+    /** Says which folder of a clone the run command is typed in, and what it takes the first time. */
+    readonly runIn: (folder: ReactNode, clone: ReactNode) => ReactNode;
     readonly runScrolls: string;
     /** Names an example by its number, and by the group it sits in when that is given. */
     readonly title: (number: string, group?: string) => string;

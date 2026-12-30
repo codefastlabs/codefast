@@ -52,6 +52,7 @@ describe("readExample", () => {
     expect(entry?.code).not.toContain("#endregion");
     expect(entry?.code).toContain('const greeting = token<string>("greeting");');
     expect(example.output).toBe("  greeting");
+    expect(example.run).toBe(`npx tsx -C source ${path.basename(examplesDir)}/01-first/main.ts`);
   });
 
   it("shows a region dedented", () => {

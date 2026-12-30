@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { ApiInline, ApiPage } from "@internal/docs-api/model";
 import { hasDefaults, pickProps } from "@internal/docs-api/props";
 import type { PickedPart, PickedProp } from "@internal/docs-api/props";
@@ -208,6 +210,10 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     const several = shown.files.length > 1;
 
     return [
+      codeBlock(
+        "bash",
+        `# In a clone of codefastlabs/codefast on GitHub, in packages/${path.basename(path.dirname(examplesDir))}\n${shown.run}`,
+      ),
       ...shown.files.map((file) => codeBlock(EXAMPLE_SOURCE_LANG, file.code, several ? file.path : null)),
       codeBlock("text", shown.output),
     ];

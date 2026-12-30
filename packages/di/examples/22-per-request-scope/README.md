@@ -13,7 +13,7 @@ three calls on, and every framework already has one. This guide is the pattern, 
 it lands in [TanStack Start](#tanstack-start).
 
 ```sh
-npx tsx examples/22-per-request-scope/main.ts
+npx tsx -C source examples/22-per-request-scope/main.ts
 ```
 
 ---

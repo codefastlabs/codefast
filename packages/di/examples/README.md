@@ -4,11 +4,13 @@ A progressive set of runnable examples covering the features of `@codefast/di`. 
 with `tsx`, opening with one line on what it teaches; examples 20 to 22 also carry a README, because their layout or
 their rules are the lesson.
 
+In `packages/di`, with nothing installed or built:
+
 ```sh
-npx tsx examples/01-basic-tokens/main.ts
+npx tsx -C source examples/01-basic-tokens/main.ts
 ```
 
-Run every example in sequence with a per-example PASS/FAIL summary:
+Run every example in sequence with a per-example PASS/FAIL summary, once `pnpm install` has run:
 
 ```sh
 pnpm run examples

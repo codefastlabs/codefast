@@ -48,6 +48,8 @@ export interface ShownExample {
   /** The walkthrough beside the example, relative to the display root, when it has one. */
   readonly readme?: string | undefined;
   readonly region?: string | undefined;
+  /** The command that runs the example in its package's folder, from the package's source, so it needs no build. */
+  readonly run: string;
 }
 
 /**
@@ -75,6 +77,7 @@ export function readExample(examplesDir: string, name: string, displayRoot: stri
     path: captured.folder,
     readme: existsSync(readmeFile) ? path.relative(displayRoot, readmeFile).split(path.sep).join("/") : undefined,
     region,
+    run: `npx tsx -C source ${path.basename(examplesDir)}/${name}/main.ts`,
   };
 }
 
@@ -89,8 +92,8 @@ export function quotesExample(pageFile: string, name: string): boolean {
 }
 
 /**
- * Adds each `<Example>`'s files, output and paths as props, `quoted` on a page other than its own, and one fenced
- * child per file, in the same order, that Shiki highlights.
+ * Adds each `<Example>`'s files, output, paths and run command as props, `quoted` on a page other than its own, and one
+ * fenced child per file, in the same order, that Shiki highlights.
  *
  * @remarks
  * Runs after the guard, so the shown code is always the checked files and the output always the committed capture.
@@ -119,6 +122,7 @@ export function remarkExampleSources(options: ExampleSourcesOptions) {
         output: shown.output,
         path: shown.path,
         readme: shown.readme,
+        run: shown.run,
       })) {
         if (value !== undefined) {
           element.attributes.push({ name: prop, type: "mdxJsxAttribute", value });
