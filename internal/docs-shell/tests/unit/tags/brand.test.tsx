@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 
-import { MarkSpecimen, ThemeToken, ThemeTokens } from "#tags/brand";
+import { MarkSpecimen, Name, Names, ThemeToken, ThemeTokens } from "#tags/brand";
 
 afterEach(() => {
   cleanup();
@@ -47,6 +47,33 @@ describe("MarkSpecimen", () => {
       ["SVG, on light", "/brand/mark-small.svg"],
       ["SVG, on dark", "/brand/mark-small-dark.svg"],
     ]);
+  });
+});
+
+describe("Names", () => {
+  it("says how to write each name, what it is for and what not to write, a name of code as code", () => {
+    render(
+      <Names>
+        <Name avoid="CodeFast" use="The project" write="Codefast" />
+        <Name avoid="Codefast DI" use="One package" write="`@codefast/di`" />
+      </Names>,
+    );
+
+    const table = screen.getByRole("table", { name: "Each name, what it stands for and how not to write it" });
+    const [, project, scoped] = within(table).getAllByRole("row");
+
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map((heading) => heading.textContent),
+    ).toEqual(["Write", "For", "Not"]);
+    // On a phone a cell says its own heading, since the header row is hidden there.
+    expect([...(project?.children ?? [])].map((cell) => cell.textContent)).toEqual([
+      "Codefast",
+      "ForThe project",
+      "NotCodeFast",
+    ]);
+    expect(scoped?.querySelector("code")?.textContent).toBe("@codefast/di");
   });
 });
 

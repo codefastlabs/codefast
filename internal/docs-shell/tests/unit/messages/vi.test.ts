@@ -40,6 +40,11 @@ describe("the Vietnamese words", () => {
     expect(vietnamese.day("2026-12-06", true)).toBe("6/12/2026");
   });
 
+  it("name a file with the picture it saves", () => {
+    expect(vietnamese.brand.download("SVG", "Biểu tượng trên nền sáng")).toBe("Tải về SVG: Biểu tượng trên nền sáng");
+    expect(vietnamese.brand.smallest("16px", "14px")).toBe("biểu tượng 16px, tên 14px");
+  });
+
   it("count without a plural, in Vietnamese numerals", () => {
     expect([0, 4, 10, 11].map((count) => vietnamese.countWord(count))).toEqual(["không", "bốn", "mười", "11"]);
     expect(vietnamese.search.results(1)).toBe("1 kết quả");
