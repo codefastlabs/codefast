@@ -1,7 +1,7 @@
 import { cleanup, screen } from "@testing-library/react";
 
 import { DocsBreadcrumb } from "#frame/docs-breadcrumb";
-import { renderInSite } from "#tests/unit/support/site";
+import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 
 afterEach(() => {
   cleanup();
@@ -23,5 +23,14 @@ describe("DocsBreadcrumb", () => {
       ["Form", null],
       ["Select", "page"],
     ]);
+  });
+
+  it("starts at the home on the hub, whose own name says nothing of where that leads", () => {
+    renderInSite(<DocsBreadcrumb page={{ section: [], title: "Privacy" }} />, {
+      at: "/privacy",
+      config: { ...UI_SITE, id: "hub", tabs: [] },
+    });
+
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
   });
 });

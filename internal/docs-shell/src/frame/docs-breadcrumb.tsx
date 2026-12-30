@@ -48,7 +48,7 @@ export function DocsBreadcrumb({ className, folderUrls, page, withoutRoot = fals
           <>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
-                <SiteLink to="/">{config.id === "hub" ? messages.tabs.home : site.name}</SiteLink>
+                <SiteLink to="/">{config.id === "hub" ? messages.page.home : site.name}</SiteLink>
               </BreadcrumbLink>
             </BreadcrumbItem>
             {separator}

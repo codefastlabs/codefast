@@ -26,8 +26,6 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
   ComponentSource: '<ComponentSource name="button-demo" region="usage" title="app/page.tsx" />',
   ConsentFigure: "<ConsentFigure />",
   Demo: '<Demo name="button-demo" source="button-demo" />',
-  Download: '<Downloads>\n<Download file="/brand/mark.svg" label="The mark" note="SVG" />\n</Downloads>',
-  Downloads: '<Downloads>\n<Download file="/brand/mark.svg" label="The mark" note="SVG" />\n</Downloads>',
   Example: '<Example name="01-basic-tokens" region="main" />',
   Feature:
     '<FeatureGrid>\n<Feature title="Typed" eyebrow="Types" problem="A wrong token compiles." href="/guides/first" description="A description long enough that the formatter has to break the tag across several lines." />\n</FeatureGrid>',
@@ -38,6 +36,8 @@ const SAMPLES: Readonly<Record<TagName, string>> = {
   LatestRelease: "<LatestRelease />",
   MarkColors: "<MarkColors />",
   MarkSpecimen: '<MarkSpecimen variant="lockup" />',
+  Name: '<Names>\n<Name write="Codefast" use="The project" avoid="CodeFast" />\n</Names>',
+  Names: '<Names>\n<Name write="Codefast" use="The project" avoid="CodeFast" />\n</Names>',
   PackageGrid: "<PackageGrid />",
   PageLink: '<PageLink href="/api/button" label="Button in the API tab" />',
   Path: '<Paths>\n<Path title="A new app" description="Three pages.">\n<PathPage href="/guides/first" />\n</Path>\n</Paths>',

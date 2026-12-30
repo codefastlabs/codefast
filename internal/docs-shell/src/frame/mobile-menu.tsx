@@ -39,7 +39,7 @@ interface SheetMenuProps {
   readonly onPrivacyChoices: () => void;
 }
 
-/** What the sheet opens on: the site's tabs, then the hub's packages or a docs page's tree, then the settings. */
+/** What the sheet opens on: the hub's packages, the links of the header, a docs page's tree, then the settings. */
 function SheetMenu({ returned, onClose, onLanguages, onPrivacyChoices }: SheetMenuProps): JSX.Element {
   const { config } = useSite();
   const messages = useMessages();
@@ -59,20 +59,8 @@ function SheetMenu({ returned, onClose, onLanguages, onPrivacyChoices }: SheetMe
         </SheetClose>
       </SheetHeader>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-3" ref={currentInView}>
-        <nav aria-label={messages.header.main} className="flex flex-col gap-1">
-          {config.tabs.map((tab) => (
-            <SiteTabLink key={tab.url} className={LINK_CLASS} tab={tab} onClick={onClose} />
-          ))}
-          {isHub ? (
-            <a className={LINK_CLASS} href={DAU_URL}>
-              <span lang="vi">Dấu</span>
-              <ExternalLinkLabel />
-            </a>
-          ) : null}
-        </nav>
         {isHub ? (
           <>
-            <Separator />
             <nav aria-labelledby="menu-packages" className="flex flex-col gap-1">
               <p className="px-2 pb-1 text-xs font-medium text-muted-foreground" id="menu-packages">
                 {messages.packages.title}
@@ -90,8 +78,21 @@ function SheetMenu({ returned, onClose, onLanguages, onPrivacyChoices }: SheetMe
                 </a>
               ))}
             </nav>
+            <Separator />
           </>
-        ) : pathname === "/" ? null : (
+        ) : null}
+        <nav aria-label={messages.header.main} className="flex flex-col gap-1">
+          {config.tabs.map((tab) => (
+            <SiteTabLink key={tab.url} className={LINK_CLASS} tab={tab} onClick={onClose} />
+          ))}
+          {isHub ? (
+            <a className={LINK_CLASS} href={DAU_URL}>
+              <span lang="vi">Dấu</span>
+              <ExternalLinkLabel />
+            </a>
+          ) : null}
+        </nav>
+        {isHub || pathname === "/" ? null : (
           <>
             <Separator />
             <DocsNav onNavigate={onClose} />
@@ -134,8 +135,8 @@ function SheetMenu({ returned, onClose, onLanguages, onPrivacyChoices }: SheetMe
 type SheetView = "languages" | "menu" | "returned";
 
 /**
- * The menu sheet below 1024px, titled with the site: its tabs, then the hub's packages or a docs page's tree, then the
- * language, appearance, GitHub and Privacy choices. It opens with the current page in view; the list of languages takes
+ * The menu sheet below 1024px, titled with the site: the hub's packages and Dấu, or a site's tabs and the tree of a docs
+ * page, then the language, appearance, GitHub and Privacy choices. It opens with the current page in view; the list of languages takes
  * the menu's place in it.
  *
  * @since 0.0.1

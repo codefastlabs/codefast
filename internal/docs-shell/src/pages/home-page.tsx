@@ -66,8 +66,22 @@ export function HomePage({ page }: HomePageProps): JSX.Element {
  * @since 0.0.3
  */
 export interface StandalonePageProps extends HomePageProps {
+  /** Whether the last word of the title takes the color of the mark, as only the brand page does. */
+  readonly accent?: boolean | undefined;
   /** Whether the page is running text that opens with a tag drawn as an `aside`, which then stands beside the text. */
   readonly aside?: boolean | undefined;
+}
+
+/** A title written as a sentence, its last word in the color of the mark. */
+function AccentTitle({ title }: { readonly title: string }): JSX.Element {
+  const start = title.lastIndexOf(" ") + 1;
+
+  return (
+    <>
+      {title.slice(0, start)}
+      <span className="text-(--mark-lead)">{title.slice(start)}.</span>
+    </>
+  );
 }
 
 /**
@@ -76,7 +90,7 @@ export interface StandalonePageProps extends HomePageProps {
  *
  * @since 0.0.1
  */
-export function StandalonePage({ aside = false, page }: StandalonePageProps): JSX.Element {
+export function StandalonePage({ accent = false, aside = false, page }: StandalonePageProps): JSX.Element {
   const { config } = useSite();
   const content = <PageContent components={homeComponents} layout="page" page={page} />;
 
@@ -94,7 +108,9 @@ export function StandalonePage({ aside = false, page }: StandalonePageProps): JS
             data-pagefind-meta={`site:${config.id}`}
           >
             <header className="flex flex-col gap-4">
-              <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">{page.title}</h1>
+              <h1 className="text-4xl font-semibold tracking-tight text-balance max-md:text-3xl">
+                {accent ? <AccentTitle title={page.title} /> : page.title}
+              </h1>
               <p className={cn("text-lg text-pretty text-muted-foreground", aside ? "max-w-[640px]" : "max-w-[600px]")}>
                 {page.description}
               </p>

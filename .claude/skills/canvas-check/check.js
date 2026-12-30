@@ -69,13 +69,28 @@ function escapes() {
   const shown = [...document.body.querySelectorAll("*")].filter(
     (node) => isShown(node) && !node.closest(".sr-only, [aria-hidden='true']"),
   );
+  // Whether a node belongs to a layer placed over the block, such as an open menu or its backdrop.
+  const isOver = (node, element) => {
+    for (let layer = node; layer && !layer.contains(element); layer = layer.parentElement) {
+      if (/^(absolute|fixed)$/.test(getComputedStyle(layer).position)) {
+        return true;
+      }
+    }
+    return false;
+  };
   const strikes = (element, strip) =>
     shown.find((other) => {
       if (other.contains(element) || element.contains(other)) {
         return false;
       }
       const box = other.getBoundingClientRect();
-      return box.left < strip.right && box.right > strip.left && box.top < strip.bottom && box.bottom > strip.top;
+      return (
+        box.left < strip.right &&
+        box.right > strip.left &&
+        box.top < strip.bottom &&
+        box.bottom > strip.top &&
+        !isOver(other, element)
+      );
     });
   for (const element of document.body.querySelectorAll("*")) {
     const parent = element.parentElement;
@@ -185,6 +200,10 @@ function contrastFailures() {
     }
     // Disabled controls are exempt (WCAG 1.4.3); a picture of one carries data-disabled, as Radix parts do.
     if (element.closest(":disabled, [aria-disabled='true'], [data-disabled]")) {
+      continue;
+    }
+    // Text that is part of a logo has no contrast minimum (WCAG 1.4.3).
+    if (element.closest("[data-logotype]")) {
       continue;
     }
     const style = getComputedStyle(element);

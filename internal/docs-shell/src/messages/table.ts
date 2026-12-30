@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import type { GuideKind } from "#data/page-kind";
 import type { SiteLanguage } from "#messages/languages";
 import type { MarkColorId } from "#site/brand";
+import type { LogoPart } from "#site/brand-files";
+import type { BrandFileUse, BrandPictureId } from "#site/brand-pictures";
 import type { PackageGroup } from "#site/package-facts";
 import type { TabId } from "#site/site-config";
 
@@ -80,17 +82,31 @@ export interface Messages {
 
   readonly brand: {
     readonly dark: string;
-    readonly download: string;
-    readonly downloadFile: (label: string) => string;
+    /** Names the button that saves a file: what the button shows, then the picture it is beside. */
+    readonly download: (file: string, picture: string) => string;
     readonly light: string;
-    readonly markOnDark: string;
-    readonly markOnLight: string;
+    /** The columns of the table of names, and what the table is. */
+    readonly names: {
+      readonly avoid: string;
+      readonly caption: string;
+      readonly label: string;
+      readonly use: string;
+      readonly write: string;
+    };
+    /** Each picture of the logo: its caption, what it shows for a reader who cannot see it, and the rule it states. */
+    readonly pictures: Readonly<
+      Record<BrandPictureId, { readonly alt: string; readonly name: string; readonly note?: string }>
+    >;
     readonly role: string;
     /** What each color of the mark is for. */
     readonly roles: Readonly<Record<MarkColorId, string>>;
+    /** The sizes of the smallest lockup, such as `16px` and `14px`. */
+    readonly smallest: (mark: string, word: string) => string;
     readonly token: string;
     readonly tokens: string;
     readonly tokensCaption: string;
+    /** What tells a file from another of the same format. */
+    readonly uses: Readonly<Record<BrandFileUse, string>>;
   };
 
   readonly buildingBlocks: {
@@ -183,6 +199,7 @@ export interface Messages {
   };
 
   readonly footer: {
+    readonly brand: string;
     readonly license: string;
     readonly privacy: string;
     readonly resources: string;
@@ -234,6 +251,18 @@ export interface Messages {
     readonly untranslated: string;
   };
 
+  /** The menu that a right-click or a long press on the logo opens. */
+  readonly logo: {
+    readonly brand: string;
+    readonly copied: string;
+    readonly copy: Readonly<Record<LogoPart, string>>;
+    readonly copiedStatus: Readonly<Record<LogoPart, string>>;
+    readonly failed: string;
+    readonly failedStatus: string;
+    /** What the menu is, to a screen reader. */
+    readonly menu: string;
+  };
+
   readonly menu: {
     /** Leaves the languages for the menu they were opened from. */
     readonly back: string;
@@ -281,6 +310,8 @@ export interface Messages {
   readonly page: {
     readonly backToTop: string;
     readonly breadcrumb: string;
+    /** What the hub calls its first page. */
+    readonly home: string;
     readonly concepts: string;
     readonly edit: string;
     readonly goHome: string;

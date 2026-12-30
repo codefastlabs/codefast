@@ -57,18 +57,18 @@ await check.start(["TvHome.dc.html", "TvHomePhone.dc.html"]); // every board in 
 Each board loads in an iframe at its own width and frame height from `canvas.json`. The run outlasts one tool call: read
 `check.summary()` until `done` is true. A board fails on:
 
-| Check     | Fails when                                                                              |
-| --------- | --------------------------------------------------------------------------------------- |
-| Frame fit | content ends below the board's `h` (a phone wrapper's `overflow: hidden` would clip it) |
-| Overflow  | the page scrolls sideways                                                               |
-| Contrast  | text is under 4.5:1, or 3:1 when large (disabled controls are exempt)                   |
-| Focus     | after a control is activated, focus falls to the page or onto a disabled control        |
-| Anchors   | an in-page link names an id the board does not have                                     |
-| Bindings  | a `{{name}}` the runtime did not fill is left in the text                               |
-| Fades     | a `.scroll-x` strip draws its end fade while nothing lies past the edge                 |
-| Overlap   | a block reaches past its parent's edge onto another element (the parent does not clip)  |
-| Top edge  | text starts above the board's top edge, so the frame cuts it off                        |
-| Arrows    | the arrow keys do not move focus in a radio group or tab list with a roving tabindex    |
+| Check     | Fails when                                                                                |
+| --------- | ----------------------------------------------------------------------------------------- |
+| Frame fit | content ends below the board's `h` (a phone wrapper's `overflow: hidden` would clip it)   |
+| Overflow  | the page scrolls sideways                                                                 |
+| Contrast  | text is under 4.5:1, or 3:1 when large (disabled controls and `data-logotype` are exempt) |
+| Focus     | after a control is activated, focus falls to the page or onto a disabled control          |
+| Anchors   | an in-page link names an id the board does not have                                       |
+| Bindings  | a `{{name}}` the runtime did not fill is left in the text                                 |
+| Fades     | a `.scroll-x` strip draws its end fade while nothing lies past the edge                   |
+| Overlap   | a block reaches past its parent's edge onto another element (the parent does not clip)    |
+| Top edge  | text starts above the board's top edge, so the frame cuts it off                          |
+| Arrows    | the arrow keys do not move focus in a radio group or tab list with a roving tabindex      |
 
 A board that draws one screen (an open menu, a dialog, a banner over a page) marks its frame `data-viewport`: the page
 under the fold is cut on purpose, and frame fit counts only that frame's edge.

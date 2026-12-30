@@ -3,20 +3,7 @@ import path from "node:path";
 
 import { MARK_COLORS, MARK_TONES, readThemeTokens } from "#site/brand";
 
-const BRAND_DIR = path.resolve(import.meta.dirname, "../../../../../apps/hub/public/brand");
-
-function fills(file: string): Array<string> {
-  return [...readFileSync(path.join(BRAND_DIR, file), "utf8").matchAll(/fill="(#[0-9a-f]{6})"/gi)].map((match) =>
-    (match[1] ?? "").toLowerCase(),
-  );
-}
-
-describe("the downloadable marks", () => {
-  it("are drawn with the colors the brand page lists", () => {
-    expect(fills("mark.svg")).toEqual([MARK_TONES.light.lead, ...Array<string>(3).fill(MARK_TONES.light.ink)]);
-    expect(fills("mark-dark.svg")).toEqual([MARK_TONES.dark.lead, ...Array<string>(3).fill(MARK_TONES.dark.ink)]);
-  });
-
+describe("the colors of the mark", () => {
   it("pair each lead with the ink of its background", () => {
     expect(MARK_TONES.light).toEqual({ ink: MARK_COLORS.neutral900.hex, lead: MARK_COLORS.sky600.hex });
     expect(MARK_TONES.dark).toEqual({ ink: MARK_COLORS.neutral50.hex, lead: MARK_COLORS.sky400.hex });

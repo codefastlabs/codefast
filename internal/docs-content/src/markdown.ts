@@ -38,6 +38,7 @@ type DataTagName =
   | "BuildingBlocks"
   | "LatestRelease"
   | "MarkColors"
+  | "MarkSpecimen"
   | "PackageGrid"
   | "ReleaseList"
   | "Requirements"
@@ -53,6 +54,8 @@ type DataTagText = { readonly [Name in DataTagName]: (props: TagProps<Name>) => 
  * @since 0.0.4
  */
 export interface DataTags extends DataTagText {
+  /** One line of the list that its `Names` writes. */
+  readonly Name: (props: TagProps<"Name">) => Array<PhrasingContent>;
   /** One line of the list that its `ThemeTokens` writes. */
   readonly ThemeToken: (props: TagProps<"ThemeToken">) => Array<PhrasingContent>;
 }
@@ -184,14 +187,6 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, props.name, props.region)],
   ConsentFigure: () => [],
   Demo: (_element, { demosDir, props }) => (props.source === undefined ? [] : [demoCode(demosDir, props.source)]),
-  Download: () => {
-    throw new Error("<Download> is serialized by its <Downloads>");
-  },
-  Downloads: (element) => [
-    bulletList(
-      childTags(element, "Download").map(({ file, label, note }) => [link(file, [text(label)]), text(` — ${note}`)]),
-    ),
-  ],
   Example: (_element, { examplesDir, pageFile, props }) => {
     if (examplesDir === undefined) {
       throw new Error("<Example> needs the package's examples folder");
@@ -246,7 +241,13 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   },
   LatestRelease: dataTag("LatestRelease"),
   MarkColors: dataTag("MarkColors"),
-  MarkSpecimen: () => [],
+  MarkSpecimen: dataTag("MarkSpecimen"),
+  Name: () => {
+    throw new Error("<Name> is serialized by its <Names>");
+  },
+  Names: (element, context) => [
+    bulletList(childTags(element, "Name").map((name) => siteTags("Names", context).Name(name))),
+  ],
   PackageGrid: dataTag("PackageGrid"),
   PageLink: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
   Path: () => {

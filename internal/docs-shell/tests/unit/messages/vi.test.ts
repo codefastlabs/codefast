@@ -18,6 +18,7 @@ describe("the Vietnamese words", () => {
     expect(same.map(([path]) => path)).toEqual([
       "brand.token",
       "gallery.noun",
+      "logo.menu",
       "menu.title",
       "props.prop",
       "storedItems.places.cookie",
@@ -38,6 +39,11 @@ describe("the Vietnamese words", () => {
   it("write a day as Vietnamese does, long or short", () => {
     expect(vietnamese.day("2026-12-06")).toBe("6 tháng 12 năm 2026");
     expect(vietnamese.day("2026-12-06", true)).toBe("6/12/2026");
+  });
+
+  it("name a file with the picture it saves", () => {
+    expect(vietnamese.brand.download("SVG", "Biểu tượng trên nền sáng")).toBe("Tải về SVG: Biểu tượng trên nền sáng");
+    expect(vietnamese.brand.smallest("16px", "14px")).toBe("biểu tượng 16px, tên 14px");
   });
 
   it("count without a plural, in Vietnamese numerals", () => {

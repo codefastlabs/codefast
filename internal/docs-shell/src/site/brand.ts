@@ -63,6 +63,14 @@ export const MARK_TONES: Readonly<Record<"dark" | "light", MarkTone>> = {
 export const MARK_BACKGROUNDS = { dark: "#0a0a0a", light: "#f5f5f5", white: "#ffffff" } as const;
 
 /**
+ * The mark in one ink. The black one takes the color of the text it is pasted into, and is black as a file of its own.
+ */
+export const ONE_INK_TONES: Readonly<Record<"black" | "white", MarkTone>> = {
+  black: { ink: "currentColor", lead: "currentColor" },
+  white: { ink: "#ffffff", lead: "#ffffff" },
+};
+
+/**
  * The picture a chat or a social network shows beside a link: the address each site has it at, in each of its
  * languages, and its size in pixels.
  *

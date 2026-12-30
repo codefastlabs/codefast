@@ -45,11 +45,11 @@ export interface PackageEntry extends SiteEntry {
 }
 
 /**
- * What a tab opens: a section of a package's site, a site's home, or the hub's brand page.
+ * What a tab opens: a section of a package's site, or its home.
  *
  * @since 0.0.4
  */
-export type TabId = SiteSection | "brand" | "home" | "overview";
+export type TabId = SiteSection | "overview";
 
 /**
  * A tab in a package site's package bar.

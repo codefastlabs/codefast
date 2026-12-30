@@ -31,6 +31,17 @@
   }
 }
 
+/* The inks of the mark, which every palette leaves alone: Sky 600 on light and Sky 400 on dark lead. */
+:root {
+  --mark-ink: oklch(20.5% 0 none);
+  --mark-lead: oklch(58.8% 0.158 241.966);
+}
+
+.dark {
+  --mark-ink: oklch(1 0 0);
+  --mark-lead: oklch(74.6% 0.16 232.661);
+}
+
 /* A long name or URL in running text breaks instead of widening the page on a phone. */
 body {
   overflow-wrap: break-word;

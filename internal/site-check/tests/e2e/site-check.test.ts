@@ -67,6 +67,10 @@ const FAULTY: Readonly<Record<string, FaultyPage>> = {
     change: ["<p>Words", '<p style="color: #555">Words'],
     faults: ['color-contrast: <p style="color: #555">Words with <a href="/other">a link</a>.</p>'],
   },
+  "/faint-text-like-a-logo": {
+    change: ["<span data-logotype style", "<span style"],
+    faults: ['color-contrast: <span style="color: #aaa">logo</span>'],
+  },
   "/focus-unseen": {
     change: ['<a href="/other">a link</a>', '<a href="/other" style="outline: none">a link</a>'],
     faults: ['the focus does not show: a "a link"'],

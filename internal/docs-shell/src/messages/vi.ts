@@ -75,11 +75,39 @@ export const vi: Messages = {
 
   brand: {
     dark: "Tối",
-    download: "Tải về",
-    downloadFile: (label) => `Tải về ${label}`,
+    download: (file, picture) => `Tải về ${file}: ${picture}`,
     light: "Sáng",
-    markOnDark: "Biểu tượng trên nền tối",
-    markOnLight: "Biểu tượng trên nền sáng",
+    names: {
+      avoid: "Không viết",
+      caption: "Từng tên, tên đó chỉ gì và cách viết cần tránh",
+      label: "Các tên",
+      use: "Dùng cho",
+      write: "Viết là",
+    },
+    pictures: {
+      appIcon: {
+        alt: "Biểu tượng ứng dụng",
+        name: "Biểu tượng ứng dụng",
+        note: "Hình vuông đầy đủ, để hệ thống tự bo góc.",
+      },
+      lockupHorizontal: { alt: "Biểu tượng đứng cạnh tên, trên nền sáng", name: "Nằm ngang, trên nền sáng" },
+      lockupHorizontalDark: { alt: "Biểu tượng đứng cạnh tên, trên nền tối", name: "Nằm ngang, trên nền tối" },
+      lockupStacked: { alt: "Biểu tượng nằm trên tên, trên nền sáng", name: "Xếp dọc, trên nền sáng" },
+      lockupStackedDark: { alt: "Biểu tượng nằm trên tên, trên nền tối", name: "Xếp dọc, trên nền tối" },
+      markDark: { alt: "Biểu tượng trên nền tối", name: "Trên nền tối" },
+      markLight: { alt: "Biểu tượng trên nền sáng", name: "Trên nền sáng" },
+      markOneInk: { alt: "Biểu tượng một màu", name: "Một màu", note: "Màu trắng trên nền màu, màu đen trên giấy." },
+      size: {
+        alt: "Biểu tượng cho cỡ nhỏ",
+        name: "Không nhỏ hơn 16px",
+        note: "Từ 32px trở xuống, hãy dùng biểu tượng cỡ nhỏ: các ô mờ đậm hơn nên vẫn thấy ô thứ tư. Tên giữ từ 14px trở lên.",
+      },
+      space: {
+        alt: "Biểu tượng trên lưới, mỗi phía chừa trống bằng chiều rộng một ô",
+        name: "Chừa trống một ô ở mỗi phía",
+        note: "Biểu tượng rộng 64 đơn vị: lề 4, ô 24 với góc bo 6, khoảng cách 8.",
+      },
+    },
     role: "Vai trò",
     roles: {
       neutral50: "Màu mực trên nền tối",
@@ -88,9 +116,11 @@ export const vi: Messages = {
       sky500: "Màu chủ đề",
       sky600: "Ô chính trên nền sáng",
     },
+    smallest: (mark, word) => `biểu tượng ${mark}, tên ${word}`,
     token: "Token",
     tokens: "Token giao diện",
     tokensCaption: "Token giao diện, sáng và tối",
+    uses: { black: "đen", onDark: "trên nền tối", onLight: "trên nền sáng", white: "trắng" },
   },
 
   buildingBlocks: {
@@ -176,6 +206,7 @@ export const vi: Messages = {
   },
 
   footer: {
+    brand: "Thương hiệu",
     license: "Phát hành theo Giấy phép MIT.",
     privacy: "Quyền riêng tư",
     resources: "Tài nguyên",
@@ -200,8 +231,8 @@ export const vi: Messages = {
 
   header: {
     changelog: (version) => `Nhật ký thay đổi ${version} trên GitHub`,
-    github: "codefast trên GitHub",
-    home: "Trang chủ Codefast",
+    github: "Codefast trên GitHub",
+    home: "Trang chủ codefastlabs",
     main: "Chính",
     sections: (site) => `Các mục của ${site}`,
   },
@@ -224,6 +255,16 @@ export const vi: Messages = {
     title: "Ngôn ngữ",
     untranslated: "Chưa có bản dịch",
   },
+  logo: {
+    brand: "Tài nguyên thương hiệu",
+    copied: "Đã sao chép",
+    copiedStatus: { lockup: "Đã sao chép logo đầy đủ dạng SVG", mark: "Đã sao chép biểu tượng dạng SVG" },
+    copy: { lockup: "Sao chép logo đầy đủ (SVG)", mark: "Sao chép biểu tượng (SVG)" },
+    failed: "Không sao chép được",
+    failedStatus: "Không sao chép được logo",
+    menu: "Logo",
+  },
+
   menu: {
     back: "Quay lại menu",
     close: "Đóng menu",
@@ -267,6 +308,7 @@ export const vi: Messages = {
   page: {
     backToTop: "Lên đầu trang",
     breadcrumb: "Đường dẫn",
+    home: "Trang chủ",
     concepts: "Khái niệm",
     edit: "Sửa trên GitHub",
     goHome: "Về trang chủ",
@@ -413,12 +455,10 @@ export const vi: Messages = {
 
   tabs: {
     api: "API",
-    brand: "Thương hiệu",
     commands: "Lệnh",
     components: "Component",
     examples: "Ví dụ",
     guides: "Hướng dẫn",
-    home: "Trang chủ",
     overview: "Tổng quan",
     presets: "Preset",
   },

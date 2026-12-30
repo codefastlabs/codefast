@@ -11,10 +11,7 @@ export const siteConfig: SiteConfig = {
   githubFiles: [],
   id: "hub",
   ref: import.meta.env.VITE_RELEASE_REF ?? "main",
-  tabs: [
-    { id: "home", url: "/" },
-    { id: "brand", url: "/brand" },
-  ],
+  tabs: [],
 };
 
 /**

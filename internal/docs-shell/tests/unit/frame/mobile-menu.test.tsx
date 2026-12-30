@@ -1,24 +1,26 @@
 import { AppearanceProvider } from "@codefast/theme";
-import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 
 import { CommandPalette } from "#frame/command-palette";
 import { ConsentBanner } from "#frame/consent-banner";
 import { MobileMenu } from "#frame/mobile-menu";
 import { APPEARANCE_STORAGE } from "#privacy/preferences";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
+import type { SiteConfig } from "#site/site-config";
 import {
   consentRecord,
   createMemoryConsentStorage,
   createTestRuntime,
   renderInSite,
   resolveRegion,
+  UI_SITE,
 } from "#tests/unit/support/site";
 
 /**
  * Opens the menu of a site that also has the search and the consent banner, for a visitor who has made their choice, and
  * gives its button.
  */
-async function openMenu(): Promise<HTMLElement> {
+async function openMenu(config?: SiteConfig): Promise<HTMLElement> {
   const consent = createTestRuntime(createMemoryConsentStorage(consentRecord({ analytics: false })));
 
   await resolveRegion(consent);
@@ -28,7 +30,7 @@ async function openMenu(): Promise<HTMLElement> {
       <CommandPalette />
       <ConsentBanner />
     </AppearanceProvider>,
-    { consent },
+    { config, consent },
   );
 
   const button = screen.getByRole("button", { name: "Menu" });
@@ -50,6 +52,18 @@ describe("MobileMenu", () => {
     await openMenu();
 
     expect(screen.getByRole("dialog", { name: "Menu" })).toBeDefined();
+  });
+
+  it("lists the packages of the hub, then Dấu", async () => {
+    await openMenu({ ...UI_SITE, id: "hub", tabs: [] });
+
+    const links = screen.getAllByRole("navigation").map((navigation) => within(navigation).getAllByRole("link"));
+
+    expect(links.map(([first]) => first?.getAttribute("href"))).toEqual([
+      "https://ui.codefastlabs.com",
+      "https://dau.codefastlabs.com",
+    ]);
+    expect(links[1]).toHaveLength(1);
   });
 
   it("opens the privacy choices with the focus in them, and Escape gives it back to the menu's button", async () => {

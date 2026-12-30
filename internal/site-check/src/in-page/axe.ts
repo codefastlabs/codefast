@@ -27,6 +27,8 @@ const LET_PASS: ReadonlyArray<{ readonly passes: (element: Element) => boolean; 
     passes: (element) => element.matches('[data-slot="navigation-menu"] span[aria-hidden]:empty'),
     rule: "aria-hidden-focus",
   },
+  // WCAG asks no contrast of a logo, and axe cannot know one from other text.
+  { passes: (element) => element.closest("[data-logotype]") !== null, rule: "color-contrast" },
   // WCAG asks no contrast of a disabled control's label. axe knows the control only when it is an input.
   {
     passes: (element) => element.closest("label")?.control?.matches(":disabled") === true,

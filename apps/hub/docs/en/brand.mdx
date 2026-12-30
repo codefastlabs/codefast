@@ -1,26 +1,41 @@
 ---
-title: Brand
-description: The mark, the lockups and the colors behind every Codefast site. Downloads are at the end of the page.
+title: Brand assets
+description:
+  The logo as a mark and as lockups, each with its files, and the names, colors and type behind every Codefast site.
 ---
 
 <Section title="Mark">
   <MarkSpecimen />
 
   <FeatureGrid variant="list">
-    <Feature
-      title="Four tiles."
-      description="Each is cut at a quarter of its side, the ratio the components use for their corners."
-    />
-    <Feature title="One lead." description="The first tile carries the brand; the others are ink, two at the same strength and the last fainter." />
+    <Feature title="Four tiles." description="A family of packages, each useful on its own." />
+    <Feature title="One is lit." description="It is the package in your hands." />
     <Feature
       title="Leave the color marks as drawn."
-      description="Never recolor, outline or rotate them. Where only one ink is allowed, use the mono mark."
+      description="Never recolor, outline or rotate them. Where only one ink is allowed, use the one-color mark."
     />
   </FeatureGrid>
 </Section>
 
 <Section title="Lockups">
   <MarkSpecimen variant="lockup" />
+</Section>
+
+<Section title="Space and size">
+  <MarkSpecimen variant="space" />
+</Section>
+
+<Section title="Name">
+  <Names>
+    <Name write="Codefast Labs" use="The organization: two words, two capitals" avoid="CodeFast Labs" />
+    <Name write="Codefast" use="The project, and its packages as a family" avoid="CodeFast, Code Fast" />
+    <Name write="`@codefast/di`" use="One package: lowercase, with its scope" avoid="Codefast DI" />
+    <Name
+      write="codefastlabs"
+      use="The wordmark, the domain and the GitHub organization, where no space can stand"
+      avoid="Codefastlabs"
+    />
+  </Names>
 </Section>
 
 <Section title="Colors">
@@ -48,41 +63,4 @@ description: The mark, the lockups and the colors behind every Codefast site. Do
     One family for headings and text. Interfaces set copy at the small text size; weight, not size, separates a label
     from body text.
   </TypeSpecimen>
-</Section>
-
-<Section title="Downloads">
-  <Downloads>
-    <Download file="/brand/mark.svg" label="Mark, light" note="Sky 600 lead, Neutral 900 ink. For light backgrounds." />
-    <Download
-      file="/brand/mark-dark.svg"
-      label="Mark, dark"
-      note="Sky 400 lead, Neutral 50 ink. For dark backgrounds."
-    />
-    <Download
-      file="/brand/mark-mono.svg"
-      label="Mark, mono"
-      note="One ink through currentColor, for places that allow only one color."
-    />
-    <Download
-      file="/brand/lockup-horizontal.png"
-      label="Lockup, horizontal"
-      note="Mark beside the wordmark, for light backgrounds."
-    />
-    <Download
-      file="/brand/lockup-horizontal-dark.png"
-      label="Lockup, horizontal, dark"
-      note="The same lockup for dark backgrounds."
-    />
-    <Download
-      file="/brand/lockup-stacked.png"
-      label="Lockup, stacked"
-      note="Mark above the wordmark, for light backgrounds."
-    />
-    <Download
-      file="/brand/lockup-stacked-dark.png"
-      label="Lockup, stacked, dark"
-      note="The same lockup for dark backgrounds."
-    />
-    <Download file="/icon-512.png" label="App icon" note="The mark as a square app icon." />
-  </Downloads>
 </Section>

@@ -4,7 +4,8 @@ import { Resvg } from "@resvg/resvg-js";
 
 import { escapeXml } from "#node/escape-xml";
 import type { MarkTone } from "#site/brand";
-import { LINK_PREVIEW, MARK_BACKGROUNDS, MARK_COLORS, MARK_TONES } from "#site/brand";
+import { LINK_PREVIEW, MARK_BACKGROUNDS, MARK_COLORS, MARK_TONES, ONE_INK_TONES } from "#site/brand";
+import { LOCKUP_LAYOUTS, LOCKUP_SIZES, lockupSvg, markSvg, placedMark, placedWordmark } from "#site/brand-files";
 import type { SiteId } from "#site/site-origin";
 import { productionOrigin } from "#site/site-origin";
 
@@ -20,7 +21,6 @@ const FONT = {
   defaultFontFamily: "Inter",
   fontFiles: [
     require.resolve("@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf"),
-    require.resolve("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"),
     require.resolve("@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf"),
   ],
   loadSystemFonts: false,
@@ -37,35 +37,6 @@ function svgDocument(width: number, height: number, body: string): string {
   return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 
-interface MarkPlacement {
-  readonly size: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-/** The four tiles on their 64-unit grid; up to 32 px the ink is stronger, or the last tile would not be seen. */
-function markTiles(tone: MarkTone, { size, x, y }: MarkPlacement): string {
-  const [pair, last] = size <= 32 ? [0.5, 0.25] : [0.4, 0.15];
-
-  return `<g transform="translate(${x} ${y}) scale(${size / 64})">
-    <rect x="4" y="4" width="24" height="24" rx="6" fill="${tone.lead}" />
-    <rect x="36" y="4" width="24" height="24" rx="6" fill="${tone.ink}" fill-opacity="${pair}" />
-    <rect x="4" y="36" width="24" height="24" rx="6" fill="${tone.ink}" fill-opacity="${pair}" />
-    <rect x="36" y="36" width="24" height="24" rx="6" fill="${tone.ink}" fill-opacity="${last}" />
-  </g>`;
-}
-
-interface WordmarkPlacement {
-  readonly anchor?: "middle" | "start";
-  readonly fontSize: number;
-  readonly x: number;
-  readonly y: number;
-}
-
-function wordmark(tone: MarkTone, { anchor = "start", fontSize, x, y }: WordmarkPlacement): string {
-  return `<text x="${x}" y="${y}" font-size="${fontSize}" font-weight="600" letter-spacing="${(-0.02 * fontSize).toFixed(2)}" text-anchor="${anchor}" fill="${tone.ink}">codefast<tspan fill="${tone.lead}">labs</tspan></text>`;
-}
-
 /**
  * The mark as `favicon.ico`, at 16, 32 and 48 px: what a reader that knows no SVG icon shows.
  *
@@ -73,7 +44,7 @@ function wordmark(tone: MarkTone, { anchor = "start", fontSize, x, y }: Wordmark
  */
 export function faviconIco(): Buffer {
   const images = [16, 32, 48].map((size) => ({
-    png: renderPng(svgDocument(size, size, markTiles(MARK_TONES.light, { size, x: 0, y: 0 }))),
+    png: renderPng(svgDocument(size, size, placedMark(MARK_TONES.light, { size, x: 0, y: 0 }))),
     size,
   }));
   const header = Buffer.alloc(6);
@@ -112,44 +83,13 @@ export function appIconPng(size: number): Buffer {
     svgDocument(
       size,
       size,
-      `<rect width="${size}" height="${size}" fill="${MARK_BACKGROUNDS.dark}" />${markTiles(MARK_TONES.dark, { size: mark, x: offset, y: offset })}`,
+      `<rect width="${size}" height="${size}" fill="${MARK_BACKGROUNDS.dark}" />${placedMark(MARK_TONES.dark, { size: mark, x: offset, y: offset })}`,
     ),
   );
 }
 
-/**
- * The mark with its wordmark on no background, in a row or stacked, for a light or a dark page.
- *
- * @since 0.0.4
- */
-export function lockupPng(layout: "horizontal" | "stacked", background: keyof typeof MARK_TONES): Buffer {
-  const tone = MARK_TONES[background];
-
-  return layout === "horizontal"
-    ? renderPng(
-        svgDocument(
-          340,
-          88,
-          `${FONT_STYLE}${markTiles(tone, { size: 40, x: 24, y: 24 })}${wordmark(tone, { fontSize: 34, x: 76, y: 57 })}`,
-        ),
-        680,
-      )
-    : renderPng(
-        svgDocument(
-          240,
-          168,
-          `${FONT_STYLE}${markTiles(tone, { size: 72, x: 84, y: 24 })}${wordmark(tone, { anchor: "middle", fontSize: 28, x: 120, y: 140 })}`,
-        ),
-        480,
-      );
-}
-
-/**
- * The banner over the repository's README.
- *
- * @since 0.0.4
- */
-export function readmeBannerPng(): Buffer {
+/** The banner over the repository's README. */
+function readmeBannerPng(): Buffer {
   const { ink } = MARK_TONES.dark;
 
   return renderPng(
@@ -170,12 +110,46 @@ export function readmeBannerPng(): Buffer {
     <rect width="1280" height="320" fill="${MARK_BACKGROUNDS.dark}" />
     <rect width="1280" height="320" fill="url(#dots)" mask="url(#dotsMask)" />
     <rect width="1280" height="4" fill="${MARK_COLORS.sky500.hex}" />
-    ${markTiles(MARK_TONES.dark, { size: 112, x: 96, y: 104 })}
-    ${wordmark(MARK_TONES.dark, { fontSize: 64, x: 248, y: 158 })}
+    ${placedMark(MARK_TONES.dark, { size: 112, x: 96, y: 104 })}
+    ${placedWordmark(MARK_TONES.dark, { fontSize: 64, x: 248, y: 158 })}
     <text x="248" y="200" font-size="22" font-weight="500" fill="${GREY.body}">Open-source TypeScript packages for React 19 products, published under <tspan fill="${ink}">@codefast</tspan>.</text>`,
     ),
     2560,
   );
+}
+
+/** The two lockups for one background, each as an SVG file and as pixels, two for each unit of the SVG. */
+function lockupFiles(tone: MarkTone, suffix: string): Array<readonly [path: string, content: Buffer | string]> {
+  return LOCKUP_LAYOUTS.flatMap((layout) => {
+    const svg = lockupSvg(tone, layout);
+    const name = `brand/lockup-${layout}${suffix}`;
+
+    return [
+      [`${name}.svg`, svg],
+      [`${name}.png`, renderPng(svg, 2 * LOCKUP_SIZES[layout].width)],
+    ];
+  });
+}
+
+/**
+ * The files of the logo that the hub keeps in its `public/`, by their path there: what the brand page hands over, and
+ * the banner of the repository's README.
+ */
+export function brandFiles(): ReadonlyMap<string, Buffer | string> {
+  const { dark, light } = MARK_TONES;
+
+  return new Map<string, Buffer | string>([
+    ["brand/mark.svg", markSvg(light)],
+    ["brand/mark-dark.svg", markSvg(dark)],
+    ["brand/mark-mono.svg", markSvg(ONE_INK_TONES.black)],
+    ["brand/mark-white.svg", markSvg(ONE_INK_TONES.white)],
+    ["brand/mark-small.svg", markSvg(light, true)],
+    ["brand/mark-small-dark.svg", markSvg(dark, true)],
+    ...lockupFiles(light, ""),
+    ...lockupFiles(dark, "-dark"),
+    ["brand/readme-banner.png", readmeBannerPng()],
+    ["icon-512.png", appIconPng(512)],
+  ]);
 }
 
 /** Breaks a text into lines of up to `length` characters, each as full as it gets: SVG does not wrap. */
@@ -282,8 +256,8 @@ export function linkPreviewPng({ site, title }: LinkPreviewOptions): Buffer {
     <rect width="${width}" height="${height}" fill="url(#night)" />
     <rect width="${width}" height="${height}" fill="url(#glow)" />
     <rect width="${width}" height="6" fill="${sky}" />
-    ${markTiles(MARK_TONES.dark, { size: 40, x: 80, y: 76 })}
-    ${wordmark(MARK_TONES.dark, { fontSize: 34, x: 132, y: 108 })}
+    ${placedMark(MARK_TONES.dark, { size: 40, x: 80, y: 76 })}
+    ${placedWordmark(MARK_TONES.dark, { fontSize: 34, x: 132, y: 108 })}
     ${site === "hub" ? hubText(title) : packageText(site, title)}
     <text x="80" y="566" font-size="24" font-weight="500" fill="${GREY.quiet}">${new URL(productionOrigin(site)).host}</text>`,
     ),

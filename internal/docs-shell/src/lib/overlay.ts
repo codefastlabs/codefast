@@ -6,7 +6,7 @@
 import { createValueStore } from "#lib/value-store";
 
 /** The parts of the shell that open over a page. */
-type Overlay = "appearance" | "contents" | "language" | "menu" | "packages" | "page-actions" | "search";
+type Overlay = "appearance" | "contents" | "language" | "logo" | "menu" | "packages" | "page-actions" | "search";
 
 interface OverlayProps {
   readonly onOpenChange: (open: boolean) => void;

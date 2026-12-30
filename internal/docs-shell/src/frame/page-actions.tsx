@@ -14,28 +14,19 @@ import type { JSX } from "react";
 
 import { useOverlay } from "#lib/overlay";
 import { useMessages } from "#messages/context";
-import { useCopy } from "#parts/code/use-copy";
+import { copyArriving, useCopy } from "#parts/code/use-copy";
 import { ExternalLinkNote } from "#parts/external-link-label";
 import { siteOrigin } from "#site/site-config";
 import { useSite } from "#site/site-context";
 
-/** Downloads a page's Markdown, as the plain text a clipboard takes. */
-async function downloadMarkdown(href: string): Promise<Blob> {
+async function downloadMarkdown(href: string): Promise<string> {
   const response = await fetch(href);
 
   if (!response.ok) {
     throw new Error(`${href} answered ${String(response.status)}`);
   }
 
-  return new Blob([await response.text()], { type: "text/plain" });
-}
-
-/**
- * Copies a page's Markdown. A browser refuses a copy that starts too long after the press, so the copy starts first and
- * waits for the download itself.
- */
-async function copyMarkdown(href: string): Promise<void> {
-  await navigator.clipboard.write([new ClipboardItem({ "text/plain": downloadMarkdown(href) })]);
+  return await response.text();
 }
 
 /** The links that open an assistant with `prompt` as the first message. */
@@ -81,7 +72,7 @@ export function PageActions({ page }: PageActionsProps): JSX.Element {
           size="sm"
           variant="outline"
           onClick={() => {
-            copy(() => copyMarkdown(markdownHref));
+            copy(() => copyArriving(downloadMarkdown(markdownHref)));
           }}
         >
           {state === "copied" ? (

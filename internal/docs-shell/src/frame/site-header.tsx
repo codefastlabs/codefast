@@ -4,13 +4,14 @@ import { ArrowUpRightIcon } from "lucide-react";
 import type { JSX } from "react";
 
 import { AppearanceMenu } from "#frame/appearance-menu";
-import { BrandMark } from "#frame/brand-mark";
 import { GithubIcon } from "#frame/github-icon";
 import { LanguageMenu } from "#frame/language-control";
+import { LogoMenu } from "#frame/logo-menu";
 import { MobileMenu } from "#frame/mobile-menu";
 import { PackageSwitcher } from "#frame/package-switcher";
 import { SiteTabLink } from "#frame/site-tab-link";
 import { useMessages } from "#messages/context";
+import { BrandMark, Wordmark } from "#parts/brand-mark";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { useChangelogUrl } from "#parts/on-github";
 import { SearchTrigger } from "#parts/search-trigger";
@@ -61,20 +62,18 @@ export function SiteHeader(): JSX.Element {
       className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
     >
       <div className="flex h-11 items-center gap-1 px-3">
-        <Button asChild className="hit-area gap-2 px-2" size="sm" variant="ghost">
-          <a aria-label={messages.header.home} href={siteHref("hub", messages.language)}>
-            <BrandMark className="size-4" />
-            <span className="text-sm font-semibold tracking-tight">codefast</span>
-          </a>
-        </Button>
+        <LogoMenu>
+          <Button asChild className="hit-area gap-2 px-2" size="sm" variant="ghost">
+            <a aria-label={messages.header.home} href={siteHref("hub", messages.language)}>
+              <BrandMark />
+              {/* In a window with no room for the whole bar the mark stands alone. Larger text gets there sooner. */}
+              <Wordmark className="max-[20rem]:hidden" />
+            </a>
+          </Button>
+        </LogoMenu>
         <PackageSwitcher />
         {isHub ? (
           <nav aria-label={messages.header.main} className="flex items-center gap-0.5 max-md:hidden">
-            {config.tabs.map((tab) => (
-              <Button key={tab.url} asChild className="text-muted-foreground" size="sm" variant="ghost">
-                <SiteTabLink className="aria-[current]:text-foreground" tab={tab} />
-              </Button>
-            ))}
             <Button asChild className="text-muted-foreground" size="sm" variant="ghost">
               <a href={DAU_URL}>
                 <span lang="vi">Dấu</span>

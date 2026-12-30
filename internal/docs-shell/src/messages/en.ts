@@ -75,11 +75,35 @@ export const en: Messages = {
 
   brand: {
     dark: "Dark",
-    download: "Download",
-    downloadFile: (label) => `Download ${label}`,
+    download: (file, picture) => `Download ${file}: ${picture}`,
     light: "Light",
-    markOnDark: "Mark on a dark background",
-    markOnLight: "Mark on a light background",
+    names: {
+      avoid: "Not",
+      caption: "Each name, what it stands for and how not to write it",
+      label: "Names",
+      use: "For",
+      write: "Write",
+    },
+    pictures: {
+      appIcon: { alt: "The app icon", name: "App icon", note: "A full square, for a mask to round." },
+      lockupHorizontal: { alt: "The mark beside the wordmark, on a light background", name: "Horizontal, on light" },
+      lockupHorizontalDark: { alt: "The mark beside the wordmark, on a dark background", name: "Horizontal, on dark" },
+      lockupStacked: { alt: "The mark above the wordmark, on a light background", name: "Stacked, on light" },
+      lockupStackedDark: { alt: "The mark above the wordmark, on a dark background", name: "Stacked, on dark" },
+      markDark: { alt: "The mark on a dark background", name: "On dark" },
+      markLight: { alt: "The mark on a light background", name: "On light" },
+      markOneInk: { alt: "The mark in one color", name: "One color", note: "White on a color, black on paper." },
+      size: {
+        alt: "The mark for small sizes",
+        name: "Never under 16px",
+        note: "At 32px and below use the small mark: its faint tiles are stronger, so the fourth still shows. The wordmark stays at 14px or more.",
+      },
+      space: {
+        alt: "The mark on its grid, with the width of one tile left clear on every side",
+        name: "One tile clear on every side",
+        note: "The mark is 64 units wide: a margin of 4, tiles of 24 with corners of 6, a gap of 8.",
+      },
+    },
     role: "Role",
     roles: {
       neutral50: "Ink on dark",
@@ -88,9 +112,11 @@ export const en: Messages = {
       sky500: "Theme color",
       sky600: "Lead tile on light",
     },
+    smallest: (mark, word) => `mark ${mark}, word ${word}`,
     token: "Token",
     tokens: "Interface tokens",
     tokensCaption: "Interface tokens, light and dark",
+    uses: { black: "black", onDark: "on dark", onLight: "on light", white: "white" },
   },
 
   buildingBlocks: {
@@ -176,6 +202,7 @@ export const en: Messages = {
   },
 
   footer: {
+    brand: "Brand",
     license: "Released under the MIT License.",
     privacy: "Privacy",
     resources: "Resources",
@@ -200,8 +227,8 @@ export const en: Messages = {
 
   header: {
     changelog: (version) => `${version} changelog on GitHub`,
-    github: "codefast on GitHub",
-    home: "Codefast home",
+    github: "Codefast on GitHub",
+    home: "codefastlabs home",
     main: "Main",
     sections: (site) => `${site} sections`,
   },
@@ -224,6 +251,16 @@ export const en: Messages = {
     title: "Language",
     untranslated: "Not translated yet",
   },
+  logo: {
+    brand: "Brand assets",
+    copied: "Copied",
+    copiedStatus: { lockup: "Lockup copied as SVG", mark: "Mark copied as SVG" },
+    copy: { lockup: "Copy lockup as SVG", mark: "Copy mark as SVG" },
+    failed: "Copy failed",
+    failedStatus: "Copying the logo failed",
+    menu: "Logo",
+  },
+
   menu: {
     back: "Back to menu",
     close: "Close menu",
@@ -266,6 +303,7 @@ export const en: Messages = {
   page: {
     backToTop: "Back to top",
     breadcrumb: "breadcrumb",
+    home: "Home",
     concepts: "Concepts",
     edit: "Edit on GitHub",
     goHome: "Go to the home page",
@@ -412,12 +450,10 @@ export const en: Messages = {
 
   tabs: {
     api: "API",
-    brand: "Brand",
     commands: "Commands",
     components: "Components",
     examples: "Examples",
     guides: "Guides",
-    home: "Home",
     overview: "Overview",
     presets: "Presets",
   },
