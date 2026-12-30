@@ -20,15 +20,15 @@ export interface PathsProps extends TagProps<"Paths"> {
 }
 
 function PathsBody({ children }: PathsProps): JSX.Element {
-  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-6">{children}</div>;
+  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16.25rem),1fr))] gap-6">{children}</div>;
 }
 
 function PathsIntro({ intro }: PathsProps): ReactNode {
-  return intro;
+  return intro === undefined ? null : withWholeNames(intro);
 }
 
 /**
- * Ways into a site's pages, side by side: one column per `Path`, as many 260px-wide columns as fit. Its `intro` joins
+ * Ways into a site's pages, side by side: one column per `Path`, as many as fit. Its `intro` joins
  * the section's header, where a page names the counts it leads into as facts.
  *
  * @since 0.0.1

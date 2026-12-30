@@ -1451,7 +1451,8 @@ when a package changes what it says of itself.
 
 - **Link preview.** `og.png` shows the package's name, the title of the site's home and the address; the hub's shows its
   title alone. There is one per language, as there is one `llms.txt` per language, and every page of the site names it.
-  It holds no version, which would change at every release.
+  It holds no version, which would change at every release. A title that needs more than three lines there fails the
+  build, as a fourth would lie over the address.
 - **Icons.** `favicon.ico` for browsers that take no SVG icon, and `apple-touch-icon.png` for a phone's home screen.
 - **Files to take away.** The lockups and the app icon the brand page offers, and the README's banner, are kept in the
   hub's `public/`, since a person downloads them or GitHub shows them. `pnpm --filter @apps/hub generate:brand` draws

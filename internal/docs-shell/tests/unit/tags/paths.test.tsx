@@ -5,10 +5,22 @@ import { DocsContext } from "#data/docs-context";
 import { translatedDocs } from "#data/page-loader";
 import { MessagesContext } from "#messages/context";
 import { vi as vietnamese } from "#messages/vi";
+import { PageLayoutContext } from "#tags/home-context";
 import { Path, PathPage, Paths } from "#tags/paths";
+import { Section } from "#tags/section";
 import { atPath } from "#tests/unit/support/router";
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"] } }));
+
+const HOME = {
+  demos: [],
+  description: "All of it.",
+  section: [],
+  slug: "index",
+  sourcePath: "index",
+  title: "Home",
+  url: "/",
+};
 
 const VIETNAMESE_DOCS = translatedDocs({
   manifest: {
@@ -69,11 +81,37 @@ describe("Path", () => {
   });
 });
 
+describe("Paths", () => {
+  it("keeps a package's name in one piece in the introduction too", () => {
+    render(
+      <PageLayoutContext value={{ layout: "home", page: HOME }}>
+        <Section id="start" title="Start">
+          <Paths intro="ui works alone, and di-testing goes with di." />
+        </Section>
+      </PageLayoutContext>,
+    );
+
+    expect(screen.getByText("di-testing").className).toBe("whitespace-nowrap");
+  });
+});
+
 describe("PathPage", () => {
   it("names a page of this site by its title, unless the path has a label for it", () => {
     expect(draw(<PathPage href="/guides/first" />)).toHaveProperty("Bước đầu");
     cleanup();
     expect(draw(<PathPage href="/guides/first" label="Bắt đầu" />)).toHaveProperty("Bắt đầu");
+  });
+
+  it("puts the number of an example before its title", () => {
+    expect(draw(<PathPage href="/examples/01-basic-tokens" label="Basic tokens" />)).toEqual({
+      "01Basic tokens": "/examples/01-basic-tokens",
+    });
+  });
+
+  it("shows the address of a page on another site that the path gives no label", () => {
+    expect(draw(<PathPage href="https://ui.codefastlabs.com/guides/first" />)).toHaveProperty([
+      "https://ui.codefastlabs.com/guides/first ui",
+    ]);
   });
 
   it("names the site of a page that is on another, and opens it in the reader's language where it can", () => {
