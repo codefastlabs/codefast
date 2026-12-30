@@ -3,8 +3,8 @@ import type { JSX } from "react";
 import { useSyncExternalStore } from "react";
 
 import { useMessages } from "#messages/context";
-import { CodePre } from "#parts/code/code-pre";
 import { CodeTabs } from "#parts/code/code-tabs";
+import { CommandLine } from "#parts/code/command-line";
 import { PACKAGE_MANAGER_STORAGE_KEY } from "#privacy/preferences";
 import { installPackages } from "#site/package-facts";
 import { allPackageFacts, siteEntry } from "#site/site-config";
@@ -84,16 +84,7 @@ export function InstallCommand({ dev = false, package: packageName }: InstallCom
         const text = command(candidate, packages, dev);
 
         return {
-          content: (
-            <CodePre aria-label={install.command(candidate)}>
-              <code>
-                <span aria-hidden className="text-muted-foreground select-none">
-                  ${" "}
-                </span>
-                {text}
-              </code>
-            </CodePre>
-          ),
+          content: <CommandLine aria-label={install.command(candidate)}>{text}</CommandLine>,
           copyLabel: install.copy,
           label: candidate,
           text,

@@ -4,7 +4,7 @@ import type { JSX } from "react";
 
 import { createValueStore } from "#lib/value-store";
 import { useEnglishLang, useMessages } from "#messages/context";
-import { CopyButton } from "#parts/code/copy-button";
+import { CommandRow } from "#parts/code/command-line";
 import type { PackageFacts, PackageGroup } from "#site/package-facts";
 import { PACKAGE_GROUPS } from "#site/package-facts";
 import { allPackageFacts, siteEntry, siteHref } from "#site/site-config";
@@ -86,14 +86,10 @@ function PackageCard({ facts }: { readonly facts: PackageFacts }): JSX.Element {
           {facts.description}
         </p>
       </div>
-      <div className="relative z-1 flex min-h-8 items-center gap-2 rounded-lg bg-muted py-1 ps-2 pe-0.5 font-mono text-sm leading-6">
-        <span className="flex min-w-0 flex-auto items-baseline gap-2">
-          <span aria-hidden className="text-muted-foreground select-none">
-            $
-          </span>
-          <code className="min-w-0 wrap-anywhere">{facts.install}</code>
-        </span>
-        <CopyButton label={messages.install.copyFor(facts.id)} text={facts.install} />
+      <div className="relative z-1">
+        <CommandRow aria-label={messages.install.commandFor(facts.id)} copyLabel={messages.install.copyFor(facts.id)}>
+          {facts.install}
+        </CommandRow>
       </div>
       <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary">
         {where}

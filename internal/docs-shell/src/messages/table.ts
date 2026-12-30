@@ -232,6 +232,7 @@ export interface Messages {
 
   readonly install: {
     readonly command: (manager: string) => string;
+    readonly commandFor: (name: string) => string;
     readonly copy: string;
     readonly copyFor: (name: string) => string;
     readonly managers: string;

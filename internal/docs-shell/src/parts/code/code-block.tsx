@@ -50,7 +50,8 @@ export interface CodeBlockProps extends ComponentProps<"figure"> {
 }
 
 /**
- * A code panel with one view: a header that names it, a copy button, and the code in a `CodePre`.
+ * A code panel with one view: a header that names it, a copy button, and the code in a `CodePre` or a command in a
+ * `CommandLine`.
  *
  * @since 0.0.1
  */

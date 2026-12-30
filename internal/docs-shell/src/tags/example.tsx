@@ -8,6 +8,7 @@ import { BareCodeContext, CodeBlock, CodeBlockHeaderContext } from "#parts/code/
 import { CodePre } from "#parts/code/code-pre";
 import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 import { CodeTabs } from "#parts/code/code-tabs";
+import { CommandLine } from "#parts/code/command-line";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { SourceCaption } from "#parts/reference-parts";
 import { GITHUB_REPOSITORY, githubBlobUrl } from "#site/github";
@@ -236,9 +237,7 @@ export function Example({
   return (
     <div className="flex flex-col gap-5">
       <CodeBlock code={run} copyLabel={example.copyCommand} label="shell">
-        <CodePre aria-label={example.runScrolls}>
-          <code>{run}</code>
-        </CodePre>
+        <CommandLine aria-label={example.runScrolls}>{run}</CommandLine>
       </CodeBlock>
       <SourceCaption>
         {example.runIn(

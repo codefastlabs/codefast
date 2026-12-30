@@ -24,14 +24,14 @@ describe("InstallCommand", () => {
       </>,
     );
 
-    expect(commands()).toEqual(["$ pnpm add left-pad", "$ pnpm add -D left-pad"]);
+    expect(commands()).toEqual(["pnpm add left-pad", "pnpm add -D left-pad"]);
     expect(screen.getAllByRole("button", { name: "Copy install command" })).toHaveLength(2);
 
     const [first] = screen.getAllByRole("tablist", { name: "Package manager" });
 
     fireEvent.mouseDown(within(first!).getByRole("tab", { name: "npm" }));
 
-    expect(commands()).toEqual(["$ npm install left-pad", "$ npm install -D left-pad"]);
+    expect(commands()).toEqual(["npm install left-pad", "npm install -D left-pad"]);
     expect(localStorage.getItem(PACKAGE_MANAGER_STORAGE_KEY)).toBe("npm");
   });
 });
