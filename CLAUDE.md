@@ -86,8 +86,9 @@ one category with `pnpm --filter <pkg> test:unit`, one file with
 
 ## Scoped rules and Claude workflow
 
-Path-scoped rules in `.claude/rules/` load on `Read`/`Edit`/`Write` of matching files (not `Glob`/`Grep`, so read the
-matching rule explicitly when working from search output) and reload after `/compact`:
+Path-scoped rules in `.claude/rules/` load on `Read`/`Edit`/`Write` of matching files (not `Glob`/`Grep` or a script in
+`Bash`, so read the matching rule yourself when working from search output or editing through a script) and reload after
+`/compact`:
 
 - [.claude/rules/tsdoc-and-api.md](.claude/rules/tsdoc-and-api.md) — TSDoc comments, dividers, API naming
   (`packages/*/src/**`).
@@ -111,11 +112,11 @@ Workflow helpers in `.claude/`:
   canvas and of sites against it), `researcher` (writes only `docs/research/`) plus lane specialists (`di-dev`,
   `ui-dev`, `web-dev`, `bench-analyst`).
 - **Commands** (`.claude/commands/`): `/advisor` (compile a grounded brief before coding), `/audit` (run `auditor`),
-  `/bench-ab` (run a controlled `bench ab` comparison), `/design-review` (run `design-reviewer`), `/research` (run
-  `researcher`).
-- **Skills** (`.claude/skills/`): `commit` (group and commit changes), `canvas-check` (render canvas boards locally and
-  check them before and during design review), `site-check` (measure a docs site's build before its pull request and
-  first thing in a gate 2 review).
+  `/bench-ab` (run a controlled `bench ab` comparison), `/research` (run `researcher`).
+- **Skills** (`.claude/skills/`): `commit` (commit a step, and what to run before the push), `design-review` (have
+  `design-reviewer` accept a design or a site change), `canvas-check` (render canvas boards locally and check them
+  before and during design review), `site-check` (measure or serve a docs site's build), `other-browsers` (try what a
+  change adds in Firefox, Safari and on a simulated iPhone).
 
 ## Reasoning and verification discipline
 

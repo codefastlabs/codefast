@@ -7,13 +7,22 @@ import { distDirName, packageJsonFileName } from "#core/workspace/well-known-fil
 import type { WorkspacePackage } from "#core/workspace/workspace";
 import { createDistFilesystem } from "#exports/dist-filesystem-node";
 import { createPathTransform, generateExports } from "#exports/domain/exports";
-import type { ExportsPackageOutcome } from "#exports/domain/types";
+import type { ExportMapData, ExportsPackageOutcome } from "#exports/domain/types";
 import { buildSourcePathResolver, supplementExportsInPackageJson } from "#exports/supplement-exports";
 import { writePackageJsonExportsAtomic } from "#exports/write-exports";
 
 type PackageConfig = Exclude<ExportsConfig[string], false>;
 
 const noExports: ExportsPackageOutcome["exports"] = { total: 0, modules: 0, stylesheets: 0, custom: 0 };
+
+/** The `source` files that the exports name and the package does not have, as when `dist/` holds an older build. */
+function missingSources(fs: Filesystem, directory: string, exports: ExportMapData): Array<string> {
+  return Object.values(exports).flatMap((entry) =>
+    typeof entry === "object" && entry.source !== undefined && !fs.existsSync(path.join(directory, entry.source))
+      ? [entry.source]
+      : [],
+  );
+}
 
 /**
  * Regenerates one package's `package.json#exports` from its `dist/`, writing it unless `write` is off.
@@ -72,6 +81,14 @@ export async function syncPackageExports(
       extraExports,
       exportOptions,
     );
+    const missing = missingSources(fs, workspacePackage.directory, generated.exports);
+    if (missing.length > 0) {
+      return {
+        ...base,
+        status: "failed",
+        reason: `dist/ has modules without their source (${missing.join(", ")}) — delete dist/ and build it again, or set \`source\` to false`,
+      };
+    }
     const { prunedKeys, changed } = await writePackageJsonExportsAtomic(
       fs,
       packageJsonPath,

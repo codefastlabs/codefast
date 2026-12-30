@@ -26,6 +26,9 @@ It drives the installed Google Chrome.
 `--shoot page` leaves a picture of each page at 1440 and 390px, in light and dark, in `apps/<site>/.site-check`.
 `--shoot "#related"` shows the window with that element in view instead. In a review it saves scrolling by hand.
 
+`--serve` checks nothing: it builds the site, serves it as Vercel would and prints the address until it is stopped, for
+whoever wants to open a page. The `dev` servers run from source, so what they show says little about the build.
+
 ## Read the result
 
 - **A fault** is told once, with what was measured and the pages that have it. It was there at two looks. `main` has

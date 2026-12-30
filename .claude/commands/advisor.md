@@ -23,8 +23,8 @@ large files) to turn the short request into a concrete execution brief.
 
 ## 2. Inspect state and constraints
 
-1. Read the relevant package `DECISIONS.md` completely for its **Charter / Non-goals** and **Superseded** decisions so
-   rejected designs are never re-proposed.
+1. In the relevant `DECISIONS.md`, read the **Charter / Non-goals** and every entry on the part in question, found by
+   its heading, the **Superseded** ones too, so rejected designs are never re-proposed.
 2. Check pinned versions in `pnpm-workspace.yaml` and installed `.d.ts` under `node_modules/.pnpm/` if the request
    touches `react`, `@tanstack/*`, `zod`, or `typescript`.
 3. Check `git status --short` and `git log --oneline -20` plus `.changeset/` pre-release state

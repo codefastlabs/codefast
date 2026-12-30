@@ -1,6 +1,7 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning
 /**
- * Builds the site of the folder it runs in and opens its pages: `site-check [page…] [--shoot page|<selector>]`.
+ * Builds the site of the folder it runs in and opens its pages: `site-check [page…] [--shoot page|<selector>]`, or
+ * serves it for whoever wants to open one: `site-check --serve`.
  *
  * With no page it opens each one that the site lists. `--shoot` leaves a picture of each view in `.site-check`: of the
  * page, or of the window at an element. With `SITE_CHECK_PART=2/3` it opens the second third of the pages, and leaves
@@ -13,6 +14,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 
 import { describe } from "#report";
+import { serveSite } from "#site";
 import { checkSite, listPages } from "#site-check";
 
 function refuse(reason: string): never {
@@ -20,7 +22,10 @@ function refuse(reason: string): never {
   process.exit(2);
 }
 
-const { positionals, values } = parseArgs({ allowPositionals: true, options: { shoot: { type: "string" } } });
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { serve: { type: "boolean" }, shoot: { type: "string" } },
+});
 const { SITE_CHECK_PART: share = "1/1", TURBO_HASH: turboTask } = process.env;
 const { name } = JSON.parse(readFileSync("package.json", "utf8")) as { readonly name: string };
 const [part = Number.NaN, parts = Number.NaN] = share.split("/").map(Number);
@@ -46,6 +51,14 @@ if (turboTask === undefined) {
 }
 
 const output = path.resolve(".vercel/output");
+
+if (values.serve === true) {
+  const { origin } = await serveSite(output);
+
+  console.log(`site-check: ${name} is at ${origin} until this command is stopped`);
+  await new Promise(() => {});
+}
+
 const folder = path.resolve(".site-check");
 
 if (values.shoot !== undefined) {

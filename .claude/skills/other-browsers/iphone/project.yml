@@ -1,0 +1,27 @@
+name: Try
+options:
+  bundleIdPrefix: test.sites
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  # Xcode runs a test of the interface only beside an app. This one is empty: the test opens Safari.
+  App:
+    type: application
+    platform: iOS
+    sources: [App]
+  Try:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Try]
+    dependencies:
+      - target: App
+schemes:
+  Try:
+    build:
+      targets:
+        App: all
+        Try: [test]
+    test:
+      targets: [Try]
