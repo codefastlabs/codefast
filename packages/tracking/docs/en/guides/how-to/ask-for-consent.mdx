@@ -21,8 +21,8 @@ hook keeps them together.
 
 <ComponentSource name="use-app-consent" title="use-app-consent.ts" />
 
-`onDecision` runs after every saved choice. Here it clears the visitor's identifiers when they decline, as
-[Keep an anonymous id](/guides/how-to/keep-an-anonymous-id) shows.
+A visitor can take a yes back. What was set until then, such as Google's cookies, stays until you clear it, as
+[Keep an anonymous id](/guides/how-to/keep-an-anonymous-id#clear-it-on-withdrawal) shows.
 
 ### Show the banner
 
@@ -51,10 +51,12 @@ your server:
 
 <ComponentSource name="consent-receipt" title="consent-receipt.ts" />
 
-Call it from `onDecision` with a [`ConsentReceiptInput`](/api/consent-receipts): the choice, the version and the
-language of the text that the visitor saw, and an id to find it by. The server adds the time and a shortened IP address,
-and refuses a request that brings its own. A receipt is never changed. A new choice is a new receipt, which can name the
-one before.
+`receiptTable` stands for a table in your database, with one row per receipt.
+
+Call it from the `onDecision` option of `useConsent`, which runs after every saved choice, with a
+[`ConsentReceiptInput`](/api/consent-receipts): the choice, the version and the language of the text that the visitor
+saw, and an id to find it by. The server adds the time and a shortened IP address, and refuses a request that brings its
+own. A receipt is never changed. A new choice is a new receipt, which can name the one before.
 
 ## Next
 

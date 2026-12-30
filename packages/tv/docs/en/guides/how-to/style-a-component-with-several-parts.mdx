@@ -50,10 +50,12 @@ List them once in `compoundSlots`, with the parts they are for. Add a variant, a
 
 <ComponentPreview name="card-parts" />
 
-<ComponentSource name="card-parts" region="parts" />
+<ComponentSource name="card" title="card.ts" />
 
-`./card` holds the `tv` call with its slots. The default value, `card()`, styles a title that is used outside a card. Do
-not change the object that `card()` returns: calls with the same props share it.
+<ComponentSource name="card-parts" region="parts" title="card-parts.tsx" />
+
+The default value of the context, `card()`, styles a title that is used outside a card. Do not change the object that
+`card()` returns: calls with the same props share it.
 
 ## Next
 

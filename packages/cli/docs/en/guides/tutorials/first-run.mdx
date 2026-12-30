@@ -5,10 +5,11 @@ apis:
   - codefast audit
   - audit:links
   - exports:generate --check
+  - CodefastConfig
 ---
 
 `codefast` works on a single TypeScript package or a pnpm workspace with no config file. This tutorial installs it in a
-package, runs every audit over it, reads one finding and fixes it, then adds the run to CI.
+package, runs every audit over it, fixes a finding, turns off the audits it does not want, then adds the run to CI.
 
 ## Install
 
@@ -30,6 +31,17 @@ A finding reads `3: ./docs/guide.md → path does not exist` under the file it s
 the text the audit matched, and the message after the arrow says what is wrong. Fix the path, or create the file, and
 run [`audit:links`](/commands/audit-links) alone to check it: each audit is also a command of its own.
 
+## Keep the audits you want
+
+Two of the audits hold the style of the repository that the CLI comes from: `audit:comments` in your doc comments, and
+`audit:docs` in your Markdown. If it is not yours, turn them off in a config beside `package.json`:
+
+<ComponentSource name="first-config" title="codefast.config.ts" />
+
+The next run lists both as turned off. For the findings that are left, fix what they name, or turn the audit off in the
+same way, until a run passes. [What each audit looks for](/guides/explanation/what-each-audit-looks-for) tells you which
+of them you want.
+
 ## Gate CI on it
 
 The exit code says what happened: `0` passed, `1` the run found something to fix, `2` the run itself could not happen. A
@@ -38,7 +50,6 @@ CI step that runs `pnpm exec codefast audit` fails on any finding, and one that 
 
 ## Next
 
-- [What each audit looks for](/guides/explanation/what-each-audit-looks-for), and how to keep a line as it is.
-- [Configure the CLI](/guides/how-to/configure-the-cli) to turn an audit off, narrow its target or accept a finding.
+- [Configure the CLI](/guides/how-to/configure-the-cli) to narrow an audit to a folder or accept a finding.
 - [Read JSON output and exit codes](/guides/how-to/read-json-output-and-exit-codes) to drive the CLI from a script.
 - [Every command](/commands), with its options and a captured run.

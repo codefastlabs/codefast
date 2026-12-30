@@ -1,34 +1,59 @@
 ---
 title: Your first container
-description: Bind a value, a factory and a counter to typed tokens, then resolve them in each scope.
+description: Give a text and a service typed keys, say how each is built, and let the container put them together.
 apis:
   - token
   - Container.create
   - toConstantValue
-  - toDynamic
+  - toResolved
 ---
 
-A container maps typed keys to the way each value is built. You bind once, at startup, and resolve wherever a value is
-needed. This tutorial follows the first example, which you can run as it is.
+A container knows how each of your services is built and what it needs. You tell it once, at startup, and then ask it
+for a service wherever you need one. This tutorial builds a greeter and the text it greets with, as a program of one
+file.
 
 ## Install
 
 <InstallCommand package="@codefast/di" />
 
-## Bind and resolve
+The package is an ES module, so your `package.json` has to say `"type": "module"`. Put the code of each step below the
+last one, in `main.ts`.
 
-A `token<Value>()` is a typed key: the type you give it is the type `resolve` returns. The example binds a constant
-message, a greeter built by a factory that reads the message, and a counter that is built afresh on each resolve.
+## Name what you need
 
-<Example name="01-basic-tokens" region="setup" />
+A `token<Value>()` is a typed key: the type you give it is the type `resolve` returns. Errors show the name in quotes.
 
-## What to notice
+<ComponentSource name="first-container" region="tokens" title="main.ts" />
 
-- The greeter is a **singleton**: every resolve returns the instance the factory built first.
-- The counter is **transient**: every resolve calls its factory again, so two resolves return two counters that count
-  separately.
-- A token nobody bound throws on `resolve`, and returns `undefined` on `resolveOptional`.
+## Say how each is built
 
-Next, [inject your first classes](/guides/tutorials/first-classes),
-[choose a scope](/guides/explanation/choosing-a-scope) for each service, or open a
-[request scope](/guides/how-to/open-a-request-scope).
+The message is a constant. The greeter comes from a function, and the list after the function says what to pass it: the
+value of `MessageToken` arrives as `message`, a string.
+
+<ComponentSource name="first-container" region="bind" title="main.ts" />
+
+## Ask for the greeter
+
+<ComponentSource name="first-container" region="use" title="main.ts" />
+
+Run it with `pnpm dlx tsx main.ts`, and it prints the lines in the comments. You asked for the greeter only. The
+container saw that it needs the message, and passed it in.
+
+## See what the scope does
+
+There were two greetings, and `building the greeter` was printed once: a **singleton** is built the first time someone
+asks for it, and kept. Take `.singleton()` out and run the program again. Now the line is printed twice, because a
+binding without a scope is **transient**, built anew for each `resolve`. Put it back.
+
+## See what a missing binding does
+
+Take out the line that binds `MessageToken`. The program still compiles, and stops when it runs:
+`No binding found for token 'hello:Message'`, with the path `hello:Greeter → hello:Message`. Read the path from the
+left: you asked for the greeter, and it needs the message.
+
+## Next
+
+- [Inject your first classes](/guides/tutorials/first-classes): a class lists what it needs, and needs no function.
+- [Choose a scope](/guides/explanation/choosing-a-scope) for each service.
+- [Check every binding](/guides/how-to/find-out-why-a-resolve-failed#catch-it-at-startup) before the first request, so a
+  missing one shows at startup.

@@ -8,14 +8,15 @@ cũng có thể tự nói nó cần gì, và container sẽ tạo đối tượn
 ký.
 
 Decorator cần một bước build để biên dịch chúng. `tsx` làm việc này mà không cần cấu hình, nên bạn chạy mã của bài bằng
-`pnpm dlx tsx main.ts`; nếu dùng công cụ khác, hãy [thiết lập decorator](/guides/how-to/set-up-decorators) trước.
+`pnpm dlx tsx main.ts` ngay trong dự án của bài trước; nếu dùng công cụ khác, hãy
+[thiết lập decorator](/guides/how-to/set-up-decorators) trước.
 
 ## Khai báo mỗi lớp cần gì
 
 `@injectable` liệt kê các phụ thuộc theo đúng thứ tự tham số của constructor. Lớp thì ghi thẳng vào danh sách; interface
 không để lại gì lúc chạy, nên nó cần một token. `injectOptional` đánh dấu một phụ thuộc mà thiếu thì lớp vẫn chạy được.
 
-<ComponentSource name="first-classes" region="classes" />
+<ComponentSource name="first-classes" region="classes" title="main.ts" />
 
 Thử đổi chỗ `UserStore` và `inject(MailerToken)` trong danh sách, mã sẽ không biên dịch được nữa: danh sách được đối
 chiếu với constructor.
@@ -25,13 +26,13 @@ chiếu với constructor.
 `toSelf()` dùng chính lớp đó làm token. Store là singleton, nên ai yêu cầu cũng nhận chung một danh sách địa chỉ. Logger
 thì chưa được gắn.
 
-<ComponentSource name="first-classes" region="bind" />
+<ComponentSource name="first-classes" region="bind" title="main.ts" />
 
 ## Lấy ra lớp bạn cần
 
 Bạn gọi `resolve` với `SignUp`, container tạo store và đưa mailer vào.
 
-<ComponentSource name="first-classes" region="use" />
+<ComponentSource name="first-classes" region="use" title="main.ts" />
 
 Lần gọi thứ hai không gửi gì. Mỗi lần `resolve` tạo một `SignUp` mới, nhưng cả hai dùng chung một store.
 
@@ -39,7 +40,7 @@ Lần gọi thứ hai không gửi gì. Mỗi lần `resolve` tạo một `SignU
 
 Gắn logger vào, và `SignUp` tiếp theo sẽ nhận được nó. Lớp `SignUp` không phải sửa gì.
 
-<ComponentSource name="first-classes" region="logger" />
+<ComponentSource name="first-classes" region="logger" title="main.ts" />
 
 ## Tiếp theo
 

@@ -3,7 +3,6 @@ import { useConsent } from "@codefast/tracking/react/use-consent";
 import { useInitialConsent } from "@codefast/tracking/react/use-initial-consent";
 
 import { consentConfig, consentRuntime } from "./consent";
-import { forgetVisitor } from "./withdrawal";
 
 export function useAppConsent() {
   // The strictest default until the server function answers.
@@ -12,7 +11,6 @@ export function useAppConsent() {
     config: consentConfig,
     hasGlobalPrivacyControlSignal: hasGlobalPrivacyControlSignal(),
     mode: initialConsent.mode,
-    onDecision: forgetVisitor,
     storage: consentRuntime.storage,
   });
 

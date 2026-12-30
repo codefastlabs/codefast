@@ -28,6 +28,11 @@ Extend `react.json`. It keeps the DOM library and compiles JSX with the automati
 
 <ComponentSource name="react-app" title="tsconfig.json" />
 
+An app that Vite builds needs Vite's types too, whichever preset it extends. Without them `tsc` stops at an imported
+stylesheet or image, and at `import.meta.env`.
+
+<ComponentSource name="vite-app" title="tsconfig.json" />
+
 ## Anything else in the browser
 
 Extend [`base.json`](/presets/base): the same baseline and the DOM library, without JSX.

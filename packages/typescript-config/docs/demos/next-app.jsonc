@@ -1,5 +1,9 @@
 {
   "extends": "@codefast/typescript-config/next.json",
+  "compilerOptions": {
+    // As in the file you replace: "./src/*" when your code is in `src`.
+    "paths": { "@/*": ["./*"] }
+  },
   "include": [
     "next-env.d.ts",
     ".next/types/**/*.ts",

@@ -1,0 +1,9 @@
+@theme {
+  --color-primary: #4f46e5;
+  --color-primary-foreground: #ffffff;
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #e2e8f0;
+  --color-input: #cbd5e1;
+  --color-destructive: #b91c1c;
+}
