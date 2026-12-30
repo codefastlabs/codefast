@@ -1,8 +1,8 @@
 ---
 title: "{{components}} components on Radix and Tailwind CSS 4."
 description:
-  Accessible primitives, one import path per component, styled entirely in CSS. Pick one of {{palettes}} palettes or
-  bring your own tokens.
+  Accessible React components, imported one by one and themed in plain CSS. Pick one of {{palettes}} palettes or bring
+  your own colors.
 ---
 
 <Hero>
@@ -20,6 +20,33 @@ description:
   <Setup />
 </Section>
 
+<Section title="Browse by category">
+  <ApiCategories examples="Form: Button, Input, Select, Field, Switch; Display: Badge, Avatar, Table, Chart, Message; Overlay: Dialog, Sheet, Popover, Command; Layout: Card, Accordion, Resizable; Navigation: Tabs, Breadcrumb, Pagination; Feedback: Progress, Skeleton, Sonner" />
+</Section>
+
+<Section title="Start from what you are building" href="/guides" label="All guides">
+  <Paths intro="The guides to read first, for a new app and for one you have.">
+    <Path title="A new app" description="One screen with its styles in place, then your colors, corners and fonts.">
+      <PathPage href="/guides/tutorials/build-your-first-screen" />
+      <PathPage href="/guides/how-to/make-it-look-like-your-product" />
+      <PathPage href="/guides/how-to/add-light-and-dark-mode" />
+    </Path>
+    <Path
+      title="An app on shadcn/ui"
+      description="You restyle the components of a package instead of keeping copies, so a fix arrives with an update."
+    >
+      <PathPage href="/guides/how-to/move-from-shadcn-ui" />
+      <PathPage href="/guides/how-to/restyle-one-component" />
+      <PathPage href="/guides/how-to/use-your-routers-links" />
+    </Path>
+    <Path title="The screens of a product" description="Pages that most products have, each built up step by step.">
+      <PathPage href="/guides/how-to/build-a-form-that-validates" />
+      <PathPage href="/guides/how-to/build-a-data-table" />
+      <PathPage href="/guides/how-to/lay-out-an-app-with-a-sidebar" />
+    </Path>
+  </Paths>
+</Section>
+
 <Section title="What the components are built from">
   The same hooks, primitives and variant functions are exported, each on its own path, for the parts of your UI no
   component covers.
@@ -32,10 +59,6 @@ description:
   draws for you.
 </BuildingBlocks>
 
-</Section>
-
-<Section title="Browse by category">
-  <ApiCategories examples="Form: Button, Input, Select, Field, Switch; Display: Badge, Avatar, Table, Chart, Message; Overlay: Dialog, Sheet, Popover, Command; Layout: Card, Accordion, Resizable; Navigation: Tabs, Breadcrumb, Pagination; Feedback: Progress, Skeleton, Sonner" />
 </Section>
 
 <Section title="Reference">

@@ -3,7 +3,7 @@ import type { Node } from "unist";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
-import type { DocsPlaces, PagePlace } from "#language";
+import type { DocsPlaces } from "#language";
 import { pagePlace } from "#language";
 
 /**
@@ -55,46 +55,23 @@ export function fillFacts(text: string, facts: DocsFacts): { readonly missing?: 
   return missing === undefined ? { text: filled } : { missing, text: filled };
 }
 
-function childTagCount(
-  node: { readonly children: ReadonlyArray<{ readonly type: string; readonly name?: unknown }> },
-  tag: string,
-): number {
-  return node.children.filter((child) => child.type === "mdxJsxFlowElement" && child.name === tag).length;
-}
-
 /**
  * Fills the `{{name}}` facts of a page's frontmatter, of its text and of its tags' string props in place, failing the
- * file at the first fact neither the site nor the page holds.
+ * file at the first fact the site does not hold.
  *
  * @remarks
- * Besides the site's facts a page holds its own counts: `paths`, how many `Path`s it lays out, and, in a `Path`'s
- * props, `steps`, how many `PathPage`s that path lists; both in words up to ten.
- *
  * Runs right after parsing, before the frontmatter is read, so the page header, `<title>`, search and `llms.txt` all
  * show the filled text.
  *
  * @param tree - The page as parsed.
  * @param file - The page's file, which a missing fact fails.
- * @param place - The site's facts, and how the page's language writes the page's own counts.
+ * @param facts - The site's facts.
  *
  * @since 0.0.1
  */
-export function applyFacts(
-  tree: Root,
-  file: VFile,
-  { facts, words: { countWord } }: Pick<PagePlace, "facts" | "words">,
-): void {
-  let paths = 0;
-
-  visit(tree, (node) => {
-    if (node.type === "mdxJsxFlowElement" && node.name === "Path") {
-      paths += 1;
-    }
-  });
-
-  const pageFacts: DocsFacts = paths === 0 ? facts : { ...facts, paths: countWord(paths) };
-  const fill = (text: string, node: Node, scope: DocsFacts): string => {
-    const { missing, text: filled } = fillFacts(text, scope);
+export function applyFacts(tree: Root, file: VFile, facts: DocsFacts): void {
+  const fill = (text: string, node: Node): string => {
+    const { missing, text: filled } = fillFacts(text, facts);
 
     if (missing !== undefined) {
       file.fail(`No fact "${missing}" for {{${missing}}}`, node, "docs-guard:facts");
@@ -105,7 +82,7 @@ export function applyFacts(
 
   visit(tree, (node, index, parent) => {
     if (node.type === "yaml") {
-      node.value = fill(node.value, node, pageFacts);
+      node.value = fill(node.value, node);
     }
 
     if (
@@ -117,17 +94,14 @@ export function applyFacts(
       parent.children[index] = {
         position: node.position,
         type: "text",
-        value: fill(`{${node.value}}`, node, pageFacts),
+        value: fill(`{${node.value}}`, node),
       };
     }
 
     if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
-      const scope: DocsFacts =
-        node.name === "Path" ? { ...pageFacts, steps: countWord(childTagCount(node, "PathPage")) } : pageFacts;
-
       for (const attribute of node.attributes) {
         if (attribute.type === "mdxJsxAttribute" && typeof attribute.value === "string") {
-          attribute.value = fill(attribute.value, node, scope);
+          attribute.value = fill(attribute.value, node);
         }
       }
     }
@@ -135,13 +109,13 @@ export function applyFacts(
 }
 
 /**
- * The remark plugin form of {@link applyFacts}, which the docs compiler runs before its guard, with the facts and the
- * words of the page's language.
+ * The remark plugin form of {@link applyFacts}, which the docs compiler runs before its guard, with the facts in the
+ * page's language.
  *
  * @since 0.0.1
  */
 export function remarkFacts(places: DocsPlaces) {
   return (tree: Root, file: VFile): void => {
-    applyFacts(tree, file, pagePlace(file.path, places));
+    applyFacts(tree, file, pagePlace(file.path, places).facts);
   };
 }

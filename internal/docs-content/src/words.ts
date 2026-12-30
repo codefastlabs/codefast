@@ -40,8 +40,6 @@ export interface MarkdownWords {
  * @since 0.0.4
  */
 export interface DocsWords {
-  /** Writes a count as prose does, for what a page counts of itself: its `{{paths}}`, and the `{{steps}}` of each. */
-  readonly countWord: (count: number) => string;
   /** What heads the first column of a table of keys, by which the table is known. */
   readonly key: string;
   readonly markdown: MarkdownWords;

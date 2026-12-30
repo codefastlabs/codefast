@@ -13,8 +13,8 @@
 </p>
 
 Dependency injection, React components and the variant engine under them, dark mode, analytics that wait for consent,
-and the tooling that holds them together. Install only what you need: each package has a site of its own, with guides,
-examples to copy and a reference.
+and what a TypeScript package needs before you publish it. Install only what you need: each package has a site of its
+own, with guides, examples to copy and a reference.
 
 ## Packages
 

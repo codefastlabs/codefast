@@ -1,0 +1,23 @@
+// `codefast exports:generate` wrote the exports from what is in dist/.
+{
+  "name": "@acme/ui",
+  "exports": {
+    ".": {
+      // For your own workspace; `publish:prepare` takes it out.
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./button": {
+      "source": "./src/button.ts",
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.js"
+    },
+    "./dialog": {
+      "source": "./src/dialog.ts",
+      "types": "./dist/dialog.d.ts",
+      "import": "./dist/dialog.js"
+    },
+    "./package.json": "./package.json"
+  }
+}

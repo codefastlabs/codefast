@@ -7,7 +7,7 @@ description:
 
 <Hero>
   <Action href="/guides/tutorials/first-container" label="Get started" variant="primary" />
-  <Action href="#start-from-what-you-are-building" label="Browse examples" />
+  <Action href="/examples" label="Browse examples" />
   <InstallCommand package="@codefast/di" />
   <Requirements />
   <ComponentSource name="checkout" region="hero" />
@@ -22,37 +22,57 @@ description:
 </Section>
 
 <Section title="Start from what you are building" href="/examples" label="All examples">
-  <Paths intro="{{examples}} runnable examples, each type-checked in the repository, with its output captured beside it. {{Paths}} ways in:">
-    <Path title="New to dependency injection" description="{{Steps}} short programs, one idea each.">
-      <PathPage href="/examples/basics/01-basic-tokens" label="Tokens and basic bindings" />
-      <PathPage href="/examples/basics/02-decorators" />
-      <PathPage href="/examples/basics/03-scopes-and-child-containers" label="Scopes and child containers" />
-      <PathPage href="/examples/basics/04-modules" />
+  <Paths intro="What to read, in order. The numbered rows are examples: there are {{examples}}, each type-checked, with its output beside it.">
+    <Path
+      title="New to dependency injection"
+      description="A first program, the same idea with classes, and the one choice that each service needs."
+    >
+      <PathPage href="/guides/tutorials/first-container" />
+      <PathPage href="/guides/tutorials/first-classes" />
+      <PathPage href="/guides/explanation/choosing-a-scope" />
     </Path>
     <Path title="A web server" description="One container for the process, one child per request.">
-      <PathPage href="/examples/lifecycle/22-per-request-scope" />
-      <PathPage href="/examples/lifecycle/05-async-lifecycle" label="Async factories, hooks and disposal" />
+      <PathPage href="/guides/how-to/open-a-request-scope" />
+      <PathPage href="/guides/how-to/open-and-close-a-connection" />
       <PathPage href="/examples/real-world/07-real-world-web-app" />
     </Path>
-    <Path title="A large codebase" description="Ports and adapters, plugins, and finding out what is wired.">
-      <PathPage href="/examples/architecture/20-explicit-architecture" label="Ports and adapters" />
+    <Path
+      title="A large codebase"
+      description="Bindings split by feature, a domain that knows no container, and plugins."
+    >
+      <PathPage href="/guides/how-to/split-bindings-into-modules" />
+      <PathPage href="/guides/explanation/keep-the-container-out-of-your-domain" />
       <PathPage href="/examples/real-world/10-plugin-architecture" />
-      <PathPage href="/examples/diagnostics/15-inspection-graph" />
+    </Path>
+    <Path
+      title="An app on InversifyJS"
+      description="What has another name, what works in another way, and how a build handles the decorators."
+    >
+      <PathPage href="/guides/how-to/migrate-from-inversifyjs" />
+      <PathPage href="/guides/how-to/set-up-decorators" />
+      <PathPage href="/guides/explanation/how-the-container-picks-a-binding" />
     </Path>
   </Paths>
 </Section>
 
-<Section title="What it asks of you" href="/guides/how-to/set-up-decorators" label="Set up decorators">
-  <FeatureGrid variant="list">
-    <Feature
-      title="A toolchain that lowers standard decorators"
-      description="Current versions of Vite, Vitest, tsx and Bun do it by themselves; esbuild needs a target below `esnext`. Without such a tool, wire with `toResolved` and modules, which need no decorators."
-    />
-    <Feature
-      title="The Node.js and TypeScript floors"
-      description="The ones every `@codefast/*` package shares, listed under the install command."
-    />
-  </FeatureGrid>
+<Section title="When it fits" href="/guides/how-to/set-up-decorators" label="Set up decorators">
+  Current versions of Vite, Vitest, tsx and Bun turn standard decorators into plain code by themselves; esbuild needs a
+  target below `esnext`.
+
+  <Fit>
+    ### Reach for it when
+
+    - Services need other services, and handing them along has become work of its own.
+    - Some live as long as the app, and others as long as one request.
+    - You want to hear of a missing dependency at startup, not from a request.
+
+    ### Look elsewhere when
+
+    - A few objects do the job: plain `new` is simpler.
+    - Your code runs as CommonJS: the package is ES modules only.
+    - Your build cannot lower decorators, as Next.js cannot, and you would rather not wire without them.
+
+  </Fit>
 
 [Testing with di: @codefast/di-testing](https://di-testing.codefastlabs.com)
 

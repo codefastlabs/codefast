@@ -13,7 +13,7 @@ description:
   <ComponentSource name="node-package" region="app" title="tsconfig.json" />
 </Hero>
 
-<Section title="Pick a preset, see what type-checks">
+<Section title="Pick a preset, see what type-checks" href="/guides/how-to/pick-a-preset" label="Pick a preset">
   No preset loads Node’s types or browser globals it does not need. Each line below is what `tsc` reports for that
   preset.
 
@@ -49,12 +49,9 @@ description:
   </FeatureGrid>
 </Section>
 
-<Section title="Build with plain tsc">
+<Section title="Build with plain tsc" href="/guides/how-to/build-a-library" label="Build a library">
   Presets type-check only. Layer `library-build.json` over your development config in a separate file, and
   `tsc -p tsconfig.build.json` emits `.js`, `.d.ts` and their maps into `dist/`.
-
-The overlay empties `types`, so test globals stay out of the build. A Node package sets `["node"]` again; a browser
-package leaves it empty, so a Node global in its source fails the build.
 
   <ComponentSource name="library-build" region="build" title="tsconfig.build.json" />
 </Section>

@@ -4,7 +4,7 @@ import type { JSX } from "react";
 
 import { useMessages } from "#messages/context";
 
-const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "pointer-events-none min-w-24");
+const ACTION_CLASS = cn(buttonVariants({ variant: "outline" }), "pointer-events-none min-w-24 max-md:flex-1");
 
 /**
  * The consent banner as a visitor sees it before choosing, drawn as a picture: the shell's own question, with no
@@ -25,7 +25,7 @@ export function ConsentFigure(): JSX.Element {
           {consent.question}{" "}
           <span className="font-medium text-primary underline underline-offset-4">{consent.policy}</span>
         </p>
-        <div aria-hidden className="flex flex-none gap-2">
+        <div aria-hidden className="flex flex-none gap-2 max-md:w-full">
           <span className={ACTION_CLASS}>{consent.decline}</span>
           <span className={ACTION_CLASS}>{consent.accept}</span>
         </div>

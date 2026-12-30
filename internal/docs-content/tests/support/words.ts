@@ -1,13 +1,8 @@
 import type { DocsLanguages } from "#language";
 import type { DocsWords } from "#words";
 
-function counter(words: ReadonlyArray<string>): DocsWords["countWord"] {
-  return (count) => words[count] ?? String(count);
-}
-
 /** The words of a site in English. */
 export const ENGLISH: DocsWords = {
-  countWord: counter(["zero", "one", "two", "three"]),
   key: "Key",
   markdown: {
     api: "API reference",
@@ -37,7 +32,6 @@ export const ENGLISH: DocsWords = {
 
 /** The words of its pages in a second language. */
 export const VIETNAMESE: DocsWords = {
-  countWord: counter(["không", "một", "hai", "ba"]),
   key: "Phím",
   markdown: {
     api: "Tra cứu API",

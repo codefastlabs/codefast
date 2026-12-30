@@ -81,7 +81,7 @@ export function pairPage(tree: Root, file: string, places: DocsPlaces): OutlineF
     return undefined;
   }
 
-  const { tree: sourceTree } = parsePage(source, pagePlace(source, places));
+  const { tree: sourceTree } = parsePage(source, pagePlace(source, places).facts);
 
   const entries = outlineOf(tree);
   // Read before the headings get their ids, which a tag takes as a prop.

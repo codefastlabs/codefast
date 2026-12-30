@@ -22,6 +22,33 @@ description:
   <Demo name="consent-resolution" />
 </Section>
 
+<Section title="Where events can go" href="/guides" label="Browse guides">
+  One call reaches every destination you list, and each keeps to the consent it needs.
+
+  <FeatureGrid variant="pairs">
+    <Feature
+      title="Google Analytics"
+      description="Your page loads Google's tag, with the page or only after a yes, and the destination hands it your events."
+      href="/guides/how-to/set-up-google-analytics"
+    />
+    <Feature
+      title="Vercel Web Analytics"
+      description="It sets no cookie and gets no identifier, so you can declare it exempt where the law allows that."
+      href="/api/vercel-analytics"
+    />
+    <Feature
+      title="Meta, TikTok and Microsoft"
+      description="Ad platforms wait for `ads`, apart from `analytics`, and send through the pixel you have."
+      href="/guides/how-to/add-an-ad-platform"
+    />
+    <Feature
+      title="A function of your own"
+      description="A destination is a name and a `send` function, for your own endpoint or any other service."
+      href="/guides/tutorials/first-event#create-the-tracker"
+    />
+  </FeatureGrid>
+</Section>
+
 <Section title="Built for cached HTML" href="/guides/how-to/resolve-consent-behind-a-cdn" label="Resolve consent behind a CDN">
   A CDN serves the same HTML to every visitor, so no render may read where they are. The region arrives later, on a
   request of its own.
@@ -45,20 +72,33 @@ description:
   </FeatureGrid>
 </Section>
 
-<Section title="Running on this site">
-  Every codefastlabs.com docs site uses this package for its consent banner and its analytics. The banner drawn here is
-  the one a visitor sees before choosing; the real one sits at the foot of the page until they choose. The choice is one
-  cookie on codefastlabs.com, so it covers every site.
+<Section title="What your visitors see" href="/guides/how-to/ask-for-consent" label="Ask for consent">
+  Where the law asks for a yes, a banner until they choose. Everywhere, a control to change their mind. This is the
+  banner of the codefastlabs.com sites, which use the package themselves and ask every visitor.
 
-- The consent runtime, the banner and Privacy choices in the footer
-- Page-view analytics, gated on `analytics` only
-- Global Privacy Control respected; it changes ad measurement only, which these sites do not ask for
+- Your words and your styles, or the stylesheet that comes with it
+- A choice that holds in every tab, and on your subdomains if you want
+- Global Privacy Control turns ads off, whatever was chosen
 
 <ConsentFigure />
 
-Not for every app: there is no server-side tracker, the server adapter is written for TanStack Start, and there is no
-hosted consent dashboard.
+</Section>
 
+<Section title="When it fits">
+  <Fit>
+    ### Reach for it when
+
+    - Your app runs on TanStack Start, and a cache may serve its pages.
+    - Your visitors live under different rules, and each should get the default of their region.
+    - Several services want the same events, each behind the consent it needs.
+
+    ### Look elsewhere when
+
+    - You want to record events on the server: the tracker runs in the browser.
+    - You want a hosted dashboard, for consent or for the events.
+    - You use another framework, and would rather not write its server functions yourself.
+
+  </Fit>
 </Section>
 
 <Section title="Reference">
