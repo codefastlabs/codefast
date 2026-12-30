@@ -71,15 +71,14 @@ export interface DemoCodeBlockProps {
 }
 
 /**
- * What a `Demo` hands its component: the highlighted code of the file its `source` names, that file's path from the
- * repository root, each region the file marks, highlighted, by name, the site's own code block, for code the demo
- * writes as it runs, and the version of the site's package. A `Specimen` hands its demo the version alone.
+ * What a `Demo` hands its component: the highlighted code of the file its `source` names, each region the file marks,
+ * highlighted, by name, the site's own code block, for code the demo writes as it runs, and the version of the site's
+ * package. A `Specimen` hands its demo the version alone.
  *
  * @since 0.0.1
  */
 export interface DemoComponentProps {
   readonly CodeBlock?: ComponentType<DemoCodeBlockProps> | undefined;
-  readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
   readonly source?: ReactNode;
   readonly version?: string | undefined;

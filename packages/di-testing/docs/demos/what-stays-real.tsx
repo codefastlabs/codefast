@@ -15,9 +15,6 @@ const EXPLANATIONS: Readonly<Record<Mode, string>> = {
     "DiscountPolicy is mocked and its off() returns 50; the real PricingService adds the stubbed 10% tax, so the total is 55. The gateway is an auto-mock the test asserts on.",
 };
 
-/** The shell's caption chip, so this caption reads as the shell's "From … · region …" captions on the same page. */
-const CAPTION_CODE_CLASS = "rounded-sm bg-muted px-1 font-mono";
-
 const NODE_CLASS = "flex min-w-0 flex-col gap-0.5 rounded-lg px-3 py-2 text-center ring-1";
 const REAL_RING = "bg-card ring-primary/50";
 const MOCK_RING = "bg-muted ring-foreground/10";
@@ -36,10 +33,8 @@ function Node({ name, note, real }: { readonly name: string; readonly note: stri
  * test that pins the result, from the regions of `sociable-bed.ts`; nothing of the package runs in the page.
  */
 export default function WhatStaysReal({
-  path,
   regions,
 }: {
-  readonly path?: string | undefined;
   readonly regions?: Readonly<Record<string, ReactNode>> | undefined;
 }): JSX.Element {
   const [mode, setMode] = useState<Mode>("exposed");
@@ -106,12 +101,6 @@ export default function WhatStaysReal({
           <output className="text-sm text-muted-foreground">{EXPLANATIONS[mode]}</output>
         </div>
       </div>
-      {path === undefined ? null : (
-        <p className="text-xs text-muted-foreground">
-          From <code className={CAPTION_CODE_CLASS}>{path}</code> · region{" "}
-          <code className={CAPTION_CODE_CLASS}>{mode}</code>
-        </p>
-      )}
     </div>
   );
 }

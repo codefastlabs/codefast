@@ -46,8 +46,7 @@ export default function CommandTable(): JSX.Element {
         </table>
       </ScrollRegion>
       <p className="text-xs text-muted-foreground">
-        {writers} commands that write, and <code className="font-mono">audit</code> with its {audits} audits · Generated
-        from <code className="font-mono">describeCommands()</code> by docs-capture
+        {writers} commands that write, and <code className="font-mono">audit</code> with its {audits} audits
       </p>
     </div>
   );

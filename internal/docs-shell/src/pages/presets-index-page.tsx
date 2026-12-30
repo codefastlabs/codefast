@@ -49,7 +49,6 @@ export function PresetsIndexPage(): JSX.Element | null {
         toc={overlays.length === 0 ? [] : [{ depth: 2 as const, ...OVERLAYS }]}
       >
         <FilteredIndex
-          caption="Captured from the preset JSON by docs-capture"
           emptyNoun="preset"
           explain="The filter reads names and summaries."
           groups={groups}

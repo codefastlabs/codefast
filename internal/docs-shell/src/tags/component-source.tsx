@@ -1,9 +1,7 @@
 import type { InjectedTagProps, TagProps } from "@internal/docs-content/vocabulary";
 import type { JSX, ReactNode } from "react";
 
-import { useMessages } from "#messages/context";
 import { CodeBlockHeaderContext } from "#parts/code/code-block";
-import { CAPTION_CODE_CLASS } from "#parts/code/code-styles";
 
 type InjectedComponentSourceProps = InjectedTagProps["ComponentSource"];
 
@@ -17,35 +15,17 @@ export interface ComponentSourceProps extends TagProps<"ComponentSource">, Injec
 }
 
 /**
- * A demo's whole file, highlighted at build time and headed by its path in the repository; with `region`, that region
- * under the file's name, captioned with where it comes from.
+ * A demo's file, or one `region` of it, highlighted at build time and headed by `title`, or by the file's name. Where a
+ * page shows several regions of one file, each tells assistive technology which one it is.
  *
  * @since 0.0.1
  */
 export function ComponentSource({ children, code, path, region, title }: ComponentSourceProps): JSX.Element {
-  const messages = useMessages();
-
-  if (region === undefined) {
-    return <CodeBlockHeaderContext value={{ code, label: title ?? path }}>{children}</CodeBlockHeaderContext>;
-  }
+  const label = title ?? path.slice(path.lastIndexOf("/") + 1);
 
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-slot="component-source">
-      <CodeBlockHeaderContext
-        value={{
-          code,
-          label: title ?? path.slice(path.lastIndexOf("/") + 1),
-          name: messages.code.region(title ?? path, region),
-        }}
-      >
-        {children}
-      </CodeBlockHeaderContext>
-      <p className="text-xs text-muted-foreground">
-        {messages.code.source(
-          <code className={CAPTION_CODE_CLASS}>{path}</code>,
-          <code className={CAPTION_CODE_CLASS}>{region}</code>,
-        )}
-      </p>
-    </div>
+    <CodeBlockHeaderContext value={{ code, label, name: region === undefined ? undefined : `${label}, ${region}` }}>
+      {children}
+    </CodeBlockHeaderContext>
   );
 }

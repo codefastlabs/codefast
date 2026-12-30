@@ -1,4 +1,3 @@
-import { cn } from "@codefast/ui/lib/utils";
 import { FileCodeIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
@@ -20,21 +19,17 @@ export const REFERENCE_H2_CLASS = "mt-3 scroll-mt-[calc(var(--header-height)+1.5
  */
 export interface SourceCaptionProps {
   readonly children: ReactNode;
-  readonly className?: string | undefined;
 }
 
 /**
- * The line that says what a block or a page is generated from, kept out of the search. It sits 8px under what it names
- * in a page's column, whose gap is 20px; `mt-0` takes that pull away where the gap is 8px already.
+ * The line under a captured output that says which run it is from, kept out of the search. It sits 8px under the
+ * output, in a column whose gap is 20px.
  *
  * @since 0.0.1
  */
-export function SourceCaption({ children, className }: SourceCaptionProps): JSX.Element {
+export function SourceCaption({ children }: SourceCaptionProps): JSX.Element {
   return (
-    <p
-      className={cn("-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground", className)}
-      data-pagefind-ignore=""
-    >
+    <p className="-mt-3 flex items-start gap-1.5 text-xs text-muted-foreground" data-pagefind-ignore="">
       <FileCodeIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
       <span>{children}</span>
     </p>

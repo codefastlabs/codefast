@@ -189,8 +189,8 @@ function ExampleFiles({
 
 /**
  * A runnable example: on its own page, the command that runs it, its code (or one region of its entry) beside the
- * output captured from it, where both come from, and its walkthrough on GitHub when it has one; anywhere else, an
- * excerpt of its entry's code and where it comes from.
+ * output captured from it, and its walkthrough on GitHub when it has one; anywhere else, an excerpt of its entry's
+ * code.
  *
  * @remarks
  * The code is the example's files, `main.ts` first, and the output its committed `output.txt`, which `pnpm check` keeps
@@ -213,32 +213,17 @@ export function Example({ children, files, name, output, path, quoted, readme, r
   const shownPath = file?.path ?? "main.ts";
   // A region is one of the entry's, so no other file has it.
   const shownRegion = selected === 0 ? region : undefined;
-  const nameOf = (shown: string): string => (shownRegion === undefined ? shown : codeWords.region(shown, shownRegion));
+  const nameOf = (shown: string): string => (shownRegion === undefined ? shown : `${shown}, ${shownRegion}`);
   const number = /^(\d+)-/.exec(name)?.[1];
-  const caption = codeWords.source(
-    <code className={CAPTION_CODE_CLASS}>{`${fromPackage}/${shownPath}`}</code>,
-    shownRegion === undefined ? undefined : <code className={CAPTION_CODE_CLASS}>{shownRegion}</code>,
-  );
 
   // Away from its own page the example is a quote: its entry's code under the file name, with no run command or output.
   if (inHero || quoted === true) {
     return (
-      <div className="flex flex-col gap-2">
-        <CodeBlockHeaderContext
-          value={{
-            code: file?.code,
-            label: shownPath,
-            name: inHero ? shownPath : nameOf(`${fromPackage}/${shownPath}`),
-          }}
-        >
-          {several ? Children.toArray(children)[0] : children}
-        </CodeBlockHeaderContext>
-        {inHero ? (
-          <p className="text-xs text-muted-foreground">{caption}</p>
-        ) : (
-          <SourceCaption className="mt-0">{caption}</SourceCaption>
-        )}
-      </div>
+      <CodeBlockHeaderContext
+        value={{ code: file?.code, label: shownPath, name: inHero ? shownPath : nameOf(shownPath) }}
+      >
+        {several ? Children.toArray(children)[0] : children}
+      </CodeBlockHeaderContext>
     );
   }
 
@@ -283,9 +268,9 @@ export function Example({ children, files, name, output, path, quoted, readme, r
         value={panel}
         onValueChange={setPanel}
       />
-      <SourceCaption>
-        {panel === "code" ? caption : example.captured(<code className={CAPTION_CODE_CLASS}>{fromPackage}</code>)}
-      </SourceCaption>
+      {panel === "output" ? (
+        <SourceCaption>{example.captured(<code className={CAPTION_CODE_CLASS}>{fromPackage}</code>)}</SourceCaption>
+      ) : null}
       {readme === undefined ? null : (
         <a
           className="flex flex-col items-start gap-1 rounded-xl bg-card p-3 shadow-xs ring-1 ring-foreground/10 hover:bg-muted/50"

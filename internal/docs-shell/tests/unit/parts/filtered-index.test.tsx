@@ -68,7 +68,6 @@ function renderIndex(explain?: string): HTMLElement {
   renderInSite(
     <>
       <FilteredIndex
-        caption="From each page's front matter"
         explain={explain}
         groups={GROUPS}
         label="Filter guides"
@@ -131,7 +130,6 @@ describe("FilteredIndex", () => {
   it("finds a Vietnamese title typed without its marks", () => {
     renderInSite(
       <FilteredIndex
-        caption="Từ phần đầu của mỗi trang"
         groups={[
           {
             id: "tutorials",
@@ -199,13 +197,7 @@ describe("FilteredIndex", () => {
 
   it("says the filter reads titles and summaries when no row names an API", () => {
     renderInSite(
-      <FilteredIndex
-        caption="From describeCommands()"
-        groups={[GROUPS[0]!]}
-        label="Filter commands"
-        noun={["command", "commands"]}
-        placeholder="Name"
-      />,
+      <FilteredIndex groups={[GROUPS[0]!]} label="Filter commands" noun={["command", "commands"]} placeholder="Name" />,
     );
 
     fireEvent.change(screen.getByLabelText("Filter commands"), { target: { value: "zzz" } });

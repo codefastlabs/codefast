@@ -38,7 +38,8 @@ container asks it what a class needs, as it otherwise asks the decorators.
 <Example name="19-custom-metadata-reader" region="reader" />
 
 Pass it as `Container.create({ metadataReader })`, and let it fall back to `defaultMetadataReader`, or a class whose
-dependencies are declared by a decorator stops resolving. For one or two classes, `toResolved` is shorter.
+dependencies are declared by a decorator stops resolving. For one or two classes, `toResolved` is shorter. The
+[whole example](/examples/decorators/19-custom-metadata-reader) also hands the reader down to a child container.
 
 ## Next
 

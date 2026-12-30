@@ -111,14 +111,18 @@ describe("Section", () => {
     expect(section.children).toHaveLength(1);
   });
 
-  it("sets a home section's several code tags side by side, each captioned with its region", () => {
+  it("sets a home section's several code tags side by side", () => {
     const section = renderSection("home", [
-      <ComponentSource code="a;" key="a" name="runners" path="docs/demos/runners.ts" region="a" title="A" />,
-      <ComponentSource code="b;" key="b" name="runners" path="docs/demos/runners.ts" region="b" title="B" />,
+      <ComponentSource code="a;" key="a" name="runners" path="docs/demos/runners.ts" region="a" title="A">
+        <pre>a;</pre>
+      </ComponentSource>,
+      <ComponentSource code="b;" key="b" name="runners" path="docs/demos/runners.ts" region="b" title="B">
+        <pre>b;</pre>
+      </ComponentSource>,
     ]);
     const grid = section.children[1];
 
     expect(grid?.children).toHaveLength(2);
-    expect(grid?.textContent).toBe("From docs/demos/runners.ts · region aFrom docs/demos/runners.ts · region b");
+    expect(grid?.textContent).toBe("a;b;");
   });
 });

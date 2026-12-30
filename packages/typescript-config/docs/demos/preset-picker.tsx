@@ -183,8 +183,8 @@ export default function PresetPicker({
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Captured by docs-capture: TypeScript {diagnostics.typescript} run on {diagnostics.file} under each preset of
-        @codefast/typescript-config {version}, each message cut to its first sentence
+        What TypeScript {diagnostics.typescript} reports for {diagnostics.file} under each preset of
+        @codefast/typescript-config {version}, each message cut to its first sentence.
       </p>
     </div>
   );

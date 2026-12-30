@@ -475,7 +475,8 @@ The Markdown twin and `llms.txt` carry a `Demo`'s source file, not the demo.
 
 ## A demo file shows excerpts by region
 
-**Status:** Accepted
+**Status:** Accepted; its caption is superseded by
+[A caption tells a reader something](#a-caption-tells-a-reader-something)
 
 **Context.** The "DiTestingHome" board quotes a hero excerpt, two tests that share their setup behind a toggle, and two
 runner setups side by side, each captioned with the file and region it comes from. A demo file could only be shown
@@ -1954,3 +1955,23 @@ the shell.
 
 **Consequences.** A new package needs an edit to the home, and a test fails while no path leads to a page of it. Another
 test fails where a README or a page of one site links to a page that the other site does not have.
+
+## A caption tells a reader something
+
+**Status:** Accepted; supersedes the "From … · region …" caption in
+[A demo file shows excerpts by region](#a-demo-file-shows-excerpts-by-region), and that a caption follows the selected
+file in [An example shows every code file in its folder](#an-example-shows-every-code-file-in-its-folder)
+
+**Context.** A line under a block of code named its file in this repository and the region it was cut from. An index
+said that its rows come from front matter, a card that its version comes from `package.json`, and a reference table that
+a tool of ours had captured it. All of that is about how we make the site. A reader who took such a path for a file of
+their own looked for it in vain.
+
+**Decision.** A block of code is headed by its `title`, or by the name of its file, and nothing stands under it. Where a
+page shows several regions of one file, the accessible name of each says which one. A caption stays where it changes how
+a reader takes what they see: the run that an example's output is from and how it ended, the version that gave a demo's
+answers, that a demo sends nothing. The words of our tools, "region" and "docs-capture" among them, are on no page. The
+row under the title of a reference page still links to the file on GitHub, for whoever wants to change it.
+
+**Consequences.** `SourceCaption` stands under captured output alone. To see where a block of code comes from, a
+maintainer reads the page's source.

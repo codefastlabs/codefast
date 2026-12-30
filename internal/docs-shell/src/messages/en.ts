@@ -57,8 +57,8 @@ export const en: Messages = {
     andUp: (version) => `${version} and up`,
     license: { label: "License", note: "Every package, with its own copy of the license." },
     node: {
-      highest: "The highest engines floor any package.json declares.",
-      same: "The same engines floor in every package.json.",
+      highest: "The highest that any package asks for.",
+      same: "The same for every package.",
     },
     react: {
       every: "For every package.",
@@ -118,9 +118,7 @@ export const en: Messages = {
     copy: "Copy code",
     failed: "Copy failed",
     failedStatus: "Copy failed. Select the code and copy it.",
-    region: (file, region) => `${file}, region ${region}`,
     scrolls: (name) => (name === undefined ? "Code, scrollable" : `${name}, scrollable code`),
-    source: (path, region) => (region === undefined ? rich`From ${path}` : rich`From ${path} · region ${region}`),
   },
 
   component: {
@@ -171,7 +169,6 @@ export const en: Messages = {
     placeholderWithApis: "Title or API, like scoped",
     reads: "The filter reads titles and summaries.",
     readsApis: (noun) => `The filter reads titles, summaries and the APIs each ${noun} names.`,
-    source: (file) => rich`From each page’s front matter, in ${file} order`,
   },
 
   footer: {
@@ -195,7 +192,6 @@ export const en: Messages = {
     showAll: (total) => `Show all ${String(total)}`,
     showing: (shown, total, category) =>
       `Showing ${String(shown)} of ${String(total)}${category === undefined ? "" : ` in ${category}`}.`,
-    source: (path, count) => rich`From the component pages in ${path}: ${count} components`,
   },
 
   header: {
@@ -253,7 +249,6 @@ export const en: Messages = {
   packageGrid: {
     onGithub: "Package on GitHub",
     show: "Show packages",
-    source: "Version and description from each package.json",
   },
 
   packages: {
@@ -326,8 +321,6 @@ export const en: Messages = {
 
   reference: {
     api: "API reference",
-    captured: "Captured from the preset JSON by docs-capture",
-    generated: (folder, release) => rich`Generated from ${folder} of ${release} at build`,
     open: (tab) => `Open the ${tab} tab`,
     presets: "Preset reference",
   },
@@ -338,7 +331,6 @@ export const en: Messages = {
     intro: (day, names) => `The latest, on ${day}, moved ${names}.`,
     latest: (day) => `Latest release · ${day}`,
     opens: "Each version opens that package’s changelog on GitHub.",
-    source: "Version from package.json · release dates from the release tags",
     untagged: "Not yet tagged",
   },
 
@@ -376,8 +368,6 @@ export const en: Messages = {
     direction: "Reading direction",
     inPalette: (palette) => rich`, in ${palette}`,
     palette: "Palette",
-    renders: (release, palettes) =>
-      `Specimen renders ${release}${palettes === 0 ? "" : ` with its ${String(palettes)} palettes`} · version from package.json`,
     shows: (count, total) => {
       const word = en.countWord(count);
 
