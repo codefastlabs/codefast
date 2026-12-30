@@ -107,6 +107,14 @@ const FAULTY: Readonly<Record<string, FaultyPage>> = {
     change: ['<a href="/other">a link</a>', '<a href="/other" aria-label="The other page">a link</a>'],
     faults: ['label-content-name-mismatch: <a href="/other" aria-label="The other page">a link</a>'],
   },
+  "/number-beside-its-line": {
+    change: ['<div data-slot="steps">', '<div data-slot="steps" style="padding-left: 29px">'],
+    faults: ["the number of a step stands beside its line"],
+  },
+  "/number-that-is-gone": {
+    change: ["</head>", "<style>[data-slot=steps] h3::before { all: unset !important; }</style></head>"],
+    faults: ["the number of a step stands beside its line"],
+  },
   "/outline-above-the-window": {
     change: ["</head>", "<style>[data-slot=popover-content] { inset-block: -9px auto !important; }</style></head>"],
     faults: ["the open outline runs past the window"],

@@ -1,10 +1,13 @@
-/** What is wrong with a page however wide it is: its ids, its links, its marks and its demos. */
+/** What is wrong with a page however wide it is: its ids, its links, its marks, its steps and its demos. */
 
 import type { Fault } from "#fault";
 import { SAMPLE, wordsOf } from "#in-page/dom";
 
 /** The class of the pages' own prose, whose styles stop at a demo. */
 const PROSE = ".docs-prose";
+
+/** What the rounding of a place can come to. A visitor sees more than that. */
+const ROUNDING_PX = 0.25;
 
 function pathOf(address: { readonly pathname: string }): string {
   return address.pathname.replace(/\/$/, "");
@@ -69,6 +72,34 @@ function silentLists(): ReadonlyArray<Fault> {
     .filter((list) => list.closest(`nav, [role=navigation], ${SAMPLE}`) === null)
     .filter((list) => ![...list.children].some(showsMarker))
     .map((list) => ({ detail: wordsOf(list), name: "a list without bullets has no role" }));
+}
+
+/** The number of a step is drawn before its heading, on the line along the start edge of the steps. */
+function numbersBesideTheirLine(): ReadonlyArray<Fault> {
+  return [...document.querySelectorAll('[data-slot="steps"]')].flatMap((steps) => {
+    const { borderLeftWidth, borderRightWidth, direction } = getComputedStyle(steps);
+    const { left, right } = steps.getBoundingClientRect();
+    const line =
+      direction === "rtl"
+        ? right - Number.parseFloat(borderRightWidth) / 2
+        : left + Number.parseFloat(borderLeftWidth) / 2;
+
+    return [...steps.querySelectorAll(":scope > h3")].flatMap((heading) => {
+      const number = getComputedStyle(heading, "::before");
+      const start = heading.getBoundingClientRect().left + Number.parseFloat(number.left);
+      const beside = Math.abs(start + Number.parseFloat(number.width) / 2 - line);
+
+      // A number that is drawn another way has no place to measure, and fails too.
+      return beside <= ROUNDING_PX
+        ? []
+        : [
+            {
+              detail: `${wordsOf(heading)}, by ${String(beside)}px`,
+              name: "the number of a step stands beside its line",
+            },
+          ];
+    });
+  });
 }
 
 /** What an element takes up. One with `display: contents` leaves it to its children. */
@@ -146,6 +177,7 @@ export function structureFaults(): ReadonlyArray<Fault> {
     ...deadAnchors(new Set(ids)),
     ...wrongMarks(),
     ...silentLists(),
+    ...numbersBesideTheirLine(),
     ...unseenDemos(),
     ...reachedDemos(),
   ];

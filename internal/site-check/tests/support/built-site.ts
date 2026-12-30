@@ -20,6 +20,9 @@ label, a, button { min-height: 24px; }
 .wide { width: 2000px; }
 .clips { overflow: hidden; padding: 8px; }
 .bare { list-style: none; margin: 0; padding: 0; }
+[data-slot=steps] { margin-left: 14px; border-left: 1px solid; padding-left: 28px; }
+[data-slot=steps] h3 { position: relative; }
+[data-slot=steps] h3::before { content: "1"; position: absolute; left: -43px; width: 29px; text-align: center; }
 [data-slot=consent-banner], [data-slot=popover-content] { position: fixed; inset: auto auto 16px 16px; padding: 16px; background: #fff; }
 @media (width < 1024px) { aside nav { display: none; } }
 @media (width >= 1024px) { .phone { display: none; } }
@@ -108,6 +111,7 @@ export const SOUND_PAGE = `<!doctype html>
 <ul role="list" class="bare"><li>An entry without one</li></ul>
 <p class="tall">A long paragraph</p>
 <h2 id="last">Last</h2>
+<div data-slot="steps"><h3>A step</h3></div>
 <p class="tall">Another long paragraph</p>
 </div>
 </main>
