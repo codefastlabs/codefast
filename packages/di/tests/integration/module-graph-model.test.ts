@@ -154,6 +154,18 @@ const LOADED_AGAIN: Array<ModuleScript> = [
   PLAIN,
 ];
 
+/**
+ * Module 0 imports module 3, which fails after its setup has loaded module 2. The hook of that loads module 3 again at
+ * once. Module 0 has the first run, so the second one may close before it.
+ */
+const LOADED_AGAIN_BY_HOOK: Array<ModuleScript> = [
+  { ...PLAIN, isAsync: true, steps: [{ after: 0, kind: "import", modules: [3] }], fails: true },
+  PLAIN,
+  { ...PLAIN, steps: [{ after: 0, kind: "import", modules: [3] }], hookCall: loadAtOnce(3, 0) },
+  { ...PLAIN, setupCall: loadAtOnce(2), fails: true },
+  PLAIN,
+];
+
 async function letOthersRun(count: number): Promise<void> {
   for (let turn = 0; turn < count; turn += 1) {
     await Promise.resolve();
@@ -280,7 +292,7 @@ class Scene {
           await letOthersRun(after);
           if (kind === "import") {
             // Each is noted before the setup of the next, which may load again what has just failed here.
-            builder.import(...this.pick(modules).flatMap((module) => [module, this.#noteOf(run, module)]));
+            builder.import(...this.pick(modules).flatMap((module) => this.#withNotes(run, module)));
           } else {
             this.#takeOut(kind, modules);
           }
@@ -400,10 +412,31 @@ class Scene {
       this.closedTooEarly.push(`Module${String(run.index)} was closed while it could be used`);
     }
     for (const imported of this.runs.filter(({ importers }) => importers.includes(run))) {
-      if (imported.wasBound && this.#findBound(imported.index) !== imported) {
+      // Another run may be bound in its place by now, when an import made late has had the container set it up anew.
+      if (imported.wasBound && (imported.hookRuns > 0 || this.#findBound(imported.index) === undefined)) {
         this.closedTooEarly.push(`Module${String(run.index)} was closed after Module${String(imported.index)}`);
       }
     }
+  }
+
+  /**
+   * A module to import, between two others that note which run of it `run` has. It may have failed and been loaded again
+   * by the time the import goes on, by a hook that its failure has run.
+   */
+  #withNotes(run: SetupRun, module: AsyncModule | SyncModule): Array<AsyncModule | SyncModule> {
+    let countBefore = 0;
+    return [
+      Module.create("module-graph:Mark", () => {
+        countBefore = this.runs.length;
+      }),
+      module,
+      Module.create("module-graph:Note", () => {
+        const isOfModule = ({ index }: SetupRun): boolean => this.modules[index] === module;
+        // The first that has begun since is the one that this import has set up. Without one, it has found the last.
+        const imported = this.runs.slice(countBefore).find(isOfModule) ?? this.runs.findLast(isOfModule);
+        imported?.importers.push(run);
+      }),
+    ];
   }
 
   /** To be imported after `module`: it notes that `run` has that, unless the run has gone, which imports nothing. */
@@ -779,7 +812,10 @@ describe("the modules a container binds", () => {
         ),
         {
           ...RUNS,
-          examples: [[LOADED_AGAIN, [loadAtOnce(0)]]],
+          examples: [
+            [LOADED_AGAIN, [loadAtOnce(0)]],
+            [LOADED_AGAIN_BY_HOOK, [loadAtOnce(0)]],
+          ],
         },
       );
     },
