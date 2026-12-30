@@ -2,25 +2,27 @@
 
 ## Node.js
 
-Every published `@codefast/*` package declares the same Node.js floor in `engines.node`: **Node.js 26**, from 26.0 on.
-The packages are built to work together, and an app that installs several of them runs on the highest floor any of them
-declares, so a lower floor on one package would promise nothing a consumer could use. A floor counts only once CI has
-run the full test suite on that very release.
+Every published `@codefast/*` package declares the same Node.js floor in `engines.node`: **Node.js 24.15**. The packages
+are built to work together, and an app that installs several of them runs on the highest floor any of them declares, so
+a lower floor on one package would promise nothing a consumer could use. 24.15 is the first Node 24 release that every
+tool the packages test with runs on (jsdom, which the component tests render in, sets it), and a floor counts only once
+CI has run the full test suite on that very release.
 
-| Line    | Role            | Status        |
-| ------- | --------------- | ------------- |
-| Node 24 | Maintenance LTS | Not supported |
-| Node 26 | Active LTS      | Supported     |
+| Line    | Role            | Status               |
+| ------- | --------------- | -------------------- |
+| Node 22 | Maintenance LTS | Not supported        |
+| Node 24 | Maintenance LTS | Supported from 24.15 |
+| Node 26 | Active LTS      | Supported            |
 
-The floor is the first release of the newest [LTS line](https://github.com/nodejs/release#release-schedule) that the
-host of the sites, Vercel, runs. It moves for every package at once, by a `minor` of each, with that line, or within it
-when code or a dependency needs a newer release, and only ever to a release CI runs the tests on. It is enforced
-mechanically rather than by convention:
+The floor rises for every package at once, by a `minor` of each, when code or a dependency needs a newer release or when
+its line reaches [end-of-life](https://github.com/nodejs/release#release-schedule), and only ever to a release CI runs
+the tests on. A newer LTS line alone does not raise it. It is enforced mechanically rather than by convention:
 
-- **`@types/node`** is pinned in the default catalog to the newest line that declares nothing the floor lacks, and an
-  override holds every transitive `@types/node` to the same line. A Node API newer than the floor is then a type error.
-  Its tilde range takes patch releases only, so the pin moves only when the floor does.
-- **`lib` and `target`** are `ES2025` in the presets, the newest edition that both Node 26 and the
+- **`@types/node`** is pinned in the default catalog to the newest line that declares nothing the floor lacks (it
+  publishes no 24.15 line, so that is 24.13), and an override holds every transitive `@types/node` to the same line. A
+  Node API newer than the floor is then a type error. Its tilde range takes patch releases only, so the pin moves only
+  when the floor does.
+- **`lib` and `target`** are `ES2025` in the presets, the newest edition that both Node 24 and the
   [browser floor](#browsers) ship.
 - **Node types reach only code that runs on Node.** A package that runs on Node sets `types: ["node"]` in its build
   config. Every other build loads no ambient types, so a Node global in browser or universal code fails the build.

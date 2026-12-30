@@ -32,8 +32,8 @@ pnpm add @codefast/theme
 # npm install @codefast/theme
 ```
 
-It needs React 19 or later. It runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its
-types need TypeScript 7 or later.
+It needs React 19 or later. It runs in [current browsers](../../SUPPORT.md#browsers) and on Node.js 24.15 or later, and
+its types need TypeScript 7 or later.
 
 ## Quick start
 

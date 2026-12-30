@@ -38,7 +38,7 @@ pnpm add @codefast/ui
 
 You need React 19.2 or later and Tailwind CSS 4, which
 [the tutorial](https://ui.codefastlabs.com/guides/tutorials/build-your-first-screen) sets up. The package runs in
-[current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its types need TypeScript 7 or later.
+[current browsers](../../SUPPORT.md#browsers) and on Node.js 24.15 or later, and its types need TypeScript 7 or later.
 
 ## Quick start
 

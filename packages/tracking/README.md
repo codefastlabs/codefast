@@ -35,7 +35,7 @@ pnpm add @codefast/tracking
 Add a schema library too, such as `zod`. The other peers are optional, and each belongs to one part: React 19 to the
 hooks, the banner and the root entry, which exports them (without React, import from the deeper paths),
 `@tanstack/react-start` to the server adapter, `@vercel/analytics` to that destination. The package runs in
-[current browsers](../../SUPPORT.md#browsers) and on Node.js 26 or later, and its types need TypeScript 7 or later.
+[current browsers](../../SUPPORT.md#browsers) and on Node.js 24.15 or later, and its types need TypeScript 7 or later.
 
 ## Quick start
 

@@ -6,7 +6,7 @@ files hold package-specific rules (`packages/di`, `packages/ui`).
 ## Overview
 
 A pnpm 12 + Turborepo monorepo publishing the `@codefast/*` packages; the flagship is `@codefast/di`. Develop on Node ≥
-26, the floor every published package declares ([SUPPORT.md](SUPPORT.md#nodejs)). Layout is by audience: `packages/`
+24.15, the floor every published package declares ([SUPPORT.md](SUPPORT.md#nodejs)). Layout is by audience: `packages/`
 holds only published libraries, `internal/` private workspace packages (a new package starts there), `benchmarks/` the
 benchmark suites, `apps/` deployed sites. The package list is in [README.md](README.md#packages).
 

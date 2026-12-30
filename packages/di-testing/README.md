@@ -27,7 +27,7 @@ pnpm add -D @codefast/di-testing
 # npm install -D @codefast/di-testing
 ```
 
-It goes with [`@codefast/di`](../di), which is a peer, and needs Node.js 26 or later and TypeScript 7 or later. Tests
+It goes with [`@codefast/di`](../di), which is a peer, and needs Node.js 24.15 or later and TypeScript 7 or later. Tests
 need the same [setup for decorators](https://di.codefastlabs.com/guides/how-to/set-up-decorators) as the code that they
 test.
 
