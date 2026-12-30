@@ -14,6 +14,10 @@ stylesheet that the build made, and none for one that is gone.
 The command reads `dist/`, so build first. Then run `pnpm exec codefast exports:generate` for every package, or name the
 folder of one: `pnpm exec codefast exports:generate packages/ui`. A package without a `dist/` is skipped.
 
+A package with a button and a dialog gets these entries:
+
+<ComponentSource name="generated-exports" title="package.json" />
+
 It writes `main`, `module` and `types` as well, for tools that do not read `exports`, and puts `dist` in `files`. Commit
 the result. To see what would change without writing it, add `--dry-run`.
 
