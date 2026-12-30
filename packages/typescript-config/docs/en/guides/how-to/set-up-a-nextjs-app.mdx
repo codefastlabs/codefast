@@ -8,7 +8,8 @@ the `next` editor plugin.
 
 ## Extend the preset
 
-Replace the generated `tsconfig.json`:
+Replace the generated `tsconfig.json`, and carry its `paths` over. They are what makes an import such as `@/lib/date`
+work, and no preset sets them.
 
 <ComponentSource name="next-app" title="tsconfig.json" />
 
