@@ -84,9 +84,15 @@ describe("the text of the hub's home", () => {
 });
 
 describe("the text of the brand page", () => {
-  it("gives the colors of the mark and of the theme, and the weights of the type", async () => {
+  it("lists every file, and gives the colors of the mark and of the theme and the weights of the type", async () => {
     const text = await textOf("hub", "/brand");
 
+    expect(text).toMatch(/^- \*\*On light\*\* · \[SVG\]\(\/brand\/mark\.svg\)$/m);
+    expect(text).toMatch(
+      /^- \*\*Stacked, on dark\*\* · \[SVG\]\(.+\) · \[PNG\]\(\/brand\/lockup-stacked-dark\.png\)$/m,
+    );
+    expect(text).toMatch(/^- \*\*Never under 16px\*\* — .+ · \[SVG, on light\]\(\/brand\/mark-small\.svg\) · /m);
+    expect(text).toMatch(/^- \*\*`@codefast\/di`\*\* — One package.+ · Not: Codefast DI$/m);
     expect(text).toMatch(/^- \*\*Sky 600\*\* — .+ · `#0084d1`$/m);
     expect(text).toMatch(/^- `--primary` — .+ · Light `oklch\(.+\)` · Dark `oklch\(.+\)`$/m);
     expect(text).toMatch(/^\*\*Inter Variable\*\* — Regular 400, Medium 500, Semibold 600$/m);

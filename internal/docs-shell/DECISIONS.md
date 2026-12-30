@@ -240,9 +240,10 @@ from the board, which has no multi-file state; a board that draws one should rep
 ## A home page is authored from layout tags over package facts
 
 **Status:** Accepted; that its data tags have no Markdown form is superseded by
-[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too), and that a new
+[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too), that a new
 package needs no edit to the hub's pages by
-[The hub starts from what a reader builds](#the-hub-starts-from-what-a-reader-builds)
+[The hub starts from what a reader builds](#the-hub-starts-from-what-a-reader-builds), and its `Downloads` tag by
+[The logo hands over its files](#the-logo-hands-over-its-files)
 
 **Context.** The "HubHome", "HubBrand" and "DiHome" boards draw full-width home pages: a split hero, bordered sections,
 package cards, a dependency map, releases and a shared baseline. A page may take its copy only from its own `docs/`
@@ -1444,7 +1445,8 @@ of Pagefind that changes its ranking is checked by a search on the hub for a wor
 
 ## A site draws its own icons and link preview
 
-**Status:** Accepted
+**Status:** Accepted; which files of the logo the hub keeps is superseded by
+[The logo hands over its files](#the-logo-hands-over-its-files)
 
 **Context.** A link in a chat or a social network shows the picture its page names, and older browsers and phones ask
 for an icon that is no SVG. A picture drawn by hand and kept in the repository goes stale without a sign: nothing fails
@@ -1980,3 +1982,33 @@ GitHub, for whoever wants to change it.
 
 **Consequences.** `SourceCaption` stands under an example and under the captured run of a command, and nowhere else. To
 see where a block of code comes from, a maintainer reads the page's source.
+
+## The logo hands over its files
+
+**Status:** Accepted; supersedes the `Downloads` tag in
+[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts)
+and "Files to take away" in [A site draws its own icons and link preview](#a-site-draws-its-own-icons-and-link-preview)
+
+**Context.** Someone comes to the brand page to take the logo and use it right. A list at the end of the page named
+eight files, far from the pictures they match. The lockups were pixels alone, one picture had no file, and the page drew
+another wordmark than its files. The page stood in the hub's header beside its home, though few readers of the sites
+ever need it, and whoever wants a logo tends to right-click the one they see.
+
+**Decision.** The logo is drawn in one place, and each picture of it carries its files.
+
+- **One drawing.** `site/mark.ts` has the tiles, `site/wordmark.ts` the letters as outlines and `site/brand-files.ts`
+  the files made of them. The header, the pictures of a build, the files in the hub's `public/` and the copies all come
+  from there. `pnpm --filter @apps/hub generate:brand` writes the files, and a test fails while one differs.
+- **The wordmark is "codefastlabs",** with "labs" in the color of the lead tile. A logo has no minimum of contrast, so
+  `data-logotype` marks it, and the checks let only that pass.
+- **A picture shows its file.** `MarkSpecimen` draws the file that its button saves, on the background it is for.
+- **A small mark is a file of its own.** At 32px and below its faint tiles are stronger, on the sites as in the file.
+- **The logo has a menu.** A right-click or a long press on it, on every site, copies the mark or the lockup for the
+  appearance of the page, and leads to the brand page. The outlines load when something is copied.
+- **The brand page is no tab.** The footer of every site and the logo's menu lead to it. The hub has no tabs at all: its
+  logo leads home.
+
+**Consequences.** The menu takes the place of the browser's on the logo, so "Open in a new tab" is reached with a
+modifier key or from the footer. In a window with no room for the whole header the wordmark is left out. A new use of
+the logo takes its drawing from these modules, and an upgrade of Inter that changes its letters fails the test of the
+outlines.

@@ -7,7 +7,7 @@ import { siteConfig } from "#site";
 function Brand() {
   const { page } = Route.useLoaderData();
 
-  return <StandalonePage page={page} />;
+  return <StandalonePage accent page={page} />;
 }
 
 export const Route = createFileRoute("/brand")({

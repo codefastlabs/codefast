@@ -3,7 +3,7 @@ import type { MDXComponents } from "mdx/types";
 
 import { ApiCategories } from "#tags/api-categories";
 import { Baseline } from "#tags/baseline";
-import { Download, Downloads, MarkColors, MarkSpecimen, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
+import { MarkColors, MarkSpecimen, Name, Names, ThemeToken, ThemeTokens, TypeSpecimen } from "#tags/brand";
 import { BuildingBlocks } from "#tags/building-blocks";
 import { ConsentFigure } from "#tags/consent-figure";
 import { docsComponents } from "#tags/docs-components";
@@ -27,13 +27,13 @@ const tagComponents: TagComponents<HomeTagName> = {
   Baseline,
   BuildingBlocks,
   ConsentFigure,
-  Download,
-  Downloads,
   Fit,
   Hero,
   LatestRelease,
   MarkColors,
   MarkSpecimen,
+  Name,
+  Names,
   PackageGrid,
   Path,
   PathPage,

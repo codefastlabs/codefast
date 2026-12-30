@@ -12,9 +12,9 @@ import { useLocation } from "@tanstack/react-router";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
-import { BrandMark } from "#frame/brand-mark";
 import { useOverlay } from "#lib/overlay";
 import { useEnglishLang, useMessages } from "#messages/context";
+import { BrandMark } from "#parts/brand-mark";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { DAU_URL, PACKAGE_ENTRIES, siteHref } from "#site/site-config";
 import { useSite } from "#site/site-context";

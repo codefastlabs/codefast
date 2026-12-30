@@ -57,3 +57,13 @@ export function useCopy(): UseCopyResult {
 
   return { copy, state };
 }
+
+/**
+ * Copies a text that is still on its way. A browser refuses a copy that starts too long after the press, so the copy
+ * starts first and waits for the text itself.
+ */
+export async function copyArriving(text: Promise<string>): Promise<void> {
+  const blob = text.then((arrived) => new Blob([arrived], { type: "text/plain" }));
+
+  await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+}

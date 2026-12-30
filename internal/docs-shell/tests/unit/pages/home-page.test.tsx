@@ -57,4 +57,21 @@ describe("StandalonePage", () => {
     expect(aside.previousElementSibling).toBeNull();
     expect(aside.nextElementSibling).toBe(screen.getByRole("heading", { name: "What is measured" }));
   });
+
+  it("writes an accented title as a sentence, its last word in the color of the mark", async () => {
+    const runtime = createTestRuntime(createMemoryConsentStorage());
+
+    await Promise.all([resolveRegion(runtime), ENGLISH_DOCS.pageModule("privacy").load()]);
+    await act(async () => {
+      render(
+        <TestSite consent={runtime}>
+          <StandalonePage accent page={{ ...PAGE, title: "Brand assets" }} />
+        </TestSite>,
+      );
+    });
+
+    const title = screen.getByRole("heading", { level: 1, name: "Brand assets." });
+
+    expect(title.querySelector("span")?.textContent).toBe("assets.");
+  });
 });

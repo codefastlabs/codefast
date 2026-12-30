@@ -1,4 +1,6 @@
+import { AppearanceProvider } from "@codefast/theme";
 import { cleanup, screen, within } from "@testing-library/react";
+import type { JSX } from "react";
 
 import { SiteHeader } from "#frame/site-header";
 import type { SiteConfig } from "#site/site-config";
@@ -7,34 +9,34 @@ import { renderInSite, UI_SITE } from "#tests/unit/support/site";
 vi.mock("#frame/appearance-menu", () => ({ AppearanceMenu: () => null }));
 vi.mock("#frame/mobile-menu", () => ({ MobileMenu: () => null }));
 
-const HUB_SITE: SiteConfig = {
-  ...UI_SITE,
-  id: "hub",
-  tabs: [
-    { id: "home", url: "/" },
-    { id: "brand", url: "/brand" },
-  ],
-};
+/** The header as a page has it, whose logo copies in the colors of the page's appearance. */
+function Header(): JSX.Element {
+  return (
+    <AppearanceProvider>
+      <SiteHeader />
+    </AppearanceProvider>
+  );
+}
+
+const HUB_SITE: SiteConfig = { ...UI_SITE, id: "hub", tabs: [] };
 
 afterEach(() => {
   cleanup();
 });
 
 describe("SiteHeader", () => {
-  it("lists every hub tab in the main navigation, then Dấu, and marks the current one", () => {
-    renderInSite(<SiteHeader />, { at: "/brand", config: HUB_SITE });
+  it("leads from the hub's main navigation to Dấu alone, and from the logo to the home", () => {
+    renderInSite(<Header />, { at: "/brand", config: HUB_SITE });
     const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
 
-    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/", "/brand", "https://dau.codefastlabs.com"]);
-    expect(links[0]?.textContent).toBe("Home");
-    expect(links[0]?.getAttribute("aria-current")).toBeNull();
-    expect(links[1]?.getAttribute("aria-current")).toBe("page");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["https://dau.codefastlabs.com"]);
+    expect(screen.getByRole("link", { name: "codefastlabs home" }).textContent).toBe("codefastlabs");
   });
 
   it("calls a tab the page only where the tab opens it, and current on the pages under it", () => {
     const current = (pathname: string): ReadonlyArray<ReadonlyArray<string | null>> => {
       cleanup();
-      renderInSite(<SiteHeader />, { at: pathname });
+      renderInSite(<Header />, { at: pathname });
 
       return within(screen.getByRole("navigation", { name: "ui sections" }))
         .getAllByRole("link")
@@ -48,13 +50,13 @@ describe("SiteHeader", () => {
   });
 
   it("gives a package site no main navigation in the org bar", () => {
-    renderInSite(<SiteHeader />, { at: "/" });
+    renderInSite(<Header />, { at: "/" });
 
     expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
   });
 
   it("names the package in full on one tab stop, although the name can scroll", () => {
-    renderInSite(<SiteHeader />, { at: "/" });
+    renderInSite(<Header />, { at: "/" });
     const name = screen.getByRole("link", { name: "@codefast/ui" });
 
     expect(name.getAttribute("href")).toBe("/");
@@ -62,7 +64,7 @@ describe("SiteHeader", () => {
   });
 
   it("names the wide search button by the label it shows, and the icon button by an aria-label", () => {
-    renderInSite(<SiteHeader />, { at: "/" });
+    renderInSite(<Header />, { at: "/" });
     const [wide, icon] = screen.getAllByRole("button", { name: "Search components" });
 
     expect(wide?.textContent).toContain("Search components");

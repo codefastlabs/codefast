@@ -122,7 +122,6 @@ describe("pageToMarkdown", () => {
     const body = [
       "<Steps>\n\n### Install it\n\nOnce.\n\n</Steps>",
       '<ApiCategories examples="button, input" />',
-      "<MarkSpecimen />",
       "<ConsentFigure />",
     ].join("\n\n");
 
@@ -291,6 +290,8 @@ describe("pageToMarkdown", () => {
       BuildingBlocks: ({ hooks }) => [paragraph([text(`The hooks: ${hooks ?? "all"}.`)])],
       LatestRelease: say("The newest release."),
       MarkColors: say("The colors."),
+      MarkSpecimen: ({ variant }) => [paragraph([text(`The files of the ${variant ?? "mark"}.`)])],
+      Name: ({ write }) => [text(`The name ${write}.`)],
       PackageGrid: say("The packages."),
       ReleaseList: say("The releases."),
       Requirements: say("The needs."),
@@ -301,7 +302,9 @@ describe("pageToMarkdown", () => {
     };
     const markdown = markdownOf(
       [
+        '<Names>\n  <Name write="Codefast" use="The project" avoid="CodeFast" />\n</Names>',
         '<Section title="Packages">\n  <PackageGrid />\n</Section>',
+        '<Section title="Lockups">\n  <MarkSpecimen variant="lockup" />\n</Section>',
         '<BuildingBlocks hooks="useOne">\n  A note of the page.\n</BuildingBlocks>',
         '<ThemeTokens>\n  <ThemeToken name="primary" role="Actions" />\n</ThemeTokens>',
       ].join("\n\n"),
@@ -309,7 +312,9 @@ describe("pageToMarkdown", () => {
     );
 
     expect(markdown).toContain("## Packages\n\nThe packages.");
+    expect(markdown).toContain("## Lockups\n\nThe files of the lockup.");
     expect(markdown).toContain("The hooks: useOne.\n\nA note of the page.");
+    expect(markdown).toContain("- The name Codefast.");
     expect(markdown).toContain("- The token primary.");
     fixture?.remove();
     expect(() => markdownOf("<Baseline />")).toThrow("<Baseline> needs the facts that it draws");
@@ -421,7 +426,6 @@ describe("pageToMarkdown of a translated page", () => {
         "[Bắt đầu](/guides/first#install), [mục này](#parts), [Radix](https://radix-ui.com) và [nhóm][layout].",
         "[layout]: /components/layout",
         '<PageLink href="/api/accordion" label="Accordion trong tab API" />',
-        '<Downloads>\n  <Download file="/brand/mark.svg" label="Logo" note="SVG" />\n</Downloads>',
         "<SectionIndex />",
       ].join("\n\n"),
       {
@@ -434,7 +438,6 @@ describe("pageToMarkdown of a translated page", () => {
     );
     expect(markdown).toContain("[layout]: /vi/components/layout");
     expect(markdown).toContain("[Accordion trong tab API](/vi/api/accordion)");
-    expect(markdown).toContain("[Logo](/brand/mark.svg) — SVG");
     expect(markdown).toContain("[Phần](/vi/components/layout/accordion/part) — Một phần.");
   });
 });

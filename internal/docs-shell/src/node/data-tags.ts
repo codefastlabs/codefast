@@ -22,6 +22,8 @@ import { MESSAGES } from "#node/messages";
 import { readPackageMetadata } from "#node/package-metadata";
 import { readShippedLanguages } from "#node/shipped-languages";
 import { MARK_COLOR_LIST, MARK_COLORS, readThemeTokens, TYPE_WEIGHTS } from "#site/brand";
+import type { BrandPicture } from "#site/brand-pictures";
+import { BRAND_PICTURES, brandFileName, SMALL_MARK_FILES } from "#site/brand-pictures";
 import { githubBlobUrl, packageGithubUrl } from "#site/github";
 import type { PackageFacts } from "#site/package-facts";
 import {
@@ -136,6 +138,33 @@ export function dataTags(site: SiteId, options: DataTagsOptions): DataTags {
           inlineCodeOf(MARK_COLORS[id].hex),
         ]),
       ),
+    ],
+    MarkSpecimen: ({ variant = "mark" }) => {
+      const pictures: ReadonlyArray<Pick<BrandPicture, "files" | "id">> =
+        variant === "space"
+          ? [
+              { files: [], id: "space" },
+              { files: SMALL_MARK_FILES, id: "size" },
+            ]
+          : BRAND_PICTURES[variant];
+
+      return [
+        bulletList(
+          pictures.map(({ files, id }) => {
+            const { name, note } = brand.pictures[id];
+
+            return [
+              strong(name),
+              ...(note === undefined ? [] : [text(` — ${note}`)]),
+              ...files.flatMap((file) => [text(" · "), link(file.path, [text(brandFileName(file, brand.uses))])]),
+            ];
+          }),
+        ),
+      ];
+    },
+    Name: ({ avoid, use, write }) => [
+      { children: textWithCode(write), type: "strong" },
+      text(` — ${use} · ${brand.names.avoid}: ${avoid}`),
     ],
     PackageGrid: () => [
       bulletList(

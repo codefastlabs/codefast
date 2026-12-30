@@ -5,8 +5,8 @@ import { useLocation } from "@tanstack/react-router";
 import { ShieldIcon } from "lucide-react";
 import type { JSX, ReactNode } from "react";
 
-import { BrandMark } from "#frame/brand-mark";
 import { useMessages } from "#messages/context";
+import { BrandMark, Wordmark } from "#parts/brand-mark";
 import { ExternalLinkLabel } from "#parts/external-link-label";
 import { setPrivacyChoicesOpen } from "#privacy/privacy-choices-store";
 import { GITHUB_REPOSITORY, packageGithubUrl } from "#site/github";
@@ -79,7 +79,7 @@ export function SiteFooter(): JSX.Element {
           <div className="col-span-full flex flex-col gap-3 lg:col-span-1 lg:max-w-[300px]">
             <a className="hit-area inline-flex items-center gap-2 self-start" href={hub}>
               <BrandMark className="size-5" />
-              <span className="text-sm font-semibold tracking-tight">codefast</span>
+              <Wordmark />
             </a>
             <p className="text-sm text-balance text-muted-foreground">{messages.footer.tagline}</p>
           </div>
@@ -145,7 +145,7 @@ export function SiteFooter(): JSX.Element {
                   className={LINK_CLASS}
                   href={sitePageUrl("hub", "/brand", language)}
                 >
-                  {messages.tabs.brand}
+                  {messages.footer.brand}
                 </a>
               </li>
               <li>

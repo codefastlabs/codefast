@@ -102,6 +102,9 @@ export interface DocsTagPropsMap {
  * A `Path` is one way in: who it is for, then the `PathPage`s to read in order, each a page of the site by its path or a
  * page of another site by its address.
  *
+ * `Names` holds a `Name` for each thing the project calls by name: how to `write` it, what to `use` it for, and the
+ * spelling to `avoid`. A name in backticks is one of code.
+ *
  * The privacy tags take no copy either: `PrivacyChoices` is the visitor's own switch over analytics on every site, and
  * `StoredItems` lists what the sites keep in a browser, then the note it holds.
  *
@@ -116,13 +119,13 @@ export interface HomeTagPropsMap {
   Baseline: Record<string, never>;
   BuildingBlocks: { hooks?: string | undefined; primitives?: string | undefined };
   ConsentFigure: Record<string, never>;
-  Download: { file: string; label: string; note: string };
-  Downloads: Record<string, never>;
   Fit: Record<string, never>;
   Hero: Record<string, never>;
   LatestRelease: Record<string, never>;
   MarkColors: Record<string, never>;
-  MarkSpecimen: { variant?: "lockup" | "mark" | undefined };
+  MarkSpecimen: { variant?: "lockup" | "mark" | "space" | undefined };
+  Name: { avoid: string; use: string; write: string };
+  Names: Record<string, never>;
   PackageGrid: Record<string, never>;
   Path: { description: string; title: string };
   PathPage: { href: string; label?: string | undefined };
@@ -313,18 +316,6 @@ export const vocabulary: Vocabulary = sameAsTypes({
     children: "none",
     props: z.strictObject({ name: demoName, source: demoName.optional() }),
   },
-  Download: {
-    children: "none",
-    home: true,
-    parent: "Downloads",
-    props: z.strictObject({
-      file: z.string().regex(/^\/(?!\/)[\w./-]+\.\w+$/, "a file the site serves, such as /brand/mark.svg"),
-      label: z.string().min(1),
-      note: z.string().min(1),
-    }),
-    words: ["label", "note"],
-  },
-  Downloads: { children: ["Download"], home: true, props: z.strictObject({}) },
   Example: {
     children: "none",
     props: z.strictObject({
@@ -367,8 +358,16 @@ export const vocabulary: Vocabulary = sameAsTypes({
   MarkSpecimen: {
     children: "none",
     home: true,
-    props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }),
+    props: z.strictObject({ variant: z.enum(["lockup", "mark", "space"]).optional() }),
   },
+  Name: {
+    children: "none",
+    home: true,
+    parent: "Names",
+    props: z.strictObject({ avoid: z.string().min(1), use: z.string().min(1), write: z.string().min(1) }),
+    words: ["use"],
+  },
+  Names: { children: ["Name"], home: true, props: z.strictObject({}) },
   PackageGrid: { children: "none", heading: 3, home: true, props: z.strictObject({}) },
   PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }), words: ["label"] },
   Path: {
