@@ -14,6 +14,7 @@ import {
   siteHref,
   sitePageUrl,
   tabCurrent,
+  translatedUrl,
 } from "#site/site-config";
 
 vi.mock("virtual:docs-shell/languages", () => ({ languages: { di: ["vi"], hub: ["vi"] } }));
@@ -122,6 +123,22 @@ describe("sitePageUrl", () => {
     expect(sitePageUrl("hub", "/privacy", "vi")).toBe("https://codefastlabs.com/vi/privacy");
     expect(sitePageUrl("hub", "/privacy", "en")).toBe("https://codefastlabs.com/privacy");
     expect(sitePageUrl("ui", "/guides", "vi")).toBe("https://ui.codefastlabs.com/guides");
+  });
+});
+
+describe("translatedUrl", () => {
+  it("opens the page an address names in the reader's language where that site has it", () => {
+    expect(translatedUrl("https://di.codefastlabs.com/guides", "vi")).toBe("https://di.codefastlabs.com/vi/guides");
+    expect(translatedUrl("https://di.codefastlabs.com/guides", "en")).toBe("https://di.codefastlabs.com/guides");
+    expect(translatedUrl("https://ui.codefastlabs.com/guides", "vi")).toBe("https://ui.codefastlabs.com/guides");
+    expect(translatedUrl("https://codefastlabs.com", "vi")).toBe("https://codefastlabs.com/vi");
+  });
+
+  it("tells di from di-testing, and refuses an address that is on none of the sites", () => {
+    expect(translatedUrl("https://di-testing.codefastlabs.com/guides", "vi")).toBe(
+      "https://di-testing.codefastlabs.com/guides",
+    );
+    expect(() => translatedUrl("https://react.dev/learn", "en")).toThrow('"https://react.dev/learn" is on none of');
   });
 });
 

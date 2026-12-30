@@ -269,17 +269,6 @@ export interface Messages {
     readonly source: string;
   };
 
-  readonly packageMap: {
-    readonly alone: (name: string) => string;
-    /** The sentence that names the tooling packages, cut where their names go. */
-    readonly builtWith: readonly [before: string, after: string];
-    readonly dependency: string;
-    readonly label: string;
-    readonly peer: string;
-    /** How a package relates to the others: the ones it depends on, the ones it takes as peers, or both. */
-    readonly relation: (name: string, dependencies: string | undefined, peers: string | undefined) => string;
-  };
-
   readonly packages: {
     readonly apps: string;
     /** What the package menu says Dấu is. */

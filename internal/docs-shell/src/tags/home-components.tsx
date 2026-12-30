@@ -10,7 +10,6 @@ import { docsComponents } from "#tags/docs-components";
 import { Fit } from "#tags/fit";
 import { Action, Hero } from "#tags/hero";
 import { PackageGrid } from "#tags/package-grid";
-import { PackageMap } from "#tags/package-map";
 import { Path, PathPage, Paths } from "#tags/paths";
 import { PrivacyChoices } from "#tags/privacy-choices";
 import { Promo } from "#tags/promo";
@@ -36,7 +35,6 @@ const tagComponents: TagComponents<HomeTagName> = {
   MarkColors,
   MarkSpecimen,
   PackageGrid,
-  PackageMap,
   Path,
   PathPage,
   Paths,

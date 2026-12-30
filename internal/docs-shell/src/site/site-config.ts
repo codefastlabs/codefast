@@ -241,6 +241,32 @@ export function sitePageUrl(id: SiteId, path: string, language: SiteLanguage): s
 }
 
 /**
+ * The site that has a page, by the address that a page of another site writes for it.
+ *
+ * @throws Error when the address is on none of the sites.
+ */
+export function siteAt(address: string): SiteEntry {
+  const site = SITES.find(({ url }) => address === url || address.startsWith(`${url}/`));
+
+  if (site === undefined) {
+    throw new Error(`"${address}" is on none of the sites`);
+  }
+
+  return site;
+}
+
+/**
+ * The same address in the reader's language, as {@link sitePageUrl} has it.
+ *
+ * @throws Error when the address is on none of the sites.
+ */
+export function translatedUrl(address: string, language: SiteLanguage): string {
+  const { id, url } = siteAt(address);
+
+  return sitePageUrl(id, address.slice(url.length) || "/", language);
+}
+
+/**
  * Where a link to a site goes: the site itself once it is live, as {@link sitePageUrl} has its home, and its package
  * folder on GitHub until then.
  *

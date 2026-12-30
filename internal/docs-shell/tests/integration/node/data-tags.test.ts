@@ -8,18 +8,11 @@ import { en } from "#messages/en";
 import { packageLinks } from "#node/data-tags";
 import { readPackageMetadata } from "#node/package-metadata";
 import { siteContent } from "#node/site-content";
-import {
-  factsOf,
-  latestRelease,
-  mapSentences,
-  PACKAGE_SITES,
-  packageEdges,
-  releaseIntro,
-  requirementParts,
-} from "#site/package-facts";
+import { factsOf, latestRelease, PACKAGE_SITES, releaseIntro, requirementParts } from "#site/package-facts";
 import type { PackageFacts } from "#site/package-facts";
 import type { PackageId, PackageRelease } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
+import { productionOrigin } from "#site/site-origin";
 import type { SiteId } from "#site/site-origin";
 
 vi.mock(import("#node/package-metadata"), { spy: true });
@@ -72,12 +65,12 @@ describe("the text of the hub's home", () => {
     expect(text).toContain(`[${en.releases.latest(en.day(latestRelease(packages)?.day ?? ""))}](#releases)`);
   });
 
-  it("says how the packages fit together", async () => {
-    const text = await textOf("hub", "/");
+  it("leads to a page of every package from the paths it starts from", async () => {
+    // A path is a heading of level 3, and the last one ends where the next section starts.
+    const [, ...paths] = (await textOf("hub", "/")).split("\n### ").map((part) => part.split("\n## ", 1).join());
+    const inNone = PACKAGE_IDS.filter((id) => !paths.some((path) => path.includes(`](${productionOrigin(id)}/`)));
 
-    for (const sentence of mapSentences(packages, packageEdges(packages), en)) {
-      expect(text).toContain(`- **${en.packages.groups[sentence.group]}** — ${sentence.text}\n`);
-    }
+    expect(inNone).toEqual([]);
   });
 
   it("leads to a package's folder on GitHub until its site is live", async () => {

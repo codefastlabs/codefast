@@ -92,12 +92,15 @@ export interface DocsTagPropsMap {
  * The props of the home tags, which only a home or a standalone page holds, as a page writes them.
  *
  * @remarks
- * They lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `PackageMap`, `ReleaseList`,
+ * They lay out a site's home: a `Hero`, then `Section`s. The package tags (`PackageGrid`, `ReleaseList`,
  * `LatestRelease`, `Baseline`, `Requirements`, `Setup`, `BuildingBlocks`, `ApiCategories`) and the brand tags
  * (`MarkSpecimen`, `MarkColors`, `ThemeTokens`) take no copy: they draw data the shell reads at build time. A page may
  * only pick among that data: which hooks and in what order `BuildingBlocks` names, which pages each `ApiCategories` card
  * names, and the note `BuildingBlocks` closes on. A `Specimen` frames a demo with the package's palettes and a
  * reading-direction switch. A `ConsentFigure` pictures the shell's own consent banner, with nothing to press.
+ *
+ * A `Path` is one way in: who it is for, then the `PathPage`s to read in order, each a page of the site by its path or a
+ * page of another site by its address.
  *
  * The privacy tags take no copy either: `PrivacyChoices` is the visitor's own switch over analytics on every site, and
  * `StoredItems` lists what the sites keep in a browser, then the note it holds.
@@ -121,7 +124,6 @@ export interface HomeTagPropsMap {
   MarkColors: Record<string, never>;
   MarkSpecimen: { variant?: "lockup" | "mark" | undefined };
   PackageGrid: Record<string, never>;
-  PackageMap: Record<string, never>;
   Path: { description: string; title: string };
   PathPage: { href: string; label?: string | undefined };
   Paths: { intro?: string | undefined };
@@ -368,7 +370,6 @@ export const vocabulary: Vocabulary = sameAsTypes({
     props: z.strictObject({ variant: z.enum(["mark", "lockup"]).optional() }),
   },
   PackageGrid: { children: "none", heading: 3, home: true, props: z.strictObject({}) },
-  PackageMap: { children: "none", home: true, props: z.strictObject({}) },
   PageLink: { children: "none", props: z.strictObject({ href: sitePath, label: z.string().min(1) }), words: ["label"] },
   Path: {
     children: ["PathPage"],
@@ -382,7 +383,10 @@ export const vocabulary: Vocabulary = sameAsTypes({
     children: "none",
     home: true,
     parent: "Path",
-    props: z.strictObject({ href: sitePath, label: z.string().min(1).optional() }),
+    props: z.strictObject({
+      href: z.string().regex(/^(?:\/(?!\/)|https:\/\/)/, "a path on this site or an https URL"),
+      label: z.string().min(1).optional(),
+    }),
     words: ["label"],
   },
   Paths: {

@@ -239,7 +239,9 @@ from the board, which has no multi-file state; a board that draws one should rep
 ## A home page is authored from layout tags over package facts
 
 **Status:** Accepted; that its data tags have no Markdown form is superseded by
-[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too)
+[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too), and that a new
+package needs no edit to the hub's pages by
+[The hub starts from what a reader builds](#the-hub-starts-from-what-a-reader-builds)
 
 **Context.** The "HubHome", "HubBrand" and "DiHome" boards draw full-width home pages: a split hero, bordered sections,
 package cards, a dependency map, releases and a shared baseline. A page may take its copy only from its own `docs/`
@@ -1795,7 +1797,8 @@ does not scroll keeps its first section marked until a link is followed. Only a 
 ## The hub lists the packages in text and draws their map where it fits
 
 **Status:** Accepted; what the hub's home says in Markdown is superseded by
-[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too)
+[The tags that draw facts say them in the text too](#the-tags-that-draw-facts-say-them-in-the-text-too), and its map by
+[The hub starts from what a reader builds](#the-hub-starts-from-what-a-reader-builds)
 
 **Context.** A reader who starts at the hub's `llms.txt` needs a way to each package's own index. A reader on a tablet
 has room for the package names but may have too little room for the labels of a scaled drawing.
@@ -1925,3 +1928,28 @@ file is in the package's `docs/`, which npm does not get: it shows the picture f
 **Consequences.** Whoever copies the example gets what the picture shows, and so does whoever follows the tutorial.
 Nothing fails when the card comes to look different from its picture, since no two computers draw letters alike. A
 change to how the card looks draws it again.
+
+## The hub starts from what a reader builds
+
+**Status:** Accepted; supersedes the map in
+[The hub lists the packages in text and draws their map where it fits](#the-hub-lists-the-packages-in-text-and-draws-their-map-where-it-fits)
+and that a new package needs no edit to the hub's pages in
+[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts)
+
+**Context.** Someone who does not know the packages picks one on the hub's home. The map there had two arrows to draw,
+since only `ui` installs another package and only `di-testing` takes one as a peer. It repeated the names and versions
+of the cards above it, and led nowhere. The page also called the packages one set, while each has versions of its own
+and is of use without the others.
+
+**Decision.** The home names jobs: a React interface, services that can be tested, analytics with consent, a package of
+one's own. Each is a `Path`, which says what each package does for the job and leads to the pages to read first, on the
+sites of those packages. A sentence above them says which package needs another. A `PathPage` takes the path of a page
+on its own site, or the address of one on another of our sites. The row of that one ends with the name of the site, and
+opens the page in the reader's language, as
+[a link between the sites](#a-link-between-the-sites-keeps-the-readers-language) does.
+
+What a package is for is copy, so the jobs are in the page. Drawn from package facts, they would need a list of jobs in
+the shell.
+
+**Consequences.** A new package needs an edit to the home, and a test fails while no path leads to a page of it. Another
+test fails where a README or a page of one site links to a page that the other site does not have.

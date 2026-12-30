@@ -37,7 +37,6 @@ type DataTagName =
   | "LatestRelease"
   | "MarkColors"
   | "PackageGrid"
-  | "PackageMap"
   | "ReleaseList"
   | "Requirements"
   | "Setup"
@@ -243,7 +242,6 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
   MarkColors: dataTag("MarkColors"),
   MarkSpecimen: () => [],
   PackageGrid: dataTag("PackageGrid"),
-  PackageMap: dataTag("PackageMap"),
   PageLink: (_element, { address, props }) => [paragraph([link(address(props.href), [text(props.label)])])],
   Path: () => {
     throw new Error("<Path> is serialized by its <Paths>");

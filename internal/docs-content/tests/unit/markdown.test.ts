@@ -292,7 +292,6 @@ describe("pageToMarkdown", () => {
       LatestRelease: say("The newest release."),
       MarkColors: say("The colors."),
       PackageGrid: say("The packages."),
-      PackageMap: say("The relations."),
       ReleaseList: say("The releases."),
       Requirements: say("The needs."),
       Setup: say("The steps."),

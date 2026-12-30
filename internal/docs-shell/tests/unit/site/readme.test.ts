@@ -2,10 +2,9 @@
  * The READMEs that npm and GitHub show to someone who has yet to open a site: one for each package, and one that lists
  * them all.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { generatedPaths } from "#node/site-sources";
 import type { PackageId } from "#site/package-ids";
 import { PACKAGE_IDS } from "#site/package-ids";
 import { packageFacts } from "#site/site-config";
@@ -24,16 +23,6 @@ function wordsOf(markdown: string): string {
     .replaceAll(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replaceAll("`", "")
     .replaceAll(/\s+/g, " ");
-}
-
-/** Whether the site of a package has a page at `address`, or the list of its pages for agents. */
-function hasPage(id: PackageId, address: string): boolean {
-  const docs = path.join(PACKAGES_DIR, id, "docs");
-
-  return (
-    ["/", "/llms.txt", ...generatedPaths(docs)].includes(address) ||
-    [`${address}.mdx`, `${address}/index.mdx`].some((file) => existsSync(path.join(docs, "en", file)))
-  );
 }
 
 describe.each(PACKAGE_IDS)("the README of %s", (id) => {
@@ -63,17 +52,6 @@ describe.each(PACKAGE_IDS)("the README of %s", (id) => {
 
   it("installs what the site says to install", () => {
     expect(readme).toContain(`\n${packageFacts(id).install}\n`);
-  });
-
-  it("links only to pages that the sites have", () => {
-    const dead = PACKAGE_IDS.flatMap((site) =>
-      [...readme.matchAll(new RegExp(`${RegExp.escape(productionOrigin(site))}([^\\s)#]*)`, "g"))]
-        .map(([, address = ""]) => (address === "" ? "/" : address))
-        .filter((address) => !hasPage(site, address))
-        .map((address) => `${productionOrigin(site)}${address}`),
-    );
-
-    expect(dead).toEqual([]);
   });
 
   it("shows the code of a demo, which the type check compiles", () => {

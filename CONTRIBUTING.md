@@ -115,7 +115,8 @@ folder under `packages/`, and the name of its site everywhere.
    Then run `pnpm install`.
 5. **Link it** from the package's `README.md`, which
    [leads to the site](internal/docs-shell/DECISIONS.md#a-readme-leads-to-its-site), from `homepage` in its
-   `package.json`, and from the table in the [README of the repository](README.md#packages).
+   `package.json`, from a path on [the hub's home](apps/hub/docs/en/index.mdx), and from the table in the
+   [README of the repository](README.md#packages).
 
 Once merged, the site goes live at [the next set hour](internal/docs-shell/DECISIONS.md#sites-deploy-at-set-hours). The
 type check, Knip and the tests of `internal/docs-shell` name each list the site is missing from, but for

@@ -256,22 +256,6 @@ export const en: Messages = {
     source: "Version and description from each package.json",
   },
 
-  packageMap: {
-    alone: (name) => `${name} stands alone.`,
-    builtWith: ["Every package is built and checked with ", "."],
-    dependency: "dependency, installed with it",
-    label: "Package relationships",
-    peer: "peer, you install it at the version you choose",
-    relation: (name, dependencies, peers) => {
-      const parts = [
-        ...(dependencies === undefined ? [] : [`depends on ${dependencies}, installed with it`]),
-        ...(peers === undefined ? [] : [`takes ${peers} as a peer`]),
-      ];
-
-      return `${name} ${parts.join(", and ")}.`;
-    },
-  },
-
   packages: {
     apps: "Apps",
     dau: "Vietnamese input for macOS",
