@@ -184,7 +184,10 @@ const handlers: { readonly [Name in TagName]: TagHandler<Name> } = {
     throw new Error("<ChainLink> is serialized by its <Chain>");
   },
   ComponentPreview: (_element, { demosDir, props }) => [demoCode(demosDir, props.name)],
-  ComponentSource: (_element, { demosDir, props }) => [demoCode(demosDir, props.name, props.region)],
+  ComponentSource: (_element, { demosDir, props }) => [
+    ...(props.title === undefined ? [] : [paragraph([text(props.title)])]),
+    demoCode(demosDir, props.name, props.region),
+  ],
   ConsentFigure: () => [],
   Demo: (_element, { demosDir, props }) => (props.source === undefined ? [] : [demoCode(demosDir, props.source)]),
   Example: (_element, { examplesDir, pageFile, props }) => {

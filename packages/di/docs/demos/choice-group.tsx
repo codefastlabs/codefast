@@ -9,6 +9,8 @@ export interface ChoiceGroupProps<Value extends string> {
   readonly onChange: (value: Value) => void;
   readonly options: ReadonlyArray<Value>;
   readonly value: Value;
+  /** The options that are plain words; the others are names in the code, drawn as code. */
+  readonly words?: ReadonlyArray<Value> | undefined;
 }
 
 /**
@@ -19,6 +21,7 @@ export function ChoiceGroup<Value extends string>({
   onChange,
   options,
   value,
+  words = [],
 }: ChoiceGroupProps<Value>): JSX.Element {
   const name = useId();
   const labelId = useId();
@@ -30,7 +33,7 @@ export function ChoiceGroup<Value extends string>({
       </span>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
-          <label className="segment font-mono" key={option}>
+          <label className={words.includes(option) ? "segment" : "segment font-mono"} key={option}>
             <input
               checked={option === value}
               className="sr-only"

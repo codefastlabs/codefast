@@ -79,6 +79,13 @@ export default defineConfig({
   // ── Scoped exceptions ──────────────────────────────────────────────────────────────────────────────────────────────
   overrides: [
     {
+      // The home of di shows this file for its constructor, so no method reads what that takes.
+      files: ["packages/di/docs/demos/checkout-service.ts"],
+      rules: {
+        "no-unused-private-class-members": "off",
+      },
+    },
+    {
       // di-testing's site demos are test code its pages show, so they read as tests do.
       files: ["**/*.test.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", "packages/di-testing/docs/demos/*.ts"],
       rules: {

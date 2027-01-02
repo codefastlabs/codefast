@@ -84,7 +84,13 @@ export default function AskCompiler({
       <div className="grid overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-foreground/10 min-[1200px]:grid-cols-2">
         <div className="min-w-0 p-6">{regions?.[listed]}</div>
         <div className="flex min-w-0 flex-col gap-3 border-border p-6 max-[1200px]:border-t min-[1200px]:border-s">
-          <ChoiceGroup label="What does the list name?" options={LISTED} value={listed} onChange={setListed} />
+          <ChoiceGroup
+            label="What does the list name?"
+            options={LISTED}
+            value={listed}
+            words={["nothing"]}
+            onChange={setListed}
+          />
           {output === undefined ? null : (
             <>
               <Verdict compiles={output === ""} reason={REASONS[listed]} />

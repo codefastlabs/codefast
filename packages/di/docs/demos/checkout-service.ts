@@ -1,9 +1,6 @@
 /**
- * One service with three dependency lists, a region each. `docs-capture` type-checks each region as a file of its own,
- * and the home's demo shows what `tsc` printed.
+ * One service with three dependency lists: the compiler accepts the first and refuses the other two.
  */
-/* oxlint-disable no-unused-private-class-members -- the demo is about the constructor, so no method uses it */
-
 // #region LoggerToken ClockToken nothing
 import { injectable, token } from "@codefast/di";
 
