@@ -104,7 +104,7 @@ describe("pageToMarkdown", () => {
         '@import "tailwindcss";\n/* #region tokens */\n:root {\n  --radius: 1rem;\n}\n/* #endregion */\n',
       "en/index.mdx": page(
         "Home",
-        '<ComponentSource name="styles" region="tokens" />\n\n<ComponentSource name="styles" />',
+        '<ComponentSource name="styles" region="tokens" />\n\n<ComponentSource name="styles" title="The whole file" />',
       ),
     });
 
@@ -114,7 +114,7 @@ describe("pageToMarkdown", () => {
     );
 
     expect(markdown).toContain("```css\n:root {\n  --radius: 1rem;\n}\n```");
-    expect(markdown).toContain('```css\n@import "tailwindcss";\n:root {');
+    expect(markdown).toContain('The whole file\n\n```css\n@import "tailwindcss";\n:root {');
     expect(markdown).not.toContain("#region");
   });
 

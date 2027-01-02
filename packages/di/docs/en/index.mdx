@@ -1,8 +1,8 @@
 ---
 title: Dependency injection the compiler checks.
 description:
-  "Typed tokens, standard decorators, zero dependencies. No `reflect-metadata`, no `experimentalDecorators`: describe
-  each service once, and `resolve` returns it fully wired."
+  "Describe each service once, and `resolve` returns it fully wired. Typed tokens and zero dependencies. Standard
+  decorators, or none: no `reflect-metadata`, no `experimentalDecorators`."
 ---
 
 <Hero>
@@ -10,8 +10,16 @@ description:
   <Action href="/examples" label="Browse examples" />
   <InstallCommand package="@codefast/di" />
   <Requirements />
-  <ComponentSource name="checkout" region="hero" />
+  <ComponentSource name="checkout" region="hero" title="With decorators" />
+  <ComponentSource name="checkout-without-decorators" region="hero" title="Without decorators" />
 </Hero>
+
+<Section title="Ask the compiler first">
+  `CheckoutService` is built with a `Logger`. Pick what its list names, and see what the compiler says before anything
+  runs.
+
+  <Demo name="ask-compiler" source="checkout-service" />
+</Section>
 
 <Section title="Ask the container why">
   Two loggers are bound to one token: a plain one, and an audit logger that only `PaymentGateway` should get.
@@ -71,6 +79,8 @@ description:
     - A few objects do the job: plain `new` is simpler.
     - Your code runs as CommonJS: the package is ES modules only.
     - Your build cannot lower decorators, as Next.js cannot, and you would rather not wire without them.
+    - You need an API that holds still: on 0.x,
+      [a breaking change ships as a minor version](https://github.com/codefastlabs/codefast/blob/main/SUPPORT.md#before-10).
 
   </Fit>
 

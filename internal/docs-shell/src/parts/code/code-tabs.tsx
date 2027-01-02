@@ -5,6 +5,12 @@ import type { JSX, ReactNode } from "react";
 import { CODE_FRAME_CLASS, CODE_HEAD_CLASS } from "#parts/code/code-styles";
 import { CopyButton } from "#parts/code/copy-button";
 
+/**
+ * A panel in the one cell that all of them share, which its code fills. One that is not open keeps its room, and no key
+ * or screen reader reaches it.
+ */
+const STEADY_PANEL_CLASS = "col-start-1 row-start-1 grid min-w-0 data-[state=inactive]:invisible";
+
 /** A tab of {@link CodeTabs}, with the panel it opens. */
 interface CodeTab<Value extends string> {
   /** The panel: its code in a `CodePre`, or a command in a `CommandLine`. */
@@ -27,6 +33,8 @@ export interface CodeTabsProps<Value extends string> {
   readonly "aria-label": string;
   readonly "data-slot": string;
   readonly onValueChange: (value: Value) => void;
+  /** Keeps the panel as tall as the tallest view, so that a change of tab moves nothing below it. */
+  readonly steady?: boolean | undefined;
   readonly tabs: ReadonlyArray<CodeTab<Value>>;
   /** The tab whose panel shows. */
   readonly value: Value;
@@ -46,6 +54,7 @@ export function CodeTabs<Value extends string>({
   "aria-label": label,
   "data-slot": slot,
   onValueChange,
+  steady = false,
   tabs,
   value,
 }: CodeTabsProps<Value>): JSX.Element {
@@ -75,12 +84,20 @@ export function CodeTabs<Value extends string>({
           {/* A button of its own for each view: "Copied" says nothing about a view that was not copied. */}
           {shown === undefined ? null : <CopyButton key={shown.value} label={shown.copyLabel} text={shown.text} />}
         </div>
-        {tabs.map((tab) => (
-          // The code box inside stops Tab when it scrolls. The panel would always, with a ring that the frame cuts off.
-          <TabsContent key={tab.value} tabIndex={undefined} value={tab.value}>
-            {tab.content}
-          </TabsContent>
-        ))}
+        <div className={steady ? "grid" : undefined}>
+          {tabs.map((tab) => (
+            // The code box inside stops Tab when it scrolls. The panel would always, with a ring that the frame cuts off.
+            <TabsContent
+              key={tab.value}
+              className={steady ? STEADY_PANEL_CLASS : undefined}
+              forceMount={steady ? true : undefined}
+              tabIndex={undefined}
+              value={tab.value}
+            >
+              {tab.content}
+            </TabsContent>
+          ))}
+        </div>
       </Tabs>
     </figure>
   );

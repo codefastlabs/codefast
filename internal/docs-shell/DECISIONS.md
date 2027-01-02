@@ -2036,3 +2036,22 @@ past its edge.
 **Consequences.** A row of cards keeps its height whatever a package is called. On a narrow card the end of a package's
 name is out of sight, and the card's title above has it whole. Code of several lines, a command's usage, a table and a
 captured run keep their scrollbar, and a command inside a sentence still wraps.
+
+## A hero may show one program in several ways
+
+**Status:** Accepted; supersedes that a `Hero` takes one code tag, in
+[A home page is authored from layout tags over package facts](#a-home-page-is-authored-from-layout-tags-over-package-facts)
+
+**Context.** The "DiHome" board writes the same program twice in the hero of `di`, with decorators and without, since a
+visitor who cannot or will not compile decorators should see at once that the package serves them too. The hero took one
+piece of code.
+
+**Decision.** Several `ComponentSource`s in a `Hero` share its code panel, a tab each, named by their `title`.
+
+- **The panel keeps its height.** All the programs stand in one cell, as tall as the longest, so a change of tab moves
+  nothing below it. `CodeTabs` does so for a caller that asks with `steady`.
+- **The one that is out of sight is out of reach.** It is invisible, so no key and no screen reader gets to it, and the
+  copy button copies the program that shows.
+
+**Consequences.** Every program is in the prerendered page, and the Markdown twin prints them one after the other. A
+home with one piece of code is drawn as before.

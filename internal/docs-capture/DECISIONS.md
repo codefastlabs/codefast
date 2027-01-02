@@ -141,3 +141,19 @@ test in `tests/types/` compares the two both ways.
 **Consequences.** A field renamed in the cli, in a generator or in the model fails a type check. A reader also returns
 the files it read, which a dev server watches. A site rebuilds after a change to the cli, as before, since
 `docs-content` depended on this package already.
+
+## A page shows the text that the compiler was given
+
+**Status:** Accepted
+
+**Context.** The "DiHome" board lets a visitor change what a service's dependency list names and read what the compiler
+says. Two of the three files must not compile, so they cannot stand in the package as files of their own, and an error
+written into the demo by hand would drift from the compiler and from the lines on the page.
+
+**Decision.** `compilerAnswers` type-checks each region of one file as a file of its own, with the package's options,
+and writes what `tsc` printed. `di-ask-compiler` does so for `packages/di/docs/demos/checkout-service.ts`, where
+`@ts-expect-error` stands outside the region it is for. The regions are read by `src/regions.ts` here, which
+`docs-content` takes its excerpts from too, so that the text on the page and the text that was checked are one.
+
+**Consequences.** The line an error names is the line on the page. An upgrade of TypeScript fails the check until the
+answers are captured again, and then the words beside each answer are reread.
