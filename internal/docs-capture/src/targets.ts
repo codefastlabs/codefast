@@ -1,5 +1,6 @@
 import type { CaptureTarget } from "#capture";
 import { cliCaptures, cliCommands } from "#cli-reference";
+import { compilerAnswers } from "#compiler-answers";
 import { nodeExamples, nodeScript } from "#node-examples";
 import { tsconfigDiagnostics, tsconfigPresets } from "#tsconfig-presets";
 
@@ -24,6 +25,12 @@ export const CAPTURE_TARGETS: ReadonlyArray<CaptureTarget> = [
     output: "docs/captures/pick-binding.json",
     packageDir: "packages/di",
     script: "docs/demos/pick-binding.ts",
+  }),
+  compilerAnswers({
+    name: "di-ask-compiler",
+    output: "docs/captures/ask-compiler.json",
+    packageDir: "packages/di",
+    source: "docs/demos/checkout-service.ts",
   }),
   cliCommands({ packageDir: "packages/cli" }),
   cliCaptures({ packageDir: "packages/cli" }),

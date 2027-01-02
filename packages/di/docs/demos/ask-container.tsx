@@ -1,7 +1,8 @@
 import type { JSX, ReactNode } from "react";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import answers from "../captures/ask-why.json" with { type: "json" };
+import { ChoiceGroup } from "./choice-group";
 import { ScrollRegion } from "./scroll-region";
 
 type Asker = "CheckoutService" | "PaymentGateway";
@@ -22,46 +23,6 @@ const EXPLANATIONS: Readonly<Record<Asker, string>> = {
 const CODE = "rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.875em]";
 /** The shell's caption chip, so this caption reads as the shell's "From … · region …" captions on the same page. */
 const CAPTION_CODE = "rounded-sm bg-muted px-1 font-mono";
-
-function ChoiceGroup<Value extends string>({
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  readonly label: string;
-  readonly onChange: (value: Value) => void;
-  readonly options: ReadonlyArray<Value>;
-  readonly value: Value;
-}): JSX.Element {
-  const name = useId();
-  const labelId = useId();
-
-  return (
-    <div aria-labelledby={labelId} className="flex flex-wrap items-center justify-between gap-2" role="radiogroup">
-      <span className="text-sm font-medium" id={labelId}>
-        {label}
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label className="segment font-mono" key={option}>
-            <input
-              checked={option === value}
-              className="sr-only"
-              name={name}
-              type="radio"
-              value={option}
-              onChange={() => {
-                onChange(option);
-              }}
-            />
-            {option}
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 type Tone = "plain" | "selected" | "violation";
 

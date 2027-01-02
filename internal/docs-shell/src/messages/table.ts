@@ -230,6 +230,11 @@ export interface Messages {
     readonly sections: (site: string) => string;
   };
 
+  readonly hero: {
+    /** What the tabs of a hero with several programs choose between. */
+    readonly programs: string;
+  };
+
   readonly install: {
     readonly command: (manager: string) => string;
     readonly commandFor: (name: string) => string;

@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { availableParallelism, tmpdir } from "node:os";
@@ -8,6 +7,7 @@ import type { CaptureTarget } from "#capture";
 import { jsonText } from "#json-text";
 import type { PresetEntry, PresetReference, ResolvedPresetOption } from "#model";
 import { CAPTURES_DIR, PRESETS_FILE } from "#reference-files";
+import { runTsc, TSC_VERSION } from "#tsc";
 import { mapInPool } from "#worker-pool";
 
 interface PresetJson {
@@ -189,38 +189,21 @@ export function parseDiagnostics(output: string): ReadonlyArray<TscDiagnostic> {
 }
 
 const require = createRequire(import.meta.url);
-const TYPESCRIPT_PACKAGE = require.resolve("typescript/package.json");
 // The type packages a sample line may use, as a project that installed them would have them.
 const TYPE_PACKAGES: Readonly<Record<string, string>> = {
   node: require.resolve("@types/node/package.json"),
   react: require.resolve("@types/react/package.json"),
 };
 
-async function runTsc(cwd: string): Promise<ReadonlyArray<TscDiagnostic>> {
-  const { bin } = readJson<{ readonly bin: { readonly tsc: string } }>(TYPESCRIPT_PACKAGE);
-  const tsc = path.join(path.dirname(TYPESCRIPT_PACKAGE), bin.tsc);
+async function diagnose(project: string): Promise<ReadonlyArray<TscDiagnostic>> {
+  const { code, output } = await runTsc(project);
+  const diagnostics = parseDiagnostics(output);
 
-  return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [tsc, "--project", "tsconfig.json", "--pretty", "false"], { cwd });
-    let output = "";
+  if (code !== 0 && diagnostics.length === 0) {
+    throw new Error(`tsconfig-diagnostics: tsc exited with ${String(code)}\n${output}`);
+  }
 
-    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
-      output += chunk;
-    });
-    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
-      output += chunk;
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      const diagnostics = parseDiagnostics(output);
-
-      if (code !== 0 && diagnostics.length === 0) {
-        reject(new Error(`tsconfig-diagnostics: tsc exited with ${String(code)}\n${output}`));
-      } else {
-        resolve(diagnostics);
-      }
-    });
-  });
+  return diagnostics;
 }
 
 /**
@@ -242,7 +225,6 @@ export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTar
     name: "tsconfig-diagnostics",
     produce: async ({ repoRoot }) => {
       const sample = readJson<DiagnosticsSample>(path.join(repoRoot, capturesDir, DIAGNOSTICS_SAMPLE_FILE));
-      const { version } = readJson<{ readonly version: string }>(TYPESCRIPT_PACKAGE);
       const runs = readPresets(repoRoot, options.packageDir)
         .presets.filter((preset) => preset.overlays === undefined)
         .flatMap((preset) => [false, true].map((node) => ({ node, preset })));
@@ -275,11 +257,11 @@ export function tsconfigDiagnostics(options: TsconfigPresetsOptions): CaptureTar
             }),
           );
 
-          return runTsc(project);
+          return diagnose(project);
         });
         const captured: CapturedDiagnostics = {
           file: sample.file,
-          typescript: version.split(".")[0] ?? version,
+          typescript: TSC_VERSION.split(".")[0] ?? TSC_VERSION,
           code: sample.lines.map((line) => line.code),
           runs: runs.map(({ node, preset }, index) => ({
             preset: preset.name,

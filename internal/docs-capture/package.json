@@ -47,6 +47,11 @@
       "types": "./dist/reference-files.d.ts",
       "import": "./dist/reference-files.js"
     },
+    "./regions": {
+      "source": "./src/regions.ts",
+      "types": "./dist/regions.d.ts",
+      "import": "./dist/regions.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

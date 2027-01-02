@@ -4,13 +4,13 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 import { readCapturedExample } from "@internal/docs-capture/node-examples";
+import { readRegions, regionOf } from "@internal/docs-capture/regions";
 import type { Code, Root } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
 import { expressionAttribute, stringProp } from "#literal-props";
-import { readRegions, regionOf } from "#regions";
 import type { ExampleFile } from "#vocabulary";
 
 /**

@@ -238,6 +238,10 @@ export const vi: Messages = {
     sections: (site) => `Các mục của ${site}`,
   },
 
+  hero: {
+    programs: "Các cách viết",
+  },
+
   install: {
     command: (manager) => `Lệnh cài bằng ${manager}`,
     commandFor: (name) => `Lệnh cài ${name}`,

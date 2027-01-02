@@ -1,0 +1,17 @@
+{
+  "typescript": "7.1.2",
+  "answers": [
+    {
+      "output": "",
+      "region": "LoggerToken"
+    },
+    {
+      "output": "checkout-service.ts(14,2): error TS1238: Unable to resolve signature of class decorator when called as an expression.\n  Argument of type 'typeof CheckoutService' is not assignable to parameter of type 'abstract new (args_0: Clock) => unknown'.\n    Types of parameters 'logger' and 'args_0' are incompatible.\n      Property 'info' is missing in type 'Clock' but required in type 'Logger'.",
+      "region": "ClockToken"
+    },
+    {
+      "output": "checkout-service.ts(14,2): error TS1238: Unable to resolve signature of class decorator when called as an expression.\n  Argument of type 'typeof CheckoutService' is not assignable to parameter of type 'abstract new () => unknown'.\n    Target signature provides too few arguments. Expected 1 or more, but got 0.",
+      "region": "nothing"
+    }
+  ]
+}

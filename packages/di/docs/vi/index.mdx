@@ -1,8 +1,8 @@
 ---
 title: Dependency injection được trình biên dịch kiểm tra.
 description:
-  "Token có kiểu, decorator chuẩn, không phụ thuộc gói nào. Không cần `reflect-metadata`, không cần
-  `experimentalDecorators`: bạn mô tả mỗi service một lần, `resolve` trả về service đã nối đủ những gì nó cần."
+  "Bạn mô tả mỗi service một lần, `resolve` trả về service đã nối đủ những gì nó cần. Token có kiểu, không phụ thuộc gói
+  nào. Dùng decorator chuẩn, hoặc không dùng: không cần `reflect-metadata`, không cần `experimentalDecorators`."
 ---
 
 <Hero>
@@ -10,8 +10,16 @@ description:
   <Action href="/examples" label="Xem ví dụ" />
   <InstallCommand package="@codefast/di" />
   <Requirements />
-  <ComponentSource name="checkout" region="hero" />
+  <ComponentSource name="checkout" region="hero" title="Có decorator" />
+  <ComponentSource name="checkout-without-decorators" region="hero" title="Không decorator" />
 </Hero>
+
+<Section title="Hỏi trình biên dịch trước">
+  `CheckoutService` cần một `Logger` để được tạo ra. Hãy chọn thứ mà danh sách của nó nêu tên, rồi xem trình biên dịch
+  nói gì trước khi có gì chạy.
+
+  <Demo name="ask-compiler" source="checkout-service" />
+</Section>
 
 <Section title="Hỏi container vì sao">
   Hai logger cùng được gắn vào một token: một logger thường, và một audit logger chỉ dành cho `PaymentGateway`.
@@ -71,6 +79,8 @@ description:
     - Chỉ có vài đối tượng: dùng thẳng `new` đơn giản hơn.
     - Mã của bạn chạy dạng CommonJS: gói này chỉ có ES module.
     - Công cụ build không biên dịch được decorator, như Next.js, mà bạn lại không muốn khai báo theo cách không dùng decorator.
+    - Bạn cần một API ít thay đổi: khi còn ở 0.x,
+      [một bản minor có thể phá vỡ tương thích](https://github.com/codefastlabs/codefast/blob/main/SUPPORT.md#before-10).
 
   </Fit>
 

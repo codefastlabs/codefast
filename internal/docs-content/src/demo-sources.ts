@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
+import { readRegions, regionOf } from "@internal/docs-capture/regions";
 import type { Code, Root } from "mdast";
 import { toString as mdastToString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import type { VFile } from "vfile";
 
 import { expressionAttribute, stringProp } from "#literal-props";
-import { readRegions, regionOf } from "#regions";
 import type { ShownRegion } from "#vocabulary";
 
 /**

@@ -39,6 +39,11 @@ export default defineConfig({
       files: ["packages/*/docs/demos/*.jsonc"],
       options: { printWidth: 80, trailingComma: "none" },
     },
+    // Shown beside the hero's text, where a longer line would scroll.
+    {
+      files: ["packages/di/docs/demos/checkout*.ts"],
+      options: { printWidth: 80 },
+    },
   ],
 
   // ── Ignored paths (shared with oxlint — see oxc.shared.ts) ─────────────────────────────────────────────────────────

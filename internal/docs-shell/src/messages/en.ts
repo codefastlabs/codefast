@@ -234,6 +234,10 @@ export const en: Messages = {
     sections: (site) => `${site} sections`,
   },
 
+  hero: {
+    programs: "Ways to write it",
+  },
+
   install: {
     command: (manager) => `${manager} install command`,
     commandFor: (name) => `Install command for ${name}`,
